@@ -1501,6 +1501,10 @@ export function buildDataset() {
   oso('adw. Tarnowski reprezentuje okręg. Okręg Tarnowski złożył apelację.', ['adw. Tarnowski', 'Okręg Tarnowski'], ['adw.', 'Okręg']);
   oso('Wnioskodawczyni Tarnowska mieszka na wsi. Wieś Tarnowska udzieliła jej pomocy.', ['Wnioskodawczyni Tarnowska', 'Wieś Tarnowska'], ['Wieś', 'udzieliła']);
   oso('Uczestnik: Ośrodek Tarnowski\nImię: Jan', ['Ośrodek Tarnowski'], ['Uczestnik', 'Ośrodek']);
+  // rzeczownik geografii jako pierwszy człon nazwiska po tytule albo roli: nazwisko znika w całości
+  oso('Pani Dąbrowa Tarnowska złożyła wniosek. Szpital Tarnowski wypisał ją.', ['Dąbrowa Tarnowska', 'Szpital Tarnowski'], ['Pani', 'złożyła wniosek']);
+  oso('Skarżąca Dąbrowa Tarnowska nie stawiła się. Wezwanie pozwanej Dąbrowy Tarnowskiej.', ['Tarnowska', 'Tarnowskiej'], ['Skarżąca', 'pozwanej']);
+  neg('Urząd w Dąbrowie Tarnowskiej wydał decyzję. Mieszkańcy Ziemi Tarnowskiej protestują.', ['Dąbrowie Tarnowskiej', 'Ziemi Tarnowskiej']);
 
   // ── Kontrola spójności zbioru ──
   const ids = new Set();

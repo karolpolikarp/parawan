@@ -24,8 +24,12 @@ działają na GitHubie od chwili wypchnięcia tagów.
   „Dyrektor szpitala Tarnowski”, „Ziemia Tarnowskiego przeszła na syna” i „Szpital Tarnowski wypisał
   go”, gdy pismo wymienia osobę o tym nazwisku w dowolnej postaci („Pan Tarnowski”, „J. Tarnowski”,
   „Tarnowski Jan”, „Wnioskodawczyni Tarnowska”, „Państwo Tarnowscy”) albo placówka stoi w polu
-  osoby formularza („Uczestnik: Ośrodek Tarnowski”). Adres „42-600 Tarnowskie Góry” zostaje zakryty
-  jak dotąd.
+  osoby formularza („Uczestnik: Ośrodek Tarnowski”). Para z tytułem, rolą osoby albo danymi osoby
+  to imię i nazwisko, bo rzeczownik bywa pierwszym członem nazwiska: „Pani Dąbrowa Tarnowska”,
+  „Wezwano Panią Dąbrowę Tarnowską”, „Skarżąca Dąbrowa Tarnowska”, „Dr Dąbrowa Tarnowska”, „wezwanie
+  pozwanej Dąbrowy Tarnowskiej”, „Świadek Szpital Tarnowski”, „Opiekun: Region Tarnowski”, „Szpital
+  Tarnowski, PESEL …” znikają jak dotąd. „Mieszkańcy Ziemi Tarnowskiej” (dopełniacz) też zostają
+  jawni. Adres „42-600 Tarnowskie Góry” zostaje zakryty jak dotąd.
 
 ## v0.49.0 — 2026-11-27
 

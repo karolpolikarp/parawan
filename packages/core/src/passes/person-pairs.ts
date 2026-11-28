@@ -381,13 +381,10 @@ export function passProtectFictional(ctx: RedactCtx): void {
     }
     const ends = geoHeadEndings(head.toLowerCase());
     if (!ends?.includes(adjEnd)) return m;
-    const prev = RE_PREV_TOKEN.exec(t.slice(Math.max(0, offset - 40), offset))?.[1];
-    if (prev && /^\p{Lu}/u.test(prev) && isFirstNameLike(prev)) return m;
-    const next = RE_NEXT_CAP_WORD_1SP.exec(t.slice(offset + m.length, offset + m.length + 40))?.[1];
-    if (next && isFirstNameLike(next)) return m;
+    if (geoAdjPersonCue(t, offset, offset + m.length, adjEnd)) return m;
     if ((adjEnd === 'i' || adjEnd === 'a') && RE_PLACE_OF_STAY_HEAD.test(head)) {
       tarnowPerson ??= tarnowSurnameInRaw(ctx.raw);
-      if (tarnowPerson || tarnowPersonRecord(t, offset, offset + m.length)) return m;
+      if (tarnowPerson) return m;
     }
     return `${m.slice(0, m.length - a.length)}${protectSpan(ctx, a)}`;
   });
@@ -409,7 +406,8 @@ const GEO_HEADS: [RegExp, Record<string, string[]>][] = [
   [/^starostw(o|a|u|em|ie)$/, { o: ['ie'], a: ['iego'], u: ['iemu'], em: ['im'], ie: ['im'] }],
   [/^(?:powi(?:at|ecie)|region|dekanat|szpital|okręg|obw[oó]d)(u|a|owi|em|ie)?$/, {}],
   [/^ośr(?:odek|odk(a|owi|iem|u))$/, { '': ['i'], a: ['iego'], owi: ['iemu'], iem: ['im'], u: ['im'] }],
-  [/^(?:ziemi|diecezj|archidiecezj)(a|i|ę|ą)$/, { a: ['a'], i: ['iej'], ę: ['ą'], ą: ['ą'] }],
+  [/^ziemi(a|ę|ą)?$/, { a: ['a'], '': ['iej'], ę: ['ą'], ą: ['ą'] }],
+  [/^(?:diecezj|archidiecezj)(a|i|ę|ą)$/, { a: ['a'], i: ['iej'], ę: ['ą'], ą: ['ą'] }],
   [/^(?:gmin|dąbrow|kotlin)(a|y|ie|ę|ą)$/, { a: ['a'], y: ['iej'], ie: ['iej'], ę: ['ą'], ą: ['ą'] }],
   [/^(wieś|wsi|wsią)$/, { wieś: ['a'], wsi: ['iej'], wsią: ['ą'] }],
   [/^pogórz(e|a|u|em)$/, { e: ['ie'], a: ['iego'], u: ['im'], em: ['im'] }],
@@ -454,24 +452,63 @@ function tarnowSurnameInRaw(raw: string): boolean {
       const pl = pm[1].toLowerCase();
       // nazwa ulicy („ul. Tarnowska 5”); patron „im. Tarnowskiego” to osoba
       if (pl !== 'im' && pl !== 'imienia' && RE_STREET_WORD.test(pl)) continue;
-      if (sameCaseStyle(pm[1], w) && geoHeadEndings(pl)?.includes(adjEnd)) {
-        const pStart = at - pm[0].length;
-        const before = RE_PREV_TOKEN.exec(raw.slice(Math.max(0, pStart - 40), pStart))?.[1];
-        const next = RE_NEXT_CAP_WORD_1SP.exec(raw.slice(end, end + 40))?.[1];
-        if (!(before && /^\p{Lu}/u.test(before) && isFirstNameLike(before)) && !(next && isFirstNameLike(next))) continue;
-      }
+      if (sameCaseStyle(pm[1], w) && geoHeadEndings(pl)?.includes(adjEnd) && !geoAdjPersonCue(raw, at - pm[0].length, end, adjEnd)) continue;
     }
     return true;
   }
   return false;
 }
+// Rzeczownik osobowy przed parą „Rzeczownik Tarnowsk*”, po którym para to imię i nazwisko osoby
+// („Skarżąca Dąbrowa Tarnowska”, „Świadek Szpital Tarnowski”). Bez urzędów i nazw firm z ROLE_WORDS
+// („Starosta Powiatu Tarnowskiego”, „Przychodnia Szpitala Tarnowskiego”).
+const RE_GEO_ADJ_PERSON_NOUN =
+  /^(?:skarżąc\p{L}*|uczestniczk\p{L}*|powódk\p{L}*|dłużniczk\p{L}*|oskarżon\p{L}*|obwinion\p{L}*|podejrzan\p{L}*|pokrzywdzon\p{L}*|skazan\p{L}*|opiekun\p{L}*|osoba|osoby|matk\p{L}*|ojciec|ojc(?:a|u|em|ze)|córk\p{L}*|syn(?:a|owi|em)?|żon(?:a|y|ie|ę|ą)|mąż|męż(?:a|owi|em|u)|sąsiad\p{L}*|pacjent\p{L}*|klient\p{L}*|petent\p{L}*|lekarz\p{L}*|doktor|profesor|adwokat|radca|mecenas|pełnomocnik|biegły|biegła|kurator|kuratorka|wnioskodawczyni|świadek)$/u;
+// Mianowniki ról osoby. Rola w przypadku zależnym („pozwanej”, „pracownika”) przed parą w przypadku
+// zależnym to osoba („wezwanie pozwanej Dąbrowy Tarnowskiej”), rola w mianowniku tylko przed mianownikiem:
+// „Pracownik Szpitala Tarnowskiego” to pracownik placówki. Bez pokrewieństwa i sąsiedztwa, bo po nich
+// dopełniacz to zwykle osoba („Matka Dąbrowy Tarnowskiej”, „Sąsiadka Dąbrowy Tarnowskiej”).
+const ROLE_NOM_FORMS = new Set<string>([
+  ...PARTY_ROLE_WORDS,
+  ...(
+    'pracodawca dzierżawca wydzierżawiający wydzierżawiająca powódka pełnomocnik pełnomocniczka najemca ' +
+    'wynajmujący wynajmująca zleceniobiorca zleceniodawca wierzycielka właściciel właścicielka pracownik ' +
+    'pracownica sprzedawca sprzedawczyni nabywca kupujący kupująca obywatel obywatelka lokator lokatorka ' +
+    'skarżący skarżąca opiekun opiekunka osoba klient ' +
+    'klientka petent petentka lekarz lekarka doktor profesor adwokat radca mecenas biegły biegła kurator kuratorka'
+  ).split(' '),
+]);
 // Placówka jako wpis osoby w formularzu: rola z dwukropkiem przed nią („Uczestnik: Ośrodek
 // Tarnowski”) albo pole imienia w następnym wierszu („Imię: Jan”).
 const RE_FIRST_NAME_FIELD_AHEAD = /^[^\n]{0,40}\n[ \t]*(?:imi(?:ę|e|ona)|drugie[ \t]+imi[ęe])[ \t]*:/iu;
-function tarnowPersonRecord(t: string, at: number, end: number): boolean {
-  const label = RE_ROLE_LABEL_BEFORE.exec(t.slice(Math.max(0, at - 40), at))?.[1]?.toLowerCase();
-  if (label && (ROLE_WORDS.has(label) || PARTY_ROLE_WORDS.has(label) || RE_TOPONYM_PERSON_ROLE.test(label))) return true;
-  return RE_FIRST_NAME_FIELD_AHEAD.test(t.slice(end, end + 80));
+/**
+ * Czy para „Rzeczownik Tarnowsk*” od pozycji `at` do `end` stoi tam, gdzie pismo wymienia osobę? Tak,
+ * gdy przed rzeczownikiem stoi imię, tytuł („Pani Dąbrowa Tarnowska”, „Panią Dąbrowę Tarnowską”, „Dr
+ * Dąbrowa Tarnowska”), rola osoby albo etykieta osoby z dwukropkiem („Świadek Dąbrowa Tarnowska”,
+ * „Opiekun: Region Tarnowski”), gdy po przymiotniku stoi imię, dane osoby („, PESEL …”, „, ur. …”)
+ * albo pole imienia w następnym wierszu. Rzeczownik bywa wtedy pierwszym członem nazwiska (Dąbrowa,
+ * Kotlina), więc chronienie samego przymiotnika odsłoniłoby część nazwiska. Rola w mianowniku przed
+ * przypadkiem zależnym nie wystarcza: „Pracownik Szpitala Tarnowskiego” to pracownik placówki.
+ */
+function geoAdjPersonCue(t: string, at: number, end: number, adjEnd: string): boolean {
+  const pm = RE_PREV_TOKEN.exec(t.slice(Math.max(0, at - 40), at));
+  if (pm) {
+    const prev = pm[1];
+    const pl = prev.toLowerCase();
+    if (/^\p{Lu}/u.test(prev) && isFirstNameLike(prev)) return true;
+    if (TITLE_WORDS.has(pl) || pl === 'panem' || pl === 'państwa' || pl === 'państwu') return true;
+    const nom = adjEnd === 'i' || adjEnd === 'a' || adjEnd === 'ie';
+    const personRole = PARTY_ROLE_WORDS.has(pl) || RE_TOPONYM_PERSON_ROLE.test(pl) || RE_GEO_ADJ_PERSON_NOUN.test(pl);
+    // w mianowniku po mianowniku także urząd, funkcja albo rzeczownik osobowy („Dyrektor Dąbrowa
+    // Tarnowska”, „Mieszkanka Szpital Tarnowski”): nazwa placówki stałaby tu w dopełniaczu; tak samo
+    // dopełnienie w bierniku albo narzędniku („Prezes Dąbrowę Tarnowską zwolnił”)
+    if ((nom || adjEnd === 'ą') && (personRole || ROLE_WORDS.has(pl) || NOUN_NAME_LEADERS.has(pl))) return true;
+    if (!nom && personRole && !ROLE_NOM_FORMS.has(pl)) return true;
+    if (pm[2] === ':' && (personRole || ROLE_WORDS.has(pl) || pl === 'strona')) return true;
+  }
+  const after = t.slice(end, end + 80);
+  const next = RE_NEXT_CAP_WORD_1SP.exec(after)?.[1];
+  if (next && isFirstNameLike(next)) return true;
+  return RE_PERSON_DATA_AHEAD.test(after) || RE_FIRST_NAME_FIELD_AHEAD.test(after);
 }
 const RE_GEO_ADJ_SURNAME = /(?<![\p{L}\p{N}])(?:(\p{L}+)[ \t]+(Tarnowsk(?:i|a|ie|iego|iej|iemu|im|ą))|(Tarnowsk(?:ie|ich|im|imi))[ \t]+(Gór(?:y|ach|om|ami)?))(?![\p{L}\p{N}])/giu;
 // Postacie historyczne z dwoma imionami w dopełniaczu („za panowania Zygmunta Augusta"): bez kotwicy

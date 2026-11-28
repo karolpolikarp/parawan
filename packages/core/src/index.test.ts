@@ -10651,6 +10651,40 @@ test('„Tarnowski” po placówce zostaje nazwiskiem przy każdej wzmiance o os
   ]);
 });
 
+test('„Rzeczownik Tarnowsk*” po tytule, roli albo z danymi osoby to imię i nazwisko, nie geografia', () => {
+  // rzeczownik bywa pierwszym członem nazwiska (Dąbrowa, Kotlina, Ziemia): chronienie samego
+  // przymiotnika odsłoniłoby część nazwiska
+  masked([
+    ['Pani Dąbrowa Tarnowska złożyła wniosek o zasiłek.', `Pani ${N} złożyła wniosek o zasiłek.`],
+    ['Wezwano Panią Dąbrowę Tarnowską na rozprawę.', `Wezwano Panią ${N} na rozprawę.`],
+    ['Z Panią Dąbrową Tarnowską rozmawiano.', `Z Panią ${N} rozmawiano.`],
+    ['Pani Ziemia Tarnowska złożyła skargę.', `Pani ${N} złożyła skargę.`],
+    ['Pani Kotlina Tarnowska złożyła wniosek.', `Pani ${N} złożyła wniosek.`],
+    ['Pani Dąbrowa Tarnowska. Szpital Tarnowski wypisał ją.', `Pani ${N}. Szpital ${N} wypisał ją.`],
+    ['Wnioskodawczyni Dąbrowa Tarnowska wnosi o zasiłek.', `Wnioskodawczyni Dąbrowa ${N} wnosi o zasiłek.`],
+    ['Skarżąca Dąbrowa Tarnowska nie stawiła się.', `Skarżąca Dąbrowa ${N} nie stawiła się.`],
+    ['Dr Dąbrowa Tarnowska przyjmuje pacjentów.', `Dr Dąbrowa ${N} przyjmuje pacjentów.`],
+    ['Dyrektor Dąbrowa Tarnowska podpisała.', `Dyrektor Dąbrowa ${N} podpisała.`],
+    ['Wnioskodawczyni: Dąbrowa Tarnowska\nPESEL: 44051401359', `Wnioskodawczyni: Dąbrowa ${N}\nPESEL: [PESEL]`],
+    // rola w przypadku zależnym przed parą w tym samym przypadku; pokrewieństwo z dopełniaczem
+    ['Wezwanie pozwanej Dąbrowy Tarnowskiej na rozprawę.', `Wezwanie pozwanej Dąbrowy ${N} na rozprawę.`],
+    ['Matka Dąbrowy Tarnowskiej złożyła wniosek.', `Matka Dąbrowy ${N} złożyła wniosek.`],
+    // placówka w roli osoby bez dwukropka, z danymi osoby albo pod etykietą osoby
+    ['Świadek Szpital Tarnowski zeznał.', `Świadek Szpital ${N} zeznał.`],
+    ['Szpital Tarnowski, PESEL 85010112345, ur. 1985', `Szpital ${N}, PESEL [PESEL], ur. 1985`],
+    ['Okręg Tarnowski, ur. 12.03.1980 r.', `Okręg ${N}, ur. [DATA-URODZENIA] r.`],
+    ['Opiekun: Region Tarnowski', `Opiekun: Region ${N}`],
+    ['Osoba: Ziemia Tarnowska', `Osoba: Ziemia ${N}`],
+  ]);
+  keep([
+    'Mieszkańcy Ziemi Tarnowskiej protestują.',
+    'Urząd w Dąbrowie Tarnowskiej wydał decyzję.',
+    'Gmina Dąbrowa Tarnowska ogłosiła przetarg.',
+    'Pracownik Szpitala Tarnowskiego złożył wniosek.',
+    'Mieszkanka Ziemi Tarnowskiej złożyła wniosek.',
+  ]);
+});
+
 // ── Klasa 1 serii 2: osoba potwierdzona w piśmie zakryta też w innych wzmiankach ──
 test('rozlanie osoby: samo nazwisko w odmianie, wersalikami i z inicjałem', () => {
   masked([
