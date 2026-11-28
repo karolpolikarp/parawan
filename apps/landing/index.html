@@ -368,26 +368,26 @@ npm run build -w anonimizator-web</code></pre>
           <h2>Zmierzona skuteczność</h2>
           <div class="wynik-glowny">
             <p class="duza"><span class="duza-l">98,8%</span> <span class="duza-o">danych do zasłonięcia trafiło za parawan</span></p>
-            <p class="duza-pod">Pomiar na 856 syntetycznych zdaniach. Każdy pasek poniżej to jeden z 1202 fragmentów, które w pomiarze miały zniknąć.</p>
+            <p class="duza-pod">Pomiar na 862 syntetycznych zdaniach. Każdy pasek poniżej to jeden z 1213 fragmentów, które w pomiarze miały zniknąć.</p>
           </div>
           <figure class="rz rz-a">
             <!--IL:RZEDY-A-->
-            <figcaption><span class="kl kl-a" aria-hidden="true"></span>za parawanem: 1187 <span class="kl kl-zly" aria-hidden="true"></span>przeszło: 15</figcaption>
+            <figcaption><span class="kl kl-a" aria-hidden="true"></span>za parawanem: 1198 <span class="kl kl-zly" aria-hidden="true"></span>przeszło: 15</figcaption>
           </figure>
           <figure class="rz rz-b">
-            <h3>Na słońcu miało zostać 1539, zostało 1538</h3>
+            <h3>Na słońcu miało zostać 1551, zostało 1550</h3>
             <!--IL:RZEDY-B-->
-            <figcaption><span class="kl kl-b" aria-hidden="true"></span>zostało: 1538 <span class="kl kl-zly" aria-hidden="true"></span>zasłonięte bez potrzeby: 1</figcaption>
+            <figcaption><span class="kl kl-b" aria-hidden="true"></span>zostało: 1550 <span class="kl kl-zly" aria-hidden="true"></span>zasłonięte bez potrzeby: 1</figcaption>
           </figure>
           <table class="miary" role="table">
             <caption>Wykrywalność, trafność i F1</caption>
             <tbody role="rowgroup">
-              <tr role="row"><th scope="row" role="rowheader">Wykrywalność</th><td class="m-val" role="cell">98,8%</td><td class="m-opis" role="cell">Z 1202 fragmentów, które miały zniknąć, zniknęło 1187.</td></tr>
-              <tr role="row"><th scope="row" role="rowheader">Trafność</th><td class="m-val" role="cell">99,9%</td><td class="m-opis" role="cell">Z 1539 fragmentów, które miały zostać, zostało 1538.</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Wykrywalność</th><td class="m-val" role="cell">98,8%</td><td class="m-opis" role="cell">Z 1213 fragmentów, które miały zniknąć, zniknęło 1198.</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Trafność</th><td class="m-val" role="cell">99,9%</td><td class="m-opis" role="cell">Z 1551 fragmentów, które miały zostać, zostało 1550.</td></tr>
               <tr role="row"><th scope="row" role="rowheader">F1</th><td class="m-val" role="cell">99,3%</td><td class="m-opis" role="cell">Obie miary w jednej liczbie (średnia harmoniczna).</td></tr>
             </tbody>
           </table>
-          <p class="notka">Pomiar na deterministycznym zbiorze 856 syntetycznych zdań (rdzeń <code>anonimizator</code> 0.31.1). Dane w zbiorze są zmyślone, a trafność liczy tylko wskazane fragmenty, więc to przybliżenie. Na zmyślonych pismach urzędowych, których nie użyto do strojenia reguł, za parawan trafia mniej: <strong>78,1% danych w serii 2 i 90,9% w serii 3</strong> (<a href="https://github.com/karolpolikarp/parawan/blob/main/docs/EWALUACJA-SERIA-3.md" target="_blank" rel="noopener noreferrer">docs/EWALUACJA-SERIA-3.md</a>). Metodologia i wszystkie porażki: <a href="https://github.com/karolpolikarp/parawan/blob/main/docs/BENCHMARK.md" target="_blank" rel="noopener noreferrer">docs/BENCHMARK.md</a>.</p>
+          <p class="notka">Pomiar na deterministycznym zbiorze 862 syntetycznych zdań (rdzeń <code>anonimizator</code> 0.31.1). Dane w zbiorze są zmyślone, a trafność liczy tylko wskazane fragmenty, więc to przybliżenie. Na zmyślonych pismach urzędowych, których nie użyto do strojenia reguł, za parawan trafia mniej: <strong>78,1% danych w serii 2 i 90,9% w serii 3</strong> (<a href="https://github.com/karolpolikarp/parawan/blob/main/docs/EWALUACJA-SERIA-3.md" target="_blank" rel="noopener noreferrer">docs/EWALUACJA-SERIA-3.md</a>). Metodologia i wszystkie porażki: <a href="https://github.com/karolpolikarp/parawan/blob/main/docs/BENCHMARK.md" target="_blank" rel="noopener noreferrer">docs/BENCHMARK.md</a>.</p>
         </div>
       </section>
 
@@ -473,7 +473,7 @@ npm run build -w anonimizator-web</code></pre>
             <dt>Czy autor ma dostęp do danych</dt><dd><strong>Nie.</strong> Autor nie otrzymuje żadnych danych i nie ma dostępu do komputerów urzędu. Czy potrzebna jest umowa powierzenia, wpis w rejestrze czynności albo ocena skutków, rozstrzyga inspektor ochrony danych.</dd>
             <dt>Co zostaje na komputerze</dt><dd>W pamięci przeglądarki (localStorage) tylko ustawienia, <strong>bez treści pism</strong>: <code class="klucz">mask-disabled</code> to typy odznaczone w „Co maskować”, <code class="klucz">pseudonyms</code> to tryb „Rozróżniaj osoby”, a <code class="klucz">motion</code> to zatrzymana animacja przykładu. Klucz <code class="klucz">adnotacja</code> z organem i osobą do adnotacji o wyłączeniu jawności powstaje tylko wtedy, gdy pracownik zaznaczy „Pamiętaj organ i osobę na tym komputerze”. Jeśli zasłanianie części danych jest wyłączone, Parawan pokazuje to przy starcie. Wynik trafia do schowka albo do pliku tylko po kliknięciu, a po zamknięciu karty tekst i wynik znikają.</dd>
             <dt>Anonimizacja czy pseudonimizacja</dt><dd>Parawan zastępuje identyfikatory znacznikami, np. <code>[PESEL]</code>. Czy wynik jest anonimowy w rozumieniu motywu 26 RODO, zależy od reszty treści (opis zdarzenia, stanowisko, nazwa małej miejscowości) i ocenia to pracownik, który czyta wynik. W trybie „Rozróżniaj osoby” <strong>wynik to dane spseudonimizowane</strong>.</dd>
-            <dt>Czego Parawan nie rozpozna</dt><dd><span class="ty c-person">Nazwiska</span> spoza słownika, gdy obok nie ma imienia ani słów Pan czy Pani, numeru w nietypowym zapisie i tekstu na skanach. Numeru działki celowo nie zasłania. W pomiarze na 856 syntetycznych zdaniach zniknęło 1187 z 1202 fragmentów, które miały zniknąć, i zostało 1538 z 1539, które miały zostać.</dd>
+            <dt>Czego Parawan nie rozpozna</dt><dd><span class="ty c-person">Nazwiska</span> spoza słownika, gdy obok nie ma imienia ani słów Pan czy Pani, numeru w nietypowym zapisie i tekstu na skanach. Numeru działki celowo nie zasłania. W pomiarze na 862 syntetycznych zdaniach zniknęło 1198 z 1213 fragmentów, które miały zniknąć, i zostało 1550 z 1551, które miały zostać.</dd>
             <dt>Czego nie obejmuje CSP pliku</dt><dd>CSP ogranicza <strong>stronę, a nie przeglądarkę</strong>. Pola z tekstem mają <code>translate="no"</code> i <code>spellcheck="false"</code>, a usługi w chmurze, które przeglądarka uruchamia sama, wyłączają zasady grupy:
               <ul class="zasady">
                 <li>tłumaczenie strony: <code>TranslateEnabled</code> (Edge i Chrome);</li>

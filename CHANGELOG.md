@@ -22,8 +22,10 @@ działają na GitHubie od chwili wypchnięcia tagów.
   wersalikami) i zgadza się z przymiotnikiem w przypadku. Osoba
   dalej znika: „Sędzia Tarnowski”, „Pan Tarnowski”, „Sprawę Tarnowskiego”, „Anna Tarnowska”,
   „Dyrektor szpitala Tarnowski”, „Ziemia Tarnowskiego przeszła na syna” i „Szpital Tarnowski wypisał
-  go”, gdy pismo wymienia osobę o tym nazwisku. Adres „42-600 Tarnowskie Góry” zostaje zakryty jak
-  dotąd.
+  go”, gdy pismo wymienia osobę o tym nazwisku w dowolnej postaci („Pan Tarnowski”, „J. Tarnowski”,
+  „Tarnowski Jan”, „Wnioskodawczyni Tarnowska”, „Państwo Tarnowscy”) albo placówka stoi w polu
+  osoby formularza („Uczestnik: Ośrodek Tarnowski”). Adres „42-600 Tarnowskie Góry” zostaje zakryty
+  jak dotąd.
 
 ## v0.49.0 — 2026-11-27
 

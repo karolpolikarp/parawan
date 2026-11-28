@@ -364,8 +364,9 @@ export function passProtectFictional(ctx: RedactCtx): void {
   // Tarnowskiego”, „STAROSTA TARNOWSKI”) i w „Tarnowskich Górach” to przymiotnik, tak jak „Starosta
   // Krakowski”. Nazwiskiem zostaje: po rzeczowniku małą literą („szpitala Tarnowski”), bez zgody
   // przypadka („Ziemia Tarnowskiego”), z imieniem przed rzeczownikiem albo po przymiotniku („Gmina
-  // Tarnowska Anna”) i po placówce w mianowniku, gdy pismo wymienia osobę o tym nazwisku („Jan
-  // Tarnowski… Szpital Tarnowski wypisał go”). „Pan Starosta Tarnowski” to forma zwracania się do
+  // Tarnowska Anna”) i po placówce w mianowniku, gdy pismo gdziekolwiek wymienia osobę o tym
+  // nazwisku („Pan Tarnowski… Szpital Tarnowski wypisał go”) albo placówka stoi w polu osoby
+  // formularza („Uczestnik: Ośrodek Tarnowski”). „Pan Starosta Tarnowski” to forma zwracania się do
   // starosty, więc jak „Pan Starosta Krakowski” zostaje jawne.
   let tarnowPerson: boolean | undefined;
   ctx.text = ctx.text.replace(RE_GEO_ADJ_SURNAME, (m, head: string | undefined, adj: string | undefined, gAdj: string | undefined, gory: string | undefined, offset: number, t: string) => {
@@ -385,8 +386,8 @@ export function passProtectFictional(ctx: RedactCtx): void {
     const next = RE_NEXT_CAP_WORD_1SP.exec(t.slice(offset + m.length, offset + m.length + 40))?.[1];
     if (next && isFirstNameLike(next)) return m;
     if ((adjEnd === 'i' || adjEnd === 'a') && RE_PLACE_OF_STAY_HEAD.test(head)) {
-      tarnowPerson ??= [...ctx.raw.matchAll(RE_TARNOW_PERSON)].some((x) => isFirstNameLike(x[1]));
-      if (tarnowPerson) return m;
+      tarnowPerson ??= tarnowSurnameInRaw(ctx.raw);
+      if (tarnowPerson || tarnowPersonRecord(t, offset, offset + m.length)) return m;
     }
     return `${m.slice(0, m.length - a.length)}${protectSpan(ctx, a)}`;
   });
@@ -430,7 +431,48 @@ function geoHeadEndings(head: string): string[] | null {
 const TARNOW_GORY_AGREE: Record<string, RegExp> = { ie: /^góry$/, ich: /^gór(?:ach)?$/, im: /^górom$/, imi: /^górami$/ };
 // Placówki i obszary, w których osoba bywa podmiotem zdania („Szpital Tarnowski wypisał go”).
 const RE_PLACE_OF_STAY_HEAD = /^(?:szpital|ośrodek|okręg|obw[oó]d|region|wieś)$/iu;
-const RE_TARNOW_PERSON = /(?<![\p{L}])(\p{Lu}\p{Ll}+)[ \t]+Tarnowsk(?:i|a|iego|iej|iemu|im|ą)(?![\p{L}])/gu;
+// Każde wystąpienie „Tarnowsk*”/„Tarnowsc*” z wielkiej litery (też wersalikami) w oryginalnym piśmie.
+const RE_TARNOW_ANY = /(?<![\p{L}\p{N}])(?:Tarnows[kc]|TARNOWS[KC])\p{L}*(?![\p{L}\p{N}])/gu;
+const RE_WORD_BEFORE = /(\p{L}+)\.?[ \t]+$/u;
+/**
+ * Czy pismo wymienia osobę o nazwisku Tarnowski? Tak, gdy choć jedno wystąpienie z wielkiej litery
+ * nie jest przymiotnikiem: nie stoi po rzeczowniku geografii albo urzędu w zgodnym przypadku i zapisie
+ * (bez imienia obok), nie tworzy „Tarnowskich Gór” i nie jest nazwą ulicy. Każda inna wzmianka
+ * („Pan Tarnowski”, „J. Tarnowski”, „Tarnowski Jan”, „Wnioskodawczyni Tarnowska”, „Państwo
+ * Tarnowscy”, „PAN TARNOWSKI”) liczy się jako osoba, bo wyciek nazwiska jest gorszy od zakrycia nazwy.
+ */
+function tarnowSurnameInRaw(raw: string): boolean {
+  for (const x of raw.matchAll(RE_TARNOW_ANY)) {
+    const w = x[0];
+    const at = x.index;
+    const end = at + w.length;
+    const adjEnd = w.slice('tarnowsk'.length).toLowerCase();
+    const gory = /^[ \t]+(\p{L}+)/u.exec(raw.slice(end, end + 20))?.[1];
+    if (gory && sameCaseStyle(w, gory) && TARNOW_GORY_AGREE[adjEnd]?.test(gory.toLowerCase())) continue;
+    const pm = RE_WORD_BEFORE.exec(raw.slice(Math.max(0, at - 40), at));
+    if (pm) {
+      const pl = pm[1].toLowerCase();
+      // nazwa ulicy („ul. Tarnowska 5”); patron „im. Tarnowskiego” to osoba
+      if (pl !== 'im' && pl !== 'imienia' && RE_STREET_WORD.test(pl)) continue;
+      if (sameCaseStyle(pm[1], w) && geoHeadEndings(pl)?.includes(adjEnd)) {
+        const pStart = at - pm[0].length;
+        const before = RE_PREV_TOKEN.exec(raw.slice(Math.max(0, pStart - 40), pStart))?.[1];
+        const next = RE_NEXT_CAP_WORD_1SP.exec(raw.slice(end, end + 40))?.[1];
+        if (!(before && /^\p{Lu}/u.test(before) && isFirstNameLike(before)) && !(next && isFirstNameLike(next))) continue;
+      }
+    }
+    return true;
+  }
+  return false;
+}
+// Placówka jako wpis osoby w formularzu: rola z dwukropkiem przed nią („Uczestnik: Ośrodek
+// Tarnowski”) albo pole imienia w następnym wierszu („Imię: Jan”).
+const RE_FIRST_NAME_FIELD_AHEAD = /^[^\n]{0,40}\n[ \t]*(?:imi(?:ę|e|ona)|drugie[ \t]+imi[ęe])[ \t]*:/iu;
+function tarnowPersonRecord(t: string, at: number, end: number): boolean {
+  const label = RE_ROLE_LABEL_BEFORE.exec(t.slice(Math.max(0, at - 40), at))?.[1]?.toLowerCase();
+  if (label && (ROLE_WORDS.has(label) || PARTY_ROLE_WORDS.has(label) || RE_TOPONYM_PERSON_ROLE.test(label))) return true;
+  return RE_FIRST_NAME_FIELD_AHEAD.test(t.slice(end, end + 80));
+}
 const RE_GEO_ADJ_SURNAME = /(?<![\p{L}\p{N}])(?:(\p{L}+)[ \t]+(Tarnowsk(?:i|a|ie|iego|iej|iemu|im|ą))|(Tarnowsk(?:ie|ich|im|imi))[ \t]+(Gór(?:y|ach|om|ami)?))(?![\p{L}\p{N}])/giu;
 // Postacie historyczne z dwoma imionami w dopełniaczu („za panowania Zygmunta Augusta"): bez kotwicy
 // osoby za parą to nie strona pisma.

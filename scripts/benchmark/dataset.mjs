@@ -1493,6 +1493,14 @@ export function buildDataset() {
   // po roli osoby, tytule i imieniu nazwisko.
   neg('Starosta Tarnowski wydał decyzję. Rada Powiatu Tarnowskiego i Diecezja Tarnowska. W Tarnowskich Górach jest kopalnia.', ['Starosta Tarnowski', 'Powiatu Tarnowskiego', 'Diecezja Tarnowska', 'Tarnowskich Górach']);
   oso('Sędzia Tarnowski oddalił powództwo. Sprawę Tarnowskiego przekazano dalej.', ['Tarnowski', 'Tarnowskiego'], ['Sędzia', 'Sprawę']);
+  // placówka z „Tarnowski” zostaje nazwiskiem, gdy pismo wymienia osobę o tym nazwisku w dowolnej
+  // postaci albo placówka stoi w polu osoby formularza
+  oso('Pan Tarnowski, Szpital Tarnowski, ul. Lwowska 178a.', ['Pan Tarnowski', 'Szpital Tarnowski'], ['Pan', 'Szpital']);
+  oso('J. Tarnowski zgłosił się. Szpital Tarnowski wypisał go 3 maja.', ['J. Tarnowski', 'Szpital Tarnowski'], ['Szpital', '3 maja']);
+  oso('Tarnowski Jan zgłosił się. Szpital Tarnowski wypisał go 3 maja.', ['Tarnowski Jan', 'Szpital Tarnowski'], ['Szpital', '3 maja']);
+  oso('adw. Tarnowski reprezentuje okręg. Okręg Tarnowski złożył apelację.', ['adw. Tarnowski', 'Okręg Tarnowski'], ['adw.', 'Okręg']);
+  oso('Wnioskodawczyni Tarnowska mieszka na wsi. Wieś Tarnowska udzieliła jej pomocy.', ['Wnioskodawczyni Tarnowska', 'Wieś Tarnowska'], ['Wieś', 'udzieliła']);
+  oso('Uczestnik: Ośrodek Tarnowski\nImię: Jan', ['Ośrodek Tarnowski'], ['Uczestnik', 'Ośrodek']);
 
   // ── Kontrola spójności zbioru ──
   const ids = new Set();

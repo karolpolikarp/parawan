@@ -91,8 +91,8 @@ CZEGO PARAWAN NIE ZROBI
   Zasłania też dane, które w BIP zwykle zostają jawne, np. nazwiska
   urzędników pod pismem i znak sprawy. Nie zmienia oryginalnego pliku.
 
-  W pomiarze na 856 syntetycznych zdaniach zniknęło 1187 z 1202 fragmentów,
-  które miały zniknąć (98,8%), i zostało 1538 z 1539, które miały zostać
+  W pomiarze na 862 syntetycznych zdaniach zniknęło 1198 z 1213 fragmentów,
+  które miały zniknąć (98,8%), i zostało 1550 z 1551, które miały zostać
   (99,9%). Metodologia: docs/BENCHMARK.md w repozytorium.
 
 DO OCENY INSPEKTORA OCHRONY DANYCH

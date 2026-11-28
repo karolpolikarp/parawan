@@ -10624,6 +10624,33 @@ test('„Tarnowski” po urzędzie i w geografii to przymiotnik, po roli osoby i
   ]);
 });
 
+test('„Tarnowski” po placówce zostaje nazwiskiem przy każdej wzmiance o osobie w piśmie i w polu osoby', () => {
+  const Z = '[DANE O ZDROWIU]';
+  masked([
+    ['Pan Tarnowski przebywał w szpitalu. Szpital Tarnowski wypisał go 3 maja.', `Pan ${N} przebywał ${Z}. Szpital ${N} wypisał go 3 maja.`],
+    ['Tarnowski Jan przebywał w szpitalu. Szpital Tarnowski wypisał go 3 maja.', `${N} przebywał ${Z}. Szpital ${N} wypisał go 3 maja.`],
+    ['J. Tarnowski przebywał w szpitalu. Szpital Tarnowski wypisał go 3 maja.', `J. ${N} przebywał ${Z}. Szpital ${N} wypisał go 3 maja.`],
+    ['Pacjent Tarnowski przebywał na oddziale. Szpital Tarnowski wypisał go 3 maja.', `Pacjent ${N} przebywał na oddziale. Szpital ${N} wypisał go 3 maja.`],
+    ['adw. Tarnowski reprezentuje okręg. Okręg Tarnowski złożył apelację.', `adw. ${N} reprezentuje okręg. Okręg ${N} złożył apelację.`],
+    ['Wnioskodawczyni Tarnowska mieszka na wsi. Wieś Tarnowska udzieliła jej pomocy.', `${N} mieszka na wsi. Wieś ${N} udzieliła jej pomocy.`],
+    ['Pan Tarnowski, Szpital Tarnowski, ul. Lwowska 178a.', `Pan ${N}, Szpital ${N}, ${A}.`],
+    ['Uczestnik: Ośrodek Tarnowski\nImię: Jan', `Uczestnik: Ośrodek ${N}\nImię: ${N}`],
+    ['Państwo Tarnowscy przyjechali. Szpital Tarnowski przyjął ich.', `Państwo ${N} przyjechali. Szpital ${N} przyjął ich.`],
+    // wersaliki „PAN TARNOWSKI” to osobna znana luka (jak na main); tu liczy się, że placówka nie odsłania nazwiska
+    ['PAN TARNOWSKI zgłosił się. Szpital Tarnowski wypisał go.', `PAN TARNOWSKI zgłosił się. Szpital ${N} wypisał go.`],
+    // przymiotnik w geografii obok osoby: nazwa zostaje, osoba znika
+    ['Ziemia Tarnowska słynie z sadów. Pan Tarnowski też.', `Ziemia Tarnowska słynie z sadów. Pan ${N} też.`],
+    // ulica i nazwa urzędu to nie osoba
+    ['Mieszka przy ul. Tarnowskiej 5. Szpital Tarnowski przyjmuje pacjentów.', `Mieszka przy ${A}. Szpital Tarnowski przyjmuje pacjentów.`],
+  ]);
+  keep([
+    'Starosta Tarnowski wydał decyzję. Szpital Tarnowski przyjmuje pacjentów.',
+    'Wyjazd do Tarnowskich Gór. Szpital Tarnowski przyjmuje pacjentów.',
+    'Ziemia Tarnowska i Diecezja Tarnowska. Pogórze Tarnowskie. Szpital Tarnowski przyjmuje pacjentów.',
+    'Adres: Ośrodek Tarnowski, sala 3.',
+  ]);
+});
+
 // ── Klasa 1 serii 2: osoba potwierdzona w piśmie zakryta też w innych wzmiankach ──
 test('rozlanie osoby: samo nazwisko w odmianie, wersalikami i z inicjałem', () => {
   masked([
