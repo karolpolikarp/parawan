@@ -115,7 +115,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 - 2026-11-28, przegląd `/powrot` (`STATUS.md`): produkcja v0.49.0 działa, suma pliku zgodna
   z Release. PR #30 Dependabota scalony (Playwright 1.65.1). Test czasu G7 padł na CI z przeciążenia
   planisty: poprawka pomiaru w PR #38 (Backlog 15). Kotwica czasu startu = v0.49.0 (Backlog 1).
-  Gałąź „tarnowski” porzucona decyzją właściciela (Backlog 3).
+  Gałąź „tarnowski” porzucona decyzją właściciela (Backlog 3). Handoff: `docs/handoff-2026-11-28.md`.
 - v0.49.0 (2026-11-27, PR #37): nowy landing „Sosna o poranku” (wariant „u”) i paleta „u”
   w znacznikach aplikacji; rdzeń bez zmian (0.31.1). Ustalenia wyglądu i tonu: `DESIGN.md`,
   teksty bezosobowo. `og.png` z `scripts/og/generate.mjs` (hasło z h1). Próbki poza repo
