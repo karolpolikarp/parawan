@@ -69,6 +69,6 @@ kotwica czasu startu v0.49.0 według handoffu.
 2. #13 PR #30: CI po ponowieniu zielone, scalony, CI na `main` zielone. `$schema` biome na 2.6.9.
 3. #3 „tarnowski”: gałąź scalona z `main` (merge, bez przepisywania historii), 3 rundy poprawek,
    wypchnięta bez PR. Jeden sceptyk dalej na „nie”: wyciek, gdy „Dąbrowa”, „Kotlina” albo „Ziemia”
-   jest w piśmie nazwiskiem. Do decyzji właściciela.
+   jest w piśmie nazwiskiem. Decyzja właściciela: gałąź porzucona, zostaje stan z `main`.
 4. #1 Kotwica czasu startu v0.49.0: pary wobec v0.48.2, stosunki 0,99–1,00, wpis
    w `scripts/perf/kalibracja.json` (Playwright 1.65.1).

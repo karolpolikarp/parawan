@@ -114,7 +114,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 - 2026-11-28, przegląd `/powrot` (`STATUS.md`): produkcja v0.49.0 działa, suma pliku zgodna
   z Release. PR #30 Dependabota scalony (Playwright 1.65.1). Test czasu G7 padł na CI z przeciążenia
   planisty: poprawka pomiaru w PR #38 (Backlog 15). Kotwica czasu startu = v0.49.0 (Backlog 1).
-  Gałąź „tarnowski” scalona z `main`, ale ma otwarty wyciek (Backlog 3), bez PR.
+  Gałąź „tarnowski” porzucona decyzją właściciela (Backlog 3).
 - v0.49.0 (2026-11-27, PR #37): nowy landing „Sosna o poranku” (wariant „u”) i paleta „u”
   w znacznikach aplikacji; rdzeń bez zmian (0.31.1). Ustalenia wyglądu i tonu: `DESIGN.md`,
   teksty bezosobowo. `og.png` z `scripts/og/generate.mjs` (hasło z h1). Próbki poza repo
@@ -160,9 +160,12 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 1. Landing „Sosna o poranku” i paleta „u”: wydane w v0.49.0 (2026-11-27). Kotwica czasu startu
    v0.49.0 wpisana 2026-11-28 (pary wobec v0.48.2, stosunki 0,99–1,00, Playwright 1.65.1).
 2. Część „Właściciel” z `docs/WYDANIE.md` dla v0.49.0 i strona na prawdziwym iPhonie/Safari.
-3. „tarnowski” w słowniku nazwisk i na liście przymiotników: rozróżnienie przez regułę kontekstową
-   (nazwa instytucji lub geografii po przymiotniku, np. „Starosta Tarnowski”, „Ziemia Tarnowska”).
-   Usunięcie ze słownika dawało wycieki („Sędzia Tarnowski”), cofnięte w 380586a.
+3. „tarnowski”: zamknięte 2026-11-28 decyzją właściciela, gałąź `fix/tarnowski-przymiotnik`
+   porzucona. Reguła kontekstowa po 3 rundach audytu dalej dawała wyciek („Pani Dąbrowa … do
+   [IMIĘ I NAZWISKO] Tarnowskiej”), urosła do ok. 190 linii pod jeden wyraz, a w 250 pismach
+   testowych nie ma „Tarnowsk*”. Zostaje stan z `main`: nazwisko zawsze zakryte, „Ziemia Tarnowska”
+   bywa nadmaskowana. Organ terytorialny („Starosta Tarnowski”) jest jawny dzięki ogólnej regule
+   z `main`. Nie wracać do reguły pod jeden wyraz (pamięć `systemowo-nie-pojedyncze-przypadki`).
 4. Publikacja npm z komputera autora (2FA): `npm login`, potem `npm publish -w anonimizator`
    i `npm publish -w parawan`. 0.29.14 i 0.30.0 nie wyszły; publikować od razu 0.31.1 (v0.48.1).
    Powrót: `npm view anonimizator version`.
@@ -191,8 +194,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     klasa W7 serii 3, ROADMAP poz. 28).
 13. PR #30 Dependabota: scalony 2026-11-28 (biome 2.6.9, nowe reguły tylko w nursery; axe-core
     4.14.1, playwright 1.65.1, vite 8.3.8). `$schema` w `biome.json` podbity na 2.6.9.
-14. Sprzątanie zdalnych gałęzi: `docs/stan-po-serii-3`, `feat/landing-sosna` (scalone) i 3 gałęzie
-    Dependabota po zamkniętych PR.
+14. Sprzątanie zdalnych gałęzi: `docs/stan-po-serii-3`, `feat/landing-sosna` (scalone), gałęzie
+    Dependabota po zamkniętych PR i porzucona `fix/tarnowski-przymiotnik` (Backlog 3).
 15. Progi czasu w testach: zrobione 2026-11-23 (PR #34, w `main`). Wszystkie testy z progiem
     czasu w rdzeniu (`index.test.ts`, `zdrowie.test.ts`) i web (`spans`, `docx`, `docx-inventory`)
     mierzą przez `packages/core/src/pomiar-czasu.ts` (`bestTimes` z dopomiarowaniem, `fastestMs`),
@@ -203,12 +206,6 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     `publikacja.test.ts` „adnotacja i protokół…”: ponad 90% czasu to ok. 1700 wywołań redactPII
     na zbiorze benchmarku, więc jawny limit 60 s z uzasadnieniem. Zostało: obserwować CI po scaleniu
     (jeśli test czasu padnie mimo dopomiarowania, zapisać stosunek i liczbę rund).
-Uwaga do 3: gałąź `fix/tarnowski-przymiotnik` scalona z `main` 2026-11-28 (merge, bez rebase)
-i poprawiona w 3 rundach audytu, bez PR. Otwarty wyciek: gdy „Dąbrowa”, „Kotlina” albo „Ziemia”
-jest w piśmie nazwiskiem („Pani Dąbrowa … do Dąbrowy Tarnowskiej”), gałąź daje
-„[IMIĘ I NAZWISKO] Tarnowskiej”, a `main` zakrywa całą parę. Reguła urosła do ok. 190 linii
-pod jeden wyraz, a w 250 pismach testowych nie ma ani jednego „Tarnowsk*”. Decyzja właściciela:
-porzucić gałąź albo zawęzić regułę do rzeczowników, które nie bywają nazwiskiem.
 
 ## Znane problemy
 
@@ -218,7 +215,8 @@ porzucić gałąź albo zawęzić regułę do rzeczowników, które nie bywają 
 - Login w ścieżce URL typu `/user/akowalski` przechodzi jawny (ROADMAP poz. 15).
 - Próg względny czasu startu nieblokujący do pomiaru CV na CI (job `start` z
   `continue-on-error`, `scripts/perf/README.md`).
-- „tarnowski” bywa nazwiskiem i przymiotnikiem (Backlog 3).
+- „tarnowski” jest zawsze maskowany jako nazwisko także jako przymiotnik („Ziemia Tarnowska”),
+  poza organem terytorialnym; świadomie (Backlog 3).
 - Procedura „Niebieskiej Karty” zostaje jawna („Pani Nowak jest objęta procedurą Niebieskiej
   Karty.”: osoba zakryta, fakt procedury nie). Nie podpinać pod `[DANE O ZDROWIU]`; plan nowego
   typu z kotwicą w ROADMAP poz. 28.
