@@ -2,7 +2,7 @@
 
 - **Data uruchomienia:** 2026-11-28
 - **Wersja rdzenia (`anonimizator`):** 0.31.1
-- **Zbiór ewaluacyjny:** 865 syntetycznych zdań (deterministyczny, seed `20260704`), 1217 elementów do zamaskowania (mustMask), 1557 elementów do zachowania (mustKeep)
+- **Zbiór ewaluacyjny:** 868 syntetycznych zdań (deterministyczny, seed `20260704`), 1220 elementów do zamaskowania (mustMask), 1563 elementów do zachowania (mustKeep)
 - **Reprodukcja:** `npm run build -w anonimizator && node scripts/benchmark/run.mjs`
 
 ## Metodologia
@@ -20,7 +20,7 @@ Wszystkie identyfikatory w zbiorze mają **poprawne sumy kontrolne** policzone w
 (PESEL, NIP, REGON, IBAN mod-97, nr dowodu), a negatywy zawierają m.in. ciągi o celowo
 **błędnych** sumach kontrolnych, które silnik ma zostawić w spokoju.
 
-Liczności kategorii: osoby-podstawowe: 97, osoby-odmiana: 81, osoby-rzadkie: 28, strukturalne: 308, negatywy: 320, osoby-rzadkie-ner: 19, osoby-slownik: 12.
+Liczności kategorii: osoby-podstawowe: 97, osoby-odmiana: 83, osoby-rzadkie: 28, strukturalne: 308, negatywy: 321, osoby-rzadkie-ner: 19, osoby-slownik: 12.
 
 ### Warstwy
 
@@ -33,7 +33,7 @@ Liczności kategorii: osoby-podstawowe: 97, osoby-odmiana: 81, osoby-rzadkie: 28
 
 | Warstwa | Recall (łącznie) | Precision-proxy (łącznie) | F1 | Porażki (przypadki) | Czas | Wynik ≠ core |
 |---|---|---|---|---|---|---|
-| T0+T1 core | 98.8% (1202/1217) | 99.9% (1556/1557) | 99.3% | 16 | 1.3 s | — |
+| T0+T1 core | 98.8% (1205/1220) | 99.9% (1562/1563) | 99.3% | 16 | 1.2 s | — |
 
 F1 liczone jako średnia harmoniczna recall i precision-proxy (łącznie po wszystkich kategoriach
 z oboma rodzajami elementów; kategoria „negatywy" nie ma recall, więc nie wchodzi do składowej recall).

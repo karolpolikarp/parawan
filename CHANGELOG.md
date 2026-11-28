@@ -21,15 +21,19 @@ działają na GitHubie od chwili wypchnięcia tagów.
   i w „Tarnowskich Górach” to przymiotnik, gdy rzeczownik stoi wielką literą (albo oba wyrazy
   wersalikami) i zgadza się z przymiotnikiem w przypadku. Osoba
   dalej znika: „Sędzia Tarnowski”, „Pan Tarnowski”, „Sprawę Tarnowskiego”, „Anna Tarnowska”,
-  „Dyrektor szpitala Tarnowski”, „Ziemia Tarnowskiego przeszła na syna” i „Szpital Tarnowski wypisał
-  go”, gdy pismo wymienia osobę o tym nazwisku w dowolnej postaci („Pan Tarnowski”, „J. Tarnowski”,
+  „Dyrektor szpitala Tarnowski”, „Ziemia Tarnowskiego przeszła na syna”, a każda nazwa z „Tarnowsk*”
+  („Szpital Tarnowski wypisał go”, „Ziemia Tarnowska”) też znika, gdy pismo wymienia osobę o tym
+  nazwisku w dowolnej postaci („Pan Tarnowski”, „Pani Dąbrowa Tarnowska”, „J. Tarnowski”,
   „Tarnowski Jan”, „Wnioskodawczyni Tarnowska”, „Państwo Tarnowscy”) albo placówka stoi w polu
   osoby formularza („Uczestnik: Ośrodek Tarnowski”). Para z tytułem, rolą osoby albo danymi osoby
   to imię i nazwisko, bo rzeczownik bywa pierwszym członem nazwiska: „Pani Dąbrowa Tarnowska”,
   „Wezwano Panią Dąbrowę Tarnowską”, „Skarżąca Dąbrowa Tarnowska”, „Dr Dąbrowa Tarnowska”, „wezwanie
   pozwanej Dąbrowy Tarnowskiej”, „Świadek Szpital Tarnowski”, „Opiekun: Region Tarnowski”, „Szpital
-  Tarnowski, PESEL …” znikają jak dotąd. „Mieszkańcy Ziemi Tarnowskiej” (dopełniacz) też zostają
-  jawni. Adres „42-600 Tarnowskie Góry” zostaje zakryty jak dotąd.
+  Tarnowski, PESEL …” znikają jak dotąd. „Dąbrowa” i „Kotlina”, które bywają nazwiskiem, zostawiają
+  „Tarnowską” jawną tylko z oznaką miejsca przed nimi („w Dąbrowie Tarnowskiej”, „do Dąbrowy
+  Tarnowskiej”, „Gmina Dąbrowa Tarnowska”, „33-200 Dąbrowa Tarnowska”, „Dąbrowa Tarnowska, dnia …”);
+  bez niej („Poszkodowana Dąbrowa Tarnowska”, „Podpis: Dąbrowa Tarnowska”) nazwisko znika jak
+  dotąd. „Mieszkańcy Ziemi Tarnowskiej” (dopełniacz) też zostają jawni. Adres „42-600 Tarnowskie Góry” zostaje zakryty jak dotąd.
 
 ## v0.49.0 — 2026-11-27
 

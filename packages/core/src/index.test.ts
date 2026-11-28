@@ -10607,7 +10607,9 @@ test('„Tarnowski” po urzędzie i w geografii to przymiotnik, po roli osoby i
     ['Wniosek złożyła Anna Tarnowska.', `Wniosek złożyła ${N}.`],
     ['Rozmawiałem z Tarnowskim o umowie.', `Rozmawiałem z ${N} o umowie.`],
     ['Wójt Gminy Tarnowskiej Jan Kowalski podpisał.', `Wójt Gminy Tarnowskiej ${N} podpisał.`],
-    ['Kierownik Ośrodka Tarnowskiego, Adam Tarnowski.', `Kierownik Ośrodka Tarnowskiego, ${N}.`],
+    // osoba o tym nazwisku w piśmie: przymiotnik po każdym rzeczowniku zakryty jak na main
+    // („Ośrodek Tarnowskiego” bywa też ośrodkiem tej osoby)
+    ['Kierownik Ośrodka Tarnowskiego, Adam Tarnowski.', `Kierownik Ośrodka ${N}, ${N}.`],
     ['Jan Kowalski, ul. Polna 3, 42-600 Tarnowskie Góry', `${N}, ${A}, [KOD-POCZTOWY] ${C}`],
     // rzeczownik małą literą przed nazwiskiem: rola albo miejsce pobytu osoby, nie nazwa urzędu
     ['Pracownik ośrodka Tarnowski nie stawił się.', `Pracownik ośrodka ${N} nie stawił się.`],
@@ -10638,8 +10640,8 @@ test('„Tarnowski” po placówce zostaje nazwiskiem przy każdej wzmiance o os
     ['Państwo Tarnowscy przyjechali. Szpital Tarnowski przyjął ich.', `Państwo ${N} przyjechali. Szpital ${N} przyjął ich.`],
     // wersaliki „PAN TARNOWSKI” to osobna znana luka (jak na main); tu liczy się, że placówka nie odsłania nazwiska
     ['PAN TARNOWSKI zgłosił się. Szpital Tarnowski wypisał go.', `PAN TARNOWSKI zgłosił się. Szpital ${N} wypisał go.`],
-    // przymiotnik w geografii obok osoby: nazwa zostaje, osoba znika
-    ['Ziemia Tarnowska słynie z sadów. Pan Tarnowski też.', `Ziemia Tarnowska słynie z sadów. Pan ${N} też.`],
+    // osoba o tym nazwisku w piśmie zakrywa przymiotnik po każdym rzeczowniku, jak na main
+    ['Ziemia Tarnowska słynie z sadów. Pan Tarnowski też.', `Ziemia ${N} słynie z sadów. Pan ${N} też.`],
     // ulica i nazwa urzędu to nie osoba
     ['Mieszka przy ul. Tarnowskiej 5. Szpital Tarnowski przyjmuje pacjentów.', `Mieszka przy ${A}. Szpital Tarnowski przyjmuje pacjentów.`],
   ]);
@@ -10675,11 +10677,35 @@ test('„Rzeczownik Tarnowsk*” po tytule, roli albo z danymi osoby to imię i 
     ['Okręg Tarnowski, ur. 12.03.1980 r.', `Okręg ${N}, ur. [DATA-URODZENIA] r.`],
     ['Opiekun: Region Tarnowski', `Opiekun: Region ${N}`],
     ['Osoba: Ziemia Tarnowska', `Osoba: Ziemia ${N}`],
+    // kolejna goła wzmianka o osobie rozpoznanej wcześniej w piśmie
+    ['Pani Dąbrowa Tarnowska złożyła wniosek. Dąbrowa Tarnowska wskazała, że mieszka sama.', `Pani ${N} złożyła wniosek. Dąbrowa ${N} wskazała, że mieszka sama.`],
+    ['Świadek Dąbrowa Tarnowska, PESEL 85010112345. Dąbrowa Tarnowska zeznała.', `Świadek Dąbrowa ${N}, PESEL [PESEL]. Dąbrowa ${N} zeznała.`],
+    ['Pani Kotlina Tarnowska złożyła wniosek. Kotlina Tarnowska nie stawiła się.', `Pani ${N} złożyła wniosek. Kotlina ${N} nie stawiła się.`],
+    ['Pani Ziemia Tarnowska złożyła wniosek. Ziemia Tarnowska nie stawiła się.', `Pani ${N} złożyła wniosek. Ziemia ${N} nie stawiła się.`],
+    // Dąbrowa i Kotlina bez kotwicy geografii przed nimi zostają nazwiskiem przy każdej roli,
+    // etykiecie i danych osoby, także spoza list kotwic osoby
+    ['adw. Dąbrowa Tarnowska reprezentuje powoda.', `adw. Dąbrowa ${N} reprezentuje powoda.`],
+    ['Poszkodowana Dąbrowa Tarnowska doznała obrażeń.', `Poszkodowana Dąbrowa ${N} doznała obrażeń.`],
+    ['Uczestniczka postępowania Dąbrowa Tarnowska wniosła apelację.', `Uczestniczka postępowania Dąbrowa ${N} wniosła apelację.`],
+    ['Dąbrowa Tarnowska, tel. 600 100 200', `Dąbrowa ${N}, tel. [TELEFON]`],
+    ['Dąbrowa Tarnowska\nPESEL: 85010112345', `Dąbrowa ${N}\nPESEL: [PESEL]`],
+    ['Sporządziła: Dąbrowa Tarnowska', `Sporządziła: Dąbrowa ${N}`],
+    ['Z poważaniem\nDąbrowa Tarnowska', `Z poważaniem\nDąbrowa ${N}`],
+    ['Ja, Dąbrowa Tarnowska, oświadczam, że mieszkam sama.', `Ja, Dąbrowa ${N}, oświadczam, że mieszkam sama.`],
+    ['Upoważniam Dąbrowę Tarnowską do odbioru.', `Upoważniam Dąbrowę ${N} do odbioru.`],
+    ['Stawili się: Jan Kowalski, Dąbrowa Tarnowska.', `Stawili się: ${N}, Dąbrowa ${N}.`],
+    ['Spotkałem się z Dąbrową Tarnowską.', `Spotkałem się z Dąbrową ${N}.`],
+    ['Dąbrowa Tarnowska to miasto w Małopolsce.', `Dąbrowa ${N} to miasto w Małopolsce.`],
   ]);
   keep([
     'Mieszkańcy Ziemi Tarnowskiej protestują.',
     'Urząd w Dąbrowie Tarnowskiej wydał decyzję.',
     'Gmina Dąbrowa Tarnowska ogłosiła przetarg.',
+    'Jadę do Dąbrowy Tarnowskiej.',
+    'Wyjazd z Dąbrowy Tarnowskiej o 8.',
+    'Dom pod Dąbrową Tarnowską.',
+    'Dąbrowa Tarnowska, dnia 5 maja 2024 r.',
+    'Urząd Miejski w Dąbrowie Tarnowskiej',
     'Pracownik Szpitala Tarnowskiego złożył wniosek.',
     'Mieszkanka Ziemi Tarnowskiej złożyła wniosek.',
   ]);

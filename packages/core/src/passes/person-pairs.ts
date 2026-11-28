@@ -364,10 +364,14 @@ export function passProtectFictional(ctx: RedactCtx): void {
   // Tarnowskiego”, „STAROSTA TARNOWSKI”) i w „Tarnowskich Górach” to przymiotnik, tak jak „Starosta
   // Krakowski”. Nazwiskiem zostaje: po rzeczowniku małą literą („szpitala Tarnowski”), bez zgody
   // przypadka („Ziemia Tarnowskiego”), z imieniem przed rzeczownikiem albo po przymiotniku („Gmina
-  // Tarnowska Anna”) i po placówce w mianowniku, gdy pismo gdziekolwiek wymienia osobę o tym
-  // nazwisku („Pan Tarnowski… Szpital Tarnowski wypisał go”) albo placówka stoi w polu osoby
-  // formularza („Uczestnik: Ośrodek Tarnowski”). „Pan Starosta Tarnowski” to forma zwracania się do
-  // starosty, więc jak „Pan Starosta Krakowski” zostaje jawne.
+  // Tarnowska Anna”), w polu osoby formularza („Uczestnik: Ośrodek Tarnowski”) i wszędzie, gdy
+  // pismo gdziekolwiek wymienia osobę o tym nazwisku („Pan Tarnowski… Szpital Tarnowski wypisał
+  // go”, „Pani Dąbrowa Tarnowska… Dąbrowa Tarnowska wskazała”). Rzeczownik, który bywa członem
+  // nazwiska (Dąbrowa, Kotlina), chroni przymiotnik tylko z kotwicą geografii przed nim („w Dąbrowie
+  // Tarnowskiej”, „Gmina Dąbrowa Tarnowska”, „33-200 Dąbrowa Tarnowska”); bez niej para zostaje
+  // nazwiskiem jak na main, bo listy kotwic osoby (ról, tytułów, etykiet) nie da się domknąć.
+  // „Pan Starosta Tarnowski” to forma zwracania się do starosty, więc jak „Pan Starosta Krakowski”
+  // zostaje jawne.
   let tarnowPerson: boolean | undefined;
   ctx.text = ctx.text.replace(RE_GEO_ADJ_SURNAME, (m, head: string | undefined, adj: string | undefined, gAdj: string | undefined, gory: string | undefined, offset: number, t: string) => {
     const a = adj ?? gAdj ?? '';
@@ -381,11 +385,10 @@ export function passProtectFictional(ctx: RedactCtx): void {
     }
     const ends = geoHeadEndings(head.toLowerCase());
     if (!ends?.includes(adjEnd)) return m;
+    if (RE_NAME_LIKE_GEO_HEAD.test(head) && !geoAnchorBefore(t, offset, offset + m.length, head.toLowerCase(), adjEnd)) return m;
     if (geoAdjPersonCue(t, offset, offset + m.length, adjEnd)) return m;
-    if ((adjEnd === 'i' || adjEnd === 'a') && RE_PLACE_OF_STAY_HEAD.test(head)) {
-      tarnowPerson ??= tarnowSurnameInRaw(ctx.raw);
-      if (tarnowPerson) return m;
-    }
+    tarnowPerson ??= tarnowSurnameInRaw(ctx.raw);
+    if (tarnowPerson) return m;
     return `${m.slice(0, m.length - a.length)}${protectSpan(ctx, a)}`;
   });
 }
@@ -427,8 +430,35 @@ function geoHeadEndings(head: string): string[] | null {
   return null;
 }
 const TARNOW_GORY_AGREE: Record<string, RegExp> = { ie: /^góry$/, ich: /^gór(?:ach)?$/, im: /^górom$/, imi: /^górami$/ };
-// Placówki i obszary, w których osoba bywa podmiotem zdania („Szpital Tarnowski wypisał go”).
-const RE_PLACE_OF_STAY_HEAD = /^(?:szpital|ośrodek|okręg|obw[oó]d|region|wieś)$/iu;
+// Rzeczowniki geografii, które bywają też nazwiskiem albo jego członem („Dąbrowa Tarnowska” to
+// i miasto, i nazwisko dwuczłonowe bez łącznika).
+const RE_NAME_LIKE_GEO_HEAD = /^(?:dąbrow|kotlin)\p{L}*$/iu;
+// Kotwice geografii przed rzeczownikiem: przyimek z miejscownikiem albo dopełniaczem („w Dąbrowie
+// Tarnowskiej”, „do Dąbrowy Tarnowskiej”), z narzędnikiem („pod Dąbrową Tarnowską”), rzeczownik
+// jednostki albo miejscowości („Gmina Dąbrowa Tarnowska”, „miasta Dąbrowa Tarnowska”), skrót
+// adresu („zam. Dąbrowa Tarnowska”), kod pocztowy i miejscowość z datą na początku wiersza. Bez
+// „z/od/na/dla” z narzędnikiem albo biernikiem („z Dąbrową Tarnowską”), bo tam stoi zwykle osoba.
+const RE_GEO_PREP_LOC = /^(?:w|we)$/u;
+const RE_GEO_PREP_GEN = /^(?:do|z|ze|koło|k|spod|okolic\p{L}*|pobliżu|niedaleko)$/u;
+const RE_GEO_PREP_INSTR = /^(?:pod|nad)$/u;
+const RE_GEO_UNIT_NOUN =
+  /^(?:gmin\p{L}*|miast(?:o|a|u|em)|mieście|miejscowoś\p{L}*|sołectw\p{L}*|parafi\p{L}*|teren\p{L}*|rejon\p{L}*|obszar\p{L}*|osiedl\p{L}*|wieś|wsi|zam|poczta|poczty)$/iu;
+const RE_POSTCODE_BEFORE = /(?<!\d)\d{2}-\d{3}[ \t]+$/u;
+const RE_PLACE_DATE_AFTER = /^,?[ \t]*(?:dnia|dn\.)[ \t]/u;
+const RE_LINE_START_BEFORE = /(?:^|\n)[ \t]*$/u;
+/** Czy przed rzeczownikiem `head` pary od `at` do `end` stoi kotwica geografii zgodna z przypadkiem pary? */
+function geoAnchorBefore(t: string, at: number, end: number, head: string, adjEnd: string): boolean {
+  const before = t.slice(Math.max(0, at - 40), at);
+  if (RE_POSTCODE_BEFORE.test(before)) return true;
+  if (RE_LINE_START_BEFORE.test(before) && RE_PLACE_DATE_AFTER.test(t.slice(end, end + 12))) return true;
+  const pm = RE_WORD_BEFORE.exec(before);
+  if (!pm) return false;
+  const pl = pm[1].toLowerCase();
+  if (RE_GEO_UNIT_NOUN.test(pl)) return true;
+  // „w Dąbrowie” (miejscownik na -ie), „do Dąbrowy” (dopełniacz na -y)
+  if (adjEnd === 'iej' && (/ie$/u.test(head) ? RE_GEO_PREP_LOC : RE_GEO_PREP_GEN).test(pl)) return true;
+  return adjEnd === 'ą' && RE_GEO_PREP_INSTR.test(pl);
+}
 // Każde wystąpienie „Tarnowsk*”/„Tarnowsc*” z wielkiej litery (też wersalikami) w oryginalnym piśmie.
 const RE_TARNOW_ANY = /(?<![\p{L}\p{N}])(?:Tarnows[kc]|TARNOWS[KC])\p{L}*(?![\p{L}\p{N}])/gu;
 const RE_WORD_BEFORE = /(\p{L}+)\.?[ \t]+$/u;
@@ -452,7 +482,14 @@ function tarnowSurnameInRaw(raw: string): boolean {
       const pl = pm[1].toLowerCase();
       // nazwa ulicy („ul. Tarnowska 5”); patron „im. Tarnowskiego” to osoba
       if (pl !== 'im' && pl !== 'imienia' && RE_STREET_WORD.test(pl)) continue;
-      if (sameCaseStyle(pm[1], w) && geoHeadEndings(pl)?.includes(adjEnd) && !geoAdjPersonCue(raw, at - pm[0].length, end, adjEnd)) continue;
+      const headAt = at - pm[0].length;
+      if (
+        sameCaseStyle(pm[1], w) &&
+        geoHeadEndings(pl)?.includes(adjEnd) &&
+        (!RE_NAME_LIKE_GEO_HEAD.test(pl) || geoAnchorBefore(raw, headAt, end, pl, adjEnd)) &&
+        !geoAdjPersonCue(raw, headAt, end, adjEnd)
+      )
+        continue;
     }
     return true;
   }
@@ -478,15 +515,14 @@ const ROLE_NOM_FORMS = new Set<string>([
   ).split(' '),
 ]);
 // Placówka jako wpis osoby w formularzu: rola z dwukropkiem przed nią („Uczestnik: Ośrodek
-// Tarnowski”) albo pole imienia w następnym wierszu („Imię: Jan”).
-const RE_FIRST_NAME_FIELD_AHEAD = /^[^\n]{0,40}\n[ \t]*(?:imi(?:ę|e|ona)|drugie[ \t]+imi[ęe])[ \t]*:/iu;
+// Tarnowski”) albo pole imienia, PESEL lub daty urodzenia w następnym wierszu („Imię: Jan”).
+const RE_PERSON_FIELD_AHEAD = /^[^\n]{0,40}\n[ \t]*(?:(?:imi(?:ę|e|ona)|drugie[ \t]+imi[ęe]|data[ \t]+urodzenia)[ \t]*:|(?:nr[ \t]+)?PESEL\b|ur\.)/iu;
 /**
  * Czy para „Rzeczownik Tarnowsk*” od pozycji `at` do `end` stoi tam, gdzie pismo wymienia osobę? Tak,
  * gdy przed rzeczownikiem stoi imię, tytuł („Pani Dąbrowa Tarnowska”, „Panią Dąbrowę Tarnowską”, „Dr
  * Dąbrowa Tarnowska”), rola osoby albo etykieta osoby z dwukropkiem („Świadek Dąbrowa Tarnowska”,
- * „Opiekun: Region Tarnowski”), gdy po przymiotniku stoi imię, dane osoby („, PESEL …”, „, ur. …”)
- * albo pole imienia w następnym wierszu. Rzeczownik bywa wtedy pierwszym członem nazwiska (Dąbrowa,
- * Kotlina), więc chronienie samego przymiotnika odsłoniłoby część nazwiska. Rola w mianowniku przed
+ * „Opiekun: Region Tarnowski”), gdy po przymiotniku stoi imię, dane osoby („, PESEL …”, „, ur. …”,
+ * „, tel. …”, „, lat 45”, „, s. Jana”) albo pole osoby w następnym wierszu. Rola w mianowniku przed
  * przypadkiem zależnym nie wystarcza: „Pracownik Szpitala Tarnowskiego” to pracownik placówki.
  */
 function geoAdjPersonCue(t: string, at: number, end: number, adjEnd: string): boolean {
@@ -508,7 +544,7 @@ function geoAdjPersonCue(t: string, at: number, end: number, adjEnd: string): bo
   const after = t.slice(end, end + 80);
   const next = RE_NEXT_CAP_WORD_1SP.exec(after)?.[1];
   if (next && isFirstNameLike(next)) return true;
-  return RE_PERSON_DATA_AHEAD.test(after) || RE_FIRST_NAME_FIELD_AHEAD.test(after);
+  return RE_PERSON_DATA_AHEAD.test(after) || RE_GEN_PAIR_PERSON_AFTER.test(after) || RE_PERSON_FIELD_AHEAD.test(after);
 }
 const RE_GEO_ADJ_SURNAME = /(?<![\p{L}\p{N}])(?:(\p{L}+)[ \t]+(Tarnowsk(?:i|a|ie|iego|iej|iemu|im|ą))|(Tarnowsk(?:ie|ich|im|imi))[ \t]+(Gór(?:y|ach|om|ami)?))(?![\p{L}\p{N}])/giu;
 // Postacie historyczne z dwoma imionami w dopełniaczu („za panowania Zygmunta Augusta"): bez kotwicy

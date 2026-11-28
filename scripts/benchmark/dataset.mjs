@@ -1505,6 +1505,10 @@ export function buildDataset() {
   oso('Pani Dąbrowa Tarnowska złożyła wniosek. Szpital Tarnowski wypisał ją.', ['Dąbrowa Tarnowska', 'Szpital Tarnowski'], ['Pani', 'złożyła wniosek']);
   oso('Skarżąca Dąbrowa Tarnowska nie stawiła się. Wezwanie pozwanej Dąbrowy Tarnowskiej.', ['Tarnowska', 'Tarnowskiej'], ['Skarżąca', 'pozwanej']);
   neg('Urząd w Dąbrowie Tarnowskiej wydał decyzję. Mieszkańcy Ziemi Tarnowskiej protestują.', ['Dąbrowie Tarnowskiej', 'Ziemi Tarnowskiej']);
+  // kolejna goła wzmianka o osobie z pisma i Dąbrowa bez kotwicy geografii: nazwisko znika jak na main
+  oso('Pani Dąbrowa Tarnowska złożyła wniosek. Dąbrowa Tarnowska wskazała, że mieszka sama.', ['Dąbrowa Tarnowska', 'Tarnowska wskazała'], ['złożyła wniosek', 'mieszka sama']);
+  oso('Poszkodowana Dąbrowa Tarnowska doznała obrażeń.', ['Tarnowska'], ['Poszkodowana', 'doznała obrażeń']);
+  neg('Gmina Dąbrowa Tarnowska ogłosiła przetarg. Dojazd do Dąbrowy Tarnowskiej autobusem.', ['Dąbrowa Tarnowska', 'Dąbrowy Tarnowskiej']);
 
   // ── Kontrola spójności zbioru ──
   const ids = new Set();

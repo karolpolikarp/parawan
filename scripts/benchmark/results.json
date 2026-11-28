@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-28T13:35:18.456Z",
+  "generatedAt": "2026-11-28T13:56:18.400Z",
   "seed": 20260704,
   "coreVersion": "0.31.1",
-  "casesTotal": 865,
-  "mustMaskTotal": 1217,
-  "mustKeepTotal": 1557,
+  "casesTotal": 868,
+  "mustMaskTotal": 1220,
+  "mustKeepTotal": 1563,
   "skippedLayers": [
     {
       "name": "core+spacy",
@@ -26,16 +26,16 @@
     {
       "name": "T0+T1 core",
       "desc": "redactPII(): regex, sumy kontrolne i słownik (in-process, offline)",
-      "elapsedMs": 1260,
+      "elapsedMs": 1199,
       "changedVsCore": null,
-      "recall": 0.9876746096959738,
-      "precision": 0.9993577392421323,
-      "f1": 0.9934818278928472,
+      "recall": 0.9877049180327869,
+      "precision": 0.999360204734485,
+      "f1": 0.9934983788833892,
       "agg": {
-        "maskTotal": 1217,
-        "maskHit": 1202,
-        "keepTotal": 1557,
-        "keepHit": 1556
+        "maskTotal": 1220,
+        "maskHit": 1205,
+        "keepTotal": 1563,
+        "keepHit": 1562
       },
       "perCategory": {
         "osoby-podstawowe": {
@@ -51,10 +51,10 @@
           "recall": 1,
           "precision": 1,
           "f1": 1,
-          "maskTotal": 166,
-          "maskHit": 166,
-          "keepTotal": 129,
-          "keepHit": 129
+          "maskTotal": 169,
+          "maskHit": 169,
+          "keepTotal": 133,
+          "keepHit": 133
         },
         "osoby-rzadkie": {
           "recall": 1,
@@ -76,12 +76,12 @@
         },
         "negatywy": {
           "recall": null,
-          "precision": 0.998587570621469,
+          "precision": 0.9985915492957746,
           "f1": null,
           "maskTotal": 0,
           "maskHit": 0,
-          "keepTotal": 708,
-          "keepHit": 707
+          "keepTotal": 710,
+          "keepHit": 709
         },
         "osoby-rzadkie-ner": {
           "recall": 0.21052631578947367,
@@ -4619,6 +4619,21 @@
         },
         {
           "id": "neg-320",
+          "leaked": [],
+          "eaten": []
+        },
+        {
+          "id": "os-o-82",
+          "leaked": [],
+          "eaten": []
+        },
+        {
+          "id": "os-o-83",
+          "leaked": [],
+          "eaten": []
+        },
+        {
+          "id": "neg-321",
           "leaked": [],
           "eaten": []
         }
