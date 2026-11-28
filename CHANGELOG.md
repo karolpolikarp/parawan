@@ -12,12 +12,14 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
-- **„Starosta Tarnowski”, „Powiat Tarnowski” i „Tarnowskie Góry” zostają jawne.** „Tarnowski” to
-  i nazwisko, i przymiotnik od Tarnowa, więc nazwa urzędu i miejsca znikała jak imię i nazwisko
-  („Starosta [IMIĘ I NAZWISKO]”), choć „Starosta Krakowski” zostawał. Teraz po rzeczowniku urzędu
-  albo geografii („Starosty Tarnowskiego”, „Rada Powiatu Tarnowskiego”, „Ziemia Tarnowska”, „Diecezja
-  Tarnowska”, „Wicestarosta Tarnowski”) i w „Tarnowskich Górach” to przymiotnik, gdy rzeczownik
-  stoi wielką literą (albo oba wyrazy wersalikami) i zgadza się z przymiotnikiem w przypadku. Osoba
+- **„Ziemia Tarnowska”, „Diecezja Tarnowska” i „Tarnowskie Góry” zostają jawne.** „Tarnowski” to
+  i nazwisko, i przymiotnik od Tarnowa. Nazwa urzędu („Starosta Tarnowski”, „Rada Powiatu
+  Tarnowskiego”) zostawała już jawna, ale nazwa miejsca i placówki znikała jak imię i nazwisko
+  („Ziemia [IMIĘ I NAZWISKO]”, „W [IMIĘ I NAZWISKO] Górach”), choć „Ziemia Krakowska” zostawała.
+  Teraz po rzeczowniku geografii albo placówki („Ziemia Tarnowska”, „z Diecezji Tarnowskiej”,
+  „W Powiecie Tarnowskim”, „Pogórze Tarnowskie”, „Wieś Tarnowska Wola”, „Szpital Tarnowski”)
+  i w „Tarnowskich Górach” to przymiotnik, gdy rzeczownik stoi wielką literą (albo oba wyrazy
+  wersalikami) i zgadza się z przymiotnikiem w przypadku. Osoba
   dalej znika: „Sędzia Tarnowski”, „Pan Tarnowski”, „Sprawę Tarnowskiego”, „Anna Tarnowska”,
   „Dyrektor szpitala Tarnowski”, „Ziemia Tarnowskiego przeszła na syna” i „Szpital Tarnowski wypisał
   go”, gdy pismo wymienia osobę o tym nazwisku. Adres „42-600 Tarnowskie Góry” zostaje zakryty jak

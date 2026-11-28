@@ -199,7 +199,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     `publikacja.test.ts` „adnotacja i protokół…”: ponad 90% czasu to ok. 1700 wywołań redactPII
     na zbiorze benchmarku, więc jawny limit 60 s z uzasadnieniem. Zostało: obserwować CI po scaleniu
     (jeśli test czasu padnie mimo dopomiarowania, zapisać stosunek i liczbę rund).
-Uwaga do 3: praca leży na gałęzi `fix/tarnowski-przymiotnik` (3 commity z 2026-11-14, bez PR).
+Uwaga do 3: praca leży na gałęzi `fix/tarnowski-przymiotnik` (3 commity z 2026-11-14, od 2026-11-28 ze scalonym `main`, bez PR). Urząd („Starosta Tarnowski”) `main` już zostawiał jawny; gałąź dokłada geografię i placówki („Ziemia Tarnowska”, „Tarnowskie Góry”, „Szpital Tarnowski”). Zostało: PR i scalenie.
 
 ## Znane problemy
 
