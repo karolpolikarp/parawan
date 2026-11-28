@@ -33,8 +33,9 @@ NIGDY zewnętrzny `<link>`. Warstwa AI (NER/LLM) mieszka w OSOBNYM repo-dodatku
     (`RedactCtx`) i sentinele PUA; `types.ts`: `PiiType`, `MASK`, `HUMAN_LABEL`, opcje;
   - `http.ts`, `breaker.ts`: wspólne wywołania HTTP i wyłącznik awaryjny klientów NER/LLM;
   - `pomiar-czasu.ts`: tylko dla testów (rdzeń i web), poza dist: `bestTimes` (minimum z pomiarów
-    na przemian krótki/długi, z dopomiarowaniem, gdy wynik nie mieści się w progu) i `fastestMs`
-    dla testów czasu. Każdy nowy test z progiem czasu przez te funkcje, nie własny pomiar;
+    na przemian krótki/długi; gdy nie mieści się w progu albo proces był zagłodzony, dopomiarowanie
+    czasem procesora w blokach) i `fastestMs` dla testów czasu. Każdy nowy test z progiem czasu
+    przez te funkcje, nie własny pomiar;
   - `index.ts`: tylko reeksporty publicznego API. Zbiór eksportów i graf importów (tylko w dół,
     bez cykli) pilnuje `struktura.test.ts`, a wynik `redactPII` zamraża `redact-golden.test.ts`.
 
@@ -204,8 +205,23 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     Czułość: sztuczny składnik kwadratowy 25% przy krótkim wejściu pada w 29 z 30 wywołań, 50%
     w 30 z 30; przywrócony skan od początku wiersza w G7 i w klasie 9 daje 18,6 i 17,4.
     `publikacja.test.ts` „adnotacja i protokół…”: ponad 90% czasu to ok. 1700 wywołań redactPII
-    na zbiorze benchmarku, więc jawny limit 60 s z uzasadnieniem. Zostało: obserwować CI po scaleniu
-    (jeśli test czasu padnie mimo dopomiarowania, zapisać stosunek i liczbę rund).
+    na zbiorze benchmarku, więc jawny limit 60 s z uzasadnieniem.
+    2026-11-28 (gałąź `fix/g7-pomiar-czasu`): G7 padł na CI w PR #30 (6,29, test 4962 ms, czyli
+    ok. 11 rund do końca budżetu, nie 3–4). Rdzeń liniowy (Node 20: 1000/2000/4000/8000 daje
+    ×1,9/×3,9/×7,7). Przyczyna: przy przeciążonym procesorze krótki przebieg mieści się w przydziale
+    czasu planisty, długi nie, więc stosunek minimów rośnie z obciążeniem i więcej rund go nie
+    obniża. Odrzucone estymatory zegara ściennego: seria krótkich przeciw pojedynczemu długiemu
+    (zaniżała o 5–10%) i kanapka krótkie–długi–krótkie z korektą 1,1 i sufitem 2,5 (sceptycy:
+    pod obciążeniem zaniżała o 18–22% wobec prawdziwego stosunku i dalej oblewała kod liniowy).
+    Obecna wersja usuwa przyczynę: gdy minima nie mieszczą się w progu albo proces był zagłodzony
+    (czas procesora rund bazowych < 0,7 ich czasu ściennego), dopomiarowanie mierzy czas procesora
+    procesu (`process.cpuUsage`), który nie rośnie przy wywłaszczeniu. Na Windows zegar ma krok
+    15,6 ms, więc odczyt tylko na granicach bloków o z góry ustalonej liczbie przebiegów (blok
+    kończony odczytem zegara dawał błąd systematyczny), wynik = średnie, wcześniejsze zakończenie
+    tylko przy progu spełnionym z zapasem 2 błędów standardowych. `fastestMs`: mniejszy z czasu
+    ściennego i czasu procesora plus krok zegara. Bez korekt w dół i bez sufitu korekty.
+    `LIMIT_TESTU_CZASU` 60 s (testy z trzema wywołaniami przy zagłodzonym procesie trwają do ok.
+    45 s). Wyniki pomiarów: opis commita. Zostało: obserwować CI.
 
 ## Znane problemy
 
