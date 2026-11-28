@@ -33,8 +33,9 @@ NIGDY zewnętrzny `<link>`. Warstwa AI (NER/LLM) mieszka w OSOBNYM repo-dodatku
     (`RedactCtx`) i sentinele PUA; `types.ts`: `PiiType`, `MASK`, `HUMAN_LABEL`, opcje;
   - `http.ts`, `breaker.ts`: wspólne wywołania HTTP i wyłącznik awaryjny klientów NER/LLM;
   - `pomiar-czasu.ts`: tylko dla testów (rdzeń i web), poza dist: `bestTimes` (minimum z pomiarów
-    na przemian krótki/długi, z dopomiarowaniem, gdy wynik nie mieści się w progu) i `fastestMs`
-    dla testów czasu. Każdy nowy test z progiem czasu przez te funkcje, nie własny pomiar;
+    na przemian krótki/długi; gdy nie mieści się w progu albo proces był zagłodzony, dopomiarowanie
+    czasem procesora w blokach) i `fastestMs` dla testów czasu. Każdy nowy test z progiem czasu
+    przez te funkcje, nie własny pomiar;
   - `index.ts`: tylko reeksporty publicznego API. Zbiór eksportów i graf importów (tylko w dół,
     bez cykli) pilnuje `struktura.test.ts`, a wynik `redactPII` zamraża `redact-golden.test.ts`.
 
@@ -109,8 +110,12 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-11-27)
+## Stan (2026-11-28)
 
+- 2026-11-28, przegląd `/powrot` (`STATUS.md`): produkcja v0.49.0 działa, suma pliku zgodna
+  z Release. PR #30 Dependabota scalony (Playwright 1.65.1). Test czasu G7 padł na CI z przeciążenia
+  planisty: poprawka pomiaru w PR #38 (Backlog 15). Kotwica czasu startu = v0.49.0 (Backlog 1).
+  Gałąź „tarnowski” porzucona decyzją właściciela (Backlog 3).
 - v0.49.0 (2026-11-27, PR #37): nowy landing „Sosna o poranku” (wariant „u”) i paleta „u”
   w znacznikach aplikacji; rdzeń bez zmian (0.31.1). Ustalenia wyglądu i tonu: `DESIGN.md`,
   teksty bezosobowo. `og.png` z `scripts/og/generate.mjs` (hasło z h1). Próbki poza repo
@@ -153,12 +158,15 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 ## Backlog
 
-1. Landing „Sosna o poranku” i paleta „u”: wydane w v0.49.0 (2026-11-27). Zostało: kotwica
-   czasu startu dla v0.49.0 (`docs/WYDANIE.md`, krok kalibracji).
+1. Landing „Sosna o poranku” i paleta „u”: wydane w v0.49.0 (2026-11-27). Kotwica czasu startu
+   v0.49.0 wpisana 2026-11-28 (pary wobec v0.48.2, stosunki 0,99–1,00, Playwright 1.65.1).
 2. Część „Właściciel” z `docs/WYDANIE.md` dla v0.49.0 i strona na prawdziwym iPhonie/Safari.
-3. „tarnowski” w słowniku nazwisk i na liście przymiotników: rozróżnienie przez regułę kontekstową
-   (nazwa instytucji lub geografii po przymiotniku, np. „Starosta Tarnowski”, „Ziemia Tarnowska”).
-   Usunięcie ze słownika dawało wycieki („Sędzia Tarnowski”), cofnięte w 380586a.
+3. „tarnowski”: zamknięte 2026-11-28 decyzją właściciela, gałąź `fix/tarnowski-przymiotnik`
+   porzucona. Reguła kontekstowa po 3 rundach audytu dalej dawała wyciek („Pani Dąbrowa … do
+   [IMIĘ I NAZWISKO] Tarnowskiej”), urosła do ok. 190 linii pod jeden wyraz, a w 250 pismach
+   testowych nie ma „Tarnowsk*”. Zostaje stan z `main`: nazwisko zawsze zakryte, „Ziemia Tarnowska”
+   bywa nadmaskowana. Organ terytorialny („Starosta Tarnowski”) jest jawny dzięki ogólnej regule
+   z `main`. Nie wracać do reguły pod jeden wyraz (pamięć `systemowo-nie-pojedyncze-przypadki`).
 4. Publikacja npm z komputera autora (2FA): `npm login`, potem `npm publish -w anonimizator`
    i `npm publish -w parawan`. 0.29.14 i 0.30.0 nie wyszły; publikować od razu 0.31.1 (v0.48.1).
    Powrót: `npm view anonimizator version`.
@@ -185,10 +193,10 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     lokalnie zawsze zielony): znaleźć przyczynę, nie powtarzać przebiegu w ciemno.
 12. Decyzja: nowy typ danych szczególnych (karalność, wyznanie, ubezwłasnowolnienie, Niebieska Karta;
     klasa W7 serii 3, ROADMAP poz. 28).
-13. PR #30 Dependabota (biome 2.6.8, axe-core, playwright, vite; CI zielone): sprawdzić nowe reguły
-    biome i zgodność przeglądarek, scalić. Powrót: PR zamknięty.
-14. Sprzątanie zdalnych gałęzi: `docs/stan-po-serii-3`, `feat/landing-sosna` (scalone) i 3 gałęzie
-    Dependabota po zamkniętych PR.
+13. PR #30 Dependabota: scalony 2026-11-28 (biome 2.6.9, nowe reguły tylko w nursery; axe-core
+    4.14.1, playwright 1.65.1, vite 8.3.8). `$schema` w `biome.json` podbity na 2.6.9.
+14. Sprzątanie zdalnych gałęzi: `docs/stan-po-serii-3`, `feat/landing-sosna` (scalone), gałęzie
+    Dependabota po zamkniętych PR i porzucona `fix/tarnowski-przymiotnik` (Backlog 3).
 15. Progi czasu w testach: zrobione 2026-11-23 (PR #34, w `main`). Wszystkie testy z progiem
     czasu w rdzeniu (`index.test.ts`, `zdrowie.test.ts`) i web (`spans`, `docx`, `docx-inventory`)
     mierzą przez `packages/core/src/pomiar-czasu.ts` (`bestTimes` z dopomiarowaniem, `fastestMs`),
@@ -197,9 +205,23 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     Czułość: sztuczny składnik kwadratowy 25% przy krótkim wejściu pada w 29 z 30 wywołań, 50%
     w 30 z 30; przywrócony skan od początku wiersza w G7 i w klasie 9 daje 18,6 i 17,4.
     `publikacja.test.ts` „adnotacja i protokół…”: ponad 90% czasu to ok. 1700 wywołań redactPII
-    na zbiorze benchmarku, więc jawny limit 60 s z uzasadnieniem. Zostało: obserwować CI po scaleniu
-    (jeśli test czasu padnie mimo dopomiarowania, zapisać stosunek i liczbę rund).
-Uwaga do 3: praca leży na gałęzi `fix/tarnowski-przymiotnik` (3 commity z 2026-11-14, bez PR).
+    na zbiorze benchmarku, więc jawny limit 60 s z uzasadnieniem.
+    2026-11-28 (gałąź `fix/g7-pomiar-czasu`): G7 padł na CI w PR #30 (6,29, test 4962 ms, czyli
+    ok. 11 rund do końca budżetu, nie 3–4). Rdzeń liniowy (Node 20: 1000/2000/4000/8000 daje
+    ×1,9/×3,9/×7,7). Przyczyna: przy przeciążonym procesorze krótki przebieg mieści się w przydziale
+    czasu planisty, długi nie, więc stosunek minimów rośnie z obciążeniem i więcej rund go nie
+    obniża. Odrzucone estymatory zegara ściennego: seria krótkich przeciw pojedynczemu długiemu
+    (zaniżała o 5–10%) i kanapka krótkie–długi–krótkie z korektą 1,1 i sufitem 2,5 (sceptycy:
+    pod obciążeniem zaniżała o 18–22% wobec prawdziwego stosunku i dalej oblewała kod liniowy).
+    Obecna wersja usuwa przyczynę: gdy minima nie mieszczą się w progu albo proces był zagłodzony
+    (czas procesora rund bazowych < 0,7 ich czasu ściennego), dopomiarowanie mierzy czas procesora
+    procesu (`process.cpuUsage`), który nie rośnie przy wywłaszczeniu. Na Windows zegar ma krok
+    15,6 ms, więc odczyt tylko na granicach bloków o z góry ustalonej liczbie przebiegów (blok
+    kończony odczytem zegara dawał błąd systematyczny), wynik = średnie, wcześniejsze zakończenie
+    tylko przy progu spełnionym z zapasem 2 błędów standardowych. `fastestMs`: mniejszy z czasu
+    ściennego i czasu procesora plus krok zegara. Bez korekt w dół i bez sufitu korekty.
+    `LIMIT_TESTU_CZASU` 60 s (testy z trzema wywołaniami przy zagłodzonym procesie trwają do ok.
+    45 s). Wyniki pomiarów: opis commita. Zostało: obserwować CI.
 
 ## Znane problemy
 
@@ -209,7 +231,8 @@ Uwaga do 3: praca leży na gałęzi `fix/tarnowski-przymiotnik` (3 commity z 202
 - Login w ścieżce URL typu `/user/akowalski` przechodzi jawny (ROADMAP poz. 15).
 - Próg względny czasu startu nieblokujący do pomiaru CV na CI (job `start` z
   `continue-on-error`, `scripts/perf/README.md`).
-- „tarnowski” bywa nazwiskiem i przymiotnikiem (Backlog 3).
+- „tarnowski” jest zawsze maskowany jako nazwisko także jako przymiotnik („Ziemia Tarnowska”),
+  poza organem terytorialnym; świadomie (Backlog 3).
 - Procedura „Niebieskiej Karty” zostaje jawna („Pani Nowak jest objęta procedurą Niebieskiej
   Karty.”: osoba zakryta, fakt procedury nie). Nie podpinać pod `[DANE O ZDROWIU]`; plan nowego
   typu z kotwicą w ROADMAP poz. 28.
