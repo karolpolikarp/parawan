@@ -24,10 +24,17 @@ NIGDY zewnętrzny `<link>`. Warstwa AI (NER/LLM) mieszka w OSOBNYM repo-dodatku
   - `guards/*.ts`: strażniki kontekstu wspólne dla kilku przebiegów;
   - `dict/*.ts` i `surnames.ts`: słowniki (imiona, miejscowości, pola formularzy, konta, nagłówki
     kolumn) oraz nazwiska z morfologią;
+  - `regex-literals.ts`: napisy gwarancji wzorców (filtr wstępny przebiegu zdrowia); jego wyniki
+    analizy są policzone w buildzie w `regex-literals-table.ts` (plik generowany: po zmianie wzorców
+    w `passes/health.ts` uruchom `npm run gen:literals -w anonimizator` między dwoma buildami
+    rdzenia; nieaktualną tablicę łapie `regex-literals-table.test.ts`);
   - `validators.ts`: sumy kontrolne; `charset.ts`, `person-patterns.ts`, `util.ts`: wspólne wzorce
     i narzędzia tekstowe; `struct-keys.ts`: klucze XML/JSON; `context.ts`: stan redakcji
     (`RedactCtx`) i sentinele PUA; `types.ts`: `PiiType`, `MASK`, `HUMAN_LABEL`, opcje;
   - `http.ts`, `breaker.ts`: wspólne wywołania HTTP i wyłącznik awaryjny klientów NER/LLM;
+  - `pomiar-czasu.ts`: tylko dla testów (rdzeń i web), poza dist: `bestTimes` (minimum z pomiarów
+    na przemian krótki/długi, z dopomiarowaniem, gdy wynik nie mieści się w progu) i `fastestMs`
+    dla testów czasu. Każdy nowy test z progiem czasu przez te funkcje, nie własny pomiar;
   - `index.ts`: tylko reeksporty publicznego API. Zbiór eksportów i graf importów (tylko w dół,
     bez cykli) pilnuje `struktura.test.ts`, a wynik `redactPII` zamraża `redact-golden.test.ts`.
 
@@ -102,16 +109,39 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-11-14)
+## Stan (2026-11-27)
 
-- `main` = v0.47.0 (wydane 2026-11-14: tag, Release i kopia na domenie zgodne, suma
-  `da65c1ec…`). Ewaluacja na 50 fikcyjnych pismach: `npm run eval`, `docs/EWALUACJA.md`
+- v0.49.0 (2026-11-27, PR #37): nowy landing „Sosna o poranku” (wariant „u”) i paleta „u”
+  w znacznikach aplikacji; rdzeń bez zmian (0.31.1). Ustalenia wyglądu i tonu: `DESIGN.md`,
+  teksty bezosobowo. `og.png` z `scripts/og/generate.mjs` (hasło z h1). Próbki poza repo
+  w `E:\parawan-landing-proby\`. Handoff: `docs/handoff-2026-11-26.md`.
+- `main` = v0.48.2 + PR #34 (2026-11-23): kotwica czasu startu v0.48.2, testy z progiem czasu przez
+  `packages/core/src/pomiar-czasu.ts` (Backlog 15). Handoff: `docs/handoff-2026-11-23.md`.
+- Dashboard skuteczności do prezentacji (artefakt claude.ai, prywatny):
+  https://claude.ai/artifact/VBqTqKtwi37gSsm2PKBxit. Ewaluacja 2026-11-23: 90,4% na 250 pismach,
+  84,1% na odłożonych, nadmiarowe 6,4%. Odświeżenie danych: opis w handoffie.
+- v0.48.2 (2026-11-23, PR #32, #33): okno ×4 o ok. 0,2 s wcześniej (rdzeń przez dynamiczny
+  import po pokazaniu okna), rdzeń bez zmian.
+- v0.48.1 (2026-11-23, PR #31): szybszy start, „gotowe” ×4 −15…−19% wobec v0.48.0, wynik
+  bajt w bajt ten sam. Rdzeń i `parawan` 0.31.1 czekają na npm (Backlog 4).
+- 2026-11-22, przegląd `/powrot` (`STATUS.md`): produkcja działa, CI zielone, bez zmian od 15.11.
+  Rozgrzebane: gałąź `fix/tarnowski-przymiotnik` (Backlog 3), PR #30 Dependabota (Backlog 13).
+- v0.48.0 wydane 2026-11-15.
+  Zawiera PR #29: serie 2 i 3 pism (`test-data/seria-2`, `seria-3`, części robocza i odłożona; opisy
+  w `docs/EWALUACJA-SERIA-2.md`, `-SERIA-3.md`). Seria 3 robocza: recall 87,3% → 94,7%, nadmiarowe
+  64 → 2 na 358; odłożona 87,7% → 90,9%, 69 → 36. Ewaluacja serii: `node scripts/eval/run-eval.mjs
+  --eval --set test-data/seria-3/robocza --profile domyslny`. Części odłożonej nie używać do strojenia.
+- Bramki pliku: sufit rozmiaru z limitu poczty Exchange (7 120 614 B), strażnik składu
+  (`scripts/e2e/sklad.test.mjs`), job CI `start` (czas startu, nieblokujący, kotwica v0.48.2 od
+  2026-11-23, Backlog 9). Opis: `docs/WYDANIE.md`, „Rozmiar i czas startu”.
+- v0.47.0 wydane 2026-11-14: tag, Release i kopia na domenie zgodne, suma
+  `da65c1ec…`. Ewaluacja na 50 fikcyjnych pismach: `npm run eval`, `docs/EWALUACJA.md`
   (recall 89,2% → 99,5%, nadmiarowe 30 → 0). Rdzeń i `parawan` 0.30.0 czekają na npm
   (Backlog 4). Handoff: `docs/handoff-2026-11-14.md`.
 - Testy wydajności rdzenia z progiem czasu sprawdzaj też na Node 20 (CI): V8 z Node 24 ukrywa
   kwadratowy lookbehind z nieograniczonym odstępem (`(?<=jest[ 	]+)`).
-- W toku: nowy landing (`/frontend`), kierunek „Sosna o poranku”. Próbki poza repo w
-  `E:\parawan-landing-proby\`. Handoff: `docs/handoff-2026-11-01.md`.
+  Pomiar tylko przez `pomiar-czasu.ts` (Backlog 15), nie przez własne `performance.now()`.
+- Teksty strony bezosobowo (bez „my”, „wy”, „Twój”), od 2026-11-26.
 
 ## Deploy
 
@@ -123,16 +153,14 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 ## Backlog
 
-1. Wybór y/u (kolory kategorii jak w aplikacji czy nowa paleta), potem `DESIGN.md` i przeniesienie
-   próbki do `apps/landing` na gałęzi `feat/landing-sosna`. Powrót: odpowiedź użytkownika.
-2. Przy wyborze „u”: nowa paleta kategorii w `apps/web/src/style.css` (kolory w handoffie).
-3. „tarnowski”: urząd i geografia po rzeczowniku zrobione 2026-11-14 (gałąź `fix/tarnowski-przymiotnik`,
-   `passProtectFictional`). Zostało, tak samo jak przed zmianą: przymiotnik przed nazwą instytucji
-   daje osobę („Hospicjum Tarnowskie”, „Tarnowskie Wodociągi”, „Tarnowska Agencja Rozwoju”),
-   a nazwisko po „w gminie”/„powiatu” małą literą zostaje jawne („W gminie Tarnowska złożyła
-   wniosek”, „SZPITALA TARNOWSKI JAN”).
+1. Landing „Sosna o poranku” i paleta „u”: wydane w v0.49.0 (2026-11-27). Zostało: kotwica
+   czasu startu dla v0.49.0 (`docs/WYDANIE.md`, krok kalibracji).
+2. Część „Właściciel” z `docs/WYDANIE.md` dla v0.49.0 i strona na prawdziwym iPhonie/Safari.
+3. „tarnowski” w słowniku nazwisk i na liście przymiotników: rozróżnienie przez regułę kontekstową
+   (nazwa instytucji lub geografii po przymiotniku, np. „Starosta Tarnowski”, „Ziemia Tarnowska”).
+   Usunięcie ze słownika dawało wycieki („Sędzia Tarnowski”), cofnięte w 380586a.
 4. Publikacja npm z komputera autora (2FA): `npm login`, potem `npm publish -w anonimizator`
-   i `npm publish -w parawan`. 0.29.14 nie wyszło; po merge v0.47.0 publikować od razu 0.30.0.
+   i `npm publish -w parawan`. 0.29.14 i 0.30.0 nie wyszły; publikować od razu 0.31.1 (v0.48.1).
    Powrót: `npm view anonimizator version`.
 5. Część „Właściciel” z `docs/WYDANIE.md` dla v0.47.0 (czytnik ekranu, Word, wydruk PDF).
 6. Opcje polityki z `docs/EWALUACJA.md` (dane firm, miejscowość, numery spraw, profile „Do pracy”
@@ -140,6 +168,38 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 7. Znane ograniczenia z `docs/EWALUACJA.md` poz. 2–11 (m.in. parafia bez „w”, EZD pod numerem,
    „Niebieska wstążka”, „Mariackim”); Niebieska Karta jako typ: ROADMAP poz. 28.
 8. Trudniejsza seria testowa: tabele, OCR, tekst angielski, inne szablony niż 10 z generatora.
+   Zrobione serie 2 i 3 (`docs/EWALUACJA-SERIA-2.md`, `-SERIA-3.md`); następna, czwarta, pod zdrowie,
+   bo tam reguły najsłabiej przenoszą się na pisma odłożone.
+9. Czas startu na słabym PC: v0.48.1 (2026-11-23) dało „gotowe” ×4 −15…−23% wobec v0.48.0.
+   v0.48.2: rdzeń wczytywany dynamicznym importem po pokazaniu okna, okno/LCP ×4
+   −13…−16%, „gotowe” bez zmian (praca przechodzi do rozgrzewki). Odrzucone pomiarem i przeglądem:
+   `content-visibility` kart (LCP i „gotowe” w szumie, psuje skok do `#ograniczenia` i zrzuty
+   fullPage testu a11y), leniwe wyrażenia w rdzeniu (508 z 660 nieużywane w rozgrzewce, ok. 60 ms ×4,
+   setki miejsc). Dalej: pdf.js jako `<script type="text/plain">` (górna granica ui ×4 −494 ms, zmiana
+   CSP). Ctrl+P w pierwszej sekundzie po wklejeniu drukuje bez wyniku (beforeprint nie czeka na
+   rdzeń). Kotwica `scripts/perf/kalibracja.json` = v0.48.2 (2026-11-23, przeliczona z par wobec
+   v0.48.0); po ok. 10 przebiegach z CV ≤ 5% job `start` blokujący.
+10. 46 wzorców z dwoma kwantyfikatorami odstępu wokół opcjonalnego znaku (lista ze skryptu sondy
+    spacji, sesja 2026-11-15): sprawdzić resztę sondą długiego ciągu spacji, przepisać kwadratowe.
+11. Niestabilny e2e „obcy plik z dysku zapisuje mask-disabled=pesel” (raz timeout na CI 2026-11-15,
+    lokalnie zawsze zielony): znaleźć przyczynę, nie powtarzać przebiegu w ciemno.
+12. Decyzja: nowy typ danych szczególnych (karalność, wyznanie, ubezwłasnowolnienie, Niebieska Karta;
+    klasa W7 serii 3, ROADMAP poz. 28).
+13. PR #30 Dependabota (biome 2.6.8, axe-core, playwright, vite; CI zielone): sprawdzić nowe reguły
+    biome i zgodność przeglądarek, scalić. Powrót: PR zamknięty.
+14. Sprzątanie zdalnych gałęzi: `docs/stan-po-serii-3`, `feat/landing-sosna` (scalone) i 3 gałęzie
+    Dependabota po zamkniętych PR.
+15. Progi czasu w testach: zrobione 2026-11-23 (PR #34, w `main`). Wszystkie testy z progiem
+    czasu w rdzeniu (`index.test.ts`, `zdrowie.test.ts`) i web (`spans`, `docx`, `docx-inventory`)
+    mierzą przez `packages/core/src/pomiar-czasu.ts` (`bestTimes` z dopomiarowaniem, `fastestMs`),
+    progi bez zmian. Pod obciążeniem (4 rdzenie, Node 20, pełny zestaw rdzenia w tle, 20 przebiegów
+    testów czasu): przed 3/20 przebiegów z porażką (6,03; 6,14; 6,99 przy progu 6), po 0/20.
+    Czułość: sztuczny składnik kwadratowy 25% przy krótkim wejściu pada w 29 z 30 wywołań, 50%
+    w 30 z 30; przywrócony skan od początku wiersza w G7 i w klasie 9 daje 18,6 i 17,4.
+    `publikacja.test.ts` „adnotacja i protokół…”: ponad 90% czasu to ok. 1700 wywołań redactPII
+    na zbiorze benchmarku, więc jawny limit 60 s z uzasadnieniem. Zostało: obserwować CI po scaleniu
+    (jeśli test czasu padnie mimo dopomiarowania, zapisać stosunek i liczbę rund).
+Uwaga do 3: praca leży na gałęzi `fix/tarnowski-przymiotnik` (3 commity z 2026-11-14, bez PR).
 
 ## Znane problemy
 
@@ -147,6 +207,9 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
   wyliczenia w celowniku, dwa imiona bez nazwiska, patron wersalikami (ROADMAP poz. 1, 2 i 13).
 - REGON z długim wtrąceniem po etykiecie dostaje znacznik `[TELEFON]` (ROADMAP poz. 7).
 - Login w ścieżce URL typu `/user/akowalski` przechodzi jawny (ROADMAP poz. 15).
+- Próg względny czasu startu nieblokujący do pomiaru CV na CI (job `start` z
+  `continue-on-error`, `scripts/perf/README.md`).
+- „tarnowski” bywa nazwiskiem i przymiotnikiem (Backlog 3).
 - Procedura „Niebieskiej Karty” zostaje jawna („Pani Nowak jest objęta procedurą Niebieskiej
   Karty.”: osoba zakryta, fakt procedury nie). Nie podpinać pod `[DANE O ZDROWIU]`; plan nowego
   typu z kotwicą w ROADMAP poz. 28.

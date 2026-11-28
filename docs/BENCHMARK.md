@@ -1,8 +1,8 @@
 # Benchmark anonimizacji: precision i recall
 
-- **Data uruchomienia:** 2026-11-14
-- **Wersja rdzenia (`anonimizator`):** 0.30.0
-- **Zbiór ewaluacyjny:** 640 syntetycznych zdań (deterministyczny, seed `20260704`), 828 elementów do zamaskowania (mustMask), 1043 elementów do zachowania (mustKeep)
+- **Data uruchomienia:** 2026-11-28
+- **Wersja rdzenia (`anonimizator`):** 0.31.1
+- **Zbiór ewaluacyjny:** 856 syntetycznych zdań (deterministyczny, seed `20260704`), 1202 elementów do zamaskowania (mustMask), 1539 elementów do zachowania (mustKeep)
 - **Reprodukcja:** `npm run build -w anonimizator && node scripts/benchmark/run.mjs`
 
 ## Metodologia
@@ -20,7 +20,7 @@ Wszystkie identyfikatory w zbiorze mają **poprawne sumy kontrolne** policzone w
 (PESEL, NIP, REGON, IBAN mod-97, nr dowodu), a negatywy zawierają m.in. ciągi o celowo
 **błędnych** sumach kontrolnych, które silnik ma zostawić w spokoju.
 
-Liczności kategorii: osoby-podstawowe: 88, osoby-odmiana: 38, osoby-rzadkie: 28, strukturalne: 215, negatywy: 240, osoby-rzadkie-ner: 19, osoby-slownik: 12.
+Liczności kategorii: osoby-podstawowe: 97, osoby-odmiana: 73, osoby-rzadkie: 28, strukturalne: 308, negatywy: 319, osoby-rzadkie-ner: 19, osoby-slownik: 12.
 
 ### Warstwy
 
@@ -33,7 +33,7 @@ Liczności kategorii: osoby-podstawowe: 88, osoby-odmiana: 38, osoby-rzadkie: 28
 
 | Warstwa | Recall (łącznie) | Precision-proxy (łącznie) | F1 | Porażki (przypadki) | Czas | Wynik ≠ core |
 |---|---|---|---|---|---|---|
-| T0+T1 core | 98.2% (813/828) | 99.9% (1042/1043) | 99.0% | 16 | 0.6 s | — |
+| T0+T1 core | 98.8% (1187/1202) | 99.9% (1538/1539) | 99.3% | 16 | 1.2 s | — |
 
 F1 liczone jako średnia harmoniczna recall i precision-proxy (łącznie po wszystkich kategoriach
 z oboma rodzajami elementów; kategoria „negatywy" nie ma recall, więc nie wchodzi do składowej recall).
@@ -54,7 +54,7 @@ z oboma rodzajami elementów; kategoria „negatywy" nie ma recall, więc nie wc
 
 | Warstwa | osoby-podstawowe | osoby-odmiana | osoby-rzadkie | strukturalne | negatywy | osoby-rzadkie-ner | osoby-slownik |
 |---|---|---|---|---|---|---|---|
-| T0+T1 core | 100.0% | 100.0% | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% |
+| T0+T1 core | 100.0% | 100.0% | 100.0% | 100.0% | 99.9% | 100.0% | 100.0% |
 
 („—" = brak elementów danego rodzaju w kategorii, np. negatywy nie mają mustMask.)
 

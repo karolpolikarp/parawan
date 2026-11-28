@@ -12,12 +12,13 @@
     "lint": "biome lint",
     "format": "biome format --write",
     "e2e": "node --test \"scripts/e2e/*.test.mjs\"",
+    "perf": "node --test scripts/perf/start.test.mjs",
     "eval": "node scripts/eval/run-eval.mjs --eval"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.3",
-    "axe-core": "4.14.0",
+    "@biomejs/biome": "^2.6.9",
+    "axe-core": "4.14.1",
     "esbuild": "^0.28.2",
-    "playwright": "1.64.1"
+    "playwright": "1.65.1"
   }
 }

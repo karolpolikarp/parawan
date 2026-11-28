@@ -22,11 +22,13 @@ import {
   EXAMPLE_PESEL,
   FIXTURES,
   LANDING_HTML,
-  MAX_WEB_BYTES,
+  MAIL_MARGIN_B,
+  MAX_MAIL_ATTACHMENT_BYTES,
   PISMO_PESEL,
   WEB_HTML,
   fileSize,
   launch,
+  mimeAttachmentBytes,
   makeDocx,
   openApp,
   resultText,
@@ -46,9 +48,23 @@ after(async () => {
 
 const bytes = (n) => n.toLocaleString('pl-PL');
 
-test(`plik aplikacji nie przekracza ${bytes(MAX_WEB_BYTES)} B`, () => {
+// Sufit z poczty (helpers.mjs): plik w załączniku po kodowaniu base64 i z treścią maila mieści się
+// w domyślnym limicie wiadomości Exchange on-premises. Wygodę startu pilnuje scripts/perf.
+test('plik aplikacji przejdzie jako załącznik przez domyślny limit poczty Exchange (10 MB)', () => {
   const size = fileSize(WEB_HTML);
-  assert.ok(size <= MAX_WEB_BYTES, `apps/web/dist/index.html ma ${bytes(size)} B, limit ${bytes(MAX_WEB_BYTES)} B`);
+  assert.ok(
+    size <= MAX_MAIL_ATTACHMENT_BYTES,
+    `apps/web/dist/index.html ma ${bytes(size)} B, w załączniku ${bytes(mimeAttachmentBytes(size))} B ` +
+      `+ ${bytes(MAIL_MARGIN_B)} B na treść maila; sufit pliku ${bytes(MAX_MAIL_ATTACHMENT_BYTES)} B`,
+  );
+});
+
+test('sufit pocztowy: 7 120 614 B, a plik o bajt większy już się nie mieści', () => {
+  assert.equal(MAX_MAIL_ATTACHMENT_BYTES, 7_120_614);
+  assert.equal(mimeAttachmentBytes(MAX_MAIL_ATTACHMENT_BYTES) + MAIL_MARGIN_B, 10_000_000);
+  assert.ok(mimeAttachmentBytes(MAX_MAIL_ATTACHMENT_BYTES + 1) + MAIL_MARGIN_B > 10_000_000);
+  // 57 bajtów pliku to dokładnie jeden pełny wiersz: 76 znaków base64 i CRLF.
+  assert.equal(mimeAttachmentBytes(57), 78);
 });
 
 // Każda dyrektywa osobno: dopisany host w img-src albo font-src przeszedłby test samych napisów
@@ -586,6 +602,49 @@ test('DOCX bez tekstu w treści głównej (skan jako obraz): błąd wylicza czę
       .setInputFiles({ name: 'pusty.docx', mimeType: DOCX_MIME, buffer: Buffer.from(makeDocx([], { bodyXml: '<w:p/>' })) });
     await page.locator('#app-error').getByText('Plik jest pusty').waitFor();
   });
+});
+
+// Rdzeń wczytuje się dopiero po pokazaniu okna (warmEngine w main.ts). Wklejenie i Ctrl+Enter
+// w tej chwili mają skopiować wynik po wczytaniu rdzenia, a nie zostać zignorowane. Start jest tu
+// sztucznie wydłużony: zadania setTimeout(…, 0) zlecone przed DOMContentLoaded (w tym rozgrzewka)
+// ruszają 400 ms później, a tekst i skrót idą od razu przy DOMContentLoaded.
+test('Ctrl+Enter zaraz po otwarciu pliku, przed wczytaniem rdzenia, kopiuje wynik', async (t) => {
+  await withApp(
+    browser,
+    t,
+    '',
+    async (app) => {
+      const { page } = app;
+      await page.waitForFunction(() => window.__parawanCopied.length > 0, null, { timeout: 15000 });
+      const st = await page.evaluate(() => ({ copied: window.__parawanCopied, early: window.__parawanEarly }));
+      // test ma sens tylko, gdy skrót padł przed końcem rozgrzewki
+      assert.equal(st.early, true, 'rozgrzewka skończyła się przed skrótem, test nic nie sprawdza');
+      assert.equal(st.copied.length, 1);
+      assert.ok(st.copied[0].includes('[PESEL]'), st.copied[0]);
+      assert.ok(!st.copied[0].includes('44051401359'), st.copied[0]);
+    },
+    {
+      prepare: (context) =>
+        context.addInitScript(() => {
+          window.__parawanCopied = [];
+          const cb = { writeText: async (s) => void window.__parawanCopied.push(s) };
+          Object.defineProperty(Navigator.prototype, 'clipboard', { get: () => cb, configurable: true });
+          const st = window.setTimeout;
+          let loaded = false;
+          window.setTimeout = (fn, ms, ...a) => st(fn, !loaded && !ms ? 400 : ms, ...a);
+          document.addEventListener('DOMContentLoaded', () => {
+            // Firefox uruchamia skrypt także w pustym dokumencie przed nawigacją: tam nie ma pola.
+            const input = document.getElementById('input');
+            if (!input) return;
+            loaded = true;
+            window.__parawanEarly = performance.getEntriesByName('parawan:gotowe').length === 0;
+            input.value = 'PESEL 44051401359';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
+          });
+        }),
+    },
+  );
 });
 
 // Pole źródła stoi w <form autocomplete="off"> (Chrome i Edge 109 zapisywały inaczej jego treść

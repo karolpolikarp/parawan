@@ -1,6 +1,6 @@
 # Roadmapa Parawana
 
-Stan na 2026-11-14, wersja bazowa v0.47.0 (rdzeń `anonimizator` 0.30.0, w npm także jako `parawan`).
+Stan na 2026-11-27, wersja bazowa v0.49.0 (rdzeń `anonimizator` 0.31.1, w npm także jako `parawan`).
 Każda pozycja ma docelową wersję i rozmiar (S, M, L). Pozycje „Z repozytorium” wynikają z kodu,
 CHANGELOG, dokumentów i PR-ów i podają źródło; „Propozycje” to pomysły spoza tych źródeł.
 
@@ -10,7 +10,16 @@ Zasady, które tu obowiązują: precyzja ważniejsza niż nadmaskowanie, jeden s
 
 ## Teraz
 
-Docelowo v0.47.1, rdzeń 0.30.1. v0.47.0 (2026-11-14) to poprawki z ewaluacji na 50 fikcyjnych
+v0.49.0 (2026-11-27): znaczniki w nadmorskiej palecie kategorii, zawsze ze znakiem, i nowy wygląd
+strony produktu („Sosna o poranku”). Rdzeń i wynik anonimizacji bez zmian.
+v0.48.2 (2026-11-23): okno przy CPU ×4 po ok. 1,2 s zamiast 1,4 s (silnik wczytywany po pokazaniu
+okna). v0.48.1 (2026-11-23, rdzeń 0.31.1): szybszy start, przy CPU ×4 „gotowe” po ok. 2,0 s zamiast
+2,5 s w v0.48.0 (leniwy pdf.js, wzorce zdrowia policzone w buildzie). Dalej w tym kierunku: pdf.js
+wstrzykiwany dopiero przy pierwszym PDF (Backlog 9); rysowanie kart przy przewinięciu i leniwe
+wyrażenia rdzenia odrzucone pomiarem. v0.48.0 (2026-11-15) to serie 2 i 3
+fikcyjnych pism (`docs/EWALUACJA-SERIA-2.md`, `-SERIA-3.md`): ta sama osoba w całym piśmie, dane
+o zdrowiu ze świadczeń i oświaty, jawne dane urzędu, numery uprawnień, tabele bez `---`, inicjały
+w dekretacji. v0.47.0 (2026-11-14) to poprawki z ewaluacji na 50 fikcyjnych
 pismach (`docs/EWALUACJA.md`): dane o zdrowiu, numery uprawnień zawodowych, karty pobytu i aktów
 stanu cywilnego jako nowe typy, jawny adres siedziby instytucji. v0.46.27 wyszło 2026-11-12:
 silnik podzielony na moduły z tym samym wynikiem.
