@@ -33,8 +33,9 @@ NIGDY zewnętrzny `<link>`. Warstwa AI (NER/LLM) mieszka w OSOBNYM repo-dodatku
     (`RedactCtx`) i sentinele PUA; `types.ts`: `PiiType`, `MASK`, `HUMAN_LABEL`, opcje;
   - `http.ts`, `breaker.ts`: wspólne wywołania HTTP i wyłącznik awaryjny klientów NER/LLM;
   - `pomiar-czasu.ts`: tylko dla testów (rdzeń i web), poza dist: `bestTimes` (minimum z pomiarów
-    na przemian krótki/długi, z dopomiarowaniem, gdy wynik nie mieści się w progu) i `fastestMs`
-    dla testów czasu. Każdy nowy test z progiem czasu przez te funkcje, nie własny pomiar;
+    na przemian krótki/długi; gdy nie mieści się w progu albo proces był zagłodzony, dopomiarowanie
+    czasem procesora w blokach) i `fastestMs` dla testów czasu. Każdy nowy test z progiem czasu
+    przez te funkcje, nie własny pomiar;
   - `index.ts`: tylko reeksporty publicznego API. Zbiór eksportów i graf importów (tylko w dół,
     bez cykli) pilnuje `struktura.test.ts`, a wynik `redactPII` zamraża `redact-golden.test.ts`.
 
@@ -202,18 +203,18 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     ok. 11 rund do końca budżetu, nie 3–4). Rdzeń liniowy (Node 20: 1000/2000/4000/8000 daje
     ×1,9/×3,9/×7,7). Przyczyna: przy przeciążonym procesorze krótki przebieg mieści się w przydziale
     czasu planisty, długi nie, więc stosunek minimów rośnie z obciążeniem i więcej rund go nie
-    obniża. Pierwsza naprawa (seria krótkich przeciw pojedynczemu długiemu) była niesymetryczna
-    i zaniżała stosunek o 5–10%. Obecna w `bestTimes`: dopomiarowanie to kanapki (k/2 krótkich,
-    długi, k/2 krótkich), stosunek kanapki = suma długich do sumy krótkich; wynik = stosunek minimów
-    pojedynczych (jak w `main`), obniżony najwyżej do 1,1 × kanapka (od 3 kanapek) i nigdy poniżej
-    stosunku minimów / 2,5. Pomiar sondą (Node 20, `main` i nowy na przemian w jednym procesie,
-    16 wywołań na komórkę, G7 inline i nawias, klasa 12): bez obciążenia składnik kwadratowy 25%
-    przeszedł 0 z 48 w `main` i 0 z 48 w nowym (średnio 6,70–7,17 i 6,76–7,21), 40% 0 z 32 i 0 z 32;
-    skan od początku wiersza w G7 0 z 32 i 0 z 32 (14,5–16,1), vitest G7 pada. 3 procesy na
-    1 rdzeniu, kod liniowy: `main` 13 z 48 ponad progiem (do 8,67), nowy 0 z 48 (do 5,87). Vitest na
-    Node 20, 34 testy czasu: 3 procesy na 1 rdzeniu 0 z 20 przebiegów, 4 rdzenie z pełnym zestawem
-    w tle 0 z 20; najdłuższy test 9,7 s (limit 30 s). Wersja pośrednia (mediana kanapek, 1,15) dała
-    1 porażkę na 20 (klasa 12, 6,23). Zostało: obserwować CI.
+    obniża. Odrzucone estymatory zegara ściennego: seria krótkich przeciw pojedynczemu długiemu
+    (zaniżała o 5–10%) i kanapka krótkie–długi–krótkie z korektą 1,1 i sufitem 2,5 (sceptycy:
+    pod obciążeniem zaniżała o 18–22% wobec prawdziwego stosunku i dalej oblewała kod liniowy).
+    Obecna wersja usuwa przyczynę: gdy minima nie mieszczą się w progu albo proces był zagłodzony
+    (czas procesora rund bazowych < 0,7 ich czasu ściennego), dopomiarowanie mierzy czas procesora
+    procesu (`process.cpuUsage`), który nie rośnie przy wywłaszczeniu. Na Windows zegar ma krok
+    15,6 ms, więc odczyt tylko na granicach bloków o z góry ustalonej liczbie przebiegów (blok
+    kończony odczytem zegara dawał błąd systematyczny), wynik = średnie, wcześniejsze zakończenie
+    tylko przy progu spełnionym z zapasem 2 błędów standardowych. `fastestMs`: mniejszy z czasu
+    ściennego i czasu procesora plus krok zegara. Bez korekt w dół i bez sufitu korekty.
+    `LIMIT_TESTU_CZASU` 60 s (testy z trzema wywołaniami przy zagłodzonym procesie trwają do ok.
+    45 s). Wyniki pomiarów: opis commita. Zostało: obserwować CI.
 Uwaga do 3: praca leży na gałęzi `fix/tarnowski-przymiotnik` (3 commity z 2026-11-14, bez PR).
 
 ## Znane problemy
