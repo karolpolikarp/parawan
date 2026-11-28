@@ -202,13 +202,18 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     ok. 11 rund do końca budżetu, nie 3–4). Rdzeń liniowy (Node 20: 1000/2000/4000/8000 daje
     ×1,9/×3,9/×7,7). Przyczyna: przy przeciążonym procesorze krótki przebieg mieści się w przydziale
     czasu planisty, długi nie, więc stosunek minimów rośnie z obciążeniem i więcej rund go nie
-    obniża. Naprawa w `bestTimes`: dopomiarowanie mierzy krótkie wejście serią o długości jednego
-    długiego przebiegu (własna para minimów). 3 procesy na 1 rdzeniu, G7: stary estymator 13 z 60
-    wywołań ponad progiem (do 8,95), nowy 0 z 60 (do 5,97). Vitest na Node 20 pod obciążeniem:
-    22 testy czasu ×20 przebiegów na 4 rdzeniach 0 porażek; G7, nagłówek G7 i klasa 9 ×20 na
-    1 rdzeniu 0 porażek (3 z 40 wywołań G7 ponad 6 po pierwszych rundach, seria dała 2,9–3,1).
-    Czułość: skan od początku wiersza w G7 daje 18,2–21,9; składnik kwadratowy 25% pada w 15 z 16
-    (bez obciążenia), 50% w 16 z 16. Zostało: obserwować CI.
+    obniża. Pierwsza naprawa (seria krótkich przeciw pojedynczemu długiemu) była niesymetryczna
+    i zaniżała stosunek o 5–10%. Obecna w `bestTimes`: dopomiarowanie to kanapki (k/2 krótkich,
+    długi, k/2 krótkich), stosunek kanapki = suma długich do sumy krótkich; wynik = stosunek minimów
+    pojedynczych (jak w `main`), obniżony najwyżej do 1,1 × kanapka (od 3 kanapek) i nigdy poniżej
+    stosunku minimów / 2,5. Pomiar sondą (Node 20, `main` i nowy na przemian w jednym procesie,
+    16 wywołań na komórkę, G7 inline i nawias, klasa 12): bez obciążenia składnik kwadratowy 25%
+    przeszedł 0 z 48 w `main` i 0 z 48 w nowym (średnio 6,70–7,17 i 6,76–7,21), 40% 0 z 32 i 0 z 32;
+    skan od początku wiersza w G7 0 z 32 i 0 z 32 (14,5–16,1), vitest G7 pada. 3 procesy na
+    1 rdzeniu, kod liniowy: `main` 13 z 48 ponad progiem (do 8,67), nowy 0 z 48 (do 5,87). Vitest na
+    Node 20, 34 testy czasu: 3 procesy na 1 rdzeniu 0 z 20 przebiegów, 4 rdzenie z pełnym zestawem
+    w tle 0 z 20; najdłuższy test 9,7 s (limit 30 s). Wersja pośrednia (mediana kanapek, 1,15) dała
+    1 porażkę na 20 (klasa 12, 6,23). Zostało: obserwować CI.
 Uwaga do 3: praca leży na gałęzi `fix/tarnowski-przymiotnik` (3 commity z 2026-11-14, bez PR).
 
 ## Znane problemy

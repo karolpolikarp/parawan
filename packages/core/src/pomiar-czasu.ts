@@ -13,15 +13,26 @@
 // - RUNDY_BAZOWE rund zawsze, a kolejne tylko wtedy, gdy wynik jeszcze nie mieści się w progu
 //   (dopomiarowanie), do MAKS_RUND albo do BUDZET_MS. Regresja kwadratowa ma prawdziwy stosunek
 //   ok. 16, więc kolejne rundy tylko go dokładniej potwierdzają i test pada najpóźniej po budżecie.
-// - w dopomiarowaniu krótkie wejście idzie serią tylu przebiegów, ile razy długie trwa dłużej
-//   (średnia z serii). Przy przeciążonym procesorze (więcej wątków niż rdzeni) pojedynczy krótki
-//   przebieg mieści się w jednym przydziale czasu planisty i zwykle trafia na czysty pomiar, a
-//   długi zawsze dostaje wywłaszczenia. Minimum krótkich zbiega wtedy do prawdziwego czasu, a
-//   minimum długich nie, więc stosunek rośnie z obciążeniem, a nie z rozmiarem, i więcej rund go
-//   nie obniża: kod liniowy dał na CI 6,29 po całym budżecie (G7, PR #30, test 4962 ms), a lokalnie
-//   przy 3 procesach na 1 rdzeniu do 8,0 (6 z 30 pomiarów ponad progiem). Seria krótkich trwa tyle
-//   co jeden długi, więc oba pomiary mają tę samą szansę na czyste okno (ten sam test: 0 z 60,
-//   najwyżej 5,97). Pierwsze rundy zostają pojedyncze, więc bez obciążenia koszt się nie zmienia.
+// - dopomiarowanie przy przeciążonym procesorze (więcej wątków niż rdzeni) nie wystarcza:
+//   pojedynczy krótki przebieg mieści się w jednym przydziale czasu planisty i zwykle trafia na
+//   czysty pomiar, a długi zawsze dostaje wywłaszczenia. Minimum krótkich zbiega wtedy do
+//   prawdziwego czasu, a minimum długich nie, więc stosunek rośnie z obciążeniem, a nie
+//   z rozmiarem: kod liniowy dał na CI 6,29 po całym budżecie (G7, PR #30), a lokalnie przy
+//   3 procesach na 1 rdzeniu do 8,95 (13 z 60 wywołań ponad progiem).
+// - dlatego każda runda dopomiarowania to kanapka: k/2 krótkich, jeden długi, k/2 krótkich, gdzie
+//   k krótkich trwa tyle co jeden długi. Obie strony dostają to samo okno zegara i to samo
+//   obciążenie, a stosunek kanapki to suma długich do sumy krótkich ze wszystkich kanapek (razy k).
+//   Wywłaszczenia rozkładają się na oba rozmiary po równo, więc kolejne kanapki zbliżają ten
+//   stosunek do prawdziwego także pod obciążeniem.
+// - stosunek kanapki to stosunek średnich, a nie minimów, więc bez obciążenia wychodzi niższy niż
+//   stosunek minimów (krótki przebieg częściej trafia na czysty pomiar także bez obciążenia).
+//   Sama kanapka przepuszczałaby więc słabe regresje: wersja z minimum średnich krótkich przeciw
+//   minimum pojedynczych długich przepuszczała sztuczny składnik kwadratowy 25% czasu krótkiego
+//   wejścia w 2 z 16 wywołań zamiast w 0 z 16. Stąd wynik to stosunek minimów pojedynczych
+//   przebiegów (jak bez kanapki), obniżony najwyżej do SZUM_KANAPKI razy stosunek kanapki i nigdy
+//   poniżej 1/MAKS_KOREKTY stosunku minimów (twardy sufit korekty). Bez obciążenia SZUM_KANAPKI
+//   razy kanapka leży nad stosunkiem minimów i wynik jest ten sam co bez kanapki, a regresja
+//   kwadratowa (stosunek minimów co najmniej 16) daje zawsze co najmniej 16/2,5 = 6,4.
 // Asercje zostają w testach bez zmian (ten sam próg): zmienia się tylko estymator.
 
 /** Rundy zawsze wykonywane (każda: krótkie, potem długie wejście). Test z szerokim zapasem
@@ -32,8 +43,17 @@ export const RUNDY_BAZOWE = 3;
 export const MAKS_RUND = 20;
 /** Czas na dopomiarowanie (ms), liczony od początku pomiaru. */
 export const BUDZET_MS = 4000;
-/** Najdłuższa seria krótkich przebiegów w jednej rundzie. */
+/** Najwięcej krótkich przebiegów w jednej kanapce. */
 export const MAKS_SERII = 64;
+/** Najmniej kanapek, od których działa korekta; tyle wykonuje się także po budżecie. Jedna
+ *  kanapka bywa przypadkiem (długi na czystym oknie, krótkie na zakłóconym). */
+export const KANAPKI_MIN = 3;
+/** Mnożnik stosunku kanapki. Pomiar 2026-11-28 (Node 20, G7 i klasa 12): bez obciążenia ze
+ *  składnikiem kwadratowym 25% kanapka 6,2–7,2, czyli razy 1,1 co najmniej 6,8; kod liniowy przy
+ *  3 procesach na 1 rdzeniu najwyżej 5,2, czyli razy 1,1 najwyżej 5,8. */
+export const SZUM_KANAPKI = 1.1;
+/** Najwyżej tyle razy kanapka obniża stosunek minimów (twardy sufit korekty). */
+export const MAKS_KOREKTY = 2.5;
 /**
  * Limit czasu testu, który woła bestTimes: domyślne 5 s vitesta nie mieści dopomiarowania pod
  * obciążeniem CI. Ten limit chroni tylko przed zawieszeniem; złożoność sprawdza asercja progu.
@@ -44,10 +64,11 @@ export const LIMIT_TESTU_CZASU = 30_000;
 export type Prog = number | ((krotki: number, dlugi: number) => boolean);
 
 /**
- * Minimalne czasy krótkiego i długiego wejścia, mierzone na przemian, z dopomiarowaniem, dopóki
- * wynik nie spełnia progu (patrz komentarz na górze pliku). `time` zwraca czas jednego przebiegu
- * w ms. Po dopomiarowaniu krótki czas to minimum średnich z serii, a długi to minimum z tych
- * samych rund. Test sprawdza zwrócone czasy tym samym progiem.
+ * Czasy krótkiego i długiego wejścia, mierzone na przemian, z dopomiarowaniem, dopóki wynik nie
+ * spełnia progu (patrz komentarz na górze pliku). `time` zwraca czas jednego przebiegu w ms.
+ * Długi czas to zawsze minimum pojedynczych przebiegów. Krótki to minimum pojedynczych, a po
+ * dopomiarowaniu czas wynikający ze stosunku po korekcie kanapką (nigdy mniejszy od minimum).
+ * Test sprawdza zwrócone czasy tym samym progiem.
  */
 export function bestTimes<T>(
   time: (input: T) => number,
@@ -58,31 +79,45 @@ export function bestTimes<T>(
 ): [number, number] {
   const ok = typeof prog === 'number' ? (a: number, b: number) => b < prog * a : prog;
   const start = performance.now();
-  // Dwie pary minimów: pierwsze rundy (pojedynczy krótki przebieg) i dopomiarowanie (średnia
-  // z serii krótkich). Para z serii ma własne minimum długich, żeby obie strony miały tyle samo
-  // pomiarów: minimum z kilku pojedynczych długich przy jednej serii zaniżało stosunek (sztuczny
-  // składnik kwadratowy 25% przechodził w 3 z 16 wywołań zamiast w 1 z 16).
-  const pojedyncze: [number, number] = [Infinity, Infinity];
-  const serie: [number, number] = [Infinity, Infinity];
-  for (let i = 1; i <= MAKS_RUND; i++) {
-    const wSerii = i > rundy;
-    const para = wSerii ? serie : pojedyncze;
-    if (wSerii) {
-      // Seria trwa tyle co długi przebieg według dotychczasowych minimów.
-      const [krotki, dlugi] = Number.isFinite(serie[0]) ? serie : pojedyncze;
-      const k = Math.max(1, Math.min(MAKS_SERII, Math.round(dlugi / Math.max(krotki, 1e-3))));
-      let suma = 0;
-      for (let j = 0; j < k; j++) suma += time(small);
-      para[0] = Math.min(para[0], suma / k);
-    } else {
-      para[0] = Math.min(para[0], time(small));
-    }
-    para[1] = Math.min(para[1], time(big));
-    if (i < rundy) continue;
-    // Najdłuższy pomiar: BUDZET_MS plus jedna runda (z serią ok. dwa długie przebiegi).
-    if (ok(para[0], para[1]) || performance.now() - start > BUDZET_MS) break;
+  let a = Infinity;
+  let b = Infinity;
+  for (let i = 1; i <= rundy; i++) {
+    a = Math.min(a, time(small));
+    b = Math.min(b, time(big));
   }
-  return Number.isFinite(serie[0]) ? serie : pojedyncze;
+  if (ok(a, b) || performance.now() - start > BUDZET_MS) return [a, b];
+  // k krótkich trwa tyle co jeden długi; połowa przed długim, połowa po nim.
+  const k = Math.max(2, Math.min(MAKS_SERII, Math.round(b / Math.max(a, 1e-3))));
+  let kanapki = 0;
+  let sumaDlugich = 0;
+  let sumaKrotkich = 0;
+  let wynik: [number, number] = [a, b];
+  for (let i = rundy + 1; i <= MAKS_RUND; i++) {
+    for (let j = 0; j < k; j++) {
+      if (j === k >> 1) {
+        const t = time(big);
+        sumaDlugich += t;
+        b = Math.min(b, t);
+      }
+      const t = time(small);
+      sumaKrotkich += t;
+      a = Math.min(a, t);
+    }
+    kanapki++;
+    const kanapka = (sumaDlugich * k) / sumaKrotkich;
+    const minima = b / a;
+    // Korekta dopiero od KANAPKI_MIN kanapek.
+    const q =
+      kanapki < KANAPKI_MIN
+        ? minima
+        : Math.min(minima, Math.max(SZUM_KANAPKI * kanapka, minima / MAKS_KOREKTY));
+    wynik = [b / q, b];
+    if (ok(wynik[0], wynik[1])) break;
+    // Najdłuższy pomiar: BUDZET_MS plus jedna kanapka (ok. dwa długie przebiegi), a przy wolnej
+    // maszynie co najmniej KANAPKI_MIN kanapek.
+    if (kanapki >= KANAPKI_MIN && performance.now() - start > BUDZET_MS) break;
+  }
+  return wynik;
 }
 
 /**
