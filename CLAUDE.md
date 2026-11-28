@@ -197,8 +197,18 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     Czułość: sztuczny składnik kwadratowy 25% przy krótkim wejściu pada w 29 z 30 wywołań, 50%
     w 30 z 30; przywrócony skan od początku wiersza w G7 i w klasie 9 daje 18,6 i 17,4.
     `publikacja.test.ts` „adnotacja i protokół…”: ponad 90% czasu to ok. 1700 wywołań redactPII
-    na zbiorze benchmarku, więc jawny limit 60 s z uzasadnieniem. Zostało: obserwować CI po scaleniu
-    (jeśli test czasu padnie mimo dopomiarowania, zapisać stosunek i liczbę rund).
+    na zbiorze benchmarku, więc jawny limit 60 s z uzasadnieniem.
+    2026-11-28 (gałąź `fix/g7-pomiar-czasu`): G7 padł na CI w PR #30 (6,29, test 4962 ms, czyli
+    ok. 11 rund do końca budżetu, nie 3–4). Rdzeń liniowy (Node 20: 1000/2000/4000/8000 daje
+    ×1,9/×3,9/×7,7). Przyczyna: przy przeciążonym procesorze krótki przebieg mieści się w przydziale
+    czasu planisty, długi nie, więc stosunek minimów rośnie z obciążeniem i więcej rund go nie
+    obniża. Naprawa w `bestTimes`: dopomiarowanie mierzy krótkie wejście serią o długości jednego
+    długiego przebiegu (własna para minimów). 3 procesy na 1 rdzeniu, G7: stary estymator 13 z 60
+    wywołań ponad progiem (do 8,95), nowy 0 z 60 (do 5,97). Vitest na Node 20 pod obciążeniem:
+    22 testy czasu ×20 przebiegów na 4 rdzeniach 0 porażek; G7, nagłówek G7 i klasa 9 ×20 na
+    1 rdzeniu 0 porażek (3 z 40 wywołań G7 ponad 6 po pierwszych rundach, seria dała 2,9–3,1).
+    Czułość: skan od początku wiersza w G7 daje 18,2–21,9; składnik kwadratowy 25% pada w 15 z 16
+    (bez obciążenia), 50% w 16 z 16. Zostało: obserwować CI.
 Uwaga do 3: praca leży na gałęzi `fix/tarnowski-przymiotnik` (3 commity z 2026-11-14, bez PR).
 
 ## Znane problemy
