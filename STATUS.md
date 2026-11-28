@@ -1,88 +1,74 @@
-# Status 2026-11-22 (przegląd po przerwie)
+# Status 2026-11-28 (przegląd po przerwie)
 
-**Stan w jednym zdaniu:** wszystko działa (strona, plik do pobrania, CI zielone), od 15.11 nic się nie
-działo poza automatyczną aktualizacją zależności; npm wciąż na starej wersji 0.29.13.
+**Stan w jednym zdaniu:** strona i plik do pobrania działają (v0.49.0, suma zgodna z Release),
+lokalnie wszystko zielone; jedyna czerwień to test czasu G7 na CI w PR #30 Dependabota.
 
 ## Co się działo
-
-Ostatnia praca 15.11: scalony PR #29 (serie 2 i 3 pism), wydanie v0.48.0 (tag, Release, kopia na
-domenie), kotwica czasu startu przestawiona na v0.48.0. Wydanie poszło przed Backlog 9 (czas startu),
-na słowo autora. Od tamtej pory brak commitów. Rozgrzebane: gałąź `fix/tarnowski-przymiotnik`
-(3 commity z 14.11, nie w `main`, bez PR) i PR #30 od Dependabota (20.11, CI zielone).
+- 01–27.11: 197 commitów. Serie 2 i 3 pism (v0.48.0), szybszy start (v0.48.1, v0.48.2), odporne
+  testy czasu (PR #34), nowy landing „Sosna o poranku” i paleta „u” (v0.49.0, 27.11).
+- Ostatnia sesja (27.11) zakończona `/zamknij`, bez urwanych próśb. Pytanie „co się pobiera”
+  rozwiązane: `/pobierz/Parawan.html` daje aplikację (2,6 MB, SHA-256 `94b7e589…` = Release).
+- Rozgrzebane: gałąź `fix/tarnowski-przymiotnik` (3 commity z 14.11, 113 commitów za `main`, bez PR),
+  PR #30 Dependabota otwarty.
+- Niezacommitowane: nic. Stash: pusty. `[Unreleased]` w CHANGELOG pusty.
 
 ## Produkcja
-
 | cel | stan | co konkretnie | od kiedy |
 |---|---|---|---|
-| Landing parawan.karolwilczynski.com | działa | `/` 200 (0,43 s), `/log/` 200, pokazuje v0.48.0 | 15.11 |
-| Kopia pliku na domenie `/pobierz/Parawan.html` | działa | suma SHA-256 zgodna z Release v0.48.0 | 15.11 |
-| GitHub Release v0.48.0 | działa | Parawan.html 2 599 938 B, 8 pobrań; JAK-UZYC, DLA-IOD-I-IT, SHA256SUMS | 15.11 |
-| CI / Zgodność przeglądarek / Deploy landing | działa | ostatnie 10 przebiegów zielone | — |
-| npm `anonimizator` i `parawan` | uwaga | w npm 0.29.13; czekają 0.30.0 i 0.31.0 (Backlog 4) | 12.11 |
+| parawan.karolwilczynski.com | działa | 200, 0,35 s | — |
+| /log/ | działa | 200, 0,34 s | — |
+| /pobierz/Parawan.html | działa | 200, suma = Release v0.49.0 | 27.11 |
+| GitHub Release v0.49.0 | działa | 4 pliki, Parawan.html pobrany 2× | 27.11 |
+| npm `anonimizator`, `parawan` | uwaga | w npm 0.29.13, w repo 0.31.1 | od 0.29.14 |
+| CI `main` | działa | ostatni przebieg zielony (27.11) | — |
+| CI PR #30 | uwaga | G7 „inline”: stosunek 6,29 przy progu 6, test 4962 ms | 27.11 16:44 |
+
+Pi, Vercel, baza: projekt ich nie ma. Alerty Dependabota wyłączone w repo (nie sprawdzone).
 
 ## Zużycie
-
-- Claude, 7 dni: 112 tys. tokenów wyjścia (prawie wszystko 15.11, Opus 5.5); dziś ok. 2 tys.
-- Darmowe plany: GitHub Pages i Actions, brak Vercela, bazy i Pi. Nic blisko limitu.
-- Płatne API w aplikacji: brak (wszystko lokalne).
+- Claude, ten projekt, 7 dni: wejście 1,7 mln, cache 70,5 mln, wyjście 262 tys. (Opus 5.5).
+  Dziś: 77 tys. wejścia. Limit sesji i tygodnia: tylko `/usage`.
+- Darmowe plany: GitHub Pages i Actions, bez progów bliskich limitu. Brak płatnych API.
 
 ## Kontrola kodu
-
-- Rdzeń: 974 testy zielone (1 pominięty, jak dotąd). Typecheck web OK. Web: 335 zielonych.
-  Build single-HTML OK. Bramka benchmarku: brak regresji (F1 99,3%). Lint: 0 błędów, 15 ostrzeżeń.
-- Brak nowych zmian od ostatniego przeglądu, więc brak nowych uwag w kodzie. TODO/FIXME: 0.
-- Alerty Dependabot dla bezpieczeństwa są wyłączone w repo (API 403), aktualizacje wersji działają.
+- Rdzeń: 978 testów zielonych (1 pominięty, jak dotąd). Typecheck web: czysto. Web: 347 zielonych.
+  Bramka benchmarku: brak regresji (recall 98,8%, precyzja 99,9%).
+- TODO/FIXME: zero prawdziwych. Trafienia to wzorzec „XX-XXX” kodu pocztowego i przykłady
+  w testach.
+- Zmiany z 30 dni: bez sekretów i ryzykownych miejsc.
 
 ## Do naprawy i zrobienia
-
-Awarie: brak.
-
 Ryzyka:
-- #4 Publikacja npm · użytkownicy npm dostają wersję sprzed dwóch wydań · `npm publish` ×2 z 2FA · średnia · wraca gdy `npm view anonimizator version` = 0.31.0
-- #9 Czas startu na słabym PC · „gotowe” 1,8× wolniej niż v0.47.0, teraz już w wydanym pliku · `regex-literals.ts`, `main.ts` · wysoka · wraca gdy job `start` zielony wobec kotwicy
+- #15 Test czasu G7 padł na CI mimo dopomiarowania: 6,29 przy progu 6 w PR #30 (zmiana tylko
+  narzędzi dev, rdzeń bez zmian). Test trwał 4962 ms, czyli budżet dopomiarowania 4 s skończył się
+  po kilku rundach. Co to da: koniec fałszywych czerwonych PR. Zakres: `pomiar-czasu.ts` albo
+  rozmiar wejścia G7. Waga: średnia. Wraca gdy: ponowiony przebieg PR #30 da wynik.
+- #13 PR #30 Dependabota (biome, axe-core, playwright, vite): po zielonym CI sprawdzić reguły
+  biome i scalić. Waga: niska.
 
 Rozgrzebane:
-- #3 „tarnowski”: praca leży na gałęzi `fix/tarnowski-przymiotnik` (reguła przypadku i zapisu, 14.11) · ocenić, dograć do `main` albo porzucić · średnia · wraca gdy gałąź scalona lub usunięta
-- #13 PR #30 Dependabota (biome 2.6.8, axe-core, playwright, vite) · świeże narzędzia, CI zielone · scalić po sprawdzeniu lint (nowe reguły biome) i zgodności przeglądarek · niska · wraca gdy PR zamknięty
-- #14 Sprzątanie gałęzi · `docs/stan-po-serii-3` scalona, 3 gałęzie Dependabota po zamkniętych PR · usunąć zdalne gałęzie · niska
+- #3 „tarnowski”: gałąź 113 commitów za `main`, wymaga rebase lub przeniesienia na nową gałąź.
+- #4 npm 0.31.1 (wymaga logowania autora z 2FA).
 
-Reszta: Backlog 1, 2, 5–8, 10–12 bez zmian (CLAUDE.md).
+Reszta: #1 kotwica czasu startu v0.49.0, #2 i #5 część „Właściciel”, #6–12, #14 bez zmian
+(lista w `CLAUDE.md`).
 
 ## Wymaga Ciebie
-
-1. **Twój PC, terminal w `C:\Users\karol\anonimizator`:** `npm login`, potem
-   `npm publish -w anonimizator` i `npm publish -w parawan` (kod 2FA z aplikacji).
-   Sprawdzenie: `npm view anonimizator version` pokazuje 0.31.0.
-2. Decyzja Backlog 12 (nowy typ danych szczególnych) i Backlog 1 (y/u dla landingu).
-3. Opcjonalnie: GitHub → repo → Settings → Advanced Security → „Dependabot alerts” → Enable
-   (ostrzeżenia o lukach w zależnościach).
+1. Twój PC: `npm login`, potem `npm publish -w anonimizator` i `npm publish -w parawan`.
+   Sprawdzenie: `npm view anonimizator version` daje 0.31.1.
+2. Telefon: obejrzeć https://parawan.karolwilczynski.com (najlepiej iPhone/Safari).
 
 ## Rekomendacja
+Najpierw #15 (test G7), bo czerwone CI z przypadku blokuje #13 i każdy przyszły PR; potem #1
+kotwica czasu startu v0.49.0 według handoffu.
 
-Start od Backlog 9 (czas startu), bo spowolnienie już trafiło do wydanego pliku, a reszta
-(tarnowski, PR #30) nie blokuje niczego.
-
-## Backlog 9: wynik sesji 2026-11-22 (gałąź `perf/czas-startu`, niewypchnięta)
-
-Pomiar `scripts/perf/start.mjs`, przeplot z Parawan.html v0.48.0, mediany z 2×7 przebiegów:
-
-| | v0.48.0 | gałąź |
-|---|---|---|
-| ×1 widać interfejs / gotowe | 296 / 469 ms | 272 / 377 ms |
-| ×4 widać interfejs / gotowe (czysta seria) | 1549 / 2516 ms | 1428 / 2032 ms |
-| ×4 widać interfejs / gotowe (maszyna obciążona) | 1766 / 2869 ms | 1733 / 2446 ms |
-
-Zgodność: skrót redactPII na 1 436 tekstach (dwa profile) 47e8d237… przed i po; run-eval na
-5 zestawach × 2 profile: 0 różnic plików; golden, benchmark --check, e2e (176 zielonych) bez zmian.
-Plik 2 627 371 B (+27 kB). Przegląd adwersaryjny: 1 uwaga (kolejność alfabetu w generatorze),
-poprawiona.
-
-Następne kroki z rozpoznania (pomiary w scratchpadzie sesji, nie w repo):
-- `content-visibility: auto` na kartach pod pierwszym ekranem: LCP ×4 −56 ms, gotowe −118 ms
-  (jedna seria); wymaga sprawdzenia mobile, wydruku, kotwic, Firefoxa ESR.
-- Wyrażenia z poziomu modułu tworzone leniwie: sam rdzeń ×4 −110…−200 ms; niezmierzone w pełnym
-  pliku i na Node 20.
-- pdf.js jako `<script type="text/plain">` wstrzykiwany przy pierwszym PDF: górna granica ui ×4
-  −494 ms, ale wymaga zmiany CSP (dwa skróty) i strażników CI.
-- Odrzucone pomiarem: offsetHeight/syncGripAria (to pierwszy układ strony, nie wymuszony koszt),
-  toLocaleString, szablony ikon, font-display.
+## Realizacja (2026-11-28, po przeglądzie)
+1. #15 Test czasu G7: przyczyna to przeciążenie planisty na CI, nie rdzeń (rdzeń liniowy).
+   Poprawka pomiaru w PR #38 (czas procesora w dopomiarowaniu, progi bez zmian,
+   `LIMIT_TESTU_CZASU` 30 → 60 s). Dwóch sceptyków: ok. Czeka na CI i decyzję o scaleniu.
+2. #13 PR #30: CI po ponowieniu zielone, scalony, CI na `main` zielone. `$schema` biome na 2.6.9.
+3. #3 „tarnowski”: gałąź scalona z `main` (merge, bez przepisywania historii), 3 rundy poprawek,
+   wypchnięta bez PR. Jeden sceptyk dalej na „nie”: wyciek, gdy „Dąbrowa”, „Kotlina” albo „Ziemia”
+   jest w piśmie nazwiskiem. Do decyzji właściciela.
+4. #1 Kotwica czasu startu v0.49.0: pary wobec v0.48.2, stosunki 0,99–1,00, wpis
+   w `scripts/perf/kalibracja.json` (Playwright 1.65.1).
