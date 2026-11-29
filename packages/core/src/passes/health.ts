@@ -199,6 +199,35 @@ const STAY_BE = `przebyw(?:a|am|ał|ała|ałem|ałam)|${BE}`;
 const AYEA = '[ayęą]';
 /** Pierwsza litera wielka albo mała, reszta małymi (fraza na początku zdania, nie w nazwie własnej). */
 const cap = (w: string): string => `[${w[0]}${w[0].toUpperCase()}]${w.slice(1)}`;
+/**
+ * Każda alternatywa listy (na najwyższym poziomie wyrażenia) z wielką albo małą pierwszą literą:
+ * czasownik ramki stoi też na początku zdania („Mam cukrzycę.”, „Jestem w ciąży.”). Bez flagi „i”,
+ * bo ta poszerzyłaby też klasy liter i nazwy własne.
+ */
+const capAlt = (src: string): string => {
+  const out: string[] = [];
+  let depth = 0;
+  let inClass = false;
+  let start = 0;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c === '\\') {
+      i++;
+      continue;
+    }
+    if (inClass) {
+      if (c === ']') inClass = false;
+    } else if (c === '[') inClass = true;
+    else if (c === '(') depth++;
+    else if (c === ')') depth--;
+    else if (c === '|' && depth === 0) {
+      out.push(src.slice(start, i));
+      start = i + 1;
+    }
+  }
+  out.push(src.slice(start));
+  return out.map((a) => (/^[a-ząćęłńóśźż]/.test(a) ? cap(a) : a)).join('|');
+};
 /** Okno kontekstu wokół trafienia: zdanie ze zdaniem obok, ale nie dalej niż tyle znaków. */
 const SPAN = 300;
 
@@ -358,6 +387,8 @@ const RE_PERSON_CS = nl(
 );
 /** Para wyrazów z wielkiej litery, z których jeden jest imieniem („Jan Kowalski”, „Kowalski Jan”). */
 const RE_CAP_PAIR = nl(`([${UP}][${LO}]+)${SP}([${UP}][${LO}]+)(?:-[${UP}][${LO}]+)?${NLA}`, 'g');
+/** Imię z inicjałem nazwiska („Kacpra W.”, „Zuzannę M.”): zapis osoby w piśmie szkoły i ośrodka pomocy. */
+const RE_NAME_INITIAL = nl(`([${UP}][${LO}]{2,})${SP}[${UP}]\\.(?![${LETTER}])`, 'g');
 const isGivenName = (w: string): boolean => {
   const k = w.toLowerCase();
   return POLISH_FIRST_NAMES.has(k) && !NOUN_LIKE_FIRST_NAMES.has(k);
@@ -625,6 +656,13 @@ const ANATOMY = [
   'żuchwy', 'szczęki', 'oczodołu', 'oka', 'zęba', 'zębów', 'śledziony', 'wątroby', 'nerki', 'płuca', 'mostka',
   'nogi', 'nóg', 'rąk', 'kończyny(?:[ \\t]+(?:górnej|dolnej))?', 'kończyn(?:[ \\t]+(?:górnych|dolnych))?',
 ].join('|');
+/** Części ciała w mianowniku i bierniku po imiesłowie urazu („złamana ręka”, „zerwane więzadło”). */
+const ANATOMY_NOM = [
+  'ręka', 'rękę', 'ręce', 'noga', 'nogę', 'nogi', 'kość', 'kości', 'więzadło', 'więzadła', 'ścięgno', 'ścięgna',
+  'łąkotka', 'łąkotkę', 'obojczyk', 'bark', 'nadgarstek', 'kostka', 'kostkę', 'żebro', 'żebra', 'palec', 'palce',
+  'kolano', 'łokieć', 'ramię', 'przedramię', 'kręg', 'nos', 'szczęka', 'szczękę', 'żuchwa', 'żuchwę', 'miednica',
+  'miednicę', 'stopa', 'stopę', 'udo', 'biodro', 'łopatka', 'łopatkę', 'czaszka', 'czaszkę',
+].join('|');
 /** Strona ciała przed częścią ciała („złamania prawej nogi”, „stłuczenia lewego barku”). */
 const SIDE = '(?:(?:lew|praw)(?:ej|ego|ych)[ \\t]+)?';
 /** Dopełniacz techniczny po części ciała: „klatki schodowej”, „kolana instalacji”, „ramienia dźwigu”. */
@@ -674,6 +712,7 @@ const DX_MORPH = [
   `dys(?:leksj|ortografi|grafi|kalkuli|praksj|lali|fagi|artri|plazj|toni|kinez|trofi|rytmi|menore)${L}`,
   `(?:chłoniak|mięśniak|czerniak|glejak|tłuszczak|włókniak|naczyniak|szpiczak|gruczolak|oponiak|nerwiak|kostniak)${L}`,
   `(?:gruźlic|łuszczyc|miażdżyc|zakrzepic|kamic|żółtacz|grzybic|posocznic)${L}`,
+  `celiaki${L}|anafilaksj${L}|wstrząs${L}${WS}anafilaktyczn${L}`,
   `niedo(?:wład|słuch|widzeni|krwistoś|żywieni|tlenieni)${L}`,
   // „niedorozwój” bez dopełnienia medycznego to przenośnia z pism samorządu („niedorozwój sieci
   // kanalizacyjnej”, „rynku pracy”, „komunikacji publicznej”); choroba tylko z rodzajem albo narządem
@@ -782,7 +821,7 @@ const PHRASES: Phrase[] = [
   phrase(`(?<!(?:któr${L}|kto)${SP8})nadużyw(?:a|ał|ała)${SP}(?:alkoholu|narkotyków|leków|substancji${SP}psychoaktywnych)`, true),
   // „jest nosicielem HCV”, „była zakażona wirusem HIV”: łącznik wskazuje osobę
   phrase(
-    `(?<=(?:jest|był|była|został|została)${SP8})(?:nosiciel(?:em|ką)${SP}(?:wirusa${SP})?(?:HCV|HBV|HIV|WZW${SP}typu${SP}[BC])|zakażon[ya]${SP}(?:wirusem${SP})?(?:HIV|HCV|HBV))`,
+    `(?<=(?:${capAlt('jest|był|była|został|została|jestem|byłem|byłam|zostałem|zostałam')})${SP8})(?:nosiciel(?:em|ką)${SP}(?:wirusa${SP})?(?:HCV|HBV|HIV|WZW${SP}typu${SP}[BC])|zakażon[ya]${SP}(?:wirusem${SP})?(?:HIV|HCV|HBV))`,
     true,
   ),
   // uraz zapisany czasownikiem w czasie przeszłym („złamał nogę w kostce”, „skręciłam kostkę”)
@@ -815,7 +854,7 @@ const PHRASES: Phrase[] = [
   dx(phrase(`COVID(?:-19)?|SARS-CoV-2|koronawirus${L}`)),
   // „jest w ciąży”, „jest w 5. miesiącu ciąży”, „była w piątym tygodniu ciąży”
   phrase(
-    String.raw`(?<=(?:jest|była|będąc${L})${SP8})w${SP}(?:(?:\d{1,2}\.?|[${LO}]{3,}(?:ym|im))${SP}(?:miesiącu|tygodniu)${SP})?ciąży`,
+    String.raw`(?<=(?:${capAlt(`jest|jestem|jesteś|była|byłam|będę|będzie|będąc${L}`)})${SP8})w${SP}(?:(?:\d{1,2}\.?|[${LO}]{3,}(?:ym|im))${SP}(?:miesiącu|tygodniu)${SP})?ciąży`,
     false,
     personAnchor,
   ),
@@ -843,16 +882,23 @@ const PHRASES: Phrase[] = [
   { re: nl(`(?:${DX_ACRONYM})${NLA}`, 'g'), anchor: acronymAnchor },
   { re: nl(`(?:${DX_NAMED})(?![${LETTER}'’-])`, 'g'), anchor: namedAnchor },
   phrase(
-    `(?:alergi|uczuleni|nietolerancj)${L}(?:${WS}pokarmow${L})?${WS}na${WS}(?:${ALLERGEN})${L}(?:${WS}(?!(?:i|oraz|a|ale|lub|jest|ma|się|nie|wymaga)${NLA})[${LO}]{3,}(?:a|u|y|i|ego|ych|ów)){0,3}`,
+    `(?:alergi|uczuleni|nietolerancj)${L}(?:${WS}pokarmow${L})?${WS}na${WS}(?:${ALLERGEN})${L}(?:${WS}(?!(?:i|oraz|a|ale|lub|jest|ma|się|nie|wymaga)${NLA})(?:[${LO}]{3,}(?:a|u|y|i|ego|ych|ów)|[${LO}]{2,}(?:owe|ne|kie))){0,3}`,
     false,
     diseaseAnchor,
   ),
   phrase(
-    `(?:opóźnion${L}|zaburzon${L}|nieharmonijn${L})${WS}rozw(?:ój|oju|ojem)${WS}(?:mowy|psychoruchow${L}|ruchow${L}|intelektualn${L}|umysłow${L})|opóźnieni${L}${WS}rozwoju${WS}(?:mowy|psychoruchowego|ruchowego|intelektualnego|umysłowego)`,
+    `(?:opóźnion${L}|zaburzon${L}|nieharmonijn${L})${WS}rozw(?:ój|oju|ojem)${WS}(?:mowy|psychoruchow${L}|ruchow${L}|intelektualn${L}|umysłow${L})|opóźnieni${L}${WS}rozwoju${WS}(?:mowy|psychoruchowego|ruchowego|intelektualnego|umysłowego)` +
+      // szyk odwrócony z orzeczeniem („rozwój psychoruchowy przebiega nieharmonijnie”)
+      `|${cap('rozw')}(?:ój|oju)${WS}(?:mowy|psychoruchow${L}|ruchow${L}|intelektualn${L}|umysłow${L})${WS}(?:przebiega|przebiegał|przebiegał[ao]|jest|był)${WS}(?:nieharmonijnie|dysharmonijnie|nieprawidłowo|z${WS}opóźnieniem|nierównomiernie)`,
     false,
     diseaseAnchor,
   ),
-  phrase(`aparat${L}${WS}słuchow${L}|implant${L}${WS}ślimakow${L}`, false, diseaseAnchor),
+  phrase(`aparat${L}${WS}słuchow${L}|implant${L}${WS}ślimakow${L}|rozrusznik${L}${WS}serca|kardiowerter${L}(?:-defibrylator${L})?`, false, diseaseAnchor),
+  // uraz zapisany imiesłowem przed częścią ciała w mianowniku albo bierniku („zerwane więzadło krzyżowe”,
+  // „ma złamaną rękę”); „złamana noga stołu” to rzecz (TECH_AFTER)
+  dx(phrase(
+    `(?:złaman|zerwan|naderwan|skręcon|pęknięt|zwichnięt)(?:a|e|y|ą|ego|ej|ym)${WS}(?:(?:lew|praw)(?:a|ą|e|y)${WS})?(?:${ANATOMY_NOM})${NLA}${TECH_AFTER}(?:${WS}[${LO}]{3,}(?:owe|owa|ową|owy|ne|na|ną|ny))?`,
+  )),
 ];
 /** Te same frazy bez flagi „g” do sprawdzania, czy w tekście jest nazwa choroby. */
 const PHRASE_TESTS = PHRASES.map((p) => new RegExp(p.re.source, 'i'));
@@ -1000,7 +1046,7 @@ const namedIn = (sentence: string): boolean =>
  * Imiesłów („przebywający na zwolnieniu”) opisuje każdego, kogo to dotyczy, więc nie jest tu formą osoby.
  */
 const RE_SELF_FRAME = nb(
-  `(?:(?:${STAY_BE})${SP4}(?:na|po|w)|przebyw(?:a|am|ał|ała|ałem|ałam)|(?:ma|mam|miał|miała)(?:${SP4}(?:zaplanowan|wyznaczon|stwierdzon|rozpoznan|przyznan|orzeczon|wystawion|zalecon)[${LO}]{1,3})?|posiada|dostarczył${PAST}|przedstawił${PAST}|otrzymał${PAST}|legitymuj[eę]${SP}się)${SP4}$`,
+  `(?:(?:${capAlt(STAY_BE)})${SP4}(?:na|po|w)|${capAlt(`przebyw(?:a|am|ał|ała|ałem|ałam)`)}|(?:${capAlt('ma|mam|miał|miała|miałem|miałam')})(?:${SP4}(?:zaplanowan|wyznaczon|stwierdzon|rozpoznan|przyznan|orzeczon|wystawion|zalecon)[${LO}]{1,3})?|${capAlt(`posiada(?:m|łem|łam)?|dostarczył${PAST}|przedstawił${PAST}|otrzymał${PAST}|legitymuj[eę]${SP}się`)})${SP4}$`,
 );
 const selfFrame = (whole: string, offset: number): boolean => mtest(RE_SELF_FRAME, lookBack(whole, offset, 40));
 /**
@@ -1112,6 +1158,10 @@ const patientNamed = memo(function patientNamed(sentence: string): [number, numb
       RE_CAP_PAIR.lastIndex = m.index + m[1].length;
     }
     for (const [a, b] of obliqueNamed(sentence)) keep(a, b);
+    RE_NAME_INITIAL.lastIndex = 0;
+    for (let m = RE_NAME_INITIAL.exec(sentence); m; m = RE_NAME_INITIAL.exec(sentence)) {
+      if (isGivenName(m[1]) || (isFirstNameLike(m[1]) && !NOUN_LIKE_FIRST_NAMES.has(m[1].toLowerCase()))) keep(m.index, m.index + m[0].length);
+    }
   }
   return out;
 });
@@ -1362,9 +1412,12 @@ const RE_THING_SUBJECT = atStart(
   `[ \\t"„(]*(?:(?:wczoraj|dziś|dzisiaj|następnie|potem|ponadto|również|także|natomiast|jednak|ostatecznie|niezwłocznie)${SP})?(?:pism|przesyłk|paczk|list[yu]?${NLA}|wnios(?:ek|ku|kiem|ki|ków|kami)${NLA}|skarg|zgłoszeni|dokument|korespondencj|faktur|decyzj|spraw[ay]${NLA}|dostaw|transport|sprzęt|aparat|urządzeni|karetk|delegacj|komisj|kontrol|ekip|grup|zesp[oó]ł|zamówieni|darowizn|dotacj|środk|pieniądz|informacj|odpowied|zawiadomieni|wezwani|zapytani|towar|lek(?:i|ów)?${NLA}|szczepionk|próbk|materiał|odpad|pojazd|samochód|autobus|wycieczk|zbiórk|kwot|wizytacj|kurier|personel|zarząd|chorob|schorzeni|nowotw|depresj|zaburzeni|infekcj|problem|usterk|awari|błąd|błęd|maszyn|dźwig|system|sieć|sieci|metod|urząd|urzęd|placówk|gmin|spółk|firm|instytucj)${L}${NLA}`,
   'i',
 );
-/** Cel pobytu po miejscu: praca albo wizyta („jako kapelan”, „z wizytą”, „na spotkaniu”, „w celu kontroli”). */
+/**
+ * Cel pobytu po miejscu: praca albo wizyta („jako kapelan”, „z wizytą”, „na spotkaniu”, „w celu kontroli”).
+ * Nowe zdanie składowe po przecinku ze spójnikiem („…, dlatego wnoszę o urlop w ramach…”) ma już własny cel.
+ */
 const RE_STAY_PURPOSE = atStart(
-  `[^.;!?\\n]{0,40}?${NOT_LETTER_BEFORE}(?:jako|z${SP}wizyt${L}|służbowo|w${SP}celu|w${SP}ramach|na${SP}(?:spotkani${L}|kontroli|szkoleniu|dyżurze|zebraniu|naradzie|wizytacji|konferencji|posiedzeniu|praktyce|stażu|delegacji))${NLA}`,
+  `(?:(?!,${SP0}(?:dlatego|więc|bo|ponieważ|gdyż|zatem|a|ale|lecz|oraz|i)${NLA})[^.;!?\\n]){0,40}?${NOT_LETTER_BEFORE}(?:jako|z${SP}wizyt${L}|służbowo|w${SP}celu|w${SP}ramach|na${SP}(?:spotkani${L}|kontroli|szkoleniu|dyżurze|zebraniu|naradzie|wizytacji|konferencji|posiedzeniu|praktyce|stażu|delegacji))${NLA}`,
   'i',
 );
 function thingSubject(whole: string, offset: number, m: string, starts: number[]): boolean {
@@ -1417,6 +1470,8 @@ const EN_EVENTS: HealthEvent[] = [
   ),
   // „is receiving chemotherapy”, „is on dialysis”, „started psychotherapy”
   evEn(`(?<=(?:receiving|undergoing|started|completed|began|on|having|in|attends|attended|attending)${SP4})(?:chemotherapy|radiotherapy|dialysis|psychotherapy|psychiatric${SP}treatment|cancer${SP}treatment|addiction${SP}(?:treatment|therapy)|rehab(?:ilitation)?(?:${SP}for${SP}(?:alcohol|drug)${SP}(?:addiction|abuse))?)`),
+  // „have been in full remission for four years”, „went into remission”
+  evEn(`(?<=(?:is|was|am|are|been|be|remains|remained|currently|still|now)${SP4})in${WS}(?:(?:full|complete|partial|clinical)${WS})?remission|(?<=(?:went|gone|go|goes)${SP4})into${WS}(?:(?:full|complete|partial)${WS})?remission`),
   // „is 24 weeks pregnant”, „is pregnant with twins”
   evEn(String.raw`(?:\d{1,2}|[a-z]+(?:-[a-z]+)?)${WS}(?:weeks?|months?)${WS}pregnant|(?<=(?:is|was|am|been|became|got)${SP4})pregnant(?:${WS}with${WS}(?:twins|her${SP}(?:first|second|third)${SP}child))?`),
   // „was admitted to a psychiatric hospital”, „was hospitalised”
@@ -1762,7 +1817,7 @@ const EVENTS: HealthEvent[] = [
   // „przebywa na zwolnieniu”: czasownik pobytu w liczbie pojedynczej wskazuje osobę sam; imiesłów
   // („przebywający na zwolnieniu”) opisuje każdego, kogo to dotyczy
   ev(
-    String.raw`(?<=(?:${STAY_BE}|będzie|pozostaje|pozostawał${PAST})${SP8}na${SP8})zwolnieniu(?!${SP}(?:z|ze|od(?!${SP}\d)|warunkow[${LO}]*|lekarsk[${LO}]*|chorobow[${LO}]*|[${LO}]{3,}(?:ym|im))${NLA})${PERIOD}`,
+    String.raw`(?<=(?:${capAlt(`${STAY_BE}|będzie|będę|pozostaje|pozostaję|pozostawał${PAST}`)})${SP8}na${SP8})zwolnieniu(?!${SP}(?:z|ze|od(?!${SP}\d)|warunkow[${LO}]*|lekarsk[${LO}]*|chorobow[${LO}]*|[${LO}]{3,}(?:ym|im))${NLA})${PERIOD}`,
     { self: true },
   ),
   // zasiłek chorobowy, świadczenie rehabilitacyjne, urlop dla poratowania zdrowia i zdrowotny, absencja
@@ -1802,11 +1857,34 @@ const EVENTS: HealthEvent[] = [
   // leczenie po czasowniku osoby („przebywał na leczeniu odwykowym”, „przerwał terapię uzależnienia”,
   // „podjęła leczenie psychiatryczne”): czasownik w liczbie pojedynczej wskazuje osobę sam
   ev(
-    `(?<=(?:${STAY_VERB}|podj(?:ął|ęła|ąłem|ęłam)|kontynuuj[eę]|kontynuował[${LO}]{0,3}|przerwa(?:ł|ła|łem|łam)|rozpocz(?:ął|ęła|ąłem|ęłam)|zakończy(?:ł|ła|łem|łam)|skierowan(?:y|a|ego|ej))${SP8}(?:(?:na|do)${SP8})?)(?:${TREATMENT})`,
+    `(?<=(?:${STAY_VERB}|${capAlt(`podj(?:ął|ęła|ąłem|ęłam)|kontynuuj[eę]|kontynuował[${LO}]{0,3}|przerwa(?:ł|ła|łem|łam)|rozpocz(?:ął|ęła|ąłem|ęłam)|zakończy(?:ł|ła|łem|łam)|skierowan(?:y|a|ego|ej)`)})${SP8}(?:(?:na|do)${SP8})?)(?:${TREATMENT})`,
     { self: true, reject: (w, o) => titleBefore(w, o) || placeBefore(w, o) },
   ),
   // „jest uzależniony od amfetaminy”: łącznik z przymiotnikiem w liczbie pojedynczej
-  ev(`(?<=(?:jest|był|była|jestem|byłem|byłam|pozostaje)${SP8}(?:[${LO}]{2,12}${SP8})?)uzależnion[ya]${WS}od${WS}${SUBST}`, { self: true }),
+  ev(`(?<=(?:${capAlt('jest|był|była|jestem|byłem|byłam|pozostaje')})${SP8}(?:[${LO}]{2,12}${SP8})?)uzależnion[ya]${WS}od${WS}${SUBST}`, { self: true }),
+  // samookaleczenie i zachowania samobójcze: czasownik w liczbie pojedynczej wskazuje osobę sam
+  // („samookalecza się od jesieni”); rzeczownik („próba samobójcza”, „samookaleczenia”) tylko z osobą
+  // w zdaniu, bo „program profilaktyki samookaleczeń” mówi o wszystkich
+  ev(`${cap('samookalecz')}(?:a|am|asz|ał|ała|ałem|ałam|ył|yła|yłem|yłam)${WS}się`, { self: true }),
+  ev(`${cap('samookaleczeni')}(?:e|a|em|u)|${cap('samookalecze')}ń|(?:${cap('prób')}|${cap('myśl')}|${cap('tendencj')}|${cap('zamiar')})${L}${WS}samobójcz${L}`),
+  // używanie substancji: czasownik w liczbie pojedynczej z substancją w bierniku („pali marihuanę”,
+  // „bierze narkotyki”) albo rzeczownik z dopełniaczem przy osobie („nie przerwie używania substancji”);
+  // „substancji chemicznych”, „substancji niebezpiecznych” to nie używki
+  ev(
+    `(?:${capAlt('pali|palił|paliła|paliłem|paliłam|zażywa|zażywam|zażywał|zażywała|zażywałem|zażywałam|bierze|biorę|brał|brała|brałem|brałam|używa|używam|używał|używała|wstrzykuje|wciąga|wąchał|wącha')})${WS}(?:marihuanę|amfetaminę|metamfetaminę|kokainę|heroinę|narkotyki|dopalacze|mefedron|haszysz|LSD|ekstazy|crack|substancje${WS}psychoaktywne|środki${WS}odurzające|klej)${NLA}`,
+    { self: true },
+  ),
+  ev(
+    `(?:${cap('używani')}|${cap('zażywani')}|${cap('palenia')}${WS}marihuany|${cap('przyjmowani')})${L}${WS}(?:narkotyków|dopalaczy|marihuany|amfetaminy|kokainy|heroiny|mefedronu|środków${WS}odurzających|substancji(?:${WS}psychoaktywnych|(?!${WS}[${LO}]{3,}(?:ych|ej|ich)${NLA})))`,
+  ),
+  // picie alkoholu jako zachowanie osoby: „nadal pije”, „pije za dużo”, „pije w weekendy”, „pije alkohol”;
+  // „pije mało wody”, „nadal pije kawę” zostają
+  ev(
+    `(?:${capAlt('pije|piję|pił|piła|piłem|piłam')})${WS}(?:alkohol|piwo|wódkę|wino|denaturat|nałogowo|za${WS}dużo|w${WS}weekendy|codziennie${WS}alkohol)(?=${SP0}(?:[,.;:!?)”"\\n]|$)|${WS}(?:i|a|ale|oraz|więc|dlatego|od|w|we|z|ze|po|przy)${NLA})|(?<=(?:nadal|wciąż|ciągle|dalej|znów|znowu|ponownie|nadmiernie|nałogowo|mimo${SP}to)${SP8})pi(?:je|ł|ła)(?=${SP0}(?:[,.;:!?)”"\\n]|$)|${WS}(?:i|a|ale|oraz|więc|dlatego)${NLA})`,
+    { self: true },
+  ),
+  // remisja choroby osoby („jest w remisji od dwóch lat”)
+  ev(`(?<=(?:${capAlt('jest|jestem|był|była|byłem|byłam|pozostaje|pozostaję')})${SP8})w${WS}(?:(?:pełnej|całkowitej|częściowej)${WS})?remisji`, { subject: true }),
   // leczenie i terapia z rodzajem („leczenia odwykowego”, „terapię integracji sensorycznej”, „psychoterapię”);
   // po nazwie placówki („poradni leczenia uzależnień”) to nazwa placówki
   ev(TREATMENT, { reject: (w, o) => titleBefore(w, o) || providerBefore(w, o) || placeBefore(w, o) }),
@@ -1867,12 +1945,12 @@ const EVENTS: HealthEvent[] = [
   // zabieg po czasowniku osoby („przeszedł zabieg koronarografii”, „przeszła mastektomię”, „miała w lutym
   // zabieg usunięcia macicy”, „ma wszczepiony rozrusznik”)
   ev(
-    `(?<=(?:przeszedł|przeszła|przeszedłem|przeszłam|przejdzie|przechodzi|przebył[${LO}]{0,3}|miał|miała|miałem|miałam|ma|mam|będzie${SP4}miał[${LO}]{0,2}|wykonano${SP4}(?:mu|jej)|przeprowadzono${SP4}(?:mu|jej))${SP8}(?:(?:w|we)${SP4}[${LO}]{3,12}${SP8}|(?:planowo|niedawno|ponownie|wczoraj|dziś|niedawno)${SP8})?)(?:(?:zabieg|operację)${WS}${MED_OBJ}|${PROC})${MED_MORE}|(?<=(?:ma|mam|miał|miała)${SP8})wszczepion[yąe]${WS}${MED_WORD}${MED_MORE}`,
+    `(?<=(?:${capAlt(`przeszedł|przeszła|przeszedłem|przeszłam|przejdzie|przechodzi|przebył[${LO}]{0,3}|miał|miała|miałem|miałam|ma|mam|będzie${SP4}miał[${LO}]{0,2}|wykonano${SP4}(?:mu|jej)|przeprowadzono${SP4}(?:mu|jej)`)})${SP8}(?:(?:w|we)${SP4}[${LO}]{3,12}${SP8}|(?:planowo|niedawno|ponownie|wczoraj|dziś|niedawno)${SP8})?)(?:(?:zabieg|operację)${WS}${MED_OBJ}|${PROC})${MED_MORE}|(?<=(?:${capAlt('ma|mam|miał|miała|miałem|miałam')})${SP8})wszczepion[yąe]${WS}${MED_WORD}${MED_MORE}`,
     { subject: true },
   ),
   // „jestem po operacji”, „jest po zabiegu” bez dopowiedzenia, na końcu zdania albo przed spójnikiem
   ev(
-    String.raw`(?<=(?:jest|jestem|był|była|będzie|jesteś)${SP8})po${WS}(?:operacji|zabiegu|chemii|przeszczepie|naświetlaniach)(?=${SP0}(?:[,.;:!?)\n]|$)|${SP}(?:i|oraz|a|ale|więc|dlatego)${NLA})`,
+    String.raw`(?<=(?:${capAlt('jest|jestem|był|była|byłem|byłam|będzie|będę|jesteś')})${SP8})po${WS}(?:operacji|zabiegu|chemii|przeszczepie|naświetlaniach)(?=${SP0}(?:[,.;:!?)\n]|$)|${SP}(?:i|oraz|a|ale|więc|dlatego)${NLA})`,
   ),
   // stan po zawale albo udarze („po tym zawale”, „od czasu udaru”)
   ev(
@@ -1892,7 +1970,7 @@ const EVENTS: HealthEvent[] = [
   ev(`${cap('ciąż')}${AYEA}`, { afterMask: true }),
   // przyjmowanie insuliny przez osobę („brała insulinę”, „jest na insulinie”)
   ev(
-    `(?<=(?:bierze|brał[${LO}]{0,3}|brać|przyjmuj[${LO}]{1,3}|przyjmował[${LO}]{0,3}|dostaje|dostawał[${LO}]{0,3}|stosuj[${LO}]{1,3}|jest|jestem|był[${LO}]{0,3})${SP8}(?:na${SP8})?)insulin(?:ę|y|ie|ą)(?!${SP}(?:aspart|lispro|glargin|detemir|degludek|glulizyn|ludzk|NPH|izofanow))`,
+    `(?<=(?:${capAlt(`biorę|bierze|brał[${LO}]{0,3}|brać|przyjmuj[${LO}]{1,3}|przyjmował[${LO}]{0,3}|dostaję|dostaje|dostawał[${LO}]{0,3}|stosuj[${LO}]{1,3}|jest|jestem|był[${LO}]{0,3}`)})${SP8}(?:na${SP8})?)insulin(?:ę|y|ie|ą)(?!${SP}(?:aspart|lispro|glargin|detemir|degludek|glulizyn|ludzk|NPH|izofanow))`,
   ),
   // stan funkcjonalny po czasowniku osoby: sprzęt („porusza się po domu przy balkoniku”, „chodzi o kulach”),
   // karmienie i pomoc w samoobsłudze („wymaga pomocy przy myciu i ubieraniu”); podmiot musi być
@@ -1995,6 +2073,9 @@ function eventAnchor(text: string, starts: number[], from: number, to: number, m
   // Zakryta już dana o zdrowiu w tym samym zdaniu („przebywa na zwolnieniu po zabiegu…”) mówi o tej samej osobie.
   if (sentence.includes(mask) || isPatientCard(text)) return true;
   if (fieldValue(text, from) && (isPersonForm(text) || hasPerson(personWindow(text, from, to)))) return true;
+  // zalecenia w druku z wypełnionym polem osoby („Imię i nazwisko ucznia: …”, a niżej „Zalecenia dla
+  // rodzica” i „…, kontynuacja leczenia psychiatrycznego”): sekcja dotyczy osoby z druku
+  if (adviceForPerson(text, from)) return true;
   // Rola, krewny i zaimek w tym samym zdaniu podrzędnym, bez samej frazy („Radna zwróciła uwagę, że…”).
   const subText = `${sentence.slice(sa, f)} ${sentence.slice(t, sb)}`;
   if (mtest(RE_EV_PERSON, subText) || mtest(RE_PERSON_THIRD, subText) || mtest(RE_EV_PRONOUN, clause)) return true;
@@ -2013,7 +2094,7 @@ const fieldValue = (text: string, from: number): boolean => {
  * normatywne, więc nie zasłania osoby z nazwy w tym samym zdaniu.
  */
 const RE_LEGAL_BASIS = nb(
-  `(?:na${SP}podstawie|w${SP}trybie)${SP}(?:art\\.${SP0}\\d+[a-z]?(?:${SP}(?:ust|pkt|§)\\.?${SP0}\\d+[a-z]?)*${SP})?(?:ustaw|kodeks|rozporządzeni)[${LO}]*`,
+  `(?:na${SP}podstawie|w${SP}trybie|(?:przewidzian|określon|wskazan|uregulowan)[${LO}]{0,3}${SP}w|o${SP}(?:którym|której|których)${SP}mowa${SP}w)${SP}(?:art\\.${SP0}\\d+[a-z]?(?:${SP}(?:ust|pkt|§)\\.?${SP0}\\d+[a-z]?)*${SP})?(?:ustaw|kodeks|rozporządzeni)[${LO}]*`,
   'gi',
 );
 /**
@@ -2090,6 +2171,20 @@ function isPatientCard(text: string): boolean {
     cardValue = mtest(RE_CARD_PATIENT, text);
   }
   return cardValue;
+}
+
+/** Pole osoby z wartością („Imię i nazwisko ucznia: …”, „PESEL: …”); pusty druk („Imię i nazwisko: ____”) nie. */
+const RE_FILLED_PERSON = /(?:^|\n)[ \t]*(?:PESEL|imię[ \t]+i[ \t]+nazwisko|nazwisko[ \t]+i[ \t]+imię)[^\n:]{0,30}:[ \t]*[^\s_.…]/i;
+/** Nagłówek sekcji zaleceń w wierszu nad frazą (do trzech wierszy wyżej), fraza w tej samej sekcji. */
+const RE_ADVICE_ABOVE = /(?:^|\n)[ \t]*(?:\d{1,2}[.)][ \t]*)?zaleceni[ae](?:[ \t]+[^\n:]{1,40})?[ \t]*:?[ \t]*\n(?:[^\n]+\n){0,3}[^\n]*$/i;
+let filledText = '';
+let filledValue = false;
+function adviceForPerson(text: string, from: number): boolean {
+  if (text !== filledText) {
+    filledText = text;
+    filledValue = mtest(RE_FILLED_PERSON, text);
+  }
+  return filledValue && mtest(RE_ADVICE_ABOVE, lookBack(text, from, 600));
 }
 
 /** Druk z polem osoby („PESEL:”, „Imię i nazwisko:”) sprawdzany raz na tekst. */
@@ -2183,6 +2278,14 @@ function windowAt(text: string, starts: number[], from: number, to: number): str
   return `${text.slice(a, from)}${' '.repeat(Math.min(to - from, 50))}${text.slice(to, b)}`;
 }
 
+/** Samo zdanie z trafieniem, z trafieniem zastąpionym spacjami (jak w windowAt). */
+function sentenceWindowAt(text: string, starts: number[], from: number, to: number): string {
+  const i = sentenceIndex(starts, from);
+  const a = Math.max(starts[i], from - SPAN);
+  const b = Math.min(i + 1 < starts.length ? starts[i + 1] : text.length, to + SPAN);
+  return `${text.slice(a, from)}${' '.repeat(Math.min(to - from, 50))}${text.slice(to, b)}`;
+}
+
 /** Samo zdanie z trafieniem (do sprawdzenia ceny przy leku). */
 function sentenceAt(text: string, starts: number[], from: number, to: number): string {
   const i = sentenceIndex(starts, from);
@@ -2196,20 +2299,34 @@ function personWindow(text: string, from: number, to: number): string {
   return `${text.slice(Math.max(0, from - SPAN), from)} ${text.slice(to, to + SPAN)}`;
 }
 
+/** Zdanie przepisu (słowo normy poza samą podstawą prawną) bez osoby: bez imienia, roli, zaimka i pierwszej osoby. */
+const ruleWithoutPerson = (sentence: string): boolean =>
+  mtest(RE_NORMATIVE, sentence.replace(RE_LEGAL_BASIS, ' ')) &&
+  !hasPerson(sentence) &&
+  namePairAt(sentence) < 0 &&
+  !mtest(RE_NAMED, sentence) &&
+  !mtest(RE_FIRST_PERSON, sentence) &&
+  !(sentence.match(RE_CAP_WORD) ?? []).some(isGivenName);
 /**
  * Kotwica medyczna konkretnej osoby: silna sama, słaba z osobą w pobliżu (formularz „Nazwisko:”
  * bywa kilka wierszy wyżej), albo już zamaskowana dana o zdrowiu.
  */
 function medicalAnchored(text: string, starts: number[], from: number, to: number, mask?: string): boolean {
-  const w = windowAt(text, starts, from, to);
   const sentence = sentenceAt(text, starts, from, to);
+  // Przepis bez osoby („Zgodnie z art. 90d … uwzględnia się występowanie w rodzinie … alkoholizmu.”) nie
+  // bierze kotwicy, maski ani osoby z sąsiednich zdań (zdanie dalej o niepełnosprawności dziecka to inna
+  // sprawa). Słowo przepisu stoi często na początku długiego zdania, więc okno dwa razy dłuższe przed frazą
+  // (ograniczone, żeby długi wiersz bez kropek nie dawał czasu kwadratowego).
+  const i = sentenceIndex(starts, from);
+  const rule = ruleWithoutPerson(text.slice(Math.max(starts[i], from - 2 * SPAN), Math.min(i + 1 < starts.length ? starts[i + 1] : text.length, to + SPAN)));
+  const w = rule ? sentenceWindowAt(text, starts, from, to) : windowAt(text, starts, from, to);
   // temat dzieła po „o” albo „nad” („za rozprawę o leczeniu cukrzycy”, „Wykład o cukrzycy”) nie wiąże choroby
   // z osobą ani z maską obok; „kurs zabiegów w leczeniu…” bez „o” to leczenie (patrz RE_OFFER_NOT)
   const topic = /[ \t](?:o|nad)[ \t]/.test(RE_DX_TOPIC.exec(lookBack(text, from, 70))?.[0] ?? '');
   if (mask !== undefined && w.includes(mask) && !topic) return true;
   if (isGenericRule(sentence) || populationSubject(text, starts, from)) return false;
   if (mtest(RE_STRONG, w)) return true;
-  return mtest(RE_WEAK, w) && personNear(text, sentence, from, to) && !topic;
+  return !rule && mtest(RE_WEAK, w) && personNear(text, sentence, from, to) && !topic;
 }
 
 /* ── Sekcje karty informacyjnej ── */
@@ -2437,7 +2554,7 @@ const RE_ICD_CODE = new RegExp(ICD_ANCH, 'g');
  * jest wymagane do refundacji”.
  */
 const RE_ICD_GENERAL = nb(
-  `(?:oznacza(?:ją)?|dotycz${L}|opis${L}|słownik${L}|przypadków|porad|mln|liczb(?:a|y|ie|ę|ą)|statystyk${L}|klasyfikacj${L}|(?:nie${SP})?(?:jest|są)${SP}wymagan${L}|w${SP}\\d{4}${SP0}r\\.)${NOT_LETTER_AFTER}`,
+  `(?:oznacza(?:ją)?|dotycz${L}|opis${L}|słownik${L}|przypadków|porad|mln|liczb(?:a|y|ie|ę|ą)|statystyk${L}|klasyfikacj${L}|(?:nie${SP})?(?:jest|są)${SP}wymagan${L}|tys\\.|pacjentów|zachorowa(?:ń|nia|nie)|chorych)${NOT_LETTER_AFTER}`,
   'i',
 );
 /** Etykieta formularza na początku wiersza („Kod choroby: F32”, „Rozpoznanie: J45.0”). */

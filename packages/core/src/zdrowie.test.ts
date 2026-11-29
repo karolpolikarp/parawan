@@ -448,7 +448,9 @@ test('dane o zdrowiu: częste zapisy (etykieta ICD-10, rozpoznania w wierszach, 
     'Jeżeli pracownica jest w ciąży, pracodawca nie może jej zwolnić.',
     'Pracownica, która jest w ciąży, ma prawo do urlopu.',
     'Pielęgniarka pracuje w szpitalu psychiatrycznym od lat.',
-    'Przebywał w szpitalu przez tydzień.',
+    // „Przebywał w szpitalu przez tydzień.” przechodził tu tylko dlatego, że czasownik z wielkiej litery
+    // nie był ramką osoby („Wczoraj przebywał w szpitalu…” było zakryte); sam pobyt bez osoby zostaje
+    'Pobyt w szpitalu trwa zwykle tydzień.',
     // etykieta ICD w zdaniu, kod błędu po „z powodu”, protokół serwisowy z „Rozpoznanie:”
     'Program lekowy B.29: leczenie chorych na stwardnienie rozsiane (ICD-10: G35) finansowany przez NFZ.',
     'ICD-10: J45 oznacza astmę oskrzelową.',
@@ -511,4 +513,129 @@ test('dane o zdrowiu: końcowa weryfikacja G9, populacja przed czasownikiem i za
     ['Pacjent przyjmuje peryndopryl 5 mg rano.', `Pacjent przyjmuje ${Z}.`],
   ];
   for (const [t, want] of cases) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(want);
+});
+
+test('dane o zdrowiu: ramka osoby na początku zdania („Mam…”, „Jestem…”) jak w środku zdania', () => {
+  const cases: [string, string][] = [
+    ['Mam cukrzycę typu 2.', `Mam ${Z}.`],
+    ['Mam orzeczenie o niepełnosprawności.', `Mam ${Z}.`],
+    ['Posiadam orzeczenie o niepełnosprawności.', `Posiadam ${Z}.`],
+    ['Jestem w ciąży, proszę o zmianę grafiku.', `Jestem ${Z}, proszę o zmianę grafiku.`],
+    ['Od marca jestem w ciąży.', `Od marca jestem ${Z}.`],
+    ['Jestem na zwolnieniu lekarskim do piątku.', `Jestem na ${Z} do piątku.`],
+    ['Jestem po operacji.', `Jestem ${Z}.`],
+    ['Jestem uzależniony od alkoholu.', `Jestem ${Z}.`],
+    ['Kontynuuję leczenie psychiatryczne.', `Kontynuuję ${Z}.`],
+    // ten sam zapis z małej litery („Wczoraj przebywał w szpitalu…”) był zakryty już wcześniej
+    ['Przebywał w szpitalu przez tydzień.', `Przebywał ${Z} przez tydzień.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(want);
+  const same = [
+    'Mam pytanie o zasiłek chorobowy dla matki.',
+    'Ma Pan prawo do zasiłku opiekuńczego.',
+    'Jestem na urlopie wypoczynkowym.',
+    'Mam wniosek o wydanie zaświadczenia.',
+    'Jestem w trakcie remontu mieszkania.',
+    'Był w szpitalu na praktykach studenckich.',
+  ];
+  for (const t of same) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(t);
+});
+
+test('dane o zdrowiu: celiakia, anafilaksja, samookaleczenie, używki, picie, uraz imiesłowem, remisja', () => {
+  const cases: [string, string][] = [
+    ['Kacper choruje na celiakię.', `Kacper choruje na ${Z}.`],
+    ['U pacjentki wystąpił wstrząs anafilaktyczny.', `U pacjentki wystąpił ${Z}.`],
+    // alergen z przymiotnikiem w liczbie mnogiej zakryty w całości; imię z inicjałem to osoba
+    ['Zuzanna M. z klasy 5a (alergia na orzechy arachidowe, ryzyko wstrząsu anafilaktycznego).', `Zuzanna M. z klasy 5a (${Z}, ryzyko ${Z}).`],
+    ['Nati przyznała, że samookalecza się od jesieni.', `Nati przyznała, że ${Z} od jesieni.`],
+    ['Pacjent ma myśli samobójcze.', `Pacjent ma ${Z}.`],
+    ['Pan Nowak podjął próbę samobójczą w marcu.', `Pan Nowak podjął ${Z} w marcu.`],
+    ['Bartek przyznał, że pali marihuanę od zimy.', `Bartek przyznał, że ${Z} od zimy.`],
+    ['Syn bierze narkotyki.', `Syn ${Z}.`],
+    ['Pracownik socjalny poinformowała, że uczestniczka nadal pije.', `Pracownik socjalny poinformowała, że uczestniczka nadal ${Z}.`],
+    ['Ojczym pije w weekendy i wtedy wyzywa matkę.', `Ojczym ${Z} i wtedy wyzywa matkę.`],
+    ['Pracuję zdalnie, bo jestem po operacji kolana (zerwane więzadło krzyżowe).', `Pracuję zdalnie, bo jestem ${Z} (${Z}).`],
+    ['Ma złamaną rękę w nadgarstku.', `Ma ${Z} w nadgarstku.`],
+    ['Mam rozrusznik serca.', `Mam ${Z}.`],
+    ['Pacjentka jest w remisji od dwóch lat.', `Pacjentka jest ${Z} od dwóch lat.`],
+    ['I have been in full remission for four years.', `I have been ${Z} for four years.`],
+    ['Z opinii wynika, że jego rozwój psychoruchowy przebiega nieharmonijnie.', `Z opinii wynika, że jego ${Z}.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(want);
+  const same = [
+    'Celiakia to choroba autoimmunologiczna, dotyka 1% populacji.',
+    'Wstrząs anafilaktyczny wymaga natychmiastowego podania adrenaliny.',
+    'Alergia na orzechy arachidowe występuje u 2% dzieci.',
+    'Wykonawca zapewni dietę bezglutenową dla zgłoszonych uczniów.',
+    'Program profilaktyki samookaleczeń dla szkół powiatu.',
+    'Próby samobójcze wśród młodzieży wzrosły o 10%.',
+    'Policja zabezpieczyła narkotyki i amfetaminę.',
+    'Kto zażywa narkotyki, podlega karze.',
+    'Uczniowie palą marihuanę coraz częściej.',
+    'Pracownik używa substancji chemicznych zgodnie z kartą charakterystyki.',
+    'Zakaz używania substancji psychoaktywnych na terenie szkoły.',
+    'Dziecko pije mało wody.',
+    'Dziecko nadal pije z butelki.',
+    'Kierownik pije wodę w weekendy.',
+    'Spółka jest w remisji od maja.',
+    'Remission of the late payment fee was granted.',
+    'The fee is in remission until May.',
+    'Złamana noga stołu do wymiany.',
+    'Pęknięta kostka brukowa przy wejściu.',
+    'Zerwane ramię dźwigu leżało na placu.',
+    'Mam pytanie o rozrusznik w samochodzie.',
+    'Rozwój sieci kanalizacyjnej przebiega nieharmonijnie.',
+    'Rozwój psychoruchowy dzieci przebiega nieharmonijnie u wcześniaków.',
+  ];
+  for (const t of same) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(t);
+  // „nadal pije kawę”: czynność bez alkoholu zostaje (osoba z nazwy zakryta osobno)
+  expect(redactPII('Pan Nowak nadal pije kawę bez cukru.').redacted).toBe('Pan [IMIĘ I NAZWISKO] nadal pije kawę bez cukru.');
+});
+
+test('dane o zdrowiu: strażnik zdania (przepis bez osoby, rok przy kodzie, cel po przecinku, zalecenia w druku)', () => {
+  // przepis bez osoby nie bierze kotwicy z następnego zdania; zdanie o dziecku dalej zakryte
+  expect(
+    redactPII(
+      'Zgodnie z art. 90d ust. 1 ustawy uwzględnia się występowanie bezrobocia, wielodzietności, alkoholizmu lub narkomanii. Ze względu na niepełnosprawność dziecka stypendium ustalono w kwocie wyższej.',
+      { types: ['ZDROWIE'] },
+    ).redacted,
+  ).toBe(
+    `Zgodnie z art. 90d ust. 1 ustawy uwzględnia się występowanie bezrobocia, wielodzietności, alkoholizmu lub narkomanii. Ze względu na ${Z} dziecka stypendium ustalono w kwocie wyższej.`,
+  );
+  // to samo przy długim zdaniu, w którym słowo przepisu stoi dalej niż okno zdania od frazy
+  const art90d =
+    'Zgodnie z art. 90d ust. 1 ustawy o systemie oświaty przy ustalaniu wysokości stypendium uwzględnia się występowanie w rodzinie bezrobocia, niepełnosprawności, ciężkiej lub długotrwałej choroby, wielodzietności, braku umiejętności wypełniania funkcji opiekuńczo-wychowawczych, alkoholizmu lub narkomanii.';
+  expect(redactPII(`${art90d} Ze względu na niepełnosprawność dziecka i wielodzietność stypendium ustalono w kwocie wyższej.`, { types: ['ZDROWIE'] }).redacted).toBe(
+    `${art90d} Ze względu na ${Z} dziecka i wielodzietność stypendium ustalono w kwocie wyższej.`,
+  );
+  // imię osoby w zdaniu z przepisem: kotwica z poprzedniego zdania dalej działa, a podstawa
+  // „przewidzianego w art. 186 § 3 Kodeksu pracy” nie robi z prośby przepisu
+  expect(
+    redactPII(
+      'Córka legitymuje się orzeczeniem o niepełnosprawności wydanym 15 lipca 2025 r. Lena ma mózgowe porażenie dziecięce i od września jest rehabilitowana pięć razy w tygodniu, dlatego wnoszę o urlop w ramach dodatkowego wymiaru przewidzianego w art. 186 § 3 Kodeksu pracy.',
+      { types: ['ZDROWIE'] },
+    ).redacted,
+  ).toBe(
+    `Córka legitymuje się ${Z} wydanym 15 lipca 2025 r. Lena ma ${Z} i od września jest ${Z}, dlatego wnoszę o urlop w ramach dodatkowego wymiaru przewidzianego w art. 186 § 3 Kodeksu pracy.`,
+  );
+  // cel pobytu („w ramach”) po przecinku ze spójnikiem należy do innego zdania składowego
+  expect(redactPII('Lena jest rehabilitowana pięć razy w tygodniu, dlatego wnoszę o urlop w ramach dodatkowego wymiaru.', { types: ['ZDROWIE'] }).redacted).toBe(
+    `Lena jest ${Z}, dlatego wnoszę o urlop w ramach dodatkowego wymiaru.`,
+  );
+  // zalecenia w druku z wypełnionym polem osoby; pusty druk i poradnik zostają
+  const form = (who: string): string =>
+    `OPINIA\n${who}\n\nZalecenia dla rodzica\nCodzienne głośne czytanie przez 15 minut, kontynuacja leczenia psychiatrycznego, ograniczenie czasu przed ekranem.`;
+  expect(redactPII(form('Imię i nazwisko ucznia: Szymon Kaczor'), { types: ['ZDROWIE'] }).redacted).toBe(
+    form('Imię i nazwisko ucznia: Szymon Kaczor').replace('leczenia psychiatrycznego', Z),
+  );
+  for (const t of [form('Imię i nazwisko ucznia: ____________'), form('Poradnik dla rodziców')]) {
+    expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(t);
+  }
+  const same = [
+    'W 2021 r. kod G20 rozpoznano u 12 tys. pacjentów.',
+    'Z powodu niepełnosprawności dziecka przysługuje dodatkowy urlop.',
+    'Pracownik, który wymaga rehabilitacji, może skorzystać z urlopu przewidzianego w art. 186 § 3 Kodeksu pracy.',
+    'Pan Nowak przebywał w szpitalu w ramach praktyk.',
+  ];
+  for (const t of same) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(t);
 });

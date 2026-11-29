@@ -1500,6 +1500,13 @@ export function buildDataset() {
   neg('Zmiana r/r: +12 345 678 zł. Saldo bilansu: +31 600 412 000. Biuro w Berlinie: +49 (0)30 1234 5678. Prawo jazdy kat. B od 2015 r.', ['+12 345 678 zł', '+31 600 412 000', '+49 (0)30 1234 5678', 'kat. B od 2015 r.']);
   neg('Chopin was born on 1 March 1810. The project was born on March 5, 2020. Contract made on March 5, 2026. Company registration number GB 12345678, licence to practise no. 2008.', ['born on 1 March 1810', 'born on March 5, 2020', 'made on March 5, 2026', 'GB 12345678', 'no. 2008']);
   neg('Seria i numer dokumentu dostawy: WZ1234567. Paszport (kopia): załącznik nr 3. Tablice tymczasowe UN 1203. Nowy nr 123 456 789 nadano sprawie. PESEL 12345-\n678901 dalej.', ['WZ1234567', 'załącznik nr 3', 'UN 1203', '123 456 789', '12345-\n678901']);
+  // ramka osoby na początku zdania, celiakia i anafilaksja, samookaleczenie, używki, picie, uraz imiesłowem, remisja
+  str('Mam cukrzycę typu 2. Jestem w ciąży, proszę o zmianę grafiku. Jestem na zwolnieniu lekarskim do piątku.', ['cukrzycę typu 2', 'w ciąży', 'zwolnieniu lekarskim'], ['Mam', 'Jestem', 'proszę o zmianę grafiku', 'do piątku']);
+  str('Kacper choruje na celiakię. Zuzanna M. z klasy 5a (alergia na orzechy arachidowe, ryzyko wstrząsu anafilaktycznego).', ['celiakię', 'alergia na orzechy arachidowe', 'wstrząsu anafilaktycznego'], ['Kacper choruje na', 'z klasy 5a']);
+  str('Nati przyznała, że samookalecza się od jesieni. Bartek przyznał, że pali marihuanę od zimy. Ojczym pije w weekendy i wtedy wyzywa matkę.', ['samookalecza się', 'pali marihuanę', 'pije w weekendy'], ['od jesieni', 'od zimy', 'i wtedy wyzywa matkę']);
+  str('Pracuję zdalnie, bo jestem po operacji kolana (zerwane więzadło krzyżowe). Pacjentka jest w remisji od dwóch lat.', ['po operacji kolana', 'zerwane więzadło krzyżowe', 'w remisji'], ['Pracuję zdalnie', 'od dwóch lat']);
+  neg('Program profilaktyki samookaleczeń dla szkół. Policja zabezpieczyła narkotyki. Dziecko pije mało wody. Złamana noga stołu do wymiany. Spółka jest w remisji od maja.', ['samookaleczeń', 'narkotyki', 'pije', 'Złamana noga', 'w remisji']);
+  neg('Zgodnie z art. 90d ust. 1 ustawy uwzględnia się występowanie bezrobocia, wielodzietności, alkoholizmu lub narkomanii. Ze względu na wielodzietność stypendium ustalono w kwocie wyższej. W 2021 r. kod G20 rozpoznano u 12 tys. pacjentów.', ['alkoholizmu', 'G20']);
 
   // ── Kontrola spójności zbioru ──
   const ids = new Set();

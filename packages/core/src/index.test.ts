@@ -11581,7 +11581,7 @@ test('zdrowie klasa 3: rola osoby przy zdarzeniu (urzędnik, świadczeniodawca, 
     // pobyt z celem medycznym, czasownik z wielkiej litery, podmiot ze zdania głównego, zdanie względne
     ['Trafiłam do szpitala na obserwację.', `Trafiłam ${Z} na obserwację.`],
     ['Pani Kowalska trafiła do szpitala z silnym bólem brzucha.', `Pani ${N} trafiła ${Z} z silnym bólem brzucha.`],
-    ['Konkubent przyznał, że „pije za dużo” i dwa razy trafił do izby wytrzeźwień.', `Konkubent przyznał, że „pije za dużo” i dwa razy trafił ${Z}.`],
+    ['Konkubent przyznał, że „pije za dużo” i dwa razy trafił do izby wytrzeźwień.', `Konkubent przyznał, że „${Z}” i dwa razy trafił ${Z}.`],
     [
       'W mieszkaniu przebywa także córka stron, Oliwia Kaczor, która korzysta z pomocy psychologa szkolnego.',
       `W mieszkaniu przebywa także córka stron, ${N}, która ${Z}.`,

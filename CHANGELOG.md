@@ -29,6 +29,27 @@ działają na GitHubie od chwili wypchnięcia tagów.
   zapisany po „tel.”, przesunięcie strefy czasowej („UTC +1 2026-11-29”), kwoty ze znakiem
   („Nadwyżka: +12 345 678 901”), rok uzyskania kategorii prawa jazdy („kat. B, C 2019 r.”),
   „jej nr …” i „jego nr …” odnoszące się do dokumentu oraz próg „born on … or later”.
+- **Więcej danych o zdrowiu zakrytych w pismach w pierwszej osobie i w opisach rodzin.**
+  Zdanie zaczynające się od „Mam…”, „Jestem…”, „Posiadam…” jest traktowane tak samo jak to samo
+  zdanie w środku tekstu: „Mam cukrzycę typu 2.”, „Jestem w ciąży, proszę o zmianę grafiku.”,
+  „Jestem na zwolnieniu lekarskim do piątku.” i „Jestem po operacji.” mają zakrytą daną o zdrowiu.
+  Zakrywane są też: celiakia, wstrząs anafilaktyczny, alergia z nazwą alergenu w całości („alergia
+  na orzechy arachidowe”), samookaleczenie i myśli albo próba samobójcza przy konkretnej osobie,
+  używanie narkotyków („pali marihuanę”, „bierze narkotyki”), picie alkoholu opisane wprost („nadal
+  pije”, „pije za dużo”, „pije w weekendy”), uraz zapisany imiesłowem („zerwane więzadło krzyżowe”,
+  „złamaną rękę”), rozrusznik serca, remisja choroby („jest w remisji”, „in full remission”),
+  opis rozwoju dziecka z opinii poradni („rozwój psychoruchowy przebiega nieharmonijnie”) oraz
+  zalecenia leczenia w druku z wypełnionym imieniem i nazwiskiem osoby. Imię z inicjałem nazwiska
+  („Kacpra W.”, „Zuzannę M.”) wskazuje osobę, której dotyczy choroba w tym samym zdaniu.
+  Jawne zostają: zdania ogólne i statystyki („Celiakia to choroba autoimmunologiczna”, „Próby
+  samobójcze wśród młodzieży wzrosły”), programy i zakazy („Program profilaktyki samookaleczeń”,
+  „Zakaz używania substancji psychoaktywnych”), „Dziecko pije mało wody”, „nadal pije kawę”,
+  „Złamana noga stołu”, „Spółka jest w remisji” i pusty druk bez danych osoby.
+  Mniej nadmiarowych zakryć: cytat przepisu bez osoby („Zgodnie z art. 90d … alkoholizmu lub
+  narkomanii”) nie dostaje maski tylko dlatego, że następne zdanie mówi o chorobie dziecka.
+  Sam rok przy kodzie ICD-10 („rozpoznaną w 2021 r. (kod G20)”) nie robi już ze zdania
+  statystyki, a prośba o urlop „przewidziany w art. 186 Kodeksu pracy” nie jest brana za przepis,
+  więc dane o zdrowiu osoby w takim zdaniu („jest rehabilitowana pięć razy w tygodniu”) są zakryte.
 
 ## v0.49.0 — 2026-11-27
 
