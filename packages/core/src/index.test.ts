@@ -13655,7 +13655,8 @@ test('Seria 3: stan funkcjonalny ze sprzętem, opieką i łańcuchem „nie …�
 test('Seria 3: sprzęt i zabieg przy posiadaczu albo pacjencie znikają, a ten sam sprzęt jako towar, dostawa i przedmiot pracy zostaje', () => {
   const H = '[DANE O ZDROWIU]';
   masked([
-    ['Pani Genowefa Lis nosi pieluchomajtki z powodu nietrzymania moczu.', `Pani ${N} nosi ${H} z powodu nietrzymania moczu.`],
+    // nietrzymanie moczu przy osobie to objaw (od 2026-11-30, słownik objawów serii 4)
+    ['Pani Genowefa Lis nosi pieluchomajtki z powodu nietrzymania moczu.', `Pani ${N} nosi ${H} z powodu ${H}.`],
     ['Wnioskodawczyni stosuje tlenoterapię domową.', `Wnioskodawczyni stosuje ${H}.`],
     ['Pan Jan Nowak ma założony cewnik.', `Pan ${N} ma założony ${H}.`],
     ['Pani Anna Nowak korzysta z worków stomijnych.', `Pani ${N} korzysta z ${H}.`],

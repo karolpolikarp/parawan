@@ -362,6 +362,8 @@ Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.
 |---|---|
 | depresja | 120 |
 Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.",
+  "neg-327": "Pieluchomajtki dla osób z nietrzymaniem moczu refunduje NFZ. Szkolenie dla opiekunów: odleżyny i ich profilaktyka. Drżenie konstrukcji mostu przekroczyło normę. Policja zatrzymała 112 nietrzeźwych kierujących. Kierownik zalecił unikanie nadgodzin w grudniu. Organ nie widzi podstaw do zmiany decyzji.",
+  "neg-328": "Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.",
   "neg-33": "Wartość zamówienia: 123.456.789 zł brutto.",
   "neg-34": "Pojazd MERCEDES odholowano na parking strzeżony.",
   "neg-35": "pojazd marki KIA CEED2 oraz auto VW GOLF5 sprzedano.",
@@ -1165,6 +1167,10 @@ orzeka, że:
 3. niepełnosprawność istnieje od 61 roku życia.
 Pani Szpak choruje na cukrzycę typu 2 leczoną insuliną.",
   "str-33": "Urodzona 3.04.1992 w Poznaniu.",
+  "str-330": "Pani Zając ma odleżyny i nietrzymanie moczu. Syn ma napady paniki. Pan Gołąb nie widzi na prawe oko po zakrzepie żyły środkowej siatkówki. Ojciec nie orientuje się w czasie.",
+  "str-331": "Oskarżony uderzył ją pięścią w twarz, powodując złamanie kości nosa. Mąż po powrocie z pracy pod wpływem alkoholu wszczął awanturę. Syn jest bezrobotny; czuć od niego alkohol.",
+  "str-332": "Przyjmuję stale pregabalinę i dwa razy w tygodniu chodzę na fizjoterapię. Jestem po 3 miesiącach rehabilitacji. Lekarz prowadzący zalecił mi unikanie dźwigania i długiej jazdy samochodem.",
+  "str-333": "He walks only with the walker, after the hip fracture. He also had pressure sores last winter. I gave him Ketonal at 18:00.",
   "str-34": "Data urodzenia: 1990-01-01 (wg aktu).",
   "str-35": "urodzony 07/11/1978 w Gdańsku",
   "str-36": "Seria i numer dowodu: ABA300000.",
@@ -1597,6 +1603,8 @@ Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.
 |---|---|
 | depresja | 120 |
 Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.",
+  "neg-327": "Pieluchomajtki dla osób z nietrzymaniem moczu refunduje NFZ. Szkolenie dla opiekunów: odleżyny i ich profilaktyka. Drżenie konstrukcji mostu przekroczyło normę. Policja zatrzymała 112 nietrzeźwych kierujących. Kierownik zalecił unikanie nadgodzin w grudniu. Organ nie widzi podstaw do zmiany decyzji.",
+  "neg-328": "Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.",
   "neg-33": "Wartość zamówienia: 123.456.789 zł brutto.",
   "neg-34": "Pojazd MERCEDES odholowano na parking strzeżony.",
   "neg-35": "pojazd marki KIA CEED2 oraz auto VW GOLF5 sprzedano.",
@@ -2398,6 +2406,10 @@ orzeka, że:
 3. [DANE O ZDROWIU].
 Pani [OSOBA-B] choruje na [DANE O ZDROWIU].",
   "str-33": "Urodzona [DATA-URODZENIA] w [MIEJSCOWOŚĆ].",
+  "str-330": "Pani [OSOBA-A] ma [DANE O ZDROWIU] i [DANE O ZDROWIU]. Syn ma [DANE O ZDROWIU]. Pan [OSOBA-B] [DANE O ZDROWIU] po [DANE O ZDROWIU]. Ojciec [DANE O ZDROWIU].",
+  "str-331": "Oskarżony uderzył ją pięścią w twarz, powodując [DANE O ZDROWIU]. Mąż po powrocie z pracy [DANE O ZDROWIU] wszczął awanturę. Syn jest bezrobotny; [DANE O ZDROWIU].",
+  "str-332": "Przyjmuję stale [DANE O ZDROWIU] i dwa razy w tygodniu chodzę na [DANE O ZDROWIU]. Jestem [DANE O ZDROWIU]. Lekarz prowadzący zalecił mi [DANE O ZDROWIU].",
+  "str-333": "He [DANE O ZDROWIU], after the [DANE O ZDROWIU]. He also had [DANE O ZDROWIU] last winter. I gave him [DANE O ZDROWIU] at 18:00.",
   "str-34": "Data urodzenia: [DATA-URODZENIA] (wg aktu).",
   "str-35": "urodzony [DATA-URODZENIA] w [MIEJSCOWOŚĆ]",
   "str-36": "Seria i numer dowodu: [NR-DOWODU].",
@@ -2830,6 +2842,8 @@ Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.
 |---|---|
 | depresja | 120 |
 Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.",
+  "neg-327": "Pieluchomajtki dla osób z nietrzymaniem moczu refunduje NFZ. Szkolenie dla opiekunów: odleżyny i ich profilaktyka. Drżenie konstrukcji mostu przekroczyło normę. Policja zatrzymała 112 nietrzeźwych kierujących. Kierownik zalecił unikanie nadgodzin w grudniu. Organ nie widzi podstaw do zmiany decyzji.",
+  "neg-328": "Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.",
   "neg-33": "Wartość zamówienia: 123.456.789 zł brutto.",
   "neg-34": "Pojazd MERCEDES odholowano na parking strzeżony.",
   "neg-35": "pojazd marki KIA CEED2 oraz auto VW GOLF5 sprzedano.",
@@ -3631,6 +3645,10 @@ orzeka, że:
 3. [DANE O ZDROWIU].
 Pani [IMIĘ I NAZWISKO] choruje na [DANE O ZDROWIU].",
   "str-33": "Urodzona [DATA-URODZENIA] w [MIEJSCOWOŚĆ].",
+  "str-330": "Pani [IMIĘ I NAZWISKO] ma [DANE O ZDROWIU] i [DANE O ZDROWIU]. Syn ma [DANE O ZDROWIU]. Pan [IMIĘ I NAZWISKO] [DANE O ZDROWIU] po [DANE O ZDROWIU]. Ojciec [DANE O ZDROWIU].",
+  "str-331": "Oskarżony uderzył ją pięścią w twarz, powodując [DANE O ZDROWIU]. Mąż po powrocie z pracy [DANE O ZDROWIU] wszczął awanturę. Syn jest bezrobotny; [DANE O ZDROWIU].",
+  "str-332": "Przyjmuję stale [DANE O ZDROWIU] i dwa razy w tygodniu chodzę na [DANE O ZDROWIU]. Jestem [DANE O ZDROWIU]. Lekarz prowadzący zalecił mi [DANE O ZDROWIU].",
+  "str-333": "He [DANE O ZDROWIU], after the [DANE O ZDROWIU]. He also had [DANE O ZDROWIU] last winter. I gave him [DANE O ZDROWIU] at 18:00.",
   "str-34": "Data urodzenia: [DATA-URODZENIA] (wg aktu).",
   "str-35": "urodzony [DATA-URODZENIA] w [MIEJSCOWOŚĆ]",
   "str-36": "Seria i numer dowodu: [NR-DOWODU].",
@@ -4112,6 +4130,8 @@ Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.
 |---|---|
 | depresja | 120 |
 Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.",
+  "neg-327": "Pieluchomajtki dla osób z nietrzymaniem moczu refunduje NFZ. Szkolenie dla opiekunów: odleżyny i ich profilaktyka. Drżenie konstrukcji mostu przekroczyło normę. Policja zatrzymała 112 nietrzeźwych kierujących. Kierownik zalecił unikanie nadgodzin w grudniu. Organ nie widzi podstaw do zmiany decyzji.",
+  "neg-328": "Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.",
   "neg-33": "Wartość zamówienia: 123.456.789 zł brutto.",
   "neg-34": "Pojazd MERCEDES odholowano na parking strzeżony.",
   "neg-35": "pojazd marki KIA CEED2 oraz auto VW GOLF5 sprzedano.",
@@ -4913,6 +4933,10 @@ orzeka, że:
 3. [DANE O ZDROWIU].
 Pani <<osoba>> choruje na [DANE O ZDROWIU].",
   "str-33": "Urodzona <<data>> w <<miejsce>>.",
+  "str-330": "Pani <<osoba>> ma [DANE O ZDROWIU] i [DANE O ZDROWIU]. Syn ma [DANE O ZDROWIU]. Pan <<osoba>> [DANE O ZDROWIU] po [DANE O ZDROWIU]. Ojciec [DANE O ZDROWIU].",
+  "str-331": "Oskarżony uderzył ją pięścią w twarz, powodując [DANE O ZDROWIU]. Mąż po powrocie z pracy [DANE O ZDROWIU] wszczął awanturę. Syn jest bezrobotny; [DANE O ZDROWIU].",
+  "str-332": "Przyjmuję stale [DANE O ZDROWIU] i dwa razy w tygodniu chodzę na [DANE O ZDROWIU]. Jestem [DANE O ZDROWIU]. Lekarz prowadzący zalecił mi [DANE O ZDROWIU].",
+  "str-333": "He [DANE O ZDROWIU], after the [DANE O ZDROWIU]. He also had [DANE O ZDROWIU] last winter. I gave him [DANE O ZDROWIU] at 18:00.",
   "str-34": "Data urodzenia: <<data>> (wg aktu).",
   "str-35": "urodzony <<data>> w <<miejsce>>",
   "str-36": "Seria i numer dowodu: [NR-DOWODU].",
@@ -5288,6 +5312,8 @@ exports[`golden: lista found — pseudonimizacja 1`] = `
   "neg-324": "",
   "neg-325": "",
   "neg-326": "",
+  "neg-327": "",
+  "neg-328": "",
   "neg-33": "",
   "neg-34": "",
   "neg-35": "",
@@ -5846,6 +5872,10 @@ exports[`golden: lista found — pseudonimizacja 1`] = `
   "str-328": "PESEL:1 ZDROWIE:4 IMIE:2",
   "str-329": "PESEL:1 ZDROWIE:3 IMIE:2",
   "str-33": "DATA-UR:1 MIEJSCOWOSC:1",
+  "str-330": "ZDROWIE:6 IMIE:2",
+  "str-331": "ZDROWIE:3",
+  "str-332": "ZDROWIE:4",
+  "str-333": "ZDROWIE:4",
   "str-34": "DATA-UR:1",
   "str-35": "DATA-UR:1 MIEJSCOWOSC:1",
   "str-36": "DOWOD:1",
@@ -6220,6 +6250,8 @@ exports[`golden: lista found — wariant domyślny 1`] = `
   "neg-324": "",
   "neg-325": "",
   "neg-326": "",
+  "neg-327": "",
+  "neg-328": "",
   "neg-33": "",
   "neg-34": "",
   "neg-35": "",
@@ -6778,6 +6810,10 @@ exports[`golden: lista found — wariant domyślny 1`] = `
   "str-328": "PESEL:1 ZDROWIE:4 IMIE:2",
   "str-329": "PESEL:1 ZDROWIE:3 IMIE:2",
   "str-33": "DATA-UR:1 MIEJSCOWOSC:1",
+  "str-330": "ZDROWIE:6 IMIE:2",
+  "str-331": "ZDROWIE:3",
+  "str-332": "ZDROWIE:4",
+  "str-333": "ZDROWIE:4",
   "str-34": "DATA-UR:1",
   "str-35": "DATA-UR:1 MIEJSCOWOSC:1",
   "str-36": "DOWOD:1",

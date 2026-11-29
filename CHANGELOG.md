@@ -12,6 +12,34 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+- **Objawy, urazy, nietrzeźwość i leczenie konkretnej osoby są zakrywane.** Przy osobie w zdaniu
+  (imię i nazwisko, „syn”, „pacjentka”, zaimek, pierwsza osoba autora) znikają objawy i stany bez
+  nazwy choroby: „nietrzymanie moczu”, „odleżyna okolicy krzyżowej”, „pęcherz neurogenny”, „urojenia
+  prześladowcze”, „omamy słuchowe”, „echolalia”, „nadwrażliwość dotykowa”, „napady paniki”, „drżenie
+  rąk”, „zakrzep żyły środkowej siatkówki”, „całościowe zaburzenie rozwoju”, „osoba schorowana”,
+  „dyskopatia lędźwiowa”, urazy powierzchowne („zasinienie lewego przedramienia”, „zadrapania” na
+  przedramieniu) i uraz jako skutek czynu („…, powodując złamanie kości nosa”). Zakrywany jest stan
+  funkcjonalny: „nie widzi na prawe oko”, „lewym okiem widzi tylko kontury”, „słabo słyszy”, „nie
+  orientuje się w czasie”, „nie rozpoznaje osób z rodziny”, „kontakt słowny b. ograniczony”, pomoc
+  „przy transferach”, „przy higienie”, „przy przesiadaniu z wózka”, „nie jest w stanie samodzielnie
+  zaspokajać podstawowych potrzeb życiowych”, „konieczność stałego nadzoru pielęgniarskiego”, „chód
+  o kulach”. Leki i wyroby: „nusinersen”, „jest leczona risdiplamem”, drugi lek po „+” („sertralina
+  100 mg + kwetiapina”), lek po przysłówku z dalszym członem („Przyjmuję stale pregabalinę i dwa razy
+  w tygodniu chodzę na fizjoterapię”), „gorset typu Chêneau”, „repozycja zamknięta”, „opatrunek
+  gipsowy”. Nietrzeźwość: „nietrzeźwy (badanie alkomatem 0,82 mg/l)” w druku o osobie, „pod wpływem
+  alkoholu wszczął awanturę”, „wytrzeźwiał”, „czuć od niego alkohol”, „pije codziennie od ok. 3 lat”,
+  „ciągi kilkudniowe”, „używa amfetaminy”, „przepijał wszystko”. Leczenie jako zdarzenie: „Jestem po 3
+  miesiącach rehabilitacji”, „chodzi na rehabilitację”, „przed południem mam rehabilitację”, „był na
+  odwyku”, „odmawia leczenia”, „wyraził zgodę na leczenie”, obowiązek terapii w wyroku, zalecenie
+  lekarza („zalecił unikanie dźwigania, długiej jazdy samochodem…”), „stwierdził przeciwwskazania do
+  pracy w terenie”, „nie wykluczył zabiegu operacyjnego”. Po angielsku: „hip fracture”, „pressure
+  sores”, „in a wheelchair”, „walks only with the walker”, „shower at the rehab centre”, „very
+  confused”, „I gave him Ketonal”. Te same słowa zostają jawne w przepisie, regulaminie, szkoleniu,
+  statystyce, ofercie i technice („Pieluchomajtki dla osób z nietrzymaniem moczu refunduje NFZ”,
+  „Drżenie konstrukcji mostu”, „napady rabunkowe”, „112 nietrzeźwych kierujących”, „Izba
+  Wytrzeźwień”, „Pacjent ma prawo odmówić leczenia”, „rehabilitacja finansowa”, „Kierownik zalecił
+  unikanie nadgodzin”, „wheelchair ramp”). Ewaluacja serii 4 (część robocza): dane zakryte 76,8% →
+  83,0%, nadmiarowe bez zmian (54 na 326); serie 1–3 bez zmian i bez nowego nadmaskowania.
 - **Dane o zdrowiu w strukturze pisma: punkty listy, pola opisu stanu i tabele.** W piśmie
   o konkretnej osobie (PESEL, pole „Imię i nazwisko:”, „Pacjent:”) zakrywana jest treść sekcji
   także wtedy, gdy nagłówek stoi po numerze albo myślniku („1. Rozpoznanie choroby zasadniczej:”,

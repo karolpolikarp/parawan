@@ -659,7 +659,8 @@ test('dane o zdrowiu: używki i picie tylko u konkretnej osoby, cała nazwa uraz
     ['Nadal pije.', `Nadal ${Z}.`],
     ['Wciąż pije, mimo zakazu.', `Wciąż ${Z}, mimo zakazu.`],
     ['| Ojciec | nadal pije |', `| Ojciec | nadal ${Z} |`],
-    ['Ojciec pije alkohol codziennie.', `Ojciec ${Z} codziennie.`],
+    // częstotliwość picia należy do tej samej frazy (od 2026-11-30, seria 4: „pije codziennie od ok. 3 lat”)
+    ['Ojciec pije alkohol codziennie.', `Ojciec ${Z}.`],
     ['Chłopiec wącha klej za garażami.', `Chłopiec ${Z} za garażami.`],
     ['Syn nie przerwał używania substancji psychoaktywnych.', `Syn nie przerwał ${Z}.`],
     ['Jestem w remisji od roku.', `Jestem ${Z} od roku.`],
@@ -927,6 +928,198 @@ test('Seria 4: pola opisu stanu, wiersz notatki i tabela z długim ciągiem odst
     (n: number) => `PESEL: 85010112345\nPrzeciwwskazania:\n- praca na wysokości${' '.repeat(n)}x`,
     (n: number) => `PESEL: 85010112345\nZdanie. Przeciwwskazania: praca${' '.repeat(n)}x`,
     (n: number) => `| Osoba | Rozpoznanie |\n|---|---|\n| Jan Kowalski | astma${' '.repeat(n)}x |`,
+  ];
+  const time = (s: string): number => {
+    const t0 = performance.now();
+    redactPII(s, { types: ['ZDROWIE'] });
+    return performance.now() - t0;
+  };
+  for (const shape of shapes) {
+    redactPII(shape(200), { types: ['ZDROWIE'] });
+    const [t1, t4] = bestTimes(time, shape(4000), shape(16000), 6);
+    expect(t4 / t1, shape(10).slice(0, 40)).toBeLessThan(6);
+  }
+}, LIMIT_TESTU_CZASU);
+
+const N = '[IMIĘ I NAZWISKO]';
+test('Seria 4: objawy, urazy i stan funkcjonalny przy osobie są zakrywane, w przepisie, szkoleniu i technice zostają', () => {
+  const cases: [string, string][] = [
+    ['U Pana Kmiecia rozpoznano nietrzymanie moczu.', `U Pana ${N} rozpoznano ${Z}.`],
+    ['Pani Zając ma odleżyny i nietrzymanie moczu.', `Pani ${N} ma ${Z} i ${Z}.`],
+    ['Pan Gołąb jest po zakrzepie żyły środkowej siatkówki.', `Pan ${N} jest po ${Z}.`],
+    ['Pacjentka ma urojenia prześladowcze i omamy słuchowe.', `Pacjentka ma ${Z} i ${Z}.`],
+    ['Pan Jan Nowak skarży się na drżenie rąk.', `Pan ${N} skarży się na ${Z}.`],
+    ['Syn ma napady złości i napady paniki.', `Syn ma ${Z} i ${Z}.`],
+    ['Pani Anna Nowak ma zaczerwienienie szyi i zasinienie lewego przedramienia.', `Pani ${N} ma ${Z} i ${Z}.`],
+    ['Oskarżony uderzył ją pięścią w twarz, powodując złamanie kości nosa.', `Oskarżony uderzył ją pięścią w twarz, powodując ${Z}.`],
+    ['U dziecka rozpoznano całościowe zaburzenie rozwoju.', `U dziecka rozpoznano ${Z}.`],
+    ['Pan Nowak ma dyskopatię lędźwiową.', `Pan ${N} ma ${Z}.`],
+    ['Brat sam jest osobą schorowaną.', `Brat sam jest osobą ${Z}.`],
+    ['Mowa czynna syna ograniczona do kilku sylab i echolalii.', `Mowa czynna syna ograniczona do kilku sylab i ${Z}.`],
+    ['Na przedramieniu L widoczne zadrapania, uczeń mówi, że od kota.', `${Z}, uczeń mówi, że od kota.`],
+    ['Pan Gołąb nie widzi na prawe oko.', `Pan ${N} ${Z}.`],
+    ['Tata lewym okiem widzi tylko kontury.', `Tata ${Z}.`],
+    ['Proszę dzwonić do Pana Zająca (słabo słyszy).', `Proszę dzwonić do Pana ${N} (${Z}).`],
+    ['Ojciec nie orientuje się w czasie i nie rozpoznaje osób z rodziny.', `Ojciec ${Z} i ${Z}.`],
+    ['Matka w łóżku, kontakt słowny b. ograniczony.', `Matka w łóżku, ${Z}.`],
+    ['Pacjentka wymaga pomocy opiekuna przy przesiadaniu z wózka, kąpieli i ubieraniu.', `Pacjentka ${Z}.`],
+    ['Halina Sowa mieszka sama, nie jest w stanie samodzielnie zaspokajać podstawowych potrzeb życiowych.', `${N} mieszka sama, ${Z}.`],
+    ['Syn wymaga codziennej kąpieli i pomocy przy higienie.', `Syn ${Z}.`],
+    ['Lekarz rodzinny, lek. med. Józef Mikołajczyk, wskazał na konieczność stałego nadzoru pielęgniarskiego.', `Lekarz rodzinny, lek. med. ${N}, wskazał na konieczność ${Z}.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  const same = [
+    'Pieluchomajtki dla osób z nietrzymaniem moczu refunduje NFZ.',
+    'Ograniczenie ruchu na moście potrwa do piątku.',
+    'Szkolenie dla opiekunów: odleżyny i ich profilaktyka.',
+    'Urojenia i omamy to objawy psychotyczne opisane w ICD-11.',
+    'Drżenie konstrukcji mostu przekroczyło normę.',
+    'Policja odnotowała napady rabunkowe na stacje paliw.',
+    'Na drzwiach widoczne otarcie lakieru.',
+    'Raport wskazuje całościowe zaburzenie rynku pracy w regionie.',
+    'Kto powoduje naruszenie czynności narządu ciała lub rozstrój zdrowia, podlega karze (art. 157 kk).',
+    'Ograniczenie prędkości na odcinku drogi krajowej nr 7.',
+    'Organ nie widzi podstaw do zmiany decyzji.',
+    'Kontakt słowny z urzędem utrudniony z powodu awarii centrali.',
+    'Świadek nie rozpoznaje sprawcy na okazanym zdjęciu.',
+    'Kierowca nie orientuje się w nowych przepisach.',
+    'Dom zapewnia całodobowy nadzór pielęgniarski.',
+    'Ośrodek świadczy usługi całodobowej opieki pielęgniarskiej.',
+    'Plac zabaw wymaga codziennej kontroli.',
+  ];
+  for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
+});
+
+test('Seria 4: leki, wyroby i zabiegi osoby są zakrywane, cennik, raport i apteczka zostają', () => {
+  const cases: [string, string][] = [
+    ['Obecnie jest leczona risdiplamem w domu.', `Obecnie jest leczona ${Z} w domu.`],
+    ['Pan Nowak otrzymuje nusinersen.', `Pan ${N} otrzymuje ${Z}.`],
+    ['Pan Nowak bierze sertralinę 100 mg + kwetiapinę na noc.', `Pan ${N} bierze ${Z} + ${Z} na noc.`],
+    // przysłówek przed lekiem i dalszy człon pierwszej osoby („i … chodzę”) nie unieważniają leku
+    ['Przyjmuję stale pregabalinę i dwa razy w tygodniu chodzę na fizjoterapię.', `Przyjmuję stale ${Z} i dwa razy w tygodniu chodzę na ${Z}.`],
+    ['Ma skoliozę, nosi gorset typu Chêneau przez 18 godzin na dobę.', `Ma ${Z}, nosi ${Z} przez 18 godzin na dobę.`],
+    [
+      'Zastosowane leczenie: repozycja zamknięta w znieczuleniu miejscowym, opatrunek gipsowy na 6 tygodni. Poszkodowany jest niezdolny do pracy.',
+      `Zastosowane leczenie: ${Z} w znieczuleniu miejscowym, ${Z}. Poszkodowany jest ${Z}.`,
+    ],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  const same = [
+    'Raport Andersen i Larsen o rynku leków.',
+    'Cena: 450 zł + VAT.',
+    'Hurtownia przyjmuje stale pregabalinę i wysyła ją do aptek.',
+    'Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.',
+    'Unieruchomienie pojazdu blokadą koła.',
+    'Apteczka zawiera szynę Kramera i opatrunki.',
+  ];
+  for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
+});
+
+test('Seria 4: nietrzeźwość i picie konkretnej osoby są zakrywane, przepis, statystyka i nazwa izby zostają', () => {
+  const cases: [string, string][] = [
+    [
+      'Stan w chwili interwencji: nietrzeźwy (badanie alkomatem 0,82 mg/l). Imię i nazwisko: Damian Dziedzic.',
+      `Stan w chwili interwencji: ${Z} (${Z}). Imię i nazwisko: ${N}.`,
+    ],
+    ['Mąż po powrocie z pracy pod wpływem alkoholu wszczął awanturę.', `Mąż po powrocie z pracy ${Z} wszczął awanturę.`],
+    ['Pan Jan Nowak pije codziennie od ok. 3 lat, od wiosny ciągi kilkudniowe.', `Pan ${N} ${Z}, od wiosny ${Z}.`],
+    ['Przyznaje, że od 2 lat używa amfetaminy i pije alkohol w weekendy.', `Przyznaje, że od 2 lat ${Z} i ${Z}.`],
+    ['Syn jest bezrobotny; czuć od niego alkohol.', `Syn jest bezrobotny; ${Z}.`],
+    ['Sprawca w PDOZ, wytrzeźwiał, będzie przesłuchany dziś.', `Sprawca w PDOZ, ${Z}, będzie przesłuchany dziś.`],
+    ['Mieszkał z nimi jej partner, który „przepijał wszystko”.', `Mieszkał z nimi jej partner, który „${Z}”.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  const same = [
+    'Kto, znajdując się w stanie nietrzeźwości, prowadzi pojazd, podlega karze.',
+    'Policja zatrzymała 112 nietrzeźwych kierujących.',
+    'Nie wsiadaj za kierownicę pod wpływem alkoholu.',
+    'Co trzeci Polak pije alkohol w weekendy.',
+    'Syn pije od 2 lat mleko bez laktozy.',
+    'W klatce schodowej czuć alkohol i dym.',
+    'Ścieżka to ciąg pieszo-rowerowy.',
+    'Izba Wytrzeźwień w Gnieźnie.',
+    'Skazany za prowadzenie pojazdu w stanie nietrzeźwości.',
+  ];
+  for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
+});
+
+test('Seria 4: leczenie jako zdarzenie osoby i zalecenie lekarza są zakrywane, uprawnienie, oferta i polecenie kierownika zostają', () => {
+  const cases: [string, string][] = [
+    ['Jestem po 3 miesiącach rehabilitacji w Szpitalu Wojewódzkim.', `Jestem ${Z} w Szpitalu Wojewódzkim.`],
+    ['Pan Nowak chodzi na rehabilitację dwa razy w tygodniu.', `Pan ${N} chodzi na ${Z} dwa razy w tygodniu.`],
+    ['Chłopiec uczęszcza na terapię integracji sensorycznej.', `Chłopiec uczęszcza na ${Z}.`],
+    ['Proszę o kontakt po 16, przed południem mam rehabilitację.', `Proszę o kontakt po 16, przed południem mam ${Z}.`],
+    ['Mąż był na odwyku w Morawicy.', `Mąż był ${Z} w Morawicy.`],
+    ['W lipcu był odwyk w Morawicy, wrócił, znowu pije.', `W lipcu był ${Z} w Morawicy, wrócił, znowu ${Z}.`],
+    ['Pani Sroka prosi o kontakt rano, bo popołudniami jest z synem na rehabilitacji.', `Pani ${N} prosi o kontakt rano, bo popołudniami jest z synem ${Z}.`],
+    ['Pan Nowak odmawia leczenia.', `Pan ${N} ${Z}.`],
+    ['Pan Krzysztof Nowicki wyraził zgodę na leczenie w trybie dobrowolnym.', `Pan ${N} ${Z}.`],
+    [
+      'III. na podstawie art. 72 § 1 pkt 6 kk zobowiązuje oskarżonego do poddania się terapii uzależnienia od alkoholu;',
+      `III. na podstawie art. 72 § 1 pkt 6 kk zobowiązuje oskarżonego do ${Z};`,
+    ],
+    [
+      'Lekarz medycyny pracy wydał orzeczenie, w którym stwierdził przeciwwskazania do pracy w terenie i do kierowania pojazdem służbowym, i wskazał termin.',
+      `Lekarz medycyny pracy wydał orzeczenie, w którym stwierdził ${Z}, i wskazał termin.`,
+    ],
+    ['Lekarz nie wykluczył zabiegu operacyjnego, jeżeli zrost nie będzie prawidłowy.', `Lekarz nie wykluczył ${Z}, jeżeli zrost nie będzie prawidłowy.`],
+    [
+      'Lekarz prowadzący, dr n. med. Witold Kasprzak, zalecił mi unikanie dźwigania, długiej jazdy samochodem i pracy w pozycji wymuszonej.',
+      `Lekarz prowadzący, dr n. med. ${N}, zalecił mi ${Z}.`,
+    ],
+    [
+      'W badaniu stwierdzono u wnioskodawczyni chód o kulach, ograniczenie ruchomości prawego biodra oraz duszność wysiłkową.',
+      `W badaniu stwierdzono u wnioskodawczyni ${Z}, ${Z}.`,
+    ],
+    ['Wnioskodawczyni zgłaszała bóle biodra od kilku lat.', `Wnioskodawczyni zgłaszała ${Z} od kilku lat.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  const same = [
+    'Pacjent ma prawo odmówić leczenia.',
+    'Sąd może zobowiązać skazanego do poddania się terapii.',
+    'Firma jest po 3 miesiącach rehabilitacji finansowej.',
+    'Zgoda na leczenie jest warunkiem przyjęcia.',
+    'Mam pytanie o rehabilitację zawodową.',
+    'Ośrodek prowadzi odwyk dla mieszkańców powiatu.',
+    'Przeciwwskazania do pracy w terenie ocenia lekarz medycyny pracy (art. 229 § 4 Kp).',
+    'Kierownik zalecił unikanie nadgodzin w grudniu.',
+    'Lekarz zalecił uzupełnienie dokumentacji o kartę szczepień.',
+    'Pracownik zgłasza awarię windy.',
+  ];
+  for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
+});
+
+test('Seria 4: uraz, sprzęt i stan osoby po angielsku są zakrywane, ogólne zdania zostają', () => {
+  const cases: [string, string][] = [
+    ['He walks only with the walker, after the hip fracture.', `He ${Z}, after the ${Z}.`],
+    [
+      "Tadeusz has been in a wheelchair since the accident and he can't use the bathtub at all, he has to shower at the rehab centre twice a week.",
+      `Tadeusz has been ${Z} since the accident and he can't use the bathtub at all, he has to ${Z} twice a week.`,
+    ],
+    ['He also had pressure sores last winter.', `He also had ${Z} last winter.`],
+    ['I gave him Ketonal at 18:00.', `I gave him ${Z} at 18:00.`],
+    ['Mr Zajac was very confused in the evening, he did not know where he is.', `Mr Zajac was ${Z}, he ${Z}.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  const same = [
+    'The building has a wheelchair ramp and a lift.',
+    'All patients with hip fracture are eligible for the programme.',
+    'The rehab centre is closed on Sundays.',
+    'Catheter prices rose by 5% in the tender.',
+    "Employees can't use the lift at all.",
+  ];
+  for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
+});
+
+test('Seria 4: nowe wzorce zdrowia z długim ciągiem odstępów mają czas liniowy', () => {
+  const shapes = [
+    (n: number) => `Jestem${' '.repeat(n)}po kilku`,
+    (n: number) => `Chodzę dwa razy${' '.repeat(n)}w tygodniu na`,
+    (n: number) => `Był${' '.repeat(n)}pod wpływem`,
+    (n: number) => `Lekarz zalecił mi unikanie dźwigania${' ,'.repeat(n / 2)}x`,
+    (n: number) => `stwierdził przeciwwskazania do pracy${' '.repeat(n)}x`,
+    (n: number) => `Na przedramieniu${' '.repeat(n)}widoczne`,
+    (n: number) => `Pan Nowak przyjmuje stale pregabalinę i${' '.repeat(n)}x`,
   ];
   const time = (s: string): number => {
     const t0 = performance.now();
