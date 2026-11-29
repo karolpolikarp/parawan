@@ -549,6 +549,11 @@ export function passPersonOcrMix(ctx: RedactCtx): void {
 // wersalikami wygląda jak skrót, więc rozstrzyga kolumna, w której inne wiersze mają już maskę osoby.
 const RE_CAPS_SURNAME_GIVEN_CELL = new RegExp(`^([ ]*)([${PL_UP}]{2,}(?:-[${PL_UP}]{2,})?)[ ]+([${PL_UP}][${PL_LO}]+)([ ]*)$`);
 const RE_PERSON_MASK_CELL = new RegExp(`^[ ]*(?:${PERSON_MASK_SRC})[ ]*$`);
+// Skróty urzędów i jednostek publicznych przed nazwą miejscowości („PUP Jarosław”, „MOPS Bogdanka”):
+// jednostka w wykazie obok osób, nie „NAZWISKO Imię”.
+const PUBLIC_UNIT_ACRONYMS = new Set(
+  'pup mup wup mops gops mops mgops pcpr rops ops cuw ug um sp zs zsp zus krus us nfz pfron arimr kowr gddkia zdp zdw zgk zgm pgk mpk zoz spzoz osp kgw pinb psse wios rdos'.split(' '),
+);
 export function passPersonTsvSurnameCell(ctx: RedactCtx): void {
   if (!ctx.on('IMIE') || !ctx.text.includes('\t')) return;
   const lines = ctx.text.split('\n');
@@ -567,7 +572,7 @@ export function passPersonTsvSurnameCell(ctx: RedactCtx): void {
     r.forEach((c, i) => {
       if (!personCols.get(i)) return;
       const m = RE_CAPS_SURNAME_GIVEN_CELL.exec(c);
-      if (!m || !isFirstNameLike(m[3]) || NOUN_LIKE_FIRST_NAMES.has(m[3].toLowerCase()) || LEGAL_ENTITY_WORDS.has(m[2].toLowerCase()) || ROLE_WORDS.has(m[2].toLowerCase())) return;
+      if (!m || !isFirstNameLike(m[3]) || NOUN_LIKE_FIRST_NAMES.has(m[3].toLowerCase()) || POLISH_CITIES.has(m[3].toLowerCase()) || PUBLIC_UNIT_ACRONYMS.has(m[2].toLowerCase()) || LEGAL_ENTITY_WORDS.has(m[2].toLowerCase()) || ROLE_WORDS.has(m[2].toLowerCase())) return;
       ctx.bump('IMIE');
       r[i] = `${m[1]}${ctx.personMask(m[2])}${m[4]}`;
       rowChanged = true;

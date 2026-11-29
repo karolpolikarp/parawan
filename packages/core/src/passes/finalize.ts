@@ -6,7 +6,7 @@ import { indexToLetters, JSON_ESC_FROM_PUA, JSON_ESC_PUA, JSON_ESC_PUA_EOL, JSON
 import { COLLIDING_NAME_FORMS, isFirstNameGenitive, isFirstNameLike, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { isObliqueSurnameForm, precededByPatron } from '../guards/eponyms.js';
-import { cellEndsAt, cellStartsBefore, DOT_CHAIN, dotChainKind, INITIAL_START, institutionLabelBefore, isHonorificP, LIST_HEAD_NOT_SURNAME, RE_PERSON_MASK_BEFORE, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
+import { cellEndsAt, cellStartsBefore, DOT_CHAIN, dotChainKind, INITIAL_START, institutionLabelBefore, isHonorificP, LIST_HEAD_NOT_SURNAME, ORG_HEAD_WORDS, RE_PERSON_MASK_BEFORE, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
 import { LEGAL_ENTITY_WORDS, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { MASK } from '../types.js';
 import { OCR_NAME_WORD, RE_DECLINED_NOM_SURNAME, RE_NEXT_CAP_WORD_SP } from '../person-patterns.js';
@@ -492,10 +492,10 @@ const RE_GLUED_TRADE_LAST = new RegExp(`^([${PL_UP}]{4,})(?:${FIRM_TRADE_WORDS})
  * Klucz zamaskowanego nazwiska równego wyrazowi po zdjęciu ogonków („BOR” = Bór, „ZAWADA” = Zawada)
  * albo null. `glued`: także rdzeń nazwiska (od czterech liter) sklejony z członem branżowym („GEOKRUP”).
  */
-function foldedSurnameKey(ctx: RedactCtx, word: string, glued = false): string | null {
+function foldedSurnameKey(ctx: RedactCtx, word: string, glued = false, exact = false): string | null {
   const keys = new Map<string, string>();
   for (const k of ctx.maskedSurnames) if (k.length >= 3) keys.set(foldAscii(k), k);
-  const w = foldAscii(normalizeSurnameKey(word));
+  const w = foldAscii(exact ? word.toLowerCase() : normalizeSurnameKey(word));
   if (w.length >= 3 && keys.has(w)) return keys.get(w) ?? null;
   if (!glued) return null;
   const root = foldAscii((RE_GLUED_TRADE_FIRST.exec(word) ?? RE_GLUED_TRADE_LAST.exec(word))?.[1]?.toLowerCase() ?? '');
@@ -506,7 +506,7 @@ function foldedSurnameKey(ctx: RedactCtx, word: string, glued = false): string |
 // Nazwa firmy po „pod firmą/nazwą”: wyrazy z wielkiej litery do przecinka, kropki, „NIP”, maski albo
 // końca wiersza („pod firmą Usługi Remontowo-Budowlane DZIEDZIC, NIP”, „pod firmą GEOKRUP Usługi Geodezyjne.”).
 const RE_ANCHORED_FIRM_NAME = new RegExp(
-  `((?<![${NM_BOUND}])pod[ \\t]+(?:firmą|nazwą)[ \\t]*:?[ \\t]*(?:\\r?\\n[ \\t]*)?)([„"«]?)([${PL_UP}][${PL_UP}${PL_LO}-]*(?:[ \\t]+[${PL_UP}][${PL_UP}${PL_LO}-]*){0,5})([”"»]?)`,
+  `((?<![${NM_BOUND}])pod[ \\t]+(?:firmą|nazwą)[ \\t]*(?::[ \\t]*)?(?:\\r?\\n[ \\t]*)?)([„"«]?)([${PL_UP}][${PL_UP}${PL_LO}-]*(?:[ \\t]+[${PL_UP}][${PL_UP}${PL_LO}-]*){0,5})([”"»]?)`,
   'gu',
 );
 /**
@@ -515,28 +515,42 @@ const RE_ANCHORED_FIRM_NAME = new RegExp(
  * maski właściciela, a jej kolejne wzmianki w piśmie też. Spółki zostają (forma prawna za nazwą).
  */
 const RE_LEGAL_FORM_IN_NAME = /(?<!\p{L})(?:sp\.|sp[ \t]+z|spółk|s\.[ \t]?[ac]\.|sa(?!\p{L})|s\.?k\.?a\.?(?!\p{L}))/iu;
+// „pod nazwą” to firma tylko przy działalności gospodarczej („prowadzi działalność gospodarczą pod
+// nazwą …”); sama „nazwa” bywa stowarzyszeniem, programem albo festiwalem.
+const RE_BUSINESS_BEFORE = /(?<!\p{L})działalnoś\p{Ll}*(?:[ \t]+gospodarcz\p{Ll}*)?[ \t]+$/u;
 function absorbAnchoredFirmName(ctx: RedactCtx): void {
   if (!ctx.maskedSurnames.size || !/pod[ \t]+(?:firmą|nazwą)/u.test(ctx.text)) return;
   const known = new Map<string, string>();
   ctx.text = ctx.text.replace(RE_ANCHORED_FIRM_NAME, (m, head: string, open: string, name: string, close: string, offset: number, t: string) => {
     const end = offset + m.length;
+    if (/^pod[ \t]+nazwą/u.test(head) && !RE_BUSINESS_BEFORE.test(t.slice(Math.max(0, offset - 40), offset))) return m;
+    // organizacja („Stowarzyszenie …”, „Koło Gospodyń …”), nie firma osoby
+    if (ORG_HEAD_WORDS.has(name.split(/[ \t]+/)[0].toLowerCase())) return m;
     // spółka: forma prawna za nazwą albo w niej („NOWAK-BUD S.A.”, „Lis Sp. z o.o.”)
     const nameAt = offset + head.length + open.length;
     if (RE_LEGAL_FORM_AFTER.test(t.slice(end, end + 20)) || RE_LEGAL_FORM_IN_NAME.test(t.slice(nameAt, end + 12))) return m;
     let key: string | null = null;
+    let token = '';
     for (const w of name.split(/[ \t]+/)) {
       for (const part of w.split('-')) {
         if (part.length < 3) continue;
-        // wyraz z wielkiej litery spoza wersalików to nazwisko tylko w całości („Kowalski”), człon nazwy
-        // pisany zwykle („Usługi”, „Remontowo”) nie bywa nazwiskiem z pisma
-        key = foldedSurnameKey(ctx, part, part === part.toUpperCase());
-        if (key) break;
+        // Człon wersalikami może być odmieniony albo sklejony z członem branżowym („DZIEDZICA”,
+        // „GEOKRUP”). Wyraz pisany zwykle to nazwisko tylko w tej samej formie („Kowalski”), bo
+        // „Kowale” albo „Rozwoju” to nazwa wsi i zwykłe słowo.
+        const caps = part === part.toUpperCase();
+        key = foldedSurnameKey(ctx, part, caps, !caps);
+        if (key) {
+          token = caps && part.length >= 4 ? w : '';
+          break;
+        }
       }
       if (key) break;
     }
     if (!key) return m;
     const owner = ctx.personMask(key);
     known.set(name, owner);
+    // krótka dalsza wzmianka samym członem z nazwiskiem („GEOKRUP wykonał mapę”, „Firma DZIEDZIC”)
+    if (token && token !== name) known.set(token, owner);
     ctx.bump('IMIE');
     return `${head}${open}${owner}${close}`;
   });

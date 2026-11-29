@@ -543,6 +543,15 @@ const RE_HONORIFIC_INITIAL = new RegExp(
   'gu',
 );
 const RE_SAINT_ABBR_NEAR = /(?<!\p{L})(?:[Śś]w|[Bb]ł|NMP|[Ii]m)\.?[ \t]+(?:\p{Lu}\p{Ll}+[ \t]+i[ \t]+)?$/u;
+// Liczebnik rzymski za inicjałem: patron albo władca („Pomnik Jana P. II”).
+const RE_ROMAN_AFTER = /^[ \t]+[IVX]{1,4}(?!\p{L})/u;
+// Kropka skrótu, która kończy też zdanie: koniec tekstu, wiersza albo wielka litera dalej.
+const RE_SENTENCE_END_AFTER = /^(?:$|[ \t]*\r?\n|[ \t]+\p{Lu})/u;
+// „p.” jako punkt dokumentu: odsyłacz przed nim („zob.”, „patrz”, „por.”, „wg”, „lit. b”, nawias,
+// przecinek, łącznik) albo rzeczownik dokumentu w dopełniaczu za literą („p. A. regulaminu”).
+const RE_POINT_REF_BEFORE = /(?:(?<!\p{L})(?:[Zz]ob|[Pp]atrz|[Pp]or|[Ww]g|[Ww]edług|[Ll]it\.?[ \t]*\p{Ll}|tj|tzn)\.?|[(,;–-])[ \t]*$/u;
+const RE_DOC_NOUN_AFTER =
+  /^[ \t]*(?:regulamin\p{Ll}*|instrukcj\p{Ll}*|umow\p{Ll}*|załącznik\p{Ll}*|specyfikacj\p{Ll}*|formularz\p{Ll}*|wniosk\p{Ll}*|ustaw\p{Ll}*|rozporządze\p{Ll}*|uchwał\p{Ll}*|statut\p{Ll}*|ogłosze\p{Ll}*|zapytani\p{Ll}*|zarządze\p{Ll}*|protokoł\p{Ll}*|harmonogram\p{Ll}*|opis\p{Ll}*|pism\p{Ll}*|decyzj\p{Ll}*|powyżej|poniżej|wyżej|niżej|SWZ|SIWZ|OPZ)(?!\p{L})/u;
 const RE_NEXT_WORD = new RegExp(String.raw`^[ \t]+(${CAP_WORD}|${PERSON_MASK_SRC})`, 'u');
 /** Czy za inicjałem stoi dalszy człon osoby (imię, nazwisko, maska), a nie zwykłe słowo albo koniec zdania. */
 function personWordAfter(t: string, end: number): boolean {
@@ -561,11 +570,16 @@ export function passPersonGivenInitial(ctx: RedactCtx): void {
   if (!ctx.on('IMIE') || !/[\p{Lu}]\./u.test(ctx.text)) return;
   ctx.text = ctx.text.replace(RE_GIVEN_INITIAL, (m: string, name: string, ini: string, offset: number, t: string) => {
     const nl = name.toLowerCase();
-    if (!isFirstNameLike(name) || NOUN_LIKE_FIRST_NAMES.has(nl) || COLLIDING_NAME_FORMS.has(nl) || ROLE_WORDS.has(nl) || TITLE_WORDS.has(nl) || POLISH_CITIES.has(nl)) return m;
+    // Imię-rzeczownik („Wiktoria R.”, „Maja K.”) z inicjałem to też osoba; „pola” to liczba mnoga
+    // („Pola A. i B. formularza”), a liczba przed imieniem to data („3 Maja”).
+    const nounLike = NOUN_LIKE_FIRST_NAMES.has(nl) && (nl === 'pola' || /\d[ \t]*$/.test(t.slice(Math.max(0, offset - 4), offset)));
+    if (!isFirstNameLike(name) || nounLike || COLLIDING_NAME_FORMS.has(nl) || ROLE_WORDS.has(nl) || TITLE_WORDS.has(nl) || POLISH_CITIES.has(nl)) return m;
     if (precededByEponym(t, offset) || RE_SAINT_ABBR_NEAR.test(t.slice(Math.max(0, offset - 30), offset))) return m;
-    if (personWordAfter(t, offset + m.length)) return m;
+    const end = offset + m.length;
+    if (personWordAfter(t, end) || RE_ROMAN_AFTER.test(t.slice(end, end + 8)) || RE_DOC_NOUN_AFTER.test(t.slice(end, end + 24))) return m;
     ctx.bump('IMIE');
-    return ctx.personMask(`${firstNameLemmas(name)[0] ?? nl} ${ini}`);
+    const dot = RE_SENTENCE_END_AFTER.test(t.slice(end, end + 3)) ? '.' : '';
+    return `${ctx.personMask(`${firstNameLemmas(name)[0] ?? nl} ${ini}`)}${dot}`;
   });
   const byLetter = new Map<string, Set<string>>();
   for (const k of ctx.maskedSurnames) {
@@ -577,10 +591,20 @@ export function passPersonGivenInitial(ctx: RedactCtx): void {
     s.add(k);
   }
   ctx.text = ctx.text.replace(RE_HONORIFIC_INITIAL, (m: string, head: string, ini: string, offset: number, t: string) => {
-    if (personWordAfter(t, offset + m.length)) return m;
+    const end = offset + m.length;
+    if (personWordAfter(t, end)) return m;
+    const same = [...(byLetter.get(ini) ?? [])];
+    const known = same.length === 1;
+    // Sam skrót „p.” bywa punktem dokumentu („zob. p. A.”, „p. B. regulaminu”): osoba tylko wtedy, gdy
+    // w piśmie jest dokładnie jedna zakryta osoba o nazwisku na tę literę i nic nie wskazuje na punkt.
+    if (
+      /^[Pp]\./.test(head) &&
+      (!known || RE_POINT_REF_BEFORE.test(t.slice(Math.max(0, offset - 12), offset)) || RE_DOC_NOUN_AFTER.test(t.slice(end, end + 24)))
+    )
+      return m;
     ctx.bump('IMIE');
-    const same = byLetter.get(ini);
-    return `${head}${ctx.personMask(same && same.size === 1 ? [...same][0] : `${ini}.`)}`;
+    const dot = RE_SENTENCE_END_AFTER.test(t.slice(end, end + 3)) ? '.' : '';
+    return `${head}${ctx.personMask(known ? same[0] : `${ini}.`)}${dot}`;
   });
 }
 
@@ -589,22 +613,50 @@ export function passPersonGivenInitial(ctx: RedactCtx): void {
 // „pod pseudonimem „Baryła””, „ksywa „Łysy””, „przezwisko „Mały””: wartość w cudzysłowie do 30 znaków.
 // Bez cudzysłowu tylko skrót „ps.” tuż za maską osoby („[..] ps. Baryła”), bo „ps.” na początku zdania to dopisek.
 const RE_NICKNAME_QUOTED = new RegExp(
-  String.raw`(?<![${NM_BOUND}])((?:[Pp]seudonim(?:u|em|ie|y|ami|ów)?|[Kk]syw(?:a|y|ie|ę|ą|ka|ki|ce|kę|ką)|[Pp]rzezwisk(?:o|a|u|iem)|[Pp]rzydom(?:ek|ka|kiem|ku))[ \t]*:?[ \t]+)([„"«])([^„”"«»\n]{1,30})([”"»])`,
+  String.raw`(?<![${NM_BOUND}])((?:[Pp]seudonim(?:u|em|ie|y|ami|ów)?|[Kk]syw(?:a|y|ie|ę|ą|ka|ki|ce|kę|ką)|[Pp]rzezwisk(?:o|a|u|iem)|[Pp]rzydom(?:ek|ka|kiem|ku))(?:[ \t]*:[ \t]*|[ \t]+))([„"«])([^„”"«»\n]{1,30})([”"»])`,
   'gu',
 );
 const RE_NICKNAME_PS = new RegExp(String.raw`((?:${PERSON_MASK_SRC}),?[ \t]+ps\.[ \t]*)([„"«]?)(${CAP_WORD})(?![${NM_BOUND}])([”"»]?)`, 'gu');
+// Osoba w tym samym zdaniu przed pseudonimem: maska osoby, rola albo rzeczownik osoby („Oskarżony,
+// znany pod pseudonimem”). „Pies o przezwisku”, „Program o pseudonimie”, „Firma działa pod
+// pseudonimem” nie mają osoby, więc wartość zostaje.
+const RE_PERSON_NOUN =
+  /(?<!\p{L})(?:mężczyzn\p{Ll}*|kobiet\p{Ll}*|chłopa\p{Ll}*|chłopiec|chłopc\p{Ll}*|dziewczyn\p{Ll}*|nastolat\p{Ll}*|sprawc\p{Ll}*|sprawczyni|podejrzan\p{Ll}*|oskarżon\p{Ll}*|skazan\p{Ll}*|osadzon\p{Ll}*|sąsiad\p{Ll}*|syn\p{Ll}*|córk\p{Ll}*|brat\p{Ll}*|siostr\p{Ll}*|mąż|męża|mężem|żon\p{Ll}*|ojc\p{Ll}*|ojciec|matk\p{Ll}*|koleg\p{Ll}*|koleżank\p{Ll}*|znajom\p{Ll}*|uczeń|uczni\p{Ll}*|uczennic\p{Ll}*|pacjent\p{Ll}*|klient\p{Ll}*|świad\p{Ll}*|pokrzywdzon\p{Ll}*|poszkodowan\p{Ll}*|osob\p{Ll}*|osób)(?!\p{L})/iu;
+const RE_PERSON_MASK_IN = new RegExp(PERSON_MASK_SRC, 'u');
+function personBeforeInSentence(t: string, at: number): boolean {
+  const back = t.slice(Math.max(0, at - 160), at);
+  const cut = Math.max(back.lastIndexOf('. '), back.lastIndexOf('! '), back.lastIndexOf('? '), back.lastIndexOf('\n'));
+  const head = back.slice(cut + 1);
+  if (RE_PERSON_MASK_IN.test(head) || RE_PERSON_NOUN.test(head)) return true;
+  return splitWords(head).words.some((w) => ROLE_WORDS.has(w.toLowerCase()));
+}
+// Czasownik w pierwszej osobie po „ps.” to dopisek („ps. Pozdrawiam”, „ps. Załączam skan”), nie pseudonim.
+const RE_VERB_PRESENT_1ST = /\p{Ll}{3,}(?:am|em|ę)$/u;
+const RE_SINGLE_CAP_WORD = new RegExp(`^[${PL_UP}][${PL_LO}]{2,}$`, 'u');
 /** Pseudonim osoby to jej dana identyfikująca: maska osoby w miejsce wartości, cudzysłów zostaje. */
 export function passPersonNickname(ctx: RedactCtx): void {
   if (!ctx.on('IMIE') || !/pseudonim|ksyw|przezwisk|przydom|ps\./iu.test(ctx.text)) return;
+  const single = new Map<string, string>();
   const mask = (head: string, open: string, val: string, close: string): string => {
     if (/^\[/.test(val) || !/\p{L}/u.test(val)) return `${head}${open}${val}${close}`;
     ctx.bump('IMIE');
-    return `${head}${open}${ctx.personMask(`ps ${val}`)}${close}`;
+    const owner = ctx.personMask(`ps ${val}`);
+    if (RE_SINGLE_CAP_WORD.test(val)) single.set(val, owner);
+    return `${head}${open}${owner}${close}`;
   };
-  ctx.text = ctx.text.replace(RE_NICKNAME_QUOTED, (_m, head: string, open: string, val: string, close: string) => mask(head, open, val, close));
-  ctx.text = ctx.text.replace(RE_NICKNAME_PS, (m, head: string, open: string, val: string, close: string) =>
-    (open && !close) || (!open && close) ? m : mask(head, open, val, close),
+  ctx.text = ctx.text.replace(RE_NICKNAME_QUOTED, (m, head: string, open: string, val: string, close: string, offset: number, t: string) =>
+    personBeforeInSentence(t, offset) ? mask(head, open, val, close) : m,
   );
+  ctx.text = ctx.text.replace(RE_NICKNAME_PS, (m, head: string, open: string, val: string, close: string) =>
+    (open && !close) || (!open && close) || (!open && RE_VERB_PRESENT_1ST.test(val)) ? m : mask(head, open, val, close),
+  );
+  // Dalsze wzmianki pseudonimu z kotwicy w tej samej pisowni („ps. Baryła. Baryła przyszedł.”).
+  for (const [val, owner] of single) {
+    ctx.text = ctx.text.replace(new RegExp(`(?<![${NM_BOUND}-])${val}(?![${NM_BOUND}-])`, 'gu'), () => {
+      ctx.bump('IMIE');
+      return owner;
+    });
+  }
 }
 
 // ——— Rola samorządowa przed nazwiskiem i lista głosowania imiennego ———
@@ -616,25 +668,55 @@ const RE_LOCAL_ROLE_NAME = new RegExp(
   'gu',
 );
 const NOT_PERSON_AFTER_ROLE = new Set('rady gminy powiatu miasta sejmiku województwa dzielnicy osiedla sołectwa wsi komisji klubu'.split(' '));
+// Funkcje, określenia zbiorcze i puste wartości w protokole sesji („Radny Senior”, „Protokolant”,
+// „Tłumacz”, „Brak”, „Pozostali”, „Mieszkańcy”): nie są nazwiskami, choć stoją w miejscu osoby.
+const PROTOCOL_NON_PERSON = new Set(
+  (
+    'senior seniorka junior elekt nestor protokolant protokolantka tłumacz tłumaczka biegły biegła ' +
+    'wiceprzewodniczący wiceprzewodnicząca kurator kuratorka asystent asystentka sołtys radny radna ' +
+    'ławnik ławniczka mieszkańcy mieszkańców goście gość brak nikt nikogo wszyscy pozostali pozostałe inni inne ' +
+    'reszta większość jednogłośnie nieobecni obecni'
+  ).split(' '),
+);
+const RE_CONSONANT_FINAL = /[^aeiouyąęó]$/u;
 const RE_CAP_AFTER_WORD = /^[ \t]+\p{Lu}/u;
-/** Wyraz z wielkiej litery, który nie jest nazwą rzeczy, rolą ani miejscowością (kandydat na nazwisko). */
+/**
+ * Samo nazwisko w mianowniku za rolą albo w wykazie: nie nazwa rzeczy, rola, funkcja ani miejscowość,
+ * a do tego nazwisko ze słownika albo wyraz zakończony spółgłoską („Kmieć”, „Hajduk”, „Witek”).
+ * Dopełniacz klubu, dzielnicy i wsi („Lewicy”, „Śródmieścia”, „Mokotowa”, „Bukowiny”), przymiotnik
+ * funkcji („Powiatowy”, „Miejski”) i liczba mnoga („Mieszkańcy”) kończą się samogłoską, więc zostają.
+ */
 const bareSurnameCandidate = (w: string): boolean => {
   const l = w.toLowerCase();
-  return (
-    !NOT_PERSON_AFTER_ROLE.has(l) &&
-    !ROLE_WORDS.has(l) &&
-    !TITLE_WORDS.has(l) &&
-    !LEGAL_ENTITY_WORDS.has(l) &&
-    !POLISH_CITIES.has(l) &&
-    !TABLE_HEADER_WORDS.has(l) &&
-    !isFirstNameLike(w) &&
-    !RE_INSTITUTION_WORD.test(l)
-  );
+  if (
+    NOT_PERSON_AFTER_ROLE.has(l) ||
+    PROTOCOL_NON_PERSON.has(l) ||
+    ROLE_WORDS.has(l) ||
+    TITLE_WORDS.has(l) ||
+    LEGAL_ENTITY_WORDS.has(l) ||
+    NON_SURNAME_ADJ.has(l) ||
+    isGeoAdjective(l) ||
+    POLISH_CITIES.has(l) ||
+    TABLE_HEADER_WORDS.has(l) ||
+    RE_INSTITUTION_WORD.test(l)
+  )
+    return false;
+  return isConfirmedSurname(l) || RE_CONSONANT_FINAL.test(l);
 };
 // Lista głosowania albo obecności w jednym wierszu („za (11): Bielecka, Dudek, …”, „Obecni: …”).
 const RE_VOTE_LIST_LINE =
-  /^([ \t]*(?:[-–•*][ \t]*)?(?:[Zz]a|[Pp]rzeciw|[Ww]strzymał\p{Ll}*[ \t]+się|[Oo]becn\p{Ll}*|[Nn]ieobecn\p{Ll}*|[Gg]łosował\p{Ll}*[ \t]+(?:za|przeciw))[ \t]*(?:\(\d{1,3}\))?[ \t]*:[ \t]*)([^\n]+)$/gmu;
-const RE_LIST_SEP = /([ \t]*,[ \t]*|[ \t]+(?:i|oraz)[ \t]+)/u;
+  /^([ \t]*(?:[-–•*][ \t]*)?(?:[Zz]a|[Pp]rzeciw|[Ww]strzymał\p{Ll}*[ \t]+się|[Oo]becn\p{Ll}*|[Nn]ieobecn\p{Ll}*|[Gg]łosował\p{Ll}*[ \t]+(?:za|przeciw))[ \t]*(?:\(\d{1,3}\)[ \t]*)?:[ \t]*)([^\n]+)$/gmu;
+// Separator tylko od początku odstępu: bez lookbehindu każda pozycja w długim ciągu spacji zaczynała
+// próbę od nowa (czas kwadratowy).
+const RE_LIST_SEP = /((?<![ \t])[ \t]*,[ \t]*|(?<![ \t])[ \t]+(?:i|oraz)[ \t]+)/u;
+/** Końcówka wiersza listy: odstęp, jeden znak interpunkcji, odstęp (bez wyrażenia od każdej pozycji). */
+function listLineEnd(body: string): string {
+  let i = body.length;
+  while (i > 0 && (body[i - 1] === ' ' || body[i - 1] === '\t')) i--;
+  if (i > 0 && ',.;'.includes(body[i - 1])) i--;
+  while (i > 0 && (body[i - 1] === ' ' || body[i - 1] === '\t')) i--;
+  return body.slice(i);
+}
 const RE_PERSON_MASK_ITEM = new RegExp(`^(?:${PERSON_MASK_SRC})$`, 'u');
 const RE_BARE_CAP_ITEM = /^\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?$/u;
 export function passPersonLocalRole(ctx: RedactCtx): void {
@@ -655,7 +737,7 @@ export function passPersonLocalRole(ctx: RedactCtx): void {
 export function passPersonVoteList(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;
   ctx.text = ctx.text.replace(RE_VOTE_LIST_LINE, (m: string, head: string, body: string) => {
-    const end = /[ \t]*[,.;]?[ \t]*$/.exec(body)?.[0] ?? '';
+    const end = listLineEnd(body);
     const parts = body.slice(0, body.length - end.length).split(RE_LIST_SEP);
     const items = parts.filter((_, i) => i % 2 === 0);
     const masked = items.filter((x) => RE_PERSON_MASK_ITEM.test(x)).length;

@@ -163,6 +163,8 @@ function declineFirstName(n: string): string[] {
   let s = n;
   if (n.endsWith('ek') && n.length >= 4) s = n.slice(0, -2).replace(/(si|zi|ci|ni)$/, (x) => ({ si: 'ś', zi: 'ź', ci: 'ć', ni: 'ń' })[x] ?? x) + 'k';
   else if (n.endsWith('eł')) s = `${n.slice(0, -2)}ł`;
+  // ruchome „e” w -er („Kacper” → „Kacpra”, „Kacprem”); „Aleksander” daje formy równe żeńskiej Aleksandrze
+  else if (n === 'kacper') s = 'kacpr';
   else if (n.endsWith('ś')) s = `${n.slice(0, -1)}si`;
   else if (n.endsWith('ń')) s = `${n.slice(0, -1)}ni`;
   out.push(`${s}a`, `${s}owi`, /[kg]$/.test(s) ? `${s}iem` : `${s}em`);
@@ -287,6 +289,8 @@ function buildSeeds(ctx: RedactCtx): Seed[] {
         !RE_ADDRESS_ANCHOR_BEFORE.test(before) &&
         !RE_KIN_ANCHOR_BEFORE.test(before) &&
         !RE_KIN_APPOSITION_BEFORE.test(before) &&
+        // imię z inicjałem nazwiska pod jedną maską („Kacpra W.”)
+        !(initials.length > 0 && isNameWord(w)) &&
         !firstNameOfBareVocative(w) &&
         !ctx.speakerNames.has(w.toLowerCase())
       )
@@ -294,7 +298,7 @@ function buildSeeds(ctx: RedactCtx): Seed[] {
       // „Pani Dyrektor”, „Pan Prezes”: rola, nie osoba
       if (ROLE_WORDS.has(w.toLowerCase()) || TITLE_WORDS.has(w.toLowerCase()) || isNameOfThingHead(w)) continue;
       const nameForm = isNameWord(w) || nameIndex().has(w.toLowerCase());
-      if (RE_FIRST_NAME_LABEL_BEFORE.test(before) || (nameForm && !isSurnameish(w))) first = nameForm ? [w] : [];
+      if (RE_FIRST_NAME_LABEL_BEFORE.test(before) || (nameForm && (initials.length > 0 || !isSurnameish(w)))) first = nameForm ? [w] : [];
       else {
         surname = w;
         // „p. Marek”: mianownik imienia ze słownika, który bywa też nazwiskiem, rozlewa się w obu rolach
@@ -610,7 +614,10 @@ const RE_IN_BEFORE = /(?<!\p{L})[Ww]e?[ \t]+$/u;
 const RE_BENEFIT_NA_BEFORE =
   /(?<!\p{L})(?:zasił\p{Ll}*|świadcze\p{Ll}*|alimen\p{Ll}*|dodat(?:ek|ku|ki|kiem|ków)|stypendi\p{Ll}*|zapomog\p{Ll}*|becikow\p{Ll}*|ulg[aięą]|uldze|pieniądze|pieniędzy|wydatk\p{Ll}*|utrzymani\p{Ll}*)(?:[ \t]+\p{Ll}+){0,3}[ \t]+na[ \t]+$/u;
 const RE_FEAST_BEFORE = /(?<!\p{L})(?:imienin\p{Ll}*|imieniny|święt\p{Ll}*|dzie[nń]|dniu|dnia|wigili\p{Ll}*)(?!\p{L})/u;
-const benefitForPerson = (t: string, offset: number): boolean => {
+// „na” przy świadczeniu łączy się z biernikiem („na Szymona”, „na Zosię”); miejscownik („na Kazimierzu”)
+// to miejsce także po „wydatkach na utrzymanie lokalu”.
+const benefitForPerson = (t: string, offset: number, ml: string): boolean => {
+  if (!/(?:a|ę)$/.test(ml)) return false;
   const near = t.slice(Math.max(0, offset - 60), offset);
   return RE_BENEFIT_NA_BEFORE.test(near) && !RE_FEAST_BEFORE.test(near);
 };
@@ -648,6 +655,17 @@ const RE_NON_PERSON_E = /(?:[kg]ie|[nmtdwpbłf]e)$/;
 const RE_CONSONANT_END = /[^aeiouyąęó]$/i;
 // Forma żony albo córki od nazwiska męskiego na spółgłoskę („Kowalczykowa”, „Nowakowej”, „Kowalówna”).
 const RE_WIFE_FORM = /^(\p{Lu}\p{Ll}{2,}?)(?:owa|owej|ową|ówna|ówny|ównie|ównę|ówną)$/u;
+// Ta sama forma to często nazwa miejsca od rzeczownika („Grabowa”, „Sadowa 3”, „do Krakowa”): przed nią
+// rzeczownik miejsca albo przyimek miejsca, za nią numer domu, albo forma miejscowości ze słownika.
+const RE_WIFE_PLACE_BEFORE =
+  /(?:(?<!\p{L})(?:miejscowoś\p{Ll}*|wie[śs]|wsi|ulic\p{Ll}*|ul\.|al\.|alej\p{Ll}*|osiedl\p{Ll}*|os\.|gmin\p{Ll}*|gm\.|sołectw\p{Ll}*|przysiół\p{Ll}*|koloni\p{Ll}*|dzielnic\p{Ll}*|plac\p{Ll}*|pl\.|obręb\p{Ll}*|góry|górze|rzek\p{Ll}*|potok\p{Ll}*|dolin\p{Ll}*)|(?<!\p{L})(?:[Ww]e?|[Kk]oło|[Pp]od|[Nn]ad|[Pp]rzy|[Nn]a|[Dd]o|[Oo]d|[Zz]a))[ \t]+$/iu;
+function wifeFormIsPlace(t: string, offset: number, m: string): boolean {
+  if (RE_WIFE_PLACE_BEFORE.test(t.slice(Math.max(0, offset - 16), offset))) return true;
+  if (/^[ \t]*\d/.test(t.slice(offset + m.length, offset + m.length + 4))) return true;
+  const ml = m.toLowerCase();
+  const stem = ml.replace(/(?:owa|owej|ową)$/, '');
+  return POLISH_CITIES.has(ml) || (stem !== ml && (POLISH_CITIES.has(`${stem}ów`) || POLISH_CITIES.has(`${stem}owo`) || POLISH_CITIES.has(`${stem}owa`)));
+}
 
 // Miejscowość ze słownika w każdej formie, porównywana tym samym rdzeniem co nazwisko („do Kalisza”,
 // „z Opola”, „do Zamościa”). Narzędnik po „z/ze” to osoba („z Kaliszem”), nie miejsce.
@@ -797,7 +815,7 @@ function propagateNames(ctx: RedactCtx, seeds: Seed[]): void {
       const base = wife ? wife[1].toLowerCase() : '';
       const c2 = wife ? canonOf(wife[1]) : null;
       const found = c2 ? bySurname.get(c2)?.filter((s) => !!s.surnameForm && s.surnameForm.toLowerCase() === base && RE_CONSONANT_END.test(base)) : undefined;
-      if (found?.length) {
+      if (found?.length && !wifeFormIsPlace(t, offset, m)) {
         canon = c2;
         sCands = found;
         wifeForm = true;
@@ -852,7 +870,7 @@ function propagateNames(ctx: RedactCtx, seeds: Seed[]): void {
     // Samo imię po „w/na/po” to miejsce, dzień albo dzielnica („po Kazimierzu”, „na Mikołaja”, „imieniny na
     // Józefa”), a po przyimku wołacz albo nazwa kraju („z Helu”, „do Kuby”).
     const nearF = t.slice(Math.max(0, offset - 12), offset);
-    if ((RE_FIRST_PLACE_PREP_BEFORE.test(nearF) && !benefitForPerson(t, offset)) || (RE_PREP_BEFORE.test(nearF) && (vocativeOnly(ml) || placeForm(ml))) || placeContext(t, offset, m, false)) return whole;
+    if ((RE_FIRST_PLACE_PREP_BEFORE.test(nearF) && !benefitForPerson(t, offset, ml)) || (RE_PREP_BEFORE.test(nearF) && (vocativeOnly(ml) || placeForm(ml))) || placeContext(t, offset, m, false)) return whole;
     if (caps && !capsNeighbor(t, offset, m, true)) return whole;
     // imię tuż za maską osoby rozstrzyga finalizePersons (ta sama albo inna osoba)
     if (RE_PERSON_MASK_JUST_BEFORE.test(t.slice(Math.max(0, offset - 24), offset))) return whole;

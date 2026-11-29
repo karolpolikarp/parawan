@@ -34,7 +34,16 @@ działają na GitHubie od chwili wypchnięcia tagów.
   protokołu”, „Imię drugie: brak”, dwa pełne imiona tej samej płci („Anna Maria”, „Adam Wiktor”),
   patron i święty z inicjałem („ul. Jana P.”, „św. Jana B.”), „p. A.” po numerze ustępu,
   „pseudonimizacja”, dopisek „ps.” na początku zdania, „Radny Klub Seniora”, „Radny Powiatu”,
-  lista miejscowości po „Obecni:” i spółki („NOWAK-BUD S.A.”, „AGRO-BOR Sp. z o.o.”).
+  lista miejscowości po „Obecni:” i spółki („NOWAK-BUD S.A.”, „AGRO-BOR Sp. z o.o.”). Jawne
+  zostają też: klub, dzielnica, wieś i przymiotnik funkcji po roli („Radna Lewicy”, „Radny
+  Śródmieścia”, „Sołtys Bukowiny”, „Radny Powiatowy”, „Radny Senior”), funkcje i określenia
+  zbiorcze w liście („Protokolant”, „Tłumacz”, „Brak”, „Pozostali”), „p. A.” jako punkt dokumentu
+  („zob. p. A.”, „p. B. regulaminu”), nazwa stowarzyszenia, fundacji, programu i festiwalu po „pod
+  nazwą” (firma tylko przy działalności gospodarczej), urząd w wykazie („PUP Jarosław”), miejscowość
+  i ulica od nazwiska („Miejscowość Grabowa”, „Sadowa 3”), dzielnica po „na” („na Kazimierzu”),
+  przydomek zwierzęcia, rzeczy i programu („Pies o przezwisku „Burek””) oraz dopisek „ps. Pozdrawiam”.
+  Pseudonim po „ps.”, skrót firmy („GEOKRUP wykonał mapę”) i imię z inicjałem („Kacpra W.” →
+  „Kacper”) są zakrywane też w dalszych wzmiankach, a „Wiktoria R.” i „Maja K.” jak inne imiona.
 - **Numery dokumentów i telefony zakryte w całości, także w pismach dwujęzycznych i po OCR.**
   Numer prawa jazdy po kategorii („kat. B nr AB12345”) i dłuższy numer zagraniczny
   („SMITH803057D99XY”) znika cały, bez jawnego początku albo końcówki. Telefon z zagranicznym
