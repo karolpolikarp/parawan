@@ -12,6 +12,29 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+- **Dane o zdrowiu w strukturze pisma: punkty listy, pola opisu stanu i tabele.** W piśmie
+  o konkretnej osobie (PESEL, pole „Imię i nazwisko:”, „Pacjent:”) zakrywana jest treść sekcji
+  także wtedy, gdy nagłówek stoi po numerze albo myślniku („1. Rozpoznanie choroby zasadniczej:”,
+  „3. Przyjmowane leki:”, „– leki wg karty:”, „– rozpozn.:”), oraz wartość pól opisu stanu:
+  „Dysfunkcja:”, „Przeciwwskazania:”, „Uwagi lekarza:” z listą pod spodem, „Rodzaj
+  niepełnosprawności:”, „Stopień niepełnosprawności”, „Symbol przyczyny”, „Rodzaj urazu”,
+  „Zastosowane leczenie:”, „Ostatni rzut choroby:”, „Zalecane zabiegi:”, „Poruszanie się”, „W badaniu:”
+  w środku zaświadczenia i lista pod „Sytuacja zdrow. B.K.”. Tabela pionowa „| Pole | Dane |”
+  traktuje wiersze jak pola formularza (także „| Data urodzenia | 5.10.2014 |”), a w tabeli z osobami
+  znika zawartość kolumn „Rozpoznanie” i „Leki stałe” oraz data w kolumnie „Data ur.”. W notatce
+  z wiersza „- p. Wróblowa: …” znikają człony o stanie zdrowia („leżąca od ok. 3 mies.”,
+  „nietrzymanie moczu”, „pampersy z NFZ”). W orzeczeniu o osobie zakrywane są punkty „jest zaliczona
+  do umiarkowanego stopnia niepełnosprawności”, „niepełnosprawność istnieje od 61 roku życia”,
+  skróty z notatek („orzecz. o znacznym st. niepełnospr.”, „symb. 02-P”) i wyraz przeniesiony
+  („niepełno-⏎sprawności”). Maska obejmuje też dopowiedzenia tuż za nią: „typu 2”, „leczoną
+  insuliną”, „na poziomie Th10”, „EDSS 6,5”, kod „F33.1” po „epizod obecny umiarkowany”, przymiotnik
+  „reaktywną” i wynik „skala Barthel 10 pkt”. Nazwa placówki po wartości zostaje jawna („w Oddziale
+  Neurologii …”, „z MZON Białystok”, „(zlecenie POZ „Rodzinna”)”), tak jak te same nagłówki
+  w ofercie, ulotce, wzorze druku, statystyce i protokole bez osoby („Dysfunkcja: awaria systemu”,
+  „Zalecane zabiegi: masaż – 60 zł”, „| Rozpoznanie | Liczba przypadków |”), odpowiedź „brak”
+  albo „dobry” i kryterium „w skali Barthel uzyskały 0–40 pkt”. Ewaluacja serii 4 (część robocza):
+  dane zakryte 69,9% → 76,8%, nadmiarowe bez zmian (54 na 326); serie 1–3 bez nowego nadmaskowania.
+
 - **Więcej osób zakrytych: zdrobnienia, nazwiska równe imieniu, inicjały, role samorządowe i firmy
   jednoosobowe.** Osoba zakryta w piśmie znika też pod zdrobnieniem z listy imion („Franciszek” →
   „Franek”, „Maciej” → „Maciek”, „Arkadiusz” → „Arek”), w zdaniu zaczętym po liczbie („od lipca

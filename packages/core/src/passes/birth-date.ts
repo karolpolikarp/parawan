@@ -23,7 +23,8 @@ const RE_BIRTH_LABELED = new RegExp(
   String.raw`\b(${BIRTH_DATA_LABEL}(?:[ \t]+[a-ząćęłńóśźż]{2,}(?:a|y|i|ego|ej)){1,2}(?=[ \t]*(?:${BIRTH_LABEL_PAREN}[ \t]*)?[:\-–—])` +
     String.raw`|urodzi(?:ł(?:a|am|em|aś|eś|o|y|i)?|liśmy|łyśmy|liście|łyście)[ \t]+się` +
     String.raw`|ur\.|urodz\.|urodzon(?:ego|emu|ej|ym|y|a|ą)|urodzeni[ae]|${BIRTH_DATA_LABEL}|${BIRTH_LABEL_EN}|born(?:[ \t]+on)?)` +
-    String.raw`((?:[ \t]*${BIRTH_LABEL_PAREN})?(?:\s+(?:dnia|w\s+dniu))?[\s:.,\-–—]*)(${BIRTH_DATE_SRC})`,
+    // Tabela pionowa „| Data urodzenia | 5.10.2014 |”: kreska między komórkami w tym samym wierszu.
+    String.raw`((?:[ \t]*${BIRTH_LABEL_PAREN})?(?:\s+(?:dnia|w\s+dniu))?(?:[ \t]*\|[ \t]*|[\s:.,\-–—]*))(${BIRTH_DATE_SRC})`,
   'gi',
 );
 // Etykieta łączona z miejscowością przed datą („Data i miejsce urodzenia: Kielce, 12.04.1985”).

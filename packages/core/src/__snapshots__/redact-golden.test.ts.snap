@@ -354,6 +354,14 @@ Lp.;Nazwa jednostki;Nr członkowski;Składka
   "neg-323": "Zgodnie z art. 90d ust. 1 ustawy uwzględnia się występowanie bezrobocia, wielodzietności, alkoholizmu lub narkomanii. Ze względu na wielodzietność stypendium ustalono w kwocie wyższej. W 2021 r. kod G20 rozpoznano u 12 tys. pacjentów.",
   "neg-324": "Kupiliśmy prezenty na Mikołaja i tort na imieniny na Jana. Mieszka przy ulicy 3 Maja. Anna Maria przyszła. Zob. s. 15 protokołu. Kościół NMP i św. Jana B., Szkoła im. Jana P. Imię drugie: brak.",
   "neg-325": "Radny Klub Seniora zebrał się. Radny Powiatu przedstawił sprawozdanie. Obecni: Kraków, Tarnów, Nowy Sącz. Proces pseudonimizacji „danych” trwa. ps. Pamiętaj o spotkaniu. Firma NOWAK-BUD S.A. i AGRO-BOR Sp. z o.o.",
+  "neg-326": "4. Dysfunkcja: awaria systemu kolejkowego w dniu 12.05.
+7. Zalecane zabiegi: masaż klasyczny – 60 zł za zabieg (oferta ośrodka)
+Przeciwwskazania: nadwrażliwość na substancję czynną.
+Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.
+| Rozpoznanie | Liczba przypadków |
+|---|---|
+| depresja | 120 |
+Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.",
   "neg-33": "Wartość zamówienia: 123.456.789 zł brutto.",
   "neg-34": "Pojazd MERCEDES odholowano na parking strzeżony.",
   "neg-35": "pojazd marki KIA CEED2 oraz auto VW GOLF5 sprzedano.",
@@ -1131,6 +1139,31 @@ za (5): Anna Bielecka, Jan Dudek, Lenart, Ewa Nalepa, Jarosz",
 Imię drugie: YURIIOVYCH
 Oskarżony, znany pod pseudonimem „Baryła”, przyznał się.",
   "str-324": "Irena Kowalczyk mieszka na Lipowej. Dzwoniła p. Kowalczykowa z Lipowej. Kazimierz Dziedzic prowadzi działalność pod firmą Usługi Remontowo-Budowlane DZIEDZIC, NIP [NIP]. Patrycja Zawada działa pod firmą GEO-ZAWADA.",
+  "str-325": "Imię i nazwisko pacjenta: Jan Nowak
+1. Rozpoznanie choroby zasadniczej: stwardnienie rozsiane, postać wtórnie postępująca (G35), EDSS 6,5.
+3. Przyjmowane leki: siponimod, baklofen.
+4. Dysfunkcja: niedowład spastyczny kończyn dolnych.
+6. Ostatni rzut choroby: luty 2025 r., leczony metyloprednizolonem w Oddziale Neurologii Szpitala Nr 4 w Lublinie.",
+  "str-326": "| Pole | Dane |
+|---|---|
+| Nazwisko i imię | Zenon Gołąb |
+| PESEL | [PESEL] |
+| Stopień niepełnosprawności | znaczny, na stałe |
+| Poruszanie się | na wózku inwalidzkim poza domem |
+| Data urodzenia | 5.10.1955 |",
+  "str-327": "| Lp. | Uczestnik | Rozpoznanie (zaświadczenie lekarskie) | Leki stałe |
+|---|---|---|---|
+| 1 | Jan Nowak | upośledzenie umysłowe w stopniu umiarkowanym, padaczka | sertralina 100 mg |
+| 2 | Anna Kowal | schizofrenia paranoidalna | brak stałych |",
+  "str-328": "Pracownica: Anna Nowak, PESEL [PESEL]
+Orzeczenie wydała lek. Ewa Bąk, NZOZ Opolmed Medycyna Pracy. Przeciwwskazania: praca w terenie, dźwiganie powyżej 5 kg. Termin: 30.11.2026 r.
+- p. Wróblowa: otępienie typu Alzheimera (rozpozn. 2023, por. neurol. SPSK4), leżąca od ok. 3 mies., nietrzymanie moczu.",
+  "str-329": "Pani: Anna Sowa
+PESEL: [PESEL]
+orzeka, że:
+1. jest zaliczona do umiarkowanego stopnia niepełnosprawności,
+3. niepełnosprawność istnieje od 61 roku życia.
+Pani Szpak choruje na cukrzycę typu 2 leczoną insuliną.",
   "str-33": "Urodzona 3.04.1992 w Poznaniu.",
   "str-34": "Data urodzenia: 1990-01-01 (wg aktu).",
   "str-35": "urodzony 07/11/1978 w Gdańsku",
@@ -1556,6 +1589,14 @@ Lp.;Nazwa jednostki;Nr członkowski;Składka
   "neg-323": "Zgodnie z art. 90d ust. 1 ustawy uwzględnia się występowanie bezrobocia, wielodzietności, alkoholizmu lub narkomanii. Ze względu na wielodzietność stypendium ustalono w kwocie wyższej. W 2021 r. kod G20 rozpoznano u 12 tys. pacjentów.",
   "neg-324": "Kupiliśmy prezenty na Mikołaja i tort na imieniny na Jana. Mieszka przy ulicy 3 Maja. Anna Maria przyszła. Zob. s. 15 protokołu. Kościół NMP i św. Jana B., Szkoła im. Jana P. Imię drugie: brak.",
   "neg-325": "Radny Klub Seniora zebrał się. Radny Powiatu przedstawił sprawozdanie. Obecni: Kraków, Tarnów, Nowy Sącz. Proces pseudonimizacji „danych” trwa. ps. Pamiętaj o spotkaniu. Firma NOWAK-BUD S.A. i AGRO-BOR Sp. z o.o.",
+  "neg-326": "4. Dysfunkcja: awaria systemu kolejkowego w dniu 12.05.
+7. Zalecane zabiegi: masaż klasyczny – 60 zł za zabieg (oferta ośrodka)
+Przeciwwskazania: nadwrażliwość na substancję czynną.
+Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.
+| Rozpoznanie | Liczba przypadków |
+|---|---|
+| depresja | 120 |
+Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.",
   "neg-33": "Wartość zamówienia: 123.456.789 zł brutto.",
   "neg-34": "Pojazd MERCEDES odholowano na parking strzeżony.",
   "neg-35": "pojazd marki KIA CEED2 oraz auto VW GOLF5 sprzedano.",
@@ -2331,6 +2372,31 @@ za (5): [OSOBA-C], [OSOBA-D], [OSOBA-E], [OSOBA-F], [OSOBA-G]",
 Imię drugie: [IMIĘ I NAZWISKO]
 Oskarżony, znany pod pseudonimem „[OSOBA-B]”, przyznał się.",
   "str-324": "[OSOBA-A] mieszka na Lipowej. Dzwoniła p. [OSOBA-A] z Lipowej. [OSOBA-B] prowadzi działalność pod firmą [OSOBA-B], NIP [NIP]. [OSOBA-C] działa pod firmą [OSOBA-C].",
+  "str-325": "Imię i nazwisko pacjenta: [OSOBA-A]
+1. Rozpoznanie choroby zasadniczej: [DANE O ZDROWIU]
+3. Przyjmowane leki: [DANE O ZDROWIU]
+4. Dysfunkcja: [DANE O ZDROWIU]
+6. Ostatni rzut choroby: [DANE O ZDROWIU] w Oddziale Neurologii Szpitala Nr 4 w Lublinie.",
+  "str-326": "| Pole | Dane |
+|---|---|
+| Nazwisko i imię | [OSOBA-A] |
+| PESEL | [PESEL] |
+| Stopień niepełnosprawności | [DANE O ZDROWIU] |
+| Poruszanie się | [DANE O ZDROWIU] |
+| Data urodzenia | [DATA-URODZENIA] |",
+  "str-327": "| Lp. | Uczestnik | Rozpoznanie (zaświadczenie lekarskie) | Leki stałe |
+|---|---|---|---|
+| 1 | [OSOBA-A] | [DANE O ZDROWIU] | [DANE O ZDROWIU] |
+| 2 | [OSOBA-B] | [DANE O ZDROWIU] | brak stałych |",
+  "str-328": "Pracownica: [OSOBA-A], PESEL [PESEL]
+Orzeczenie wydała lek. [OSOBA-B], NZOZ Opolmed Medycyna Pracy. Przeciwwskazania: [DANE O ZDROWIU]. Termin: 30.11.2026 r.
+- p. Wróblowa: [DANE O ZDROWIU] (rozpozn. 2023, por. neurol. SPSK4), [DANE O ZDROWIU], [DANE O ZDROWIU]",
+  "str-329": "Pani: [OSOBA-A]
+PESEL: [PESEL]
+orzeka, że:
+1. jest zaliczona do [DANE O ZDROWIU],
+3. [DANE O ZDROWIU].
+Pani [OSOBA-B] choruje na [DANE O ZDROWIU].",
   "str-33": "Urodzona [DATA-URODZENIA] w [MIEJSCOWOŚĆ].",
   "str-34": "Data urodzenia: [DATA-URODZENIA] (wg aktu).",
   "str-35": "urodzony [DATA-URODZENIA] w [MIEJSCOWOŚĆ]",
@@ -2756,6 +2822,14 @@ Lp.;Nazwa jednostki;Nr członkowski;Składka
   "neg-323": "Zgodnie z art. 90d ust. 1 ustawy uwzględnia się występowanie bezrobocia, wielodzietności, alkoholizmu lub narkomanii. Ze względu na wielodzietność stypendium ustalono w kwocie wyższej. W 2021 r. kod G20 rozpoznano u 12 tys. pacjentów.",
   "neg-324": "Kupiliśmy prezenty na Mikołaja i tort na imieniny na Jana. Mieszka przy ulicy 3 Maja. Anna Maria przyszła. Zob. s. 15 protokołu. Kościół NMP i św. Jana B., Szkoła im. Jana P. Imię drugie: brak.",
   "neg-325": "Radny Klub Seniora zebrał się. Radny Powiatu przedstawił sprawozdanie. Obecni: Kraków, Tarnów, Nowy Sącz. Proces pseudonimizacji „danych” trwa. ps. Pamiętaj o spotkaniu. Firma NOWAK-BUD S.A. i AGRO-BOR Sp. z o.o.",
+  "neg-326": "4. Dysfunkcja: awaria systemu kolejkowego w dniu 12.05.
+7. Zalecane zabiegi: masaż klasyczny – 60 zł za zabieg (oferta ośrodka)
+Przeciwwskazania: nadwrażliwość na substancję czynną.
+Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.
+| Rozpoznanie | Liczba przypadków |
+|---|---|
+| depresja | 120 |
+Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.",
   "neg-33": "Wartość zamówienia: 123.456.789 zł brutto.",
   "neg-34": "Pojazd MERCEDES odholowano na parking strzeżony.",
   "neg-35": "pojazd marki KIA CEED2 oraz auto VW GOLF5 sprzedano.",
@@ -3531,6 +3605,31 @@ za (5): [IMIĘ I NAZWISKO], [IMIĘ I NAZWISKO], [IMIĘ I NAZWISKO], [IMIĘ I NAZ
 Imię drugie: [IMIĘ I NAZWISKO]
 Oskarżony, znany pod pseudonimem „[IMIĘ I NAZWISKO]”, przyznał się.",
   "str-324": "[IMIĘ I NAZWISKO] mieszka na Lipowej. Dzwoniła p. [IMIĘ I NAZWISKO] z Lipowej. [IMIĘ I NAZWISKO] prowadzi działalność pod firmą [IMIĘ I NAZWISKO], NIP [NIP]. [IMIĘ I NAZWISKO] działa pod firmą [IMIĘ I NAZWISKO].",
+  "str-325": "Imię i nazwisko pacjenta: [IMIĘ I NAZWISKO]
+1. Rozpoznanie choroby zasadniczej: [DANE O ZDROWIU]
+3. Przyjmowane leki: [DANE O ZDROWIU]
+4. Dysfunkcja: [DANE O ZDROWIU]
+6. Ostatni rzut choroby: [DANE O ZDROWIU] w Oddziale Neurologii Szpitala Nr 4 w Lublinie.",
+  "str-326": "| Pole | Dane |
+|---|---|
+| Nazwisko i imię | [IMIĘ I NAZWISKO] |
+| PESEL | [PESEL] |
+| Stopień niepełnosprawności | [DANE O ZDROWIU] |
+| Poruszanie się | [DANE O ZDROWIU] |
+| Data urodzenia | [DATA-URODZENIA] |",
+  "str-327": "| Lp. | Uczestnik | Rozpoznanie (zaświadczenie lekarskie) | Leki stałe |
+|---|---|---|---|
+| 1 | [IMIĘ I NAZWISKO] | [DANE O ZDROWIU] | [DANE O ZDROWIU] |
+| 2 | [IMIĘ I NAZWISKO] | [DANE O ZDROWIU] | brak stałych |",
+  "str-328": "Pracownica: [IMIĘ I NAZWISKO], PESEL [PESEL]
+Orzeczenie wydała lek. [IMIĘ I NAZWISKO], NZOZ Opolmed Medycyna Pracy. Przeciwwskazania: [DANE O ZDROWIU]. Termin: 30.11.2026 r.
+- p. Wróblowa: [DANE O ZDROWIU] (rozpozn. 2023, por. neurol. SPSK4), [DANE O ZDROWIU], [DANE O ZDROWIU]",
+  "str-329": "Pani: [IMIĘ I NAZWISKO]
+PESEL: [PESEL]
+orzeka, że:
+1. jest zaliczona do [DANE O ZDROWIU],
+3. [DANE O ZDROWIU].
+Pani [IMIĘ I NAZWISKO] choruje na [DANE O ZDROWIU].",
   "str-33": "Urodzona [DATA-URODZENIA] w [MIEJSCOWOŚĆ].",
   "str-34": "Data urodzenia: [DATA-URODZENIA] (wg aktu).",
   "str-35": "urodzony [DATA-URODZENIA] w [MIEJSCOWOŚĆ]",
@@ -4005,6 +4104,14 @@ Lp.;Nazwa jednostki;Nr członkowski;Składka
   "neg-323": "Zgodnie z art. 90d ust. 1 ustawy uwzględnia się występowanie bezrobocia, wielodzietności, alkoholizmu lub narkomanii. Ze względu na wielodzietność stypendium ustalono w kwocie wyższej. W 2021 r. kod G20 rozpoznano u 12 tys. pacjentów.",
   "neg-324": "Kupiliśmy prezenty na Mikołaja i tort na imieniny na Jana. Mieszka przy ulicy 3 Maja. Anna Maria przyszła. Zob. s. 15 protokołu. Kościół NMP i św. Jana B., Szkoła im. Jana P. Imię drugie: brak.",
   "neg-325": "Radny Klub Seniora zebrał się. Radny Powiatu przedstawił sprawozdanie. Obecni: Kraków, Tarnów, Nowy Sącz. Proces pseudonimizacji „danych” trwa. ps. Pamiętaj o spotkaniu. Firma NOWAK-BUD S.A. i AGRO-BOR Sp. z o.o.",
+  "neg-326": "4. Dysfunkcja: awaria systemu kolejkowego w dniu 12.05.
+7. Zalecane zabiegi: masaż klasyczny – 60 zł za zabieg (oferta ośrodka)
+Przeciwwskazania: nadwrażliwość na substancję czynną.
+Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.
+| Rozpoznanie | Liczba przypadków |
+|---|---|
+| depresja | 120 |
+Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.",
   "neg-33": "Wartość zamówienia: 123.456.789 zł brutto.",
   "neg-34": "Pojazd MERCEDES odholowano na parking strzeżony.",
   "neg-35": "pojazd marki KIA CEED2 oraz auto VW GOLF5 sprzedano.",
@@ -4780,6 +4887,31 @@ za (5): <<osoba>>, <<osoba>>, <<osoba>>, <<osoba>>, <<osoba>>",
 Imię drugie: <<osoba>>
 Oskarżony, znany pod pseudonimem „<<osoba>>”, przyznał się.",
   "str-324": "<<osoba>> mieszka na Lipowej. Dzwoniła p. <<osoba>> z Lipowej. <<osoba>> prowadzi działalność pod firmą <<osoba>>, NIP [NIP]. <<osoba>> działa pod firmą <<osoba>>.",
+  "str-325": "Imię i nazwisko pacjenta: <<osoba>>
+1. Rozpoznanie choroby zasadniczej: [DANE O ZDROWIU]
+3. Przyjmowane leki: [DANE O ZDROWIU]
+4. Dysfunkcja: [DANE O ZDROWIU]
+6. Ostatni rzut choroby: [DANE O ZDROWIU] w Oddziale Neurologii Szpitala Nr 4 w Lublinie.",
+  "str-326": "| Pole | Dane |
+|---|---|
+| Nazwisko i imię | <<osoba>> |
+| PESEL | <<pesel>> |
+| Stopień niepełnosprawności | [DANE O ZDROWIU] |
+| Poruszanie się | [DANE O ZDROWIU] |
+| Data urodzenia | <<data>> |",
+  "str-327": "| Lp. | Uczestnik | Rozpoznanie (zaświadczenie lekarskie) | Leki stałe |
+|---|---|---|---|
+| 1 | <<osoba>> | [DANE O ZDROWIU] | [DANE O ZDROWIU] |
+| 2 | <<osoba>> | [DANE O ZDROWIU] | brak stałych |",
+  "str-328": "Pracownica: <<osoba>>, PESEL <<pesel>>
+Orzeczenie wydała lek. <<osoba>>, NZOZ Opolmed Medycyna Pracy. Przeciwwskazania: [DANE O ZDROWIU]. Termin: 30.11.2026 r.
+- p. Wróblowa: [DANE O ZDROWIU] (rozpozn. 2023, por. neurol. SPSK4), [DANE O ZDROWIU], [DANE O ZDROWIU]",
+  "str-329": "Pani: <<osoba>>
+PESEL: <<pesel>>
+orzeka, że:
+1. jest zaliczona do [DANE O ZDROWIU],
+3. [DANE O ZDROWIU].
+Pani <<osoba>> choruje na [DANE O ZDROWIU].",
   "str-33": "Urodzona <<data>> w <<miejsce>>.",
   "str-34": "Data urodzenia: <<data>> (wg aktu).",
   "str-35": "urodzony <<data>> w <<miejsce>>",
@@ -5155,6 +5287,7 @@ exports[`golden: lista found — pseudonimizacja 1`] = `
   "neg-323": "",
   "neg-324": "",
   "neg-325": "",
+  "neg-326": "",
   "neg-33": "",
   "neg-34": "",
   "neg-35": "",
@@ -5707,6 +5840,11 @@ exports[`golden: lista found — pseudonimizacja 1`] = `
   "str-322": "IMIE:7",
   "str-323": "IMIE:4 DATA-UR:1",
   "str-324": "NIP:1 IMIE:6",
+  "str-325": "IMIE:1 ZDROWIE:4",
+  "str-326": "PESEL:1 DATA-UR:1 ZDROWIE:2 IMIE:1",
+  "str-327": "IMIE:2 ZDROWIE:3",
+  "str-328": "PESEL:1 ZDROWIE:4 IMIE:2",
+  "str-329": "PESEL:1 ZDROWIE:3 IMIE:2",
   "str-33": "DATA-UR:1 MIEJSCOWOSC:1",
   "str-34": "DATA-UR:1",
   "str-35": "DATA-UR:1 MIEJSCOWOSC:1",
@@ -6081,6 +6219,7 @@ exports[`golden: lista found — wariant domyślny 1`] = `
   "neg-323": "",
   "neg-324": "",
   "neg-325": "",
+  "neg-326": "",
   "neg-33": "",
   "neg-34": "",
   "neg-35": "",
@@ -6633,6 +6772,11 @@ exports[`golden: lista found — wariant domyślny 1`] = `
   "str-322": "IMIE:7",
   "str-323": "IMIE:4 DATA-UR:1",
   "str-324": "NIP:1 IMIE:6",
+  "str-325": "IMIE:1 ZDROWIE:4",
+  "str-326": "PESEL:1 DATA-UR:1 ZDROWIE:2 IMIE:1",
+  "str-327": "IMIE:2 ZDROWIE:3",
+  "str-328": "PESEL:1 ZDROWIE:4 IMIE:2",
+  "str-329": "PESEL:1 ZDROWIE:3 IMIE:2",
   "str-33": "DATA-UR:1 MIEJSCOWOSC:1",
   "str-34": "DATA-UR:1",
   "str-35": "DATA-UR:1 MIEJSCOWOSC:1",

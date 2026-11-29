@@ -31,6 +31,8 @@ export const STRUCT_KEYS = new Map<string, StructKind>(Object.entries({
   miejsceurodzenia: 'city', placeofbirth: 'city', birthplace: 'city',
   postalcode: 'postal', postcode: 'postal', zipcode: 'postal', zip: 'postal', kodpocztowy: 'postal',
   birthdate: 'birth', dateofbirth: 'birth', dob: 'birth', dataurodzenia: 'birth',
+  // skrócone nagłówki kolumn („Data ur.”, „Data urodz.”)
+  dataur: 'birth', dataurodz: 'birth',
   login: 'login', username: 'login', user: 'login', userid: 'login',
   // Active Directory i dziennik zdarzeń Windows („<Data Name="TargetUserName">”)
   samaccountname: 'login', targetusername: 'login', subjectusername: 'login',

@@ -697,3 +697,94 @@ test('dane o zdrowiu: używki i picie tylko u konkretnej osoby, cała nazwa uraz
   ];
   for (const t of same) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(t);
 });
+
+// ── Seria 4: struktura dokumentu (nagłówki sekcji ze znacznikiem listy, pola opisu stanu, tabele) ──
+test('Seria 4: nagłówek sekcji ze znacznikiem listy, pola opisu stanu i tabele w piśmie o osobie są zakrywane', () => {
+  const cases: [string, string][] = [
+    ['Imię i nazwisko pacjenta: Jan Nowak\n1. Przyjmowane leki: sertralina.', `Imię i nazwisko pacjenta: [IMIĘ I NAZWISKO]\n1. Przyjmowane leki: ${Z}`],
+    [
+      'PESEL: 44051401458\n– leki wg karty: donepezil 10 mg, kwetiapina 25 mg na noc\n– rozpozn.: otępienie w ch. Alzheimera (F00.1), st. po złamaniu szyjki k. udowej',
+      `PESEL: [PESEL]\n– leki wg karty: ${Z}\n– rozpozn.: ${Z}`,
+    ],
+    [
+      'Imię i nazwisko pacjenta: Jan Nowak\n\n1. Rozpoznanie choroby zasadniczej: stwardnienie rozsiane, postać wtórnie postępująca (G35), EDSS 6,5.\n4. Dysfunkcja: niedowład spastyczny kończyn dolnych.\n6. Ostatni rzut choroby: luty 2025 r., leczony metyloprednizolonem w Oddziale Neurologii Szpitala Nr 4 w Lublinie.',
+      `Imię i nazwisko pacjenta: [IMIĘ I NAZWISKO]\n\n1. Rozpoznanie choroby zasadniczej: ${Z}\n4. Dysfunkcja: ${Z}\n6. Ostatni rzut choroby: ${Z} w Oddziale Neurologii Szpitala Nr 4 w Lublinie.`,
+    ],
+    [
+      'Imię i nazwisko: Jan Kowalski\nPESEL: 44051401458\nRodzaj niepełnosprawności (wg orzeczenia): niepełnosprawność intelektualna w stopniu umiarkowanym',
+      `Imię i nazwisko: [IMIĘ I NAZWISKO]\nPESEL: [PESEL]\nRodzaj niepełnosprawności (wg orzeczenia): ${Z}`,
+    ],
+    [
+      'Zaświadczam, że badałem Panią Annę Nowak, PESEL 44051401458. W badaniu: urojenia prześladowcze, omamy słuchowe. Pacjentka nie wyraża zgody.',
+      `Zaświadczam, że badałem Panią [IMIĘ I NAZWISKO], PESEL [PESEL]. W badaniu: ${Z}. Pacjentka nie wyraża zgody.`,
+    ],
+    [
+      'Pracownica: Anna Nowak, PESEL 44051401458\nOrzeczenie wydała lek. Ewa Bąk, NZOZ Opolmed Medycyna Pracy. Przeciwwskazania: praca w terenie, dźwiganie powyżej 5 kg. Termin: 30.11.2026 r.',
+      `Pracownica: [IMIĘ I NAZWISKO], PESEL [PESEL]\nOrzeczenie wydała lek. [IMIĘ I NAZWISKO], NZOZ Opolmed Medycyna Pracy. Przeciwwskazania: ${Z}. Termin: 30.11.2026 r.`,
+    ],
+    [
+      'Uwagi lekarza:\n1. Kierowanie pojazdem tylko w okularach korekcyjnych.\n2. Nadciśnienie tętnicze wyrównane farmakologicznie.\n\nPan: Jan Nowak\nnr PESEL: 44051401458',
+      `Uwagi lekarza:\n1. ${Z}\n2. ${Z}\n\nPan: [IMIĘ I NAZWISKO]\nnr PESEL: [PESEL]`,
+    ],
+    // tabela pionowa „pole | wartość” i kolumny z nagłówkiem medycznym w wierszach z osobą
+    [
+      '| Pole | Dane |\n|---|---|\n| Nazwisko i imię | Gołąb Zenon |\n| PESEL | 44051401458 |\n| Stopień niepełnosprawności | znaczny, na stałe |\n| Symbol przyczyny | 10-N |\n| Data urodzenia | 5.10.2014 |',
+      `| Pole | Dane |\n|---|---|\n| Nazwisko i imię | Gołąb Zenon |\n| PESEL | [PESEL] |\n| Stopień niepełnosprawności | ${Z} |\n| Symbol przyczyny | ${Z} |\n| Data urodzenia | [DATA-URODZENIA] |`,
+    ],
+    [
+      '| Lp. | Uczestnik | PESEL | Rozpoznanie (zaświadczenie lekarskie) | Leki stałe |\n|---|---|---|---|---|\n| 1 | Jan Nowak | 44051401458 | upośledzenie umysłowe w stopniu umiarkowanym, padaczka | sertralina 100 mg |\n| 2 | Anna Kowal | 85010112345 | schizofrenia | brak stałych |',
+      `| Lp. | Uczestnik | PESEL | Rozpoznanie (zaświadczenie lekarskie) | Leki stałe |\n|---|---|---|---|---|\n| 1 | [IMIĘ I NAZWISKO] | [PESEL] | ${Z} | ${Z} |\n| 2 | [IMIĘ I NAZWISKO] | [PESEL] | ${Z} | brak stałych |`,
+    ],
+    ['| Imię i nazwisko | Data ur. |\n|---|---|\n| Jan Nowak | 30.01.1981 |', '| Imię i nazwisko | Data ur. |\n|---|---|\n| [IMIĘ I NAZWISKO] | [DATA-URODZENIA] |'],
+    // lista pod nagłówkiem bez dwukropka i wiersz z etykietą osoby: maska kończy się przed nazwą placówki
+    [
+      'PESEL 44051401458\n1. Sytuacja zdrow. B.K.\n– orzecz. o znacznym st. niepełnospr. z MZON Białystok z 2023, symb. 02-P\n– leżąca od ok. roku\n– pieluchomajtki z NFZ (zlecenie POZ „Rodzinna”)\n– ubezwłasnowolniona całkowicie postan. SO w Białymstoku',
+      `PESEL [PESEL]\n1. Sytuacja zdrow. B.K.\n– ${Z} z MZON Białystok z 2023, symb. ${Z}\n– ${Z}\n– ${Z} z NFZ (zlecenie POZ „Rodzinna”)\n– ubezwłasnowolniona całkowicie postan. SO w Białymstoku`,
+    ],
+    [
+      'Notatka, PESEL 44051401458\n- p. Wróblowa: otępienie typu Alzheimera (rozpozn. 2023, por. neurol. SPSK4), leżąca od ok. 3 mies., nietrzymanie moczu, odleżyna okolicy krzyżowej ok. 4 cm – opatrunki robi pielęgniarka.',
+      `Notatka, PESEL [PESEL]\n- p. Wróblowa: ${Z} (rozpozn. 2023, por. neurol. SPSK4), ${Z}, ${Z}, ${Z} – opatrunki robi pielęgniarka.`,
+    ],
+    // orzeczenie o osobie: stopień i początek niepełnosprawności jako punkt listy, także przeniesienie wyrazu
+    [
+      'Pani: Anna Sowa\nPESEL: 44051401458\norzeka, że:\n1. jest zaliczona do umiarkowanego stopnia niepełnosprawności,\n3. niepełnosprawność istnieje od 61 roku życia,\n4. Znaczny stopień niepełno-\nsprawności.',
+      `Pani: [IMIĘ I NAZWISKO]\nPESEL: [PESEL]\norzeka, że:\n1. jest zaliczona do ${Z},\n3. ${Z},\n4. ${Z}.`,
+    ],
+    // domknięcie maski: typ, sposób leczenia, przymiotnik, kod ICD za dopowiedzeniem, skala Barthel
+    ['Pani Szpak choruje na cukrzycę typu 2 leczoną insuliną i depresję reaktywną.', `Pani [IMIĘ I NAZWISKO] choruje na ${Z} i ${Z}.`],
+    ['Pani Nowak ma depresję nawracającą, epizod obecny umiarkowany F33.1.', `Pani [IMIĘ I NAZWISKO] ma ${Z}.`],
+    ['Pani Nowak ma otępienie. Wymaga karmienia (skala Barthel 10 pkt).', `Pani [IMIĘ I NAZWISKO] ma ${Z}. Wymaga karmienia (${Z}).`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  const same = [
+    // te same nagłówki w ofercie, ulotce, wzorze, statystyce, raporcie i protokole bez osoby
+    '3. Zalecenia pokontrolne: uzupełnić rejestr szkoleń BHP.',
+    '2. Rozpoznanie potrzeb: diagnoza rynku pracy w powiecie',
+    '4. Dysfunkcja: awaria systemu kolejkowego w dniu 12.05.',
+    '7. Zalecane zabiegi: masaż klasyczny, krioterapia – 60 zł za zabieg (oferta ośrodka)',
+    '– leki wg cennika apteki: Apap 12,99 zł',
+    'Przeciwwskazania: nadwrażliwość na substancję czynną.',
+    'W badaniu ankietowym 62% mieszkańców wskazało potrzebę.',
+    'Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.',
+    '| Rozpoznanie | Liczba przypadków |\n|---|---|\n| depresja | 120 |',
+    '| Lek | Cena |\n| sertralina 100 mg | 12,40 zł |',
+    '| Program | Rozpoznanie (ICD-10) |\n|---|---|\n| B.12 | F20 |',
+    '| Data urodzenia | wymagana w formularzu |',
+    'Karta parkingowa przysługuje osobom o znacznym stopniu niepełnosprawności.',
+    'Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.',
+    'Decyzję podjęto na poziomie gminy.',
+    'Program edukacyjny „Cukrzyca leczona insuliną” startuje w marcu.',
+  ];
+  for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
+  // odpowiedź przecząca, pusty druk i wiersz organizacyjny w piśmie o osobie zostają
+  const form =
+    'Imię i nazwisko: Jan Kowalski\nPESEL: 44051401458\nPrzeciwwskazania: brak\nStan zdrowia: dobry.\nRodzaj niepełnosprawności: □ ruchowa □ intelektualna\n4. Dysfunkcja: awaria systemu kolejkowego w dniu 12.05.\n- p. Nowak: zdrowa, uczennica szkoły nr 23.\n- Kierownik: proszę o raport z wizyt do piątku.';
+  expect(redactPII(form).redacted).toBe(
+    'Imię i nazwisko: [IMIĘ I NAZWISKO]\nPESEL: [PESEL]\nPrzeciwwskazania: brak\nStan zdrowia: dobry.\nRodzaj niepełnosprawności: □ ruchowa □ intelektualna\n4. Dysfunkcja: awaria systemu kolejkowego w dniu 12.05.\n- p. [IMIĘ I NAZWISKO]: zdrowa, uczennica szkoły nr 23.\n- Kierownik: proszę o raport z wizyt do piątku.',
+  );
+  // idempotencja: ponowna redakcja wyniku nic nie zmienia
+  for (const [t] of cases) {
+    const once = redactPII(t).redacted;
+    expect(redactPII(once).redacted, t).toBe(once);
+  }
+});
