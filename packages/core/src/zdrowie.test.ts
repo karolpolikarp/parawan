@@ -639,3 +639,61 @@ test('dane o zdrowiu: strażnik zdania (przepis bez osoby, rok przy kodzie, cel 
   ];
   for (const t of same) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(t);
 });
+
+test('dane o zdrowiu: używki i picie tylko u konkretnej osoby, cała nazwa urazu, dalsza wzmianka w przepisie', () => {
+  const cases: [string, string][] = [
+    // ta sama, już zakryta choroba osoby w zdaniu z przepisem dalej mówi o niej
+    ['Anna Nowak ma depresję. Zgodnie z art. 5 ustawy należy uwzględnić tę depresję przy ocenie.', `Anna Nowak ma ${Z}. Zgodnie z art. 5 ustawy należy uwzględnić tę ${Z} przy ocenie.`],
+    ['Jan Kowalski ma depresję. Należy uwzględnić depresję przy ocenie.', `Jan Kowalski ma ${Z}. Należy uwzględnić ${Z} przy ocenie.`],
+    ['Uczeń Jan Kowalski ma ADHD. Zgodnie z art. 127 ustawy należy dostosować wymagania do ADHD.', `Uczeń Jan Kowalski ma ${Z}. Zgodnie z art. 127 ustawy należy dostosować wymagania do ${Z}.`],
+    ['Jan Kowalski ma padaczkę. Zgodnie z art. 5 ustawy pracodawca powinien uwzględnić padaczkę przy grafiku.', `Jan Kowalski ma ${Z}. Zgodnie z art. 5 ustawy pracodawca powinien uwzględnić ${Z} przy grafiku.`],
+    // cała nazwa urazu: przymiotniki, człon po „i”, część ciała w dopełniaczu
+    ['Pani Ewa Nowak ma złamaną kość udową.', `Pani Ewa Nowak ma ${Z}.`],
+    ['Pan Jan Lis ma złamaną kość piszczelową i strzałkową.', `Pan Jan Lis ma ${Z}.`],
+    ['Pan Jan Kowalski ma zerwane więzadło krzyżowe przednie, czeka na operację.', `Pan Jan Kowalski ma ${Z}, czeka na operację.`],
+    ['Syn wnioskodawczyni ma zerwane więzadło poboczne przyśrodkowe kolana.', `Syn wnioskodawczyni ma ${Z}.`],
+    // pełna odmiana samookaleczeń
+    ['Uczeń zgłosił się z samookaleczeniami.', `Uczeń zgłosił się z ${Z}.`],
+    ['Pani Nowak mówiła o samookaleczeniach córki.', `Pani Nowak mówiła o ${Z} córki.`],
+    // picie z wielkiej litery i w komórce tabeli
+    ['Nadal pije.', `Nadal ${Z}.`],
+    ['Wciąż pije, mimo zakazu.', `Wciąż ${Z}, mimo zakazu.`],
+    ['| Ojciec | nadal pije |', `| Ojciec | nadal ${Z} |`],
+    ['Ojciec pije alkohol codziennie.', `Ojciec ${Z} codziennie.`],
+    ['Chłopiec wącha klej za garażami.', `Chłopiec ${Z} za garażami.`],
+    ['Syn nie przerwał używania substancji psychoaktywnych.', `Syn nie przerwał ${Z}.`],
+    ['Jestem w remisji od roku.', `Jestem ${Z} od roku.`],
+    // przepis bez wcześniejszej wzmianki tej samej choroby nie bierze maski z sąsiedniego zdania
+    ['Zgodnie z art. 90d ustawy uwzględnia się występowanie w rodzinie alkoholizmu. Dziecko wnioskodawczyni jest w remisji.', `Zgodnie z art. 90d ustawy uwzględnia się występowanie w rodzinie alkoholizmu. Dziecko wnioskodawczyni jest ${Z}.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(want);
+  const same = [
+    // klej jako materiał, pies i instytucja, cel czynności
+    'Magazynier bierze klej z regału nr 4 i wydaje go brygadzie.',
+    'Instrukcja BHP: pracownik używa klej wyłącznie w rękawicach ochronnych.',
+    'Uczeń bierze klej i nożyczki z szafki.',
+    'Pies służbowy wącha narkotyki w bagażu podróżnych na lotnisku.',
+    'Policja bierze narkotyki do analizy laboratoryjnej.',
+    'Funkcjonariusz brał narkotyki z magazynu depozytów.',
+    'Laborant używa substancje psychoaktywne do kalibracji aparatu.',
+    // zakaz, przeczenie, pytanie, dane zbiorcze, podmiot zbiorowy i zwierzę
+    'Pracownik ma zakaz używania substancji na terenie zakładu pracy.',
+    'Pracownik ma zakaz używania narkotyków na terenie zakładu.',
+    'Kierowca autobusu nie pije alkohol w pracy, bo grozi mu zwolnienie dyscyplinarne.',
+    'Pracownik nie pije za dużo.',
+    'Ankieta: Czy Twoje dziecko pali papierosy lub bierze dopalacze? Proszę zaznaczyć TAK/NIE.',
+    'Sprawca w czasie zdarzenia brał narkotyki? Policja to wyjaśnia.',
+    'Z badań CBOS wynika, że młodzież pije alkohol w weekendy częściej niż w tygodniu.',
+    'Statystyczny Polak pije alkohol od 15. roku życia, wynika z danych PARPA.',
+    'Celem programu jest ograniczenie sytuacji, w których dorosły mieszkaniec pije alkohol w obecności dzieci.',
+    'Ze sprawozdania: mieszkaniec gminy pali marihuanę rzadziej niż mieszkaniec miasta.',
+    'W tej gminie młodzież pije w weekendy.',
+    'Kot pije za dużo.',
+    'Rozwój mowy przebiega nieharmonijnie u co trzeciego dziecka w wieku przedszkolnym, wynika z raportu.',
+    'Inwestycja jest w remisji od czasu kryzysu, jak napisał autor raportu.',
+    // autor dzieła z inicjałem przed tematem
+    'Wykład prof. Adama K. o cukrzycy odbędzie się w auli.',
+    'Książka Marii S. o leczeniu depresji zdobyła nagrodę.',
+  ];
+  for (const t of same) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(t);
+});

@@ -166,6 +166,7 @@ function clearMemo(): void {
   tableRowsText = null;
   tableRowsStarts = [];
   tableRowIndex = -1;
+  healthInput = '';
 }
 
 const LO = 'a-ząćęłńóśźż';
@@ -387,6 +388,9 @@ const RE_PERSON_CS = nl(
 );
 /** Para wyrazów z wielkiej litery, z których jeden jest imieniem („Jan Kowalski”, „Kowalski Jan”). */
 const RE_CAP_PAIR = nl(`([${UP}][${LO}]+)${SP}([${UP}][${LO}]+)(?:-[${UP}][${LO}]+)?${NLA}`, 'g');
+/** Dzieło przed autorem („Wykład prof. ”, „Książka ”, „artykuł dr. ”). */
+const RE_WORK_BEFORE = nb(`(?:artykuł|referat|lekcj|wykład|prelekcj|prezentacj|konferencj|szkoleni|kurs|webinar|broszur|ulotk|poradnik|książk|publikacj|rozpraw|monografi|film|reportaż|wywiad|audycj|podcast)${L}(?:${SP}(?:prof|dr|doc|lek|mgr|hab)\\.?)*${SP}$`, 'i');
+const RE_TOPIC_AFTER_NAME = /^[ \t]+(?:o|nad)[ \t]/;
 /** Imię z inicjałem nazwiska („Kacpra W.”, „Zuzannę M.”): zapis osoby w piśmie szkoły i ośrodka pomocy. */
 const RE_NAME_INITIAL = nl(`([${UP}][${LO}]{2,})${SP}[${UP}]\\.(?![${LETTER}])`, 'g');
 const isGivenName = (w: string): boolean => {
@@ -663,6 +667,8 @@ const ANATOMY_NOM = [
   'kolano', 'łokieć', 'ramię', 'przedramię', 'kręg', 'nos', 'szczęka', 'szczękę', 'żuchwa', 'żuchwę', 'miednica',
   'miednicę', 'stopa', 'stopę', 'udo', 'biodro', 'łopatka', 'łopatkę', 'czaszka', 'czaszkę',
 ].join('|');
+/** Przymiotnik w nazwie urazu po części ciała („udową”, „krzyżowe”, „poboczne”, „przednie”, „tylne”). */
+const INJURY_ADJ = `[${LO}]{2,}(?:owe|owa|ową|owy)|[${LO}]{3,}(?:ne|na|ną|ny)|przedni[${LO}]{0,3}|tyln[${LO}]{0,3}`;
 /** Strona ciała przed częścią ciała („złamania prawej nogi”, „stłuczenia lewego barku”). */
 const SIDE = '(?:(?:lew|praw)(?:ej|ego|ych)[ \\t]+)?';
 /** Dopełniacz techniczny po części ciała: „klatki schodowej”, „kolana instalacji”, „ramienia dźwigu”. */
@@ -895,9 +901,12 @@ const PHRASES: Phrase[] = [
   ),
   phrase(`aparat${L}${WS}słuchow${L}|implant${L}${WS}ślimakow${L}|rozrusznik${L}${WS}serca|kardiowerter${L}(?:-defibrylator${L})?`, false, diseaseAnchor),
   // uraz zapisany imiesłowem przed częścią ciała w mianowniku albo bierniku („zerwane więzadło krzyżowe”,
-  // „ma złamaną rękę”); „złamana noga stołu” to rzecz (TECH_AFTER)
+  // „ma złamaną rękę”); „złamana noga stołu” to rzecz (TECH_AFTER). Cała nazwa urazu: do trzech przymiotników
+  // („kość udową”, „więzadło poboczne przyśrodkowe”, „krzyżowe przednie”), drugi człon po „i” („piszczelową
+  // i strzałkową”) i część ciała w dopełniaczu („…przyśrodkowe kolana”)
   dx(phrase(
-    `(?:złaman|zerwan|naderwan|skręcon|pęknięt|zwichnięt)(?:a|e|y|ą|ego|ej|ym)${WS}(?:(?:lew|praw)(?:a|ą|e|y)${WS})?(?:${ANATOMY_NOM})${NLA}${TECH_AFTER}(?:${WS}[${LO}]{3,}(?:owe|owa|ową|owy|ne|na|ną|ny))?`,
+    `(?:złaman|zerwan|naderwan|skręcon|pęknięt|zwichnięt)(?:a|e|y|ą|ego|ej|ym)${WS}(?:(?:lew|praw)(?:a|ą|e|y)${WS})?(?:${ANATOMY_NOM})${NLA}${TECH_AFTER}` +
+      `(?:${WS}(?:${INJURY_ADJ})){0,3}(?:${WS}(?:i|oraz)${WS}[${LO}]{2,}(?:owe|owa|ową|owy))?(?:${WS}${SIDE}(?:${ANATOMY})${NLA})?`,
   )),
 ];
 /** Te same frazy bez flagi „g” do sprawdzania, czy w tekście jest nazwa choroby. */
@@ -1160,6 +1169,11 @@ const patientNamed = memo(function patientNamed(sentence: string): [number, numb
     for (const [a, b] of obliqueNamed(sentence)) keep(a, b);
     RE_NAME_INITIAL.lastIndex = 0;
     for (let m = RE_NAME_INITIAL.exec(sentence); m; m = RE_NAME_INITIAL.exec(sentence)) {
+      // autor dzieła przed jego tematem („Wykład prof. Adama K. o cukrzycy”, „Książka Marii S. o leczeniu…”)
+      // to nie pacjent, tak jak przy pełnym imieniu i nazwisku; skrót tytułu („prof.”) bywa końcem zdania,
+      // więc imię na początku zdania z tematem po nim liczy się tak samo
+      const lead = sentence.slice(0, m.index);
+      if ((mtest(RE_WORK_BEFORE, lookBack(sentence, m.index, 40)) || /^[ \t"„(]*$/.test(lead)) && RE_TOPIC_AFTER_NAME.test(sentence.slice(m.index + m[0].length, m.index + m[0].length + 6))) continue;
       if (isGivenName(m[1]) || (isFirstNameLike(m[1]) && !NOUN_LIKE_FIRST_NAMES.has(m[1].toLowerCase()))) keep(m.index, m.index + m[0].length);
     }
   }
@@ -1425,6 +1439,47 @@ function thingSubject(whole: string, offset: number, m: string, starts: number[]
   const s0 = Math.max(starts[sentenceIndex(starts, offset)], offset - SPAN);
   const { head } = clauseAt(sentence, offset - s0, offset - s0 + m.length);
   return mtest(RE_THING_SUBJECT, head) || mtest(RE_STAY_PURPOSE, ahead(whole, offset + m.length, 60));
+}
+/**
+ * Używanie substancji, które nie mówi o konkretnej osobie: przeczenie tuż przed czasownikiem („nie pije
+ * alkoholu w pracy”), pytanie („Czy dziecko bierze dopalacze?”, „Sprawca brał narkotyki?”), dane z badań
+ * („wynika z badań ESPAD”), podmiot zwierzę, instytucja albo zbiorowość w członie przed czasownikiem
+ * („Pies służbowy wącha…”, „Policja bierze narkotyki…”, „młodzież pije”, „statystyczny Polak”,
+ * „dorosły mieszkaniec”) i cel czynności po substancji („do analizy”, „z magazynu depozytów”).
+ */
+const RE_NEGATION_BEFORE = new RegExp(`${NOT_LETTER_BEFORE}nie${SP4}$`, 'i');
+/** Znak zapytania w tym samym członie („…, czy mogę złożyć wniosek?” pyta o coś innego). */
+const RE_QUESTION_AHEAD = /^[^.!?\n,;:]{0,160}\?/;
+const RE_SURVEY = nb(`(?:wynik(?:a|ało|ają)${SP}z|z${SP}(?:badań|danych|raportu|ankiet${L})|według${SP}(?:badań|danych|raportu)|CBOS|ESPAD|PARPA|GUS)${NLA}`, 'i');
+const RE_CONSUMER_NOT_SUBJECT = nb(
+  `(?:pies|psa|psy|psem|suk[aię]|kot|kota|koty|kotka|koń|konia|zwierz[${LO}]*|policj[${LO}]*|straż[${LO}]*|służb[${LO}]*|prokuratur[${LO}]*|laboratori[${LO}]*|młodzież[${LO}]*|statystyczn[${LO}]*|przeciętn[${LO}]*|mieszka(?:niec|ńcy|ńca|ńców)|Pola(?:k|cy|ków)|Polk[ai])${NLA}`,
+  'i',
+);
+const RE_HANDLING_AFTER = atStart(
+  `[^.;!?\\n]{0,30}?${NOT_LETTER_BEFORE}(?:do${SP}(?:analiz${L}|bada(?:ń|nia)|ekspertyz${L}|kalibracj${L}|utylizacj${L}|zabezpieczeni${L}|depozyt${L}|magazyn${L})|z${SP}(?:magazyn${L}|depozyt${L})|w${SP}bagaż${L})${NLA}`,
+  'i',
+);
+/** Przed rzeczownikiem używania: zakaz, profilaktyka, skutki („zakaz używania narkotyków na terenie zakładu”). */
+const RE_USE_RULE_BEFORE = nb(
+  `(?:zakaz${L}|zabrani${L}|zabronion${L}|zapobiegani${L}|przeciwdziałani${L}|profilaktyk${L}|skutk${L}|szkodliwoś${L}|konsekwencj${L}|ryzyk${L}|zagrożeni${L})${SP4}$`,
+  'i',
+);
+function consumerNot(whole: string, offset: number, m: string, starts: number[]): boolean {
+  if (mtest(RE_NEGATION_BEFORE, lookBack(whole, offset, 8))) return true;
+  if (mtest(RE_QUESTION_AHEAD, ahead(whole, offset, 220))) return true;
+  const sentence = sentenceAt(whole, starts, offset, offset + m.length);
+  if (mtest(RE_SURVEY, sentence)) return true;
+  const s0 = Math.max(starts[sentenceIndex(starts, offset)], offset - SPAN);
+  const { head } = clauseAt(sentence, offset - s0, offset - s0 + m.length);
+  return mtest(RE_CONSUMER_NOT_SUBJECT, head) || mtest(RE_HANDLING_AFTER, ahead(whole, offset + m.length, 60));
+}
+/** Remisja konkretnej osoby: pierwsza osoba, osoba z nazwy, rola, krewny albo słowo medyczne w zdaniu. */
+const RE_FIRST_COPULA_BEFORE = nb(`(?:jestem|byłem|byłam|pozostaję)${SP8}$`, 'i');
+function remissionPerson(whole: string, offset: number, m: string, starts: number[]): boolean {
+  if (mtest(RE_FIRST_COPULA_BEFORE, lookBack(whole, offset, 20))) return true;
+  const sentence = sentenceAt(whole, starts, offset, offset + m.length);
+  const rest = sentence.replace(m, ' ');
+  return /\[[^\]\n]{1,40}\]/.test(rest) || hasPerson(rest) || patientNamed(rest).length > 0 || hasMedVocab(rest);
 }
 /** Pytanie formularza („Czy dziecko posiada orzeczenie? TAK / NIE”): treść druku, a nie fakt o osobie. */
 const RE_QUESTION = /^[ \t"„(]*(?:\d{1,2}[.)][ \t]*)?czy(?![a-ząćęłńóśźż])[^?\n]*\?/i;
@@ -1866,25 +1921,31 @@ const EVENTS: HealthEvent[] = [
   // („samookalecza się od jesieni”); rzeczownik („próba samobójcza”, „samookaleczenia”) tylko z osobą
   // w zdaniu, bo „program profilaktyki samookaleczeń” mówi o wszystkich
   ev(`${cap('samookalecz')}(?:a|am|asz|ał|ała|ałem|ałam|ył|yła|yłem|yłam)${WS}się`, { self: true }),
-  ev(`${cap('samookaleczeni')}(?:e|a|em|u)|${cap('samookalecze')}ń|(?:${cap('prób')}|${cap('myśl')}|${cap('tendencj')}|${cap('zamiar')})${L}${WS}samobójcz${L}`),
+  ev(`${cap('samookaleczeni')}(?:e|a|em|u|ach|ami|om)|${cap('samookalecze')}ń|(?:${cap('prób')}|${cap('myśl')}|${cap('tendencj')}|${cap('zamiar')})${L}${WS}samobójcz${L}`),
   // używanie substancji: czasownik w liczbie pojedynczej z substancją w bierniku („pali marihuanę”,
-  // „bierze narkotyki”) albo rzeczownik z dopełniaczem przy osobie („nie przerwie używania substancji”);
-  // „substancji chemicznych”, „substancji niebezpiecznych” to nie używki
+  // „bierze narkotyki”) albo rzeczownik z dopełniaczem przy osobie („nie przerwie używania substancji
+  // psychoaktywnych”). Klej jest używką tylko wąchany albo wciągany („bierze klej z regału” to materiał);
+  // samo „substancji” bez „psychoaktywnych” bywa chemią z karty BHP. Podmiot, cel i forma zdania: consumerNot.
   ev(
-    `(?:${capAlt('pali|palił|paliła|paliłem|paliłam|zażywa|zażywam|zażywał|zażywała|zażywałem|zażywałam|bierze|biorę|brał|brała|brałem|brałam|używa|używam|używał|używała|wstrzykuje|wciąga|wąchał|wącha')})${WS}(?:marihuanę|amfetaminę|metamfetaminę|kokainę|heroinę|narkotyki|dopalacze|mefedron|haszysz|LSD|ekstazy|crack|substancje${WS}psychoaktywne|środki${WS}odurzające|klej)${NLA}`,
-    { self: true },
+    `(?:${capAlt('pali|palił|paliła|paliłem|paliłam|zażywa|zażywam|zażywał|zażywała|zażywałem|zażywałam|bierze|biorę|brał|brała|brałem|brałam|używa|używam|używał|używała|wstrzykuje|wciąga|wciągał|wciągała')})${WS}(?:marihuanę|amfetaminę|metamfetaminę|kokainę|heroinę|narkotyki|dopalacze|mefedron|haszysz|LSD|ekstazy|crack|substancje${WS}psychoaktywne|środki${WS}odurzające)${NLA}|(?:${capAlt('wącha|wąchał|wąchała|wciąga|wciągał|wciągała')})${WS}(?:klej|rozpuszczalnik|butapren)${NLA}`,
+    { self: true, reject: (w, o, m, st) => consumerNot(w, o, m, st) },
   ),
   ev(
-    `(?:${cap('używani')}|${cap('zażywani')}|${cap('palenia')}${WS}marihuany|${cap('przyjmowani')})${L}${WS}(?:narkotyków|dopalaczy|marihuany|amfetaminy|kokainy|heroiny|mefedronu|środków${WS}odurzających|substancji(?:${WS}psychoaktywnych|(?!${WS}[${LO}]{3,}(?:ych|ej|ich)${NLA})))`,
+    `(?:${cap('używani')}|${cap('zażywani')}|${cap('palenia')}${WS}marihuany|${cap('przyjmowani')})${L}${WS}(?:narkotyków|dopalaczy|marihuany|amfetaminy|kokainy|heroiny|mefedronu|środków${WS}odurzających|substancji${WS}psychoaktywnych)`,
+    { reject: (w, o, m, st) => consumerNot(w, o, m, st) || mtest(RE_USE_RULE_BEFORE, lookBack(w, o, 40)) },
   ),
   // picie alkoholu jako zachowanie osoby: „nadal pije”, „pije za dużo”, „pije w weekendy”, „pije alkohol”;
-  // „pije mało wody”, „nadal pije kawę” zostają
+  // „pije mało wody”, „nadal pije kawę” zostają; koniec członu także w komórce tabeli („| nadal pije |”)
   ev(
-    `(?:${capAlt('pije|piję|pił|piła|piłem|piłam')})${WS}(?:alkohol|piwo|wódkę|wino|denaturat|nałogowo|za${WS}dużo|w${WS}weekendy|codziennie${WS}alkohol)(?=${SP0}(?:[,.;:!?)”"\\n]|$)|${WS}(?:i|a|ale|oraz|więc|dlatego|od|w|we|z|ze|po|przy)${NLA})|(?<=(?:nadal|wciąż|ciągle|dalej|znów|znowu|ponownie|nadmiernie|nałogowo|mimo${SP}to)${SP8})pi(?:je|ł|ła)(?=${SP0}(?:[,.;:!?)”"\\n]|$)|${WS}(?:i|a|ale|oraz|więc|dlatego)${NLA})`,
-    { self: true },
+    `(?:${capAlt('pije|piję|pił|piła|piłem|piłam')})${WS}(?:alkohol|piwo|wódkę|wino|denaturat|nałogowo|za${WS}dużo|w${WS}weekendy|codziennie${WS}alkohol)(?=${SP0}(?:[,.;:!?)”"|\\n]|$)|${WS}(?:i|a|ale|oraz|więc|dlatego|od|w|we|z|ze|po|przy|codziennie|regularnie|często|wieczorami)${NLA})|(?<=(?:${capAlt(`nadal|wciąż|ciągle|dalej|znów|znowu|ponownie|nadmiernie|nałogowo|mimo${SP}to`)})${SP8})pi(?:je|ł|ła)(?=${SP0}(?:[,.;:!?)”"|\\n]|$)|${WS}(?:i|a|ale|oraz|więc|dlatego)${NLA})`,
+    { self: true, reject: (w, o, m, st) => consumerNot(w, o, m, st) },
   ),
-  // remisja choroby osoby („jest w remisji od dwóch lat”)
-  ev(`(?<=(?:${capAlt('jest|jestem|był|była|byłem|byłam|pozostaje|pozostaję')})${SP8})w${WS}(?:(?:pełnej|całkowitej|częściowej)${WS})?remisji`, { subject: true }),
+  // remisja choroby osoby („jest w remisji od dwóch lat”): osoba w zdaniu albo pierwsza osoba,
+  // bo „Inwestycja jest w remisji” to przenośnia
+  ev(`(?<=(?:${capAlt('jest|jestem|był|była|byłem|byłam|pozostaje|pozostaję')})${SP8})w${WS}(?:(?:pełnej|całkowitej|częściowej)${WS})?remisji`, {
+    subject: true,
+    reject: (w, o, m, st) => !remissionPerson(w, o, m, st),
+  }),
   // leczenie i terapia z rodzajem („leczenia odwykowego”, „terapię integracji sensorycznej”, „psychoterapię”);
   // po nazwie placówki („poradni leczenia uzależnień”) to nazwa placówki
   ev(TREATMENT, { reject: (w, o) => titleBefore(w, o) || providerBefore(w, o) || placeBefore(w, o) }),
@@ -2045,7 +2106,7 @@ function eventAnchor(text: string, starts: number[], from: number, to: number, m
   const s0 = Math.max(starts[sentenceIndex(starts, from)], from - SPAN);
   const f = from - s0;
   const t = to - s0;
-  if (isGenericRule(sentence) || populationSubject(text, starts, from) || mtest(RE_QUESTION, sentence)) return false;
+  if (isGenericRule(sentence) || populationSubject(text, starts, from) || populationAfter(text, to) || mtest(RE_QUESTION, sentence)) return false;
   if (mtest(RE_GENERIC_RULE, sentence) && !mtest(RE_PERSON_CS, sentence) && namePairAt(sentence) < 0 && !mtest(RE_POSSESSIVE, sentence)) return false;
   const after = sentence.slice(t);
   const named = namedAt(text, from, sentence);
@@ -2299,6 +2360,26 @@ function personWindow(text: string, from: number, to: number): string {
   return `${text.slice(Math.max(0, from - SPAN), from)} ${text.slice(to, to + SPAN)}`;
 }
 
+/** Tekst na wejściu przebiegu zdrowia (przed jego maskami), do sprawdzenia, czy dana nazwa została już zakryta. */
+let healthInput = '';
+/**
+ * Ta sama nazwa (temat najdłuższego wyrazu, bez dwóch liter końcówki: „depresję” i „depresja”) była
+ * w tekście wejściowym częściej niż teraz, czyli przebieg zdrowia zakrył już jej wcześniejszą wzmiankę.
+ */
+function termMasked(text: string, from: number, to: number): boolean {
+  if (!healthInput) return false;
+  const word = text.slice(from, to).split(/[^\p{L}\d]+/u).reduce((a, b) => (b.length > a.length ? b : a), '');
+  if (word.length < 3) return false;
+  const stem = word.length > 5 ? word.slice(0, -2) : word;
+  const re = new RegExp(`${NOT_LETTER_BEFORE}${escapeRe(stem)}`, 'gi');
+  return (healthInput.match(re)?.length ?? 0) > (text.match(re)?.length ?? 0);
+}
+/** Grupa zaraz po frazie („…przebiega nieharmonijnie u co trzeciego dziecka”, „u 12% uczniów”): dana zbiorcza. */
+const RE_POPULATION_AFTER = atStart(
+  `${SP4}u${SP4}(?:co${SP}[${LO}]+(?:ego|ej)|\\d[\\d,.]*${SP0}(?:%|proc${L})|części|wielu|większości|połowy|niektórych|kilk(?:u|orga)|coraz${SP}większej)${NLA}`,
+  'i',
+);
+const populationAfter = (text: string, to: number): boolean => mtest(RE_POPULATION_AFTER, ahead(text, to, 40));
 /** Zdanie przepisu (słowo normy poza samą podstawą prawną) bez osoby: bez imienia, roli, zaimka i pierwszej osoby. */
 const ruleWithoutPerson = (sentence: string): boolean =>
   mtest(RE_NORMATIVE, sentence.replace(RE_LEGAL_BASIS, ' ')) &&
@@ -2324,7 +2405,10 @@ function medicalAnchored(text: string, starts: number[], from: number, to: numbe
   // z osobą ani z maską obok; „kurs zabiegów w leczeniu…” bez „o” to leczenie (patrz RE_OFFER_NOT)
   const topic = /[ \t](?:o|nad)[ \t]/.test(RE_DX_TOPIC.exec(lookBack(text, from, 70))?.[0] ?? '');
   if (mask !== undefined && w.includes(mask) && !topic) return true;
-  if (isGenericRule(sentence) || populationSubject(text, starts, from)) return false;
+  // W przepisie dalsza wzmianka tej samej, już zakrytej choroby z sąsiedniego zdania („Anna Nowak ma
+  // depresję. Zgodnie z art. 5 należy uwzględnić tę depresję…”) dalej mówi o tej osobie: maskuj całość.
+  if (rule && mask !== undefined && !topic && windowAt(text, starts, from, to).includes(mask) && termMasked(text, from, to)) return true;
+  if (isGenericRule(sentence) || populationSubject(text, starts, from) || populationAfter(text, to)) return false;
   if (mtest(RE_STRONG, w)) return true;
   return !rule && mtest(RE_WEAK, w) && personNear(text, sentence, from, to) && !topic;
 }
@@ -3941,6 +4025,7 @@ export function passHealth(ctx: RedactCtx): void {
 }
 function passHealthWith(ctx: RedactCtx): void {
   const mask = ctx.M.ZDROWIE;
+  healthInput = ctx.text;
   tableRows = ctx.tablePersonRows;
   maskSections(ctx);
   maskDrugs(ctx);

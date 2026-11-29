@@ -50,6 +50,15 @@ działają na GitHubie od chwili wypchnięcia tagów.
   Sam rok przy kodzie ICD-10 („rozpoznaną w 2021 r. (kod G20)”) nie robi już ze zdania
   statystyki, a prośba o urlop „przewidziany w art. 186 Kodeksu pracy” nie jest brana za przepis,
   więc dane o zdrowiu osoby w takim zdaniu („jest rehabilitowana pięć razy w tygodniu”) są zakryte.
+  Używki i picie tylko u konkretnej osoby: jawne zostają „bierze klej z regału” (klej jest używką
+  tylko wąchany), „Pies służbowy wącha narkotyki”, „Policja bierze narkotyki do analizy”, „zakaz
+  używania substancji”, „nie pije alkoholu w pracy”, pytania ankiet, dane z badań („młodzież pije
+  w weekendy, wynika z badań CBOS”), „Kot pije za dużo” i „rozwój mowy przebiega nieharmonijnie
+  u co trzeciego dziecka”. Zakryte są za to „Nadal pije.”, komórka tabeli „| nadal pije |”, „pije
+  alkohol codziennie”, „samookaleczeniami”, cała nazwa urazu („złamaną kość udową”, „zerwane
+  więzadło poboczne przyśrodkowe kolana”) i dalsza wzmianka zakrytej już choroby osoby w zdaniu
+  z przepisem („Anna Nowak ma depresję. Zgodnie z art. 5 należy uwzględnić tę depresję…”).
+  Inicjał autora przed tematem („Wykład prof. Adama K. o cukrzycy”) nie robi z wykładu pacjenta.
 
 ## v0.49.0 — 2026-11-27
 
