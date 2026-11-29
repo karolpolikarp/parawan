@@ -2,7 +2,7 @@
 // (karty szpitalne, pisma kadrowe, pozwy, zgłoszenia szkody) i przypadki ujemne bez kotwicy.
 import { expect, test } from 'vitest';
 import { redactPII } from './index';
-import { fastestMs, LIMIT_TESTU_CZASU } from './pomiar-czasu';
+import { bestTimes, fastestMs, LIMIT_TESTU_CZASU } from './pomiar-czasu';
 
 const Z = '[DANE O ZDROWIU]';
 
@@ -788,3 +788,154 @@ test('Seria 4: nagłówek sekcji ze znacznikiem listy, pola opisu stanu i tabele
     expect(redactPII(once).redacted, t).toBe(once);
   }
 });
+
+// ── Seria 4, poprawki po przeglądzie: kotwice pól, list i tabel bez nadmaskowania i z idempotencją ──
+test('Seria 4: choroba od nazwiska i lek z nazwą handlową w polu stanu są zakryte, placówka zostaje', () => {
+  const P = 'Imię i nazwisko: Jan Kowalski\nPESEL: 85010112345\n';
+  const PM = 'Imię i nazwisko: [IMIĘ I NAZWISKO]\nPESEL: [PESEL]\n';
+  const cases: [string, string][] = [
+    [`${P}Stan zdrowia: choruje na Alzheimera, wymaga opieki`, `${PM}Stan zdrowia: ${Z}`],
+    [`${P}Przeciwwskazania zdrowotne: uczulenie na Ibuprofen i Pyralginę`, `${PM}Przeciwwskazania zdrowotne: ${Z}`],
+    [`${P}Uwagi lekarza: uczulenie na Penicylinę i NLPZ, astma`, `${PM}Uwagi lekarza: ${Z}`],
+    // placówka po przyimku dalej jawna
+    [`${P}Stan zdrowia: depresja, leczona w Poradni Zdrowia Psychicznego`, `${PM}Stan zdrowia: ${Z} w Poradni Zdrowia Psychicznego`],
+    [`${P}Stan zdrowia: pieluchomajtki z NFZ`, `${PM}Stan zdrowia: ${Z} z NFZ`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+});
+
+test('Seria 4: lista załączników, warunków i stawek w piśmie do osoby zostaje jawna', () => {
+  const same = [
+    'Pani Anna Nowak\nPESEL: 90020212345\n\nUprzejmie informuję, że do wniosku o kartę parkingową należy dołączyć:\n1. orzeczenie o znacznym stopniu niepełnosprawności lub orzeczenie o umiarkowanym stopniu niepełnosprawności ze wskazaniem w pkt 9;\n2. aktualne zdjęcie 35x45 mm;',
+    'Pani Anna Nowak\nPESEL: 90020212345\n\nPouczenie:\n- umiarkowany stopień niepełnosprawności uprawnia do ulgi komunikacyjnej 37%;',
+    'Pani Anna Nowak\nPESEL: 90020212345\n\nW załączeniu:\n1. umiarkowany stopień niepełnosprawności – kserokopia orzeczenia',
+    'Pani Anna Kowalska\nPESEL: 85010112345\n\nUprzejmie informuję, że świadczenie przysługuje osobom posiadającym:\n- orzeczenie o znacznym stopniu niepełnosprawności,\n- orzeczenie o umiarkowanym stopniu niepełnosprawności.',
+    'Imię i nazwisko: Anna Kowalska\n\nDofinansowanie wynosi:\n1. znaczny stopień niepełnosprawności – 300 zł\n2. umiarkowany stopień niepełnosprawności – 200 zł\n3. lekki stopień niepełnosprawności – 100 zł',
+  ];
+  for (const t of same) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(t);
+  // orzeczenie: punkt pod „orzeka, że:” za blokiem danych osoby dalej zakryty
+  const ruling =
+    'orzeka, że:\n\nPani Halina Sowa\nPESEL: 58031461208\ndata urodzenia: 14.03.1958\ndowód osobisty: GMW001102\nadres zamieszkania: ul. Kordiana 37/4, 30-653 Kraków\n\n1. jest zaliczona do umiarkowanego stopnia niepełnosprawności,\n3. niepełnosprawność istnieje od 61 roku życia,';
+  const out = redactPII(ruling).redacted;
+  expect(out).toContain(`1. jest zaliczona do ${Z},`);
+  expect(out).toContain(`3. ${Z},`);
+});
+
+test('Seria 4: kolumna Diagnoza/Rozpoznanie bez danej o zdrowiu i komórki organizacyjne zostają', () => {
+  const same = [
+    '| Lp. | Uczestnik | Diagnoza | Termin |\n|---|---|---|---|\n| 1 | Jan Kowalski | diagnoza potrzeb szkoleniowych wykonana | 12.03.2026 |\n| 2 | Anna Nowak | do wykonania w kwietniu | 15.04.2026 |',
+    '| Imię i nazwisko | Rozpoznanie |\n|---|---|\n| Jan Kowalski | wniosek uwzględniony |\n| Anna Nowak | wniosek odrzucony z przyczyn formalnych |',
+    'Imię i nazwisko: Jan Kowalski\n| Pracownik | Stan zdrowia | Poruszanie się |\n|---|---|---|\n| Jan Kowalski | tak | samochodem służbowym |',
+    '| PESEL | Rozpoznanie |\n|---|---|\n| 85010112345 | do ustalenia |',
+  ];
+  for (const t of same) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(t);
+  // lek spoza słownika w wierszu z rozpoznaniem dalej zakryty
+  expect(
+    redactPII('| Uczestnik | Rozpoznanie | Leki stałe |\n|---|---|---|\n| Leszek Kowal | zespół zależności alkoholowej | witamina B1, akamprozat |', { types: ['ZDROWIE'] })
+      .redacted,
+  ).toBe(`| Uczestnik | Rozpoznanie | Leki stałe |\n|---|---|---|\n| Leszek Kowal | ${Z} | ${Z} |`);
+});
+
+test('Seria 4: wiersz notatki o dokumentach i kontakcie zostaje, stan opieki przy imieniu i nazwisku jest zakryty od razu', () => {
+  const same = [
+    'Notatka z wizyt\nPESEL: 54121212345\n- p. Zając: pielęgniarka środowiskowa – umowa przedłużona, lekarz rodzinny – zmiana deklaracji POZ do 31.03',
+    'PESEL: 85010112345\n- Pani Nowak: dostarczyła zaświadczenie lekarskie, skierowanie do poradni, wniosek o zasiłek',
+    'Imię i nazwisko: Jan Kowalski\nNotatka z rozmowy:\n- A.B.: prosi o kontakt z lekarzem rodzinnym, przyniesie wypis ze szpitala, termin w poradni 12.03',
+  ];
+  for (const t of same) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(t);
+  const cases: [string, string][] = [
+    [
+      'PESEL: 85010112345\nNotatka służbowa:\n- Anna Wróbel: leżąca od ok. 3 mies., pampersy z NFZ, nietrzymanie moczu',
+      `PESEL: [PESEL]\nNotatka służbowa:\n- [IMIĘ I NAZWISKO]: ${Z}, ${Z} z NFZ, ${Z}`,
+    ],
+    ['Imię i nazwisko: Anna Wróbel\n- Anna Wróbel: hospitalizowana, cewnik, odleżyna kości krzyżowej', `Imię i nazwisko: [IMIĘ I NAZWISKO]\n- [IMIĘ I NAZWISKO]: ${Z}, ${Z}, ${Z}`],
+    // człon z samym słownictwem medycznym obok leku dalej zakryty
+    ['PESEL: 85010112345\nWnioskodawczyni: przyjmuje sertralinę, dwukrotnie hospitalizowana na oddziale dziennym', `PESEL: [PESEL]\nWnioskodawczyni: ${Z}, ${Z}`],
+  ];
+  for (const [t, want] of cases) {
+    const once = redactPII(t).redacted;
+    expect(once, t).toBe(want);
+    expect(redactPII(once).redacted, t).toBe(once);
+  }
+});
+
+test('Seria 4: pusty druk, instrukcje, odesłania i logistyka w polach karty zostają jawne', () => {
+  const same = [
+    'Pacjent: ..............................\nUwagi lekarza: wypełnia lekarz kierujący\nPoruszanie się: zaznaczyć właściwe\nLeki stałe: wpisać nazwę i dawkowanie',
+    'Pacjent: Jan Kowalski\nTermin wizyty: 12.03.2026, godz. 10:30. Uwagi lekarza: proszę zabrać dowód osobisty i skierowanie.',
+    'Pacjent: Jan Kowalski\nPoruszanie się: winda przy wejściu B, parter',
+    'Wnioskodawca: Marcin Zalewski\nPESEL: 87050512345\nStan zdrowia: zgodnie z orzeczeniem z dnia 12.02.2026 r. (w aktach sprawy)',
+    'Pacjent: Jan Kowalski\nLeki stałe: zgodnie z kartą (w załączeniu)',
+    'Pacjent: Jan Kowalski\nLeki stałe: lista dostępna w Aptece „Pod Lipami”',
+    'Imię i nazwisko: Jan Kowalski\nPESEL: 87050512345\nStan zdrowia: bez przeciwwskazań do pracy na stanowisku kierowcy',
+    'Imię i nazwisko: Jan Kowalski\nPESEL: 87050512345\nStan zdrowia: oświadczenie złożone na druku nr 3',
+    'Imię i nazwisko: Grzegorz Wieczorek\nPESEL: 80040412345\nOstatni rzut: rzut oszczepem, Mistrzostwa Województwa 2025, wynik 64,30 m.',
+    'Imię i nazwisko: Piotr Zieliński\nPESEL: 78030312345\nPoruszanie się: dojazd własnym samochodem',
+    'PESEL: 85010112345\nW badaniu: ankieta satysfakcji klientów urzędu, 2024 r.',
+  ];
+  for (const t of same) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(t);
+});
+
+test('Seria 4: tabela pionowa i kolumny z osobą są zakrywane już w pierwszej redakcji (idempotencja)', () => {
+  const cases: [string, string][] = [
+    [
+      '| Pole | Wartość |\n|---|---|\n| Imię i nazwisko | Marek Wiśniewski |\n| Stopień niepełnosprawności | znaczny |\n| Symbol przyczyny | 05-R, 10-N |',
+      `| Pole | Wartość |\n|---|---|\n| Imię i nazwisko | [IMIĘ I NAZWISKO] |\n| Stopień niepełnosprawności | ${Z} |\n| Symbol przyczyny | ${Z} |`,
+    ],
+    [
+      '| Imię i nazwisko | Jan Kowalski |\n|---|---|\n| Stopień niepełnosprawności | znaczny |\n| Poruszanie się | na wózku |',
+      `| Imię i nazwisko | [IMIĘ I NAZWISKO] |\n|---|---|\n| Stopień niepełnosprawności | ${Z} |\n| Poruszanie się | ${Z} |`,
+    ],
+    [
+      '| Imię i nazwisko | Jan Kowalski |\n|---|---|\n| Rozpoznanie | astma oskrzelowa |\n| Uwagi lekarza | wymaga opieki |',
+      `| Imię i nazwisko | [IMIĘ I NAZWISKO] |\n|---|---|\n| Rozpoznanie | ${Z} |\n| Uwagi lekarza | ${Z} |`,
+    ],
+    ['| Osoba | Leki stałe |\n|---|---|\n| Jan Kowalski | metformina 500 mg (od lekarza POZ) |', `| Osoba | Leki stałe |\n|---|---|\n| [IMIĘ I NAZWISKO] | ${Z} |`],
+  ];
+  for (const [t, want] of cases) {
+    const once = redactPII(t).redacted;
+    expect(once, t).toBe(want);
+    expect(redactPII(once).redacted, t).toBe(once);
+  }
+  // specyfikacja pól formularza (wartość bez osoby) zostaje
+  const spec = '| Pole | Opis |\n|---|---|\n| Imię i nazwisko | wymagane |\n| Stopień niepełnosprawności | lista wyboru |';
+  expect(redactPII(spec, { types: ['ZDROWIE'] }).redacted).toBe(spec);
+});
+
+test('Seria 4: kryterium skali Barthel, numer sali i koniec zdania po skrócie nie trafiają do maski zdrowia', () => {
+  const cases: [string, string][] = [
+    [
+      'Pacjent: Jan Kowalski\nRozpoznanie: udar niedokrwienny mózgu. Do ZOL przyjmowane są osoby z wynikiem w skali Barthel poniżej 40 pkt.',
+      `Pacjent: [IMIĘ I NAZWISKO]\nRozpoznanie: ${Z}. Do ZOL przyjmowane są osoby z wynikiem w skali Barthel poniżej 40 pkt.`,
+    ],
+    ['Jan Kowalski ma cukrzycę, a kryterium to skala Barthel nie więcej niż 40 pkt.', `[IMIĘ I NAZWISKO] ma ${Z}, a kryterium to skala Barthel nie więcej niż 40 pkt.`],
+    ['Pacjentka Anna Nowak choruje na depresję, pokój numer A01.2.', `Pacjentka [IMIĘ I NAZWISKO] choruje na ${Z}, pokój numer A01.2.`],
+    [
+      'Pacjent: Jan Kowalski\nRozpoznanie: zapalenie oskrzeli, gorączka 39 st. Wypisany do domu 12.03.2024. Kontrola w POZ.',
+      `Pacjent: [IMIĘ I NAZWISKO]\nRozpoznanie: ${Z}. Wypisany do domu 12.03.2024. Kontrola w POZ.`,
+    ],
+    ['Jan Kowalski ma astmę w trakcie leczenia sanatoryjnego.', `[IMIĘ I NAZWISKO] ma ${Z}.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+});
+
+test('Seria 4: pola opisu stanu, wiersz notatki i tabela z długim ciągiem odstępów mają czas liniowy', () => {
+  const shapes = [
+    (n: number) => `Imię i nazwisko: Jan Kowalski\nPESEL: 85010112345\nDysfunkcja: niedowład ${' '.repeat(n)}x`,
+    (n: number) => `Uwagi lekarza: padaczka${', '.repeat(n / 2)}x`,
+    (n: number) => `PESEL: 85010112345\n- p. Nowak: cukrzyca, astma${' '.repeat(n)}x`,
+    (n: number) => `PESEL: 85010112345\nPrzeciwwskazania:\n- praca na wysokości${' '.repeat(n)}x`,
+    (n: number) => `PESEL: 85010112345\nZdanie. Przeciwwskazania: praca${' '.repeat(n)}x`,
+    (n: number) => `| Osoba | Rozpoznanie |\n|---|---|\n| Jan Kowalski | astma${' '.repeat(n)}x |`,
+  ];
+  const time = (s: string): number => {
+    const t0 = performance.now();
+    redactPII(s, { types: ['ZDROWIE'] });
+    return performance.now() - t0;
+  };
+  for (const shape of shapes) {
+    redactPII(shape(200), { types: ['ZDROWIE'] });
+    const [t1, t4] = bestTimes(time, shape(4000), shape(16000), 6);
+    expect(t4 / t1, shape(10).slice(0, 40)).toBeLessThan(6);
+  }
+}, LIMIT_TESTU_CZASU);

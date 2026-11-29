@@ -34,6 +34,18 @@ działają na GitHubie od chwili wypchnięcia tagów.
   „Zalecane zabiegi: masaż – 60 zł”, „| Rozpoznanie | Liczba przypadków |”), odpowiedź „brak”
   albo „dobry” i kryterium „w skali Barthel uzyskały 0–40 pkt”. Ewaluacja serii 4 (część robocza):
   dane zakryte 69,9% → 76,8%, nadmiarowe bez zmian (54 na 326); serie 1–3 bez nowego nadmaskowania.
+  Po przeglądzie zostają jawne: lista załączników, warunków i stawek w piśmie do osoby („należy
+  dołączyć: 1. orzeczenie o znacznym stopniu …”, „1. znaczny stopień … – 300 zł”), komórki kolumn
+  „Diagnoza” i „Rozpoznanie” bez choroby („diagnoza potrzeb szkoleniowych”, „wniosek
+  uwzględniony”), wiersz notatki o dokumentach i kontakcie („dostarczyła zaświadczenie lekarskie,
+  skierowanie do poradni”), pusty druk „Pacjent: ……”, instrukcje i odesłania w polach („proszę
+  zabrać skierowanie”, „zgodnie z orzeczeniem nr …”, „wypełnia lekarz kierujący”), „Ostatni rzut:
+  rzut oszczepem”, „W badaniu: ankieta satysfakcji”, dojazd w „Poruszanie się”, kryterium „skala
+  Barthel poniżej 40 pkt”, numer sali („sala numer B12.3”) i zdanie po „39 st.”. Choroba od
+  nazwiska i lek z nazwą handlową w polu („choruje na Alzheimera”, „uczulenie na Penicylinę”) są
+  zakryte w całości, a tabela pionowa z imieniem i nazwiskiem oraz wiersz „- Anna Wróbel: leżąca …”
+  dają ten sam wynik już przy pierwszej redakcji. Długi ciąg spacji w polu opisu stanu nie spowalnia
+  już redakcji.
 
 - **Więcej osób zakrytych: zdrobnienia, nazwiska równe imieniu, inicjały, role samorządowe i firmy
   jednoosobowe.** Osoba zakryta w piśmie znika też pod zdrobnieniem z listy imion („Franciszek” →

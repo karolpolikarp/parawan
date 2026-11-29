@@ -1367,13 +1367,13 @@ const RE_DOC_PERSON = /(?:^|\n)[ \t]*(?:PESEL|imię[ \t]+i[ \t]+nazwisko|nazwisk
 /** Zaznaczona opcja przed frazą w tym samym wierszu („[X] orzeczenie o znacznym stopniu …”). */
 const RE_CHECKED_BEFORE = /(?:\[[xX✓✔]\]|[☒☑])[^[\]☐□☒☑\n]*$/;
 /** Formuła orzeczenia nad listą („orzeka, że:”, „orzeka się:”, „ustalono:”). */
-const RE_RULING_ABOVE = /(?:orzeka(?:[ \t]+się)?(?:,?[ \t]+że)?|orzeczono|ustalono)[ \t]*:[ \t]*\n(?:[^\n]*\n){0,6}[^\n]*$/i;
+// Pod formułą stoi zwykle blok osoby (imię i nazwisko, PESEL, data urodzenia, dowód, adres, pusty wiersz).
+const RE_RULING_ABOVE = /(?:orzeka(?:[ \t]+się)?(?:,?[ \t]+że)?|orzeczono|ustalono)[ \t]*:[ \t]*\n(?:[^\n]*\n){0,10}[^\n]*$/i;
 let docPersonText = '';
 let docPersonValue = false;
 /**
- * Stopień i początek niepełnosprawności w piśmie o osobie (PESEL, pole osoby), zapisane jako pozycja
- * listy („1. jest zaliczona do umiarkowanego stopnia …”, „– orzecz. o znacznym st. niepełnospr.”),
- * zaznaczona opcja albo punkt pod „orzeka, że:”. Zdanie przepisu, warunek, statystyka i pytanie zostają,
+ * Stopień i początek niepełnosprawności w piśmie o osobie (PESEL, pole osoby), zapisane jako zaznaczona
+ * opcja albo punkt pod „orzeka, że:” („1. jest zaliczona do umiarkowanego stopnia …”). Zdanie przepisu, warunek, statystyka i pytanie zostają,
  * tak jak niezaznaczona opcja (uncheckedOption).
  */
 function docItem(ctx: RedactCtx, whole: string, offset: number, sentence: string): boolean {
@@ -1384,7 +1384,9 @@ function docItem(ctx: RedactCtx, whole: string, offset: number, sentence: string
   if (!docPersonValue || mtest(RE_QUESTION, sentence)) return false;
   if (isGenericRule(sentence) || [RE_NORMATIVE, RE_NORMATIVE_WEAK, RE_IF, RE_STATS, RE_IMPERSONAL].some((r) => mtest(r, sentence))) return false;
   const line = whole.slice(whole.lastIndexOf('\n', offset - 1) + 1, offset);
-  return /^[ \t]*(?:[-–•*]|\d{1,2}[.)])/.test(line) || RE_CHECKED_BEFORE.test(line) || RE_RULING_ABOVE.test(lookBack(whole, offset, 400));
+  // Sam znacznik listy nie wystarcza: pismo urzędu do osoby wylicza też wymagane załączniki, warunki
+  // świadczenia i stawki („należy dołączyć: 1. orzeczenie o znacznym stopniu …”, „1. znaczny stopień … – 300 zł”).
+  return RE_CHECKED_BEFORE.test(line) || RE_RULING_ABOVE.test(lookBack(whole, offset, 400));
 }
 /**
  * Kod poza frazą orzeczenia: objaśnienie („symbol 05-R oznacza…”), liczba przy kodzie w zestawieniu
@@ -2520,14 +2522,24 @@ type Mode = 'diag' | 'drug' | 'advice' | 'field';
  * Koniec wartości etykiety w wierszu: pierwszy koniec zdania albo para „imię nazwisko”
  * („Rozpoznanie: astma oskrzelowa Jan Kowalski”), bez odstępów i przecinka przed nią.
  */
-/** Skrót małą literą przed kropką w notatce („w ch. Alzheimera”, „st. po złamaniu”) nie kończy zdania. */
-const RE_ABBR_END = /(?:^|[^\p{L}])(?:ch|st|k|ok|lek|mies|tyg|wg|dr|np|tzw|ew|zab|ob|kat)$/u;
+/**
+ * Skrót przed kropką i nazwą z wielkiej litery w notatce („w ch. Alzheimera”, „wg ICD”) nie kończy
+ * zdania. „st.”, „dr.”, „mies.” i „tyg.” zostają końcem zdania: po „39 st.” albo „od 3 mies.” zwykle
+ * zaczyna się nowe zdanie, a po „dr.” stoi lekarz, którego zakrywa przebieg osób.
+ */
+const RE_ABBR_END = /(?:^|[^\p{L}])(?:ch|k|ok|lek|wg|np|tzw|ew|zab|ob|kat)$/u;
 const RE_SENTENCE_BREAK_G = new RegExp(RE_SENTENCE_BREAK.source, 'g');
+/** Długość s[0, end) bez spacji i tabulatorów na końcu (pętla, bo /[ \t]+$/ na długim ciągu spacji jest kwadratowe). */
+function trimEndLen(s: string, end: number): number {
+  let e = end;
+  while (e > 0 && (s[e - 1] === ' ' || s[e - 1] === '\t')) e--;
+  return e;
+}
 function valueEnd(rest: string): number {
   RE_SENTENCE_BREAK_G.lastIndex = 0;
   let brk = RE_SENTENCE_BREAK_G.exec(rest);
   while (brk && RE_ABBR_END.test(rest.slice(Math.max(0, brk.index - 6), brk.index))) brk = RE_SENTENCE_BREAK_G.exec(rest);
-  let cut = brk ? brk.index : rest.replace(/[ \t]+$/, '').length;
+  let cut = brk ? brk.index : trimEndLen(rest, rest.length);
   const name = namePairAt(rest.slice(0, cut));
   if (name >= 0) cut = rest.slice(0, name).replace(/[ \t,;–-]+$/, '').length;
   return cut;
@@ -2556,7 +2568,8 @@ function valueIsHealth(mode: Mode, value: string, strict: boolean, medCtx: boole
  * „Uszkodzenie łożyska”), więc wtedy potrzebne jest słownictwo medyczne obok albo słowo choroby
  * w samym wierszu. 2 = karta pacjenta, 1 = karta osoby, 0 = brak.
  */
-const RE_CARD_PATIENT = /(?:^|\n)[ \t]*pacjent(?:ka)?[ \t]*:/i;
+// Pole „Pacjent:” z wartością; pusty wzór druku („Pacjent: ........”) nie jest kartą osoby.
+const RE_CARD_PATIENT = /(?:^|\n)[ \t]*pacjent(?:ka)?[ \t]*:[ \t]*[^\s._…]/i;
 const RE_CARD_PERSON = /(?:^|\n)[ \t]*(?:PESEL|imię[ \t]+i[ \t]+nazwisko|nazwisko[ \t]+i[ \t]+imię)(?:[ \t]+(?:pacjent|chor)\S*)?[ \t]*:/i;
 function cardSignal(ctx: RedactCtx, near: string): 0 | 1 | 2 {
   const t = ctx.text;
@@ -2591,16 +2604,23 @@ const RE_FIELD_NEGATIVE = atStart(
 const RE_FIELD_NOT = atStart(`(?:ubezwłasnowolnion${L}|opiek(?:un${L}|a${SP}prawn${L})|kurator${L}|karan${L}|wyznani${L}|tel\\.|telefon${L}|e-mail|adres${L}|zam\\.)${NLA}`, 'i');
 /** Pusty druk albo opcje do wyboru („□ ruchowa □ intelektualna”, „____”). */
 const RE_BLANK_FORM = /[☐□]|\[[ \t]?\]|_{3}|\.{4}|…/;
+/** Rodzaj placówki i skrót instytucji po „z”, „ze”, „na” („z NFZ”, „na Oddziale …”, „z MZON Białystok”). */
+const PLACE_NOUN = `(?:Oddzia|Szpital|Klinik|Poradni|Przychodni|Centr|Ośrod|Instytut|Zakład|Gabinet|Pracowni|Ambulatori|Izb|Hospicj|Dom|Apte|Sanatori|Uzdrowisk|Niepubliczn|Samodzieln|Wojewódzk|Powiatow|Miejsk|Uniwersyteck|Specjalistyczn)[${LO}]*`;
+const INST_ABBR = String.raw`(?:NFZ|ZUS|KRUS|MOPS|MOPR|GOPS|MZON|PZON|WZON|POZ|PCPR|DPS|ZOL|ŚDS|NZOZ|SPZOZ|ZOZ|SPSK\d*|SOR|PFRON|OIOM)(?![${LETTER}\d])`;
 /**
  * Ogon wartości z nazwą własną: przyimek przed nazwą z wielkiej litery („leczony metyloprednizolonem
  * w Oddziale Neurologii …”) albo nawias z nazwą („(zlecenie lek. rodz. …, POZ „Rodzinna”)”). Placówka
- * i jej adres nie są daną o zdrowiu, więc maska kończy się przed nimi.
+ * i jej adres nie są daną o zdrowiu, więc maska kończy się przed nimi. Po „z”, „ze” i „na” stoi też
+ * choroba od nazwiska, lek z nazwą handlową i skrót choroby („choruje na Alzheimera”, „uczulenie na
+ * Penicylinę”, „z SM”), więc tam tylko rodzaj placówki albo skrót instytucji. Każda gałąź zaczyna się
+ * tylko na początku ciągu odstępów (lookbehind): bez tego długi ciąg spacji skanowany od każdej
+ * pozycji daje czas kwadratowy.
  */
 const RE_PROPER_TAIL = new RegExp(
-  String.raw`(?:[ \t,]+(?:w|we|z|ze|do|przez|na)[ \t]+(?=[„"]?[${UP}](?:[${LO}]{2,}|[${UP}]{2,}))|[ \t]*\((?=[^()\n]*?(?:^|[ \t(„"])[${UP}](?:[${LO}]{2,}|[${UP}]{2,})))|[ \t]*;`,
+  String.raw`(?<![ \t,])[ \t,]+(?:(?:w|we|do|przez)[ \t]+(?=[„"]?[${UP}](?:[${LO}]{2,}|[${UP}]{2,}))|(?:z|ze|na)[ \t]+(?=[„"]|${PLACE_NOUN}|${INST_ABBR}))|(?<![ \t])[ \t]*\((?=[^()\n]*?(?:^|[ \t(„"])[${UP}](?:[${LO}]{2,}|[${UP}]{2,}))|(?<![ \t])[ \t]*;`,
 );
 /** Dopowiedzenie po półpauzie w pozycji listy („odleżyna ok. 4 cm – opatrunki robi pielęgniarka”). */
-const RE_DASH_TAIL = /[ \t]+[–—][ \t]+/;
+const RE_DASH_TAIL = /(?<![ \t])[ \t]+[–—][ \t]+/;
 /**
  * Wartość pola opisu stanu bez ogona z nazwą własną i średnika; w pozycji listy (item) także bez
  * dopowiedzenia po półpauzie. W polu w wierszu półpauza zwykle objaśnia wartość („12-C – całościowe
@@ -2610,7 +2630,7 @@ function fieldCut(rest: string, item = false): number {
   let end = valueEnd(rest);
   // koniec zdania w nawiasie („(rozpozn. 2023, por. neurol. SPSK4)”): maska kończy się przed nawiasem
   const open = rest.lastIndexOf('(', end - 1);
-  if (open >= 0 && open > rest.lastIndexOf(')', end - 1)) end = rest.slice(0, open).replace(/[ \t]+$/, '').length;
+  if (open >= 0 && open > rest.lastIndexOf(')', end - 1)) end = trimEndLen(rest, open);
   const head = rest.slice(0, end);
   const tail = RE_PROPER_TAIL.exec(head);
   const dash = item ? RE_DASH_TAIL.exec(head) : null;
@@ -2622,21 +2642,32 @@ function fieldCut(rest: string, item = false): number {
  * i nazwisko:”, zakryta osoba obok) ze słownictwem medycznym w otoczeniu albo w samej wartości.
  * Ulotka, oferta, wzór druku i odpowiedź przecząca zostają jawne.
  */
-function fieldValueIsHealth(ctx: RedactCtx, near: string, value: string, strong: boolean): boolean {
+function fieldValueIsHealth(ctx: RedactCtx, near: string, value: string, strong: boolean, card = cardSignal(ctx, near)): boolean {
   const body = value.replace(RE_LIST_MARK, '').trim();
-  if (!body || body.includes(ctx.M.ZDROWIE)) return false;
-  if (mtest(RE_FIELD_NOT, body) || mtest(RE_NEGATIVE, body) || mtest(RE_FIELD_NEGATIVE, body) || mtest(RE_SECTION_GENERAL, body) || mtest(RE_MONEY, body) || RE_BLANK_FORM.test(body)) return false;
-  const card = cardSignal(ctx, near);
-  return card === 2 || (card === 1 && (strong || hasMedVocab(body) || mtest(RE_MED_DOC, near)));
+  if (!body || body.includes(ctx.M.ZDROWIE) || card === 0) return false;
+  if (mtest(RE_FIELD_NOT, body) || mtest(RE_FIELD_ORG, body) || mtest(RE_NEGATIVE, body) || mtest(RE_FIELD_NEGATIVE, body) || mtest(RE_SECTION_GENERAL, body) || mtest(RE_MONEY, body) || RE_BLANK_FORM.test(body)) return false;
+  // Sama karta pacjenta („Pacjent:”) nie wystarcza przy etykiecie wieloznacznej: „Poruszanie się:
+  // winda przy wejściu B” to informacja dla odwiedzających. Potrzebne słownictwo medyczne.
+  return strong || hasMedVocab(body) || mtest(RE_CARE_STATE, body) || mtest(RE_MED_DOC, near) || hasMedVocab(near);
 }
-/** Orzeczenie albo zaświadczenie lekarza obok pola („wydała lek. …”, „lekarz medycyny pracy”, „stopień niepełnosprawności”). */
-const RE_MED_DOC = nb(`(?:lek\\.|lekarz${L}|medycyn${L}|orzeczeni${L}${SP}lekarsk${L}|zaświadczeni${L}${SP}lekarsk${L}|badani${L}${SP}(?:lekarsk|okresow)${L})`, 'i');
+/**
+ * Wartość organizacyjna albo odesłanie zamiast opisu stanu („proszę zabrać skierowanie”, „wypełnia lekarz
+ * kierujący”, „zgodnie z orzeczeniem nr …”, „lista dostępna w Aptece …”, „dojazd własnym samochodem”).
+ */
+const RE_FIELD_ORG = atStart(
+  String.raw`(?:proszę|prosimy|prosi|należy|wypełni${L}|zaznacz${L}|wpis(?:ać|z)|uzupełni${L}|zgodnie${SP}z|(?:według|wg)${SP}(?:karty|orzeczenia|zaświadczenia|załącznika|dokumentacji)|lista${SP}dostępna|patrz|zob\.|w${SP}załączeniu|w${SP}aktach|oświadczeni${L}${SP}złożon${L}|jak${SP}w${SP}(?:orzeczeniu|załączniku|karcie)|dojazd${L}|parking${L}|wind${L}|do${SP}(?:ustalenia|uzupełnienia|wykonania)|(?:bez|brak)${SP}przeciwwskazań|(?:tak|nie)[ \t.]*$)${NLA}`,
+  'i',
+);
+/** Orzeczenie albo zaświadczenie lekarza obok pola („wydała lek. …”, „lekarz medycyny pracy”, „Zaświadczam, że badałem”). */
+const RE_MED_DOC = nb(`(?:lek\\.|lekarz${L}|medycyn${L}|badał(?:em|am|a)?|zbadan${L}|orzeczeni${L}${SP}lekarsk${L}|zaświadczeni${L}${SP}lekarsk${L}|badani${L}${SP}(?:lekarsk|okresow)${L})`, 'i');
 /**
  * Etykieta jednoznacznie zdrowotna („Rodzaj niepełnosprawności”, „Uwagi lekarza”, „Stan zdrowia”):
  * w piśmie o osobie wystarcza sama. Wieloznaczne („Dysfunkcja”, „Przeciwwskazania”, „Zalecane zabiegi”,
  * „Poruszanie się”) potrzebują jeszcze słownictwa medycznego obok albo w wartości.
  */
-const RE_FIELD_STRONG = /^(?:schorzeni|stan zdrowia|sytuacja zdrow|ostatni rzut|przeciwwskazania (?:zdrowotne|lekarskie)|ograniczenia|uwagi lekarza|rodzaj niepełnospr|przyczyna|symbol|stopień|rodzaj urazu|wskazania|w badaniu|badanie|stan psychiczny|poruszanie)/i;
+// „Ostatni rzut”, „W badaniu” i „Poruszanie się” bez dopowiedzenia bywają też o sporcie, ankiecie
+// i dojeździe („Ostatni rzut: rzut oszczepem”, „W badaniu: ankieta satysfakcji”), więc są wieloznaczne.
+const RE_FIELD_STRONG = /^(?:schorzeni|stan zdrowia|sytuacja zdrow|ostatni rzut choroby|przeciwwskazania (?:zdrowotne|lekarskie)|ograniczenia|uwagi lekarza|rodzaj niepełnospr|przyczyna|symbol|stopień|rodzaj urazu|wskazania|w badaniu (?:przedmiotowym|psychiatrycznym|fizykalnym)|badanie|stan psychiczny)/i;
 
 /** Nagłówek pola bez dwukropka w osobnym wierszu, z osobą albo bez („1. Sytuacja zdrow. [osoba]”). */
 const RE_FIELD_BARE = new RegExp(
@@ -2649,24 +2680,41 @@ const RE_FIELD_ITEM = /^[ \t]*(?:[-–•*][ \t]*|\d{1,2}[.)][ \t]+|[a-z]\)[ \t]
  * Wiersz notatki z etykietą osoby („- p. Wróblowa: …”, „Wnioskodawczyni: …”, „B.K.: …”): osoba jest
  * podmiotem wyliczenia do końca wiersza.
  */
+const SUBJECT_MARK = String.raw`^[ \t]*(?:[-–•*][ \t]*|\d{1,2}[.)][ \t]+)?`;
 const RE_SUBJECT_LINE = new RegExp(
-  String.raw`^[ \t]*(?:[-–•*][ \t]*|\d{1,2}[.)][ \t]+)?(?:(?:p\.|pan|pani)[ \t]+[${UP}][${LO}]+(?:-[${UP}][${LO}]+)?|\[IMIĘ I NAZWISKO\]|wnioskodawc[${LO}]+|podopieczn[${LO}]+|[${UP}]\.[ \t]?[${UP}]\.)[ \t]*:[ \t]*`,
+  String.raw`${SUBJECT_MARK}(?:(?:p\.|pan|pani)[ \t]+[${UP}][${LO}]+(?:-[${UP}][${LO}]+)?|wnioskodawc[${LO}]+|podopieczn[${LO}]+|[${UP}]\.[ \t]?[${UP}]\.)[ \t]*:[ \t]*`,
   'i',
 );
+/** Etykieta osoby imieniem i nazwiskiem („- Anna Wróbel: …”); para musi być osobą według namePairAt. */
+const RE_SUBJECT_PAIR = new RegExp(String.raw`${SUBJECT_MARK}([${UP}][${LO}]+(?:-[${UP}][${LO}]+)?[ \t]+[${UP}][${LO}]+(?:-[${UP}][${LO}]+)?)[ \t]*:[ \t]*`);
+/**
+ * Początek wiersza z etykietą osoby. Ta sama etykieta po zakryciu osoby („- [IMIĘ I NAZWISKO]: …”,
+ * „- Pani [IMIĘ I NAZWISKO]: …”, także własna maska) daje ten sam wynik: przebieg zdrowia idzie przed
+ * przebiegiem osób, więc pierwsza redakcja widzi imię i nazwisko, a ponowna już maskę.
+ */
+function subjectHead(ctx: RedactCtx, line: string): string | null {
+  const head = RE_SUBJECT_LINE.exec(line);
+  if (head) return head[0];
+  const pair = RE_SUBJECT_PAIR.exec(line);
+  if (pair && namePairAt(pair[1]) === 0) return pair[0];
+  const masked = new RegExp(String.raw`${SUBJECT_MARK}(?:(?:p\.|pan|pani)[ \t]+)?${escapeRe(ctx.M.IMIE)}[ \t]*:[ \t]*`, 'i').exec(line);
+  return masked ? masked[0] : null;
+}
 /** Stan opieki i sprawności bez nazwy choroby („leżąca od ok. 3 mies.”, „pampersy z NFZ”, „porusza się na wózku”). */
 const RE_CARE_STATE = atStart(
-  `(?:leżąc[ay]|nietrzymani[ea]${SP}(?:moczu|stolca)|pampers${L}|pieluchomajtk${L}|odleżyn${L}|cewnik${L}|hospitalizowan${L}|splątan${L}|porusza${SP}się${SP}(?:na${SP}wózku|przy${SP}balkoniku|o${SP}kul)|na${SP}wózku${SP}inwalidzkim)${NLA}`,
+  `(?:leżąc[ay]|nietrzymani[ea]${SP}(?:moczu|stolca)|pampers${L}|pieluchomajtk${L}|odleżyn${L}|cewnik${L}|hospitalizowan${L}|splątan${L}|porusza${SP}się${SP}(?:na${SP}wózku|przy${SP}balkoniku|o${SP}kul)|na${SP}wózku(?:${SP}inwalidzkim)?|o${SP}kulach|przy${SP}balkoniku|z${SP}balkonikiem)${NLA}`,
   'i',
 );
 /**
- * Wyliczenie po etykiecie osoby: każdy człon po przecinku (poza nawiasem) z nazwą choroby, słownictwem
- * medycznym albo stanem opieki, do ogona z nazwą własną. Tylko gdy takich członów jest co najmniej dwa
+ * Wyliczenie po etykiecie osoby: każdy człon po przecinku (poza nawiasem) z nazwą choroby, lekiem
+ * albo stanem opieki, do ogona z nazwą własną. Tylko gdy takich członów jest co najmniej dwa
  * i pismo dotyczy osoby; wiersz organizacyjny („- Kierownik: proszę o raport”) i jeden człon zostają.
  */
 function maskSubjectLine(ctx: RedactCtx, line: string, near: string): string | null {
-  const head = RE_SUBJECT_LINE.exec(line);
-  if (!head || cardSignal(ctx, near) === 0) return null;
-  const body = line.slice(head[0].length);
+  if (!line.includes(':')) return null;
+  const head = subjectHead(ctx, line);
+  if (head === null || cardSignal(ctx, near) === 0) return null;
+  const body = line.slice(head.length);
   const parts: string[] = [];
   let depth = 0;
   let from = 0;
@@ -2680,21 +2728,35 @@ function maskSubjectLine(ctx: RedactCtx, line: string, near: string): string | n
     }
   }
   parts.push(body.slice(from));
+  // 2 = choroba, lek albo stan opieki; 1 = samo słownictwo medyczne („leczy się”, „hospitalizowana”);
+  // 0 = nic. Wiersz z samym słownictwem medycznym („dostarczyła zaświadczenie lekarskie, skierowanie
+  // do poradni”, „lekarz rodzinny – zmiana deklaracji POZ”) to obieg dokumentów i kontakt, a nie stan
+  // zdrowia, więc potrzebny jest choć jeden człon z chorobą, lekiem albo stanem opieki.
+  let strongParts = 0;
   const cuts = parts.map((part) => {
     const lead = /^[,\s]*/.exec(part)?.[0] ?? '';
     const rest = part.slice(lead.length);
     const cut = fieldCut(rest, true);
     const seg = rest.slice(0, cut);
     if (!seg.trim() || seg.includes(ctx.M.ZDROWIE) || mtest(RE_FIELD_NOT, seg) || mtest(RE_NEGATIVE, seg.trim())) return -1;
-    return mtest(RE_CARE_STATE, seg) || hasDisease(seg) || mtest(RE_MED_VOCAB, seg) || mtest(RE_DRUG_NAME, seg) ? lead.length + cut : -1;
+    if (mtest(RE_CARE_STATE, seg) || hasDisease(seg) || mtest(RE_DRUG_NAME, seg)) {
+      strongParts++;
+      return lead.length + cut;
+    }
+    return mtest(RE_MED_VOCAB, seg) && !mtest(RE_ADMIN_PART, seg) ? lead.length + cut : -1;
   });
-  if (cuts.filter((c) => c >= 0).length < 2) return null;
-  return head[0] + parts.map((part, i) => {
+  if (strongParts === 0 || cuts.filter((c) => c >= 0).length < 2) return null;
+  return head + parts.map((part, i) => {
     if (cuts[i] < 0) return part;
     const lead = /^[,\s]*/.exec(part)?.[0] ?? '';
     return `${lead}${ctx.hit('ZDROWIE')}${part.slice(cuts[i])}`;
   }).join('');
 }
+/** Człon notatki o dokumencie, kontakcie albo terminie („przyniesie wypis”, „termin w poradni 12.03”). */
+const RE_ADMIN_PART = nb(
+  `(?:dostarcz${L}|przynies${L}|przyniós${L}|złoż${L}|złoży${L}|odbierz${L}|odebra${L}|prosi|prośb${L}|kontakt${L}|termin${L}|umow${L}|deklaracj${L}|wniosek|wniosk${L}|zaświadczeni${L}|skierowani${L}|wypis${L}|kopi${L}|druk${L}|dokument${L}|zasił${L})${NOT_LETTER_AFTER}`,
+  'i',
+);
 /** Wiersz tabeli Markdown („| a | b |”) i wiersz „---” pod nagłówkiem. */
 const RE_MD_ROW = /^[ \t]*\|.*\|[ \t]*$/;
 const RE_MD_RULE_ROW = /^[ \t]*\|?[ \t:]*-{3,}[ \t:]*(?:\|[ \t:]*-{3,}[ \t:]*)*\|?[ \t]*$/;
@@ -2702,9 +2764,23 @@ const modeOf = (name: string): Mode =>
   mtest(RE_FIELD_HEAD, name) ? 'field' : mtest(RE_DIAG, name) ? 'diag' : mtest(RE_DRUG_HEAD, name) ? 'drug' : 'advice';
 
 /**
+ * Komórka kolumny medycznej: treść musi być daną o zdrowiu, bo te same nagłówki stoją w wykazie
+ * szkoleń i rozpatrzonych wniosków („Diagnoza | diagnoza potrzeb szkoleniowych”, „Rozpoznanie |
+ * wniosek uwzględniony”). Rozpoznanie: nazwa choroby albo kod ICD; leki: lek albo dawka; pole opisu
+ * stanu: etykieta jednoznaczna albo słownictwo medyczne w komórce. W wierszu, w którym rozpoznanie
+ * jest daną o zdrowiu (rowMed), lek spoza słownika („witamina B1, akamprozat”) też jest.
+ */
+function cellIsHealth(mode: Mode, header: string, v: string, rowMed: boolean): boolean {
+  if (mtest(RE_NEGATIVE, v) || mtest(RE_FIELD_NEGATIVE, v) || mtest(RE_FIELD_ORG, v) || mtest(RE_FIELD_NOT, v) || mtest(RE_SECTION_GENERAL, v) || RE_BLANK_FORM.test(v)) return false;
+  if (mode === 'drug') return !mtest(RE_MONEY, v) && (rowMed || mtest(RE_HAS_DOSE, v) || mtest(RE_DRUG_LINE, v) || mtest(RE_DRUG_NAME, v));
+  if (mode === 'diag') return hasDisease(v) || hasIcd(v);
+  const name = header.trim().replace(/\s+/g, ' ');
+  return rowMed || mtest(RE_FIELD_STRONG, name) || hasMedVocab(v) || mtest(RE_CARE_STATE, v);
+}
+/**
  * Kolumny tabeli Markdown z nagłówkiem medycznym („| Uczestnik | Rozpoznanie | Leki stałe |”):
- * niepusta komórka w wierszu z osobą (zakrytą przez tabelę albo z PESEL-em) to dana o zdrowiu.
- * Tabela statystyczna, cennik i wykaz programów (wiersz bez osoby) zostają.
+ * komórka z daną o zdrowiu (cellIsHealth) w wierszu z osobą. Tabela statystyczna, cennik i wykaz
+ * programów (wiersz bez osoby) zostają.
  */
 function maskTableColumns(ctx: RedactCtx, lines: string[], h: number, out: string[]): number {
   const cellsOf = (l: string): string[] => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|');
@@ -2719,23 +2795,51 @@ function maskTableColumns(ctx: RedactCtx, lines: string[], h: number, out: strin
   for (; r < lines.length && RE_MD_ROW.test(lines[r]); r++) {
     const line = lines[r];
     const cells = cellsOf(line);
-    const person = (sameLines && tableRows?.rows.has(r)) || line.includes(ctx.M.PESEL) || line.includes(ctx.M.IMIE);
+    // osoba w wierszu: zakryta przez przebieg tabeli, PESEL, maska osoby albo komórka z samym imieniem
+    // i nazwiskiem (przebieg osób idzie po zdrowiu, więc w pierwszej redakcji para jest jeszcze jawna)
+    const person =
+      (sameLines && tableRows?.rows.has(r)) || line.includes(ctx.M.PESEL) || line.includes(ctx.M.IMIE) || cells.some((c) => namePairAt(c.trim()) === 0);
     if (cells.length !== heads.length || !person) {
       out.push(line);
       continue;
     }
     const lead = /^[ \t]*\|?/.exec(line)?.[0] ?? '';
-    const trail = /\|?[ \t]*$/.exec(line)?.[0] ?? '';
+    // koniec wiersza pętlą: /\|?[ \t]*$/ na długim ciągu spacji w komórce jest kwadratowe
+    const end = trimEndLen(line, line.length);
+    const trail = line.slice(line[end - 1] === '|' ? end - 1 : end);
+    // rozpoznanie w tym wierszu: już zakryte (ponowna redakcja) albo z chorobą
+    const rowMed = cells.some((c, i) => modes[i] === 'diag' && (c.includes(ctx.M.ZDROWIE) || cellIsHealth('diag', heads[i], c.trim(), false)));
     const next = cells.map((c, i) => {
       const mode = modes[i];
       const v = c.trim();
-      if (!mode || mode === 'advice' || !v || v === ctx.M.ZDROWIE || mtest(RE_NEGATIVE, v) || mtest(RE_FIELD_NEGATIVE, v)) return c;
-      if (mode === 'drug' && mtest(RE_MONEY, v)) return c;
+      if (!mode || mode === 'advice' || !v || v.includes(ctx.M.ZDROWIE) || !cellIsHealth(mode, heads[i], v, rowMed)) return c;
       return c.replace(v, ctx.hit('ZDROWIE'));
     });
     out.push(`${lead}${next.join('|')}${trail}`);
   }
   return r - 1;
+}
+
+/** Komórka etykiety osoby w tabeli pionowej („| Imię i nazwisko | Jan Kowalski |”, „| PESEL | … |”). */
+const RE_PERSON_CELL = /^[ \t]*(?:imię[ \t]+i[ \t]+nazwisko|nazwisko[ \t]+i[ \t]+imię|imię|nazwisko|pacjent(?:ka)?|osoba|uczestni[a-ząćęłńóśźż]*|wnioskodawc[a-ząćęłńóśźż]*|pesel)(?:[ \t]+(?:pacjent|chor|ucznia|dziecka)[a-ząćęłńóśźż]*)?[ \t]*$/i;
+/**
+ * Karta osoby dla wiersza tabeli pionowej: cardSignal albo wiersz z etykietą osoby i wartością w tej
+ * samej tabeli. „Imię i nazwisko:” z dwukropkiem nie występuje w tabeli, a maska osoby pojawia się
+ * dopiero po przebiegu osób, więc bez tego pierwsza redakcja zostawiała stopień jawny, a ponowna go
+ * zakrywała.
+ */
+function verticalCard(ctx: RedactCtx, lines: string[], i: number, near: string): 0 | 1 | 2 {
+  const card = cardSignal(ctx, near);
+  if (card > 0) return card;
+  let a = i;
+  while (a > 0 && RE_MD_ROW.test(lines[a - 1])) a--;
+  for (let r = a; r < lines.length && RE_MD_ROW.test(lines[r]); r++) {
+    const cells = lines[r].trim().replace(/^\|/, '').replace(/\|$/, '').split('|');
+    const v = cells[1]?.trim() ?? '';
+    // wartość osoby: imię z wielkiej litery, numer albo maska; opis pola w specyfikacji („wymagane”) nie
+    if (cells.length >= 2 && RE_PERSON_CELL.test(cells[0]) && /[\p{Lu}\d[]/u.test(v) && !RE_BLANK_FORM.test(v)) return hasMedVocab(near) ? 2 : 1;
+  }
+  return 0;
 }
 
 /** Rozpoznania i leki w sekcjach karty. Zalecenia nie są maskowane w całości, tylko wiersze z lekiem. */
@@ -2752,9 +2856,9 @@ function maskSections(ctx: RedactCtx): void {
   let strong = false;
   const out: string[] = [];
   // Wartość z już zakrytą daną zostaje bez zmian: ponowna redakcja wyniku nie może rozszerzać masek.
-  const ownIsHealth = (m: Mode, own: string): boolean => {
-    if (own.includes(ctx.M.ZDROWIE)) return false;
-    return m === 'field' ? fieldValueIsHealth(ctx, near, own, strong) : valueIsHealth(m, own, strict, medCtx);
+  const ownIsHealth = (m: Mode, own: string, cardOf?: 0 | 1 | 2): boolean => {
+    if (own.includes(ctx.M.ZDROWIE) || mtest(RE_FIELD_ORG, own.trim())) return false;
+    return m === 'field' ? fieldValueIsHealth(ctx, near, own, strong, cardOf) : valueIsHealth(m, own, strict, medCtx);
   };
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -2794,7 +2898,8 @@ function maskSections(ctx: RedactCtx): void {
       strict = mtest(RE_STRICT_HEAD, name);
       const v = cell[3];
       const t = v.trim();
-      if (m !== 'advice' && t && cardSignal(ctx, near) > 0 && ownIsHealth(m, t)) {
+      const cardOf = verticalCard(ctx, lines, i, near);
+      if (m !== 'advice' && t && cardOf > 0 && ownIsHealth(m, t, cardOf)) {
         out.push(`${cell[1]}${v.replace(t, ctx.hit('ZDROWIE'))}${cell[4]}`);
       } else out.push(line);
       mode = null;
@@ -2899,7 +3004,7 @@ function maskSections(ctx: RedactCtx): void {
     const cardDiag = mode === 'diag' && card > 0 && isCardDiagLine(body) && (card === 2 || mtest(RE_DIAG_WORD, body));
     if (health || cardDiag) {
       const m = RE_LIST_MARK.exec(line)?.[0] ?? (/^[ \t]*/.exec(line)?.[0] ?? '');
-      const trail = /[ \t]*$/.exec(line)?.[0] ?? '';
+      const trail = line.slice(trimEndLen(line, line.length));
       out.push(`${m}${ctx.hit('ZDROWIE')}${trail}`);
       continue;
     }
@@ -4287,13 +4392,17 @@ function extendMasks(ctx: RedactCtx, mask: string): void {
   // Domknięcie maski: cyfra typu sklejona z nazwą („[SMA]2”), typ albo stopień („typu 2”, „II st.” po
   // „stopnia”), poziom kręgosłupa („na poziomie Th10”, „L4/L5”), skala z wynikiem („EDSS 6,5”), kod ICD
   // z kropką za dopowiedzeniem („, epizod obecny umiarkowany F33.1”) i sposób leczenia („leczoną insuliną”).
+  // Wyraz dopowiedzenia przed kodem ICD; numer sali, pokoju i lokalu w tym samym kształcie („sala numer
+  // B12.3”, „pokój nr A01.2”) to nie rozpoznanie.
+  const ICD_TAIL_WORD = `(?!(?:numer|nr|sal[aięy]|pokoj[ue]|pokój|pok|gabinet${L}|piętr${L}|budyn${L}|lokal${L}|bud|segment${L}|pawilon${L})${NLA})[${LO}]{3,}`;
   const reTail = new RegExp(
-    String.raw`${M}(?:\d{1,2}(?!\d)|${SP}(?:typu|stopnia)${SP}(?:\d{1,2}|[IVX]{1,4})${NOT_LETTER_AFTER}|${SP}na${SP}poziomie${SP}(?:C|Th|L|S)\d{1,2}(?:${SP0}[/–-]${SP0}(?:C|Th|L|S)?\d{1,2})?${NOT_LETTER_AFTER}|,?${SP0}(?:EDSS|NYHA|GCS|MMSE)${SP0}\d{1,2}(?:[.,]\d)?${NOT_LETTER_AFTER}|,?(?:${SP}[${LO}]{3,}){0,3}${SP}[A-TV-Z]\d{2}\.\d{1,2}${NOT_LETTER_AFTER}|${SP}(?:leczon|kontrolowan|wyrównan)${L}${SP}(?:insulin${L}|dietą|lekami|farmakologicznie|doustnie)${NOT_LETTER_AFTER}|${SP}w${SP}trakcie${SP}leczenia${NOT_LETTER_AFTER}|${SP}(?:reaktywn|pourazow|nawracając|przewlekł|wtórn|pierwotn)(?:a|ą|e|y|ej|ego|ym)${NOT_LETTER_AFTER})`,
+    String.raw`${M}(?:\d{1,2}(?!\d)|${SP}(?:typu|stopnia)${SP}(?:\d{1,2}|[IVX]{1,4})${NOT_LETTER_AFTER}|${SP}na${SP}poziomie${SP}(?:C|Th|L|S)\d{1,2}(?:${SP0}[/–-]${SP0}(?:C|Th|L|S)?\d{1,2})?${NOT_LETTER_AFTER}|,?${SP0}(?:EDSS|NYHA|GCS|MMSE)${SP0}\d{1,2}(?:[.,]\d)?${NOT_LETTER_AFTER}|,?(?:${SP}${ICD_TAIL_WORD}){0,3}${SP}[A-TV-Z]\d{2}\.\d{1,2}${NOT_LETTER_AFTER}|${SP}(?:leczon|kontrolowan|wyrównan)${L}${SP}(?:insulin${L}|dietą|lekami|farmakologicznie|doustnie)${NOT_LETTER_AFTER}|${SP}w${SP}trakcie${SP}leczenia(?:${SP}[${LO}]{2,}ego)?${NOT_LETTER_AFTER}|${SP}(?:reaktywn|pourazow|nawracając|przewlekł|wtórn|pierwotn)(?:a|ą|e|y|ej|ego|ym)${NOT_LETTER_AFTER})`,
     'g',
   );
   // Wynik w skali Barthel w wierszu z zakrytą daną („(skala Barthel 10 pkt)”, „w skali Barthel (dziś orientacyjnie
   // 15 pkt)”); przedział w kryterium („uzyskały 0–40 pkt”) i skala bez maski zostają.
-  const BARTHEL_SCORE = String.raw`(?:[${LO}]{2,}${SP}){0,3}\d{1,3}${SP}pkt\.?`;
+  // Próg w kryterium („poniżej 40 pkt”, „nie więcej niż 40 pkt”) to warunek przyjęcia, a nie wynik osoby.
+  const BARTHEL_SCORE = String.raw`(?:(?!(?:poniżej|powyżej|ponad|mniej|więcej|nie|niż|do|od|co|najmniej|najwyżej|maksymalnie|minimalnie|minimum|maksimum|przynajmniej)${NLA})[${LO}]{2,}${SP}){0,3}\d{1,3}${SP}pkt\.?`;
   const reBarthel = new RegExp(String.raw`${NLB}(?:skal[iaęą]${SP})?Barthel${L}${SP0}(?:\(${SP0}${BARTHEL_SCORE}${SP0}\)|${BARTHEL_SCORE})`, 'g');
   for (let round = 0; round < 3; round++) {
     const before = ctx.text;
