@@ -35,6 +35,24 @@ const OFFICE_FOREIGN_FIRST_NAMES =
   'priya rahul amit sanjay deepak anil sunil vijay ravi arjun rohan neha pooja anjali kavya divya ' +
   'shreya aditi ananya rajesh suresh ramesh';
 
+// Zdrobnienia w mianowniku z listy imion. Każde ma pełne imię w FIRST_NAME_DIMINUTIVES, żeby osoba
+// potwierdzona pełnym imieniem rozlała się na zdrobnienie (pilnuje test w index.test.ts).
+export const DIMINUTIVE_NAME_LIST =
+  'janek jaś tomek tomcio franek franio staś stasiek staszek michałek michaś wojtek wojtuś bartek ' +
+  'bartuś maciek maciuś piotrek piotruś krzysiek krzyś grzesiek grześ adaś jędrek jędrko jędruś olek ' +
+  'oleś romek romcio heniek henio władek stefek zbyszek zbyś mietek antek antoś benek benio gustek ' +
+  'kacperek kajtek kubuś mirek darek arek radek rafałek sławek sylwek tadek tymek tymuś wicek ' +
+  'witek zenek kamilek konradek oskarek filipek szymek szymuś dawidek damianek bronek gienek jurek ' +
+  'marecik nikodemek tobiaszek gabrielek borysek cyprianek fabianek sebastianek ksaweryk arturek ' +
+  'andrzejek ignaś leoś lucek zdzisiek zdziś czesiek józek longinek walek wawrek gieniek heniuś ' +
+  'kasia zosia basia gosia małgosia madzia ania hania asia jola renia marysia magda magdusia dorotka ' +
+  'dorka dosia kingusia natalka julka julcia ulcia wiktorka gabrysia monisia monka kamcia martusia ' +
+  'marteczka danusia danka halinka krysia kryśka jadzia wiesia stefcia bożenka tereska tesia elka ewka ' +
+  'ewelinka kaśka gośka baśka zośka agatka alcia anka hanka izabelka joasia józia karolinka lidka ' +
+  'lucynka marlenka natusia olcia olka paulinka roksanka sabinka sylwka wandzia weronka wiolka zuzia ' +
+  'zuzka jagusia kalinka klaudka kornelka michasia martunia nikolka otylka rózia tosia beatka anetka ' +
+  'aneczka emilka klarka nelka nadzia oleńka helcia';
+
 // Imiona pełne i zdrobnienia w mianowniku. Bez zdrobnień kolidujących z rzeczownikami (kuba, maks,
 // misiek, ryś), bo imię maskujemy tylko w parze z nazwiskiem albo po wyzwalaczu.
 export const POLISH_FIRST_NAMES = new Set<string>(
@@ -63,20 +81,7 @@ export const POLISH_FIRST_NAMES = new Set<string>(
     'krystian leonard iwo alojzy bruno feliks gerard konstanty maksym miron przemek roch salomon tymon tymoteusz ' +
     'pamela melania kornelia apolonia sonia tamara żaklina walentyna celina aurelia benedykt alfred edmund herbert oktawian klemens ' +
     'barbara genowefa czesław bronisław eugeniusz ' +
-    'janek jaś tomek tomcio franek franio staś stasiek staszek michałek michaś wojtek wojtuś bartek ' +
-    'bartuś maciek maciuś piotrek piotruś krzysiek krzyś grzesiek grześ adaś jędrek jędrko jędruś olek ' +
-    'oleś romek romcio heniek henio władek stefek zbyszek zbyś mietek antek antoś benek benio gustek ' +
-    'kacperek kajtek kubuś mirek darek arek radek rafałek sławek sylwek tadek tymek tymuś wicek ' +
-    'witek zenek kamilek konradek oskarek filipek szymek szymuś dawidek damianek bronek gienek jurek ' +
-    'marecik nikodemek tobiaszek gabrielek borysek cyprianek fabianek sebastianek ksaweryk arturek ' +
-    'andrzejek ignaś leoś lucek zdzisiek zdziś czesiek józek longinek walek wawrek gieniek heniuś ' +
-    'kasia zosia basia gosia małgosia madzia ania hania asia jola renia marysia magda magdusia dorotka ' +
-    'dorka dosia kingusia natalka julka julcia ulcia wiktorka gabrysia monisia monka kamcia martusia ' +
-    'marteczka danusia danka halinka krysia kryśka jadzia wiesia stefcia bożenka tereska tesia elka ewka ' +
-    'ewelinka kaśka gośka baśka zośka agatka alcia anka hanka izabelka joasia józia karolinka lidka ' +
-    'lucynka marlenka natusia olcia olka paulinka roksanka sabinka sylwka wandzia weronka wiolka zuzia ' +
-    'zuzka jagusia kalinka klaudka kornelka michasia martunia nikolka otylka rózia tosia beatka anetka ' +
-    'aneczka emilka klarka nelka nadzia oleńka helcia'
+    DIMINUTIVE_NAME_LIST
   ).split(/\s+/),
 );
 /** Dopełniacz imienia: męskiego („Jacka", „Pawła") albo żeńskiego („Anny", „Marii", „Haliny"). */
@@ -144,6 +149,11 @@ export const EXTRA_NAME_FORMS = ((): Set<string> => {
     else if (/ga$/.test(n)) add(`${n.slice(0, -2)}dze`);
     else if (/ra$/.test(n)) add(`${n.slice(0, -2)}rze`);
     else if (/da$/.test(n)) add(`${n.slice(0, -2)}dzie`);
+  }
+  // ruchome „e” przed -r: Kacper → Kacpra, Aleksander → Aleksandrowi (forma „Aleksandra” to imię żeńskie)
+  for (const n of ['kacper', 'aleksander']) {
+    const s = `${n.slice(0, -2)}r`;
+    add(`${s}a`, `${s}owi`, `${s}em`, `${s}ze`);
   }
   for (const n of ['jerzy', 'ignacy', 'konstanty', 'dionizy', 'ksawery', 'walenty', 'alojzy']) {
     const s = n.slice(0, -1);
@@ -229,14 +239,41 @@ export const FIRST_NAME_DIMINUTIVES: Record<string, string[]> = Object.fromEntri
     'mirosław:mirek mirosława:mirka radosław:radek witold:witek kacper:kacperek oskar:oskarek ' +
     'dominika:domi daniel:danielek daniela:danka,danusia danuta:danka,danusia jolanta:jola,jolka ' +
     'leszek:leszeczek magda:madzia sebastian:seba,sebek kinga:kingusia klaudia:klaudka lidia:lidka ' +
-    'zdzisława:zdzisia celina:cela,celinka'
+    'zdzisława:zdzisia celina:cela,celinka ' +
+    // zdrobnienia z listy imion, każde ze swoim pełnym imieniem (pilnuje test w index.test.ts)
+    'franciszek:franek,franio maciej:maciek,maciuś jędrzej:jędrek,jędrko,jędruś andrzej:jędrko,jędruś ' +
+    'benedykt:benek,benio gustaw:gustek kajetan:kajtek arkadiusz:arek sylwester:sylwek ' +
+    'tymoteusz:tymek,tymuś tymon:tymek,tymuś wincenty:wicek konrad:konradek dawid:dawidek damian:damianek ' +
+    'marek:marecik nikodem:nikodemek tobiasz:tobiaszek gabriel:gabrielek borys:borysek cyprian:cyprianek ' +
+    'fabian:fabianek sebastian:sebastianek ksawery:ksaweryk lucjan:lucek longin:longinek walenty:walek ' +
+    'eugeniusz:gieniek henryk:heniuś kamila:kamcia stefania:stefcia alicja:alcia aleksandra:alcia ' +
+    'izabela:izabelka izabella:izabelka marlena:marlenka roksana:roksanka sabina:sabinka wanda:wandzia ' +
+    'wioletta:wiolka,wiola jagna:jagusia jadwiga:jagusia kalina:kalinka kornelia:kornelka,nelka ' +
+    'michalina:michasia otylia:otylka róża:rózia aneta:anetka klara:klarka nadia:nadzia nadzieja:nadzia józefa:józia ' +
+    'wawrzyniec:wawrek'
   )
     .split(' ')
-    .map((e) => {
+    .reduce<[string, string[]][]>((acc, e) => {
+      // to samo pełne imię w kilku wpisach: zdrobnienia się sumują
       const [full, dims] = e.split(':');
-      return [full, dims.split(',')];
-    }),
+      const known = acc.find(([f]) => f === full);
+      if (known) known[1].push(...dims.split(',').filter((d) => !known[1].includes(d)));
+      else acc.push([full, dims.split(',')]);
+      return acc;
+    }, []),
 );
+
+let diminutiveSet: Set<string> | null = null;
+/** Czy wyraz (mianownik) to zdrobnienie imienia („jurek”, „witek”, „kasia”), a nie pełne imię. */
+export function isDiminutiveName(w: string): boolean {
+  if (!diminutiveSet) {
+    diminutiveSet = new Set(DIMINUTIVE_NAME_LIST.split(/\s+/));
+    for (const dims of Object.values(FIRST_NAME_DIMINUTIVES)) for (const d of dims) diminutiveSet.add(d);
+    // imię z własnymi zdrobnieniami („magda” → „madzia”) liczy się jako pełne
+    for (const full of Object.keys(FIRST_NAME_DIMINUTIVES)) diminutiveSet.delete(full);
+  }
+  return diminutiveSet.has(w.toLowerCase());
+}
 
 // ——— Wołacz imion (zwrot do osoby: „Panie Marku”, „Pani Ewo”, „Kasiu,”) ———
 

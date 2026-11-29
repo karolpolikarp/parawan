@@ -12,6 +12,7 @@ import {
   isValidKw,
   isValidNpwz,
 } from './index';
+import { DIMINUTIVE_NAME_LIST, FIRST_NAME_DIMINUTIVES } from './dict/names';
 import { HISTORIC_SURNAMES_GEN, historicSurnameGenitive } from './passes/person-caps-ocr';
 import { RE_ADDRESS_ANCHOR_BEFORE } from './passes/person-vocative';
 import { bestTimes, fastestMs, LIMIT_TESTU_CZASU } from './pomiar-czasu';
@@ -8221,8 +8222,8 @@ test('dom2-fix1: rola procesowa WERSALIKAMI w dopełniaczu, ulica „Jana Pawła
     ['"partyAddress":"Lubień, Jana Pawła II 30/2"', '"partyAddress":"Lubień, [ADRES]"'],
     ['city=Lubień street="Jana Pawła II 5/2"', 'city=Lubień street="[ADRES]"'],
     ['adres=Jana Pawła II 5/2', 'adres=[ADRES]'],
-    ['"Halyna Roman","hroman","","Jana Pawła II 5/2","Lubień"', '"Halyna Roman","hroman","","[ADRES]","Lubień"'],
-    ['Iryna\tRoman\tiroman\tLubień\tJana Pawła II 5/2\tuwagi', 'Iryna\tRoman\tiroman\tLubień\t[ADRES]\tuwagi'],
+    ['"Halyna Roman","hroman","","Jana Pawła II 5/2","Lubień"', `"${N}","hroman","","[ADRES]","Lubień"`],
+    ['Iryna\tRoman\tiroman\tLubień\tJana Pawła II 5/2\tuwagi', `${N}\t${N}\tiroman\tLubień\t[ADRES]\tuwagi`],
     // wieś z numerem domu nad kodem pocztowym, także na literę diakrytyczną
     ['Pan\nJan Kowalski\nŁagów 12\n26-140 Bodzentyn', `Pan\n${N}\n[ADRES]\n[KOD-POCZTOWY] [MIEJSCOWOŚĆ]`],
     ['Jan Kowalski\nŚwiniary 12\n28-100 Busko-Zdrój', `${N}\n[ADRES]\n[KOD-POCZTOWY] [MIEJSCOWOŚĆ]`],
@@ -8258,10 +8259,10 @@ test('dom2-fix1: rola procesowa WERSALIKAMI w dopełniaczu, ulica „Jana Pawła
 test('dom2-fix2: ulica „Jana Pawła II" pod etykietą WERSALIKAMI, w kluczu z numerem, w gołym CSV i kopercie; udział w tabeli; wieś-homonim w kopercie', () => {
   masked([
     // goły CSV z przecinkami bez nagłówka i komórka z kodem pocztowym między ulicą a miejscowością
-    ['Halyna Roman,hroman,,Jana Pawła II 5/2,Lubień', 'Halyna Roman,hroman,,[ADRES],Lubień'],
+    ['Halyna Roman,hroman,,Jana Pawła II 5/2,Lubień', `${N},hroman,,[ADRES],Lubień`],
     ['Jan,Kowalski,Jana Pawła II 30/2,Lubień', `Jan,${N},[ADRES],Lubień`],
-    ['"Halyna Roman","hroman","","Jana Pawła II 5/2","34-500","Lubień"', '"Halyna Roman","hroman","","[ADRES]","[KOD-POCZTOWY]","Lubień"'],
-    ['Halyna Roman;hroman;;Jana Pawła II 5/2;34-500;Lubień', 'Halyna Roman;hroman;;[ADRES];[KOD-POCZTOWY];Lubień'],
+    ['"Halyna Roman","hroman","","Jana Pawła II 5/2","34-500","Lubień"', `"${N}","hroman","","[ADRES]","[KOD-POCZTOWY]","Lubień"`],
+    ['Halyna Roman;hroman;;Jana Pawła II 5/2;34-500;Lubień', `${N};hroman;;[ADRES];[KOD-POCZTOWY];Lubień`],
     // etykiety wersalikami, „Korespondencja:", miejscowość przed przecinkiem, koperta bez kodu
     ['ZAM. Jana Pawła II 5/2', 'ZAM. [ADRES]'],
     ['ŚWIADEK ZOFIA KOWAL, ZAM. Jana Pawła II 5/2, Lubień', `ŚWIADEK ${N}, ZAM. [ADRES], Lubień`],
@@ -8315,10 +8316,10 @@ test('dom2-fix3: ulica „Jana Pawła II" z numerem w wierszu z rolą, bez lokal
     ['Spadkobierca\tAdam Nowak\tJana Pawła II 5/2\tLubień', `Spadkobierca\t${N}\t[ADRES]\tLubień`],
     ['"Nagroda";"Adam Nowak";"Jana Pawła II 5/2";"Kraków"', `"Nagroda";"${N}";"[ADRES]";"Kraków"`],
     // numer bez lokalu w CSV
-    ['Halyna Roman,hroman,,Jana Pawła II 5,Lubień', 'Halyna Roman,hroman,,[ADRES],Lubień'],
-    ['"Halyna Roman";"hroman";"";"Jana Pawła II 5";"Lubień"', '"Halyna Roman";"hroman";"";"[ADRES]";"Lubień"'],
-    ['Halyna Roman,hroman,,Jana Pawła II 5a,Lubień', 'Halyna Roman,hroman,,[ADRES],Lubień'],
-    ['Halyna Roman, hroman, , Jana Pawła II 5/2, Lubień', 'Halyna Roman, hroman, , [ADRES], Lubień'],
+    ['Halyna Roman,hroman,,Jana Pawła II 5,Lubień', `${N},hroman,,[ADRES],Lubień`],
+    ['"Halyna Roman";"hroman";"";"Jana Pawła II 5";"Lubień"', `"${N}";"hroman";"";"[ADRES]";"Lubień"`],
+    ['Halyna Roman,hroman,,Jana Pawła II 5a,Lubień', `${N},hroman,,[ADRES],Lubień`],
+    ['Halyna Roman, hroman, , Jana Pawła II 5/2, Lubień', `${N}, hroman, , [ADRES], Lubień`],
     // miejscowość przed ulicą: bez lokalu, dwuwyrazowa, wersalikami, po osobie, z kodem w nawiasie
     ['Lubień, Jana Pawła II 30', 'Lubień, [ADRES]'],
     ['Nowy Targ, Jana Pawła II 30/2', `${M}, [ADRES]`],
@@ -10584,7 +10585,7 @@ test('rozlanie osoby: samo nazwisko w odmianie, wersalikami i z inicjałem', () 
     // homograf (Sowa, Wróbel) w środku zdania i na liście po dwukropku
     [
       'Głos zabrała radna Elżbieta Sowa. Radny Kmieć poparł wniosek radnej Sowy. Wstrzymała się (1): Sowa.',
-      `Głos zabrała radna ${N}. Radny Kmieć poparł wniosek radnej ${N}. Wstrzymała się (1): ${N}.`,
+      `Głos zabrała radna ${N}. Radny ${N} poparł wniosek radnej ${N}. Wstrzymała się (1): ${N}.`,
     ],
     ['Przewodniczący udzielił głosu radnemu Tomaszowi Wróblowi. Na wniosek radnego Wróbla głosowano imiennie.', `Przewodniczący udzielił głosu radnemu ${N}. Na wniosek radnego ${N} głosowano imiennie.`],
     // inicjał imienia przed nazwiskiem i nazwisko dwuczłonowe w podpisie tabeli
@@ -14044,4 +14045,116 @@ test('Seria 3: terapia jako zajęcia, usługa, metoda terapeuty i temat zostaje 
     ['Pan Jan Kowalski sprzedaje sprzęt do magnetoterapii.', `Pan ${N} sprzedaje sprzęt do magnetoterapii.`],
     ['Pan Adam Nowak zajmuje się produkcją urządzeń do laseroterapii.', `Pan ${N} zajmuje się produkcją urządzeń do laseroterapii.`],
   ]);
+});
+
+test('osoby (seria 4): zdrobnienie, dalsza wzmianka imienia, imię rodzica, pole drugiego imienia, pseudonim', () => {
+  masked([
+    // zdrobnienie z listy imion rozlewa się z pełnego imienia
+    ['Uczeń Franciszek Kąkol ma trudności. Matka wskazała, że Franek szybko się męczy.', `Uczeń ${N} ma trudności. Matka wskazała, że ${N} szybko się męczy.`],
+    // liczba kończąca zdanie przed imieniem
+    ['Dariusz Kowalczyk jest osadzony od lipca 2024. Darek odsiaduje karę.', `${N} jest osadzony od lipca 2024. ${N} odsiaduje karę.`],
+    // świadczenie „na” osobę, nie imieniny
+    ['Ojciec opiekuje się synem Szymonem Wilkiem. Nie ma zasiłku dla opiekuna na Szymona.', `Ojciec opiekuje się synem ${N}. Nie ma zasiłku dla opiekuna na ${N}.`],
+    // wartość pola imienia w następnym wierszu
+    ['Imię:\nALISA\nNazwisko:\nKOWALCZUK\nUwagi: Alisa zasypia na lekcjach.', `Imię:\n${N}\nNazwisko:\n${N}\nUwagi: ${N} zasypia na lekcjach.`],
+    // bliska osoba spoza rodziny w wtrąceniu i dalsza wzmianka osoby z wtrącenia
+    ['Najbliższa koleżanka z klasy, Julka, potwierdziła te słowa.', `Najbliższa koleżanka z klasy, ${N}, potwierdziła te słowa.`],
+    [
+      'Fotografię wykonała wnuczka wnioskodawcy, Natalia, na jasnym tle. W lokalu przebywali: wnioskodawca, jego córka oraz Natalia.',
+      `Fotografię wykonała wnuczka wnioskodawcy, ${N}, na jasnym tle. W lokalu przebywali: wnioskodawca, jego córka oraz ${N}.`,
+    ],
+    // czat z datą w znaczniku godziny: imię małą literą po „pana”
+    [
+      '2026-10-12 21:50 Ja: przyjdzie hydraulik p. Marek\n2026-10-13 07:58 Ja: dzwonilam do pana marka\n2026-10-13 17:25 Ja: ok\n2026-10-14 09:00 Ja: ok',
+      `2026-10-12 21:50 Ja: przyjdzie hydraulik p. ${N}\n2026-10-13 07:58 Ja: dzwonilam do pana ${N}\n2026-10-13 17:25 Ja: ok\n2026-10-14 09:00 Ja: ok`,
+    ],
+    // imię rodzica po skrócie „s.”/„c.” na końcu wpisu
+    ['Leokadia Sowa, c. Stanisława, ur. 12.06.1940', `${N}, c. ${N}, ur. [DATA-URODZENIA]`],
+    ['Dariusz Kowalczyk, s. Mariana, PESEL 87110242270', `${N}, s. ${N}, PESEL [PESEL]`],
+    // pole drugiego imienia z wartością spoza słownika
+    ['06. Imię drugie: YURIIOVYCH', `06. Imię drugie: ${N}`],
+    // pseudonim w cudzysłowie i „ps.” za osobą
+    ['Oskarżony, znany w okolicy pod pseudonimem „Baryła”, przyznał się.', `Oskarżony, znany w okolicy pod pseudonimem „${N}”, przyznał się.`],
+    ['Jan Nowak ps. Baryła przyszedł.', `${N} ps. ${N} przyszedł.`],
+    // forma żony od nazwiska z pisma, rodzina w liczbie mnogiej
+    ['Irena Kowalczyk mieszka tu. Dzwoniła p. Kowalczykowa z Lipowej.', `${N} mieszka tu. Dzwoniła p. ${N} z Lipowej.`],
+    ['Nadawca: Halina Wróbel. Sąsiad twierdzi, że Wróbelowie się na niego uwzięli.', `Nadawca: ${N}. Sąsiad twierdzi, że ${N} się na niego uwzięli.`],
+    // komórka „NAZWISKO Imię” w kolumnie osób
+    [
+      'Lp.\tŚwiadczeniobiorca\tPESEL\n1\tKACZMAREK Zofia\t48021931365\n2\tMUC Weronika\t01271220368',
+      `Lp.\tŚwiadczeniobiorca\tPESEL\n1\t${N}\t[PESEL]\n2\t${N}\t[PESEL]`,
+    ],
+    // osoba z pisma zakryta, imieniny, święto, ulica i strona protokołu jawne
+    ['Mikołaj Nowak przyszedł. Kupiliśmy prezenty na Mikołaja.', `${N} przyszedł. Kupiliśmy prezenty na Mikołaja.`],
+    ['Jan Nowak przyszedł. Na imieniny na Jana kupiliśmy tort.', `${N} przyszedł. Na imieniny na Jana kupiliśmy tort.`],
+    ['Jan Nowak mieszka przy ulicy 3 Maja.', `${N} mieszka przy ulicy 3 Maja.`],
+    ['Jan Nowak, s. 15 protokołu.', `${N}, s. 15 protokołu.`],
+    ['Pani Irena Kowalczyk przyszła. Ulica Kowalczykowa jest zamknięta.', `Pani ${N} przyszła. Ulica Kowalczykowa jest zamknięta.`],
+  ]);
+  keep([
+    'Imię drugie: brak',
+    'Proces pseudonimizacji „danych” trwa.',
+    'ps. Pamiętaj o spotkaniu.',
+    'Lp\tNazwa\tKwota\n1\tPKO Anna\t500\n2\tZUS Ewa\t300',
+    'Najbliższa koleżanka z klasy potwierdziła, że Julka nocowała u niej.',
+    'Kolega Kot wrócił z wakacji.',
+  ]);
+});
+
+test('osoby (seria 4): każde zdrobnienie z listy imion ma pełne imię', () => {
+  const known = new Set(Object.values(FIRST_NAME_DIMINUTIVES).flat());
+  expect(DIMINUTIVE_NAME_LIST.split(/\s+/).filter((d) => !known.has(d))).toEqual([]);
+});
+
+test('osoby (seria 4): nazwisko równe imieniu albo zdrobnieniu w parze z imieniem', () => {
+  masked([
+    ['sporządziła mgr inż. arch. Natalia Jurek, wpisana na listę.', `sporządziła mgr inż. arch. ${N}, wpisana na listę.`],
+    ['Dzielnicowy Daniel Witek potwierdził interwencję.', `Dzielnicowy ${N} potwierdził interwencję.`],
+    ['Sąd stwierdza nabycie spadku po Stefanie Maju zmarłym w Krakowie.', `Sąd stwierdza nabycie spadku po ${N} zmarłym w Krakowie.`],
+    ['Anna Marek złożyła wniosek.', `${N} złożyła wniosek.`],
+  ]);
+  // dwa pełne imiona tej samej płci to drugie imię, nie nazwisko; wykrzyknienie zostaje
+  keep(['Anna Maria przyszła wczoraj.', 'Adam Wiktor przyszedł wczoraj.', 'Jezus Maria Józef, co za dzień!', 'Zaprosiłem Annę i Jurka.']);
+});
+
+test('osoby (seria 4): imię i „Pani” z inicjałem nazwiska', () => {
+  masked([
+    ['Szkoła zgłosiła dwoje uczniów: Kacpra W. z klasy 2b oraz Zuzannę M. z klasy 5a.', `Szkoła zgłosiła dwoje uczniów: ${N} z klasy 2b oraz ${N} z klasy 5a.`],
+    ['Pani K. twierdzi, że rzeczy syna dawno wywiezione.', `Pani ${N} twierdzi, że rzeczy syna dawno wywiezione.`],
+    ['Pan K. Nowak przyszedł.', `Pan ${N} przyszedł.`],
+  ]);
+  keep(['Kościół NMP i św. Jana B. w centrum.', 'Szkoła im. Jana P. w Krakowie.', 'Zgodnie z ust. 2 p. A. regulaminu.']);
+  // „Pani K.” dostaje pseudonim osoby z pisma, której nazwisko zaczyna się tą literą
+  expect(redactPII('Wnioskodawczyni: Irena Kowalczyk. Pani K. twierdzi, że syn wyjechał.', { pseudonyms: true }).redacted).toBe(
+    'Wnioskodawczyni: [OSOBA-A]. Pani [OSOBA-A] twierdzi, że syn wyjechał.',
+  );
+  expect(redactPII('Uczeń Kacper W. i Pani K. przyszli.', { pseudonyms: true }).redacted).toBe('Uczeń [OSOBA-A] i Pani [OSOBA-B] przyszli.');
+});
+
+test('osoby (seria 4): rola samorządowa przed nazwiskiem i lista głosowania imiennego', () => {
+  masked([
+    ['Radny Kmieć poparł wniosek.', `Radny ${N} poparł wniosek.`],
+    ['Sołtys Hajduk zwołał zebranie.', `Sołtys ${N} zwołał zebranie.`],
+    ['za (5): Anna Bielecka, Dudek, Jan Nowak, Ewa Nalepa, Jarosz', `za (5): ${N}, ${N}, ${N}, ${N}, ${N}`],
+    // mniej niż połowa pozycji to osoby: lista nie jest listą osób
+    ['Jan Nowak i Anna Kowalska byli obecni.\nza (5): Komisja Rewizyjna, Jan Nowak, Skarbnik', `${N} i ${N} byli obecni.\nza (5): Komisja Rewizyjna, ${N}, Skarbnik`],
+  ]);
+  keep(['Radny Klub Seniora zebrał się.', 'Radny Powiatu przedstawił sprawozdanie.', 'Obecni: Kraków, Tarnów, Nowy Sącz']);
+});
+
+test('osoby (seria 4): nazwa firmy jednoosobowej z nazwiskiem właściciela poza pierwszym członem', () => {
+  masked([
+    ['Patrycja Zawada prowadzi działalność pod firmą GEO-ZAWADA, NIP 5260250995.', `${N} prowadzi działalność pod firmą ${N}, NIP [NIP].`],
+    ['Kazimierz Dziedzic prowadzi działalność pod firmą Usługi Remontowo-Budowlane DZIEDZIC, NIP 5260250995.', `${N} prowadzi działalność pod firmą ${N}, NIP [NIP].`],
+    [
+      'Pan Kazimierz Dziedzic\nUsługi Remontowo-Budowlane DZIEDZIC\nZezwala się Panu Kazimierzowi Dziedzicowi, prowadzącemu działalność pod firmą Usługi Remontowo-Budowlane DZIEDZIC, na zajęcie pasa.',
+      `Pan ${N}\n${N}\nZezwala się Panu ${N}, prowadzącemu działalność pod firmą ${N}, na zajęcie pasa.`,
+    ],
+    ['Wiesław Krupa, prowadzący działalność pod firmą GEOKRUP Usługi Geodezyjne. Mapę przyjęto.', `${N}, prowadzący działalność pod firmą ${N}. Mapę przyjęto.`],
+    ['Wykonawca: Firma Handlowa „AGRO-BOR” Stanisław Bór, NIP 5260250995.', `Wykonawca: Firma Handlowa „${N}” ${N}, NIP [NIP].`],
+    // spółka i nazwa bez nazwiska osoby z pisma zostają
+    ['Jan Nowak działa pod firmą NOWAK-BUD S.A.', `${N} działa pod firmą NOWAK-BUD S.A.`],
+    ['Jan Nowak. Wykonawca: DĄB-POL, Kraków.', `${N}. Wykonawca: DĄB-POL, Kraków.`],
+  ]);
+  keep(['Wykonawca: AGRO-BOR Sp. z o.o.', 'Firma PHU KOWALSKI dostarczyła towar.']);
 });

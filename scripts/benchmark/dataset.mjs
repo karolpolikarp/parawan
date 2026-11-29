@@ -1508,6 +1508,18 @@ export function buildDataset() {
   neg('Program profilaktyki samookaleczeń dla szkół. Policja zabezpieczyła narkotyki. Dziecko pije mało wody. Złamana noga stołu do wymiany. Spółka jest w remisji od maja.', ['samookaleczeń', 'narkotyki', 'pije', 'Złamana noga', 'w remisji']);
   neg('Zgodnie z art. 90d ust. 1 ustawy uwzględnia się występowanie bezrobocia, wielodzietności, alkoholizmu lub narkomanii. Ze względu na wielodzietność stypendium ustalono w kwocie wyższej. W 2021 r. kod G20 rozpoznano u 12 tys. pacjentów.', ['alkoholizmu', 'G20']);
 
+  // Osoby (seria 4): zdrobnienie i dalsza wzmianka imienia osoby z pisma, nazwisko równe imieniu,
+  // imię i „Pani” z inicjałem, rola samorządowa, lista głosowania, imię rodzica po „s.”, pseudonim,
+  // forma żony od nazwiska i nazwa firmy jednoosobowej z nazwiskiem właściciela.
+  str('Uczeń Franciszek Kąkol szybko się męczy. Matka wskazała, że Franek nie lubi hałasu. Dariusz Kowalczyk jest osadzony od lipca 2024. Darek odsiaduje karę.', ['Franciszek Kąkol', 'Franek', 'Dariusz Kowalczyk', 'Darek'], ['od lipca 2024.', 'odsiaduje karę']);
+  str('Ojciec opiekuje się synem Szymonem Wilkiem i nie ma zasiłku dla opiekuna na Szymona. Najbliższa koleżanka z klasy, Julka, potwierdziła to.', ['Szymonem Wilkiem', 'Szymona', 'Julka'], ['zasiłku dla opiekuna na', 'koleżanka z klasy,']);
+  str('Projekt sporządziła mgr inż. arch. Natalia Jurek. Dzielnicowy Daniel Witek potwierdził interwencję. Sąd stwierdza nabycie spadku po Stefanie Maju.', ['Natalia Jurek', 'Daniel Witek', 'Stefanie Maju'], ['mgr inż. arch.', 'Dzielnicowy', 'spadku po']);
+  str('Szkoła zgłosiła uczniów: Kacpra W. z klasy 2b oraz Zuzannę M. z klasy 5a. Pani K. twierdzi, że rzeczy syna dawno wywiezione.', ['Kacpra W.', 'Zuzannę M.', 'K.'], ['z klasy 2b', 'Pani', 'twierdzi']);
+  str('Radny Kmieć poparł wniosek. Sołtys Hajduk zwołał zebranie.\nza (5): Anna Bielecka, Jan Dudek, Lenart, Ewa Nalepa, Jarosz', ['Kmieć', 'Hajduk', 'Anna Bielecka', 'Lenart', 'Jarosz'], ['Radny', 'Sołtys', 'za (5):']);
+  str('Leokadia Sowa, c. Stanisława, ur. 12.06.1940.\nImię drugie: YURIIOVYCH\nOskarżony, znany pod pseudonimem „Baryła”, przyznał się.', ['Leokadia Sowa', 'Stanisława', 'YURIIOVYCH', 'Baryła'], ['Imię drugie:', 'pod pseudonimem']);
+  str('Irena Kowalczyk mieszka na Lipowej. Dzwoniła p. Kowalczykowa z Lipowej. Kazimierz Dziedzic prowadzi działalność pod firmą Usługi Remontowo-Budowlane DZIEDZIC, NIP 5260250995. Patrycja Zawada działa pod firmą GEO-ZAWADA.', ['Irena Kowalczyk', 'Kowalczykowa', 'Kazimierz Dziedzic', 'DZIEDZIC', 'GEO-ZAWADA'], ['pod firmą']);
+  neg('Kupiliśmy prezenty na Mikołaja i tort na imieniny na Jana. Mieszka przy ulicy 3 Maja. Anna Maria przyszła. Zob. s. 15 protokołu. Kościół NMP i św. Jana B., Szkoła im. Jana P. Imię drugie: brak.', ['na Mikołaja', 'na Jana', '3 Maja', 'Anna Maria', 's. 15', 'Jana B.', 'Jana P.', 'brak']);
+  neg('Radny Klub Seniora zebrał się. Radny Powiatu przedstawił sprawozdanie. Obecni: Kraków, Tarnów, Nowy Sącz. Proces pseudonimizacji „danych” trwa. ps. Pamiętaj o spotkaniu. Firma NOWAK-BUD S.A. i AGRO-BOR Sp. z o.o.', ['Klub Seniora', 'Powiatu', 'Kraków, Tarnów', '„danych”', 'Pamiętaj', 'NOWAK-BUD S.A.', 'AGRO-BOR Sp. z o.o.']);
   // ── Kontrola spójności zbioru ──
   const ids = new Set();
   for (const c of cases) {

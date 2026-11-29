@@ -12,6 +12,29 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+- **Więcej osób zakrytych: zdrobnienia, nazwiska równe imieniu, inicjały, role samorządowe i firmy
+  jednoosobowe.** Osoba zakryta w piśmie znika też pod zdrobnieniem z listy imion („Franciszek” →
+  „Franek”, „Maciej” → „Maciek”, „Arkadiusz” → „Arek”), w zdaniu zaczętym po liczbie („od lipca
+  2024. Darek odsiaduje karę”), po „na” przy świadczeniu („zasiłek dla opiekuna na Szymona”), pod
+  formą żony („Irena Kowalczyk” → „p. Kowalczykowa”) i w liczbie mnogiej rodziny („Wróbelowie”).
+  W czacie ze znacznikami „RRRR-MM-DD GG:MM” imię małą literą po „pana” („do pana marka”) jest
+  zakrywane jak w zwykłym czacie. Nazwisko równe imieniu albo zdrobnieniu znika razem z imieniem,
+  gdy dwa wyrazy nie mogą być imionami jednej osoby: „Natalia Jurek”, „Anna Marek”, „Daniel Witek”,
+  „po Stefanie Maju”. Zakrywane są też: imię z inicjałem nazwiska („Kacpra W.”, „Zuzannę M.”),
+  „Pani K.” (z pseudonimem osoby z pisma o nazwisku na tę literę), bliska osoba w wtrąceniu
+  („koleżanka z klasy, Julka,”), wartość pola imienia w następnym wierszu („Imię:⏎ALISA”) i pola
+  „Imię drugie:”, imię rodzica po „s.” i „c.” („[osoba], c. Stanisława, ur. …”), pseudonim
+  w cudzysłowie („pod pseudonimem „Baryła””), komórka „NAZWISKO Imię” w kolumnie osób tabeli
+  („MUC Weronika”), nazwisko po roli samorządowej z czasownikiem („Radny Kmieć poparł”, „Sołtys
+  Hajduk zwołał”) i pozostałe nazwiska w liście głosowania, w której większość pozycji to już osoby
+  („za (11): …, Dudek, …, Hajduk”). Nazwa firmy jednoosobowej po „pod firmą” z nazwiskiem właściciela
+  w dowolnym miejscu znika w całości, także przy kolejnej wzmiance („GEO-ZAWADA”, „AGRO-BOR”
+  od Bór, „Usługi Remontowo-Budowlane DZIEDZIC”, „GEOKRUP Usługi Geodezyjne”). Jawne zostają:
+  imieniny i święta („prezenty na Mikołaja”, „na imieniny na Jana”), „ulica 3 Maja”, „s. 15
+  protokołu”, „Imię drugie: brak”, dwa pełne imiona tej samej płci („Anna Maria”, „Adam Wiktor”),
+  patron i święty z inicjałem („ul. Jana P.”, „św. Jana B.”), „p. A.” po numerze ustępu,
+  „pseudonimizacja”, dopisek „ps.” na początku zdania, „Radny Klub Seniora”, „Radny Powiatu”,
+  lista miejscowości po „Obecni:” i spółki („NOWAK-BUD S.A.”, „AGRO-BOR Sp. z o.o.”).
 - **Numery dokumentów i telefony zakryte w całości, także w pismach dwujęzycznych i po OCR.**
   Numer prawa jazdy po kategorii („kat. B nr AB12345”) i dłuższy numer zagraniczny
   („SMITH803057D99XY”) znika cały, bez jawnego początku albo końcówki. Telefon z zagranicznym

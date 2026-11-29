@@ -14,13 +14,13 @@ import { passLogin } from './passes/login.js';
 import { passIp, passMac, passTokens, passVin } from './passes/network.js';
 import { passAccount, passCard, passIban, passNip, passPesel, passPhone, passRegon } from './passes/numeric.js';
 import { passPersonInitialsAfterAnchor } from './passes/person-initials.js';
-import { passPersonMaidenAfterMask, passPersonMixedCase, passPersonOcrMix, passPersonOcrPair, passPersonOcrTitle, passPersonParents } from './passes/person-caps-ocr.js';
+import { passPersonMaidenAfterMask, passPersonMixedCase, passPersonOcrMix, passPersonOcrPair, passPersonOcrTitle, passPersonParents, passPersonTsvSurnameCell } from './passes/person-caps-ocr.js';
 import { passPersonKinship } from './passes/person-kin.js';
 import { passPersonPairs, passProtectFictional } from './passes/person-pairs.js';
 import { passPersonPropagate } from './passes/person-propagate.js';
 import { passPersonSpeaker } from './passes/person-speaker.js';
 import { passPersonForeignTitle, passPersonPDotName, passPersonSignature, passPersonVocative } from './passes/person-vocative.js';
-import { passPersonForeign, passPersonHomographAnchor, passPersonVietnamese, passPersonInitial, passPersonRoleComplement, passPersonSoloDict, passPersonSoloMorph, passPersonStrongTrigger, passPersonTrigger } from './passes/person-triggers.js';
+import { passPersonForeign, passPersonGivenInitial, passPersonLocalRole, passPersonNickname, passPersonVoteList, passPersonHomographAnchor, passPersonVietnamese, passPersonInitial, passPersonRoleComplement, passPersonSoloDict, passPersonSoloMorph, passPersonStrongTrigger, passPersonTrigger } from './passes/person-triggers.js';
 import { passProtectJsonEscapes, passProtectUrls } from './passes/protect.js';
 import { passCivilRecord, passProfessionalNumber, passResidenceCard } from './passes/registers.js';
 import { passDelimitedTable, passStructured } from './passes/structured.js';
@@ -191,11 +191,18 @@ function redactWith(input: string, options: RedactOptions | undefined, withProbe
   passPersonMaidenAfterMask(ctx);
   passPersonParents(ctx);
   passPersonKinship(ctx); // po rodzicach za maską: tamten przebieg zna skróty „s.” i „c.”
+  // Imię albo „Pan/Pani” z inicjałem nazwiska („Kacpra W.”, „Pani K.”): po osobach, bo „Pani K.”
+  // bierze maskę osoby zakrytej w piśmie.
+  passPersonGivenInitial(ctx);
+  passPersonTsvSurnameCell(ctx); // „MUC Weronika” w kolumnie z maskami osób
+  passPersonNickname(ctx); // pseudonim w cudzysłowie albo po „ps.” za maską osoby
+  passPersonLocalRole(ctx); // „Radny Kmieć poparł”, lista „za (11): …” z osobami
   passPersonInitialsAfterAnchor(ctx); // po osobach, przed finalizePersons: relabelPersons numeruje też te maski
   // Osoba potwierdzona pewną kotwicą (para, „Pan/Pani”, pole) zakryta też w innych wzmiankach: samo
   // nazwisko, samo imię i zdrobnienie, inicjały, login. Po wszystkich przebiegach osobowych, bo nasiona
   // czyta z ich masek; przed finalizePersons, który domyka imię przy masce i numeruje etykiety.
   passPersonPropagate(ctx);
+  passPersonVoteList(ctx); // „za (11): [..], Dudek, [..]”: po rozlaniu widać, które pozycje to osoby
 
   // Faza 5: domknięcia osób, stabilna numeracja, przywrócenie URL-i i ucieczek
   finalizePersons(ctx);

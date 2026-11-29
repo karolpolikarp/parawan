@@ -319,7 +319,7 @@ function maskFlatFormFields(
 // skrótu może stać w etykiecie („Data ur.:", „Nr tel.:").
 const RE_TAB_CELL_LABEL = /^[ ]*(?:\d{1,2}[.)][ ]*)?\p{L}(?:[\p{L} ()]|\.(?=[ ]*[\p{L}:])){0,40}:/u;
 // Etykieta imienia, także drugiego i imienia rodzica.
-const FIRST_NAME_LABEL_SRC = String.raw`(?:pierwsze[ ]+|drugie[ ]+)?imi[eę](?:[ ]+(?:ojca|matki))?`;
+const FIRST_NAME_LABEL_SRC = String.raw`(?:pierwsze[ ]+|drugie[ ]+)?imi[eę](?:[ ]+(?:pierwsze|drugie))?(?:[ ]+(?:ojca|matki))?`;
 // Etykieta bez dwukropka w osobnej komórce („Imię⇥Adam⇥Nazwisko⇥Nowak"): zamknięta lista etykiet
 // osobowych i identyfikatorów.
 const RE_TAB_BARE_LABEL = new RegExp(
@@ -328,7 +328,7 @@ const RE_TAB_BARE_LABEL = new RegExp(
 );
 const RE_TAB_FIRST_NAME_LABEL = new RegExp(String.raw`^[ ]*${FIRST_NAME_LABEL_SRC}[ ]*$`, 'iu');
 // Etykieta własnego imienia osoby z wiersza (bez imion rodziców).
-const RE_OWN_FIRST_NAME_LABEL = /^(?:pierwsze[ ]+|drugie[ ]+)?imi[eę]$/iu;
+const RE_OWN_FIRST_NAME_LABEL = /^(?:pierwsze[ ]+|drugie[ ]+)?imi[eę](?:[ ]+(?:pierwsze|drugie))?$/iu;
 // Komórka „etykieta wartość" bez dwukropka („Data ur. 03.04.1980", „PESEL 44051401359") to osobne pole.
 // Tylko etykiety identyfikatorów, bo „Imię Jan" bywa nagłówkiem prozy.
 const RE_TAB_LABEL_VALUE = /^[ ]*(?:data[ ]+ur(?:\.|odzenia)|pesel|nip|tel(?:\.|efon)|nr[ ]+tel(?:\.|efonu)?)[ ]+[\p{L}\d]/iu;

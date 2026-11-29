@@ -8,7 +8,17 @@ import type { RedactCtx } from '../context.js';
 import { FOREIGN_GIVEN_NAMES, isFirstNameGenitive, isFirstNameLike, WESTERN_GIVEN_NAMES } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { precededByEponym } from '../guards/eponyms.js';
-import { inBiblicalSentence, isDeclinedNominativeName, KIN_SRC, kinCaseAgrees, kinHeadOk, kinIsPluralNominative, kinIsReligiousOrFolkTitle } from '../guards/kinship.js';
+import {
+  inBiblicalSentence,
+  isDeclinedNominativeName,
+  isSocialNoun,
+  KIN_SRC,
+  kinCaseAgrees,
+  kinHeadOk,
+  kinIsPluralNominative,
+  kinIsReligiousOrFolkTitle,
+  SOCIAL_SRC,
+} from '../guards/kinship.js';
 import { LEGAL_ENTITY_WORDS, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { firstNameLemmas } from './person-propagate.js';
 
@@ -36,7 +46,7 @@ const motherGenitive = (w: string): boolean =>
 // Rzeczownik bywa też etykietą z dwukropkiem albo myślnikiem, jak w formularzach i notatkach
 // („Dzieci: Oliwia i Filip”, „Syn: Piotr, ur. 2015”, „dzieci – Oliwia”).
 const RE_KIN_NAME = new RegExp(
-  `(?<![${NM_BOUND}])(${KIN_SRC})((?:[ \\t]+[a-ząćęłńóśźż]{2,15})?[ \\t]*,[ \\t]+|[ \\t]*:[ \\t]{1,8}|[ \\t]+[–—-][ \\t]+|[ \\t]+)(${CAP_WORD})(?![${NM_BOUND}0-9])`,
+  `(?<![${NM_BOUND}])(${KIN_SRC}|${SOCIAL_SRC})((?:[ \\t]+[a-ząćęłńóśźż]{1,15}){0,2}[ \\t]*,[ \\t]+|[ \\t]*:[ \\t]{1,8}|[ \\t]+[–—-][ \\t]+|[ \\t]+)(${CAP_WORD})(?![${NM_BOUND}0-9])`,
   'g',
 );
 const RE_LABEL_SEP = /[:–—-]/;
@@ -108,6 +118,8 @@ export function passPersonKinship(ctx: RedactCtx): void {
     const before = t.slice(Math.max(0, m.index - 40), m.index);
     const ok =
       !!key &&
+      // bliska osoba spoza rodziny („koleżanka z klasy, Julka,”) tylko w wtrąceniu z przecinkiem
+      (sep.includes(',') || !isSocialNoun(kin)) &&
       kinHeadOk(t, m.index, kin) &&
       // „synowi Marek kupił”, „dzieciom Mikołaj przyniósł”: imię w mianowniku to podmiot, nie krewny
       kinCaseAgrees(kin, name) &&

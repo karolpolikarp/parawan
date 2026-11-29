@@ -1,6 +1,6 @@
 // Ostatnia faza: domknięcia masek osób (imię, inicjał, ogon przeniesienia), stabilna numeracja
 // etykiet, przywrócenie URL-i i ucieczek JSON, cudzysłowy wokół masek w dokumencie JSON i własne maski.
-import { HOMOGRAPH_SURNAMES, isGeoAdjective, looksLikeSurname, NON_SURNAME_ADJ, normalizeSurnameKey, surnameBase, surnameShaped } from '../surnames.js';
+import { foldAscii, HOMOGRAPH_SURNAMES, isGeoAdjective, looksLikeSurname, NON_SURNAME_ADJ, normalizeSurnameKey, surnameBase, surnameShaped } from '../surnames.js';
 import { CAP_WORD, ESC_WS, LIST_BULLET, NM_BOUND, PERSON_MASK_SRC, PL_LO, PL_UP, RE_CHAR_LU } from '../charset.js';
 import { indexToLetters, JSON_ESC_FROM_PUA, JSON_ESC_PUA, JSON_ESC_PUA_EOL, JSON_ESC_TO_PUA, lettersToIndex, MAIDEN_D_SENTINEL, RE_URL_SENTINEL, type RedactCtx } from '../context.js';
 import { COLLIDING_NAME_FORMS, isFirstNameGenitive, isFirstNameLike, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
@@ -484,6 +484,69 @@ const RE_FIRM_ANCHOR_BEFORE = /(?:(?<!\p{L})pod[ \t]+(?:firmą|nazwą)[ \t]*:?|(
 const FIRM_TRADE_WORDS =
   'BUD|BUDEX|BUDMEX|TRANS|TRANSPORT|SPED|POL|POLEX|MED|MEDIC|MET|METAL|STAL|STOL|DREW|DREX|SERWIS|SERVICE|HANDEL|EXPORT|IMPORT|IMPEX|EX|AUTO|MOTO|CAR|CARS|GAZ|TERM|TERMO|ELEKTRO|ELEKTRYK|ENERGO|INSTAL|DACH|DOM|PLAST|TECH|TECHNIK|SYSTEM|KOMP|NET|SOFT|MAX|LUX|PRINT|FARM|FARMA|AGRO|EKO|GRAF|FOTO|DENT|OPTYK|MEBLE|MEBEL|OKNA|PAK|LOG|TRADE|GROUP|PROJEKT|GEO|KONSULT|CONSULTING|LEX|TAX';
 const RE_FIRM_TRADE_LAST = new RegExp(`(?:^|-)(?:${FIRM_TRADE_WORDS})(?:U|EM|OWI|IE|ZIE|A|Y|ACH|AMI|OM|ÓW)?$`, 'u');
+const RE_FIRM_TRADE_WORD = new RegExp(`^(?:${FIRM_TRADE_WORDS})(?:U|EM|OWI|IE|ZIE|A|Y|ACH|AMI|OM|ÓW)?$`, 'u');
+// Człon branżowy sklejony z nazwiskiem bez łącznika („GEOKRUP” od Krupy, „KOWALBUD”).
+const RE_GLUED_TRADE_FIRST = new RegExp(`^(?:${FIRM_TRADE_WORDS})([${PL_UP}]{4,})$`, 'u');
+const RE_GLUED_TRADE_LAST = new RegExp(`^([${PL_UP}]{4,})(?:${FIRM_TRADE_WORDS})$`, 'u');
+/**
+ * Klucz zamaskowanego nazwiska równego wyrazowi po zdjęciu ogonków („BOR” = Bór, „ZAWADA” = Zawada)
+ * albo null. `glued`: także rdzeń nazwiska (od czterech liter) sklejony z członem branżowym („GEOKRUP”).
+ */
+function foldedSurnameKey(ctx: RedactCtx, word: string, glued = false): string | null {
+  const keys = new Map<string, string>();
+  for (const k of ctx.maskedSurnames) if (k.length >= 3) keys.set(foldAscii(k), k);
+  const w = foldAscii(normalizeSurnameKey(word));
+  if (w.length >= 3 && keys.has(w)) return keys.get(w) ?? null;
+  if (!glued) return null;
+  const root = foldAscii((RE_GLUED_TRADE_FIRST.exec(word) ?? RE_GLUED_TRADE_LAST.exec(word))?.[1]?.toLowerCase() ?? '');
+  if (root.length < 4) return null;
+  for (const [f, k] of keys) if (f.startsWith(root) && f.length - root.length <= 1) return k;
+  return null;
+}
+// Nazwa firmy po „pod firmą/nazwą”: wyrazy z wielkiej litery do przecinka, kropki, „NIP”, maski albo
+// końca wiersza („pod firmą Usługi Remontowo-Budowlane DZIEDZIC, NIP”, „pod firmą GEOKRUP Usługi Geodezyjne.”).
+const RE_ANCHORED_FIRM_NAME = new RegExp(
+  `((?<![${NM_BOUND}])pod[ \\t]+(?:firmą|nazwą)[ \\t]*:?[ \\t]*(?:\\r?\\n[ \\t]*)?)([„"«]?)([${PL_UP}][${PL_UP}${PL_LO}-]*(?:[ \\t]+[${PL_UP}][${PL_UP}${PL_LO}-]*){0,5})([”"»]?)`,
+  'gu',
+);
+/**
+ * Nazwa firmy jednoosobowej po „pod firmą” z nazwiskiem zakrytej osoby w dowolnym miejscu, także bez
+ * łącznika („Usługi Remontowo-Budowlane DZIEDZIC”, „GEOKRUP Usługi Geodezyjne”): cała nazwa wchodzi do
+ * maski właściciela, a jej kolejne wzmianki w piśmie też. Spółki zostają (forma prawna za nazwą).
+ */
+const RE_LEGAL_FORM_IN_NAME = /(?<!\p{L})(?:sp\.|sp[ \t]+z|spółk|s\.[ \t]?[ac]\.|sa(?!\p{L})|s\.?k\.?a\.?(?!\p{L}))/iu;
+function absorbAnchoredFirmName(ctx: RedactCtx): void {
+  if (!ctx.maskedSurnames.size || !/pod[ \t]+(?:firmą|nazwą)/u.test(ctx.text)) return;
+  const known = new Map<string, string>();
+  ctx.text = ctx.text.replace(RE_ANCHORED_FIRM_NAME, (m, head: string, open: string, name: string, close: string, offset: number, t: string) => {
+    const end = offset + m.length;
+    // spółka: forma prawna za nazwą albo w niej („NOWAK-BUD S.A.”, „Lis Sp. z o.o.”)
+    const nameAt = offset + head.length + open.length;
+    if (RE_LEGAL_FORM_AFTER.test(t.slice(end, end + 20)) || RE_LEGAL_FORM_IN_NAME.test(t.slice(nameAt, end + 12))) return m;
+    let key: string | null = null;
+    for (const w of name.split(/[ \t]+/)) {
+      for (const part of w.split('-')) {
+        if (part.length < 3) continue;
+        // wyraz z wielkiej litery spoza wersalików to nazwisko tylko w całości („Kowalski”), człon nazwy
+        // pisany zwykle („Usługi”, „Remontowo”) nie bywa nazwiskiem z pisma
+        key = foldedSurnameKey(ctx, part, part === part.toUpperCase());
+        if (key) break;
+      }
+      if (key) break;
+    }
+    if (!key) return m;
+    const owner = ctx.personMask(key);
+    known.set(name, owner);
+    ctx.bump('IMIE');
+    return `${head}${open}${owner}${close}`;
+  });
+  for (const [name, owner] of known) {
+    ctx.text = ctx.text.replace(new RegExp(`(?<![${NM_BOUND}-])${escapeRe(name)}(?![${NM_BOUND}-])`, 'gu'), () => {
+      ctx.bump('IMIE');
+      return owner;
+    });
+  }
+}
 // Końcówka odmiany ostatniego członu: kolejne wzmianki rozpoznanej nazwy bywają odmienione.
 const RE_FIRM_INFLECTION = /(?:U|EM|OWI|IE|ZIE|A|Y|ACH|AMI|OM|ÓW)$/u;
 // Słowo „spółka” tuż przed nazwą albo forma prawna za nią („Sp. z o.o.”, „S.A.”): to spółka, nie firma
@@ -548,9 +611,18 @@ function absorbOwnerFirmName(ctx: RedactCtx): void {
     RE_FIRM_TOKEN,
     (m, open: string, firm: string, close: string, sp: string | undefined, mask: string | undefined, offset: number, t: string) => {
       if (companies.has(base(firm))) return m;
-      const key = firmHeadSurname(ctx, firm.split(FIRM_SEP)[0], mask, t.slice(0, offset));
-      if (!key) return m;
-      if (!RE_FIRM_TRADE_LAST.test(norm(firm)) && !RE_FIRM_ANCHOR_BEFORE.test(t.slice(Math.max(0, offset - 60), offset))) return m;
+      const members = firm.split(FIRM_SEP);
+      const anchored = RE_FIRM_ANCHOR_BEFORE.test(t.slice(Math.max(0, offset - 60), offset));
+      let key = firmHeadSurname(ctx, members[0], mask, t.slice(0, offset)) ?? foldedSurnameKey(ctx, members[0]);
+      if (!key) {
+        // Nazwisko w dalszym członie za członem branżowym („GEO-ZAWADA”, „AGRO-BOR”): wszystkie
+        // pozostałe człony branżowe, a do tego kotwica firmy albo właściciel tuż za nazwą.
+        if (!anchored && !mask) return m;
+        for (let i = 1; i < members.length && !key; i++) {
+          if (members.every((p, j) => j === i || RE_FIRM_TRADE_WORD.test(p))) key = firmHeadSurname(ctx, members[i], mask, t.slice(0, offset)) ?? foldedSurnameKey(ctx, members[i]);
+        }
+        if (!key) return m;
+      } else if (!RE_FIRM_TRADE_LAST.test(norm(firm)) && !anchored) return m;
       const owner = ctx.personMask(key);
       known.set(base(firm), owner);
       if (mask && !open && !close && owner === mask) return mask;
@@ -584,6 +656,7 @@ export function finalizePersons(ctx: RedactCtx): void {
   closeListEntries(ctx);
   absorbInitialsAndParticles(ctx);
   absorbOwnerFirmName(ctx);
+  absorbAnchoredFirmName(ctx);
   relabelPersons(ctx);
 }
 
