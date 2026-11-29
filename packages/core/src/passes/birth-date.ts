@@ -1,11 +1,17 @@
 // Data urodzenia: maskowana tylko za jawną kotwicą („ur.”, etykieta, imiesłów, „urodził się”).
-import { CITY_RUN, MONTHS_GEN } from '../charset.js';
+import { CITY_RUN, DATE_EN_SRC, MONTHS_GEN } from '../charset.js';
 import { maskAfterLabel, type RedactCtx } from '../context.js';
 import { isFirstNameGenitive, isFirstNameLike } from '../dict/names.js';
 import { BIRTH_COMBO, birthVerbAboutPerson } from '../guards/birth.js';
 
-const BIRTH_DATE_SRC = String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:[IVX]{1,4}|${MONTHS_GEN})\s+\d{4}`;
+const BIRTH_DATE_SRC = String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:[IVX]{1,4}|${MONTHS_GEN})\s+\d{4}|${DATE_EN_SRC}`;
 const BIRTH_DATA_LABEL = String.raw`data\s+(?:urodzenia|urodz\.|ur\.)`;
+// Angielskie odpowiedniki etykiety z pism dwujęzycznych. „DOB” tylko przed dwukropkiem, bo bez
+// niego to też skrót w innym znaczeniu.
+const BIRTH_LABEL_EN = String.raw`date[ \t]+of[ \t]+birth|birth[ \t]*date|d\.o\.b\.|dob(?=[ \t]*:)`;
+// „born” mówi o osobie, chyba że tuż przed nim stoi rzecz albo zwierzę („the project was born on …”).
+const RE_BORN_THING_BEFORE =
+  /(?<!\p{L})(?:project|company|idea|initiative|concept|business|brand|band|festival|movement|tradition|programme|program|campaign|organi[sz]ation|foundation|association|firm|startup|start-up|plan|event|calf|foal|puppy|kitten|animal|dog|cat|horse)s?(?!\p{L})/iu;
 const BIRTH_LABEL_PAREN = String.raw`\([^()\n]{1,40}\)`;
 // Etykieta z dopełnieniem musi mieć dwukropek albo myślnik, bo bez nich to proza („Data urodzenia pacjenta
 // w systemie uzupełniono 14.03.2024”). Imiesłów tylko w liczbie pojedynczej (liczba mnoga to
@@ -13,7 +19,7 @@ const BIRTH_LABEL_PAREN = String.raw`\([^()\n]{1,40}\)`;
 const RE_BIRTH_LABELED = new RegExp(
   String.raw`\b(${BIRTH_DATA_LABEL}(?:[ \t]+[a-ząćęłńóśźż]{2,}(?:a|y|i|ego|ej)){1,2}(?=[ \t]*(?:${BIRTH_LABEL_PAREN}[ \t]*)?[:\-–—])` +
     String.raw`|urodzi(?:ł(?:a|am|em|aś|eś|o|y|i)?|liśmy|łyśmy|liście|łyście)[ \t]+się` +
-    String.raw`|ur\.|urodz\.|urodzon(?:ego|emu|ej|ym|y|a|ą)|urodzeni[ae]|${BIRTH_DATA_LABEL})` +
+    String.raw`|ur\.|urodz\.|urodzon(?:ego|emu|ej|ym|y|a|ą)|urodzeni[ae]|${BIRTH_DATA_LABEL}|${BIRTH_LABEL_EN}|born(?:[ \t]+on)?)` +
     String.raw`((?:[ \t]*${BIRTH_LABEL_PAREN})?(?:\s+(?:dnia|w\s+dniu))?[\s:.,\-–—]*)(${BIRTH_DATE_SRC})`,
   'gi',
 );
@@ -156,6 +162,13 @@ export function passBirthDate(ctx: RedactCtx): void {
       if (year && +year < 1900) return m;
     }
     if (/^urodzonym$/i.test(kw) && birthPluralDativeBefore(str.slice(Math.max(0, offset - 50), offset))) return m;
+    if (/^born/i.test(kw)) {
+      // Jak przy „urodził się”: biogram sprzed 1900 r. i podmiot-rzecz w trzech wyrazach przed „born”.
+      const year = /(\d{4})$/.exec(d)?.[1];
+      if (year && +year < 1900) return m;
+      const near = str.slice(Math.max(0, offset - 60), offset).split(/[ \t\n]+/).filter(Boolean).slice(-3).join(' ');
+      if (RE_BORN_THING_BEFORE.test(near)) return m;
+    }
     return `${kw}${sep}${ctx.hit('DATA-UR')}`;
   });
   ctx.text = ctx.text.replace(RE_BIRTH_NOUN, (m, kw: string, mid: string, d: string, offset: number, str: string) => {

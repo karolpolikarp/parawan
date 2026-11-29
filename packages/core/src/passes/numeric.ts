@@ -55,6 +55,10 @@ function ibanMaskEnd(m: string, c: number, after: string): number {
 const HARD_SPACES = '\\u00A0\\u2007\\u202F';
 const NUM_WS = `[ ${HARD_SPACES}]`;
 const RE_HARD_SPACE = new RegExp(`[${HARD_SPACES}]`, 'g');
+// Łamanie wiersza w numerze (zawinięta kolumna, OCR): odstępy, opcjonalny łącznik przenoszenia albo
+// „|” przed końcem wiersza i wcięcie nowego („3803028-⏎   4237”). Bez niejednoznacznych odstępów
+// obok siebie, żeby długi ciąg spacji nie dawał czasu kwadratowego.
+const NUM_BREAK_NL = String.raw`[ \t]*(?:[-|][ \t]*)?\r?\n[ \t]*`;
 /** Kopia z twardymi spacjami zamienionymi na zwykłe. Długość ta sama, więc indeksy cięcia
  *  liczone na kopii (ibanCut, ibanMaskEnd) pasują do oryginału. */
 const plainSpaces = (s: string): string => s.replace(RE_HARD_SPACE, ' ');
@@ -85,18 +89,32 @@ const spacedLabeledRe = (kw: string, value: string): RegExp =>
 
 // Etykieta konta także w złożeniach („mikrorachunek", „subkonto") i z kwalifikatorem przed numerem
 // („rachunek podatkowy", „konto bankowe:"). Maska mimo złej sumy, bo numer bywa z literówką.
+// Numer rachunku może przejść przez jedno łamanie wiersza (zawinięta kolumna, OCR); warunki w nrbBreakOk.
+const NRB_DIGITS = `(?:\\d(?:${NUM_WS}|${NUM_BREAK_NL})?){25}\\d`;
 const RE_ACCOUNT_LABELED = new RegExp(
   `(?<![\\p{L}])((?:mikro)?rachun(?:ek|ku|kiem)|(?:sub)?kont(?:o|a|em)|koncie|iban)(?![\\p{L}])` +
     `(${LABEL_WORDS}[\\s:.-]*)` +
-    `((?:\\d${NUM_WS}?){25}\\d|\\d{2}(?:-\\d{4}){6})(?!${NUM_WS}?\\d|-\\d)`,
+    `(${NRB_DIGITS}|\\d{2}(?:-\\d{4}){6})(?!${NUM_WS}?\\d|-\\d)`,
   'giu',
 );
 // NRB bez etykiety. Łącznik tylko w grupowaniu 2-4-4-4-4-4-4: „Konto księgowe 201-01-001-0002-…"
 // czy numer zamówienia też mają 26 cyfr.
 const RE_NRB_BARE = new RegExp(
-  `(?<!\\d${NUM_WS}?|\\d-)(?:\\bPL${NUM_WS}?)?(?:(?:\\d${NUM_WS}?){25}\\d|\\d{2}(?:-\\d{4}){6})(?!${NUM_WS}?\\d|-\\d)`,
+  `(?<!\\d${NUM_WS}?|\\d-)(?:\\bPL${NUM_WS}?)?(?:${NRB_DIGITS}|\\d{2}(?:-\\d{4}){6})(?!${NUM_WS}?\\d|-\\d)`,
   'g',
 );
+const RE_NRB_GROUPED = new RegExp(`^(?:PL${NUM_WS}?)?\\d{2}(?:${NUM_WS}?\\d{4}){6}$`);
+/**
+ * Numer złamany końcem wiersza („82 1940 1076 2003 1716⏎7123 4312”) to rachunek tylko przy jednym
+ * łamaniu, grupowaniu NRB po złączeniu wierszy (2 cyfry i grupy po 4, łamanie na granicy grupy)
+ * i poprawnej sumie mod-97, także po etykiecie: dwa wiersze kolumny liczb to inaczej dwie liczby.
+ */
+function nrbBreakOk(val: string): boolean {
+  if (!val.includes('\n')) return true;
+  if (countOf(val, '\n') > 1) return false;
+  const joined = val.replace(/[ \t]*(?:[-|][ \t]*)?\r?\n[ \t]*/, ' ');
+  return RE_NRB_GROUPED.test(joined) && isValidIban('PL' + joined.replace(/\D/g, ''));
+}
 // Etykieta konta + wartość w formacie IBAN. Bez flagi „i", bo wartość ma być wersalikami jak realny
 // IBAN i nie może wciągnąć małych liter następnego słowa; stąd warianty etykiety wyliczone jawnie.
 // Gałąź PL dopuszcza spację po „PL" i do 4 nadmiarowych cyfr (literówka, patrz ibanMaskEnd), nadmiar
@@ -111,9 +129,10 @@ export function passAccount(ctx: RedactCtx): void {
   if (!ctx.on('NR-KONTA')) return;
   // Rachunek urzędu przy jego nazwie („na rachunek Gminy Firlej nr …”) zostaje jawny pod sentinelem.
   const office = (str: string, start: number, val: string): boolean => institutionAccountAt(str, start, start + val.length, ctx.personProbe);
-  ctx.text = ctx.text.replace(RE_ACCOUNT_LABELED, (_m, kw: string, sep: string, val: string, offset: number, str: string) =>
-    office(str, offset + kw.length + sep.length, val) ? `${kw}${sep}${protectSpan(ctx, val)}` : `${kw}${sep}${ctx.hit('NR-KONTA')}`,
-  );
+  ctx.text = ctx.text.replace(RE_ACCOUNT_LABELED, (m, kw: string, sep: string, val: string, offset: number, str: string) => {
+    if (!nrbBreakOk(val)) return m;
+    return office(str, offset + kw.length + sep.length, val) ? `${kw}${sep}${protectSpan(ctx, val)}` : `${kw}${sep}${ctx.hit('NR-KONTA')}`;
+  });
   // Etykieta + format IBAN: maska nawet przy złej sumie mod-97.
   ctx.text = ctx.text.replace(
     RE_ACCOUNT_IBAN_LABELED,
@@ -127,6 +146,7 @@ export function passAccount(ctx: RedactCtx): void {
   );
   // Bez etykiety tylko z poprawną sumą. Prefiks „PL" idzie pod maskę razem z numerem.
   ctx.text = ctx.text.replace(RE_NRB_BARE, (m, offset: number, str: string) => {
+    if (!nrbBreakOk(m)) return m;
     if (isValidIban('PL' + m.replace(/^PL/, ''))) {
       if (office(str, offset, m)) return protectSpan(ctx, m);
       return ctx.hit('NR-KONTA');
@@ -137,7 +157,7 @@ export function passAccount(ctx: RedactCtx): void {
 
 const RE_PESEL_LABELED = labeledRe('pesel', String.raw`\d{11}`);
 // Grupy mogą przejść przez jedno łamanie wiersza (zawinięta kolumna); warunki w maskSpacedAfterLabel.
-const RE_PESEL_SPACED = spacedLabeledRe('pesel', String.raw`\d(?:(?:[ \t|-]{0,3}|[ \t]*\r?\n[ \t]*)\d){10}`);
+const RE_PESEL_SPACED = spacedLabeledRe('pesel', String.raw`\d(?:(?:[ \t|-]{0,3}|${NUM_BREAK_NL})\d){10}`);
 export function passPesel(ctx: RedactCtx): void {
   if (!ctx.on('PESEL')) return;
   ctx.text = ctx.text.replace(/(?<![\dA-Za-z])\d{11}(?![\d])/g, (m, offset: number) => {
@@ -223,6 +243,7 @@ function maskSpacedAfterLabel(
   type: PiiType,
   valid: (d: string) => boolean,
   keep?: (off: number, str: string) => boolean,
+  breakNeedsSum = false,
 ): void {
   ctx.text = ctx.text.replace(re, (m, kw: string, sep: string, val: string, off: number, str: string) => {
     if (keep?.(off + kw.length + sep.length, str)) return m;
@@ -233,11 +254,12 @@ function maskSpacedAfterLabel(
     if (!/[ \t|\n-]/.test(core)) return m;
     const d = core.replace(/\D/g, '');
     // Najwyżej jedno łamanie wiersza. Przy złej sumie tylko wtedy, gdy grupy w nowej linii same
-    // domykają wiersz („PESEL: 851 103⏎142 84"), a nie otwierają innego pola z liczbą.
+    // domykają wiersz („PESEL: 851 103⏎142 84"), a nie otwierają innego pola z liczbą. NIP i REGON
+    // przez łamanie wiersza zawsze z poprawną sumą (`breakNeedsSum`).
     if (core.includes('\n')) {
       if (countOf(core, '\n') > 1) return m;
       const tailEnds = /^[ \t]*(?:\r?\n|$)/.test(str.slice(off + m.length));
-      if (!valid(d) && !tailEnds) return m;
+      if (!valid(d) && (breakNeedsSum || !tailEnds)) return m;
     }
     const grouped = /^\d{2,}(?:(?:[ -]|[ \t]*\r?\n[ \t]*)\d{2,})+$/.test(core);
     if (!grouped && !valid(d)) return m;
@@ -251,7 +273,7 @@ const NIP_VALUE = `(?:PL${NIP_SEP}?)?(?:\\d{3}${NIP_SEP}\\d{3}${NIP_SEP}\\d{2}${
 const RE_NIP = new RegExp(`(?<![\\d])${NIP_VALUE}(?![\\d])`, 'g');
 const RE_NIP_LABELED = labeledRe('nip', NIP_VALUE);
 // Inne grupowanie albo cyfry w kratkach („NIP: 5 2 6 0 2 5 0 2 7 4").
-const RE_NIP_SPACED = spacedLabeledRe('nip', String.raw`(?:PL[- ]?)?\d(?:[ \t|-]{0,3}\d){9}`);
+const RE_NIP_SPACED = spacedLabeledRe('nip', String.raw`(?:PL[- ]?)?\d(?:(?:[ \t|-]{0,3}|${NUM_BREAK_NL})\d){9}`);
 // NIP i REGON instytucji tuż za jej nazwą i adresem („Gminą Miasta Sanoka, Rynek 1, 38-500 Sanok,
 // NIP …”, „Urzędem Miejskim w Kórniku, pl. …, NIP …, REGON …”) zostają jawne: to dane podmiotu,
 // które urzędnik przepisuje do odpowiedzi. Firma osoby i osoba przed numerem dalej pod maską.
@@ -275,11 +297,14 @@ export function passNip(ctx: RedactCtx): void {
   });
   // Silna etykieta: maska mimo złej sumy.
   maskLabeledUnlessInstitution(ctx, RE_NIP_LABELED, 'NIP');
-  maskSpacedAfterLabel(ctx, RE_NIP_SPACED, 'NIP', isValidNip, keep);
+  maskSpacedAfterLabel(ctx, RE_NIP_SPACED, 'NIP', isValidNip, keep, true);
 }
 
 const RE_REGON_LABELED = labeledRe('regon', String.raw`\d{14}|\d{9}`);
-const RE_REGON_SPACED = spacedLabeledRe('regon', String.raw`\d(?:[ \t|-]{0,3}\d){13}|\d(?:[ \t|-]{0,3}\d){8}`);
+const RE_REGON_SPACED = spacedLabeledRe(
+  'regon',
+  String.raw`\d(?:(?:[ \t|-]{0,3}|${NUM_BREAK_NL})\d){13}|\d(?:(?:[ \t|-]{0,3}|${NUM_BREAK_NL})\d){8}`,
+);
 export function passRegon(ctx: RedactCtx): void {
   if (!ctx.on('REGON')) return;
   // Bez etykiety tylko 14 cyfr z poprawną sumą; 9 cyfr wymaga etykiety.
@@ -292,7 +317,7 @@ export function passRegon(ctx: RedactCtx): void {
   });
   // Silna etykieta: 9 lub 14 cyfr, maska mimo złej sumy.
   maskLabeledUnlessInstitution(ctx, RE_REGON_LABELED, 'REGON');
-  maskSpacedAfterLabel(ctx, RE_REGON_SPACED, 'REGON', (d) => (d.length === 14 ? isValidRegon14(d) : isValidRegon9(d)), keep);
+  maskSpacedAfterLabel(ctx, RE_REGON_SPACED, 'REGON', (d) => (d.length === 14 ? isValidRegon14(d) : isValidRegon9(d)), keep, true);
 }
 
 // Karta tylko z kontekstem karty: Luhn z prefiksem sieci przechodzi też dla IMEI, EAN, numerów
@@ -385,8 +410,13 @@ const PHONE_CONTACT_REQUEST =
 const PHONE_CONTACT_POD =
   String.raw`(?:${PHONE_CONTACT_REQUEST}(?:,?[ \t]+(?:${PHONE_CONTACT_GAP}|${PHONE_CONTACT_ADDR})){0,4}|${PHONE_CONTACT_HEAD}(?:,?[ \t]+${PHONE_CONTACT_GAP}){0,4})` +
   String.raw`,?[ \t]+pod[ \t]+(?:${PHONE_CONTACT_ADJ}[ \t]+)?(?:numer(?:em|u|ami)?|nr\.?)(?:[ \t]+telefonu)?(?=[\s:])`;
+// Zaimek dzierżawczy przed „nr” w notatce i czacie („mój nr 698 555 112”, „jej nr …”): to numer
+// osoby, a „nr” bez zaimka zostaje dla strażnika odwołań („art. 5 nr …”, „nowy nr … nadano sprawie”).
+// Bez „nasz/wasz/ich”: tak pisze instytucja o numerze rachunku, sprawy albo umowy.
+const PHONE_POSSESSIVE = String.raw`(?:m[oó]j|tw[oó]j|jej|jego|sw[oó]j|prywatny)[ \t]+nr\.?`;
+const RE_PHONE_KW_POSSESSIVE = new RegExp(`^${PHONE_POSSESSIVE}$`, 'i');
 const PHONE_ANCHOR =
-  `${PHONE_CONTACT_POD}|` +
+  `${PHONE_CONTACT_POD}|${PHONE_POSSESSIVE}|` +
   '(?:tel(?:;[A-Za-z-]{1,20}(?:=[A-Za-z0-9,-]{1,40})?){1,4}(?=:))|' +
   String.raw`(?:te[li]\.?|telefon(?:u|y|em|ie)?|nr te[li]\.?|fax|faks)(?:(?:[ \t]+${PHONE_GAP_WORD}\.?)?[ \t]+${PHONE_GAP_WORD}(?:\.|[ \t]*(?=:)))?` +
   String.raw`|telefon(?:\w|[ąćęłńóśźż]){0,6}|kom\.?|komór(?:k(?:\w|[ąćęłńóśźż]){1,5}|ce)|kontakt\w{0,4}|(?:tele)?phone|mobile|mob\.?|gsm` +
@@ -551,6 +581,65 @@ const RE_PHONE_INTL = /(?<![\d])(\([ \t]?)?((?:\+|00)[\s]?48(?:[ \t]?\(0\))?(?:[
 // (bez tabulatora) albo łącznik, bo kolumna liczb i komórki TSV skleiłyby się w jeden „telefon".
 const RE_PHONE_BARE =
   /(?<![\d.])(?:\(\d{2}\)[ \t]?\d{3}[ \t-]?\d{2}[ \t-]?\d{2}|\d{3}[ \u00A0\u2009\u202F-]?\d{3}[ \u00A0\u2009\u202F-]?\d{3})(?!\.?\d)/g;
+/*
+ * Numer z zagranicznym kodem kraju („+44 113 496 0215”, „+49 1512 3456789”, „(+31) 6 4127 3390”).
+ * Okna 9 cyfr trybów krajowych go nie obejmują, więc maskuje go osobny tryb w całości, razem z kodem
+ * kraju. Kody z planu numeracji E.164 bez „48” (ten bierze tryb prefiksowy). Zbiór nie ma kodu, który
+ * byłby początkiem innego, więc podział „+CC” jest jednoznaczny. Grupa cyfr bierze wszystkie cyfry
+ * do separatora, żeby dopasowanie nie dzieliło ciągu cyfr na wiele sposobów.
+ */
+const PHONE_FOREIGN_CC =
+  '1|7|20|27|3[0-469]|4[013-79]|5[1-8]|6[0-6]|8[1246]|9[0-58]|35[0-9]|37[0-9]|38[0-35-79]|42[013]|97[0-7]|99[2-8]';
+const RE_PHONE_FOREIGN = new RegExp(
+  String.raw`(?<![\p{L}\d+])(\((?=[ \t]?(?:\+|00)))?((?:\+|00)[ \t]?(?!48)(?:${PHONE_FOREIGN_CC})\)?)((?:[ \t]?\(0\))?(?:[ \t.-]{0,2}\(?\d{1,14}(?!\d)\)?){1,7})`,
+  'gu',
+);
+// Kotwica telefonu tuż przed numerem, w tym samym wierszu (te same kotwice i wypełniacze co w trybie
+// kotwicowym).
+const RE_PHONE_ANCHOR_BEFORE = new RegExp(
+  String.raw`\b(?:${PHONE_ANCHOR})(?:\s+(?:${PHONE_KIND_WORD}|telefoniczn\w+|pod|numer\w*)|(?:[ \t]*[:.])?[ \t]+(?:nr(?:\.|(?!\.))|na))*[ \t:.=-]*\(?$`,
+  'i',
+);
+// Słowo sprawozdania finansowego tuż przed liczbą ze znakiem („Saldo: +31 600 412 000”, „Zmiana r/r:
+// +12 345 678”): plus to znak zmiany, nie prefiks numeru.
+const RE_PHONE_FOREIGN_FINANCE_BEFORE =
+  /(?<!\p{L})(?:sald|bilans|zmian|wynik|różnic|wzrost|spad|przyrost|kwot|wartoś|zysk|strat|przych|koszt|dynamik|r\/r|rdr|yoy|balance|change|total)/iu;
+const RE_PHONE_FOREIGN_OFFICE_BEFORE =
+  /(?<!\p{L})(?:biur(?:o|a|ze|em)|office|siedzib\p{L}*|central(?:a|i|ę)|sekretariat\p{L}*|headquarters|HQ|recepcj\p{L}*|reception|infolini\p{L}*|hotline|helpdesk|ambasad\p{L}*|embassy|konsulat\p{L}*|consulate|oddział\p{L}*|branch)(?!\p{L})/iu;
+/**
+ * Bez kotwicy numer musi wyglądać na telefon: plus (nie „00”), co najmniej 10 cyfr razem z kodem kraju,
+ * grupy rozdzielone odstępem albo łącznikiem (bez kropek: „+52.2297 21.0122” to współrzędne), a nie
+ * same trójki cyfr, które są zapisem tysięcy („+31 600 412 000”). Liczba w komórce tabeli, przy walucie,
+ * procencie albo po słowie z wyniku finansowego to zmiana wartości. Z kotwicą („tel.”, „pod numerem”,
+ * „phone”) wystarcza 9–15 cyfr (E.164) i brak waluty za numerem.
+ */
+function maskForeignPhones(ctx: RedactCtx): void {
+  ctx.text = ctx.text.replace(RE_PHONE_FOREIGN, (m, open: string | undefined, head: string, rest: string, offset: number, str: string) => {
+    const end = offset + m.length;
+    const after = str.slice(end, end + 16);
+    if (/^[.,]\d/.test(after)) return m;
+    const digits = (head + rest).replace(/\D/g, '').replace(/^00/, '');
+    if (digits.length < 9 || digits.length > 15) return m;
+    if (RE_PHONE_AMOUNT_AFTER.test(after) || RE_PHONE_ZL_AFTER.test(after) || /^[ \t]*(?:%|°|proc)/.test(after)) return m;
+    const before = str.slice(Math.max(0, offset - 160), offset);
+    const line = before.slice(before.lastIndexOf('\n') + 1);
+    // Numer biura, centrali albo placówki („Biuro w Berlinie: +49 …”, „London office: +44 …”) to
+    // kontakt instytucji, jawny jak numer urzędu w trybach krajowych. Tylko w tym samym zdaniu tuż
+    // przed numerem: „out of the office … My colleague Ms Vogt (+49 …)” to numer osoby.
+    const near = line.slice(-50);
+    if (RE_PHONE_FOREIGN_OFFICE_BEFORE.test(near.slice(Math.max(near.lastIndexOf('. '), near.lastIndexOf('; ')) + 1))) return m;
+    if (!RE_PHONE_ANCHOR_BEFORE.test(line)) {
+      if (!head.startsWith('+') || digits.length < 10 || rest.includes('.')) return m;
+      if (!/\d\)?[ \t-]+\(?\d/.test(rest) || /^(?:[ \t]+\d{3})+$/.test(rest)) return m;
+      if (RE_PHONE_AMOUNT_BEFORE.test(line.slice(-16)) || /[|\t][ \t]*$/.test(line)) return m;
+      if (RE_PHONE_FOREIGN_FINANCE_BEFORE.test(line.slice(-30))) return m;
+    } else if (head.startsWith('00') && precededByLegalRef(str, offset + (open ?? '').length)) return m;
+    ctx.bump('TELEFON');
+    const o = open ?? '';
+    const num = head + rest;
+    return (o && countOf(num, ')') > countOf(num, '(') ? '' : o) + ctx.M.TELEFON;
+  });
+}
 /** Numer krajowy z cyframi telefonu (bez „48”, „0048” i zera), do porównania wystąpień. */
 const nationalDigits = (d: string): string => (d.length > 9 ? d.slice(-9) : d);
 export function passPhone(ctx: RedactCtx): void {
@@ -592,7 +681,7 @@ export function passPhone(ctx: RedactCtx): void {
     // Maska objęłaby tylko część numeru albo numer, który telefonem nie jest, więc zostaje cały.
     if (podAnchor && /^[ \t-]?\d/.test(str.slice(offset + m.length, offset + m.length + 2))) return m;
     if (podAnchor && parts.some((p) => /^0\d{8}$/.test(p.replace(/\D/g, '')))) return m;
-    if (/^komór/i.test(kw) || RE_PHONE_KW_WEAK.test(kw) || podAnchor) {
+    if (/^komór/i.test(kw) || RE_PHONE_KW_WEAK.test(kw) || podAnchor || RE_PHONE_KW_POSSESSIVE.test(kw)) {
       const after = str.slice(offset + m.length, offset + m.length + 16);
       if ((RE_PHONE_AMOUNT_AFTER.test(after) || RE_PHONE_ZL_AFTER.test(after)) && !RE_CURRENCY_BEFORE_NUMBER.test(after)) return m;
     }
@@ -622,6 +711,7 @@ export function passPhone(ctx: RedactCtx): void {
     const unbalanced = countOf(num, ')') > countOf(num, '(');
     return (unbalanced ? '' : o) + ctx.M.TELEFON;
   });
+  maskForeignPhones(ctx);
   // Tryb bez kontekstu; strażniki kwot, identyfikatorów i etykiet nie-telefonu wyżej.
   ctx.text = ctx.text.replace(RE_PHONE_BARE, (m, offset: number) => {
     if (bareKept(ctx.text, offset, m)) return m;
@@ -635,6 +725,9 @@ export function passPhone(ctx: RedactCtx): void {
  */
 const bareKept = windowMemo(48, 16, (text, offset, m) => {
   if (precededByLegalRef(text, offset) || precededByNonPhoneLabel(text, offset)) return true;
+  // Liczba ze znakiem („Saldo: +31 600 412 000”): numer z kodem kraju wziął już maskForeignPhones,
+  // więc to, co zostało za „+CC ”, jest kwotą albo zmianą wartości. Maska wzięłaby tylko ogon.
+  if (/(?<![\d+])\+[ \t]?\d{1,3}[ \t]$/.test(text.slice(Math.max(0, offset - 7), offset))) return true;
   const d = m.replace(/\D/g, '');
   // 800/801 to wyłącznie infolinie firm: nie ma strefy geograficznej ani zakresu komórkowego 80.
   if (d.startsWith('0') || /^80[01]/.test(d)) return true;

@@ -60,7 +60,7 @@ const RE_PASSPORT_GAP = docGapRe(String.raw`${ci('paszport')}\p{L}*|${ci('dokume
 const RE_KRS_GAP = docGapRe(String.raw`KRS|${ci('krajow')}\p{L}*[ \t]+${ci('rejestr')}\p{L}*[ \t]+${ci('sądow')}\p{L}*`, String.raw`\d{10}(?!\d)`, 120);
 const RE_DRIVER_LICENSE_GAP = docGapRe(
   String.raw`${ci('praw')}(?:${ci('o')}|${ci('a')}|${ci('em')}|${ci('ie')})[ \t]+${ci('jazdy')}`,
-  String.raw`(?=[A-Za-z0-9/-]*\d)[A-Za-z0-9]{4,15}(?:[/-][A-Za-z0-9]{1,6}){0,3}(?![\p{L}\d/-])`,
+  String.raw`(?=[A-Za-z0-9/-]*\d)[A-Za-z0-9]{4,20}(?:[/-][A-Za-z0-9]{1,6}){0,3}(?![\p{L}\d/-])`,
 );
 /*
  * „nr” należy do kotwicy dokumentu tylko wtedy, gdy wtrącenie kończy się tym, co opisuje sam dokument:
@@ -73,7 +73,7 @@ const RE_DRIVER_LICENSE_GAP = docGapRe(
  */
 // „seria i numer” należy do numeru dokumentu
 const RE_DOC_GAP_SERIES_TAIL = /(?<!\p{L})seri[aiięą](?:[ \t]+i)?[ \t]*$/iu;
-const RE_DOC_GAP_END_CATEGORY = /(?<!\p{L})(?:[Kk]at\.?|[Kk]ategori\p{L}*)[ \t]*[A-DT][M1E]?E?(?:[ \t]*(?:,|i|oraz|\+)[ \t]*[A-DT][M1E]?E?)*[ \t,:]*$/u;
+const RE_DOC_GAP_END_CATEGORY = /(?<!\p{L})(?:[Kk]at\.?|[Kk]ategori\p{L}*)[ \t]*[A-DT][M1E]?E?(?:[ \t]*(?:,|i|oraz|\+)[ \t]*[A-DT][M1E]?E?|[ \t]*\+[ \t]*E)*[ \t,:]*$/u;
 const RE_DOC_GAP_END_PAREN = /\)[ \t,:–-]*$/u;
 // Czas przeszły („okazał”, „przedstawiła”, „okazali”), imiesłów przysłówkowy („okazując”) albo
 // przymiotnikowy („wydane”, „zatrzymany”, „okazanym”), zawsze z przecinkiem przed „nr”.
@@ -98,9 +98,17 @@ const RE_DOC_GAP_PLACE = new RegExp(
   String.raw`(?<!\p{L})(?:pok[oó]j\p{L}*|sal(?:a|i|ę|ą|e|ach)|stanowisk\p{L}*|okien\p{L}*|okn(?:o|a|ie|em)|kas(?:a|y|ie|ę|ą)|budyn\p{L}*|gmach\p{L}*|pawilon\p{L}*|referat\p{L}*|sekcj\p{L}*|zesp[oó][lł]\p{L}*|skrytk\p{L}*|skrzyn\p{L}*|załącznik\p{L}*|rozdział\p{L}*|kancelari\p{L}*|biur(?:o|a|ze|em|ach)|punkt(?:u|em|cie|y|ów)?(?![ \t]+paszport)|lokal(?:u|em)?|piętr\p{L}*|parter\p{L}*|gabinet\p{L}*|sekretariat\p{L}*|dziennik\p{L}*|hol(?:u|em)?|korytarz\p{L}*|kabin\p{L}*|boks\p{L}*|sektor\p{L}*|klatk\p{L}*|wejści\p{L}*|bram(?:a|ie|y|ą)|kanał\p{L}*|lini(?:a|i|ę|ą))(?!\p{L})`,
   'iu',
 );
-function docGapEndsOk(gapWithLink: string): boolean {
+// Kraj wydania przymiotnikiem („paszport ukraiński nr …”, „prawo jazdy brytyjskie nr …”): całe
+// wtrącenie to jeden przymiotnik na -ski/-cki/-dzki w dowolnym przypadku.
+const RE_DOC_GAP_NATIONALITY = /^[ \t]*\p{Ll}{2,}(?:sk|ck|dzk)(?:i|a|ie|iego|iej|im|imi|ą)[ \t]*$/u;
+// Kraj wydania w dopełniaczu („paszport Republiki Białorusi nr …”, „Federacji Rosyjskiej”): od
+// jednego do trzech wyrazów wielką literą, bez cyfr i interpunkcji. Tylko przy dokumencie o ścisłym
+// kształcie numeru (dowód, paszport), bo numer prawa jazdy ma kształt numeru pokoju czy wydziału.
+const RE_DOC_GAP_COUNTRY_GEN = /^[ \t]*\p{Lu}\p{Ll}+(?:[ \t]+\p{Lu}\p{Ll}+){0,2}[ \t]*$/u;
+function docGapEndsOk(gapWithLink: string, countryWords = false): boolean {
   const g = gapWithLink.replace(RE_DOC_GAP_LINK_TAIL, '').replace(RE_DOC_GAP_SERIES_TAIL, '');
   if (!/\p{L}/u.test(g)) return true;
+  if (RE_DOC_GAP_NATIONALITY.test(g) || (countryWords && RE_DOC_GAP_COUNTRY_GEN.test(g))) return true;
   if (RE_DOC_GAP_END_PAREN.test(g) || RE_DOC_GAP_END_CATEGORY.test(g)) return true;
   const verb = RE_DOC_GAP_END_VERB.exec(g);
   if (verb && !RE_DOC_GAP_VERB_NOUN.test(verb[1])) {
@@ -120,19 +128,30 @@ function docGapEndsOk(gapWithLink: string): boolean {
   const toks = auth[1].split(/[ \t,]+/).filter(Boolean);
   return toks.length > 0 && /^\p{Lu}/u.test(toks[toks.length - 1]) && toks.every((t) => RE_AUTHORITY_TOKEN.test(t));
 }
-function maskDocAfterGap(ctx: RedactCtx, re: RegExp, type: PiiType, other = RE_DOC_GAP_OTHER): void {
+function maskDocAfterGap(ctx: RedactCtx, re: RegExp, type: PiiType, other = RE_DOC_GAP_OTHER, countryWords = false): void {
   ctx.text = ctx.text.replace(re, (m, kw: string, gap: string, _v: string, offset: number, str: string) => {
     if (RE_DOC_GAP_PLACE.test(gap)) return m;
-    if (!docGapEndsOk(gap)) return m;
+    if (!docGapEndsOk(gap, countryWords)) return m;
     if (other.test(gap.replace(RE_DOC_GAP_LINK_TAIL, ''))) return m;
     if (RE_DOC_LAW_BEFORE.test(str.slice(Math.max(0, offset - 30), offset))) return m;
     return `${kw}${gap}${ctx.hit(type)}`;
   });
 }
 
+/**
+ * Ogólne pole formularza „Seria i numer dokumentu:” (też „… tożsamości”, „Numer dokumentu
+ * tożsamości:”) nie mówi, jaki to dokument, więc rodzaj wynika z kształtu wartości: trzy litery
+ * i sześć cyfr to dowód, dwie litery i siedem cyfr paszport. Tylko z dwukropkiem i bez innego słowa
+ * po „dokumentu” („Seria i numer dokumentu dostawy: WZ1234567” to dokument magazynowy).
+ */
+const DOC_SERIES_FIELD = String.raw`(?<!\p{L})((?:${ci('seria')}[ \t]+${ci('i')}[ \t]+${ci('numer')}|${ci('numer')}[ \t]+${ci('i')}[ \t]+${ci('seria')})[ \t]+${ci('dokumentu')}(?:[ \t]+${ci('tożsamości')})?|${ci('numer')}[ \t]+${ci('dokumentu')}[ \t]+${ci('tożsamości')})([ \t]*:[ \t]*)`;
+const RE_DOC_SERIES_FIELD_ID = new RegExp(String.raw`${DOC_SERIES_FIELD}([A-Z]{3}[ -]?\d{6})(?![\p{L}\d])`, 'gu');
+const RE_DOC_SERIES_FIELD_PASSPORT = new RegExp(String.raw`${DOC_SERIES_FIELD}([A-Z]{2}[ -]?\d{7})(?![\p{L}\d])`, 'gu');
+
 // Dowód osobisty: 3 litery + 6 cyfr.
 export function passIdCard(ctx: RedactCtx): void {
   if (!ctx.on('DOWOD')) return;
+  maskAfterLabel(ctx, RE_DOC_SERIES_FIELD_ID, 'DOWOD');
   // Seria i numer rozdzielone „nr" albo przecinkiem, jak w aktach notarialnych („dowodem osobistym
   // serii ABA nr 300000"). Osobny przebieg, bo wstawka „nr" w ogólnym wzorcu łapałaby słowa
   // („dowód osobisty wydany pod nr 123456"). Kotwica wymaga „seri…" tuż za dokumentem tożsamości.
@@ -154,12 +173,13 @@ export function passIdCard(ctx: RedactCtx): void {
     if (!isValidDowod(m)) return m;
     return ctx.hit('DOWOD');
   });
-  maskDocAfterGap(ctx, RE_ID_CARD_GAP, 'DOWOD');
+  maskDocAfterGap(ctx, RE_ID_CARD_GAP, 'DOWOD', RE_DOC_GAP_OTHER, true);
 }
 
 // Paszport: 2 litery + 7 cyfr, tylko z kontekstem.
 export function passPassport(ctx: RedactCtx): void {
   if (!ctx.on('PASZPORT')) return;
+  maskAfterLabel(ctx, RE_DOC_SERIES_FIELD_PASSPORT, 'PASZPORT');
   maskSeriesNumber(
     ctx,
     /\b((?:paszport\w*|dokument\w*\s+podróży)\s+seri[aiięą][ \t]+)([A-Za-z]{2}),?[ \t]*(?:(?:nr\.?|numer)[ \t]*)?(\d{7})(?!\d)/gi,
@@ -170,7 +190,7 @@ export function passPassport(ctx: RedactCtx): void {
     /\b((?:paszport\w*|dokument\w*\s+podróży|nr\s+paszportu|numer\s+paszportu)(?:\s+(?:nr\.?|numer(?:ze|em|u)?|seri[aiięą]|o|i))*)([\s:.=-]*)([A-Za-z]{2}[\s-]?\d{7})(?!\d)/gi,
     'PASZPORT',
   );
-  maskDocAfterGap(ctx, RE_PASSPORT_GAP, 'PASZPORT');
+  maskDocAfterGap(ctx, RE_PASSPORT_GAP, 'PASZPORT', RE_DOC_GAP_OTHER, true);
 }
 
 // KRS: 10 cyfr, tylko z etykietą, bo numer nie ma publicznej sumy kontrolnej. Etykieta wraca
@@ -182,12 +202,21 @@ export function passKrs(ctx: RedactCtx): void {
 }
 
 // Prawo jazdy: tylko z kontekstem, numer w całości razem z separatorami „/" i „-".
+//
+// Kategoria to zamknięty zbiór symboli z granicą za nim („AM”, „B1”, „C1E”, „T”), bo dowolne
+// „[ABCDEMT]{1,2}\d?” zjadało początek numeru („nr AB12345” dawało „AB1[PRAWO-JAZDY]”). Numer ma
+// prawą granicę: dłuższy token (zagraniczny numer w całości, „SMITH803057D99XY”) idzie pod maskę
+// cały albo wcale. Dopowiedzenie w nawiasie („Prawo jazdy (brytyjskie): …”) tylko z dwukropkiem
+// albo „nr” za nim, bo „Prawo jazdy (kopia) 2 szt.” to opis załącznika.
+const DL_CATEGORY = '(?:AM|A1|A2|B1|BE|C1E|C1|CE|D1E|D1|DE|[ABCDT])(?![A-Za-z0-9])';
+const DL_VALUE = String.raw`(?=[A-Za-z0-9/-]*\d)[A-Za-z0-9]{4,20}(?:[/-][A-Za-z0-9]{1,6}){0,3}(?![\p{L}\d/-])`;
+const RE_DRIVER_LICENSE = new RegExp(
+  String.raw`\b((?:(?:nr|numer)\s+)?(?:praw(?:o|a|em|ie)\s+jazdy|driving\s+licen[cs]e|driver'?s\s+licen[cs]e)(?:[ \t]*\([^()\n\d]{1,40}\)(?=[ \t]*(?::|nr|numer|no\.)))?(?:\s+(?:nr\.?|numer(?:u|ze|em)?|no\.?|number|seri[ai]|kat\.?|kategori[ai]|categor(?:y|ies)|o|${DL_CATEGORY})|[ \t]*,[ \t]*${DL_CATEGORY}|[ \t]*\+[ \t]*(?:E(?![A-Za-z0-9])|${DL_CATEGORY}))*[\s:=.-]*)(${DL_VALUE})`,
+  'giu',
+);
 export function passDriverLicense(ctx: RedactCtx): void {
   if (!ctx.on('PRAWO-JAZDY')) return;
-  ctx.text = ctx.text.replace(
-    /\b((?:(?:nr|numer)\s+)?praw(?:o|a|em|ie)\s+jazdy(?:\s+(?:nr\.?|numer(?:u|ze|em)?|seri[ai]|kat\.?|kategori[ai]|o|[ABCDEMT]{1,2}\d?))*[\s:=.-]*)((?=[A-Za-z0-9/-]*\d)[A-Za-z0-9]{4,15}(?:[/-][A-Za-z0-9]{1,6}){0,3})/gi,
-    maskKeepPrefix(ctx, 'PRAWO-JAZDY'),
-  );
+  ctx.text = ctx.text.replace(RE_DRIVER_LICENSE, maskKeepPrefix(ctx, 'PRAWO-JAZDY'));
   maskDocAfterGap(ctx, RE_DRIVER_LICENSE_GAP, 'PRAWO-JAZDY');
 }
 
@@ -204,7 +233,7 @@ export function passDriverLicense(ctx: RedactCtx): void {
 const PLATE_MODEL_PART = String.raw`[ \t]+(?![A-Z]{2,3}[\s-]?\d[A-Z0-9]{3,4}\b)(?:[A-ZĄĆĘŁŃÓŚŹŻ](?=[\w-]*[a-ząćęłńóśźż])[\w-]*|(?=[\w-]*\d)[A-Z0-9][\w-]*)`;
 // Rdzeń kotwicy z polską końcówką („pojazdów", „przyczepą"), bo „\w" nie obejmuje „ó" ani „ą".
 const RE_PLATE_VEHICLE = new RegExp(
-  String.raw`\b([Pp]ojazd[a-ząćęłńóśźż]*|[Ss]amoch[oó]d[a-ząćęłńóśźż]*|[Mm]otocykl[a-ząćęłńóśźż]*|[Mm]otorower[a-ząćęłńóśźż]*|[Cc]iągnik[a-ząćęłńóśźż]*|[Pp]rzyczep[a-ząćęłńóśźż]*|[Nn]aczep[a-ząćęłńóśźż]*|[Aa]ut(?:o|a|em|u|om|ami|ach)|[Pp]arking\w*|[Zz]aparkowan\w*)(?![A-Za-ząćęłńóśźż])((?:\s+(?:o|nr\.?|numerze|siodłow\w+|ciężarow\w+|osobow\w+|dostawcz\w+|specjaln\w+|wolnobieżn\w+))*(?:\s+(?:marki\s+[A-ZĄĆĘŁŃÓŚŹŻ][\w-]*(?:${PLATE_MODEL_PART}){0,2}|typu\s+[A-ZĄĆĘŁŃÓŚŹŻ][\w-]*)(?=[\s:=.-]))?(?:\s+[a-ząćęłńóśźż]{1,15}){0,3}[\s:=.-]*)(${PLATE_NOT_ACRONYM}[A-Z]{2,3}[\s-]?\d[A-Z0-9]{3,4})\b(?![/-]\d)${PLATE_NOT_UNIT}`,
+  String.raw`\b([Pp]ojazd[a-ząćęłńóśźż]*|[Ss]amoch[oó]d[a-ząćęłńóśźż]*|[Mm]otocykl[a-ząćęłńóśźż]*|[Mm]otorower[a-ząćęłńóśźż]*|[Cc]iągnik[a-ząćęłńóśźż]*|[Pp]rzyczep[a-ząćęłńóśźż]*|[Nn]aczep[a-ząćęłńóśźż]*|[Aa]ut(?:o|a|em|u|om|ami|ach)|[Pp]arking\w*|[Zz]aparkowan\w*|[Tt]rucks?|[Tt]railers?|[Ll]orr(?:y|ies)|[Vv]ehicles?|[Cc]ars?)(?![A-Za-ząćęłńóśźż])((?:\s+(?:o|nr\.?|numerze|siodłow\w+|ciężarow\w+|osobow\w+|dostawcz\w+|specjaln\w+|wolnobieżn\w+))*(?:\s+(?:marki\s+[A-ZĄĆĘŁŃÓŚŹŻ][\w-]*(?:${PLATE_MODEL_PART}){0,2}|typu\s+[A-ZĄĆĘŁŃÓŚŹŻ][\w-]*)(?=[\s:=.-]))?(?:\s+[a-ząćęłńóśźż]{1,15}){0,3}[\s:=.-]*)(${PLATE_NOT_ACRONYM}[A-Z]{2,3}[\s-]?\d[A-Z0-9]{3,4})\b(?![/-]\d)${PLATE_NOT_UNIT}`,
   'g',
 );
 const RE_PLATE_AFTER_MODEL = new RegExp(`(?:^|\\s)marki\\s+[A-ZĄĆĘŁŃÓŚŹŻ][\\w-]*${PLATE_MODEL_PART}`);
@@ -240,8 +269,15 @@ export function passPlate(ctx: RedactCtx): void {
   // przeskakuje do kolejnego wiersza. Druga gałąź wartości to układ „WPI KC27" (litera na początku
   // numeru), którego lookahead cyfry w pierwszych 6 znakach nie widzi.
   ctx.text = ctx.text.replace(
-    /\b((?:nr\s+rej\w*|nr\.\s*rej(?:estracyjn\w*|estr)?\b|numer\s+rej\w*|numer\w+\s+rej(?:estracyjn\w*|estracj\w*|estr)?\b|rejestracyjn\w*|tablic\w*)(?:(?:\.\s*|\s+)(?:nr\.?|numer\w*|pojazdu|poj\.|sam\.|rej\w*|o|pod|to|sprawcy|kierowcy|właściciela|poszkodowanego|samoch[oó]d\w*|naczep\w*|przyczep\w*|ciągnik\w*|motocykl\w*|motorower\w*|aut[aoy]?\b|autobus\w*|autokar\w*|bus[aeuy]?\b|ci[eę][zż]ar[oó]w\w*|osobow\w*|dostawcz\w*|siodłow\w*)){0,3}(?:[ \t:=.-]*\|[ \t]*|[\s:=.-]*))((?=[A-Z0-9\s-]{0,5}\d)[A-Z]{2,3}[\s-]?[A-Z0-9]{4,5}|[A-Z]{3}[\s-][A-Z]{2}\d{2})\b/gi,
+    /\b((?:nr\s+rej\w*|nr\.\s*rej(?:estracyjn\w*|estr)?\b|numer\s+rej\w*|numer\w+\s+rej(?:estracyjn\w*|estracj\w*|estr)?\b|rejestracyjn\w*|tablic\w*|registration(?:\s+(?:number|no\.?))?|reg\.\s*no\.?|(?:licen[cs]e|number)\s+plate(?:\s+(?:number|no\.?))?)(?:(?:\.\s*|\s+)(?:nr\.?|numer\w*|pojazdu|poj\.|sam\.|rej\w*|o|pod|to|sprawcy|kierowcy|właściciela|poszkodowanego|samoch[oó]d\w*|naczep\w*|przyczep\w*|ciągnik\w*|motocykl\w*|motorower\w*|aut[aoy]?\b|autobus\w*|autokar\w*|bus[aeuy]?\b|ci[eę][zż]ar[oó]w\w*|osobow\w*|dostawcz\w*|siodłow\w*|tymczasow\w*|indywidualn\w*|zabytkow\w*|wtórn\w*|dotychczasow\w*|now(?:a|e|y|ej|ą|ych|ymi)\b|motocyklow\w*)){0,3}(?:[ \t:=.-]*\|[ \t]*|[\s:=.-]*))((?=[A-Z0-9\s-]{0,5}\d)[A-Z]{2,3}[\s-]?[A-Z0-9]{4,5}|[A-Z]{3}[\s-][A-Z]{2}\d{2})\b/gi,
     (m, pre: string, plate: string, offset: number, str: string) => {
+      // Angielska etykieta pola („registration PO 4R718”, „licence plate WE 12345”) jest mocna jak
+      // „nr rej.”, ale wyróżnik musi być polski: wersalikami, z literą województwa i bez kodu waluty
+      // („registration number GB 12345678” to numer spółki, „registration PLN 12000” opłata).
+      if (/^(?:registration|reg\.|licen[cs]e|number)/i.test(pre)) {
+        if (!/^[A-Z]{2,3}(?![a-z])/.test(plate) || !PLATE_VOIV_LETTERS.includes(plate[0]) || RE_PLATE_CURRENCY_HEAD.test(plate)) return m;
+        return `${pre}${ctx.hit('NR-REJESTRACYJNY')}`;
+      }
       // „pod numerem rejestracji RPW 12345/2026" to znak kancelaryjny pisma (EZD): po „rejestracj…"
       // wyróżnik z samymi cyframi i ogonem „/rok". Pojazd tuż przed kotwicą rozstrzyga za tablicą.
       if (

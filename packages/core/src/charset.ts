@@ -43,6 +43,11 @@ export const CITY_START = `(?<![${PL_UP}${PL_LO}]|[${PL_UP}${PL_LO}]-)`;
 // Opcjonalny punkt listy przed wpisem („1. ”, „3) ”, „- ”).
 export const LIST_BULLET = '(?:(?:\\d{1,4}[.)]|[-*•–])[ \\t]*)?';
 export const MONTHS_GEN = 'stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia';
+// Miesiące po angielsku (pełne nazwy i skróty) do dat z pism dwujęzycznych.
+export const MONTHS_EN = 'January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec';
+// Data słowna po angielsku: „July 14, 1991”, „Mar. 5 1987”, „22 November 1984”, „3rd of May 2001”.
+// Sam kształt niczego nie maskuje: przebiegi używają go tylko za kotwicą (etykieta, „born”).
+export const DATE_EN_SRC = String.raw`(?:${MONTHS_EN})\.?[ \t]+\d{1,2}(?:st|nd|rd|th)?,?[ \t]+\d{4}|\d{1,2}(?:st|nd|rd|th)?[ \t]+(?:of[ \t]+)?(?:${MONTHS_EN})\.?,?[ \t]+\d{4}`;
 // Wzorce masek, na których kotwiczą przebiegi. Przebiegi wstawiają zawsze maski domyślne (własne
 // z options.masks podstawia redactPII dopiero na końcu), więc wzorce są stałe.
 // Maska osoby: etykieta pseudonimu albo maska IMIE.

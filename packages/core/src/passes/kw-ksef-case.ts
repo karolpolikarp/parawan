@@ -61,7 +61,9 @@ export function passKsef(ctx: RedactCtx): void {
 // maskKwMatch wymaga ukośników. Łącznik z ciągiem dalej („WA1M/00512345/6-12") to dłuższy znak
 // sprawy, który passZnakSprawy maskuje w całości.
 const KW_SLASH = '[ \\t]*[/-][ \\t]*(?:\\r?\\n[ \\t]*)?';
-const KW_SHAPE = `([A-Za-z]{2}[1-9][A-Za-z])(?:${KW_SLASH}(\\d{8})${KW_SLASH}|[ \\t]+(\\d{8})[ \\t]+)(\\d)`;
+// Numer między ukośnikami bywa rozdzielony spacją po czterech cyfrach (OCR, ręczne grupowanie:
+// „WR1K/7267 8795/7”); taki zapis maskKwMatch przyjmuje tylko z poprawną cyfrą kontrolną.
+const KW_SHAPE = `([A-Za-z]{2}[1-9][A-Za-z])(?:${KW_SLASH}(\\d{4}[ \\t]?\\d{4})${KW_SLASH}|[ \\t]+(\\d{8})[ \\t]+)(\\d)`;
 export const RE_KW_VALUE = new RegExp(
   `(?<![\\p{L}\\d/])${KW_SHAPE}(?![\\p{L}\\d/]|[.,]\\d|[-–][\\p{L}\\d])`,
   'gu',
@@ -205,6 +207,7 @@ export function maskKwMatch(ctx: RedactCtx, inUrl = false) {
           RE_KW_LIST_GAP.test(t.slice(prevEnd, offset))) ||
         kwAnchoredBefore(t, offset);
     const valid = isValidKw(`${code}${num}${c}`);
+    if (/[ \t]/.test(numSlash ?? '') && !valid) return m;
     // Bez kotwicy tylko pełna pewność: wielkie litery, ukośniki, znany sąd i poprawna cyfra
     // kontrolna. Przy kotwicy maskujemy mimo złej sumy (literówka w piśmie), jak PESEL po „PESEL:".
     const ok =

@@ -12,6 +12,19 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+- **Numery dokumentów i telefony zakryte w całości, także w pismach dwujęzycznych i po OCR.**
+  Numer prawa jazdy po kategorii („kat. B nr AB12345”) i dłuższy numer zagraniczny
+  („SMITH803057D99XY”) znika cały, bez jawnego początku albo końcówki. Telefon z zagranicznym
+  kodem kraju („+44 113 496 0215”, „+49 1512 3456789”, „+31 6 4127 3390”) jest zakrywany razem
+  z kodem; numer biura („Biuro w Berlinie: +49 …”) i liczba ze znakiem w wyniku finansowym
+  („Saldo: +31 600 412 000”) zostają. PESEL, numer rachunku, NIP i REGON przeniesione do
+  następnego wiersza („3803028-⏎4237”) są zakrywane, gdy suma kontrolna się zgadza, tak samo
+  numer księgi wieczystej ze spacją w środku („WR1K/7267 8795/7”) i VIN rozdzielony spacją.
+  W pismach po angielsku działają etykiety „born”, „Date of birth”, „registration”, „trailer”,
+  „driving licence” i „licence to practise”. Zakrywane są też: „Karta pobytu (pobyt stały): …”,
+  „paszport ukraiński nr …”, „paszport Republiki Białorusi nr …”, pole „Seria i numer
+  dokumentu:”, „mój nr 698 555 112” i „tablice tymczasowe o numerze …”.
+
 ## v0.49.0 — 2026-11-27
 
 **Znaczniki w Parawan.html mają nowe, łatwiej rozróżnialne kolory kategorii, a strona produktu nowy wygląd.**

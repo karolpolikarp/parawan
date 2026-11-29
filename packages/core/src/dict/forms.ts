@@ -1,5 +1,5 @@
 // Słowniki i bramki pól formularza (etykieta → wartość).
-import { MONTHS_GEN } from '../charset.js';
+import { DATE_EN_SRC, MONTHS_GEN } from '../charset.js';
 import { normStructKey, STRUCT_KEYS } from '../struct-keys.js';
 import { type PiiType } from '../types.js';
 
@@ -78,7 +78,7 @@ export const FORM_LABEL_WORDS = new Set<string>(
 );
 /** Data cyfrowa lub słowna: w polu „Data urodzenia” maskujemy samą datę. */
 export const RE_DATE_VALUE = new RegExp(
-  String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:${MONTHS_GEN})\s+\d{4}`,
+  String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:${MONTHS_GEN})\s+\d{4}|${DATE_EN_SRC}`,
   'i',
 );
 /** Skarb Państwa (osoba prawna, najczęstszy właściciel w decyzjach o nieruchomościach) pod etykietą osoby. */
