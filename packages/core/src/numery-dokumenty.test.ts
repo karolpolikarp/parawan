@@ -69,9 +69,95 @@ test('telefon z zagranicznym kodem kraju maskowany w całości', () => {
 test('zaimek dzierżawczy przed „nr” jest kotwicą telefonu', () => {
   masked([
     ['mój nr 698 555 112 jakby co', `mój nr ${T} jakby co`],
-    ['jej nr 601 222 333', `jej nr ${T}`],
+    ['twój nr 601 222 333', `twój nr ${T}`],
   ]);
-  keep(['nowy nr 123 456 789 nadano sprawie', 'art. 5 nr 123 456 789', 'jego nr 123 456 789 zł']);
+  keep([
+    'nowy nr 123 456 789 nadano sprawie',
+    'art. 5 nr 123 456 789',
+    'mój nr 123 456 789 zł',
+    // „jej/jego” odsyłają w piśmie do dokumentu, nie do osoby.
+    'Decyzja została doręczona stronie, a jej nr 512345678 widnieje w rejestrze EZD.',
+    'Wniosek wpłynął 3 marca, jego nr 600123456 nadano w systemie.',
+    'Zawarto umowę ubezpieczenia, jej nr 512 345 678 wskazano na polisie.',
+    'Przesyłka została nadana, jej nr 723456789 jest w systemie śledzenia.',
+  ]);
+});
+
+test('telefon z kodem kraju: liczba za numerem nie należy do numeru i nie odbiera mu maski', () => {
+  masked([
+    ['Tel. +44 20 7946 0958 8:00–16:00', `Tel. ${T} 8:00–16:00`],
+    ['tel.: +44 20 7946 0958 7 dni w tygodniu', `tel.: ${T} 7 dni w tygodniu`],
+    ['Kontakt: +49 151 23456789 2 razy dziennie', `Kontakt: ${T} 2 razy dziennie`],
+    ['Phone +33 1 23 45 67 89 15 min before arrival', `Phone ${T} 15 min before arrival`],
+    ['Tel.: +44 20 7946 0958 12 maja 2024 r. był nieczynny.', `Tel.: ${T} 12 maja 2024 r. był nieczynny.`],
+    ['Tel. +44 20 7946 0958 2024 r. zmiana numeru.', `Tel. ${T} 2024 r. zmiana numeru.`],
+    ['Telefon: +44 113 496 0215 12.03.2024 r.', `Telefon: ${T} 12.03.2024 r.`],
+    ['tel. +49 1512 3456789 12345', `tel. ${T} 12345`],
+    ['tel. +44 20 7946 0958/59', `tel. ${T}`],
+    ['Kontakt: +44 7700 900123 00-950 Warszawa', `Kontakt: ${T} [KOD-POCZTOWY] [MIEJSCOWOŚĆ]`],
+    ['tel. +44 113 496 0215 698 555 112', `tel. ${T} ${T}`],
+    ['Pani Vogt, office manager, mobile: +44 7700 900123', `Pani [IMIĘ I NAZWISKO], office manager, mobile: ${T}`],
+    ['Kontakt do pani Vogt, która pracuje w biurze: +49 1512 3456789', `Kontakt do pani [IMIĘ I NAZWISKO], która pracuje w biurze: ${T}`],
+  ]);
+  // Wynik idempotentny: drugi przebieg nie dokłada masek.
+  for (const t of ['Kontakt: +44 7700 900123 00-950 Warszawa', 'tel. +44 113 496 0215 698 555 112']) {
+    const once = redactPII(t).redacted;
+    expect(redactPII(once).redacted, t).toBe(once);
+  }
+  keep([
+    'Ambasada RP w Londynie, tel. +44 20 7291 3520.',
+    'Biuro w Berlinie, tel. +49 (0)30 1234 5678.',
+    'Centrala, tel. +43 1 512 34 56',
+    'Sekretariat Ambasady RP w Berlinie, tel. +49 30 223 130.',
+    'Raport z serwera: UTC +1 2026-11-29 14:00 rozpoczęto kopię.',
+    'Strefa czasowa GMT +1 2025-03-30 02 00 zmiana czasu.',
+    '+1 2026-11-29 14',
+    'Nadwyżka budżetowa: +12 345 678 901',
+    'Wpływy +12 345 678 901 (dane wstępne)',
+    'Prognoza: +70 123 456 789',
+    'Odchylenie +123 456 789 012',
+    'Koordynaty punktu: +52 2297 21 0122 (WGS84).',
+    'Pozycja w KRS +30 123 456 7890',
+    'Badanie: kurs +45 12 34 56 78 to kod kursu w USOS.',
+  ]);
+});
+
+test('prawo jazdy: rok uzyskania kategorii i spójnik „a” to nie numer', () => {
+  keep([
+    'Wymagane: prawo jazdy kat. B, C 2019 r.',
+    'Prawo jazdy kategorii C, CE 2015',
+    'Prawo jazdy kategorii B, C1 2019 r., CE 2021 r.',
+    'Driving licence category B 2010',
+    'Driving licence B 2010, C 2015',
+    'Driving licence 1990-2020',
+    'prawo jazdy b 2015',
+    'Kierowcy odebrano prawo jazdy, a 2019 rok był rekordowy.',
+    'Zatrzymano mu prawo jazdy, a 3000 zł grzywny nałożono.',
+    'Wydział Komunikacji wydaje prawa jazdy, a 1500 wniosków czeka.',
+    'Mam prawo jazdy, a 2024 to rok egzaminu.',
+    'Vehicle category CE 1234',
+    'car rental agreement no. WE 12345',
+  ]);
+  masked([
+    ['prawo jazdy kat. B, C nr 12345/15/1432', `prawo jazdy kat. B, C nr ${PJ}`],
+    ['Driving licence B 01234/15/1432', `Driving licence B ${PJ}`],
+    ['trailer: PZ 61093', 'trailer: [NR-REJESTRACYJNY]'],
+  ]);
+});
+
+test('angielska data urodzenia: próg naboru i skrót „dob” małymi zostają jawne', () => {
+  keep([
+    'Pupils born on 1 January 2010 or later may apply.',
+    'Kids born on 1 January 2020 or later are eligible.',
+    'Liczba dob: 12.03.2024',
+  ]);
+  masked([['Mother of two children born on 1 May 2015', 'Mother of two children born on [DATA-URODZENIA]']]);
+});
+
+test('rachunek po etykiecie złamany wierszem w środku grupy: wystarcza suma mod-97', () => {
+  masked([['Nr rachunku: 61 1090 1014 0000 0712 19\n81 2874', 'Nr rachunku: [NR-KONTA]']]);
+  // Zła suma przy łamaniu w środku grupy: dwie liczby z dwóch wierszy.
+  keep(['Nr rachunku: 61 1090 1014 0000 0712 19\n81 2875']);
 });
 
 test('numer z sumą kontrolną złamany końcem wiersza', () => {

@@ -1,5 +1,6 @@
 // Identyfikatory numeryczne: IBAN, numer konta, PESEL, NIP, REGON, karta płatnicza i telefon.
 // Najdłuższe ciągi cyfr idą pierwsze (IBAN 26 → PESEL 11 → NIP 10 → REGON), krótsze potem.
+import { MONTHS_EN, MONTHS_GEN, PERSON_MASK_SRC } from '../charset.js';
 import { maskAfterLabel, protectSpan, type RedactCtx } from '../context.js';
 import { type PiiType } from '../types.js';
 import { institutionIdAt } from '../guards/institution-address.js';
@@ -106,14 +107,16 @@ const RE_NRB_BARE = new RegExp(
 const RE_NRB_GROUPED = new RegExp(`^(?:PL${NUM_WS}?)?\\d{2}(?:${NUM_WS}?\\d{4}){6}$`);
 /**
  * Numer złamany końcem wiersza („82 1940 1076 2003 1716⏎7123 4312”) to rachunek tylko przy jednym
- * łamaniu, grupowaniu NRB po złączeniu wierszy (2 cyfry i grupy po 4, łamanie na granicy grupy)
- * i poprawnej sumie mod-97, także po etykiecie: dwa wiersze kolumny liczb to inaczej dwie liczby.
+ * łamaniu i poprawnej sumie mod-97, także po etykiecie: dwa wiersze kolumny liczb to inaczej dwie
+ * liczby. Bez etykiety także z grupowaniem NRB po złączeniu wierszy (2 cyfry i grupy po 4, łamanie na
+ * granicy grupy). Po etykiecie konta suma wystarcza, bo zawinięcie wiersza bywa w środku grupy
+ * („… 0712 19⏎81 2874”).
  */
-function nrbBreakOk(val: string): boolean {
+function nrbBreakOk(val: string, labeled = false): boolean {
   if (!val.includes('\n')) return true;
   if (countOf(val, '\n') > 1) return false;
   const joined = val.replace(/[ \t]*(?:[-|][ \t]*)?\r?\n[ \t]*/, ' ');
-  return RE_NRB_GROUPED.test(joined) && isValidIban('PL' + joined.replace(/\D/g, ''));
+  return (labeled || RE_NRB_GROUPED.test(joined)) && isValidIban('PL' + joined.replace(/\D/g, ''));
 }
 // Etykieta konta + wartość w formacie IBAN. Bez flagi „i", bo wartość ma być wersalikami jak realny
 // IBAN i nie może wciągnąć małych liter następnego słowa; stąd warianty etykiety wyliczone jawnie.
@@ -130,7 +133,7 @@ export function passAccount(ctx: RedactCtx): void {
   // Rachunek urzędu przy jego nazwie („na rachunek Gminy Firlej nr …”) zostaje jawny pod sentinelem.
   const office = (str: string, start: number, val: string): boolean => institutionAccountAt(str, start, start + val.length, ctx.personProbe);
   ctx.text = ctx.text.replace(RE_ACCOUNT_LABELED, (m, kw: string, sep: string, val: string, offset: number, str: string) => {
-    if (!nrbBreakOk(val)) return m;
+    if (!nrbBreakOk(val, true)) return m;
     return office(str, offset + kw.length + sep.length, val) ? `${kw}${sep}${protectSpan(ctx, val)}` : `${kw}${sep}${ctx.hit('NR-KONTA')}`;
   });
   // Etykieta + format IBAN: maska nawet przy złej sumie mod-97.
@@ -410,10 +413,12 @@ const PHONE_CONTACT_REQUEST =
 const PHONE_CONTACT_POD =
   String.raw`(?:${PHONE_CONTACT_REQUEST}(?:,?[ \t]+(?:${PHONE_CONTACT_GAP}|${PHONE_CONTACT_ADDR})){0,4}|${PHONE_CONTACT_HEAD}(?:,?[ \t]+${PHONE_CONTACT_GAP}){0,4})` +
   String.raw`,?[ \t]+pod[ \t]+(?:${PHONE_CONTACT_ADJ}[ \t]+)?(?:numer(?:em|u|ami)?|nr\.?)(?:[ \t]+telefonu)?(?=[\s:])`;
-// Zaimek dzierżawczy przed „nr” w notatce i czacie („mój nr 698 555 112”, „jej nr …”): to numer
-// osoby, a „nr” bez zaimka zostaje dla strażnika odwołań („art. 5 nr …”, „nowy nr … nadano sprawie”).
-// Bez „nasz/wasz/ich”: tak pisze instytucja o numerze rachunku, sprawy albo umowy.
-const PHONE_POSSESSIVE = String.raw`(?:m[oó]j|tw[oó]j|jej|jego|sw[oó]j|prywatny)[ \t]+nr\.?`;
+// Zaimek dzierżawczy pierwszej i drugiej osoby przed „nr” w notatce i czacie („mój nr 698 555 112”,
+// „twój nr …”, „prywatny nr …”): to numer osoby, a „nr” bez zaimka zostaje dla strażnika odwołań
+// („art. 5 nr …”, „nowy nr … nadano sprawie”). Bez „jej/jego”: w piśmie odsyłają zwykle do dokumentu
+// („decyzja …, a jej nr …”, „wniosek …, jego nr …”). Bez „nasz/wasz/ich”: tak pisze instytucja
+// o numerze rachunku, sprawy albo umowy.
+const PHONE_POSSESSIVE = String.raw`(?:m[oó]j|tw[oó]j|sw[oó]j|prywatny)[ \t]+nr\.?`;
 const RE_PHONE_KW_POSSESSIVE = new RegExp(`^${PHONE_POSSESSIVE}$`, 'i');
 const PHONE_ANCHOR =
   `${PHONE_CONTACT_POD}|${PHONE_POSSESSIVE}|` +
@@ -586,59 +591,154 @@ const RE_PHONE_BARE =
  * Okna 9 cyfr trybów krajowych go nie obejmują, więc maskuje go osobny tryb w całości, razem z kodem
  * kraju. Kody z planu numeracji E.164 bez „48” (ten bierze tryb prefiksowy). Zbiór nie ma kodu, który
  * byłby początkiem innego, więc podział „+CC” jest jednoznaczny. Grupa cyfr bierze wszystkie cyfry
- * do separatora, żeby dopasowanie nie dzieliło ciągu cyfr na wiele sposobów.
+ * do separatora, żeby dopasowanie nie dzieliło ciągu cyfr na wiele sposobów. Separator to jeden
+ * odstęp albo łącznik czy kropka z pojedynczym odstępem po bokach: tabulator i dwie spacje kończą numer
+ * (komórka TSV, kolumna). Dopasowanie bierze kolejne grupy zachłannie, a długość numeru ustala dopiero
+ * foreignPhoneCut, więc liczba za numerem (godzina, data, rok, kod pocztowy) nie odbiera mu maski.
  */
 const PHONE_FOREIGN_CC =
   '1|7|20|27|3[0-469]|4[013-79]|5[1-8]|6[0-6]|8[1246]|9[0-58]|35[0-9]|37[0-9]|38[0-35-79]|42[013]|97[0-7]|99[2-8]';
 const RE_PHONE_FOREIGN = new RegExp(
-  String.raw`(?<![\p{L}\d+])(\((?=[ \t]?(?:\+|00)))?((?:\+|00)[ \t]?(?!48)(?:${PHONE_FOREIGN_CC})\)?)((?:[ \t]?\(0\))?(?:[ \t.-]{0,2}\(?\d{1,14}(?!\d)\)?){1,7})`,
+  String.raw`(?<![\p{L}\d+])(\((?=[ \t]?(?:\+|00)))?((?:\+|00)[ \t]?(?!48)(?:${PHONE_FOREIGN_CC})\)?)((?:[ \t]?\(0\))?(?:(?: ?[.-] ?| )?\(?\d{1,14}(?!\d)\)?){1,7})(\/\d{1,4}(?![\d/]))?`,
   'gu',
 );
+// Długość numeru krajowego (bez kodu kraju i bez „(0)”) w krajach o stałej długości według planów
+// numeracji ITU. Kraje o zmiennej długości (Niemcy, Austria, Włochy, Szwecja, Finlandia) nie mają
+// wpisu i biorą najdłuższy prefiks, który mieści się w 15 cyfrach E.164.
+const PHONE_FOREIGN_NSN: Readonly<Record<string, readonly number[]>> = {
+  '1': [10], '7': [10], '30': [10], '31': [9], '32': [8, 9], '33': [9], '34': [9], '36': [8, 9],
+  '40': [9], '41': [9], '44': [9, 10], '45': [8], '47': [8], '52': [10], '61': [9], '90': [10],
+  '91': [10], '351': [9], '353': [7, 8, 9], '370': [8], '371': [8], '372': [7, 8], '375': [9],
+  '380': [9], '420': [9], '421': [9], '995': [9],
+};
+// Na początku grupy godzina („8:00”) albo data („12.03.2024”, „2026-11-29”), a za grupą słowo, które
+// liczy coś innego niż cyfry numeru („7 dni”, „2 razy”, „15 min”, „12 maja”, „2024 r.”). Taka grupa
+// i wszystko za nią nie należą do numeru.
+const RE_FOREIGN_GROUP_TIME_DATE =
+  /^(?:\d{1,2}:\d{2}|(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:\d{4}|\d{2})(?!\d)|(?:19|20)\d{2}-(?:0?[1-9]|1[0-2])-(?:0?[1-9]|[12]\d|3[01])(?!\d))/;
+const RE_FOREIGN_GROUP_COUNT_AFTER = new RegExp(
+  String.raw`^\)?[ \t]*(?:r\.|rok\p{L}*|lat(?:a|ach)?|dni|dzie[nń]|dnia|raz(?:y|u)?|min\p{L}*|godz\p{L}*|h|sek\p{L}*|tydz\p{L}*|tygod\p{L}*|miesi\p{L}*|os[oó]b\p{L}*|szt\p{L}*|km|kg|x|days?|times?|hours?|hrs?|minutes?|mins?|weeks?|months?|years?|yrs?|pcs|${MONTHS_GEN}|${MONTHS_EN})(?!\p{L})`,
+  'iu',
+);
+interface ForeignCut {
+  /** Długość części ogona `rest`, która należy do numeru. */
+  len: number;
+  /** Liczba cyfr numeru razem z kodem kraju. */
+  digits: number;
+  /** Czy długość zgadza się z planem numeracji kraju. */
+  planned: boolean;
+}
+/**
+ * Długość numeru w ogonie dopasowania: grupy do pierwszej godziny, daty albo liczby z jednostką, a z
+ * nich najdłuższy prefiks o długości z planu numeracji kraju, a bez takiego najdłuższy w 9–15 cyfrach.
+ */
+function foreignPhoneCut(cc: string, rest: string, restAbs: number, str: string): ForeignCut | null {
+  const trunk = /^[ \t]?\(0\)/.exec(rest)?.[0].length ?? 0;
+  const plan = PHONE_FOREIGN_NSN[cc];
+  let nsn = 0;
+  let planned: ForeignCut | null = null;
+  let any: ForeignCut | null = null;
+  for (const g of rest.slice(trunk).matchAll(/\d+\)?/g)) {
+    const start = trunk + (g.index ?? 0);
+    const end = start + g[0].length;
+    if (RE_FOREIGN_GROUP_TIME_DATE.test(str.slice(restAbs + start, restAbs + start + 12))) break;
+    if (RE_FOREIGN_GROUP_COUNT_AFTER.test(str.slice(restAbs + end, restAbs + end + 16))) break;
+    nsn += g[0].replace(/\D/g, '').length;
+    const total = cc.length + nsn;
+    if (total > 15) break;
+    if (plan?.includes(nsn)) planned = { len: end, digits: total, planned: true };
+    if (total >= 9) any = { len: end, digits: total, planned: false };
+  }
+  return planned ?? any;
+}
 // Kotwica telefonu tuż przed numerem, w tym samym wierszu (te same kotwice i wypełniacze co w trybie
 // kotwicowym).
 const RE_PHONE_ANCHOR_BEFORE = new RegExp(
   String.raw`\b(?:${PHONE_ANCHOR})(?:\s+(?:${PHONE_KIND_WORD}|telefoniczn\w+|pod|numer\w*)|(?:[ \t]*[:.])?[ \t]+(?:nr(?:\.|(?!\.))|na))*[ \t:.=-]*\(?$`,
   'i',
 );
+// Kotwica numeru osoby („mobile:”, „kom.”, „prywatny”) tuż przed numerem: numer osoby także wtedy,
+// gdy słowo „biuro” stoi w opisie jej stanowiska.
+const RE_PHONE_PERSONAL_ANCHOR_BEFORE =
+  /(?<!\p{L})(?:mobile|mob\.?|kom\.?|komórk\p{L}*|gsm|prywatn\p{L}*|private|personal|cell(?:phone)?)[ \t:.=-]*\(?$/iu;
 // Słowo sprawozdania finansowego tuż przed liczbą ze znakiem („Saldo: +31 600 412 000”, „Zmiana r/r:
-// +12 345 678”): plus to znak zmiany, nie prefiks numeru.
+// +12 345 678”, „Nadwyżka budżetowa: +12 345 678 901”): plus to znak zmiany, nie prefiks numeru.
 const RE_PHONE_FOREIGN_FINANCE_BEFORE =
-  /(?<!\p{L})(?:sald|bilans|zmian|wynik|różnic|wzrost|spad|przyrost|kwot|wartoś|zysk|strat|przych|koszt|dynamik|r\/r|rdr|yoy|balance|change|total)/iu;
+  /(?<!\p{L})(?:sald|bilans|zmian|wynik|różnic|wzrost|spad|przyrost|kwot|wartoś|zysk|strat|przych|koszt|dynamik|nadwyżk|deficyt|wpływ|wydat|prognoz|odchyl|przepływ|doch[oó]d|marż|obr[oó]t|budżet|kurs|inflacj|indeks|r\/r|rdr|yoy|balance|change|total|surplus|deficit|revenue|forecast|profit|loss|margin)/iu;
+// Etykieta identyfikatora albo kodu tuż przed liczbą („Pozycja w KRS +30 …”, „kod +45 …”).
+const RE_PHONE_FOREIGN_ID_BEFORE = /(?<!\p{L})(?:krs|nip|pesel|regon|kod\p{L}*|pozycj\p{L}*|id|ref\.?)[ \t:.#=-]*$/iu;
+// Współrzędne geograficzne przy liczbie („Koordynaty punktu: +52 2297 21 0122 (WGS84)”).
+const RE_PHONE_FOREIGN_GEO = /(?<!\p{L})(?:współrzędn|koordynat|coordinat|szerokoś|długoś|latitud|longitud|wgs|gps|utm)/iu;
+// Strefa czasowa przed przesunięciem („UTC +1 2026-11-29 14:00”, „GMT +2”).
+const RE_PHONE_FOREIGN_TZ_BEFORE = /(?<!\p{L})(?:UTC|GMT|CET|CEST|EET|EEST|BST|EST|EDT|PST|PDT|MSK|stref\p{L}*)[ \t]*$/iu;
 const RE_PHONE_FOREIGN_OFFICE_BEFORE =
-  /(?<!\p{L})(?:biur(?:o|a|ze|em)|office|siedzib\p{L}*|central(?:a|i|ę)|sekretariat\p{L}*|headquarters|HQ|recepcj\p{L}*|reception|infolini\p{L}*|hotline|helpdesk|ambasad\p{L}*|embassy|konsulat\p{L}*|consulate|oddział\p{L}*|branch)(?!\p{L})/iu;
+  /(?<!\p{L})(?:biur(?:o|a|ze|em)|office(?![ \t]+(?:manager|assistant|administrator|clerk|worker|staff))|siedzib\p{L}*|central(?:a|i|ę)|sekretariat\p{L}*|headquarters|HQ|recepcj\p{L}*|reception|infolini\p{L}*|hotline|helpdesk|ambasad\p{L}*|embassy|konsulat\p{L}*|consulate|oddział\p{L}*|branch)(?!\p{L})/iu;
+// Osoba w tym samym zdaniu przed numerem („Kontakt do pani Vogt, która pracuje w biurze: +49 …”).
+const RE_PHONE_FOREIGN_PERSON_NEAR = new RegExp(
+  String.raw`(?<!\p{L})(?:pani|pana|pan|panią|panem|panu|ms|mrs|mr|dr)(?!\p{L})|${PERSON_MASK_SRC}`,
+  'iu',
+);
+// Koniec zdania: kropka, średnik albo wykrzyknik i wielka litera po odstępie. Kropka skrótu („tel. +44”,
+// „ul. Długa 5, tel. +44”) nim nie jest, bo za nią stoi cyfra, plus albo mała litera.
+const RE_SENTENCE_END = /[.;!?][ \t]+(?=[\p{Lu}„"(])/gu;
 /**
  * Bez kotwicy numer musi wyglądać na telefon: plus (nie „00”), co najmniej 10 cyfr razem z kodem kraju,
- * grupy rozdzielone odstępem albo łącznikiem (bez kropek: „+52.2297 21.0122” to współrzędne), a nie
- * same trójki cyfr, które są zapisem tysięcy („+31 600 412 000”). Liczba w komórce tabeli, przy walucie,
- * procencie albo po słowie z wyniku finansowego to zmiana wartości. Z kotwicą („tel.”, „pod numerem”,
- * „phone”) wystarcza 9–15 cyfr (E.164) i brak waluty za numerem.
+ * długość z planu numeracji kraju (gdy kraj ma stałą), grupy rozdzielone odstępem albo łącznikiem (bez
+ * kropek: „+52.2297 21.0122” to współrzędne), a nie same trójki cyfr, które są zapisem tysięcy
+ * („+31 600 412 000”, „+12 345 678 901”). Liczba w komórce tabeli, przy walucie, procencie, po słowie
+ * z wyniku finansowego, strefie czasowej, etykiecie identyfikatora albo przy współrzędnych to inna
+ * wartość. Z kotwicą („tel.”, „pod numerem”, „phone”) wystarcza 9–15 cyfr (E.164) i brak waluty za
+ * numerem.
  */
 function maskForeignPhones(ctx: RedactCtx): void {
-  ctx.text = ctx.text.replace(RE_PHONE_FOREIGN, (m, open: string | undefined, head: string, rest: string, offset: number, str: string) => {
-    const end = offset + m.length;
-    const after = str.slice(end, end + 16);
-    if (/^[.,]\d/.test(after)) return m;
-    const digits = (head + rest).replace(/\D/g, '').replace(/^00/, '');
-    if (digits.length < 9 || digits.length > 15) return m;
-    if (RE_PHONE_AMOUNT_AFTER.test(after) || RE_PHONE_ZL_AFTER.test(after) || /^[ \t]*(?:%|°|proc)/.test(after)) return m;
-    const before = str.slice(Math.max(0, offset - 160), offset);
-    const line = before.slice(before.lastIndexOf('\n') + 1);
-    // Numer biura, centrali albo placówki („Biuro w Berlinie: +49 …”, „London office: +44 …”) to
-    // kontakt instytucji, jawny jak numer urzędu w trybach krajowych. Tylko w tym samym zdaniu tuż
-    // przed numerem: „out of the office … My colleague Ms Vogt (+49 …)” to numer osoby.
-    const near = line.slice(-50);
-    if (RE_PHONE_FOREIGN_OFFICE_BEFORE.test(near.slice(Math.max(near.lastIndexOf('. '), near.lastIndexOf('; ')) + 1))) return m;
-    if (!RE_PHONE_ANCHOR_BEFORE.test(line)) {
-      if (!head.startsWith('+') || digits.length < 10 || rest.includes('.')) return m;
-      if (!/\d\)?[ \t-]+\(?\d/.test(rest) || /^(?:[ \t]+\d{3})+$/.test(rest)) return m;
-      if (RE_PHONE_AMOUNT_BEFORE.test(line.slice(-16)) || /[|\t][ \t]*$/.test(line)) return m;
-      if (RE_PHONE_FOREIGN_FINANCE_BEFORE.test(line.slice(-30))) return m;
-    } else if (head.startsWith('00') && precededByLegalRef(str, offset + (open ?? '').length)) return m;
-    ctx.bump('TELEFON');
-    const o = open ?? '';
-    const num = head + rest;
-    return (o && countOf(num, ')') > countOf(num, '(') ? '' : o) + ctx.M.TELEFON;
-  });
+  ctx.text = ctx.text.replace(
+    RE_PHONE_FOREIGN,
+    (m, open: string | undefined, head: string, rest: string, ext: string | undefined, offset: number, str: string) => {
+      const o = open ?? '';
+      const cc = head.replace(/\D/g, '').replace(/^00/, '');
+      const restAbs = offset + o.length + head.length;
+      const cut = foreignPhoneCut(cc, rest, restAbs, str);
+      if (!cut) return m;
+      // Zakres numerów wewnętrznych („0958/59”) idzie pod maskę razem z numerem, gdy numer kończy ogon.
+      const numRest = rest.slice(0, cut.len) + (cut.len === rest.length ? (ext ?? '') : '');
+      const tail = m.slice(o.length + head.length + numRest.length);
+      const after = str.slice(offset + m.length - tail.length, offset + m.length - tail.length + 16);
+      if (/^[.,]\d/.test(after)) return m;
+      if (RE_PHONE_AMOUNT_AFTER.test(after) || RE_PHONE_ZL_AFTER.test(after) || /^[ \t]*(?:%|°|proc)/.test(after)) return m;
+      const before = str.slice(Math.max(0, offset - 160), offset);
+      const line = before.slice(before.lastIndexOf('\n') + 1);
+      // Numer biura, centrali albo placówki („Biuro w Berlinie: +49 …”, „Ambasada RP w Londynie, tel.
+      // +44 …”) to kontakt instytucji, jawny jak numer urzędu w trybach krajowych. Tylko w tym samym
+      // zdaniu tuż przed numerem i bez osoby w nim: „out of the office … My colleague Ms Vogt (+49 …)”
+      // i „pani Vogt, która pracuje w biurze: +49 …” to numer osoby, tak jak numer po „mobile:”.
+      const near = line.slice(-60);
+      let sentenceStart = 0;
+      for (const s of near.matchAll(RE_SENTENCE_END)) sentenceStart = (s.index ?? 0) + s[0].length;
+      const sentence = near.slice(sentenceStart);
+      if (
+        RE_PHONE_FOREIGN_OFFICE_BEFORE.test(sentence) &&
+        !RE_PHONE_FOREIGN_PERSON_NEAR.test(sentence) &&
+        !RE_PHONE_PERSONAL_ANCHOR_BEFORE.test(line)
+      )
+        return m;
+      if (!RE_PHONE_ANCHOR_BEFORE.test(line)) {
+        if (!head.startsWith('+') || cut.digits < 10 || numRest.includes('.')) return m;
+        if (PHONE_FOREIGN_NSN[cc] && !cut.planned) return m;
+        if (!/\d\)?[ \t-]+\(?\d/.test(numRest)) return m;
+        // Kształt tysięcy na całej liczbie po plusie: „+12 345 678 901” dzieli się na kod „1” i resztę
+        // „2 345 678 901”, w której same trójki nie są widoczne.
+        if (/^\d{1,3}(?:[ \t]\d{3})+$/.test((head + numRest).replace(/^\+[ \t]?/, ''))) return m;
+        if (RE_PHONE_AMOUNT_BEFORE.test(line.slice(-16)) || /[|\t][ \t]*$/.test(line)) return m;
+        if (RE_PHONE_FOREIGN_FINANCE_BEFORE.test(line.slice(-30))) return m;
+        if (RE_PHONE_FOREIGN_TZ_BEFORE.test(line) || RE_PHONE_FOREIGN_ID_BEFORE.test(line)) return m;
+        if (precededByLegalRef(str, offset) || precededByNonPhoneLabel(str, offset)) return m;
+        if (RE_PHONE_FOREIGN_GEO.test(line.slice(-40)) || RE_PHONE_FOREIGN_GEO.test(after)) return m;
+      } else if (head.startsWith('00') && precededByLegalRef(str, offset + o.length)) return m;
+      ctx.bump('TELEFON');
+      const num = head + numRest;
+      return (o && countOf(num, ')') > countOf(num, '(') ? '' : o) + ctx.M.TELEFON + tail;
+    },
+  );
 }
 /** Numer krajowy z cyframi telefonu (bez „48”, „0048” i zera), do porównania wystąpień. */
 const nationalDigits = (d: string): string => (d.length > 9 ? d.slice(-9) : d);
@@ -728,6 +828,10 @@ const bareKept = windowMemo(48, 16, (text, offset, m) => {
   // Liczba ze znakiem („Saldo: +31 600 412 000”): numer z kodem kraju wziął już maskForeignPhones,
   // więc to, co zostało za „+CC ”, jest kwotą albo zmianą wartości. Maska wzięłaby tylko ogon.
   if (/(?<![\d+])\+[ \t]?\d{1,3}[ \t]$/.test(text.slice(Math.max(0, offset - 7), offset))) return true;
+  // Plus tuż przed liczbą, która ma dalszą grupę tysięcy („Odchylenie +123 456 789 012”): maska
+  // wzięłaby środek większej liczby ze znakiem.
+  if (/(?<![\d+])\+$/.test(text.slice(Math.max(0, offset - 2), offset)) && /^[ \t]\d{3}(?!\d)/.test(text.slice(offset + m.length, offset + m.length + 5)))
+    return true;
   const d = m.replace(/\D/g, '');
   // 800/801 to wyłącznie infolinie firm: nie ma strefy geograficznej ani zakresu komórkowego 80.
   if (d.startsWith('0') || /^80[01]/.test(d)) return true;

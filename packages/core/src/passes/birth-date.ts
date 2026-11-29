@@ -12,7 +12,10 @@ const BIRTH_LABEL_EN = String.raw`date[ \t]+of[ \t]+birth|birth[ \t]*date|d\.o\.
 // „born” mówi o osobie, chyba że tuż przed nim stoi rzecz albo zwierzę („the project was born on …”).
 const RE_BORN_THING_BEFORE =
   /(?<!\p{L})(?:project|company|idea|initiative|concept|business|brand|band|festival|movement|tradition|programme|program|campaign|organi[sz]ation|foundation|association|firm|startup|start-up|plan|event|calf|foal|puppy|kitten|animal|dog|cat|horse)s?(?!\p{L})/iu;
-const BIRTH_LABEL_PAREN = String.raw`\([^()\n]{1,40}\)`;
+// Próg po dacie w regule naboru albo uprawnienia („… or later”, „… or earlier”, „… onwards”). Sama
+// liczba mnoga przed „born” progiem nie jest: „two children born on 1 May 2015 and …” to daty dzieci.
+const RE_BORN_THRESHOLD_EN_AFTER = /^[ \t,]*(?:(?:or|and)[ \t]+(?:later|earlier|after|before|older|younger)|onwards?)(?!\p{L})/iu;
+const BIRTH_LABEL_PAREN =String.raw`\([^()\n]{1,40}\)`;
 // Etykieta z dopełnieniem musi mieć dwukropek albo myślnik, bo bez nich to proza („Data urodzenia pacjenta
 // w systemie uzupełniono 14.03.2024”). Imiesłów tylko w liczbie pojedynczej (liczba mnoga to
 // przepis), czasownik bez czasu przyszłego (termin porodu) i bez przyimka przed datą.
@@ -152,6 +155,8 @@ export function passBirthDate(ctx: RedactCtx): void {
   if (!ctx.on('DATA-UR')) return;
   ctx.text = ctx.text.replace(RE_BIRTH_LABELED, (m, kw: string, sep: string, d: string, offset: number, str: string) => {
     const after = str.slice(offset + m.length, offset + m.length + 60);
+    // Skrót „DOB” tylko wersalikami: „dob:” małymi to zwykle „dób” bez diakrytyku („Liczba dob: 3”).
+    if (/^dob$/i.test(kw) && kw !== 'DOB') return m;
     const oblique = RE_BIRTH_KW_OBLIQUE.test(kw);
     if (RE_BIRTH_THRESHOLD_AFTER.test(after) && (oblique || !RE_BIRTH_THRESHOLD_PAST.test(after))) return m;
     if (oblique && RE_BIRTH_THRESHOLD_AND_AFTER.test(after)) return m;
@@ -168,6 +173,9 @@ export function passBirthDate(ctx: RedactCtx): void {
       if (year && +year < 1900) return m;
       const near = str.slice(Math.max(0, offset - 60), offset).split(/[ \t\n]+/).filter(Boolean).slice(-3).join(' ');
       if (RE_BORN_THING_BEFORE.test(near)) return m;
+      // Próg w regule naboru albo uprawnienia („Pupils born on 1 January 2010 or later may apply”,
+      // tak jak „urodzone … lub później”): grupa osób, nie jedna osoba.
+      if (RE_BORN_THRESHOLD_EN_AFTER.test(after)) return m;
     }
     return `${kw}${sep}${ctx.hit('DATA-UR')}`;
   });

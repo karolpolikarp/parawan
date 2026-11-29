@@ -24,6 +24,11 @@ działają na GitHubie od chwili wypchnięcia tagów.
   „driving licence” i „licence to practise”. Zakrywane są też: „Karta pobytu (pobyt stały): …”,
   „paszport ukraiński nr …”, „paszport Republiki Białorusi nr …”, pole „Seria i numer
   dokumentu:”, „mój nr 698 555 112” i „tablice tymczasowe o numerze …”.
+  Liczba tuż za telefonem zagranicznym (godzina „8:00”, „7 dni”, data, rok, kod pocztowy) zostaje
+  jawna i nie odbiera numerowi maski. Jawne zostają też: numer ambasady, centrali i sekretariatu
+  zapisany po „tel.”, przesunięcie strefy czasowej („UTC +1 2026-11-29”), kwoty ze znakiem
+  („Nadwyżka: +12 345 678 901”), rok uzyskania kategorii prawa jazdy („kat. B, C 2019 r.”),
+  „jej nr …” i „jego nr …” odnoszące się do dokumentu oraz próg „born on … or later”.
 
 ## v0.49.0 — 2026-11-27
 

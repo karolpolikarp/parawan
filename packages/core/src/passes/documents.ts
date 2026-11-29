@@ -214,9 +214,22 @@ const RE_DRIVER_LICENSE = new RegExp(
   String.raw`\b((?:(?:nr|numer)\s+)?(?:praw(?:o|a|em|ie)\s+jazdy|driving\s+licen[cs]e|driver'?s\s+licen[cs]e)(?:[ \t]*\([^()\n\d]{1,40}\)(?=[ \t]*(?::|nr|numer|no\.)))?(?:\s+(?:nr\.?|numer(?:u|ze|em)?|no\.?|number|seri[ai]|kat\.?|kategori[ai]|categor(?:y|ies)|o|${DL_CATEGORY})|[ \t]*,[ \t]*${DL_CATEGORY}|[ \t]*\+[ \t]*(?:E(?![A-Za-z0-9])|${DL_CATEGORY}))*[\s:=.-]*)(${DL_VALUE})`,
   'giu',
 );
+// Symbol kategorii pisany jest wersalikami. Mała litera po przecinku albo po „prawo jazdy” to wyraz
+// zdania („prawo jazdy, a 2019 rok…”, „…jazdy, d…”), więc liczba za nią nie jest numerem dokumentu.
+const RE_DL_CATEGORY_TOKEN = /^(?:am|a1|a2|b1|be|c1e|c1|ce|d1e|d1|de|[abcdt])$/i;
+// Rok albo zakres lat („kat. B 2015”, „C1 2019 r.”, „Driving licence 1990-2020”) to data uzyskania
+// uprawnienia, a liczba z jednostką („a 3000 zł”, „1500 wniosków”) to nie numer.
+const RE_DL_YEAR_VALUE = /^(?:19|20)\d{2}(?:[-/](?:19|20)\d{2})?$/;
+const RE_DL_UNIT_AFTER = /^[ \t]*(?:zł|PLN|EUR|r\.|rok\p{L}*|lat(?!\p{L})|os[oó]b|szt|wniosk\p{L}*|km)(?!\p{L})/iu;
 export function passDriverLicense(ctx: RedactCtx): void {
   if (!ctx.on('PRAWO-JAZDY')) return;
-  ctx.text = ctx.text.replace(RE_DRIVER_LICENSE, maskKeepPrefix(ctx, 'PRAWO-JAZDY'));
+  ctx.text = ctx.text.replace(RE_DRIVER_LICENSE, (m, pre: string, val: string, offset: number, str: string) => {
+    if (RE_DL_YEAR_VALUE.test(val)) return m;
+    if (RE_DL_UNIT_AFTER.test(str.slice(offset + m.length, offset + m.length + 12))) return m;
+    const cats = pre.split(/[\s,+:=.()-]+/).filter((t) => RE_DL_CATEGORY_TOKEN.test(t));
+    if (cats.some((t) => t !== t.toUpperCase())) return m;
+    return `${pre}${ctx.hit('PRAWO-JAZDY')}`;
+  });
   maskDocAfterGap(ctx, RE_DRIVER_LICENSE_GAP, 'PRAWO-JAZDY');
 }
 
@@ -321,6 +334,11 @@ export function passPlate(ctx: RedactCtx): void {
   );
   ctx.text = ctx.text.replace(RE_PLATE_VEHICLE, (m, kw: string, sep: string, plate: string, offset: number, str: string) => {
     if (!PLATE_VOIV_LETTERS.includes(plate[0])) return m;
+    // Angielska kotwica („truck PO 4R718”, „trailer: PZ 61093”) tylko z tablicą tuż za nią albo za
+    // słowem pola tablicy. Inne słowa w środku opisują coś innego niż tablicę („Vehicle category CE
+    // 1234”, „car rental agreement no. WE 12345”).
+    if (/^(?:trucks?|trailers?|lorr(?:y|ies)|vehicles?|cars?)$/i.test(kw) && !/^(?:\s+(?:reg\.?|registration|plates?|number|no\.?|nr\.?))*[\s:=.-]*$/i.test(sep))
+      return m;
     // Za członem modelu skrót z czterema cyframi opisuje pojazd: rok („Opel Astra GTC 2015") albo
     // pojemność w pełnych setkach („Skoda Octavia TSI 1400"). Dwie litery z czterema cyframi to
     // w ogóle nie polska tablica („Suzuki V-Strom DL 1000"), a „Ford Transit WPI 1234" zostaje
