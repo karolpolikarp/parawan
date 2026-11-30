@@ -112,11 +112,12 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 ## Stan (2026-11-30)
 
-- 2026-11-30, gałąź `feat/wykrywanie-seria-4` (22 commity, niewypchnięta, bez PR): lepsze wykrywanie
+- 2026-11-30, gałąź `feat/wykrywanie-seria-4` (wypchnięta, bez PR): lepsze wykrywanie
   (numery i dokumenty, zdrowie, osoby, dane urzędu jawne, OCR) i nowy typ `DANE-SZCZEGOLNE`. Seria 4
   (`test-data/seria-4`, `docs/EWALUACJA-SERIA-4.md`). Odłożone v0.49.0 → gałąź: s2 78,1% → 82,9%,
   s3 90,9% → 92,9%, s4 67,5% → 72,5%, nadmiarowe nigdzie nie wzrosły. Robocza s4 69,4% → 89,1%:
   reguły zdrowia słabo się przenoszą (Backlog 8). Przed wydaniem: przegląd, PR, wersja MINOR.
+  Handoff: `docs/handoff-2026-11-30.md`.
 - 2026-11-29, przegląd `/powrot` (`STATUS.md`): produkcja v0.49.0 działa, CI na `main` zielone
   (nowy pomiar czasu 5× zielony), lokalnie wszystko zielone, bez zmian od 28.11.
 - 2026-11-28, przegląd `/powrot` (`STATUS.md`): produkcja v0.49.0 działa, suma pliku zgodna
