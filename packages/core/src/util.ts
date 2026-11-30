@@ -37,3 +37,22 @@ export function windowMemo(
   };
   return Object.assign(run, { clear: () => memo.clear() });
 }
+
+// Cień OCR ciągów numeru: człony z cyfrą, w których O/o stoi zamiast „0”, a l zamiast „1” („6O2 l18 437”,
+// „8O-254”), rozdzielone spacją albo łącznikiem. Człon jako (litery* cyfra)+ litery*, żeby podział
+// między gwiazdkami był jednoznaczny. Seria dowodu albo paszportu może stać przed ciągiem („SNE26OOO7”).
+// „I” zostaje poza mapą: „I10” to kod rozpoznania ICD-10.
+const OCR_DIGIT_TOKEN = String.raw`(?:[Ool]*\d)+[Ool]*`;
+export const RE_OCR_DIGIT_CLUSTER = new RegExp(
+  String.raw`(?<![\p{L}\d])(?:([A-Z]{2,3})[ \t-]?)?(${OCR_DIGIT_TOKEN}(?:[ \t-]${OCR_DIGIT_TOKEN})*)(?![\p{L}\d])`,
+  'gu',
+);
+export const RE_HAS_OCR_DIGIT = /\d[Ool]|[Ool]\d/;
+/** Ten sam ciąg z cyframi w miejscu liter OCR (długość bez zmian). */
+export const ocrDigits = (s: string): string => s.replace(/[Oo]/g, '0').replace(/l/g, '1');
+/** Liczba liter OCR w ciągu, gdy ciąg może być numerem z OCR (najwyżej 3 litery i nie więcej niż cyfr), inaczej 0. */
+export function ocrLetterCount(cluster: string): number {
+  const ocr = cluster.match(/[Ool]/g)?.length ?? 0;
+  if (ocr === 0 || ocr > 3) return 0;
+  return ocr > cluster.replace(/\D/g, '').length ? 0 : ocr;
+}

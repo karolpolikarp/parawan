@@ -1563,6 +1563,14 @@ export function buildDataset() {
   str('Pani Halina Grzyb, zam. Rajbrot 214, zgłosiła. Matkę ucznia, zamieszkałą w Sopotni Wielkiej 212, powiadomiono.\nAdres: ul. Kawiary 8/12, 62-200 Gniezno\nPo interwencji na Kawiary: sprawca w PDOZ.', ['Halina Grzyb', 'Rajbrot 214', 'Sopotni Wielkiej 212', 'ul. Kawiary 8/12', 'na Kawiary'], ['Po interwencji', 'sprawca w PDOZ']);
   str('Henryk Pyka (PESEL 71052705656), Kleppingstraße 21, 44135 Dortmund, Niemcy. Pan Andrzej Bąk, zamieszkały w Wielkiej Brytanii (14 Elm Road, Reading RG1 5AB).', ['Henryk Pyka', 'Kleppingstraße 21', '44135', 'Andrzej Bąk', '14 Elm Road, Reading RG1 5AB'], ['Niemcy', 'zamieszkały w Wielkiej Brytanii']);
   neg('Szpital im. dr. Lipy w Krakowie. p. Dyrektor zatwierdziła plan, zob. p. 3 lit. a. Program obejmuje osoby ur. 1950 i wcześniej, dzieci ur. 2019 – 45. Fundacja „Dobry Start” (Warszawa) prowadzi zajęcia. Konferencja przy Friedrichstraße 43 w Berlinie. 10 Downing Street, London SW1A 2AA. Festyn na Zamkowej Górze.', ['Szpital im. dr. Lipy', 'p. Dyrektor', 'p. 3', 'ur. 1950 i wcześniej', 'ur. 2019 – 45', '(Warszawa)', 'Friedrichstraße 43', '10 Downing Street', 'Zamkowej Górze']);
+  // Skan po OCR: litera zamiast cyfry (O/o zamiast 0, l zamiast 1) w numerze przy etykiecie, z sumą
+  // kontrolną albo w adresie, numer domu z literą OCR w całości; skróty placówki i świadczenia w notatce.
+  // Ten sam kształt bez etykiety (kod błędu, kod produktu, przepis, pokój, seria badania) zostaje.
+  str('Tożsamość ustalono na podstawie dowodu osobistego CCG l87981, tel. 6O2 l18 437, kom. 79l 6O5 114 lub 5O8 33l 902.\nul. Grunwaldzka 2l1/4, 8O-266 Gdańsk\nos. Słoneczne 4/l2\n33-3OO Nowy Sącz', ['CCG l87981', '6O2 l18 437', '79l 6O5 114', '5O8 33l 902', 'Grunwaldzka 2l1/4', '8O-266', 'Słoneczne 4/l2', '33-3OO'], ['Tożsamość ustalono', 'lub']);
+  str('Stawający legitymuje się dowodem osobistym SNE26OOO7, PESEL: 9O0l0l12345, NIP: 5260OOO118, paszport EA l234567.', ['SNE26OOO7', '9O0l0l12345', '5260OOO118', 'EA l234567'], ['Stawający', 'PESEL:', 'NIP:']);
+  str('Pani Nowak przebywała w szpitalu psych. w Morawicy, potem pobierała świadcz. rehabil. z ZUS.', ['Nowak', 'szpitalu psych.', 'świadcz. rehabil.'], ['Morawicy', 'z ZUS']);
+  neg('Kod błędu drukarki: 5O1 2l3 4O5. Model lodówki ZX-4O0, kod produktu 2O-618 w specyfikacji. Dz.U. 2O24 poz. 1O, pokój 1O1. Seria testu 5O2 3l3 444.', ['5O1 2l3 4O5', 'ZX-4O0', '2O-618', '2O24 poz. 1O', 'pokój 1O1', 'Seria testu 5O2 3l3 444']);
+  neg('Konsultacja z psych. szk. w czwartek. Poradnia psych. przyjmuje we wtorki. świadcz. rehabil. – art. 18 ustawy zasiłkowej.', ['psych. szk.', 'Poradnia psych. przyjmuje', 'świadcz. rehabil. – art. 18']);
   // ── Kontrola spójności zbioru ──
   const ids = new Set();
   for (const c of cases) {

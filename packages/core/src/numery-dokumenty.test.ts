@@ -233,3 +233,78 @@ test('telefon z kodem kraju i numer złamany wierszem: czas liniowy', () => {
   const [t1, t4] = bestTimes(time, gen(1000), gen(4000), 6);
   expect(t4 / t1).toBeLessThan(6);
 }, LIMIT_TESTU_CZASU);
+
+const D = '[NR-DOWODU]';
+const KP = '[KOD-POCZTOWY]';
+const MS = '[MIEJSCOWOŚĆ]';
+
+test('OCR: litera zamiast cyfry w numerze przy etykiecie, z sumą kontrolną i w adresie, maska na całym zapisie', () => {
+  masked([
+    ['Proszę o kontakt: tel. 6O2 l18 437, e-mail niżej.', `Proszę o kontakt: tel. ${T}, e-mail niżej.`],
+    ['tel. 5O1 449 230', `tel. ${T}`],
+    ['tel. +48 6O1 227 48O', `tel. ${T}`],
+    ['kom. 6O1227480', `kom. ${T}`],
+    ['tel. 6O1-227-48O lub 5O2 3l3 444', `tel. ${T} lub ${T}`],
+    ['tel. 601 227 480, 5O2 3l3 444', `tel. ${T}, ${T}`],
+    ['tel. 22 6O1 22 33 wew. 1O', `tel. ${T} wew. 1O`],
+    ['Tożsamość ustalono na podstawie dowodu osobistego CCG l87981 oraz paszportu.', `Tożsamość ustalono na podstawie dowodu osobistego ${D} oraz paszportu.`],
+    ['Legitymuje się dowodem osobistym SNE26OOO7.', `Legitymuje się dowodem osobistym ${D}.`],
+    ['Paszport: EA l234567', 'Paszport: [NR-PASZPORTU]'],
+    ['PESEL: 9O0l0l12345', 'PESEL: [PESEL]'],
+    ['NIP firmy 5260OOO118 dane', 'NIP firmy [NIP] dane'],
+    ['REGON: l23456785', 'REGON: [REGON]'],
+    ['Konto: 6l 1O2O 1026 0000 0402 0123 4567', 'Konto: [NR-KONTA]'],
+    // kod pocztowy przy ulicy w tym samym albo poprzednim wierszu; numer domu i lokalu z literą OCR w całości
+    ['ul. Grunwaldzka 2l1/4, 8O-266 Gdańsk', `[ADRES], ${KP} ${MS}`],
+    ['ul. Głogowska 2l9/4, 60-1O4 Poznań', `[ADRES], ${KP} ${MS}`],
+    ['os. Słoneczne 4/l2\n33-3OO Nowy Sącz', `[ADRES]\n${KP} ${MS}`],
+    ['ul. Nadbystrzycka 4l m. 7\n2O-618 Lublin', `[ADRES]\n${KP} ${MS}`],
+    ['Pani Anna Nowak, tel. 6O1 227 48O.', 'Pani [IMIĘ I NAZWISKO], tel. [TELEFON].'],
+  ]);
+  // liczba typów w wyniku jak przy zapisie cyframi
+  expect([...redactPII('tel. 6O2 l18 437, PESEL: 9O0l0l12345').found].sort((a, b) => a.type.localeCompare(b.type))).toEqual([
+    { type: 'PESEL', count: 1 },
+    { type: 'TELEFON', count: 1 },
+  ]);
+});
+
+test('OCR: bez etykiety, sumy i adresu ciąg z literą zostaje, blok urzędu z OCR jawny', () => {
+  keep([
+    'Kod błędu drukarki: 5O1 2l3 4O5',
+    'Telefon zepsuty, kod 5O1 2l3 4O5',
+    'Seria testu 5O2 3l3 444',
+    'Model lodówki ZX-4O0',
+    'kod produktu 2O-618 w specyfikacji',
+    'Kod produktu: 2O-618 Lublin',
+    'Dz.U. 2O24 poz. 1O',
+    'pokój 1O1',
+    'Zamówienie 9O0l0l12345 z dnia',
+    'słowo lol 100 i Ool',
+    // „I” poza mapą: „I10” to kod rozpoznania ICD-10, nie liczba
+    'tel. dyżurny, sala I10 na parterze',
+    // siedziba instytucji z kodem i telefonem po OCR jawna jak przy zapisie cyframi
+    'Gdańskie Centrum Usług Wspólnych\nul. Partyzantów 74, 8O-254 Gdańsk\ntel. 58 524 l8 7O wew. 211',
+    'MIEJSKI OŚRODEK POMOCY SPOŁECZNEJ W RADOMIU\nFilia nr 3, ul. Struga 5, 26-6l0 Radom\ntel. 48 362 4l 70',
+  ]);
+  // litera OCR za odstępem nie należy do numeru domu
+  expect(redactPII('ul. Długa 2 lO osób').redacted).toBe('[ADRES] lO osób');
+});
+
+test('OCR: wiele numerów z literą OCR w jednym wierszu i w wielu wierszach: czas liniowy', () => {
+  const time = (s: string): number => {
+    const t0 = performance.now();
+    redactPII(s);
+    return performance.now() - t0;
+  };
+  const row = (i: number): string => `Pani Anna Nowak, tel. 6O1 227 4${i % 10}O, ul. Polna 2l/${(i % 9) + 1}, 8O-266 Gdańsk`;
+  for (const sep of ['\n', '; ']) {
+    const gen = (n: number): string => Array.from({ length: n }, (_, i) => row(i)).join(sep);
+    redactPII(gen(20));
+    const [t1, t4] = bestTimes(time, gen(50), gen(200), 6);
+    expect(t4 / t1, JSON.stringify(sep)).toBeLessThan(6);
+  }
+  // długi ciąg cyfr rozdzielonych spacją z jedną literą OCR po etykiecie
+  const spaced = (n: number): string => `tel. 6O1 ${'1 '.repeat(n)}x`;
+  const [s1, s4] = bestTimes(time, spaced(2000), spaced(8000), 6);
+  expect(s4 / s1).toBeLessThan(6);
+}, LIMIT_TESTU_CZASU);

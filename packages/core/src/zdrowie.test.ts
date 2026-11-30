@@ -1213,3 +1213,21 @@ test('Seria 4: nowe wzorce zdrowia z długim ciągiem odstępów mają czas lini
     expect(t4 / t1, shape(10).slice(0, 40)).toBeLessThan(6);
   }
 }, LIMIT_TESTU_CZASU);
+
+test('Notatka: skrót przymiotnika po placówce i skrót świadczenia rehabilitacyjnego są w masce zdrowia', () => {
+  const cases: [string, string][] = [
+    ['Pani Nowak przebywała w szpitalu psych. w Morawicy.', `Pani ${N} przebywała ${Z} w Morawicy.`],
+    ['Pan Kowalski leczy się w poradni psych. od roku.', `Pan ${N} ${Z} od roku.`],
+    ['Pani Nowak pobierała świadcz. rehabil. z ZUS.', `Pani ${N} pobierała ${Z} z ZUS.`],
+    ['Pan Nowak pobiera świadcz. rehab. od lipca.', `Pan ${N} pobiera ${Z} od lipca.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  const same = [
+    'Konsultacja z psych. szk. w czwartek.',
+    'Poradnia psych. przyjmuje we wtorki.',
+    'Dyrektor szpitala psych. w Morawicy ogłosił przetarg.',
+    'świadcz. rehabil. – art. 18 ustawy zasiłkowej (wykaz przepisów)',
+    'Szpital dzienny przyjmuje pacjentów od 8:00.',
+  ];
+  for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
+});

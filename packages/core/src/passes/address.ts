@@ -68,7 +68,11 @@ const RE_HOUSE_NO_BEFORE_DATETIME =
 const RE_HOUSE_NO_SENTENCE_END = new RegExp(`(?<=[${PL_LO}])[ \\t]+\\d{1,4}[A-Za-z]?(?=\\.[ \\t]+[${PL_UP}][${PL_LO}])`);
 // Numer domu, także zakres bez odstępów („Hoża 41-43"). Pierwszy człon zakresu najwyżej trzycyfrowy:
 // „przy ul. Okopowej 1944-1956" to lata, nie numery.
-const ADDR_HOUSE = String.raw`\d+[A-Za-z]?(?:(?<!\d{4})[-–]\d{1,3}[A-Za-z]?(?!\d))?`;
+// Litera OCR między cyframi („2l1”, „1O4”) należy do numeru: inaczej maska brała „2l”, a „1/4” zostawało.
+const ADDR_OCR_NO = String.raw`(?:[lIO]+\d+)*`;
+// Numer lokalu po „/” może zaczynać się od „l” OCR („4/l2”).
+const ADDR_UNIT_SLASH_NO = String.raw`(?:\d|[lI](?=\d))\d*${ADDR_OCR_NO}[A-Za-z]?`;
+const ADDR_HOUSE = String.raw`\d+${ADDR_OCR_NO}[A-Za-z]?(?:(?<!\d{4})[-–]\d{1,3}[A-Za-z]?(?!\d))?`;
 const RE_YEAR_TAIL = /[ \t](?:19|20)\d{2}$/;
 // Numer lokalu nie zaczyna dłuższego wyrazu („mieszkanie 3-pokojowe"), nie jest metrażem („lokal
 // 120 m2", „lokal 32,4 m2") ani początkiem dłuższej liczby (cofanie skróciłoby „120" do „12").
@@ -82,8 +86,8 @@ const ADDR_UNIT_WORD_NO = String.raw`\d+[A-Za-z]?(?:[ \t]*\/[ \t]*\d{1,3}[A-Za-z
 // Lokal słowem w każdej odmianie, w jakiej stoi za numerem domu („lokal 4", „lokalu 4", „mieszk. 5",
 // „mieszkanie 14", „mieszkania 14", „mieszkaniu 14").
 const ADDR_UNIT_WORD = String.raw`(?:lokal(?:u|em)?|mieszk(?:ani(?:e|a|u|em)|\.)?)`;
-const ADDR_UNIT_INLINE = String.raw`(?:[ \t]*\/[ \t]*\d+[A-Za-z]?|(?:[ \t]*(?:m\.?|lok\.?)[ \t]*|[ \t]*,[ \t]*(?:m\.?|lok\.?|${ADDR_UNIT_WORD})[ \t]*|[ \t]+${ADDR_UNIT_WORD}[ \t]*)${ADDR_UNIT_WORD_NO})${ADDR_UNIT_END}`;
-const ADDR_UNIT = String.raw`(?:\s*(?:\/\s*\d+[A-Za-z]?|(?:m\.?|lok\.?)\s*${ADDR_UNIT_WORD_NO})${ADDR_UNIT_END}|${ADDR_UNIT_INLINE})?(?:${ADDR_UNIT_INLINE})?`;
+const ADDR_UNIT_INLINE = String.raw`(?:[ \t]*\/[ \t]*${ADDR_UNIT_SLASH_NO}|(?:[ \t]*(?:m\.?|lok\.?)[ \t]*|[ \t]*,[ \t]*(?:m\.?|lok\.?|${ADDR_UNIT_WORD})[ \t]*|[ \t]+${ADDR_UNIT_WORD}[ \t]*)${ADDR_UNIT_WORD_NO})${ADDR_UNIT_END}`;
+const ADDR_UNIT = String.raw`(?:\s*(?:\/\s*${ADDR_UNIT_SLASH_NO}|(?:m\.?|lok\.?)\s*${ADDR_UNIT_WORD_NO})${ADDR_UNIT_END}|${ADDR_UNIT_INLINE})?(?:${ADDR_UNIT_INLINE})?`;
 // Jawny człon lokalu („/3", „m. 3", „mieszk. 5") rozstrzyga, że liczba przed nim to numer domu,
 // a nie liczebnik.
 const RE_ADDR_HAS_UNIT = new RegExp(String.raw`\d[A-Za-z]?[ \t]*\/[ \t]*\d|(?<![\p{L}])(?:m\.?|lok\.?|${ADDR_UNIT_WORD})[ \t]*\d`, 'u');

@@ -12,6 +12,24 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+- **Numery ze skanu z literą zamiast cyfry są zakryte w całości.** Po OCR „0” bywa literą O albo o,
+  a „1” literą l: „tel. 6O2 l18 437”, „kom. 79l 6O5 114”, „dowodu osobistego CCG l87981”,
+  „dowodem osobistym SNE26OOO7”, „PESEL: 9O0l0l12345”, „NIP 5260OOO118”, „Paszport: EA l234567”,
+  „Konto: 6l 1O2O 1026 …”. Taki numer znika, gdy stoi przy etykiecie (telefon, PESEL, NIP, REGON,
+  rachunek, dowód lub paszport z serią), gdy po poprawieniu liter zgadza się jego suma kontrolna,
+  albo gdy jest dalszym numerem wyliczenia („tel. 6O1-227-48O lub 5O2 3l3 444”). Kod pocztowy
+  z literą OCR jest zakryty w adresie, przy ulicy w tym samym albo poprzednim wierszu („ul.
+  Grunwaldzka 2l1/4, 8O-266 Gdańsk”, „os. Słoneczne 4/l2⏎33-3OO Nowy Sącz”), a numer domu i lokalu
+  z taką literą trafia pod maskę adresu w całości (wcześniej zostawało „1/4” albo „/l2”). Maska
+  obejmuje oryginalny zapis, reszta tekstu zostaje znak w znak. Jawne zostają ten sam kształt bez
+  etykiety („Kod błędu drukarki: 5O1 2l3 4O5”, „kod produktu 2O-618”, „Dz.U. 2O24 poz. 1O”, „pokój
+  1O1”, „Seria testu 5O2 3l3 444”), litera „I” („I10” to kod rozpoznania) oraz adres, kod i telefon
+  siedziby urzędu po OCR, tak jak przy zapisie cyframi. W notatce skrót przymiotnika po placówce
+  i skrót świadczenia należą do maski zdrowia („przebywała w szpitalu psych.”, „leczy się w poradni
+  psych.”, „pobierała świadcz. rehabil.”), a „konsultacja z psych. szk.” i „Poradnia psych.
+  przyjmuje” zostają. Ewaluacja części roboczych: wykryte dane w serii 2 96,3% → 97,2% (wycieki
+  50 → 38), w serii 4 88,9% → 89,1%, seria 1 i 3 bez zmian; nadmiarowe maski bez zmian we wszystkich
+  czterech zestawach.
 - **Więcej osób, adresów i dat urodzenia zakrytych w notatkach, drukach i mailach.** Skrót tytułu
   albo „p.” przed nazwiskiem spoza słownika wystarcza za kotwicę osoby: „dr Lipa”, „mgr Kłos
   psycholog”, „dr Owsiak-Mróz”, „z p. A. Grzybem”, „(p. M. Wrona)”, „p. Wróblowa”, „p. Iza”.

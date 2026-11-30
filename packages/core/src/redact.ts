@@ -12,6 +12,7 @@ import { passHealth } from './passes/health.js';
 import { hasKsefAnchor, passKsef, passKw, passZnakSprawy } from './passes/kw-ksef-case.js';
 import { passLogin } from './passes/login.js';
 import { passIp, passMac, passTokens, passVin } from './passes/network.js';
+import { passOcrDigits } from './passes/ocr.js';
 import { passAccount, passCard, passIban, passNip, passPesel, passPhone, passRegon } from './passes/numeric.js';
 import { passPersonInitialsAfterAnchor } from './passes/person-initials.js';
 import { passPersonMaidenAfterMask, passPersonMixedCase, passPersonOcrMix, passPersonOcrPair, passPersonOcrTitle, passPersonParents, passPersonTsvSurnameCell } from './passes/person-caps-ocr.js';
@@ -145,6 +146,10 @@ function redactWith(input: string, options: RedactOptions | undefined, withProbe
   passDriverLicense(ctx);
   passPlate(ctx);
   passPostal(ctx);
+  // Numery z literą OCR zamiast cyfry („tel. 6O2 l18 437”, „8O-266 Gdańsk”) przez cień tekstu: po zwykłych
+  // numerach, przed adresem. Kod pocztowy z OCR jest wtedy jeszcze w tekście, a strażnik siedziby
+  // instytucji w powtórce widzi go w cieniu tak jak zapis cyframi.
+  passOcrDigits(ctx);
 
   // Faza 3: data urodzenia, adres, miejscowość
   passBirthDate(ctx);
@@ -159,6 +164,7 @@ function redactWith(input: string, options: RedactOptions | undefined, withProbe
   // Kod bez myślnika i miejscowość kotwiczą na już zamaskowanym [ADRES] i [KOD-POCZTOWY],
   // dlatego biegną po adresie.
   passPostalNoHyphen(ctx);
+  passOcrDigits(ctx); // kod z OCR pod ulicą bez skrótu „ul.”, która trafiła pod [ADRES] („Rynek 5⏎3O-001 Kraków”)
   passCity(ctx);
   passProtectInstitutionVillages(ctx); // wieś siedziby z numerem, zanim przebiegi osób wezmą ją za nazwisko
   // Dane o zdrowiu przed osobami: eponim w nazwie choroby („choroba Leśniowskiego-Crohna”) znika
