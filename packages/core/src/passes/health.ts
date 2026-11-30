@@ -16,6 +16,7 @@
 //    poradnik, przepis, OWU, przetarg czy raport („leczenie nowotworów w Polsce”) zostają jawne.
 // Ogólne zdania o zdrowiu bez nazwy choroby („Dane o zdrowiu pacjenta przetwarza…”) zostają.
 import type { RedactCtx } from '../context.js';
+import type { PiiType } from '../types.js';
 import { isFirstNameGenitive, isFirstNameLike, isMaleFirstNameGenitive, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { type Edit, LiteralIndex, literalsPresent, NearMatcher, nearSearchable, type Replacer, replaceNear, replaceTracked } from '../regex-literals.js';
 import { sentenceStartsOf, updateSentenceStarts } from '../sentence-starts.js';
@@ -141,8 +142,8 @@ function gatePasses(re: RegExp, text: string): boolean {
  * filtr napisów (gdy je ma, ale krótkie), bramkę i zwykłe replace. Wynik w każdej drodze jest ten sam
  * co text.replace(re, fn).
  */
-function replacePhrase(text: string, re: RegExp, fn: Replacer): string {
-  const index = phraseIndex();
+function replacePhrase(text: string, re: RegExp, fn: Replacer, shared: LiteralIndex | null = phraseIndex()): string {
+  const index = shared ?? undefined;
   if (nearSearchable(re)) return replaceNear(text, re, fn, index, followEdits);
   return literalsPresent(re, text) && gatePasses(re, text) ? replaceTracked(text, re, fn, index, followEdits) : text;
 }
@@ -163,6 +164,8 @@ function clearMemo(): void {
   startsValue = [];
   phraseIndexValue?.clear();
   tableRows = undefined;
+  citationText = null;
+  citationValue = '';
   tableRowsText = null;
   tableRowsStarts = [];
   tableRowIndex = -1;
@@ -1370,6 +1373,14 @@ interface HealthEvent {
   doc?: boolean;
   /** Fraza orzeczenia jako pozycja listy, pole albo zaznaczona opcja w piśmie o osobie (patrz docItem). */
   docItem?: boolean;
+  /** Fraza z wielkiej litery w środku zdania nie jest nazwą własną („jest Świadkiem Jehowy”). */
+  proper?: boolean;
+  /** Fraza zaraz po łączniku osoby („był karany”, „jest wyznania”): słowo tematu kilka wyrazów wcześniej nie rządzi frazą. */
+  noTopic?: boolean;
+  /** Cytat przepisu w zdaniu (art., §, kk) nie czyni go przepisem: wyrok i uzasadnienie cytują podstawę przy osobie. */
+  citations?: boolean;
+  /** Zdanie wskazuje konkretną osobę samo (postanowienie z datą i sygnaturą): maska bez dalszej kotwicy, ale nie w przepisie. */
+  accept?: (sentence: string, whole: string, offset: number, m: string) => boolean;
 }
 const ev = (src: string, opts: Omit<HealthEvent, 're'> = {}): HealthEvent => ({
   re: nb(`(?:${src})${NOT_LETTER_AFTER}`, 'g'),
@@ -2467,25 +2478,77 @@ const RE_PREP_START = /^(?:po|w|we|na)[ \t]/i;
 /** Łącznik przed frazą z przyimkiem, także z czasem między nimi („jest dwa tygodnie po operacji”). */
 const RE_COPULA_BEFORE = nb(`(?:${BE}|będzie|będę|jesteś)${SP4}(?:[${LO}\\d]{1,12}${SP4}(?:dni|dzień|tydzień|tygodni|tygodnie|miesiąc|miesiące|miesięcy|rok|lata|lat)${SP4})?$`, 'i');
 
-/** Jeden przebieg zdarzeń zdrowotnych (w punkcie stałym razem z frazami). */
-function maskEventsOnce(ctx: RedactCtx, mask: string): void {
-  for (const e of EVENTS) {
+/**
+ * Jeden przebieg listy zdarzeń: każde trafienie z kotwicą osoby dostaje maskę typu `type`. Wspólny
+ * dla zdarzeń zdrowotnych i danych szczególnych (passes/sensitive.ts), które mają te same strażniki.
+ */
+function maskEventList(ctx: RedactCtx, events: readonly HealthEvent[], type: PiiType, mask: string, index: LiteralIndex | null): void {
+  for (const e of events) {
     ctx.text = replacePhrase(ctx.text, e.re, (m: string, ...args: unknown[]) => {
       const offset = args[args.length - 2] as number;
       const whole = args[args.length - 1] as string;
       const starts = sentenceStarts(whole);
-      if (inProperName(whole, offset, m) || genericBefore(whole, offset)) return m;
+      if ((!e.proper && inProperName(whole, offset, m)) || genericBefore(whole, offset)) return m;
       if (uncheckedOption(whole, offset) || e.reject?.(whole, offset, m, starts, mask)) return m;
       const to = offset + m.length;
-      if (e.en) return enAnchor(whole, starts, offset, to) ? ctx.hit('ZDROWIE') : m;
-      if (topicBefore(whole, offset, m) || (e.subject && thingSubject(whole, offset, m, starts))) return m;
+      if (e.en) return enAnchor(whole, starts, offset, to) ? ctx.hit(type) : m;
+      if ((!e.noTopic && topicBefore(whole, offset, m)) || (e.subject && thingSubject(whole, offset, m, starts))) return m;
       if (e.afterMask && !sentenceAt(whole, starts, offset, to).includes(mask)) return m;
-      if (e.doc && docConcrete(m, sentenceAt(whole, starts, offset, to), whole.slice(to, to + 60))) return ctx.hit('ZDROWIE');
-      if (e.docItem && docItem(ctx, whole, offset, sentenceAt(whole, starts, offset, to))) return ctx.hit('ZDROWIE');
+      if (e.doc && docConcrete(m, sentenceAt(whole, starts, offset, to), whole.slice(to, to + 60))) return ctx.hit(type);
+      if (e.docItem && docItem(ctx, whole, offset, sentenceAt(whole, starts, offset, to))) return ctx.hit(type);
+      if (e.accept?.(sentenceAt(whole, starts, offset, to), whole, offset, m) && !isGenericRule(sentenceAt(whole, starts, offset, to))) return ctx.hit(type);
       const self = e.self || selfFrame(whole, offset) || (mtest(RE_PREP_START, m) && mtest(RE_COPULA_BEFORE, lookBack(whole, offset, 44)));
-      return eventAnchor(whole, starts, offset, to, mask, self) ? ctx.hit('ZDROWIE') : m;
-    });
+      if (!e.citations) return eventAnchor(whole, starts, offset, to, mask, self) ? ctx.hit(type) : m;
+      const bare = withoutCitations(whole);
+      // początki zdań z tekstu z cytatami: te same pozycje, a pamięć sentenceStarts zostaje przy tym tekście
+      return eventAnchor(bare, starts, offset, to, mask, self) ? ctx.hit(type) : m;
+    }, index);
   }
+}
+
+/**
+ * Cytat przepisu w zdaniu o konkretnej osobie („na podstawie art. 207 § 1 kk w zw. z art. 11 § 3 kk
+ * wymierza mu karę”, „skazany za przestępstwo z art. 178a § 1 kk”) zastąpiony odstępami tej samej
+ * długości: wyrok i uzasadnienie cytują przepis przy każdym rozstrzygnięciu, a to nie czyni zdania
+ * przepisem. Pozycje w tekście się nie zmieniają. Wynik zapamiętany dla ostatniego tekstu (jedno
+ * przeszukanie wzorca podaje do kotwicy wciąż ten sam tekst).
+ */
+const RE_CITATION = new RegExp(
+  String.raw`(?:${NOT_LETTER_BEFORE}(?:w${SP}(?:zw|zb)\.${SP}z${SP})?art\.${SP0}\d+[a-z]?(?:${SP0}(?:§|ust\.|pkt|lit\.)${SP0}\d+[a-z]?)*(?:${SP}(?:kk|kpk|kw|kks|kc|kpc|kro|kp|kkw|k\.k\.|k\.p\.k\.)${NLA}|${SP}(?:ustawy|kodeksu|Kodeksu|rozporządzenia)(?:${SP}[${LO}]+){0,3})?|§${SP0}\d+)`,
+  'g',
+);
+let citationText: string | null = null;
+let citationValue = '';
+function withoutCitations(text: string): string {
+  if (text !== citationText) {
+    citationText = text;
+    citationValue = text.replace(RE_CITATION, (c: string) => ' '.repeat(c.length));
+  }
+  return citationValue;
+}
+
+/** Zdarzenie innej kategorii danych z tymi samymi strażnikami co zdarzenie zdrowotne (passes/sensitive.ts). */
+export type AnchoredEvent = HealthEvent;
+/** Wzorzec zdarzenia od granicy wyrazu do granicy wyrazu, z flagą g (jak zdarzenia zdrowotne). */
+export const anchoredEvent = (src: string, opts: Omit<HealthEvent, 're'> = {}): HealthEvent => ev(src, opts);
+/**
+ * Zdarzenia z listy przy konkretnej osobie (kotwica jak przy zdarzeniu zdrowotnym: osoba w członie,
+ * czasownik osoby, bez przepisu, statystyki, warunku i pytania) dostają maskę typu `type`.
+ */
+export function maskAnchoredEvents(ctx: RedactCtx, events: readonly HealthEvent[], type: PiiType): void {
+  clearMemo();
+  try {
+    healthInput = ctx.text;
+    tableRows = ctx.tablePersonRows;
+    maskEventList(ctx, events, type, ctx.M[type], null);
+  } finally {
+    clearMemo();
+  }
+}
+
+/** Jeden przebieg zdarzeń zdrowotnych (w punkcie stałym razem z frazami). */
+function maskEventsOnce(ctx: RedactCtx, mask: string): void {
+  maskEventList(ctx, EVENTS, 'ZDROWIE', mask, phraseIndex());
   // „rehabilitacja po [zabiegu]”, „leczenie po [udarze]”: rzeczownik przed zakrytym zdarzeniem wchodzi do maski;
   // „[wskazanie opieki] w związku ze [stanem]” to jedna fraza orzeczenia, tak samo „[w szpitalu] po endoprotezoplastyce”
   // i „trzech cyklach [chemioterapii]”

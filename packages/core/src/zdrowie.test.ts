@@ -130,10 +130,10 @@ test('dane o zdrowiu: bez kotwicy i bez danych osoby tekst zostaje', () => {
     // „Diagnoza:” w raporcie technicznym, bez kodu ICD-10
     'Diagnoza: awaria dysku twardego.\nZalecenia:\nwymiana dysku na nowy',
     'Diagnoza:\nuszkodzony zasilacz\nprzegrzany procesor',
-    // Niebieska Karta to procedura przemocy domowej, nie dana o zdrowiu
-    'W związku z czym wszczęto procedurę Niebieskiej Karty.',
   ];
   for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
+  // Niebieska Karta to procedura przemocy domowej, nie dana o zdrowiu: maska danych szczególnych
+  expect(redactPII('W związku z czym wszczęto procedurę Niebieskiej Karty.').redacted).toBe('W związku z czym [DANE SZCZEGÓLNE].');
   // „lek.” to tytuł lekarza, a nie lek
   expect(redactPII('lek. Adam Polak').redacted).toBe('lek. [IMIĘ I NAZWISKO]');
 });
@@ -740,7 +740,7 @@ test('Seria 4: nagłówek sekcji ze znacznikiem listy, pola opisu stanu i tabele
     // lista pod nagłówkiem bez dwukropka i wiersz z etykietą osoby: maska kończy się przed nazwą placówki
     [
       'PESEL 44051401458\n1. Sytuacja zdrow. B.K.\n– orzecz. o znacznym st. niepełnospr. z MZON Białystok z 2023, symb. 02-P\n– leżąca od ok. roku\n– pieluchomajtki z NFZ (zlecenie POZ „Rodzinna”)\n– ubezwłasnowolniona całkowicie postan. SO w Białymstoku',
-      `PESEL [PESEL]\n1. Sytuacja zdrow. B.K.\n– ${Z} z MZON Białystok z 2023, symb. ${Z}\n– ${Z}\n– ${Z} z NFZ (zlecenie POZ „Rodzinna”)\n– ubezwłasnowolniona całkowicie postan. SO w Białymstoku`,
+      `PESEL [PESEL]\n1. Sytuacja zdrow. B.K.\n– ${Z} z MZON Białystok z 2023, symb. ${Z}\n– ${Z}\n– ${Z} z NFZ (zlecenie POZ „Rodzinna”)\n– [DANE SZCZEGÓLNE] postan. SO w Białymstoku`,
     ],
     [
       'Notatka, PESEL 44051401458\n- p. Wróblowa: otępienie typu Alzheimera (rozpozn. 2023, por. neurol. SPSK4), leżąca od ok. 3 mies., nietrzymanie moczu, odleżyna okolicy krzyżowej ok. 4 cm – opatrunki robi pielęgniarka.',
@@ -1181,7 +1181,7 @@ test('Seria 4: zalecenie, zabieg i przeciwwskazanie tylko od lekarza, picie i le
     ['Mr Smith was confused by the letter from the council.', `Mr ${N} was confused by the letter from the council.`],
     [
       'Jan Kowalski został skazany za kierowanie pojazdem mechanicznym w stanie nietrzeźwości.',
-      `${N} został skazany za kierowanie pojazdem mechanicznym w stanie nietrzeźwości.`,
+      `${N} został [DANE SZCZEGÓLNE].`,
     ],
     ['Pani Nowak zgłasza dolegliwości w działaniu aplikacji bankowej.', `Pani ${N} zgłasza dolegliwości w działaniu aplikacji bankowej.`],
     ['Pani Nowak nosi gorset typu Vintage na wesele.', `Pani ${N} nosi gorset typu Vintage na wesele.`],

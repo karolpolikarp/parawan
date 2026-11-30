@@ -3642,6 +3642,7 @@ test('b2-fix: czas liniowy w długiej linii bez „\\n" (IP przed kropką, ogon 
 
 // ── Audyt, partia b3: nadmaskowanie osób i miejsc (eponimy, nazwy własne, marker zamieszkania) ──
 const N = '[IMIĘ I NAZWISKO]';
+const S = '[DANE SZCZEGÓLNE]';
 const C = '[MIEJSCOWOŚĆ]';
 const A = '[ADRES]';
 const KOD = '[KOD-POCZTOWY]';
@@ -6311,7 +6312,7 @@ test('Resztki, poprawki po weryfikacji · osoba po roli i instytucji, data urodz
     ['Dyrektor Oddziału Banku Marek Sikora', `Dyrektor Oddziału Banku ${N}`],
     ['Pełnomocnik Zarządu Spółki Marek Sroka podpisał umowę.', `Pełnomocnik Zarządu Spółki ${N} podpisał umowę.`],
     ['Za Zarząd: Prezes Zarządu Spółki Anna Wrona, Członek Zarządu Jan Kos', `Za Zarząd: Prezes Zarządu Spółki ${N}, Członek Zarządu ${N}`],
-    ['Sąd ustanowił opiekuna nad ubezwłasnowolnionym urodzonym 12.03.1950 r. w Kielcach.', `Sąd ustanowił opiekuna nad ubezwłasnowolnionym urodzonym ${DU} r. w ${M}.`],
+    ['Sąd ustanowił opiekuna nad ubezwłasnowolnionym urodzonym 12.03.1950 r. w Kielcach.', `Sąd ustanowił opiekuna nad ${S} urodzonym ${DU} r. w ${M}.`],
     ['Orzeczenie wydano o ubezpieczonym urodzonym 3.03.1960 r.', `Orzeczenie wydano o ubezpieczonym urodzonym ${DU} r.`],
     ['Sprawa toczy się przed skazanym urodzonym 3.03.1980 r.', `Sprawa toczy się przed skazanym urodzonym ${DU} r.`],
     ['o numerze rejestracji WX 12345', `o numerze rejestracji ${RJ}`],
@@ -6423,7 +6424,7 @@ test('Resztki, poprawki po weryfikacji (runda 2) · data urodzenia w narzędniku
   masked([
     ['Opiekuje się bratem niepełnosprawnym urodzonym 12.03.1990 r.', 'Opiekuje się bratem niepełnosprawnym urodzonym [DATA-URODZENIA] r.'],
     ['Umowa z Janem Nowakiem, ubezpieczonym urodzonym 3.05.1980 r.', `Umowa z ${N}, ubezpieczonym urodzonym [DATA-URODZENIA] r.`],
-    ['Kurator dla małoletniego, będącego ubezwłasnowolnionym urodzonym 5.06.2001 r.', 'Kurator dla małoletniego, będącego ubezwłasnowolnionym urodzonym [DATA-URODZENIA] r.'],
+    ['Kurator dla małoletniego, będącego ubezwłasnowolnionym urodzonym 5.06.2001 r.', `Kurator dla małoletniego, będącego ${S} urodzonym [DATA-URODZENIA] r.`],
     ['zajmowała się poszkodowanym urodzonym 1.02.1950 r.', 'zajmowała się poszkodowanym urodzonym [DATA-URODZENIA] r.'],
     ['Maria Nowak z domu Wrona Wypisana 12.10.', `${N} z domu ${N} Wypisana 12.10.`],
     ['Pani Anna Nowak z domu Wrona Zatrudniona jest od 2010 r.', `Pani ${N} z domu ${N} Zatrudniona jest od 2010 r.`],
@@ -9403,10 +9404,13 @@ test('tytuł urzędu w formie zależnej po „Panem/Panu” i „Niebieska Karta
     'Rozmawiałam z Panem Rektorem, z Panem Kanclerzem i z Panią Dziekan.',
     'Sprawę omówiono z Panem Starostą, Panem Burmistrzem i Panem Komendantem.',
     'Wniosek trafi do Pana Premiera, a kopia do Pana Marszałka.',
-    'W domu dochodziło do awantur, w związku z czym wszczęto procedurę Niebieskiej Karty.',
     'Niebieska Karta została założona w 2024 r.',
     'Wypełniono formularz Niebieska Karta – A, a po nim kolejne Niebieskie Karty.',
     'W ramach Niebieskiej karty zespół spotkał się dwa razy.',
+  ]);
+  masked([
+    // procedura wszczęta wobec rodziny to dana szczególna (nie osoba)
+    ['W domu dochodziło do awantur, w związku z czym wszczęto procedurę Niebieskiej Karty.', `W domu dochodziło do awantur, w związku z czym ${S}.`],
   ]);
   masked([
     // nazwisko za tytułem dalej idzie pod maskę, tytuł zostaje
@@ -9450,10 +9454,11 @@ test('tytuł urzędu w odmianie: wersaliki, przymiotnik urzędu, brakujące form
     'Informacje zawarte w Niebieskiej Karcie są poufne.',
     'Zdarzenie opisano w Niebieskiej Karcie z maja.',
     'W „Niebieskiej Karcie” zapisano przebieg zdarzenia.',
-    'wszczęto procedurę Niebieskiej\nKarty',
-    'Założono Niebieską Kartę.',
-    'Wszczęto Niebieską Kartę.',
-    'Sporządzono Niebieską Kartę – A.',
+    // wszczęcie procedury i założenie karty to dana szczególna (nie osoba)
+    ['wszczęto procedurę Niebieskiej\nKarty', S],
+    ['Założono Niebieską Kartę.', `${S}.`],
+    ['Wszczęto Niebieską Kartę.', `${S}.`],
+    ['Sporządzono Niebieską Kartę – A.', `${S}.`],
     'NIEBIESKA KARTA – A',
   ]);
   masked([
@@ -9491,8 +9496,8 @@ test('tytuł urzędu w odmianie: regresje z weryfikacji (nazwisko-przymiotnik, h
     // przymiotnik geograficzny po roli terytorialnej
     'Rozmowa z Panem Komendantem Wojewódzkim Policji.',
     'Spotkanie z Panem Starostą odbyło się.',
-    // procedura bez tytułu ani imienia przed nią
-    'Wszczęto procedurę Niebieskiej Karty wobec sprawcy.',
+    // procedura bez tytułu ani imienia przed nią: dana szczególna, nie osoba
+    ['Wszczęto procedurę Niebieskiej Karty wobec sprawcy.', `${S} wobec sprawcy.`],
   ]);
   masked([
     // przymiotnik od miasta po roli bez urzędu terytorialnego to nazwisko
@@ -14053,7 +14058,7 @@ test('osoby (seria 4): zdrobnienie, dalsza wzmianka imienia, imię rodzica, pole
     // zdrobnienie z listy imion rozlewa się z pełnego imienia
     ['Uczeń Franciszek Kąkol ma trudności. Matka wskazała, że Franek szybko się męczy.', `Uczeń ${N} ma trudności. Matka wskazała, że ${N} szybko się męczy.`],
     // liczba kończąca zdanie przed imieniem
-    ['Dariusz Kowalczyk jest osadzony od lipca 2024. Darek odsiaduje karę.', `${N} jest osadzony od lipca 2024. ${N} odsiaduje karę.`],
+    ['Dariusz Kowalczyk jest osadzony od lipca 2024. Darek odsiaduje karę.', `${N} jest osadzony od lipca 2024. ${N} ${S}.`],
     // świadczenie „na” osobę, nie imieniny
     ['Ojciec opiekuje się synem Szymonem Wilkiem. Nie ma zasiłku dla opiekuna na Szymona.', `Ojciec opiekuje się synem ${N}. Nie ma zasiłku dla opiekuna na ${N}.`],
     // wartość pola imienia w następnym wierszu

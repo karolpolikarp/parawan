@@ -12,6 +12,26 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+- **Nowy typ: dane szczególne, znacznik `[DANE SZCZEGÓLNE]`.** Parawan zasłania karalność,
+  procedurę „Niebieskie Karty”, ubezwłasnowolnienie, wyznanie, orientację seksualną i przynależność
+  do związku zawodowego, ale tylko jako fakt o konkretnej osobie. Znika na przykład „wszczęto
+  procedurę Niebieskiej Karty”, „wobec którego prowadzona jest procedura”, „jest osobą częściowo
+  ubezwłasnowolnioną”, „ubezwłasnowolnienie całkowite mojego ojca…”, „o ograniczenie władzy
+  rodzicielskiej Krystiana…”, „był w przeszłości karany za znęcanie się nad rodziną”, „został
+  prawomocnie skazany za…”, „od sierpnia odbywa karę pozbawienia wolności”, „przebywa obecnie
+  w zakładzie karnym”, „napisał z więzienia”, „(wyrok za kradzież z włamaniem)”, uznanie winy,
+  wymiar kary i zakaz zbliżania się w wyroku, przyjęty mandat karny, „jest wyznania
+  greckokatolickiego”, „jest Świadkiem Jehowy”, „jest osobą głęboko wierzącą, praktykującą
+  katoliczką”, „nosi chustę z powodów wyznaniowych (islam)” i rezygnacja z lekcji religii dla
+  dziecka. Także w punkcie notatki z postanowieniem sądu i w komórce tabeli przy osobie z PESEL-em.
+  Jawne zostają przepis i pouczenie („może być ubezwłasnowolniona”, „Sąd może orzec zakaz…”),
+  statystyka („wszczęto 120 procedur”), szkolenie, tytuł pisma („WNIOSEK O UBEZWŁASNOWOLNIENIE”),
+  oświadczenie o niekaralności („nie był skazany”), zdanie o każdym takim człowieku („Kierowca,
+  który został skazany…, traci prawo jazdy”), nazwa zakładu karnego, sądu i parafii oraz lekcje
+  religii w szkole. Typ można wyłączyć w „Co maskować”. Wcześniej procedura „Niebieskie Karty”
+  i wyrok zostawały jawne. Ewaluacja części roboczych: wykryte dane w serii 1 99,5% → 100%,
+  w serii 2 95,5% → 96,1%, w serii 3 96,7% → 97,4%, w serii 4 83,0% → 85,2%; nadmiarowe maski bez
+  zmian we wszystkich czterech zestawach.
 - **Adres, telefon, e-mail, rachunek i numery urzędu zostają jawne w większej liczbie pism.**
   Dotyczy nagłówków i stopek ośrodków, poradni, szkół i urzędów, których wcześniej strażnik
   siedziby nie rozpoznawał: nazwa złamana na dwa wiersze („POWIATOWY ZESPÓŁ DO SPRAW

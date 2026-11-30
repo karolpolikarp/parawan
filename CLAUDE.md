@@ -191,8 +191,13 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     spacji, sesja 2026-11-15): sprawdzić resztę sondą długiego ciągu spacji, przepisać kwadratowe.
 11. Niestabilny e2e „obcy plik z dysku zapisuje mask-disabled=pesel” (raz timeout na CI 2026-11-15,
     lokalnie zawsze zielony): znaleźć przyczynę, nie powtarzać przebiegu w ciemno.
-12. Decyzja: nowy typ danych szczególnych (karalność, wyznanie, ubezwłasnowolnienie, Niebieska Karta;
-    klasa W7 serii 3, ROADMAP poz. 28).
+12. Typ danych szczególnych `DANE-SZCZEGOLNE` (`[DANE SZCZEGÓLNE]`, `passes/sensitive.ts`): zrobiony
+    2026-11-30 na gałęzi `feat/wykrywanie-seria-4`. Karalność i sentencja wyroku, procedura
+    „Niebieskie Karty”, ubezwłasnowolnienie i władza rodzicielska, wyznanie, orientacja, związek
+    zawodowy, tylko jako fakt o osobie (kotwica zdarzenia z `health.ts`, `maskAnchoredEvents`).
+    Zostało: „jest jego opiekunem prawnym” (ujawnia ubezwłasnowolnienie pośrednio), piecza zastępcza,
+    opis przemocy bez kwalifikacji („wyzywa matkę”), procedura NK z nazwą przed czasownikiem
+    („Niebieska Karta została założona”).
 13. PR #30 Dependabota: scalony 2026-11-28 (biome 2.6.9, nowe reguły tylko w nursery; axe-core
     4.14.1, playwright 1.65.1, vite 8.3.8). `$schema` w `biome.json` podbity na 2.6.9.
 14. Sprzątanie zdalnych gałęzi: `docs/stan-po-serii-3`, `feat/landing-sosna` (scalone), gałęzie
@@ -233,9 +238,10 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
   `continue-on-error`, `scripts/perf/README.md`).
 - „tarnowski” jest zawsze maskowany jako nazwisko także jako przymiotnik („Ziemia Tarnowska”),
   poza organem terytorialnym; świadomie (Backlog 3).
-- Procedura „Niebieskiej Karty” zostaje jawna („Pani Nowak jest objęta procedurą Niebieskiej
-  Karty.”: osoba zakryta, fakt procedury nie). Nie podpinać pod `[DANE O ZDROWIU]`; plan nowego
-  typu z kotwicą w ROADMAP poz. 28.
+- Procedura „Niebieskie Karty” od 2026-11-30 jest zakrywana jako `[DANE SZCZEGÓLNE]` tylko przy
+  zdarzeniu wobec rodziny („wszczęto procedurę…”, „jest objęta procedurą NK”, „Założono Niebieską
+  Kartę”); nazwa procedury w przepisie, szkoleniu, statystyce i formularzu („NIEBIESKA KARTA – A”)
+  zostaje jawna. Nie podpinać pod `[DANE O ZDROWIU]`.
 - Pełna lista ograniczeń po ewaluacji: `docs/EWALUACJA.md`, „Znane ograniczenia”.
 - Gołe inicjały po „odp.” („(odp. AS)”) są maskowane tylko, gdy w piśmie jest pełne imię i nazwisko
   tej osoby; notatka z samymi inicjałami albo z „Pani Sadowska” zostawia je jawne (świadomie, precyzja).

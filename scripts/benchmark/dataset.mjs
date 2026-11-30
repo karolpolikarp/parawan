@@ -890,7 +890,7 @@ export function buildDataset() {
   // „numerem rejestracji", nazwisko na „-owa" pod etykietą, nazwisko panieńskie przed polem
   // formularza, drugi adres w wyliczeniu; nazwa obiektu w szyku odwróconym, święto w harmonogramie,
   // tabela wyrównana spacjami, eponim anatomiczny i rejestracja pisma zostają jawne.
-  str('Prezes Zarządu Spółki Anna Wrona podpisała umowę. Sąd ustanowił opiekuna nad ubezwłasnowolnionym urodzonym 12.03.1950 r. Pojazd pod numerem rejestracji WX 12345.\nImię i nazwisko pacjenta: Oksana Petrowa\nJoanna Kos z domu Sikora Zam. Sosnowiec\nZam. ul. Długa 5 i Krótka 7', ['Anna Wrona', '12.03.1950', 'WX 12345', 'Oksana Petrowa', 'Joanna Kos', 'Sikora', 'Sosnowiec', 'Długa 5', 'Krótka 7'], ['Prezes Zarządu Spółki', 'opiekuna nad ubezwłasnowolnionym', 'Imię i nazwisko pacjenta:']);
+  str('Prezes Zarządu Spółki Anna Wrona podpisała umowę. Sąd ustanowił opiekuna nad ubezwłasnowolnionym urodzonym 12.03.1950 r. Pojazd pod numerem rejestracji WX 12345.\nImię i nazwisko pacjenta: Oksana Petrowa\nJoanna Kos z domu Sikora Zam. Sosnowiec\nZam. ul. Długa 5 i Krótka 7', ['Anna Wrona', '12.03.1950', 'WX 12345', 'Oksana Petrowa', 'Joanna Kos', 'Sikora', 'Sosnowiec', 'Długa 5', 'Krótka 7', 'ubezwłasnowolnionym'], ['Prezes Zarządu Spółki', 'Sąd ustanowił opiekuna nad', 'Imię i nazwisko pacjenta:']);
   neg('Cmentarz Rakowicki odwiedził oskarżony w dniu 1 listopada. Kościół Mariacki kupił nowe wyposażenie.\n21.06 Noc Świętojańska\nKościół       Mariacki     Kraków\nCystoskopia: trójkąt Pawlika bez zmian. Pismo zarejestrowano pod numerem rejestracji RPW 12345/2026.', ['Rakowicki', 'Mariacki', 'Noc Świętojańska', 'Pawlika', 'RPW 12345/2026']);
   // Poprawki po weryfikacji etapu resztki (runda 2): obce imię i nazwisko z następnej linii, nazwisko
   // będące wyrazem instytucji, data urodzenia w narzędniku, nazwisko panieńskie przed imiesłowem;
@@ -986,7 +986,8 @@ export function buildDataset() {
   neg('Sporządził: AS', ['Sporządził: AS']);
   // tytuł urzędu w formie zależnej po „Panem/Panu” i nazwa procedury „Niebieska Karta” to nie osoby
   neg('Zgodnie z ustaleniami z Panem Ministrem termin nie może zostać przesunięty.', ['Panem Ministrem termin']);
-  neg('W domu dochodziło do awantur, w związku z czym wszczęto procedurę Niebieskiej Karty.', ['procedurę Niebieskiej Karty']);
+  // procedura w opisie trybu (bez zdarzenia wobec rodziny) zostaje; wszczęcie wobec rodziny: przypadki danych szczególnych niżej
+  neg('Procedura „Niebieskie Karty” jest wszczynana przez Policję, ośrodek pomocy społecznej lub szkołę.', ['Procedura „Niebieskie Karty”', 'jest wszczynana przez Policję']);
   neg('Spotkanie z Panem Wojewodą i Panią Dziekan odbyło się w piątek. Dziękuję Panu Dyrektorowi.', ['Panem Wojewodą', 'Panią Dziekan', 'Panu Dyrektorowi']);
   oso('Zgodnie z ustaleniami z Panem Ministrem Kowalskim termin zostaje.', ['Kowalskim'], ['Panem Ministrem']);
   oso('Dziękuję Panu Dyrektorowi Nowakowi za pomoc.', ['Nowakowi'], ['Panu Dyrektorowi']);
@@ -1511,7 +1512,7 @@ export function buildDataset() {
   // Osoby (seria 4): zdrobnienie i dalsza wzmianka imienia osoby z pisma, nazwisko równe imieniu,
   // imię i „Pani” z inicjałem, rola samorządowa, lista głosowania, imię rodzica po „s.”, pseudonim,
   // forma żony od nazwiska i nazwa firmy jednoosobowej z nazwiskiem właściciela.
-  str('Uczeń Franciszek Kąkol szybko się męczy. Matka wskazała, że Franek nie lubi hałasu. Dariusz Kowalczyk jest osadzony od lipca 2024. Darek odsiaduje karę.', ['Franciszek Kąkol', 'Franek', 'Dariusz Kowalczyk', 'Darek'], ['od lipca 2024.', 'odsiaduje karę']);
+  str('Uczeń Franciszek Kąkol szybko się męczy. Matka wskazała, że Franek nie lubi hałasu. Dariusz Kowalczyk jest osadzony od lipca 2024. Darek odsiaduje karę.', ['Franciszek Kąkol', 'Franek', 'Dariusz Kowalczyk', 'Darek', 'odsiaduje karę'], ['od lipca 2024.', 'jest osadzony']);
   str('Ojciec opiekuje się synem Szymonem Wilkiem i nie ma zasiłku dla opiekuna na Szymona. Najbliższa koleżanka z klasy, Julka, potwierdziła to.', ['Szymonem Wilkiem', 'Szymona', 'Julka'], ['zasiłku dla opiekuna na', 'koleżanka z klasy,']);
   str('Projekt sporządziła mgr inż. arch. Natalia Jurek. Dzielnicowy Daniel Witek potwierdził interwencję. Sąd stwierdza nabycie spadku po Stefanie Maju.', ['Natalia Jurek', 'Daniel Witek', 'Stefanie Maju'], ['mgr inż. arch.', 'Dzielnicowy', 'spadku po']);
   str('Szkoła zgłosiła uczniów: Kacpra W. z klasy 2b oraz Zuzannę M. z klasy 5a. Pani K. twierdzi, że rzeczy syna dawno wywiezione.', ['Kacpra W.', 'Zuzannę M.', 'K.'], ['z klasy 2b', 'Pani', 'twierdzi']);
@@ -1543,6 +1544,16 @@ export function buildDataset() {
   str('PORADNIA PSYCHOLOGICZNO-PEDAGOGICZNA NR 2 W LUBLINIE\nul. Magnoliowa 8, 20-143 Lublin\ntel. 81 466 21 30, e-mail: sekretariat@ppp2.lublin.example.pl\nREGON 617603130\n\nOd: Marta Szymczak <m.szymczak@pcpr-poznan.example.pl>\nDo: Zespół Barier <bariery@pcpr-poznan.example.pl>', ['Marta Szymczak', 'm.szymczak@pcpr-poznan.example.pl'], ['REGON 617603130', 'bariery@pcpr-poznan.example.pl']);
   neg('Jak wskazał Sąd Najwyższy w wyroku z dnia 11 lipca 2019 r., sygn. akt V KK 293/18, znęcanie się nie wymaga, by każde zachowanie sprawcy osobno stanowiło przestępstwo. Wpłaty na rachunek MZBM: 03 1639 2339 2146 8819 7369 9356.', ['V KK 293/18', '03 1639 2339 2146 8819 7369 9356']);
   neg('Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.', ['odmówić leczenia', 'rehabilitacji finansowej', 'wheelchair ramp', 'hip fracture', 'Gorset typu Chêneau']);
+  // Dane szczególne (karalność, „Niebieska Karta”, ubezwłasnowolnienie, wyznanie, orientacja, związek
+  // zawodowy) tylko jako fakt o konkretnej osobie; przepis, statystyka, szkolenie i nazwa instytucji zostają.
+  str('W domu dochodziło do awantur, w związku z czym wszczęto procedurę Niebieskiej Karty. Wobec Jana Nowaka od lutego prowadzona jest procedura „Niebieskie Karty”.', ['procedurę Niebieskiej Karty', 'procedura „Niebieskie Karty”'], ['W domu dochodziło do awantur', 'od lutego']);
+  str('Lucyna Gąsior jest osobą częściowo ubezwłasnowolnioną. Wnoszę o ubezwłasnowolnienie całkowite mojego ojca Zdzisława Głowacza.', ['częściowo ubezwłasnowolnioną', 'ubezwłasnowolnienie całkowite', 'Zdzisława Głowacza'], ['Wnoszę o']);
+  str('Ojciec dzieci, Dariusz Pietrzak, od marca odbywa karę pozbawienia wolności w Zakładzie Karnym w Sieradzu. Pan Kruk był w przeszłości karany za znęcanie się nad rodziną.', ['odbywa karę pozbawienia wolności', 'karany za znęcanie się nad rodziną'], ['Zakładzie Karnym w Sieradzu', 'Ojciec dzieci']);
+  str('I. oskarżonego Krystiana Gąsiora uznaje za winnego popełnienia zarzucanego mu czynu i za to na podstawie art. 207 § 1 kk wymierza mu karę 1 (jednego) roku pozbawienia wolności;', ['uznaje za winnego popełnienia zarzucanego mu czynu', 'karę 1 (jednego) roku pozbawienia wolności', 'Krystiana Gąsiora'], ['art. 207 § 1 kk']);
+  str('Pani Szpak jest wyznania greckokatolickiego. Pani Mróz jest Świadkiem Jehowy. Mój brat jest gejem.', ['wyznania greckokatolickiego', 'Świadkiem Jehowy', 'gejem'], ['Pani', 'Mój brat']);
+  neg('Rozporządzenie w sprawie procedury „Niebieskie Karty” (Dz.U. 2023 poz. 1870). W 2025 r. w gminie wszczęto 120 procedur „Niebieskie Karty”. Szkolenie: procedura Niebieskiej Karty w praktyce szkoły.', ['procedury „Niebieskie Karty”', '120 procedur', 'procedura Niebieskiej Karty w praktyce']);
+  neg('Za przestępstwo z art. 207 § 1 kk grozi kara pozbawienia wolności. Osoba karana za przestępstwo umyślne nie może być członkiem zarządu. Kandydat oświadcza, że nie był skazany prawomocnym wyrokiem. Program jest skierowany do osób odbywających karę pozbawienia wolności. Sąd może orzec zakaz kontaktowania się z pokrzywdzonym.', ['grozi kara pozbawienia wolności', 'Osoba karana za przestępstwo umyślne', 'nie był skazany prawomocnym wyrokiem', 'odbywających karę pozbawienia wolności', 'zakaz kontaktowania się z pokrzywdzonym']);
+  neg('Osoba, która ukończyła lat trzynaście, może być ubezwłasnowolniona całkowicie. WNIOSEK O UBEZWŁASNOWOLNIENIE. W szkole są lekcje religii wyznania prawosławnego. Sala Królestwa Świadków Jehowy jest przy ul. Lipowej. Pracownik, który jest członkiem związku zawodowego, korzysta z ochrony.', ['ubezwłasnowolniona całkowicie', 'UBEZWŁASNOWOLNIENIE', 'wyznania prawosławnego', 'Świadków Jehowy', 'członkiem związku zawodowego']);
   // ── Kontrola spójności zbioru ──
   const ids = new Set();
   for (const c of cases) {

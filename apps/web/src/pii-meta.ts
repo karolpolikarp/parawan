@@ -63,6 +63,7 @@ export const PII_TOKENS: Record<string, TokenMeta> = {
   'IMIĘ I NAZWISKO': { cat: 'person', icon: 'dane-osobowe', tip: 'słownik imion/nazwisk lub wyzwalacz kontekstu' },
   'DATA-URODZENIA': { cat: 'person', icon: 'kalendarz', tip: 'data z kontekstem „ur./urodzony”' },
   'DANE O ZDROWIU': { cat: 'person', icon: 'dane-osobowe', tip: 'rozpoznanie, kod ICD-10 albo lek z dawką w karcie; choroba lub uraz tylko przy kotwicy medycznej' },
+  'DANE SZCZEGÓLNE': { cat: 'person', icon: 'dane-osobowe', tip: 'karalność, „Niebieska Karta”, ubezwłasnowolnienie, wyznanie, orientacja albo związek zawodowy, tylko jako fakt o konkretnej osobie' },
   // Znacznik ręczny (corrections.ts), nie typ rdzenia: nie ma przełącznika ani wiersza „Co wykrywa”.
   DANE: { cat: 'ident', icon: 'dane-id', tip: 'fragment zasłonięty ręcznie albo z listy' },
 };
@@ -102,6 +103,7 @@ export const GENITIVE_LABEL: Record<string, readonly [string, string]> = {
   'IMIĘ I NAZWISKO': ['imienia i nazwiska', 'imion i nazwisk'],
   'DATA-URODZENIA': ['daty urodzenia', 'dat urodzenia'],
   'DANE O ZDROWIU': ['danej o zdrowiu', 'danych o zdrowiu'],
+  'DANE SZCZEGÓLNE': ['danej szczególnej kategorii', 'danych szczególnych kategorii'],
   ADRES: ['adresu', 'adresów'],
   'KOD-POCZTOWY': ['kodu pocztowego', 'kodów pocztowych'],
   'MIEJSCOWOŚĆ': ['nazwy miejscowości', 'nazw miejscowości'],
@@ -177,6 +179,7 @@ export const MASK_GROUP_DEFS: MaskGroupDef[] = [
   { key: 'imie', label: 'Imię i nazwisko', types: ['IMIE'], code: '[IMIĘ I NAZWISKO]', tip: 'Słownik imion i nazwisk z odmianą, morfologia (-ski/-cki/-icz/-czyk) i wyzwalacze kontekstu; wykrywanie heurystyczne' },
   { key: 'dataur', label: 'Data urodzenia', types: ['DATA-UR'], code: '[DATA-URODZENIA]', tip: 'Data z kontekstem „ur./urodzony”' },
   { key: 'zdrowie', label: 'Dane o zdrowiu', types: ['ZDROWIE'], code: '[DANE O ZDROWIU]', tip: 'Dane szczególnej kategorii (art. 9 RODO), zawsze z kotwicą: wartość po „Rozpoznanie:” i „Leki:”, lek z dawką w zaleceniach karty, kod ICD-10 po „rozpoznanie” lub „ICD-10”, lek z dawką przy „zalecił” lub „przyjmuje”, lek bez dawki i grupa leków po „przyjmuje”, „zażywa” czy „włączył” („metylofenidat”, „insulina”, „leki przeciwpadaczkowe”), rozpoznanie po „rozpoznano”, „zdiagnozowano”, „ma rozpoznane” lub „z powodu” do końca frazy, także spoza listy, z kodem ICD-10 lub ICD-11, nazwa choroby po budowie słowa („retinopatia”, „dysleksja”), skrót („ADHD”) i „zespół Aspergera” przy osobie, a choroba, uraz, zabieg czy wizyta u specjalisty tylko obok słów „zaświadczenie lekarskie”, „leczenie”, „rozpoznano”, „doznał” i podobnych; zdarzenie przy konkretnej osobie z opisem: zwolnienie lekarskie z okresem, L4, zasiłek chorobowy, orzeczenie o niepełnosprawności, leczenie z rodzajem („jest leczona psychiatrycznie”), pobyt w szpitalu, zabieg („po przeszczepie nerki”), renta z tytułu niezdolności, ciąża z tygodniem, uzależnienie, także po angielsku (przepis, pouczenie i temat pisma zostają); „nadużywa alkoholu” zawsze' },
+  { key: 'szczegolne', label: 'Dane szczególne', types: ['DANE-SZCZEGOLNE'], code: '[DANE SZCZEGÓLNE]', tip: 'Dane szczególnej kategorii poza zdrowiem (art. 9 i 10 RODO), tylko jako fakt o konkretnej osobie: wszczęta albo prowadzona procedura „Niebieskie Karty” („wszczęto procedurę Niebieskiej Karty”, „jest objęta procedurą NK”), ubezwłasnowolnienie i ograniczenie władzy rodzicielskiej osoby, karalność („był w przeszłości karany za…”, „został prawomocnie skazany za…”), odbywanie kary i pobyt w zakładzie karnym, wyrok za czyn, uznanie winy, wymiar kary i zakaz zbliżania się w wyroku, mandat karny przyjęty przez osobę, wyznanie („jest wyznania prawosławnego”, „jest Świadkiem Jehowy”) i praktyka religijna, orientacja seksualna oraz przynależność do związku zawodowego; przepis, pouczenie, statystyka, szkolenie, oświadczenie o niekaralności, nazwa zakładu karnego i parafii zostają' },
 ];
 
 /** Token wewnątrz [...] z kodu znacznika, np. „[NR-KONTA]” → „NR-KONTA”. */
@@ -233,6 +236,7 @@ export const WYKRYWA_ROWS: Array<{ code: string; how: string }> = [
   { code: '[MIEJSCOWOŚĆ]', how: 'miejscowość przy adresie, po kodzie pocztowym albo przy zamieszkaniu lub urodzeniu (nie w zwykłym tekście ani w nazwie instytucji)' },
   { code: '[DATA-URODZENIA]', how: 'data z kontekstem „ur./urodzony”' },
   { code: '[DANE O ZDROWIU]', how: 'wartość po „Rozpoznanie:” i „Leki:” w karcie, kod ICD-10 po „rozpoznanie” lub „ICD-10”, lek z dawką (<code>sertralina 50 mg</code>) i lek bez dawki po „przyjmuje” albo „włączył” (<code>przyjmuje metylofenidat</code>); choroba lub uraz tylko przy <strong>kotwicy medycznej</strong> w zdaniu albo w zdaniu obok; zwolnienie lekarskie, orzeczenie, leczenie, zabieg i ciąża tylko przy <strong>konkretnej osobie</strong> (<code>ma zwolnienie lekarskie do 27.11</code>)' },
+  { code: '[DANE SZCZEGÓLNE]', how: 'karalność, procedura „Niebieskie Karty”, ubezwłasnowolnienie, wyznanie, orientacja i związek zawodowy tylko jako <strong>fakt o konkretnej osobie</strong> (<code>odbywa karę pozbawienia wolności</code>, <code>jest wyznania prawosławnego</code>); przepis, statystyka i nazwa zakładu karnego zostają' },
   { code: '[IMIĘ I NAZWISKO]', how: 'słownik imion i nazwisk (z odmianą), morfologia (-ski/-cki/-icz/-czyk), wyzwalacze („nazywam się”, „Pan/Pani”)' },
 ];
 
@@ -272,6 +276,7 @@ const CHIP_LABELS: Record<PiiType, string> = {
   MIEJSCOWOSC: 'miejscowość',
   'DATA-UR': 'data urodzenia',
   ZDROWIE: 'dane o zdrowiu',
+  'DANE-SZCZEGOLNE': 'dane szczególne',
 };
 
 export interface ChipMeta {

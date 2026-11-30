@@ -10,7 +10,7 @@
     <title>Parawan: anonimizacja polskich danych osobowych offline</title>
     <meta
       name="description"
-      content="Parawan zasłania polskie dane osobowe (PESEL, NIP, numer KSeF, e-mail, adres i 24 innych typów), zanim tekst trafi do czatu AI. Jeden plik HTML, działa w przeglądarce bez internetu."
+      content="Parawan zasłania polskie dane osobowe (PESEL, NIP, numer KSeF, e-mail, adres i 25 innych typów), zanim tekst trafi do czatu AI. Jeden plik HTML, działa w przeglądarce bez internetu."
     />
     <link rel="canonical" href="https://parawan.karolwilczynski.com/" />
     <meta property="og:title" content="Parawan zasłania dane osobowe, zanim tekst trafi do czatu AI" />
@@ -31,7 +31,7 @@
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Parawan",
-        "description": "Anonimizator polskich danych osobowych w jednym pliku HTML. Rozpoznaje 29 typów danych regułami, słownikami i sumami kontrolnymi, bez modelu AI, i działa w przeglądarce bez internetu.",
+        "description": "Anonimizator polskich danych osobowych w jednym pliku HTML. Rozpoznaje 30 typów danych regułami, słownikami i sumami kontrolnymi, bez modelu AI, i działa w przeglądarce bez internetu.",
         "url": "https://parawan.karolwilczynski.com/",
         "downloadUrl": "https://github.com/karolpolikarp/parawan/releases/latest/download/Parawan.html",
         "applicationCategory": "UtilitiesApplication",
@@ -229,7 +229,7 @@
       <section class="typy pasmo ziarno" id="typy">
         <div class="wrap">
           <div class="typy-glowa">
-            <h2>29 typów polskich danych w 5 kategoriach</h2>
+            <h2>30 typów polskich danych w 5 kategoriach</h2>
             <p>Parawan <strong>nie używa modelu AI</strong>. O każdym fragmencie rozstrzyga reguła, słownik albo suma kontrolna, więc <mark class="zak">ten sam tekst zawsze daje ten sam wynik</mark>. W pobranym pliku da się wyłączyć typy, których nie trzeba zasłaniać.</p>
           </div>
           <!--IL:KABINY-->
@@ -241,7 +241,7 @@
                 <tr role="row"><th scope="row" role="rowheader" class="c-fin"><span class="leg-z" aria-hidden="true"></span><span class="tl ct-fin">Finanse · 2</span></th><td class="wz" role="cell"><mark class="pii pii-fin">[NR-KONTA]</mark></td><td role="cell"><span class="chip-t ct-fin">IBAN / nr konta</span>, <span class="chip-t ct-fin">nr karty płatniczej</span></td></tr>
                 <tr role="row"><th scope="row" role="rowheader" class="c-contact"><span class="leg-z" aria-hidden="true"></span><span class="tl ct-contact">Kontakt · 2</span></th><td class="wz" role="cell"><mark class="pii pii-contact">[EMAIL]</mark></td><td role="cell"><span class="chip-t ct-contact">e-mail</span>, <span class="chip-t ct-contact">telefon</span></td></tr>
                 <tr role="row"><th scope="row" role="rowheader" class="c-place"><span class="leg-z" aria-hidden="true"></span><span class="tl ct-place">Adres · 3</span></th><td class="wz" role="cell"><mark class="pii pii-place">[ADRES]</mark></td><td role="cell"><span class="chip-t ct-place">adres</span>, <span class="chip-t ct-place">kod pocztowy</span>, <span class="chip-t ct-place">miejscowość</span></td></tr>
-                <tr role="row"><th scope="row" role="rowheader" class="c-person"><span class="leg-z" aria-hidden="true"></span><span class="tl ct-person">Osoby · 3</span></th><td class="wz" role="cell"><mark class="pii pii-person">[IMIĘ I NAZWISKO]</mark></td><td role="cell"><span class="chip-t ct-person">imię i nazwisko</span>, <span class="chip-t ct-person">data urodzenia</span>, <span class="chip-t ct-person">dane o zdrowiu</span></td></tr>
+                <tr role="row"><th scope="row" role="rowheader" class="c-person"><span class="leg-z" aria-hidden="true"></span><span class="tl ct-person">Osoby · 4</span></th><td class="wz" role="cell"><mark class="pii pii-person">[IMIĘ I NAZWISKO]</mark></td><td role="cell"><span class="chip-t ct-person">imię i nazwisko</span>, <span class="chip-t ct-person">data urodzenia</span>, <span class="chip-t ct-person">dane o zdrowiu</span>, <span class="chip-t ct-person">dane szczególne</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -270,6 +270,7 @@
                     <h3>Słowo obok numeru</h3>
                     <p><span class="ty c-ident">Numer paszportu</span> łatwo pomylić z kodem produktu, a <span class="ty c-person">datę urodzenia</span> ze zwykłą datą. Te i kilka innych typów Parawan zasłania, <strong>gdy obok stoi słowo</strong>, które je zapowiada: „paszport”, „KRS”, „prawo jazdy”, „nr rej.”, „Login:”, „ur.”. Numer uprawnień zawodowych rozpoznaje po „PWZ” albo „radca prawny”, numer karty pobytu po „karta pobytu”, a numer aktu stanu cywilnego po „akt małżeństwa nr”. Znak sprawy rozpoznaje po „sygn.” lub „Sygn. akt” przed numerem albo po urzędowym układzie, np. <span class="nw">OR-II.1431.12.2024</span>.</p>
                     <p><span class="ty c-person">Dane o zdrowiu</span> znikają po „Rozpoznanie:” i „Leki:” w karcie, kod ICD-10 po „rozpoznanie” albo „ICD-10”, a lek razem z dawką. Nazwę choroby czy urazu, także spoza listy, Parawan zasłania po słowie rozpoznania („rozpoznano”, „ma rozpoznane”) albo przy konkretnej osobie. Przepis i nazwa szkoły zostają.</p>
+                    <p><span class="ty c-person">Dane szczególne</span>, czyli karalność, procedura „Niebieskie Karty”, ubezwłasnowolnienie, wyznanie, orientacja i związek zawodowy, znikają tylko jako fakt o konkretnej osobie: „odbywa karę pozbawienia wolności”, „jest wyznania prawosławnego”. Przepis, statystyka i nazwa zakładu karnego zostają.</p>
                   </div>
                   <div class="para">
                     <dl>

@@ -22,6 +22,7 @@ import { passPersonSpeaker } from './passes/person-speaker.js';
 import { passPersonForeignTitle, passPersonPDotName, passPersonSignature, passPersonVocative } from './passes/person-vocative.js';
 import { passPersonForeign, passPersonGivenInitial, passPersonLocalRole, passPersonNickname, passPersonVoteList, passPersonHomographAnchor, passPersonVietnamese, passPersonInitial, passPersonRoleComplement, passPersonSoloDict, passPersonSoloMorph, passPersonStrongTrigger, passPersonTrigger } from './passes/person-triggers.js';
 import { passProtectJsonEscapes, passProtectUrls } from './passes/protect.js';
+import { passSensitive } from './passes/sensitive.js';
 import { passCivilRecord, passProfessionalNumber, passResidenceCard } from './passes/registers.js';
 import { passDelimitedTable, passStructured } from './passes/structured.js';
 import { HUMAN_LABEL, MASK, type PiiFinding, type PiiType, type RedactionResult, type RedactOptions } from './types.js';
@@ -161,6 +162,10 @@ function redactWith(input: string, options: RedactOptions | undefined, withProbe
   // Dane o zdrowiu przed osobami: eponim w nazwie choroby („choroba Leśniowskiego-Crohna”) znika
   // pod maską zdrowia, zanim reguły osobowe wezmą go za nazwisko. Numery i adresy są już zakryte.
   passHealth(ctx);
+  // Dane szczególne poza zdrowiem (karalność, „Niebieska Karta”, ubezwłasnowolnienie, wyznanie) z tą samą
+  // kotwicą osoby, po zdrowiu (maska zdrowia w zdaniu nie przeszkadza) i przed osobami: osoba z nazwy jest
+  // jeszcze w tekście jako kotwica.
+  passSensitive(ctx);
 
   // Faza 4: imię i nazwisko (heurystyka)
   passProtectFictional(ctx);
