@@ -169,6 +169,92 @@ test('dane szczególne: wyłączenie typu, własna maska, lista found i idempote
   expect(redactPII(t, { masks: { 'DANE-SZCZEGOLNE': '[UKRYTE]' } }).redacted).toBe(`Pan ${N} był [UKRYTE]. Pani ${N} jest [UKRYTE].`);
 });
 
+test('dane szczególne: cały przepis, cały wymiar kary i cała nazwa partii albo związku pod maską', () => {
+  masked([
+    ['Pan Jan Kos był karany za przestępstwo z art. 286 § 1 kk.', `Pan ${N} był ${S}.`],
+    ['Pan Jan Kos był karany za kradzież z art. 278 § 1 k.k. w 2019 r.', `Pan ${N} był ${S} w 2019 r.`],
+    ['Pan Jan Kos został skazany na karę grzywny w wysokości 100 stawek dziennych po 20 zł.', `Pan ${N} został ${S}.`],
+    [
+      'Pan Jan Kos został skazany na karę 2 lat i 6 miesięcy pozbawienia wolności z warunkowym zawieszeniem jej wykonania na okres 3 lat próby.',
+      `Pan ${N} został ${S}.`,
+    ],
+    ['Pan Jan Kos odbywa karę 1 roku i 6 miesięcy pozbawienia wolności.', `Pan ${N} ${S}.`],
+    ['Pan Nowak był skazany na 2 lata pozbawienia wolności w zawieszeniu.', `Pan ${N} był ${S}.`],
+    ['Pan Jan Kos jest członkiem partii Prawo i Sprawiedliwość.', `Pan ${N} jest ${S}.`],
+    ['Wnioskodawczyni jest członkiem partii politycznej Nowa Lewica i prosi o urlop.', `Wnioskodawczyni jest ${S} i prosi o urlop.`],
+    ['Jan Kowalski jest członkiem OPZZ i NSZZ.', `${N} jest ${S}.`],
+    ['Jan Kowalski jest członkiem partii politycznej.', `${N} jest ${S}.`],
+    ['Jan Kowalski był\nkarany za kradzież.', `${N} był\n${S}.`],
+    ['| Jan Nowak | 85010112345 | Odbywa karę pozbawienia wolności |', `| ${N} | [PESEL] | ${S} |`],
+    ['Dariusz Kowalczyk jest osadzony od lipca 2024.', `${N} jest ${S} od lipca 2024.`],
+    ['Pan Kowalski, który był skazany za kradzież, przebywa w areszcie śledczym.', `Pan ${N}, który był ${S}, przebywa ${S}.`],
+  ]);
+  // przynależność partyjna osoby z urzędu jest jawna
+  kept(['Poseł Jan Kowalski jest członkiem partii Prawo i Sprawiedliwość.']);
+});
+
+test('dane szczególne: zwrot, podmiot rzeczowy, służbowa wizyta w zakładzie i kara dla osoby prawnej zostają jawne', () => {
+  kept([
+    'Inwestycja jest skazana na sukces.',
+    'Strona była skazana na niepowodzenie, bo wniosek wpłynął po terminie.',
+    'Kamil jest skazany na korepetycje z matematyki.',
+    'Spółka była wielokrotnie karana przez Prezesa UOKiK za wprowadzanie konsumentów w błąd.',
+    'Gmina była już karana przez WIOŚ za przekroczenie norm ścieków.',
+    'Firma Budimex została już ukarana mandatem karnym przez inspektora PIP.',
+    'Kurator był w zakładzie karnym w Sztumie na rozmowie z osadzonym.',
+    'Pracownik socjalny był w areszcie śledczym w ramach wywiadu.',
+    'Kurator Anna Nowak była w Zakładzie Karnym w Strzelcach na rozmowie z podopiecznym.',
+    'Adwokat Jan Kowalski był w areszcie u klienta.',
+    'Wychowawca Jan Kowalski był w areszcie śledczym na wizytacji.',
+    'Pan Kowalski jest zatrudniony jako strażnik, był w więzieniu codziennie.',
+    'Jan Kowalski był w Zakładzie Karnym na praktykach studenckich.',
+    'Pracownik jest w ZK od 8:00 do 16:00.',
+    'Zmienna wynikowa jest niebinarna, dlatego zastosowano regresję wielomianową.',
+    'Klasyfikacja w tym zadaniu jest niebinarna.',
+    'Cmentarz jest wyznania rzymskokatolickiego, zarządza nim parafia.',
+    'Szkoła jest objęta postępowaniem nadzorczym kuratora oświaty w sprawie nieletnich uczniów.',
+    'Dyrektor jest objęty postępowaniem dyscyplinarnym, a sprawa nieletniego ucznia jest w sądzie.',
+    'Sąd wymierza karę grzywny do 1500 zł za niestawiennictwo (art. 287 kpk).',
+    'Wymierzono karę grzywny w wysokości 500 zł spółce Alfa.',
+  ]);
+});
+
+test('dane szczególne: przepis, teza orzeczenia, pytanie, warunek, statystyka i szkolenie zostają jawne', () => {
+  kept([
+    'Zgodnie z ustawą z dnia 23 kwietnia 1964 r. – Kodeks cywilny osoba ubezwłasnowolniona całkowicie nie ma zdolności do czynności prawnych.',
+    'Orzeczenie o niepełnosprawności nie jest wydawane dla osoby ubezwłasnowolnionej bez zgody opiekuna.',
+    'Wyrok Sądu Najwyższego z dnia 5 maja 2010 r.: osoba ubezwłasnowolniona częściowo może zawrzeć umowę.',
+    'Zgodnie z orzecznictwem osoba ubezwłasnowolniona nie może sporządzić testamentu (postanowienie SN z dnia 3.03.2011).',
+    'Przepis art. 13 kc: osoba ubezwłasnowolniona całkowicie nie ma zdolności do czynności prawnych, postanowienie sądu.',
+    'Pracownik socjalny ustala, czy sprawca znęcał się psychicznie nad domownikami.',
+    'Komisja zbada, czy był uprzednio karany sądownie, na podstawie zaświadczenia z KRK.',
+    'Lekarz jest katolikiem? Nie ma to znaczenia.',
+    'Pracodawca może żądać zaświadczenia, czy pracownik był karany.',
+    'Jeżeli kierowca przyjął mandat karny, sprawa się kończy.',
+    'Recydywista, który był wcześniej skazany za kradzież, odpowiada surowiej.',
+    'W ubiegłym roku w gminie wszczęto procedurę Niebieskiej Karty w 45 przypadkach.',
+    'Zespół interdyscyplinarny omówił, w jakich sytuacjach wszczęto procedurę Niebieskiej Karty.',
+    'Szkolenie: jak wszczęto procedurę Niebieskiej Karty w gminie.',
+    'W 2025 r. wszczęto procedurę Niebieskiej Karty w 120 rodzinach.',
+  ]);
+});
+
+test('dane szczególne: Niebieska Karta „w sprawie” osoby już w pierwszym przebiegu, found równe liczbie masek', () => {
+  for (const t of [
+    'W sprawie Jana Kowalskiego założono Niebieską Kartę.',
+    'W sprawie Jana Kowalskiego wszczęto procedurę Niebieskiej Karty.',
+    'Pan Jan Kowalski jest Świadkiem Jehowy. W sprawie Jana Kowalskiego założono Niebieską Kartę.',
+  ]) {
+    const r = redactPII(t);
+    expect(r.redacted, t).toMatch(/W sprawie \[IMIĘ I NAZWISKO\] \[DANE SZCZEGÓLNE\]\.$/);
+    expect(redactPII(r.redacted).redacted, t).toBe(r.redacted);
+  }
+  const t =
+    'Oskarżony był karany wyrokiem Sądu Rejonowego w Zgierzu z dnia 14 grudnia 2021 r., sygn. akt II K 1/21, za przestępstwo z art. 207 § 1 kk na karę grzywny.';
+  const r = redactPII(t);
+  expect(r.found.find((f) => f.type === 'DANE-SZCZEGOLNE')?.count).toBe(r.redacted.split(S).length - 1);
+});
+
 test('dane szczególne: czas liniowy przy długich odstępach i wielu trafieniach', () => {
   const shapes = [
     (n: number) => `Pan Kruk był${' '.repeat(n)}karany za kradzież`,
@@ -180,6 +266,12 @@ test('dane szczególne: czas liniowy przy długich odstępach i wielu trafieniac
     (n: number) => `Pracownik, który${' '.repeat(n)}jest członkiem związku zawodowego`,
     (n: number) => 'Pan Kruk był karany za kradzież z art. 278 § 1 kk. '.repeat(n / 50),
     (n: number) => 'wymierza mu karę 2 lat pozbawienia wolności na podstawie art. 207 § 1 kk; '.repeat(n / 70),
+    // jeden długi wiersz bez „\n”: szukanie końca wiersza tabeli nie może skanować całego tekstu
+    (n: number) => 'Pacjent ubezwłasnowolniony. '.repeat(n / 28),
+    (n: number) => 'Pacjent ubezwłasnowolniony, mandat karny. '.repeat(n / 42),
+    (n: number) => 'Pan Kruk był karany za kradzież z art. 278 § 1 kk na karę grzywny. '.repeat(n / 68),
+    (n: number) => 'Kurator był w areszcie na rozmowie, a ojciec był w areszcie, '.repeat(n / 61),
+    (n: number) => `czy ${'x '.repeat(n / 2)}był karany`,
   ];
   const time = (s: string): number => {
     const t0 = performance.now();

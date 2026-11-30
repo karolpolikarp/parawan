@@ -1512,7 +1512,7 @@ export function buildDataset() {
   // Osoby (seria 4): zdrobnienie i dalsza wzmianka imienia osoby z pisma, nazwisko równe imieniu,
   // imię i „Pani” z inicjałem, rola samorządowa, lista głosowania, imię rodzica po „s.”, pseudonim,
   // forma żony od nazwiska i nazwa firmy jednoosobowej z nazwiskiem właściciela.
-  str('Uczeń Franciszek Kąkol szybko się męczy. Matka wskazała, że Franek nie lubi hałasu. Dariusz Kowalczyk jest osadzony od lipca 2024. Darek odsiaduje karę.', ['Franciszek Kąkol', 'Franek', 'Dariusz Kowalczyk', 'Darek', 'odsiaduje karę'], ['od lipca 2024.', 'jest osadzony']);
+  str('Uczeń Franciszek Kąkol szybko się męczy. Matka wskazała, że Franek nie lubi hałasu. Dariusz Kowalczyk jest osadzony od lipca 2024. Darek odsiaduje karę.', ['Franciszek Kąkol', 'Franek', 'Dariusz Kowalczyk', 'Darek', 'odsiaduje karę', 'osadzony'], ['od lipca 2024.']);
   str('Ojciec opiekuje się synem Szymonem Wilkiem i nie ma zasiłku dla opiekuna na Szymona. Najbliższa koleżanka z klasy, Julka, potwierdziła to.', ['Szymonem Wilkiem', 'Szymona', 'Julka'], ['zasiłku dla opiekuna na', 'koleżanka z klasy,']);
   str('Projekt sporządziła mgr inż. arch. Natalia Jurek. Dzielnicowy Daniel Witek potwierdził interwencję. Sąd stwierdza nabycie spadku po Stefanie Maju.', ['Natalia Jurek', 'Daniel Witek', 'Stefanie Maju'], ['mgr inż. arch.', 'Dzielnicowy', 'spadku po']);
   str('Szkoła zgłosiła uczniów: Kacpra W. z klasy 2b oraz Zuzannę M. z klasy 5a. Pani K. twierdzi, że rzeczy syna dawno wywiezione.', ['Kacpra W.', 'Zuzannę M.', 'K.'], ['z klasy 2b', 'Pani', 'twierdzi']);

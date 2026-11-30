@@ -31,7 +31,13 @@ działają na GitHubie od chwili wypchnięcia tagów.
   religii w szkole. Typ można wyłączyć w „Co maskować”. Wcześniej procedura „Niebieskie Karty”
   i wyrok zostawały jawne. Ewaluacja części roboczych: wykryte dane w serii 1 99,5% → 100%,
   w serii 2 95,5% → 96,1%, w serii 3 96,7% → 97,4%, w serii 4 83,0% → 85,2%; nadmiarowe maski bez
-  zmian we wszystkich czterech zestawach.
+  zmian we wszystkich czterech zestawach. Pod jedną maską jest cały przepis („za przestępstwo
+  z art. 286 § 1 kk”), cały wymiar kary (wysokość grzywny, okres próby, „1 roku i 6 miesięcy”)
+  i cała nazwa partii albo związku („Prawo i Sprawiedliwość”, „OPZZ i NSZZ”). Jawne zostają też
+  zwrot „skazany na sukces”, kara dla spółki albo gminy, cecha rzeczy („Zmienna jest niebinarna”,
+  „Cmentarz jest wyznania…”), służbowa wizyta kuratora czy adwokata w zakładzie karnym, teza
+  orzeczenia i przepis o „osobie ubezwłasnowolnionej”, pytanie, warunek, statystyka po frazie
+  („w 45 przypadkach”), szkolenie i przynależność partyjna posła.
 - **Adres, telefon, e-mail, rachunek i numery urzędu zostają jawne w większej liczbie pism.**
   Dotyczy nagłówków i stopek ośrodków, poradni, szkół i urzędów, których wcześniej strażnik
   siedziby nie rozpoznawał: nazwa złamana na dwa wiersze („POWIATOWY ZESPÓŁ DO SPRAW

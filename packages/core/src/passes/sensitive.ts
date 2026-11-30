@@ -14,6 +14,8 @@ const LETTER = `${LO}${UP}`;
 const L = `[${LO}]*`;
 const SP0 = '[ \\t]*';
 const SP8 = '[ \\t]{1,8}';
+/** Odstęp po łączniku w lookbehindzie, także przełamanie wiersza („był⏎karany”); ograniczony, bo Node 20. */
+const SPN = '(?:[ \\t]{1,8}|[ \\t]{0,4}\\r?\\n[ \\t]{0,4})';
 /** Odstęp między wyrazami, także przełamanie wiersza w środku frazy. */
 const WS = '(?:[ \\t]{1,4}|[ \\t]{0,4}\\r?\\n[ \\t]{0,8})';
 const NLA = `(?![${LETTER}])`;
@@ -32,12 +34,25 @@ const RE_NEG_COPULA = new RegExp(`${NLB}nie${SP8}(?:jest|jestem|był|była|byłe
 
 const KAR_ADV = `uprzednio|wcześniej|już|wielokrotnie|kilkakrotnie|kilkukrotnie|dwukrotnie|trzykrotnie|prawomocnie|kiedyś|niegdyś|ponownie|sądownie|w${SP8}przeszłości`;
 /** Wyraz opisu czynu po „za” („za znęcanie się nad rodziną”, „za przestępstwo z art. 178a § 1 kk”): bez spójnika i nowego członu. */
-const CZYN_W = `(?:(?!(?:i|a|oraz|ale|lecz|że|iż|który|która|które|wyrokiem|wyrok|od|przez|na|do|mimo|lecz)${NLA})[${LO}]{2,}|się|z|ze|w|we|nad|pod|po|art\\.${SP0}\\d+[a-z]?(?:${SP0}§${SP0}\\d+)?(?:${SP0}pkt${SP0}\\d+)?|§${SP0}\\d+)`;
+const CODE = `(?:kk|kw|kks|k\\.k\\.|k\\.w\\.|Kodeksu${WS}karnego|Kodeksu${WS}wykroczeń)(?![${LETTER}])`;
+/**
+ * Przepis przed wyrazem i z nazwą kodeksu: gołe „art” nie jest wyrazem opisu czynu, inaczej maska
+ * urywa się w środku przepisu („[…]. 286 § 1 kk”).
+ */
+const CZYN_W = `(?:art\\.${SP0}\\d+[a-z]?(?:${SP0}§${SP0}\\d+)?(?:${SP0}pkt${SP0}\\d+)?(?:${WS}${CODE})?|§${SP0}\\d+(?:${WS}${CODE})?|(?!(?:i|a|oraz|ale|lecz|że|iż|który|która|które|wyrokiem|wyrok|od|przez|na|do|mimo|art)${NLA})[${LO}]{2,}|się|(?:z|ze|w|we|nad|pod|po)(?=${WS}[${LETTER}§]))`;
 const CZYN = `za${WS}(?!(?:to|co|niego|nią|nich|pomocą|pośrednictwem|zgodą)${NLA})[${LO}]{2,}(?:${WS}${CZYN_W}){0,6}`;
 /** Rodzaj i wymiar kary („grzywny”, „2 lat pozbawienia wolności w zawieszeniu”). */
-const KARA = `karę${WS}(?:grzywny|aresztu|ograniczenia${WS}wolności|pozbawienia${WS}wolności|[^;.\\n]{1,60}?(?:pozbawienia|ograniczenia)${WS}wolności)(?:${WS}(?:w${WS}zawieszeniu|z${WS}warunkowym${WS}zawieszeniem(?:${WS}jej${WS}wykonania)?))?`;
-const KARAN = '(?:karan|skazan)(?:y|a)';
-const KARAN_TAIL = `(?:${WS}(?:prawomocnie|wielokrotnie|dwukrotnie))?(?:${WS}${CZYN})?(?:${WS}na${WS}${KARA})?`;
+/** Wysokość grzywny („w wysokości 100 stawek dziennych po 20 zł”) i okres próby („na okres 3 lat próby”). */
+const FINE_AMOUNT = `${WS}w${WS}(?:wysokości|liczbie)${WS}[^;,.\\n]{0,40}?(?:stawek${WS}dziennych(?:${WS}po${WS}\\d[\\d ]{0,8}${WS}(?:zł|złotych))?|zł|złotych)(?![${LETTER}])`;
+const PROBATION = `${WS}na${WS}okres${WS}(?:\\d{1,2}|[${LO}]{3,12})${WS}(?:lat|lata|roku|miesięcy|miesiące)(?:${WS}próby)?`;
+const KARA = `karę${WS}(?:grzywny(?:${FINE_AMOUNT})?|aresztu|ograniczenia${WS}wolności|pozbawienia${WS}wolności|[^;.\\n]{1,60}?(?:pozbawienia|ograniczenia)${WS}wolności)(?:${WS}(?:w${WS}zawieszeniu|z${WS}warunkowym${WS}zawieszeniem(?:${WS}jej${WS}wykonania)?)(?:${PROBATION})?)?`;
+/** „skazany na sukces”, „skazana na niepowodzenie” to zwrot, a nie wyrok: po „na” tylko kara. */
+const KARAN = `(?:karan|skazan)(?:y|a)(?!${WS}na${WS}(?!kar[ęy]|łączną|\\d|dożywo|śmierć)[${LETTER}])`;
+/** Wymiar bez słowa „karę” („skazany na 2 lata pozbawienia wolności”, „na rok i 6 miesięcy ograniczenia wolności”). */
+const NUM_W = `(?:\\d{1,2}|[${LO}]{3,12})`;
+const TERM = `${NUM_W}${WS}(?:lat|lata|rok|roku|miesięcy|miesiące)(?:${WS}i${WS}${NUM_W}${WS}(?:miesięcy|miesiące))?${WS}(?:pozbawienia|ograniczenia)${WS}wolności(?:${WS}(?:w${WS}zawieszeniu|z${WS}warunkowym${WS}zawieszeniem(?:${WS}jej${WS}wykonania)?)(?:${PROBATION})?)?`;
+const SENTENCE_TAIL = `na${WS}(?:${KARA}|${TERM})`;
+const KARAN_TAIL = `(?:${WS}(?:prawomocnie|wielokrotnie|dwukrotnie))?(?:${WS}${CZYN})?(?:${WS}${SENTENCE_TAIL})?`;
 /** Miejsce pozbawienia wolności po czasowniku osoby („przebywa w zakładzie karnym”, „napisał z więzienia”). */
 const PRISON = `(?:w|z|do|ze)${WS}(?:[Zz]akładzie${WS}[Kk]arnym|[Zz]akładu${WS}[Kk]arnego|areszcie(?:${WS}śledczym)?|aresztu(?:${WS}śledczego)?|więzieniu|więzienia|ZK|AŚ)${NLA}`;
 const PRISON_VERB = alt(
@@ -46,6 +61,22 @@ const PRISON_VERB = alt(
   'przewieziony', 'przewieziona', 'umieszczony', 'umieszczona', 'zwolniony', 'zwolniona',
 );
 const PRISON_ADV = `obecnie|teraz|już|wtedy|niedawno|ponownie|znowu|znów|nadal|wciąż|sam|sama|tymczasowo|od${SP8}[${LO}]{3,12}`;
+/**
+ * Pobyt w zakładzie służbowo albo z wizytą („był w areszcie na rozmowie z osadzonym”, „w ramach
+ * wywiadu”, „u klienta”, „od 8:00 do 16:00”): obecność w zakładzie, a nie pozbawienie wolności.
+ */
+const RE_VISIT_AFTER = new RegExp(
+  `^[^.;!?\\n]{0,50}?${NLB}(?:na${WS}(?:rozmow|wizytacj|widzeni|spotkani|praktyk|staż|szkoleni|dyżur|kontrol|przesłuchani|konferencj|zebrani|odpraw|wizyt|zmian)${L}|w${WS}ramach|w${WS}celu|z${WS}wizyt${L}|służbowo|codziennie|u${WS}(?:klient|osadzon|podopieczn|więźni|syn|córk|ojc|matk|męż|brat|kuzyn)${L}|od${WS}\\d{1,2}[:.]\\d{2}|(?:w|do)${WS}pracy)${NLA}`,
+);
+/** Zawód albo funkcja na początku członu („Kurator Anna Nowak była w Zakładzie Karnym…”, „Pracownik socjalny był w areszcie”). */
+const PRISON_STAFF = alt(
+  'kurator', 'kuratorka', 'adwokat', 'adwokatka', 'obrońca', 'radca', 'aplikant', 'aplikantka', 'pracownik', 'pracownica', 'strażnik', 'funkcjonariusz',
+  'funkcjonariuszka', 'wychowawca', 'wychowawczyni', 'psycholog', 'psycholożka', 'lekarz', 'lekarka', 'pielęgniarka', 'pielęgniarz', 'kapelan', 'ksiądz',
+  'duchowny', 'asystent', 'asystentka', 'policjant', 'policjantka', 'prokurator', 'sędzia', 'mediator', 'mediatorka', 'tłumacz', 'tłumaczka', 'terapeuta',
+  'terapeutka', 'dyrektor', 'dyrektorka', 'inspektor', 'rzecznik', 'wizytator', 'student', 'studentka', 'praktykant', 'praktykantka', 'stażysta',
+  'stażystka', 'notariusz', 'komornik', 'dzielnicowy', 'wolontariusz', 'wolontariuszka',
+);
+const RE_STAFF_HEAD = new RegExp(`^[ \\t"„(–-]*(?:${PRISON_STAFF})${NLA}`);
 
 /** Zdanie z rozstrzygnięciem wobec osoby: środek karny nałożony, a nie możliwy. */
 const RE_IMPOSED = new RegExp(`${NLB}(?:orzek(?:a|ł|ła|li)|orzeczono|zastosowa(?:no|ł|ła)|nałoż(?:ono|ył|yła)|wymierz(?:a|ył|yła|ono)|obowiązuje${SP8}(?:go|ją)|ma${SP8}(?:sądowy${SP8})?zakaz|dostał${L}|otrzymał${L})${NLA}`, 'i');
@@ -58,13 +89,31 @@ const RE_FINE_TAKEN = new RegExp(`${NLB}(?:przyjął|przyjęła|otrzymał|otrzym
 const NK_NAME = `(?:[„"«]${SP0})?(?:${cap('niebiesk')}${L}${WS}${cap('kart')}${L}|NK)${NLA}(?:${SP0}[”"»])?`;
 const NK_GAP = `(?:${WS}(?:jest|została|zostało|został|była|było|ponownie|już|także|też|wobec${WS}(?:niego|niej|nich|rodziny)|od${WS}[${LO}]{3,12})){0,2}`;
 /** Wzmianka statystyczna („wszczęto 120 procedur”, „34 procedury”): liczebnik przy procedurach. */
-const RE_NK_COUNT = /\d[\d \t]*(?:procedur|rodzin|osób|spraw|kart)/i;
+const RE_NK_COUNT = /\d[\d \t]*(?:procedur|rodzin|osób|spraw|kart|przypadk|gospodarstw)/i;
+/** Liczebnik zaraz po frazie („wszczęto procedurę Niebieskiej Karty w 45 przypadkach”, „w 120 rodzinach”). */
+const RE_NK_COUNT_AFTER = /^[^.;!?\n]{0,25}?\d[\d \t]*(?:procedur|rodzin|osób|spraw|kart|przypadk|gospodarstw)/i;
+const nkCount = (w: string, o: number, m: string): boolean =>
+  RE_NK_COUNT.test(m) || RE_NK_COUNT.test(lookBack(w, o, 40)) || RE_NK_COUNT_AFTER.test(w.slice(o + m.length, o + m.length + 60));
 
 /* ── Ubezwłasnowolnienie i władza rodzicielska ── */
 
 /** Osoba w dopełniaczu zaraz po rzeczowniku („mojego ojca”, „Krystiana Gąsiora”, „uczestnika”, „wobec małoletniej”). */
 const GEN_PERSON = `${WS}(?:(?:mojego|mojej|mego|mej|naszego|naszej|jego|jej)${WS}[${LO}]{3,}|(?:Pana|Pani)${WS}[${UP}]|(?!(?:Sąd|Sądu|Sądem|Sądzie|Prokurator|Ośrod|Miejsk|Gminn|Powiatow|Rejonow|Okręgow|Rodzinn|Wydzia)[${LO}]*${NLA})[${UP}][${LO}]+${WS}[${UP}][${LO}]+|(?:uczestni(?:ka|czki)|wnioskodaw(?:cy|czyni)|ojca|matki|syna|córki|brata|siostry|męża|żony|babci|dziadka|rodziców|pozwan(?:ego|ej)|małoletni(?:ego|ej))${NLA}|wobec${WS}(?:małoletni|dzieck|syn|córk|[${UP}]))`;
-const RE_RULING = /postan(?:\.|owieni)|wyrok|sygn|\[ZNAK-SPRAWY\]|\bR?Ns\b|z dnia|orzecz/i;
+/**
+ * Postanowienie w konkretnej sprawie: sygnatura albo postanowienie sądu rejonowego lub okręgowego.
+ * Samo „z dnia”, „orzeczenie” i „wyrok” trafiały w każdy cytat ustawy („ustawą z dnia…”),
+ * w „orzeczenie o niepełnosprawności” i w tezę Sądu Najwyższego.
+ */
+const RE_RULING = /sygn|\[ZNAK-SPRAWY\]|\bR?Ns\b|(?:postan(?:\.|owieni[a-ząćęłńóśźż]*)|wyrok[a-ząćęłńóśźż]*)[ \t]+(?:Sądu[ \t]+(?:Rejonow|Okręgow)|S[RO](?![A-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ]))/i;
+/**
+ * „osoba ubezwłasnowolniona”, „dla osoby ubezwłasnowolnionej” to każda taka osoba (przepis, teza,
+ * pouczenie); „jest osobą częściowo ubezwłasnowolnioną” mówi o podmiocie zdania.
+ */
+const RE_GENERIC_OSOBA = new RegExp(`${NLB}(?:((?:jest|jestem|był|była|został|została|pozostaje)${SPN}))?(?:(?:dla|wobec|od)${SP8})?osob(?:a|y|ie|ę|ą|om|ami|ach)?${SP8}$`, 'i');
+const genericOsoba = (w: string, o: number): boolean => {
+  const m = RE_GENERIC_OSOBA.exec(lookBack(w, o, 40));
+  return !!m && m[1] === undefined;
+};
 
 /* ── Wyznanie ── */
 
@@ -86,7 +135,20 @@ const SENSITIVE_MASK = '[DANE SZCZEGÓLNE]';
 /* ── Orientacja i przynależność ── */
 
 const ORIENT = `homoseksualn(?:y|a|ą|ym)|biseksualn(?:y|a|ą|ym)|aseksualn(?:y|a|ą|ym)|transpłciow(?:y|a|ą|ym)|niebinarn(?:y|a|ą|ym)|gejem|lesbijką|osobą${WS}LGBT\\+?|transseksualist(?:ą|ką)`;
-const UNION = `(?:związku${WS}zawodowego|NSZZ|ZNP|OPZZ|partii)(?:${WS}(?:„[^”\\n]{1,40}”|"[^"\\n]{1,40}"|[${UP}][${LETTER}-]*(?:${WS}[${UP}][${LETTER}-]*){0,3}))?`;
+/**
+ * Związek albo partia z całą nazwą: nazwa w cudzysłowie albo wyrazy z wielkiej litery, w nazwie partii
+ * także ze spójnikiem („Prawo i Sprawiedliwość”); „partii politycznej Nowa Lewica” i dwa związki
+ * („OPZZ i NSZZ”) pod jedną maską, bo fragment nazwy zdradza przynależność.
+ */
+const QUOTED = `„[^”\\n]{1,40}”|"[^"\\n]{1,40}"`;
+const UNION_NAME = `(?:${QUOTED}|[${UP}][${LETTER}-]*(?:${WS}[${UP}][${LETTER}-]*){0,3})`;
+const PARTY_NAME = `(?:${QUOTED}|[${UP}][${LETTER}-]*(?:${WS}(?:i${WS})?[${UP}][${LETTER}-]*){0,4})`;
+const UNION_ONE = `(?:związku${WS}zawodowego|NSZZ|ZNP|OPZZ)(?:${WS}${UNION_NAME})?`;
+const UNION = `(?:${UNION_ONE}(?:${WS}(?:i|oraz)${WS}${UNION_ONE})?|partii(?:${WS}politycznej)?(?:${WS}${PARTY_NAME})?)`;
+/** Przynależność partyjna posła, radnego czy ministra jest jawna z urzędu. */
+const RE_PUBLIC_OFFICE_HEAD = new RegExp(
+  `^[ \\t"„(–-]*(?:${alt('poseł', 'posłanka', 'europoseł', 'europosłanka', 'senator', 'senatorka', 'radny', 'radna', 'minister', 'wiceminister', 'prezydent', 'burmistrz', 'wójt', 'starosta', 'marszałek', 'premier', 'wojewoda')})${NLA}`,
+);
 
 /**
  * Zdanie względne o każdym takim człowieku („Pracownik, który jest członkiem związku zawodowego,
@@ -94,7 +156,7 @@ const UNION = `(?:związku${WS}zawodowego|NSZZ|ZNP|OPZZ|partii)(?:${WS}(?:„[^�
  * „Jak rozmawiać z rodziną, wobec której wszczęto procedurę”): rzeczownik ogólny przed „który” to
  * reguła albo temat. Krewny i osoba z nazwy przed „który” („Ojciec, który odbywa karę”) zostają kotwicą.
  */
-const GENERIC_NOUN = `osob[aęyą]|kandydat${L}|pracowni${L}|kierowc${L}|rodzin${L}|skazan${L}|osadzon${L}|sprawc${L}|każd${L}|wszys(?:cy|tkie)|uczni${L}|uczeń|dzieck${L}|dzieci|członk${L}|cudzoziem${L}|obywatel${L}|funkcjonariusz${L}|żołnierz${L}|nauczyciel${L}|lekarz${L}|rodzic${L}|klient${L}|pacjent${L}|mieszkań${L}|mieszkan${L}|wnioskodaw${L}|świadczeniobior${L}`;
+const GENERIC_NOUN = `osob[aęyą]|kandydat${L}|pracowni${L}|kierowc${L}|rodzin${L}|skazan${L}|osadzon${L}|sprawc${L}|recydywist${L}|każd${L}|wszys(?:cy|tkie)|uczni${L}|uczeń|dzieck${L}|dzieci|członk${L}|cudzoziem${L}|obywatel${L}|funkcjonariusz${L}|żołnierz${L}|nauczyciel${L}|lekarz${L}|rodzic${L}|klient${L}|pacjent${L}|mieszkań${L}|mieszkan${L}|wnioskodaw${L}|świadczeniobior${L}`;
 const RE_GENERIC_RELATIVE = new RegExp(
   `${NLB}(?:${GENERIC_NOUN})${SP0},?${SP0}(?:(?:wobec|z|ze|u|dla|od|przeciwko|do|na)${SP8})?(?:któr[${LO}]{1,3}|kto)${SP8}(?:[${LO}]+${SP8}){0,4}$`,
   'i',
@@ -111,13 +173,70 @@ const roleSubject = (w: string, o: number): boolean => RE_ROLE_SUBJECT.test(look
 const RE_ROW_PERSON = /\|[ \t]*\[(?:PESEL|DATA-URODZENIA)\][ \t]*\|/;
 const ROW_SPAN = 600;
 function personRow(w: string, o: number): boolean {
-  // Najwyżej ROW_SPAN znaków w każdą stronę: długi wiersz z wieloma trafieniami nie daje czasu kwadratowego.
-  const a = Math.max(w.lastIndexOf('\n', o) + 1, o - ROW_SPAN);
-  const nl = w.indexOf('\n', o);
-  const b = Math.min(nl < 0 ? w.length : nl, o + ROW_SPAN);
-  const line = w.slice(a, b);
+  // Najwyżej ROW_SPAN znaków w każdą stronę, także przy szukaniu końca wiersza: długi wiersz bez
+  // „\n” z wieloma trafieniami nie może dać czasu kwadratowego.
+  const before = lookBack(w, o, ROW_SPAN);
+  const after = w.slice(o, o + ROW_SPAN);
+  const nl = after.indexOf('\n');
+  const line = `${before.slice(before.lastIndexOf('\n') + 1)}${nl < 0 ? after : after.slice(0, nl)}`;
   return line.includes('|') && RE_ROW_PERSON.test(line);
 }
+
+/** Początek członu przed frazą: od ostatniego końca zdania, średnika, dwukropka, nawiasu albo przecinka. */
+const RE_CLAUSE_CUT = /[.!?;:\n(,]/g;
+function clauseHead(w: string, o: number): string {
+  const before = lookBack(w, o, 100);
+  let cut = -1;
+  for (const m of before.matchAll(RE_CLAUSE_CUT)) cut = m.index;
+  return before.slice(cut + 1);
+}
+/**
+ * Podmiot rzeczowy w mianowniku na początku członu („Spółka była karana przez Prezesa UOKiK”,
+ * „Gmina była już karana”, „Cmentarz jest wyznania…”, „Zmienna wynikowa jest niebinarna”, „Szkoła
+ * jest objęta postępowaniem”): kara dla osoby prawnej i cecha rzeczy nie są danymi osoby.
+ */
+const THING_NOM = alt(
+  'spółka', 'spółdzielnia', 'firma', 'gmina', 'powiat', 'miasto', 'województwo', 'urząd', 'instytucja', 'placówka', 'szkoła', 'przedszkole',
+  'uczelnia', 'szpital', 'przychodnia', 'przedsiębiorstwo', 'stowarzyszenie', 'fundacja', 'organizacja', 'parafia', 'kościół', 'cmentarz',
+  'inwestycja', 'projekt', 'przedsięwzięcie', 'zmienna', 'klasyfikacja', 'zbiór', 'algorytm', 'system', 'metoda', 'wynik', 'zadanie', 'kategoria',
+  'wspólnota', 'bank', 'kancelaria', 'sklep', 'hurtownia', 'budynek', 'nieruchomość', 'lokal', 'teren', 'dokument', 'umowa', 'decyzja', 'wniosek',
+  'ustawa', 'przepis', 'związek', 'partia', 'samorząd', 'podmiot', 'zakład', 'klub', 'model', 'funkcja', 'cecha', 'relacja', 'aplikacja',
+  'platforma', 'zmienne', 'dane',
+);
+const THING_DET = alt('ta', 'ten', 'to', 'nasza', 'nasz', 'wskazana', 'wskazany', 'powyższa', 'powyższy', 'przedmiotowa', 'przedmiotowy', 'cała', 'cały');
+const RE_THING_HEAD = new RegExp(`^[ \\t"„(–-]*(?:\\d{1,2}[.)][ \\t]*)?(?:(?:${THING_DET})${SP8})?(?:${THING_NOM})${NLA}`);
+const thingHead = (w: string, o: number): boolean => RE_THING_HEAD.test(clauseHead(w, o));
+/**
+ * Pytanie, pytanie zależne i warunek w członie przed frazą („Komisja zbada, czy był uprzednio
+ * karany”, „Jeżeli kierowca przyjął mandat karny…”, „w jakich sytuacjach wszczęto procedurę”) albo
+ * znak zapytania w tym samym zdaniu („Lekarz jest katolikiem?”): nie stwierdza faktu o osobie.
+ * Nowe zdanie po „że” („…, czy wiadomo, że był karany”) już stwierdza.
+ */
+const RE_OPEN_BEFORE = new RegExp(
+  `${NLB}(?:czy|jeżeli|jeśli|gdyby|o${SP8}ile)${NLA}(?:(?!${NLB}(?:że|iż)${NLA})[^.!?;\\n])*$|${NLB}(?:jak|w${SP8}jakich${SP8}[${LO}]+|w${SP8}jakiej${SP8}[${LO}]+)${SP8}$`,
+  'i',
+);
+const RE_QUESTION_AHEAD = /^[^.!?\n]{0,160}\?/;
+const openClause = (w: string, o: number, m: string): boolean =>
+  RE_OPEN_BEFORE.test(lookBack(w, o, 120)) || RE_QUESTION_AHEAD.test(w.slice(o + m.length, o + m.length + 170));
+/** Tytuł albo temat w wierszu przed frazą („Szkolenie: jak…”, „Temat: …”): treść programu, nie fakt. */
+const RE_TITLE_LINE = new RegExp(
+  `\\n[ \\t]*(?:\\d{1,2}[.)][ \\t]*)?(?:${alt('szkolenie', 'szkolenia', 'temat', 'tytuł', 'warsztat', 'warsztaty', 'kurs', 'webinar', 'program', 'konferencja', 'wykład', 'prezentacja', 'agenda')})(?:${SP8}[${LETTER}]+){0,2}${SP0}:[^\\n]*$`,
+);
+const titleLine = (w: string, o: number): boolean => RE_TITLE_LINE.test(o <= 160 ? `\n${lookBack(w, o, 160)}` : lookBack(w, o, 160));
+
+/**
+ * Wymiar kary w przepisie albo poza karalnością: granica („do 1500 zł”, „od 3 miesięcy”), kara
+ * porządkowa („za niestawiennictwo”) i kara dla osoby prawnej w celowniku („spółce Alfa”).
+ */
+const RE_PENALTY_RULE_AFTER = new RegExp(
+  `^[^.;\\n]{0,40}?${NLB}(?:(?:od|do)${WS}\\d|za${WS}(?:niestawiennictw|nieusprawiedliwion|naruszeni${L}${WS}(?:powagi|porządku)|odmow)${L}|(?:spółce|firmie|gminie|spółdzielni|fundacji|stowarzyszeniu|przedsiębiorstwu|organizacji|zakładowi|instytucji|podmiotowi)${NLA})`,
+);
+/** Przynależność bez danej szczególnej: podmiot rzeczowy („Spółka jest członkiem…”) albo partia osoby z urzędu. */
+const memberNot = (w: string, o: number, m: string): boolean => thingHead(w, o) || (/partii/.test(m) && RE_PUBLIC_OFFICE_HEAD.test(clauseHead(w, o)));
+/** Pobyt w zakładzie bez pozbawienia wolności: rzecz, zawód na początku członu albo cel wizyty po miejscu. */
+const notInmate = (w: string, o: number, m: string): boolean =>
+  thingHead(w, o) || RE_STAFF_HEAD.test(clauseHead(w, o)) || RE_VISIT_AFTER.test(w.slice(o + m.length, o + m.length + 80));
 
 const EVENTS_SRC: AnchoredEvent[] = [
   // procedura „Niebieskie Karty” wszczęta albo prowadzona wobec konkretnej rodziny („w związku z czym
@@ -125,13 +244,13 @@ const EVENTS_SRC: AnchoredEvent[] = [
   // objęta procedurą NK”); bezosobowy czasownik dokonany wskazuje zdarzenie sam, liczebnik i przepis nie
   ev(
     `(?:${alt('wszczęto', 'wszczęta', 'wszczęty', 'wszczął', 'wszczęła', 'wszczęli', 'wszczęły', 'założono', 'założona', 'założył', 'założyła', 'założyli', 'prowadzona', 'prowadzono', 'objęty', 'objęta', 'objęci', 'objęte', 'objęto', 'zgłoszono', 'zgłosił', 'zgłosiła', 'uruchomiono', 'uruchomiła', 'uruchomił')})${NK_GAP}(?:${WS}(?:do|w${WS}ramach))?${WS}${cap('procedur')}(?:ę|a|ą|y|ze)${WS}${NK_NAME}`,
-    { self: true, proper: true, reject: (w, o, m) => RE_NK_COUNT.test(m) || RE_NK_COUNT.test(lookBack(w, o, 40)) },
+    { self: true, proper: true, noTopic: true, reject: nkCount },
   ),
   // sama karta założona albo sporządzona wobec rodziny („Założono Niebieską Kartę”, „sporządziła
   // Niebieską Kartę – A”): biernik po czasowniku dokonanym, jak procedura wyżej
   ev(
     `(?:${alt('wszczęto', 'wszczęła', 'wszczął', 'założono', 'założyła', 'założył', 'założyli', 'sporządzono', 'sporządziła', 'sporządził', 'sporządzili')})${NK_GAP}${WS}(?:[„"«]${SP0})?${cap('niebieską')}${WS}${cap('kartę')}(?:${SP0}[”"»])?(?:${SP0}[–-]${SP0}[A-D]${NLA})?`,
-    { self: true, proper: true, reject: (w, o) => RE_NK_COUNT.test(lookBack(w, o, 40)) },
+    { self: true, proper: true, noTopic: true, reject: nkCount },
   ),
   // rzeczownik zdarzenia („zgłoszenie do procedury NK”, „wszczęcie procedury Niebieskiej Karty wobec
   // Jana”) tylko przy osobie: „Wszczęcie procedury NK nie wymaga zgody osoby” to zasada
@@ -143,7 +262,9 @@ const EVENTS_SRC: AnchoredEvent[] = [
   // ubezwłasnowolnienie jako stan osoby („jest osobą częściowo ubezwłasnowolnioną”, „została
   // ubezwłasnowolniona całkowicie”); w punkcie notatki z postanowieniem i sygnaturą wskazuje osobę sam
   ev(`(?:(?:całkowicie|częściowo)${WS})?${cap('ubezwłasnowolnion')}(?:y|a|ego|ej|emu|ym|ą)(?:${WS}(?:całkowicie|częściowo))?`, {
-    accept: (s, w, o) => RE_RULING.test(s) || personRow(w, o),
+    reject: (w, o) => genericOsoba(w, o),
+    // „postan.” kończy zdanie w podziale na zdania, więc sygnatura i sąd liczą się też tuż za frazą
+    accept: (s, w, o, m) => RE_RULING.test(s) || RE_RULING.test(w.slice(o, o + m.length + 60)) || personRow(w, o),
   }),
   // żądanie albo orzeczenie wobec osoby nazwanej zaraz po rzeczowniku („ubezwłasnowolnienie całkowite
   // mojego ojca”, „o ograniczenie władzy rodzicielskiej Krystiana Gąsiora”); sam tytuł pisma i przepis zostają
@@ -154,25 +275,33 @@ const EVENTS_SRC: AnchoredEvent[] = [
   // karalność jako orzeczenie o osobie („był w przeszłości karany za znęcanie się nad rodziną”, „został
   // prawomocnie skazany za jazdę…”, „uprzednio karany”): łącznik, przysłówek uprzedniości albo czyn po „za”;
   // zaprzeczenie („nie był karany”) i bezokolicznik w wymaganiu („nie może być skazany”) zostają
-  ev(`(?<=${NLB}(?:${COPULA})${SP8})(?:(?:${KAR_ADV})${WS}){0,2}${KARAN}${KARAN_TAIL}`, {
+  ev(`(?<=${NLB}(?:${COPULA})${SPN})(?:(?:${KAR_ADV})${WS}){0,2}${KARAN}${KARAN_TAIL}`, {
     self: true,
     citations: true,
     noTopic: true,
-    reject: (w, o) => RE_NEG_COPULA.test(lookBack(w, o, 40)),
+    reject: (w, o) => RE_NEG_COPULA.test(lookBack(w, o, 40)) || thingHead(w, o),
   }),
   ev(`(?:(?:${KAR_ADV})${WS}){1,2}${KARAN}${KARAN_TAIL}|${cap('karan')}(?:y|a)${WS}${CZYN}(?:${WS}na${WS}${KARA})?|${cap('skazan')}(?:y|a)${WS}(?:prawomocnym${WS})?(?:wyrokiem|${CZYN})`, {
     citations: true,
-    reject: (w, o) => RE_NEG_COPULA.test(lookBack(w, o, 40)) || /(?:^|[^\p{L}])(?:nie|być)[ \t]+$/iu.test(lookBack(w, o, 12)),
+    reject: (w, o) => RE_NEG_COPULA.test(lookBack(w, o, 40)) || /(?:^|[^\p{L}])(?:nie|być)[ \t]+$/iu.test(lookBack(w, o, 12)) || thingHead(w, o),
   }),
   // odbywanie kary przez osobę („od sierpnia odbywa karę pozbawienia wolności”, „odsiaduje karę”); nazwa
   // zakładu po frazie zostaje, a „osób odbywających karę” to grupa
   ev(
-    `(?:${alt('odbywa', 'odbywał', 'odbywała', 'odbywam', 'odbywałem', 'odbywałam', 'odsiaduje', 'odsiadywał', 'odsiadywała', 'odsiedział', 'odsiedziała', 'odbył', 'odbyła')})${WS}(?:(?:już|obecnie|teraz)${WS})?karę(?:${WS}(?:dożywotniego${WS})?(?:pozbawienia${WS}wolności|ograniczenia${WS}wolności|aresztu|więzienia|\\d{1,2}${WS}(?:lat|lata|miesięcy)${WS}pozbawienia${WS}wolności))?`,
-    { self: true },
+    `(?:${alt('odbywa', 'odbywał', 'odbywała', 'odbywam', 'odbywałem', 'odbywałam', 'odsiaduje', 'odsiadywał', 'odsiadywała', 'odsiedział', 'odsiedziała', 'odbył', 'odbyła')})${WS}(?:(?:już|obecnie|teraz)${WS})?karę(?:${WS}(?:dożywotniego${WS})?(?:pozbawienia${WS}wolności|ograniczenia${WS}wolności|aresztu|więzienia|\\d{1,2}${WS}(?:lat|lata|roku|miesięcy|miesiące)(?:${WS}i${WS}\\d{1,2}${WS}(?:miesięcy|miesiące))?${WS}pozbawienia${WS}wolności))?`,
+    { self: true, proper: true, reject: thingHead, accept: (_s, w, o) => personRow(w, o) },
   ),
   // pobyt w więzieniu po czasowniku osoby („przebywa obecnie w zakładzie karnym”, „napisał z więzienia
   // list”): zakryte miejsce, czasownik zostaje
-  ev(`(?<=${NLB}(?:${PRISON_VERB})${SP8}(?:(?:${PRISON_ADV})${SP8}){0,2})${PRISON}`, { self: true, proper: true, noTopic: true }),
+  ev(`(?<=${NLB}(?:${PRISON_VERB})${SPN}(?:(?:${PRISON_ADV})${SP8}){0,2})${PRISON}`, {
+    self: true,
+    proper: true,
+    noTopic: true,
+    accept: (_s, w, o) => personRow(w, o),
+    reject: notInmate,
+  }),
+  // osadzenie bez nazwy zakładu („Dariusz Kowalczyk jest osadzony od lipca 2024”)
+  ev(`(?<=${NLB}(?:${COPULA})${SPN}(?:(?:obecnie|nadal|wciąż|już|ponownie|tymczasowo)${SP8})?)osadzon(?:y|a)`, { self: true, noTopic: true, reject: notInmate }),
   // wyrok za czyn przy osobie („(wyrok za kradzież z włamaniem)”, „dozór kuratora po wyroku za jazdę po alkoholu”)
   ev(`(?:${cap('dozór')}${WS}kuratora(?:${WS}sądowego)?${WS})?(?:po${WS})?${cap('wyrok')}(?:u|iem)?${WS}${CZYN}`, { citations: true, accept: (_s, w, o) => personRow(w, o) }),
   // sentencja wyroku karnego: uznanie winy, wymiar kary i środek karny wobec oskarżonego
@@ -181,8 +310,8 @@ const EVENTS_SRC: AnchoredEvent[] = [
     citations: true,
   }),
   ev(
-    `(?<=${NLB}${cap('wymierz')}(?:a|ył|yła|ono)${SP8}(?:(?:mu|jej|im|oskarżon[${LO}]{0,4}|obwinion[${LO}]{0,4})${SP8})?)(?:łączną${WS})?karę${WS}(?:grzywny|aresztu|[^;\\n]{0,80}?(?:pozbawienia|ograniczenia)${WS}wolności)(?:${WS}w${WS}(?:wysokości|liczbie)${WS}[^;,\\n]{0,40}?stawek${WS}dziennych)?`,
-    { self: true, citations: true, noTopic: true },
+    `(?<=${NLB}${cap('wymierz')}(?:a|ył|yła|ono)${SP8}(?:(?:mu|jej|im|oskarżon[${LO}]{0,4}|obwinion[${LO}]{0,4})${SP8})?)(?:łączną${WS})?karę${WS}(?:grzywny|aresztu|[^;\\n]{0,80}?(?:pozbawienia|ograniczenia)${WS}wolności)(?:${FINE_AMOUNT})?`,
+    { self: true, citations: true, noTopic: true, reject: (w, o, m) => RE_PENALTY_RULE_AFTER.test(w.slice(o + m.length, o + m.length + 80)) },
   ),
   ev(
     `${cap('zakaz')}(?:u)?${WS}(?:kontaktowania${WS}się|zbliżania${WS}się|kontaktu|przebywania)${WS}(?:z|ze|do|w)${WS}(?:pokrzywdzon${L}|niej|niego|nich|małoletni${L}|dzieckiem|dziećmi|żoną|mężem|matką|ojcem|byłą${WS}żoną|byłym${WS}mężem)`,
@@ -196,21 +325,23 @@ const EVENTS_SRC: AnchoredEvent[] = [
   // ukaranie mandatem („mandat karny kredytowany w wysokości 1500 zł przyjął”)
   ev(`${cap('mandat')}(?:u|em|ie)?${WS}karn(?:y|ego|ym)(?:${WS}(?:kredytowan|gotówkow|zaoczn)${L})?`, {
     citations: true,
+    reject: thingHead,
     accept: (sentence, w, o) => RE_FINE_TAKEN.test(sentence) || personRow(w, o),
   }),
   // postępowanie karne albo w sprawie nieletniego wobec osoby („Uczeń jest objęty postępowaniem przed
   // Sądem Rejonowym…, III Wydział Rodzinny i Nieletnich”)
-  ev(`(?<=${NLB}(?:${COPULA})${SP8})objęt(?:y|a)${WS}postępowaniem(?:${WS}(?:karnym|przygotowawczym))?(?=[^.;\\n]{0,90}(?:karn|przygotowawcz|[Nn]ieletni|demoralizacj|czyn${WS}karaln))`, {
+  ev(`(?<=${NLB}(?:${COPULA})${SPN})objęt(?:y|a)${WS}postępowaniem(?:${WS}(?:karnym|przygotowawczym)|(?!${WS}[${LO}]{3,}ym${NLA}))(?=[^.;\\n]{0,90}(?:karn|przygotowawcz|[Nn]ieletni|demoralizacj|czyn${WS}karaln))`, {
     self: true,
     citations: true,
     noTopic: true,
+    reject: thingHead,
   }),
   // wyznanie po łączniku albo zaraz po osobie („jest wyznania greckokatolickiego”, „matka wyznania prawosławnego”)
-  ev(`(?<=${NLB}(?:${COPULA}|są|byli|były|${alt(...REL_PERSON_NOUN.split('|'))})${SP8})wyznania${WS}(?:${REL_ADJ_GEN})`, { self: true, noTopic: true }),
+  ev(`(?<=${NLB}(?:${COPULA}|są|byli|były|${alt(...REL_PERSON_NOUN.split('|'))})${SPN})wyznania${WS}(?:${REL_ADJ_GEN})`, { self: true, noTopic: true, reject: thingHead }),
   // wyznanie jako orzecznik („jest osobą głęboko wierzącą, praktykującą katoliczką”, „rodzina to Świadkowie Jehowy”)
   ev(
-    `(?<=${NLB}(?:${COPULA}|są|byli|były|to)${SP8})(?:osobą${WS}(?:(?:głęboko|bardzo|silnie)${WS})?(?:wierzącą|religijną|niewierzącą|niereligijną|bezwyznaniową)(?:${SP0},${WS}(?:(?:praktykującą|niepraktykującą|wierzącą)${WS})?(?:${REL_NOUN_INS}))?|(?:(?:praktykując|niepraktykując|wierząc|gorliw)(?:ą|ym)${WS})?(?:${REL_NOUN_INS}))`,
-    { self: true, proper: true, noTopic: true },
+    `(?<=${NLB}(?:${COPULA}|są|byli|były|to)${SPN})(?:osobą${WS}(?:(?:głęboko|bardzo|silnie)${WS})?(?:wierzącą|religijną|niewierzącą|niereligijną|bezwyznaniową)(?:${SP0},${WS}(?:(?:praktykującą|niepraktykującą|wierzącą)${WS})?(?:${REL_NOUN_INS}))?|(?:(?:praktykując|niepraktykując|wierząc|gorliw)(?:ą|ym)${WS})?(?:${REL_NOUN_INS}))`,
+    { self: true, proper: true, noTopic: true, reject: thingHead },
   ),
   // praktyka religijna osoby: powód wyznaniowy z nazwą religii, rezygnacja z religii, udział w nabożeństwach
   ev(REL_REASON, { citations: true }),
@@ -221,17 +352,20 @@ const EVENTS_SRC: AnchoredEvent[] = [
     accept: (_s, w, o) => lookBack(w, o, 200).includes(SENSITIVE_MASK),
   }),
   // orientacja seksualna i tożsamość płciowa po łączniku
-  ev(`(?<=${NLB}(?:${COPULA}|są)${SP8})(?:${ORIENT})`, { self: true, noTopic: true }),
+  ev(`(?<=${NLB}(?:${COPULA}|są)${SPN})(?:${ORIENT})`, { self: true, noTopic: true, reject: thingHead }),
   ev(`${cap('orientacj')}(?:a|i|ę|ą)${WS}(?:seksualn(?:a|ej|ą)${WS})?(?:homoseksualn|biseksualn)${L}`),
   // przynależność do związku zawodowego albo partii („jest członkiem NSZZ „Solidarność””, „należy do ZNP”)
-  ev(`(?<=${NLB}(?:${COPULA})${SP8}(?:(?:aktywnym|aktywną|szeregowym|szeregową)${SP8})?)(?:członki(?:em|nią)|członkiem)${WS}${UNION}`, { proper: true }),
-  ev(`(?<=${NLB}${cap('należ')}(?:y|ał|ała|ę|ałem|ałam)${SP8})do${WS}${UNION}`, { proper: true }),
+  ev(`(?<=${NLB}(?:${COPULA})${SPN}(?:(?:aktywnym|aktywną|szeregowym|szeregową)${SP8})?)(?:członki(?:em|nią)|członkiem)${WS}${UNION}`, { proper: true, reject: memberNot }),
+  ev(`(?<=${NLB}${cap('należ')}(?:y|ał|ała|ę|ałem|ałam)${SP8})do${WS}${UNION}`, { proper: true, reject: memberNot }),
 ];
 
-/** Każde zdarzenie odrzuca też zdanie względne o grupie i podmiot ustawowy (patrz wyżej). */
+/** Każde zdarzenie odrzuca też zdanie względne o grupie, podmiot ustawowy, pytanie, warunek i tytuł (patrz wyżej). */
 const EVENTS: AnchoredEvent[] = EVENTS_SRC.map((e) => {
   const own = e.reject;
-  return { ...e, reject: (w, o, m, st, mask) => genericRelative(w, o) || roleSubject(w, o) || (own?.(w, o, m, st, mask) ?? false) };
+  return {
+    ...e,
+    reject: (w, o, m, st, mask) => genericRelative(w, o) || roleSubject(w, o) || openClause(w, o, m) || titleLine(w, o) || (own?.(w, o, m, st, mask) ?? false),
+  };
 });
 
 /**
@@ -241,34 +375,46 @@ const EVENTS: AnchoredEvent[] = EVENTS_SRC.map((e) => {
  */
 const TAIL_SPAN = 240;
 const RE_TAIL = new RegExp(
-  `${NLB}(?:za${WS}(?:przestępstw|wykroczeni|czyn)${L}(?:${WS}z${WS}art\\.${SP0}\\d+[a-z]?(?:${SP0}§${SP0}\\d+)?(?:${SP0}pkt${SP0}\\d+)?(?:${WS}(?:kk|kw|kks|k\\.k\\.|Kodeksu${WS}karnego|Kodeksu${WS}wykroczeń)${NLA})?)?|na${WS}${KARA})(?![${LETTER}])`,
+  `${NLB}(?:za${WS}(?:przestępstw|wykroczeni|czyn)${L}(?:${WS}z${WS}art\\.${SP0}\\d+[a-z]?(?:${SP0}§${SP0}\\d+)?(?:${SP0}pkt${SP0}\\d+)?(?:${WS}${CODE})?)?|${SENTENCE_TAIL})(?![${LETTER}])`,
   'g',
 );
 /** Koniec zdania: kropka przed wielką literą albo nowym wierszem, średnik, koniec wiersza. */
 const RE_SENTENCE_END = new RegExp(`\\.(?=[ \\t]+[${UP}]|[ \\t]*(?:\\r?\\n|$))|[;\\n!?]`);
-function maskTails(ctx: RedactCtx, mask: string): void {
-  let text = ctx.text;
-  for (let at = text.indexOf(mask); at >= 0; at = text.indexOf(mask, at + mask.length)) {
+function maskTails(text: string, mask: string): string {
+  // Tekst składany z kawałków, a odcinek po masce kończy się na następnej masce: jedno przejście
+  // po tekście, bez przepisywania całości przy każdym trafieniu.
+  const parts: string[] = [];
+  let last = 0;
+  for (let at = text.indexOf(mask); at >= 0; at = text.indexOf(mask, last)) {
     const from = at + mask.length;
-    const window = text.slice(from, from + TAIL_SPAN);
-    const end = window.search(RE_SENTENCE_END);
-    const seg = end < 0 ? window : window.slice(0, end);
-    const out = seg.replace(RE_TAIL, () => ctx.hit('DANE-SZCZEGOLNE'));
-    if (out !== seg) text = `${text.slice(0, from)}${out}${text.slice(from + seg.length)}`;
+    let seg = text.slice(from, from + TAIL_SPAN);
+    const end = seg.search(RE_SENTENCE_END);
+    if (end >= 0) seg = seg.slice(0, end);
+    const next = seg.indexOf(mask);
+    if (next >= 0) seg = seg.slice(0, next);
+    parts.push(text.slice(last, from), seg.replace(RE_TAIL, mask));
+    last = from + seg.length;
   }
-  ctx.text = text;
+  parts.push(text.slice(last));
+  return parts.join('');
 }
 
 /** Dwie sąsiednie maski danych szczególnych („[…] [DANE SZCZEGÓLNE]”) to jedna wzmianka. */
-function mergeAdjacent(ctx: RedactCtx, mask: string): void {
+function mergeAdjacent(text: string, mask: string): string {
   const M = escapeRe(mask);
-  ctx.text = ctx.text.replace(new RegExp(`${M}(?:[ \\t]{1,4}${M})+`, 'g'), mask);
+  return text.replace(new RegExp(`${M}(?:[ \\t]{1,4}${M})+`, 'g'), mask);
 }
+
+const countOf = (text: string, mask: string): number => text.split(mask).length - 1;
 
 export function passSensitive(ctx: RedactCtx): void {
   if (!ctx.on('DANE-SZCZEGOLNE')) return;
   const mask = ctx.M['DANE-SZCZEGOLNE'];
-  maskAnchoredEvents(ctx, EVENTS, 'DANE-SZCZEGOLNE');
-  maskTails(ctx, mask);
-  mergeAdjacent(ctx, mask);
+  const before = countOf(ctx.text, mask);
+  // Trafienia liczone na końcu, z masek widocznych w tekście: dalszy opis skazania i sklejenie
+  // sąsiednich masek nie mogą zawyżyć liczby w `found` względem tekstu.
+  const local: RedactCtx = { ...ctx, hit: () => mask };
+  maskAnchoredEvents(local, EVENTS, 'DANE-SZCZEGOLNE');
+  ctx.text = mergeAdjacent(maskTails(local.text, mask), mask);
+  for (let n = countOf(ctx.text, mask) - before; n > 0; n--) ctx.bump('DANE-SZCZEGOLNE');
 }

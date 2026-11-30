@@ -14058,7 +14058,7 @@ test('osoby (seria 4): zdrobnienie, dalsza wzmianka imienia, imię rodzica, pole
     // zdrobnienie z listy imion rozlewa się z pełnego imienia
     ['Uczeń Franciszek Kąkol ma trudności. Matka wskazała, że Franek szybko się męczy.', `Uczeń ${N} ma trudności. Matka wskazała, że ${N} szybko się męczy.`],
     // liczba kończąca zdanie przed imieniem
-    ['Dariusz Kowalczyk jest osadzony od lipca 2024. Darek odsiaduje karę.', `${N} jest osadzony od lipca 2024. ${N} ${S}.`],
+    ['Dariusz Kowalczyk jest osadzony od lipca 2024. Darek odsiaduje karę.', `${N} jest ${S} od lipca 2024. ${N} ${S}.`],
     // świadczenie „na” osobę, nie imieniny
     ['Ojciec opiekuje się synem Szymonem Wilkiem. Nie ma zasiłku dla opiekuna na Szymona.', `Ojciec opiekuje się synem ${N}. Nie ma zasiłku dla opiekuna na ${N}.`],
     // wartość pola imienia w następnym wierszu
