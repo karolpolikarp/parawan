@@ -112,7 +112,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 ## Stan (2026-11-30)
 
-- v0.50.0 wydane 2026-11-30 (PR #41, rdzeń 0.32.0 czeka na npm, Backlog 4; deploy strony do sprawdzenia, handoff). Gałąź `feat/wykrywanie-seria-4`: lepsze wykrywanie
+- v0.50.0 wydane 2026-11-30 (PR #41, Release i strona zgodne, suma e51844a0…; rdzeń 0.32.0 czeka na npm, Backlog 4). Gałąź `feat/wykrywanie-seria-4`: lepsze wykrywanie
   (numery i dokumenty, zdrowie, osoby, dane urzędu jawne, OCR) i nowy typ `DANE-SZCZEGOLNE`. Seria 4
   (`test-data/seria-4`, `docs/EWALUACJA-SERIA-4.md`). Odłożone v0.49.0 → gałąź: s2 78,1% → 82,9%,
   s3 90,9% → 92,9%, s4 67,5% → 72,5%, nadmiarowe nigdzie nie wzrosły. Robocza s4 69,4% → 89,1%:
@@ -161,6 +161,10 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
   do GitHub Release); pełna lista kroków w `docs/WYDANIE.md`.
 - Landing: `deploy-landing.yml` na GitHub Pages po pushu na `main` w `apps/landing` albo `ROADMAP.md`.
 - npm: `npm publish -w anonimizator`, potem `-w parawan` (ręcznie, przy wydaniu rdzenia).
+- Cloudflare (strefa karolwilczynski.com): włączone „Search for Agents” (celowo) wstrzykuje
+  `<meta name="agent:…">` do HTML. Reguła Transform „Parawan pobierz” (2026-11-30) ustawia dla
+  `/pobierz/*.html` `Content-Type: application/octet-stream` i `Content-Disposition: attachment`,
+  więc kopia `Parawan.html` zostaje bajt w bajt plikiem z wydania (sprawdza to deploy-landing.yml).
 - Brak Pi, Vercela i bazy.
 
 ## Backlog
@@ -241,9 +245,6 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 ## Znane problemy
 
-- 2026-11-30: Cloudflare wstrzykuje do HTML na domenie `<meta name="agent:…">`, przez co kopia
-  `/pobierz/Parawan.html` ma inną sumę niż Release i deploy strony pada (handoff 2026-11-30). Funkcja
-  dla agentów AI zostaje celowo włączona; do wyłączenia tylko dla `/pobierz/*`.
 - Klasy znanych regresji z v0.46.24: formularz z TAB-em z rolą jako etykietą, pierwsza osoba
   wyliczenia w celowniku, dwa imiona bez nazwiska, patron wersalikami (ROADMAP poz. 1, 2 i 13).
 - REGON z długim wtrąceniem po etykiecie dostaje znacznik `[TELEFON]` (ROADMAP poz. 7).
