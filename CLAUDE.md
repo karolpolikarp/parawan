@@ -242,7 +242,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 ## Znane problemy
 
 - 2026-11-30: Cloudflare wstrzykuje do HTML na domenie `<meta name="agent:…">`, przez co kopia
-  `/pobierz/Parawan.html` ma inną sumę niż Release i deploy strony pada (handoff 2026-11-30).
+  `/pobierz/Parawan.html` ma inną sumę niż Release i deploy strony pada (handoff 2026-11-30). Funkcja
+  dla agentów AI zostaje celowo włączona; do wyłączenia tylko dla `/pobierz/*`.
 - Klasy znanych regresji z v0.46.24: formularz z TAB-em z rolą jako etykietą, pierwsza osoba
   wyliczenia w celowniku, dwa imiona bez nazwiska, patron wersalikami (ROADMAP poz. 1, 2 i 13).
 - REGON z długim wtrąceniem po etykiecie dostaje znacznik `[TELEFON]` (ROADMAP poz. 7).
