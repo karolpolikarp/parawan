@@ -989,12 +989,17 @@ const MONTH_GEN = 'stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|wr
  * Data w okresie: „17.03”, „20.12.2026 r.”, „3 marca 2026”. Skrót „r.” w środku zdania wchodzi do maski
  * cały; na końcu zdania kropka zostaje jako jego koniec.
  */
-const EV_DATE = String.raw`(?:\d{1,2}[./]\d{1,2}(?:[./](?:\d{4}|\d{2}))?|\d{1,2}${SP}(?:${MONTH_GEN})(?:${SP}\d{4})?)(?:${SP0}r\.(?=${SP0}[,;)]|${SP}[${LO}])|${SP0}r(?=\.))?`;
+// Dzień przed nazwą miesiąca także z literą OCR zamiast cyfry („do 3O sierpnia”, „od l5 maja”).
+const EV_DAY_OCR = String.raw`(?:\d{1,2}|[1-3][Ool]|l\d)`;
+const EV_DATE = String.raw`(?:\d{1,2}[./]\d{1,2}(?:[./](?:\d{4}|\d{2}))?|${EV_DAY_OCR}${SP}(?:${MONTH_GEN})(?:${SP}\d{4})?)(?:${SP0}r\.(?=${SP0}[,;)]|${SP}[${LO}])|${SP0}r(?=\.))?`;
 /** Okres tuż po frazie: „od 3 do 17 marca”, „do 27.11”, „od 1.03.2026 r”, „przez 25 dni”. */
 const PERIOD = String.raw`(?:${SP}(?:od${SP}(?:${EV_DATE}|\d{1,2})${SP})?do${SP}${EV_DATE}|${SP}od${SP}${EV_DATE}(?:${SP}do${SP}${EV_DATE})?|${SP}przez${SP}\d{1,3}${SP}(?:dni|tygodnie|tygodni|miesiąc|miesiące|miesięcy))?`;
 /** Przymiotnik rodzaju leczenia („psychiatryczne”, „odwykowym”, „logopedycznej”). */
 // Skrót przymiotnika w notatce („szpital psych.”, „poradnia rehabil.”): tylko po nazwie placówki albo leczenia.
-const ABBR_MED_ADJ = String.raw`(?:psych|rehab(?:il)?|neurol|onkol|kardiol)\.`;
+// Także wersalikami po OCR („szpital PSYCH.”). Kropka skrótu zostaje poza maską, gdy kończy zdanie
+// albo wiersz („do szpitala psych. Koniec.”), żeby zdania się nie zlały.
+const ABBR_DOT = String.raw`(?:\.(?!${SP0}(?:$|\r?\n|[${UP}]))|(?=\.))`;
+const ABBR_MED_ADJ = `(?:psych|rehab(?:il)?|neurol|onkol|kardiol|PSYCH|REHAB(?:IL)?|NEUROL|ONKOL|KARDIOL)${ABBR_DOT}`;
 const TREAT_ADJ = `(?:(?:(?:onko|psycho|kardio|neuro|diabeto|endokryno|hemato|nefro|reumato|gineko|laryngo|uro|dermato|pulmono|gastroentero|toksyko)logiczn|(?:psychoterapeuty|logopedy|neurologopedy|ortopedy|chirurgi|neurochirurgi|kardiochirurgi|internisty|pediatry|geriatry|okulisty)czn|odwykow|szpitaln|antydepresyjn|przeciwnowotworow|paliatywn|hospicyjn|dializacyjn|położnicz|detoksykacyjn|rehabilitacyjn|uzdrowiskow|zakaźn|ratunkow|urazow|psychiatr)[${LO}]*|${ABBR_MED_ADJ})`;
 /** Specjalność w dopełniaczu po placówce („w klinice kardiologii”, „na oddziale intensywnej terapii”). */
 const SPECIALTY_GEN = `(?:kardiologii|neurologii|psychiatrii|onkologii|ginekologii|położnictwa|chirurgii|neurochirurgii|kardiochirurgii|ortopedii|traumatologii|pediatrii|neonatologii|geriatrii|okulistyki|laryngologii|otolaryngologii|urologii|dermatologii|pulmonologii|gastroenterologii|nefrologii|hematologii|reumatologii|endokrynologii|diabetologii|toksykologii|rehabilitacji|detoksykacji|intensywnej${WS}terapii|chorób${WS}(?:wewnętrznych|zakaźnych|płuc|serca|psychicznych))(?:${WS}(?:dziecięcej|dorosłych|ogólnej|naczyniowej|klinicznej))?`;
@@ -2022,7 +2027,7 @@ const EVENTS: HealthEvent[] = [
   // zasiłek chorobowy, świadczenie rehabilitacyjne, urlop dla poratowania zdrowia i zdrowotny, absencja
   // chorobowa, renta z tytułu niezdolności do pracy
   ev(
-    String.raw`(?:\d{1,3}${SP}dni${SP})?${cap('zasił')}(?:ek${WS}chorobowy|ku${WS}chorobowego|kiem${WS}chorobowym)${PERIOD}|(?:${cap('świadczeni')}(?:e|a|u|em)|${cap('świadcz')}\.)${WS}(?:rehabilitacyjn(?:e|ego|ym)|rehab(?:il)?\.)${PERIOD}|${cap('urlop')}(?:u|em|ie)?${WS}(?:dla${WS}poratowania${WS}zdrowia|zdrowotn(?:y|ego|ym))${PERIOD}|${cap('absencj')}[aięą]${WS}chorobow(?:a|ej|ą)|(?:${cap('rent')}${AYEA}|${cap('renci')}e)${WS}(?:z${WS}tytułu${WS}${INCAP_KIND}niezdolności${WS}do${WS}pracy|(?:chorobow|inwalidzk)(?:a|ej|ą|ę|iej))`,
+    String.raw`(?:\d{1,3}${SP}dni${SP})?${cap('zasił')}(?:ek${WS}chorobowy|ku${WS}chorobowego|kiem${WS}chorobowym)${PERIOD}|(?:${cap('świadczeni')}(?:e|a|u|em)|${cap('świadcz')}\.)${WS}(?:rehabilitacyjn(?:e|ego|ym)|rehab(?:il)?${ABBR_DOT})${PERIOD}|${cap('urlop')}(?:u|em|ie)?${WS}(?:dla${WS}poratowania${WS}zdrowia|zdrowotn(?:y|ego|ym))${PERIOD}|${cap('absencj')}[aięą]${WS}chorobow(?:a|ej|ą)|(?:${cap('rent')}${AYEA}|${cap('renci')}e)${WS}(?:z${WS}tytułu${WS}${INCAP_KIND}niezdolności${WS}do${WS}pracy|(?:chorobow|inwalidzk)(?:a|ej|ą|ę|iej))`,
   ),
   // orzeczenie o niepełnosprawności, stopniu, niezdolności, potrzebie kształcenia specjalnego; opinia WWR
   ev(

@@ -30,6 +30,19 @@ działają na GitHubie od chwili wypchnięcia tagów.
   przyjmuje” zostają. Ewaluacja części roboczych: wykryte dane w serii 2 96,3% → 97,2% (wycieki
   50 → 38), w serii 4 88,9% → 89,1%, seria 1 i 3 bez zmian; nadmiarowe maski bez zmian we wszystkich
   czterech zestawach.
+- **Numery ze skanu: poprawki po przeglądzie.** Drugi numer urzędu w tym samym wierszu i faks pod
+  telefonem z grupą z samych liter („tel. 58 3O2 3O 3O, fax 58 3O2 3O 31”, „tel. 81 535 11 OO⏎faks
+  81 535 l1 O1”) zostają jawne jak przy zapisie cyframi (wcześniej faks dostawał maskę telefonu).
+  Zakryte są też: numer po etykiecie wersalikami bez dwukropka („NIP 526O250274”, „TEL 6O2 l18 437”,
+  „FAX 22 6O1 22 33”), numer pod etykietą w wierszu wyżej („Telefon:⏎6O2 l18 437”), telefon
+  z łącznikami („tel. 6O2-l18-437”; wcześniej koniec dostawał maskę kodu pocztowego, a „6O2-l”
+  zostawało), telefon po „(+48)”, numer z wieloma „O” przy etykiecie („OOOO” w rachunku, „PESEL
+  44O51O1O12O”, „NIP: 526OOO1l18”), kod pocztowy z samych liter w pierwszej grupie („OO-95O
+  Warszawa”, „3O-OOl Kraków”) i lokal od „O” („1l/O3”). Długi rejestr ze skanu ma zakryte wszystkie
+  numery (wcześniej po 2000 numerach reszta przechodziła jawna), a czas rośnie liniowo. W masce
+  zdrowia skrót wersalikami („w szpitalu PSYCH.”) i okres z datą po OCR („do 3O sierpnia”); kropka
+  skrótu na końcu zdania zostaje za maską („[DANE O ZDROWIU]. Koniec.”). Ewaluacja części roboczych
+  bez zmian wobec poprzedniej wersji, nadmiarowe maski też.
 - **Więcej osób, adresów i dat urodzenia zakrytych w notatkach, drukach i mailach.** Skrót tytułu
   albo „p.” przed nazwiskiem spoza słownika wystarcza za kotwicę osoby: „dr Lipa”, „mgr Kłos
   psycholog”, „dr Owsiak-Mróz”, „z p. A. Grzybem”, „(p. M. Wrona)”, „p. Wróblowa”, „p. Iza”.

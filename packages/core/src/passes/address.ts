@@ -70,8 +70,8 @@ const RE_HOUSE_NO_SENTENCE_END = new RegExp(`(?<=[${PL_LO}])[ \\t]+\\d{1,4}[A-Za
 // „przy ul. Okopowej 1944-1956" to lata, nie numery.
 // Litera OCR między cyframi („2l1”, „1O4”) należy do numeru: inaczej maska brała „2l”, a „1/4” zostawało.
 const ADDR_OCR_NO = String.raw`(?:[lIO]+\d+)*`;
-// Numer lokalu po „/” może zaczynać się od „l” OCR („4/l2”).
-const ADDR_UNIT_SLASH_NO = String.raw`(?:\d|[lI](?=\d))\d*${ADDR_OCR_NO}[A-Za-z]?`;
+// Numer lokalu po „/” może zaczynać się od litery OCR („4/l2”, „1l/O3”).
+const ADDR_UNIT_SLASH_NO = String.raw`(?:\d|[lIO](?=\d))\d*${ADDR_OCR_NO}[A-Za-z]?`;
 const ADDR_HOUSE = String.raw`\d+${ADDR_OCR_NO}[A-Za-z]?(?:(?<!\d{4})[-–]\d{1,3}[A-Za-z]?(?!\d))?`;
 const RE_YEAR_TAIL = /[ \t](?:19|20)\d{2}$/;
 // Numer lokalu nie zaczyna dłuższego wyrazu („mieszkanie 3-pokojowe"), nie jest metrażem („lokal

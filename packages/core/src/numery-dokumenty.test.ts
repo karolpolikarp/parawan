@@ -260,6 +260,32 @@ test('OCR: litera zamiast cyfry w numerze przy etykiecie, z sumą kontrolną i w
     ['os. Słoneczne 4/l2\n33-3OO Nowy Sącz', `[ADRES]\n${KP} ${MS}`],
     ['ul. Nadbystrzycka 4l m. 7\n2O-618 Lublin', `[ADRES]\n${KP} ${MS}`],
     ['Pani Anna Nowak, tel. 6O1 227 48O.', 'Pani [IMIĘ I NAZWISKO], tel. [TELEFON].'],
+    // etykieta wersalikami bez dwukropka nie jest serią dokumentu
+    ['NIP 526O250274', 'NIP [NIP]'],
+    ['NIP 526 O25 02 74', 'NIP [NIP]'],
+    ['NIP 526-O25-02-74', 'NIP [NIP]'],
+    ['TEL 6O2 l18 437', `TEL ${T}`],
+    ['GSM 6O2 l18 437', `GSM ${T}`],
+    ['FAX 22 6O1 22 33', `FAX ${T}`],
+    // etykieta w wierszu nad numerem (formularz ze skanu)
+    ['Telefon:\n6O2 l18 437', `Telefon:\n${T}`],
+    ['Telefon kontaktowy\n5O1 449 230', `Telefon kontaktowy\n${T}`],
+    // grupy z łącznikiem: kod pocztowy nie zjada końca numeru
+    ['tel. 6O2-l18-437', `tel. ${T}`],
+    ['kom. 6O2-l18-437', `kom. ${T}`],
+    ['tel. 6O2 l18-437', `tel. ${T}`],
+    ['tel. +48 6O2-l18-437', `tel. ${T}`],
+    ['tel. (+48) 6O2 l18 437', `tel. ${T}`],
+    // przy etykiecie więcej liter OCR, także grupa z samych „O”
+    [
+      'Nr rachunku wnioskodawcy: 61 1O9O 1014 OOOO O712 1981 2874 / PESEL 44O51O1O12O / NIP: 526OOO1l18',
+      'Nr rachunku wnioskodawcy: [NR-KONTA] / PESEL [PESEL] / NIP: [NIP]',
+    ],
+    // kod pocztowy z samych liter OCR w pierwszej grupie; lokal od „O”
+    ['Jan Kowalski, zam. ul. Marszałkowska 1O m. 5, OO-95O Warszawa', `[IMIĘ I NAZWISKO], zam. [ADRES], ${KP} ${MS}`],
+    ['Jan Kowalski, ul. Długa 5, 3O-OOl Kraków', `[IMIĘ I NAZWISKO], [ADRES], ${KP} ${MS}`],
+    ['Jan Kowalski, ul. Długa 1l/O3, 8O-266 Gdańsk', `[IMIĘ I NAZWISKO], [ADRES], ${KP} ${MS}`],
+    ['tel. 6O2 l18 437, fax 6O2 l18 438', `tel. ${T}, fax ${T}`],
   ]);
   // liczba typów w wyniku jak przy zapisie cyframi
   expect([...redactPII('tel. 6O2 l18 437, PESEL: 9O0l0l12345').found].sort((a, b) => a.type.localeCompare(b.type))).toEqual([
@@ -285,7 +311,16 @@ test('OCR: bez etykiety, sumy i adresu ciąg z literą zostaje, blok urzędu z O
     // siedziba instytucji z kodem i telefonem po OCR jawna jak przy zapisie cyframi
     'Gdańskie Centrum Usług Wspólnych\nul. Partyzantów 74, 8O-254 Gdańsk\ntel. 58 524 l8 7O wew. 211',
     'MIEJSKI OŚRODEK POMOCY SPOŁECZNEJ W RADOMIU\nFilia nr 3, ul. Struga 5, 26-6l0 Radom\ntel. 48 362 4l 70',
+    // drugi numer urzędu w tym samym wierszu i faks pod telefonem z grupą z samych liter
+    'Urząd Miasta Gdańska\nul. Nowe Ogrody 8/12\n80-803 Gdańsk\ntel. 58 3O2 3O 3O, fax 58 3O2 3O 31',
+    'Urząd Miasta Gdańska, ul. Nowe Ogrody 8/12, 80-803 Gdańsk, tel. 58 3O2 3O 3O, fax 58 3O2 3O 31',
+    'Urząd Miasta Rzeszowa\nul. Rynek 1\n35-064 Rzeszów\ntel. 17 875 4O 0O, fax 17 875 4O 01',
+    'Urząd Skarbowy w Lublinie\nul. Szeligowskiego 24\n2O-883 Lublin\ntel. 81 535 11 OO\nfaks 81 535 l1 O1',
+    // bez etykiety kod przed numerem zostaje, a cyfry po samodzielnej literze nie są kodem
+    'kod 12-3O4 w opisie',
+    'Seria l18-437 partii',
   ]);
+  expect(redactPII('kod 12-3O4, tel. 6O2 l18 437').redacted).toBe(`kod 12-3O4, tel. ${T}`);
   // litera OCR za odstępem nie należy do numeru domu
   expect(redactPII('ul. Długa 2 lO osób').redacted).toBe('[ADRES] lO osób');
 });
@@ -302,6 +337,15 @@ test('OCR: wiele numerów z literą OCR w jednym wierszu i w wielu wierszach: cz
     redactPII(gen(20));
     const [t1, t4] = bestTimes(time, gen(50), gen(200), 6);
     expect(t4 / t1, JSON.stringify(sep)).toBeLessThan(6);
+  }
+  // bez limitu liczby ciągów: każdy numer długiego rejestru zakryty, w wielu wierszach i w jednym
+  for (const sep of ['\n', '; ']) {
+    const n = 5000;
+    const reg = Array.from({ length: n }, (_, i) => `Pozycja: tel. 6O2 1${String(i % 100).padStart(2, '0')} 437`).join(sep);
+    expect(redactPII(reg, { types: ['TELEFON'] }).redacted.split(T).length - 1, JSON.stringify(sep)).toBe(n);
+    const gen = (k: number): string => Array.from({ length: k }, (_, i) => `Pozycja: tel. 6O2 1${String(i % 100).padStart(2, '0')} 437`).join(sep);
+    const [r1, r4] = bestTimes(time, gen(500), gen(2000), 6);
+    expect(r4 / r1, `rejestr ${JSON.stringify(sep)}`).toBeLessThan(6);
   }
   // długi ciąg cyfr rozdzielonych spacją z jedną literą OCR po etykiecie
   const spaced = (n: number): string => `tel. 6O1 ${'1 '.repeat(n)}x`;

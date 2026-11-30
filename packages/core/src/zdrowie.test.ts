@@ -1231,3 +1231,17 @@ test('Notatka: skrót przymiotnika po placówce i skrót świadczenia rehabilita
   ];
   for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
 });
+
+test('Notatka: skrót wersalikami po OCR w masce zdrowia, kropka końca zdania poza maską, data z literą OCR w okresie', () => {
+  const cases: [string, string][] = [
+    ['Pan Jan Kowalski przebywał w szpitalu PSYCH.', `Pan ${N} przebywał ${Z}.`],
+    ['Pan Jan Kowalski przebywał w szpitalu psych.Dalej tekst.', `Pan ${N} przebywał ${Z}.Dalej tekst.`],
+    ['Jan Kowalski skierowany do szpitala psych. Koniec.', `${N} skierowany ${Z}. Koniec.`],
+    ['Jan Kowalski korzysta ze świadcz. rehabil. od 1 marca do 3O sierpnia.', `${N} korzysta ze ${Z}.`],
+    ['Jan Kowalski korzysta ze świadczenia rehabilitacyjnego od 1 marca do 3O sierpnia.', `${N} korzysta ze ${Z}.`],
+    ['Jan Kowalski korzysta ze świadcz. rehabil. Dalej.', `${N} korzysta ze ${Z}. Dalej.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  // sam początek wyrazu nie jest skrótem
+  for (const t of ['Pan Kowalski ma psychologa.', 'Poradnia PSYCH. przyjmuje we wtorki.']) expect(redactPII(t).redacted, t).not.toContain(Z);
+});

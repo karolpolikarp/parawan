@@ -407,7 +407,9 @@ function maskPlateEnumeration(ctx: RedactCtx): void {
 
 // Kod pocztowy XX-XXX, nie po „art./§" i nie przed walutą czy jednostką: „10-200 PLN", „30-500 osób"
 // to zakres liczb. Celowo bez samego „m", bo „00-950 m. st. Warszawa" to kod przed nazwą miasta.
-const RE_POSTAL = /(?<![\d-])\d{2}-\d{3}(?![\d-])(?![ \t]*(?:zł|zl|PLN|EUR|USD|GBP|CHF|gr|tys|mln|%|km|kg|min|godz|szt|sztuk|osób|osoby|dni|lat)(?![\p{L}]))/gu;
+// Litera OCR tuż przed kodem, sama albo za cyfrą („6O2-l18-437”), to część numeru ze skanu; litera
+// na końcu wyrazu („Kowal18-437”) kodu nie blokuje.
+const RE_POSTAL = /(?<![\d-])(?<!(?:\d|(?<!\p{L}))[Ool])\d{2}-\d{3}(?![\d-])(?![ \t]*(?:zł|zl|PLN|EUR|USD|GBP|CHF|gr|tys|mln|%|km|kg|min|godz|szt|sztuk|osób|osoby|dni|lat)(?![\p{L}]))/gu;
 export function passPostal(ctx: RedactCtx): void {
   if (!ctx.on('KOD-POCZTOWY')) return;
   ctx.text = ctx.text.replace(RE_POSTAL, (m, offset: number) => {
