@@ -4,6 +4,7 @@
 // adres wiejski, skrzynki działów) i przypadki ujemne do każdej reguły.
 import { expect, test } from 'vitest';
 import { redactPII } from './index';
+import { bestTimes, LIMIT_TESTU_CZASU } from './pomiar-czasu';
 
 const red = (s: string): string => redactPII(s).redacted;
 /** Każdy z fragmentów zostaje w wyniku bez zmian. */
@@ -171,3 +172,69 @@ test('siedziba instytucji: wynik idempotentny', () => {
     expect(red(once)).toBe(once);
   }
 });
+
+test('skrzynka spoza listy działów: tylko wyrazy nazwy komórki, nie osoba', () => {
+  // Nazwisko spoza słownika, inicjały, zdrobnienie i forma na -owa w domenie urzędu czy skrótu z pisma.
+  hides('Sprawę prowadzi: Krystyna Gibas, e-mail: gibas@ug.jelesnia.example.pl', 'gibas@');
+  hides('Asystent rodziny Jarosław Pastuch (pastuch@mops.kielce.example.pl) odwiedzi rodzinę w piątek.', 'pastuch@');
+  hides('Gdańskie Centrum Usług Wspólnych\n\nDW: Ewa Brzęk <brzek@gcuw.example.pl>', 'brzek@');
+  hides('Sprawę prowadzi: Krystyna Gibas, inspektor, tel. 33 863 92 10 wew. 24, e-mail: kgibas@ug.jelesnia.example.pl', 'kgibas@');
+  hides('Od: Anna Kowalczyk-Wiśniewska <akw@mops.kielce.example.pl>', 'akw@');
+  hides('Uczeń Jarek z klasy 2a pisze z konta jarek@sp24.lublin.edu.pl.', 'jarek@');
+  hides('Wychowawca klasy 3b: p. Kuba Szpakowski, kuba@sp24.lublin.edu.pl', 'kuba@');
+  for (const local of ['ogorek', 'kowalczykowa', 'nowakowa', 'zdzisiu', 'zbychu', 'kasiunia', 'bogusia', 'kotek']) {
+    hides(`Proszę o kontakt: ${local}@ug-golcza.pl`, `${local}@`);
+  }
+  hides('Mieszkaniec Jan Kowalski, e-mail: kotek@ug-golcza.pl', 'kotek@');
+  // Prywatny dostawca poczty w bloku siedziby i zdrobnienie z rokiem w domenie ze skrótu.
+  hides('Gminny Ośrodek Pomocy Społecznej w Gołczy\nul. Polna 1, 32-075 Gołcza\ntel. 12 388 50 12, ogorek1980@gmail.com', 'ogorek1980');
+  hides('Gdańskie Centrum Usług Wspólnych\nul. Partyzantów 74, 80-254 Gdańsk\nKontakt z rodzicem ucznia: tomaszek1985@gcuw.pl', 'tomaszek1985');
+  // Skrzynki komórek zostają jawne: wyraz nazwy zespołu albo wyraz nazwy instytucji z pisma.
+  keeps('Do: Zespół Barier <bariery@pcpr-poznan.example.pl>', 'bariery@pcpr-poznan.example.pl');
+  keeps('Do: zespol.interdyscyplinarny@mops-gniezno.example.pl', 'zespol.interdyscyplinarny@mops-gniezno.example.pl');
+});
+
+test('rachunek gminy do wpłat jawny, rachunek wskazany przez osobę zakryty', () => {
+  const nr = '61 1090 1014 0000 0712 1981 2874';
+  keeps(`Podatek należy wpłacić na rachunek gminy do wpłat podatku to ${nr}.`, nr);
+  hides(`Proszę wpłacić na rachunek gminy dla pana to ${nr}.`, nr);
+  hides(`Zwrot nastąpi na rachunek ośrodka wskazany przez wnioskodawcę ${nr}.`, nr);
+  hides(`Zasiłek wpłynie na konto gminy podane przez stronę ${nr}.`, nr);
+  hides(`Wpłata na rachunek ośrodka matki dziecka to ${nr}.`, nr);
+});
+
+test('adres wiejski siedziby: wieś równa nazwisku zostaje wsią, kontakt pod adresem jawny', () => {
+  for (const s of ['Urząd Gminy Mielnik\nMielnik 1\n17-307 Mielnik', 'Urząd Gminy Firlej\nFirlej 12\n21-136 Firlej', 'Urząd Gminy Mielnik, Mielnik 1, 17-307 Mielnik']) {
+    expect(red(s)).toBe(s);
+  }
+  keeps('GMINNY OŚRODEK POMOCY SPOŁECZNEJ W CZARNEJ\nCzarna 260, 39-215 Czarna\ntel. 17 230 70 12, e-mail: gops@czarna.example.pl', '17 230 70 12', 'gops@czarna.example.pl');
+  keeps('Gminny Ośrodek Pomocy Społecznej w Gołczy\nGołcza 80, 32-075 Gołcza\ntel. 12 388 50 14', '12 388 50 14');
+  // Ten sam kształt pod osobą dalej zakryty.
+  hides('Anna Mielnik\nMielnik 1\n17-307 Mielnik', 'Mielnik 1', '17-307');
+  hides('Jan Kowalski\nCzarna 260, 39-215 Czarna\ntel. 17 230 70 12', 'Czarna 260', '17 230 70 12');
+  hides('Urząd Gminy Mielnik\n\nPani Anna Nowak\nMielnik 1\n17-307 Mielnik', 'Mielnik 1');
+});
+
+test('PPP z numerem i miejscowością jawna, DPS z mieszkańcem nie', () => {
+  keeps('Opinię wydała PPP nr 2 w Lublinie, ul. Magnoliowa 8.', 'ul. Magnoliowa 8');
+  hides('Pan Jan Kowalski skierowany do PPP nr 2 w Lublinie, ul. Magnoliowa 8.', 'Magnoliowa 8');
+  hides('Podopieczna przeniesiona do DPS w Lublinie (ul. Kosmonautów 5).', 'Kosmonautów 5');
+});
+
+test('wiele adresów e-mail w długim piśmie: czas liniowy', () => {
+  const time = (s: string): number => {
+    const t0 = performance.now();
+    redactPII(s);
+    return performance.now() - t0;
+  };
+  const doc = (n: number): string => {
+    let s = 'Gminny Ośrodek Pomocy Społecznej w Gołczy\nul. Polna 1, 32-075 Gołcza\n';
+    while (s.length < n / 2) s += 'Ala Bela Cela Dela ';
+    s += '\n';
+    while (s.length < n) s += 'Kontakt: przystan@abcd.pl\n';
+    return s;
+  };
+  redactPII(doc(2000));
+  const [t1, t4] = bestTimes(time, doc(10000), doc(40000), 6);
+  expect(t4 / t1).toBeLessThan(6);
+}, LIMIT_TESTU_CZASU);

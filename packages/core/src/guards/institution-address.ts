@@ -224,12 +224,12 @@ const OFFICE_ACRONYMS = new Set<string>(
   ).split(' '),
 );
 // Skróty jednostek publicznych, którymi zaczyna się nazwa w notatce czy w nawiasie („MOPS Pruszków”,
-// „PPP w Pruszkowie”, „MOPR Lublin”, „GOPS”). Bez zarządców lokali (ZGM, ZBK, TBS, MZBM): adres przy
-// nich bywa mieszkaniem najemcy.
+// „PPP w Pruszkowie”, „MOPR Lublin”, „GOPS”). Bez zarządców lokali (ZGM, ZBK, TBS, MZBM) i bez DPS:
+// adres przy nich bywa mieszkaniem najemcy albo mieszkańca domu pomocy (tak jak RE_DWELLING_UNIT).
 const PUBLIC_UNIT_ACRONYMS = new Set<string>(
   (
     'zus krus nfz mops gops mgops ops mopr pcpr pup wup psse wsse pip us um ug umig uw kpp kmp kwp ' +
-    'ppp sds dps pzon mzon gkrpa mgkrpa cuw oik'
+    'ppp sds pzon mzon gkrpa mgkrpa cuw oik'
   ).split(' '),
 );
 /** Czy nazwa to skrót jednostki publicznej, sam albo z miejscowością („MOPS Pruszków”, „PPP
@@ -242,7 +242,11 @@ function acronymName(ws: string[]): boolean {
   if (rest.length === 0) return true;
   if (rest.length > 4 || hasFirstName(rest)) return false;
   if (/^we?$/iu.test(rest[0])) return rest.length > 1 && rest.slice(1).every((w) => /^\p{Lu}\p{Ll}/u.test(w) || w === 'nad' || w === 'pod');
-  if (/^nr$/iu.test(rest[0])) return rest.length === 2 && /^\d{1,3}$/u.test(rest[1]);
+  if (/^nr$/iu.test(rest[0])) {
+    if (rest.length < 2 || !/^\d{1,3}$/u.test(rest[1])) return false;
+    // Numer z miejscowością po „w” („PPP nr 2 w Lublinie”).
+    return rest.length === 2 || (rest.length >= 4 && /^we?$/iu.test(rest[2]) && rest.slice(3).every((w) => /^\p{Lu}\p{Ll}/u.test(w)));
+  }
   return rest.length <= 2 && (POLISH_CITIES.has(rest.join(' ').toLowerCase()) || MULTIWORD_CITIES.has(rest.join(' ').toLowerCase()));
 }
 // Tytuł patrona po „im.” („im. św. Brata Alberta”, „im. ks. Jana Twardowskiego”, „im. dr. Aleksandra
@@ -1118,6 +1122,10 @@ function institutionPostalNow(t: string, offset: number, probe?: PersonProbe): b
 const VILLAGE_SRC = String.raw`(?<![\p{L}\d.])(\p{Lu}\p{Ll}+(?:[ \t]+\p{Lu}\p{Ll}+)?)[ \t]+\d{1,4}[a-zA-Z]?(?![\d\p{L}/])`;
 const RE_VILLAGE_BEFORE_POSTAL_INLINE = new RegExp(String.raw`${VILLAGE_SRC}[ \t]*,[ \t]*$`, 'gu');
 const RE_VILLAGE_LINE = new RegExp(String.raw`^[ \t]*${VILLAGE_SRC}[ \t]*,?[ \t]*\r?$`, 'u');
+/** Adres we wsi przed kodem pocztowym, w tym samym wierszu albo w wierszu nad kodem: grupa 1 to
+ *  miejscowość, grupa 2 kod. Przebieg ochrony siedzib (address.ts) zabezpiecza nim miejscowość
+ *  z numerem, gdy kod uznano za siedzibę. */
+export const RE_VILLAGE_BEFORE_POSTAL = new RegExp(String.raw`${VILLAGE_SRC}[ \t]*,?[ \t]*(?:\r?\n[ \t]*)?(\d{2}-\d{3})(?![\d-])`, 'gu');
 // Miejscowość w roli miejsca w nazwie urzędu nad adresem albo przed nim („Gminny Ośrodek Pomocy
 // Społecznej w Gołczy”, „Urząd Gminy Czarna”, „WÓJT GMINY GOŁCZA”, „Szkoła … w Płonce Kościelnej”).
 const RE_PLACE_IN_NAME = /(?<!\p{L})(?:w|we|gmin\p{L}*|miast\p{L}*|wójt\p{L}*|sołectw\p{L}*)[ \t]+(\p{Lu}\p{L}+(?:[ \t]+\p{Lu}\p{L}+)?)/giu;

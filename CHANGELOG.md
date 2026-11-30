@@ -36,6 +36,16 @@ działają na GitHubie od chwili wypchnięcia tagów.
   i telefon bez numeru wewnętrznego przy osobie, rachunek indywidualny i spółka cywilna. Ewaluacja
   części roboczych: nadmiarowe maski w serii 4 54 → 10 na 326, w serii 2 17 → 10 na 359, seria 1
   i 3 bez zmian; dane zakryte bez zmian we wszystkich czterech zestawach.
+- **Skrzynka pracownika urzędu i rachunek wskazany przez osobę znów są zakrywane.** Skrzynka
+  w domenie urzędu spoza listy działów zostaje jawna tylko wtedy, gdy składa się z wyrazów nazwy
+  komórki („zespol.interdyscyplinarny@…”, „sds.przystan@…” pod nazwą „Przystań”). Nazwisko spoza
+  słownika („gibas@”, „pastuch@”), inicjały („akw@”, „kgibas@”), zdrobnienie („jarek@”, „kuba@”),
+  forma na -owa i skrzynka u prywatnego dostawcy („…@gmail.com”) w bloku siedziby są zakryte.
+  „Rachunek gminy dla pana”, „rachunek ośrodka wskazany przez wnioskodawcę” i podobne są zakryte,
+  jawny zostaje rachunek gminy do wpłat. Wieś równa nazwisku w adresie urzędu („Urząd Gminy
+  Mielnik⏎Mielnik 1⏎17-307 Mielnik”) nie dostaje maski osoby, telefon i skrzynka pod adresem
+  wiejskim siedziby zostają jawne, „PPP nr 2 w Lublinie, ul. …” też. Adres przy „DPS” jest zakryty
+  jak przy domu pomocy. Wiele adresów e-mail w długim piśmie znów nie spowalnia redakcji.
 - **Objawy, urazy, nietrzeźwość i leczenie konkretnej osoby są zakrywane.** Przy osobie w zdaniu
   (imię i nazwisko, „syn”, „pacjentka”, zaimek, pierwsza osoba autora) znikają objawy i stany bez
   nazwy choroby: „nietrzymanie moczu”, „odleżyna okolicy krzyżowej”, „pęcherz neurogenny”, „urojenia

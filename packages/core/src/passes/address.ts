@@ -2,11 +2,11 @@
 // i przed kodem pocztowym, kod pocztowy bez myślnika.
 import { surnameShaped } from '../surnames.js';
 import { ADR_MASK_SRC, CAP_CITY, KOD_MASK_SRC, MONTHS_GEN, PL_LO, PL_UP, UPPER_AHEAD } from '../charset.js';
-import { indexToLetters, INSTITUTION_STREET_CLOSE, INSTITUTION_STREET_OPEN, lettersToIndex, maskKeepPrefix, PATRON_STREET_MARK, RE_INSTITUTION_STREET_SENTINEL, type RedactCtx } from '../context.js';
+import { indexToLetters, INSTITUTION_STREET_CLOSE, INSTITUTION_STREET_OPEN, lettersToIndex, maskKeepPrefix, PATRON_STREET_MARK, protectSpan, RE_INSTITUTION_STREET_SENTINEL, type RedactCtx } from '../context.js';
 import { isFirstNameGenitive, isFirstNameLike, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { egoNameGenitive, RE_STREET_WORD, STREET_RANK_WORDS } from '../guards/eponyms.js';
-import { institutionStreetAt, STREET_SRC } from '../guards/institution-address.js';
+import { institutionPostalAt, institutionStreetAt, RE_VILLAGE_BEFORE_POSTAL, STREET_SRC } from '../guards/institution-address.js';
 import { ADDR_PLACE_ADJ_OK, institutionBeforeAddr, PATRON_GEN_HEADS, RE_CAPS_WORK_HEAD, RE_PERSON_MASK_BEFORE } from '../guards/person-context.js';
 import { monthAhead, RE_PATRON_ROMAN_REF_BEFORE, RE_QUANTITY_AFTER } from '../guards/address-context.js';
 import { LEGAL_ENTITY_WORDS } from '../guards/roles.js';
@@ -829,6 +829,22 @@ export function passProtectInstitutionStreets(ctx: RedactCtx): void {
 export function passRestoreInstitutionStreets(ctx: RedactCtx): void {
   if (!ctx.institutionStreets.length) return;
   ctx.text = ctx.text.replace(RE_INSTITUTION_STREET_SENTINEL, (mm, letters: string) => ctx.institutionStreets[lettersToIndex(letters)] ?? mm);
+}
+
+/** Miejscowość z numerem domu w adresie wiejskim siedziby („Urząd Gminy Mielnik⏎Mielnik 1⏎17-307
+ *  Mielnik”) pod sentinelem do końca redakcji. Biegnie po przebiegu miejscowości, gdy strażnik uznał
+ *  już kod za siedzibę: przebiegi osób wzięłyby nazwę wsi równą nazwisku (Mielnik, Firlej) za osobę
+ *  i zostawiły goły numer domu. */
+export function passProtectInstitutionVillages(ctx: RedactCtx): void {
+  if (!ctx.on('ADRES')) return;
+  const src = ctx.text;
+  ctx.text = src.replace(RE_VILLAGE_BEFORE_POSTAL, (m: string, village: string, postal: string, offset: number) => {
+    if (!institutionPostalAt(src, offset + m.length - postal.length, ctx.personProbe)) return m;
+    const num = /^[ \t]+\d{1,4}[a-zA-Z]?/u.exec(m.slice(village.length));
+    if (!num) return m;
+    const end = village.length + num[0].length;
+    return `${protectSpan(ctx, m.slice(0, end))}${m.slice(end)}`;
+  });
 }
 
 export function passAddress(ctx: RedactCtx): void {

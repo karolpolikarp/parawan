@@ -1,7 +1,7 @@
 // Orkiestrator redakcji: przygotowuje kontekst i woła przebiegi w ustalonej kolejności.
 import { normalizeSurnameKey } from './surnames.js';
 import { indexToLetters, type RedactCtx } from './context.js';
-import { passAddress, passAddressAfterResidenceLabel, passPostalNoHyphen, passProtectInstitutionStreets, passRestoreInstitutionStreets } from './passes/address.js';
+import { passAddress, passAddressAfterResidenceLabel, passPostalNoHyphen, passProtectInstitutionStreets, passProtectInstitutionVillages, passRestoreInstitutionStreets } from './passes/address.js';
 import { passBirthDate } from './passes/birth-date.js';
 import { passCity } from './passes/city.js';
 import { passDriverLicense, passIdCard, passKrs, passPassport, passPlate, passPostal } from './passes/documents.js';
@@ -157,6 +157,7 @@ function redactWith(input: string, options: RedactOptions | undefined, withProbe
   // dlatego biegną po adresie.
   passPostalNoHyphen(ctx);
   passCity(ctx);
+  passProtectInstitutionVillages(ctx); // wieś siedziby z numerem, zanim przebiegi osób wezmą ją za nazwisko
   // Dane o zdrowiu przed osobami: eponim w nazwie choroby („choroba Leśniowskiego-Crohna”) znika
   // pod maską zdrowia, zanim reguły osobowe wezmą go za nazwisko. Numery i adresy są już zakryte.
   passHealth(ctx);

@@ -74,6 +74,9 @@ function institutionBlockLine(t: string, start: number, line: string, ext: boole
   if (street) return institutionStreetAt(t, start + street.index, probe) && (ext || noSignatureAbove(t, start, probe));
   const postal = RE_POSTAL_START.exec(line);
   if (postal) return institutionPostalAt(t, start + postal[0].search(/\d/), probe) && (ext || noSignatureAbove(t, start, probe));
+  // Adres wiejski z kodem w tym samym wierszu („Czarna 260, 39-215 Czarna”): decyduje strażnik kodu.
+  const village = lastPostalCode(line);
+  if (village > 0) return institutionPostalAt(t, start + village, probe) && (ext || noSignatureAbove(t, start, probe));
   if (institutionNameLevel(line) !== 2 || probeHasPerson(probe, line)) return false;
   return ext || noSignatureAbove(t, start, probe);
 }
@@ -356,14 +359,33 @@ const RE_PLACE_ROLE =
  *  odmianą) stoi w roli miejsca w wierszu adresu albo w bloku nad nim („WÓJT GMINY FIRLEJ⏎…⏎
  *  podatki@firlej.pl”). Wiele gmin nosi nazwę równą nazwisku (Firlej, Mielnik), a nazwisko w nazwie
  *  firmy czy przedszkola („Przedszkole Niepubliczne Anny Nowak”) w roli miejsca nie stoi. */
-function placeInContext(t: string, offset: number, parts: string[], wholeText = false): boolean {
-  const ls = lineStartWithin(t, offset, 201);
-  const ctx = wholeText
-    ? t.slice(0, 20000)
-    : `${ls < 0 ? '' : blockAbove(t, ls, 4).join('\n')}\n${t.slice(ls < 0 ? offset - 200 : ls, offset)}`;
+function placesIn(ctx: string): string[] {
   const places: string[] = [];
   RE_PLACE_ROLE.lastIndex = 0;
   for (let m = RE_PLACE_ROLE.exec(ctx); m; m = RE_PLACE_ROLE.exec(ctx)) places.push(deburr(m[1].toLowerCase()));
+  return places;
+}
+/** Wyniki liczone raz na cały tekst: miejscowości w roli miejsca, wyrazy nazw instytucji i skróty
+ *  z domen. Każdy adres e-mail pytałby o nie od nowa, a wtedy koszt rósłby jak długość tekstu razy
+ *  liczba adresów. Pamięć zeruje się przy zmianie tekstu (ten sam tekst w kolejnym przebiegu
+ *  przychodzi jako inny obiekt: po porównaniu treści pamięć trzyma nowy, więc dalej wystarcza
+ *  porównanie tożsamości). */
+type DocMemo = { text: string; places: string[] | null; unitWords: string[] | null; acronyms: Map<string, boolean> };
+let docMemoCur: DocMemo = { text: '', places: null, unitWords: null, acronyms: new Map() };
+function docMemo(t: string): DocMemo {
+  if (docMemoCur.text !== t) docMemoCur = { text: t, places: null, unitWords: null, acronyms: new Map() };
+  else docMemoCur.text = t;
+  return docMemoCur;
+}
+function placeInContext(t: string, offset: number, parts: string[], wholeText = false): boolean {
+  let places: string[];
+  if (wholeText) {
+    const memo = docMemo(t);
+    places = memo.places ??= placesIn(t.length > 20000 ? t.slice(0, 20000) : t);
+  } else {
+    const ls = lineStartWithin(t, offset, 201);
+    places = placesIn(`${ls < 0 ? '' : blockAbove(t, ls, 4).join('\n')}\n${t.slice(ls < 0 ? offset - 200 : ls, offset)}`);
+  }
   // Ta sama nazwa z końcówką odmiany (najwyżej trzy litery; samogłoska na końcu może odpaść:
   // „Opole” → „Opolu”). Dłuższy wyraz to inna nazwa („Nowakowice” to nie „nowak”).
   // Ruchome „e” bywa, że odpada („Turek” → „w Turku”), a bywa, że zostaje („Osiek” → „w Osieku”).
@@ -392,9 +414,10 @@ export function institutionEmailAt(t: string, offset: number, m: string, probe?:
   const domain = m.slice(at + 1).toLowerCase();
   if (!functionalLocal(local)) {
     // Skrzynka komórki urzędu spoza listy („bariery@pcpr-…”, „zespol.interdyscyplinarny@mops-…”,
-    // „sds.przystan@…” pod adresem siedziby): tylko bez imienia, nazwiska i inicjału w części lokalnej
-    // i tylko w domenie urzędu albo w bloku adresowym siedziby.
-    if (!nameFreeLocal(local)) return false;
+    // „sds.przystan@…” pod adresem siedziby): część lokalna tylko z wyrazów nazwy komórki (lista
+    // dozwolonych albo nazwa instytucji z pisma), nigdy u prywatnego dostawcy poczty, i tylko
+    // w domenie urzędu albo w bloku adresowym siedziby.
+    if (FREE_MAIL_DOMAINS.has(domain) || !unitLocal(t, local)) return false;
     const personal = personalDomainParts(domain);
     if (personal.length && !placeInContext(t, offset, personal)) return false;
     if (RE_OFFICE_DOMAIN.test(domain) || documentAcronymDomain(t, domain)) return true;
@@ -440,20 +463,61 @@ function unitBeforeContacts(t: string, offset: number, probe?: PersonProbe): boo
 }
 const RE_BRACKET_MASK = /^\[[^\]\n]{1,40}\]$/u;
 
-/** Czy część lokalna jest bez imienia, nazwiska i inicjału („bariery”, „zespol.interdyscyplinarny”,
- *  „sds.przystan”), a nie „m.szymczak”, „kadry.jkowalski” czy „annanowak”? */
-function nameFreeLocal(local: string): boolean {
+// Skrzynki prywatnych dostawców poczty: skrzynka spoza listy działów należy tam do osoby.
+const FREE_MAIL_DOMAINS = new Set<string>(
+  (
+    'gmail.com googlemail.com wp.pl o2.pl onet.pl onet.eu op.pl poczta.onet.pl vp.pl interia.pl interia.eu poczta.fm ' +
+    'tlen.pl gazeta.pl go2.pl autograf.pl buziaczek.pl spoko.pl yahoo.com yahoo.pl outlook.com outlook.pl hotmail.com ' +
+    'live.com msn.com icloud.com me.com proton.me protonmail.com gmx.com gmx.de aol.com'
+  ).split(' '),
+);
+// Wyrazy nazw komórek i zespołów urzędu w części lokalnej poza listą działów („zespol.interdyscyplinarny”,
+// „rehabilitacja”) oraz skróty jednostek („sds”). Lista dozwolonych, nie zakazanych: zdrobnienie,
+// nazwisko spoza słownika czy forma na -owa nie przejdą tylko dlatego, że słownik ich nie zna.
+const UNIT_LOCAL_WORDS = new Set<string>(
+  (
+    'zespol interdyscyplinarny rehabilitacja bariery orzekanie orzecznictwo wsparcie interwencja kryzys ' +
+    'pomoc pomocspoleczna asystenci piecza alimenty fundusz swietlica dzial referat sekcja punkt centrum ' +
+    'czynsze lokale mieszkania windykacja socjalne mieszkaniowe ' +
+    'sds ppp cuw oik pzon mzon gkrpa mgkrpa zus krus nfz pup wup kpp kmp kwp'
+  ).split(' '),
+);
+/** Wyrazy z nazw instytucji stopnia 2 w piśmie, bez polskich znaków („przystan” ze „Środowiskowy Dom
+ *  Samopomocy „Przystań” w Lublinie”). Liczone raz na tekst. */
+function documentUnitWords(t: string): string[] {
+  const memo = docMemo(t);
+  if (memo.unitWords) return memo.unitWords;
+  const words = new Set<string>();
+  const text = t.length > 20000 ? t.slice(0, 20000) : t;
+  for (const raw of text.split(/\r?\n|[<>(),;:|]/u)) {
+    const line = raw.replace(/["„”«»]/gu, '').trim();
+    if (line.length < 4 || line.length > 100 || !/^\p{Lu}/u.test(line) || institutionNameLevel(line) !== 2) continue;
+    for (const w of line.split(/[ \t]+/u)) if (/^\p{Lu}\p{L}{4,}$/u.test(w)) words.add(deburr(w.toLowerCase()));
+  }
+  memo.unitWords = [...words];
+  return memo.unitWords;
+}
+/** Czy część lokalna skrzynki spoza listy działów to nazwa komórki: każdy człon to dział, wyraz nazwy
+ *  zespołu, skrót jednostki albo wyraz z nazwy instytucji stopnia 2 w tym piśmie („sds.przystan” pod
+ *  „Środowiskowy Dom Samopomocy „Przystań””)? Imię, nazwisko, zdrobnienie i inicjały („gibas”, „akw”,
+ *  „jarek”, „kowalczykowa”) nie są na żadnej z tych list, więc skrzynka osoby zostaje zakryta. */
+function unitLocal(t: string, local: string): boolean {
   const parts = deburr(local.toLowerCase()).split(/[._-]/u);
   if (parts.length > 3) return false;
-  return parts.every((raw) => {
-    const p = raw.replace(/\d+$/u, '');
-    if (p === '') return /^\d+$/u.test(raw);
-    if (OFFICE_LOCALS.has(p) || GENERIC_LOCALS.has(p)) return true;
-    if (p.length <= 2 || /\d/u.test(p)) return false;
-    if (nameToken(p) || (p.length >= 6 && joinedName(p))) return false;
-    // Inicjał sklejony z nazwiskiem („jkowalski”, „mszymczak”).
-    return !(p.length >= 5 && (isAsciiSurnameShaped(p.slice(1), false) || !!surnameBase(p.slice(1))));
+  return parts.every((raw, i) => {
+    const p = raw.replace(/\d{1,3}$/u, '');
+    if (p === '') return i > 0 && /^\d{1,3}$/u.test(raw);
+    if (/\d/u.test(p)) return false;
+    if (OFFICE_LOCALS.has(p) || GENERIC_LOCALS.has(p) || UNIT_LOCAL_WORDS.has(p)) return true;
+    if (p.length < 5 || nameToken(p) || joinedName(p)) return false;
+    return documentUnitWords(t).some((w) => samePrefixWord(p, w));
   });
+}
+/** Ta sama podstawa wyrazu, końcówka różna najwyżej o dwie litery („bariery” i „barier”). */
+function samePrefixWord(a: string, b: string): boolean {
+  let cp = 0;
+  while (cp < a.length && cp < b.length && a[cp] === b[cp]) cp++;
+  return cp >= 5 && cp >= Math.max(a.length, b.length) - 2;
 }
 /** Czy część lokalna zaczyna się od działu urzędu (lista OFFICE_LOCALS, bez skrzynek ogólnych)? */
 const officeLocal = (local: string): boolean => OFFICE_LOCALS.has(deburr(local.toLowerCase()).split(/[._-]/u)[0].replace(/\d{1,3}$/u, ''));
@@ -463,13 +527,22 @@ const INITIAL_CLASS: Record<string, string> = { a: 'AĄ', c: 'CĆ', e: 'EĘ', l:
 /** Czy człon domeny to skrót nazwy instytucji stopnia 2 z tego pisma („gcuw” od „Gdańskie Centrum
  *  Usług Wspólnych”, „pzon” od „Powiatowy Zespół do Spraw Orzekania o Niepełnosprawności”)? */
 function documentAcronymDomain(t: string, domain: string): boolean {
-  const text = t.length > 20000 ? t.slice(0, 20000) : t;
+  const memo = docMemo(t).acronyms;
   for (const label of domain.split(/[.-]/u)) {
     if (!/^[a-z]{3,6}$/u.test(label)) continue;
-    const src = [...label].map((c) => `[${INITIAL_CLASS[c] ?? c.toUpperCase()}]\\p{L}+`).join(String.raw`(?:[ \t]+\p{Ll}{1,3})?[ \t]+`);
-    const re = new RegExp(String.raw`(?<!\p{L})${src}(?!\p{L})`, 'gu');
-    for (let m = re.exec(text); m; m = re.exec(text)) if (institutionNameLevel(m[0]) === 2) return true;
+    let r = memo.get(label);
+    if (r === undefined) {
+      r = acronymInText(t.length > 20000 ? t.slice(0, 20000) : t, label);
+      memo.set(label, r);
+    }
+    if (r) return true;
   }
+  return false;
+}
+function acronymInText(text: string, label: string): boolean {
+  const src = [...label].map((c) => `[${INITIAL_CLASS[c] ?? c.toUpperCase()}]\\p{L}+`).join(String.raw`(?:[ \t]+\p{Ll}{1,3})?[ \t]+`);
+  const re = new RegExp(String.raw`(?<!\p{L})${src}(?!\p{L})`, 'gu');
+  for (let m = re.exec(text); m; m = re.exec(text)) if (institutionNameLevel(m[0]) === 2) return true;
   return false;
 }
 
@@ -534,7 +607,14 @@ function sentenceAfter(t: string, end: number): string {
   return stop >= 0 ? s.slice(0, stop) : s;
 }
 const GENERIC_OWNERS = new Set<string>('organu urzędu gminy miasta powiatu starostwa ośrodka szkoły sądu'.split(' '));
-const RE_GENERIC_OWNER_PURPOSE = /^(\p{Ll}+)(?: \p{Ll}+){1,5}?(?: (?:to|jest|wynosi))?$/u;
+// Cel wpłaty po ogólnym właścicielu: „do” albo „na” z rodzajem należności i co najwyżej dwoma
+// wyrazami dopowiedzenia („gminy do wpłat podatku to”, „urzędu na opłatę skarbową”). Tylko nazwy
+// należności: „gminy dla pana”, „ośrodka wskazany przez wnioskodawcę” czy „ośrodka matki dziecka”
+// mówią o rachunku osoby, więc nie przechodzą.
+const RE_GENERIC_OWNER_PURPOSE =
+  /^(\p{Ll}+) (?:do|na) (?:wpłat|opłat|podatk|należnoś|czynsz|zapłat|uiszczen)\p{Ll}*(?: \p{Ll}+){0,2}?(?: (?:to|jest|wynosi))?$/u;
+// Osoba albo jej wskazanie w dopowiedzeniu celu („do wpłat podatku przez pana”, „wskazany przez stronę”).
+const RE_PURPOSE_PERSON = /(?<!\p{L})(?:pan|pani|państw|wnioskodawc|stron|osob|matk|ojc|dzieck|rodzic|beneficjent|najemc|podatnik|świadczeniobiorc|klient|opiekun|wskazan|podan|przez)\p{Ll}*/u;
 // Zarządcy lokali gminnych jako właściciel rachunku do wpłat czynszu („rachunek MZBM: …”). Adres przy
 // nich bywa mieszkaniem najemcy, ale rachunek należy do jednostki.
 const OWNER_ACRONYMS = new Set<string>('mzbm zgm zgn zbk zbm zgkim mzgk tbs mzlk'.split(' '));
@@ -549,7 +629,7 @@ function institutionOwner(name: string, probe?: PersonProbe): boolean {
   if (GENERIC_OWNERS.has(n) || (OWNER_ACRONYMS.has(n.toLowerCase()) && /^\p{Lu}+$/u.test(n))) return true;
   // Ogólne odesłanie z dopowiedzeniem celu małą literą („rachunek gminy do wpłat podatku to …”).
   const purpose = RE_GENERIC_OWNER_PURPOSE.exec(n);
-  if (purpose && GENERIC_OWNERS.has(purpose[1])) return true;
+  if (purpose && GENERIC_OWNERS.has(purpose[1]) && !RE_PURPOSE_PERSON.test(n.slice(purpose[1].length))) return true;
   const ws = n.split(' ');
   if (ws.some((w, i) => i > 0 && POLISH_FIRST_NAMES.has(w.toLowerCase()))) return false;
   if (!RE_PLACE_UNIT_GENITIVE.test(n) && institutionNameLevel(n, true) !== 2) return false;
