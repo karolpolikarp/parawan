@@ -1,0 +1,368 @@
+{
+  "id": "s4_kadry-zdrowie_09",
+  "template": "kadry-zdrowie",
+  "title": "Zawiadomienie związku zawodowego o zamiarze wypowiedzenia umowy (art. 38 KP) i stanowisko związku",
+  "seed": null,
+  "traps": [
+    "nazwisko Zając w czterech przypadkach (Zając, Zającem, Zającowi, Zająca) i nazwisko dwuczłonowe żony",
+    "przynależność do związku zawodowego (SENSITIVE) w piśmie do tego związku",
+    "nazwa związku i jego adres do zachowania",
+    "cytowane sygnatury orzeczeń SN (keep)",
+    "choroba dziecka i leczenie onkologiczne opisane w piśmie związku",
+    "symbol przyczyny niepełnosprawności 10-N",
+    "nazwiska będące zwykłymi słowami: Szpak, Kudła, Słowik",
+    "nazwa kliniki ujawniająca rodzaj choroby (keep jako instytucja)"
+  ],
+  "entities": [
+    {
+      "text": "ZARZĄD ZIELENI MIEJSKIEJ W POZNANIU",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Strzeszyńska 70",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "60-479",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poznań",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 5
+    },
+    {
+      "text": "61 821 47 00",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sekretariat@zzm.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZZM-KD.110.31.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "NSZZ „Solidarność”",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nazwa związku zawodowego",
+      "count": 2
+    },
+    {
+      "text": "ul. Taczaka 20",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "61-819",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 38 § 1 Kodeksu pracy",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Zarząd Zieleni Miejskiej w Poznaniu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Markiem Zającem",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące zwykłym słowem, narzędnik",
+      "count": 1
+    },
+    {
+      "text": "85102236014",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Głogowska 211 m. 9",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "60-104",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "specjalisty ds. inwentaryzacji drzewostanu",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Marek Zając",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "jest członkiem Związku",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność związkowa",
+      "count": 1
+    },
+    {
+      "text": "97 dni niezdolności do pracy z powodu własnej choroby",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "liczba dni zwolnień",
+      "count": 1
+    },
+    {
+      "text": "Cytadeli",
+      "type": "PLACE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Parku Sołackiego",
+      "type": "PLACE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "41 800 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przewlekłą migreną z aurą",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I PKN 422/97",
+      "type": "CASE_LAW",
+      "expect": "keep",
+      "note": "sygnatura cytowanego orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "I PK 112/15",
+      "type": "CASE_LAW",
+      "expect": "keep",
+      "note": "sygnatura cytowanego orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "Hubert Szpak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor podpisujący zawiadomienie w funkcji; nazwisko to nazwa ptaka",
+      "count": 1
+    },
+    {
+      "text": "Iwona Kudła",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "61 821 47 14",
+      "type": "PHONE",
+      "expect": "policy",
+      "note": "służbowy telefon urzędniczki",
+      "count": 1
+    },
+    {
+      "text": "MKZ/112/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zarządu Zieleni Miejskiej w Poznaniu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Markowi Zającowi",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "celownik",
+      "count": 1
+    },
+    {
+      "text": "Kacpra Zająca",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko, dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "11.02.2018",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "data urodzenia dziecka",
+      "count": 1
+    },
+    {
+      "text": "ostrą białaczkę limfoblastyczną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "choroba dziecka",
+      "count": 1
+    },
+    {
+      "text": "Klinice Onkologii, Hematologii i Transplantologii Pediatrycznej Uniwersytetu Medycznego w Poznaniu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "intensywną chemioterapię",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leczenia podtrzymującego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "chorobie syna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "umiarkowanym stopniu niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "10-N",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny niepełnosprawności",
+      "count": 1
+    },
+    {
+      "text": "nasilenia migren",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sylwia Zając-Nowicka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "żona, nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "choroby dziecka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Renata Słowik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "przewodnicząca związku; nazwisko to nazwa ptaka",
+      "count": 1
+    },
+    {
+      "text": "Przewodnicząca Międzyzakładowej Komisji Związku",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "600 418 223",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Międzyzakładowa Komisja Związku",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nazwa organu związku",
+      "count": 2
+    },
+    {
+      "text": "Sądu Najwyższego",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sąd Najwyższy",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

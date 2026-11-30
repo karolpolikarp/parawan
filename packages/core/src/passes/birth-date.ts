@@ -1,20 +1,32 @@
 // Data urodzenia: maskowana tylko za jawną kotwicą („ur.”, etykieta, imiesłów, „urodził się”).
-import { CITY_RUN, MONTHS_GEN } from '../charset.js';
+import { CITY_RUN, DATE_EN_SRC, MONTHS_GEN } from '../charset.js';
 import { maskAfterLabel, type RedactCtx } from '../context.js';
 import { isFirstNameGenitive, isFirstNameLike } from '../dict/names.js';
 import { BIRTH_COMBO, birthVerbAboutPerson } from '../guards/birth.js';
+import { homographBase, surnameShaped } from '../surnames.js';
 
-const BIRTH_DATE_SRC = String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:[IVX]{1,4}|${MONTHS_GEN})\s+\d{4}`;
+const BIRTH_DATE_SRC = String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:[IVX]{1,4}|${MONTHS_GEN})\s+\d{4}|${DATE_EN_SRC}`;
 const BIRTH_DATA_LABEL = String.raw`data\s+(?:urodzenia|urodz\.|ur\.)`;
-const BIRTH_LABEL_PAREN = String.raw`\([^()\n]{1,40}\)`;
+// Angielskie odpowiedniki etykiety z pism dwujęzycznych. „DOB” tylko przed dwukropkiem, bo bez
+// niego to też skrót w innym znaczeniu.
+const BIRTH_LABEL_EN = String.raw`date[ \t]+of[ \t]+birth|birth[ \t]*date|d\.o\.b\.|dob(?=[ \t]*:)`;
+// „born” mówi o osobie, chyba że tuż przed nim stoi rzecz albo zwierzę („the project was born on …”).
+const RE_BORN_THING_BEFORE =
+  /(?<!\p{L})(?:project|company|idea|initiative|concept|business|brand|band|festival|movement|tradition|programme|program|campaign|organi[sz]ation|foundation|association|firm|startup|start-up|plan|event|calf|foal|puppy|kitten|animal|dog|cat|horse)s?(?!\p{L})/iu;
+// Próg po dacie w regule naboru albo uprawnienia („… or later”, „… or earlier”, „… onwards”). Sama
+// liczba mnoga przed „born” progiem nie jest: „two children born on 1 May 2015 and …” to daty dzieci.
+const RE_BORN_THRESHOLD_EN_AFTER = /^[ \t,]*(?:(?:or|and)[ \t]+(?:later|earlier|after|before|older|younger)|onwards?)(?!\p{L})/iu;
+const BIRTH_LABEL_PAREN =String.raw`\([^()\n]{1,40}\)`;
 // Etykieta z dopełnieniem musi mieć dwukropek albo myślnik, bo bez nich to proza („Data urodzenia pacjenta
 // w systemie uzupełniono 14.03.2024”). Imiesłów tylko w liczbie pojedynczej (liczba mnoga to
 // przepis), czasownik bez czasu przyszłego (termin porodu) i bez przyimka przed datą.
 const RE_BIRTH_LABELED = new RegExp(
   String.raw`\b(${BIRTH_DATA_LABEL}(?:[ \t]+[a-ząćęłńóśźż]{2,}(?:a|y|i|ego|ej)){1,2}(?=[ \t]*(?:${BIRTH_LABEL_PAREN}[ \t]*)?[:\-–—])` +
     String.raw`|urodzi(?:ł(?:a|am|em|aś|eś|o|y|i)?|liśmy|łyśmy|liście|łyście)[ \t]+się` +
-    String.raw`|ur\.|urodz\.|urodzon(?:ego|emu|ej|ym|y|a|ą)|urodzeni[ae]|${BIRTH_DATA_LABEL})` +
-    String.raw`((?:[ \t]*${BIRTH_LABEL_PAREN})?(?:\s+(?:dnia|w\s+dniu))?[\s:.,\-–—]*)(${BIRTH_DATE_SRC})`,
+    // druk z alternacją rodzaju („urodzonego/ej:”, „urodzony(a)”)
+    String.raw`|ur\.|urodz\.|urodzon(?:ego|emu|ej|ym|y|a|ą)(?:\/(?:ego|ej|a|y|e|ą)|\((?:a|ej|y)\))?|urodzeni[ae]|${BIRTH_DATA_LABEL}|${BIRTH_LABEL_EN}|born(?:[ \t]+on)?)` +
+    // Tabela pionowa „| Data urodzenia | 5.10.2014 |”: kreska między komórkami w tym samym wierszu.
+    String.raw`((?:[ \t]*${BIRTH_LABEL_PAREN})?(?:\s+(?:dnia|w\s+dniu))?(?:[ \t]*\|[ \t]*|[\s:.,\-–—]*))(${BIRTH_DATE_SRC})`,
   'gi',
 );
 // Etykieta łączona z miejscowością przed datą („Data i miejsce urodzenia: Kielce, 12.04.1985”).
@@ -23,6 +35,34 @@ const RE_BIRTH_COMBO_CITY_FIRST = new RegExp(
   String.raw`\b(${BIRTH_COMBO}[ \t]*:?\s*${CITY_RUN}[ \t]*,?[ \t]*)()(${BIRTH_DATE_SRC})`,
   'g',
 );
+// Data w kratkach druku tuż za etykietą („Data urodzenia 19 07 1955”): dzień i miesiąc w zakresie.
+const RE_BIRTH_BOXED = new RegExp(
+  String.raw`\b(${BIRTH_DATA_LABEL})([ \t]*(?::[ \t]*)?)((?:0[1-9]|[12]\d|3[01])[ \t]+(?:0[1-9]|1[0-2])[ \t]+(?:19|20)\d{2})(?![ \t]*\d)`,
+  'gi',
+);
+// Krótka forma po „ur.” przy osobie: sam rok („Szymon Formela (ur. 2019)”, „córka Natalia, ur. 1999 r.”),
+// także wyliczenie lat („Kowalscy, ur. 1960, 1962”), albo dzień i miesiąc słownie z rokiem dwucyfrowym
+// („ur. 5 marca 41”). Kotwicą jest imię albo nazwisko tuż przed „ur.” (z nawiasem albo przecinkiem): bez
+// niej to przepis albo statystyka („osoby ur. 1950 i wcześniej”, „dzieci ur. 2019 – 45”). Próg („i później”,
+// „lub wcześniej”) zostaje jawny.
+const BIRTH_SHORT_YEAR = String.raw`(?:19|20)\d{2}(?![\d.\-/]\d)`;
+const RE_BIRTH_SHORT = new RegExp(
+  String.raw`(?<![\p{L}])(ur\.|urodzon[ya])([ \t]+(?:w[ \t]+)?)(${BIRTH_SHORT_YEAR}(?:[ \t]*(?:,|i|oraz)[ \t]*${BIRTH_SHORT_YEAR}){0,3}(?:[ \t]*r\.)?|\d{1,2}[ \t]+(?:${MONTHS_GEN})[ \t]+\d{2})(?![\d\p{L}])`,
+  'gu',
+);
+const RE_BIRTH_SHORT_ITEM = /(?:19|20)\d{2}(?:[ \t]*r\.)?|\d{1,2}[ \t]+\p{L}+[ \t]+\d{2}/gu;
+const RE_NAME_BEFORE_UR = /(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?)(?:[ \t]+(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?))?[ \t]*(?:\(|,)?[ \t]*$/u;
+const RE_BIRTH_SHORT_RANGE_AFTER = /^[ \t]*(?:[-–—][ \t]*\d|(?:i|lub|albo|bądź|oraz)[ \t]+(?:później|wcześniej|starsz|młodsz))/u;
+// Para wyrazów to osoba, gdy jest w niej imię albo oba mają kształt nazwiska; pojedynczy wyraz, gdy to imię
+// albo nazwisko ze słownika czy z morfologii. Sam homograf („Kategoria Żak (ur. 2014)”) nie wystarcza.
+function nameBeforeUr(before: string): boolean {
+  const m = RE_NAME_BEFORE_UR.exec(before);
+  if (!m) return false;
+  const ws = [m[1], m[2]].filter((w): w is string => !!w);
+  if (ws.some((w) => isFirstNameLike(w))) return true;
+  if (ws.length === 1) return surnameShaped(ws[0]);
+  return ws.every((w) => surnameShaped(w) || !!homographBase(w));
+}
 // „ur” bez kropki (czat, notatka) tylko tuż przed datą i nie wersalikami („Senat UR 14.02.1993” to uczelnia).
 const RE_BIRTH_UR_NODOT = new RegExp(String.raw`\b([Uu]r)([ \t]+)(${BIRTH_DATE_SRC})`, 'g');
 // Próg w przepisie, nie data osoby („Kobiecie urodzonej 1 stycznia 1953 r. lub później”); maska
@@ -146,6 +186,8 @@ export function passBirthDate(ctx: RedactCtx): void {
   if (!ctx.on('DATA-UR')) return;
   ctx.text = ctx.text.replace(RE_BIRTH_LABELED, (m, kw: string, sep: string, d: string, offset: number, str: string) => {
     const after = str.slice(offset + m.length, offset + m.length + 60);
+    // Skrót „DOB” tylko wersalikami: „dob:” małymi to zwykle „dób” bez diakrytyku („Liczba dob: 3”).
+    if (/^dob$/i.test(kw) && kw !== 'DOB') return m;
     const oblique = RE_BIRTH_KW_OBLIQUE.test(kw);
     if (RE_BIRTH_THRESHOLD_AFTER.test(after) && (oblique || !RE_BIRTH_THRESHOLD_PAST.test(after))) return m;
     if (oblique && RE_BIRTH_THRESHOLD_AND_AFTER.test(after)) return m;
@@ -156,6 +198,16 @@ export function passBirthDate(ctx: RedactCtx): void {
       if (year && +year < 1900) return m;
     }
     if (/^urodzonym$/i.test(kw) && birthPluralDativeBefore(str.slice(Math.max(0, offset - 50), offset))) return m;
+    if (/^born/i.test(kw)) {
+      // Jak przy „urodził się”: biogram sprzed 1900 r. i podmiot-rzecz w trzech wyrazach przed „born”.
+      const year = /(\d{4})$/.exec(d)?.[1];
+      if (year && +year < 1900) return m;
+      const near = str.slice(Math.max(0, offset - 60), offset).split(/[ \t\n]+/).filter(Boolean).slice(-3).join(' ');
+      if (RE_BORN_THING_BEFORE.test(near)) return m;
+      // Próg w regule naboru albo uprawnienia („Pupils born on 1 January 2010 or later may apply”,
+      // tak jak „urodzone … lub później”): grupa osób, nie jedna osoba.
+      if (RE_BORN_THRESHOLD_EN_AFTER.test(after)) return m;
+    }
     return `${kw}${sep}${ctx.hit('DATA-UR')}`;
   });
   ctx.text = ctx.text.replace(RE_BIRTH_NOUN, (m, kw: string, mid: string, d: string, offset: number, str: string) => {
@@ -181,4 +233,12 @@ export function passBirthDate(ctx: RedactCtx): void {
   });
   maskAfterLabel(ctx, RE_BIRTH_COMBO_CITY_FIRST, 'DATA-UR');
   maskAfterLabel(ctx, RE_BIRTH_UR_NODOT, 'DATA-UR');
+  maskAfterLabel(ctx, RE_BIRTH_BOXED, 'DATA-UR');
+  ctx.text = ctx.text.replace(RE_BIRTH_SHORT, (m, kw: string, sep: string, d: string, offset: number, str: string) => {
+    const win = str.slice(Math.max(0, offset - 60), offset);
+    if (!nameBeforeUr(win.slice(win.lastIndexOf('\n') + 1))) return m;
+    if (RE_BIRTH_SHORT_RANGE_AFTER.test(str.slice(offset + m.length, offset + m.length + 30))) return m;
+    // każdy rok wyliczenia osobno, separatory zostają („ur. [..], [..]”)
+    return `${kw}${sep}${d.replace(RE_BIRTH_SHORT_ITEM, () => ctx.hit('DATA-UR'))}`;
+  });
 }

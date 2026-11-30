@@ -1,0 +1,38 @@
+Mam skargę pacjentki i wyjaśnienia z oddziału (wklejam z Teamsa). Oceń, czy skarga jest zasadna w każdym z trzech zarzutów (czas oczekiwania, informacja o leczeniu, zachowanie lekarza), a potem napisz projekt odpowiedzi do pacjentki do podpisu Dyrektora ds. Medycznych. Ton spokojny, bez przyznawania się do winy tam, gdzie jej nie było. Nie cytuj wyjaśnień personelu dosłownie.
+
+=== SKARGA (wpłynęła 12.11.2026, nr w rejestrze skarg SK/318/2026) ===
+
+Lublin, 9 listopada 2026 r.
+
+Elżbieta Dąb
+ul. Nadbystrzycka 93/15
+20-618 Lublin
+PESEL 62042288808
+tel. 600 914 287, e-mail: ela.dab62@example.pl
+
+Dyrekcja
+Wojewódzki Szpital Specjalistyczny im. Stefana Kardynała Wyszyńskiego
+Samodzielny Publiczny Zakład Opieki Zdrowotnej w Lublinie
+al. Kraśnicka 100, 20-718 Lublin
+
+Skarga na postępowanie lekarza Szpitalnego Oddziału Ratunkowego
+
+W dniu 2 listopada 2026 r. około godz. 18:00 zostałam przywieziona przez córkę na SOR z silnym bólem w prawym podżebrzu i wymiotami. Mam rozpoznaną kamicę pęcherzyka żółciowego od 2024 r., jestem po dwóch atakach kolki. Na przyjęcie lekarza czekałam ponad 6 godzin, w tym czasie nikt nie podał mi nic przeciwbólowego. Dopiero o północy przyjął mnie dr Adam Lisiecki, który na moje pytania odpowiadał „pani się nie zna” i „proszę nie przeszkadzać”. Przy córce powiedział, że „z taką wagą to nic dziwnego”. Nie wyjaśnił mi, dlaczego zostaję na oddziale chirurgii, ani jaki zabieg mnie czeka. Następnego dnia miałam laparoskopowe usunięcie pęcherzyka żółciowego, o którego zakresie dowiedziałam się od pielęgniarki.
+
+Sama jestem pielęgniarką z 30-letnim stażem i przewodniczącą Komisji Zakładowej NSZZ „Solidarność” w Szpitalu Neuropsychiatrycznym, więc wiem, jak powinna wyglądać rozmowa z pacjentem. Mam też cukrzycę i nadciśnienie, o czym informowałam na SOR, a mimo to przez kilka godzin nikt nie zmierzył mi cukru.
+
+Żądam pisemnych przeprosin i informacji, jakie konsekwencje zostaną wyciągnięte wobec lekarza. Rozważam też wystąpienie do Rzecznika Praw Pacjenta i o zadośćuczynienie (rachunek do ewentualnej wypłaty: 07 1837 8322 6616 6304 9403 2699).
+
+Elżbieta Dąb
+
+=== Teams, czat „Skarga SK/318 – SOR”, 16–18.11.2026 ===
+
+[16.11 10:14] Beata Kowalczyk (Dział Jakości): Dzień dobry, w załączniku skarga p. Dąb. Proszę o wyjaśnienia do piątku. @Lisiecki Adam @Pietras Monika
+[16.11 11:02] Monika Pietras (pielęgniarka oddziałowa SOR): Z systemu triażu: przyjęta 18:07, kategoria pilności 3 (żółta), pierwsza ocena lekarska 23:51. Tego dnia mieliśmy wypadek zbiorowy na S17, 4 osoby czerwone. Paracetamol iv podany o 19:30 – jest w karcie zleceń, p. Dąb mogła tego nie skojarzyć. Glikemia zmierzona przy przyjęciu, 214 mg/dl, druga o 22:00.
+[16.11 13:40] Adam Lisiecki: Pacjentka była pobudzona, córka nagrywała telefonem. Nie przypominam sobie słów o wadze. Zakres zabiegu omawiał chirurg dyżurny, dr Kamiński, zgoda podpisana 3.11 o 7:20.
+[17.11 08:55] Beata Kowalczyk: Dziękuję. Dr Kamiński potwierdza? Proszę też o nr PWZ do pisma do RPP, jeśli tam trafi.
+[17.11 09:31] Tomasz Kamiński (Oddział Chirurgii Ogólnej): Potwierdzam, rozmowa przed zgodą była, w obecności córki pacjentki (Anna Dąb-Wierzbicka). Rozpoznanie: K80.0 – kamica pęcherzyka z ostrym zapaleniem. Mój PWZ 7892152.
+[17.11 09:40] Adam Lisiecki: PWZ 6300245.
+[18.11 12:05] Beata Kowalczyk: Pani Dąb dzwoniła z numeru córki 515 207 663, pytała o termin. Odpisałam, że do 12.12 (art. 237 kpa się nie stosuje, ale trzymamy 30 dni).
+
+Podstawa: ustawa z 6 listopada 2008 r. o prawach pacjenta i Rzeczniku Praw Pacjenta, art. 9 (prawo do informacji) i art. 20 (poszanowanie godności).

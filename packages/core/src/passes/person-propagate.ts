@@ -8,10 +8,11 @@ import type { RedactCtx } from '../context.js';
 import { COLLIDING_NAME_FORMS, FIRST_NAME_DIMINUTIVES, FOREIGN_GIVEN_NAMES, firstNameOfBareVocative, isFirstNameLike, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { afterNonPersonContext, precededByAdminLabel, precededByEponym, RE_INSTITUTION_WORD } from '../guards/eponyms.js';
-import { RE_KIN_ANCHOR_BEFORE } from '../guards/kinship.js';
+import { RE_KIN_ANCHOR_BEFORE, RE_KIN_APPOSITION_BEFORE } from '../guards/kinship.js';
 import { ORG_HEAD_WORDS, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
 import { LEGAL_ENTITY_WORDS, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { ALWAYS_KEEP_INITIALS, INITIAL_EXAMS } from './person-initials.js';
+import { countOf } from '../util.js';
 import { propagateLoginValues } from './login.js';
 import { fullPartyRoles, RE_ADDRESS_ANCHOR_BEFORE, soloPartyRoles } from './person-vocative.js';
 import { escapeRe } from '../util.js';
@@ -163,6 +164,8 @@ function declineFirstName(n: string): string[] {
   let s = n;
   if (n.endsWith('ek') && n.length >= 4) s = n.slice(0, -2).replace(/(si|zi|ci|ni)$/, (x) => ({ si: 'ś', zi: 'ź', ci: 'ć', ni: 'ń' })[x] ?? x) + 'k';
   else if (n.endsWith('eł')) s = `${n.slice(0, -2)}ł`;
+  // ruchome „e” w -er („Kacper” → „Kacpra”, „Kacprem”); „Aleksander” daje formy równe żeńskiej Aleksandrze
+  else if (n === 'kacper') s = 'kacpr';
   else if (n.endsWith('ś')) s = `${n.slice(0, -1)}si`;
   else if (n.endsWith('ń')) s = `${n.slice(0, -1)}ni`;
   out.push(`${s}a`, `${s}owi`, /[kg]$/.test(s) ? `${s}iem` : `${s}em`);
@@ -237,8 +240,8 @@ const isNameWord = (w: string): boolean => isFirstNameLike(w) || FOREIGN_GIVEN_N
 const isSurnameish = (w: string): boolean => surnameShaped(w) || !!homographBase(w);
 // Kotwica pojedynczego wyrazu pod maską: „Pan/Pani”, „p.”, rola z wyzwalaczy, etykieta pola.
 const RE_SOLO_ANCHOR_BEFORE =
-  /(?:(?<!\p{L})(?:[Pp]an(?:i|a|u|em|ią|ie|o)?|[Pp]\.|[Pp]aństw[oau]|[Rr]adn\p{Ll}*|[Ss]zanown\p{Ll}*)[ \t]+|(?<!\p{L})(?:[Nn]azwisk\p{Ll}*|NAZWISK\p{Lu}*|[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)(?:[ \t]+\p{L}+){0,3}[ \t]*:[ \t]*)$/u;
-const RE_FIRST_NAME_LABEL_BEFORE = /(?<!\p{L})(?:[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)(?:[ \t]+\p{L}+){0,2}[ \t]*:[ \t]*$/u;
+  /(?:(?<!\p{L})(?:[Pp]an(?:i|a|u|em|ią|ie|o)?|[Pp]\.|[Pp]aństw[oau]|[Rr]adn\p{Ll}*|[Ss]zanown\p{Ll}*)[ \t]+|(?<!\p{L})(?:[Nn]azwisk\p{Ll}*|NAZWISK\p{Lu}*|[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)(?:[ \t]+\p{L}+){0,3}[ \t]*:[ \t]*(?:\r?\n[ \t]*)?)$/u;
+const RE_FIRST_NAME_LABEL_BEFORE = /(?<!\p{L})(?:[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)(?:[ \t]+\p{L}+){0,2}[ \t]*:[ \t]*(?:\r?\n[ \t]*)?$/u;
 const RE_MALE_ANCHOR_BEFORE = /(?<!\p{L})[Pp]an(?:a|u|em|ie)?[ \t]+$/u;
 const RE_FEMALE_ANCHOR_BEFORE = /(?<!\p{L})[Pp]ani(?:ą)?[ \t]+$/u;
 const RE_PARENT_LABEL_BEFORE = /(?<!\p{L})(?:[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)[ \t]+(?:ojca|matki|OJCA|MATKI)[ \t]*:[ \t]*$/u;
@@ -286,6 +289,9 @@ function buildSeeds(ctx: RedactCtx): Seed[] {
         !RE_SOLO_ANCHOR_BEFORE.test(before) &&
         !RE_ADDRESS_ANCHOR_BEFORE.test(before) &&
         !RE_KIN_ANCHOR_BEFORE.test(before) &&
+        !RE_KIN_APPOSITION_BEFORE.test(before) &&
+        // imię z inicjałem nazwiska pod jedną maską („Kacpra W.”)
+        !(initials.length > 0 && isNameWord(w)) &&
         !firstNameOfBareVocative(w) &&
         !ctx.speakerNames.has(w.toLowerCase())
       )
@@ -293,8 +299,12 @@ function buildSeeds(ctx: RedactCtx): Seed[] {
       // „Pani Dyrektor”, „Pan Prezes”: rola, nie osoba
       if (ROLE_WORDS.has(w.toLowerCase()) || TITLE_WORDS.has(w.toLowerCase()) || isNameOfThingHead(w)) continue;
       const nameForm = isNameWord(w) || nameIndex().has(w.toLowerCase());
-      if (RE_FIRST_NAME_LABEL_BEFORE.test(before) || (nameForm && !isSurnameish(w))) first = nameForm ? [w] : [];
-      else surname = w;
+      if (RE_FIRST_NAME_LABEL_BEFORE.test(before) || (nameForm && (initials.length > 0 || !isSurnameish(w)))) first = nameForm ? [w] : [];
+      else {
+        surname = w;
+        // „p. Marek”: mianownik imienia ze słownika, który bywa też nazwiskiem, rozlewa się w obu rolach
+        if (POLISH_FIRST_NAMES.has(w.toLowerCase())) first = [w];
+      }
     }
     const firstLemmas = new Set<string>();
     for (const f of first) {
@@ -364,6 +374,9 @@ const RE_NEXT_CAP = /^[ \t]+(\p{Lu}[\p{L}-]*)/u;
 const RE_LOC_PREP_BEFORE = /(?<!\p{L})(?:w|we|do|z|ze|koło|pod|nad|przy|od|na)[ \t]+$/iu;
 const RE_FIRM_AFTER = /^[ \t]*(?:S\.?A\.|[Ss][Pp]\.[ \t]*(?:z[ \t]*o\.|[jkp]\.)|[Ss]półk\p{L}*|SA(?!\p{L})|S\.?C\.|Sp(?!\p{L})| ?- ?\p{Lu}{2,})/u;
 const RE_DIGIT_BEFORE = /\d[ .]*$/;
+// Liczba kończąca zdanie przed wyrazem („od lipca 2024. Darek”): początek nowego zdania, nie „3 Maja”
+// ani „nr 5”. Bez skrótów adresu i numeru przed liczbą („ul. Polna 5. Jan” zostaje przy adresie).
+const RE_NUMBER_SENTENCE_END_BEFORE = /(?<!\p{L})(?!(?:nr|ul|al|pl|os|poz|pkt|str|s|art|ust|lok|m|godz)[ \t.])\p{L}*\p{Ll}[ \t]+\d{1,4}\.[ \t]+$/u;
 // „św.”, „bł.” przed imieniem: święty, także bez kontekstu sakralnego („list św. Pawła”).
 const RE_SAINT_ABBR_BEFORE = /(?<!\p{L})(?:[Śś]w|[Bb]ł)\.[ \t]*$/u;
 // „Kuba” to też państwo („na Kubę”, „z Kuby”).
@@ -378,7 +391,7 @@ const RE_ADJ_SURNAME_SHAPE = /(?:sk|ck|dzk)(?:i|a|iego|iej|im|ą)$/i;
 function personContextOk(t: string, offset: number, word: string, nextOk: (w: string) => boolean, homographWord = false): boolean {
   if (precededByEponym(t, offset) || precededByAdminLabel(t, offset) || afterNonPersonContext(t, offset, word)) return false;
   const near = t.slice(Math.max(0, offset - 40), offset);
-  if (RE_SAINT_WORD_BEFORE.test(near) || RE_SAINT_ABBR_BEFORE.test(near) || RE_DIGIT_BEFORE.test(t.slice(Math.max(0, offset - 4), offset))) return false;
+  if (RE_SAINT_WORD_BEFORE.test(near) || RE_SAINT_ABBR_BEFORE.test(near) || (RE_DIGIT_BEFORE.test(t.slice(Math.max(0, offset - 4), offset)) && !RE_NUMBER_SENTENCE_END_BEFORE.test(near))) return false;
   const far = t.slice(Math.max(0, offset - 60), offset);
   if (RE_SAINT_CHAIN_BEFORE.test(far) || RE_WORK_TITLE_BEFORE.test(far) || RE_GOSPEL_BEFORE.test(far)) return false;
   if (thingNameBefore(near)) return false;
@@ -458,10 +471,16 @@ const NOUN_SURNAMES = new Set(
     'warta wisła odra noteć san bug narew pilica'
   ).split(' '),
 );
+// Nazwa mieszkańca kraju albo regionu: na początku zdania z orzeczeniem o człowieku to zwykle podmiot
+// ogólny („Polak chce mieszkać blisko pracy”, „Niemiec uważa”), nie osoba z pisma.
+const DEMONYM_SURNAMES = new Set('polak czech włoch węgier niemiec litwin rusin szwed francuz kaszuba ślązak mazur góral kurp'.split(' '));
 const nounSurnameStems = new Set([...NOUN_SURNAMES].map((w) => canonPart(w)).filter((c): c is string => !!c));
 // Myślnik, nawias albo cudzysłów tuż przed: wyliczenie, diagnoza, hasło („matka – Rak jajnika”). Dwukropek
 // rozstrzyga etykieta (afterFieldLabel), bo „wstrzymała się (1): Sowa” to osoba.
 const RE_PUNCT_START_BEFORE = /(?:[–—(„"«]|(?<![\p{L}\d])-)[ \t]*$/u;
+// Orzeczenie, którego podmiotem bywa tylko człowiek (wiedza, mowa, decyzja), tuż za wyrazem.
+const RE_HUMAN_VERB_AFTER =
+  /^[ \t]+(?:nie[ \t]+)?(?:wie|wiedział[a]?|twierdzi|twierdził[a]?|mówi|mówił[a]?|powiedział[a]?|odmówił[a]?|odmawia|zgłosił[a]?|zgłasza|zadzwonił[a]?|dzwonił[a]?|prosi|prosił[a]?|zeznał[a]?|zeznaje|oświadczył[a]?|oświadcza|uważa|chce|chciał[a]?|zaznaczył[a]?|poinformował[a]?|wyjaśnił[a]?|przyznał[a]?|zapytał[a]?|pyta|podpisał[a]?|zgodził[a]?)(?!\p{L})/u;
 // Narzędnik bez przyimka to przysłówek czasu albo sposobu („Zimą jeździmy”, „Latem”, „Wiosną”).
 const RE_INSTR_FORM = /(?:ą|em)$/;
 const RE_INSTR_GOVERNOR_BEFORE =
@@ -530,7 +549,7 @@ const RE_CAPS_NEIGHBOR_BEFORE = new RegExp(String.raw`(?:(\p{Lu}[\p{L}-]*)|${PER
 
 // Pismo potoczne (czat, SMS, helpdesk): emotikony albo znaczniki godzin na początku wierszy.
 const RE_EMOJI = /[\u{1F300}-\u{1FAFF}]|(?<![\p{L}\d])[:;]-?[()DPp](?![\p{L}\d])/u;
-const RE_CHAT_STAMP = /^[ \t]*\[?\d{1,2}:\d{2}(?::\d{2})?\]?[ \t]/gm;
+const RE_CHAT_STAMP = /^[ \t]*\[?(?:\d{4}-\d{2}-\d{2}[ T])?\d{1,2}:\d{2}(?::\d{2})?\]?[ \t]/gm;
 const isInformal = (raw: string): boolean => RE_EMOJI.test(raw) || (raw.match(RE_CHAT_STAMP)?.length ?? 0) >= 3;
 const RE_PAN_BEFORE = /(?<!\p{L})(?:pan|pani|pana|panu|panem|panią|panie|p\.)[ \t]+$/iu;
 
@@ -597,6 +616,18 @@ function placeForm(ml: string): boolean {
 const RE_COUNTRY_PREDICATE_AFTER = /^[ \t]+(?:to|jest|była|był|leży|słynie|graniczy|należy|liczy|ogłosiła|eksportuje|importuje)(?!\p{L})/u;
 const RE_FIRST_PLACE_PREP_BEFORE = /(?<!\p{L})(?:[Ww]e?|[Nn]a|[Pp]o)[ \t]+$/u;
 const RE_IN_BEFORE = /(?<!\p{L})[Ww]e?[ \t]+$/u;
+// „zasiłek dla opiekuna na Szymona”, „alimenty na Zosię”: świadczenie na osobę, nie dzień imienin
+// ani dzielnica. Rzeczownik świadczenia najwyżej trzy wyrazy przed „na”, bez imienin i świąt w pobliżu.
+const RE_BENEFIT_NA_BEFORE =
+  /(?<!\p{L})(?:zasił\p{Ll}*|świadcze\p{Ll}*|alimen\p{Ll}*|dodat(?:ek|ku|ki|kiem|ków)|stypendi\p{Ll}*|zapomog\p{Ll}*|becikow\p{Ll}*|ulg[aięą]|uldze|pieniądze|pieniędzy|wydatk\p{Ll}*|utrzymani\p{Ll}*)(?:[ \t]+\p{Ll}+){0,3}[ \t]+na[ \t]+$/u;
+const RE_FEAST_BEFORE = /(?<!\p{L})(?:imienin\p{Ll}*|imieniny|święt\p{Ll}*|dzie[nń]|dniu|dnia|wigili\p{Ll}*)(?!\p{L})/u;
+// „na” przy świadczeniu łączy się z biernikiem („na Szymona”, „na Zosię”); miejscownik („na Kazimierzu”)
+// to miejsce także po „wydatkach na utrzymanie lokalu”.
+const benefitForPerson = (t: string, offset: number, ml: string): boolean => {
+  if (!/(?:a|ę)$/.test(ml)) return false;
+  const near = t.slice(Math.max(0, offset - 60), offset);
+  return RE_BENEFIT_NA_BEFORE.test(near) && !RE_FEAST_BEFORE.test(near);
+};
 const RE_PREP_BEFORE =
   /(?<!\p{L})(?:[Ww]e?|[Dd]o|[Zz]e?|[Nn]a|[Pp]o|[Oo]d|[Uu]|[Kk]oło|[Oo]bok|[Pp]od|[Nn]ad|[Pp]rzed|[Pp]rzez|[Zz]a|[Ss]pod|[Zz]nad|[Zz]za|[Ss]przed|[Pp]rzy|[Dd]la|[Bb]ez|[Kk]u|[Oo])[ \t]+$/u;
 // Za nazwą jednostka administracyjna: „Zawada w gminie Pilzno”, „Kowale, gm. Kolbudy”.
@@ -629,6 +660,19 @@ const RE_NON_PERSON_E = /(?:[kg]ie|[nmtdwpbłf]e)$/;
 // Nazwisko kobiety na spółgłoskę („Lis”, „Dąb”, „Nowak”) się nie odmienia: „pod Lisem”, „nad Bałtykiem”
 // to nie ona.
 const RE_CONSONANT_END = /[^aeiouyąęó]$/i;
+// Forma żony albo córki od nazwiska męskiego na spółgłoskę („Kowalczykowa”, „Nowakowej”, „Kowalówna”).
+const RE_WIFE_FORM = /^(\p{Lu}\p{Ll}{2,}?)(?:owa|owej|ową|ówna|ówny|ównie|ównę|ówną)$/u;
+// Ta sama forma to często nazwa miejsca od rzeczownika („Grabowa”, „Sadowa 3”, „do Krakowa”): przed nią
+// rzeczownik miejsca albo przyimek miejsca, za nią numer domu, albo forma miejscowości ze słownika.
+const RE_WIFE_PLACE_BEFORE =
+  /(?:(?<!\p{L})(?:miejscowoś\p{Ll}*|wie[śs]|wsi|ulic\p{Ll}*|ul\.|al\.|alej\p{Ll}*|osiedl\p{Ll}*|os\.|gmin\p{Ll}*|gm\.|sołectw\p{Ll}*|przysiół\p{Ll}*|koloni\p{Ll}*|dzielnic\p{Ll}*|plac\p{Ll}*|pl\.|obręb\p{Ll}*|góry|górze|rzek\p{Ll}*|potok\p{Ll}*|dolin\p{Ll}*)|(?<!\p{L})(?:[Ww]e?|[Kk]oło|[Pp]od|[Nn]ad|[Pp]rzy|[Nn]a|[Dd]o|[Oo]d|[Zz]a))[ \t]+$/iu;
+function wifeFormIsPlace(t: string, offset: number, m: string): boolean {
+  if (RE_WIFE_PLACE_BEFORE.test(t.slice(Math.max(0, offset - 16), offset))) return true;
+  if (/^[ \t]*\d/.test(t.slice(offset + m.length, offset + m.length + 4))) return true;
+  const ml = m.toLowerCase();
+  const stem = ml.replace(/(?:owa|owej|ową)$/, '');
+  return POLISH_CITIES.has(ml) || (stem !== ml && (POLISH_CITIES.has(`${stem}ów`) || POLISH_CITIES.has(`${stem}owo`) || POLISH_CITIES.has(`${stem}owa`)));
+}
 
 // Miejscowość ze słownika w każdej formie, porównywana tym samym rdzeniem co nazwisko („do Kalisza”,
 // „z Opola”, „do Zamościa”). Narzędnik po „z/ze” to osoba („z Kaliszem”), nie miejsce.
@@ -768,10 +812,24 @@ function propagateNames(ctx: RedactCtx, seeds: Seed[]): void {
     const caps = !lowerWord && m.length > 1 && m === m.toUpperCase();
     if (!lowerWord && !caps && !/^\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)*$/u.test(m)) return whole;
     // nazwisko
-    const canon = lowerWord || !headMayMatch(ml) ? null : canonOf(m);
-    const sCands = canon ? bySurname.get(canon) : undefined;
+    let canon = lowerWord || !headMayMatch(ml) ? null : canonOf(m);
+    let sCands = canon ? bySurname.get(canon) : undefined;
+    // Forma żony albo córki od nazwiska na spółgłoskę z pisma („Irena Kowalczyk” → „p. Kowalczykowa”,
+    // „Nowakówna”): ta sama rodzina, zwykle ta sama osoba w notatce potocznej.
+    let wifeForm = false;
+    if (!sCands && !lowerWord && !caps) {
+      const wife = RE_WIFE_FORM.exec(m);
+      const base = wife ? wife[1].toLowerCase() : '';
+      const c2 = wife ? canonOf(wife[1]) : null;
+      const found = c2 ? bySurname.get(c2)?.filter((s) => !!s.surnameForm && s.surnameForm.toLowerCase() === base && RE_CONSONANT_END.test(base)) : undefined;
+      if (found?.length && !wifeFormIsPlace(t, offset, m)) {
+        canon = c2;
+        sCands = found;
+        wifeForm = true;
+      }
+    }
     if (canon && sCands && !(isFirstNameLike(m) && !sCands.some((s) => s.surnameForm && isFirstNameLike(s.surnameForm))) && !masculinePlural(ml, sCands)) {
-      const seedForm = sCands.some((s) => s.surnameForm?.toLowerCase() === ml);
+      const seedForm = wifeForm || sCands.some((s) => s.surnameForm?.toLowerCase() === ml);
       // Homograf: nazwisko z listy wyrazów pospolitych albo o rdzeniu wyrazu użytego w piśmie małą
       // literą („Kamień” przy „kamienia”, „Rak” przy „raka”).
       const homograph =
@@ -782,14 +840,22 @@ function propagateNames(ctx: RedactCtx, seeds: Seed[]): void {
       const prevLower = RE_PREV_WORD.exec(near)?.[1].toLowerCase() ?? '';
       const blocked =
         // inicjał imienia za nazwiskiem („WILK R.”) przesądza o osobie
-        (homograph && !ini && (atSentenceStart(t, offset) || afterFieldLabel(t, offset) || RE_PUNCT_START_BEFORE.test(near))) ||
+        // Na początku zdania homograf zostaje jawny, chyba że to forma nazwiska z pisma, za nią stoi
+        // orzeczenie mówiące o człowieku, a sam wyraz nie pada w piśmie małą literą („Kowal wie tylko o L4”
+        // przy „p. Kowal”; „Mróz sparaliżował drogi” dalej jawne).
+        (homograph &&
+          !ini &&
+          (atSentenceStart(t, offset) || afterFieldLabel(t, offset) || RE_PUNCT_START_BEFORE.test(near)) &&
+          !(seedForm && RE_HUMAN_VERB_AFTER.test(after) && !lowerInDoc().has(ml) && !afterFieldLabel(t, offset) && !DEMONYM_SURNAMES.has(ml))) ||
         (homograph && !ini && DETERMINERS.has(prevLower)) ||
         (homograph && !seedForm && RE_INSTR_FORM.test(ml) && !RE_INSTR_GOVERNOR_BEFORE.test(near)) ||
         (homograph && !seedForm && /[yie]$/.test(ml) && RE_PLURAL_VERB_AFTER.test(after)) ||
         (!adjectival && !seedForm && RE_PLURAL_OBLIQUE.test(ml) && !RE_FAMILY_ANCHOR_BEFORE.test(near)) ||
         (!seedForm && RE_NON_PERSON_E.test(ml)) ||
-        (!seedForm && sCands.every((s) => s.female && !!s.surnameForm && RE_CONSONANT_END.test(s.surnameForm))) ||
-        (!ini && !caps && (atSentenceStart(t, offset) || RE_PUNCT_START_BEFORE.test(near)) && commonPhraseStart(m, RE_NEXT_LOWER.exec(after)?.[1] ?? '')) ||
+        // liczba mnoga rodziny („Wróbelowie”) obejmuje też kobietę z pisma
+        (!seedForm && !ml.endsWith('owie') && sCands.every((s) => s.female && !!s.surnameForm && RE_CONSONANT_END.test(s.surnameForm))) ||
+        // „p.” przed wyrazem to „pan/pani”, nie koniec zdania
+        (!ini && !caps && !RE_PAN_BEFORE.test(near) && (atSentenceStart(t, offset) || RE_PUNCT_START_BEFORE.test(near)) && commonPhraseStart(m, RE_NEXT_LOWER.exec(after)?.[1] ?? '')) ||
         cityForm(t, offset, ml, canon) ||
         placeContext(t, offset, m, seedForm && sCands.every((s) => s.male)) ||
         (caps && !capsNeighbor(t, offset, m, false));
@@ -817,7 +883,7 @@ function propagateNames(ctx: RedactCtx, seeds: Seed[]): void {
     // Samo imię po „w/na/po” to miejsce, dzień albo dzielnica („po Kazimierzu”, „na Mikołaja”, „imieniny na
     // Józefa”), a po przyimku wołacz albo nazwa kraju („z Helu”, „do Kuby”).
     const nearF = t.slice(Math.max(0, offset - 12), offset);
-    if (RE_FIRST_PLACE_PREP_BEFORE.test(nearF) || (RE_PREP_BEFORE.test(nearF) && (vocativeOnly(ml) || placeForm(ml))) || placeContext(t, offset, m, false)) return whole;
+    if ((RE_FIRST_PLACE_PREP_BEFORE.test(nearF) && !benefitForPerson(t, offset, ml)) || (RE_PREP_BEFORE.test(nearF) && (vocativeOnly(ml) || placeForm(ml))) || placeContext(t, offset, m, false)) return whole;
     if (caps && !capsNeighbor(t, offset, m, true)) return whole;
     // imię tuż za maską osoby rozstrzyga finalizePersons (ta sama albo inna osoba)
     if (RE_PERSON_MASK_JUST_BEFORE.test(t.slice(Math.max(0, offset - 24), offset))) return whole;
@@ -857,6 +923,13 @@ function mergeNewMasks(ctx: RedactCtx): void {
 const RE_INITIALS = new RegExp(UPPER_AHEAD + /(?<![\p{L}\d.@_/\\-])(?:(\p{Lu})\.[ \t]?(\p{Lu})\.(?:[ \t]?(\p{Lu})\.)?|(\p{Lu}{2,3}))(?![\p{L}\d@_/\\-]|\.\p{L})/u.source, 'gu');
 const RE_ROMAN = /^[IVXLCDM]+$/;
 const RE_BARE_INI_SLOT = /(?:(?<!\p{L})(?:przez|dla|wg|według)|[–—:(]|(?<![\p{L}\d])-|\p{Ll}{2,}(?:uje|je|ał|ała|ił|iła|ył|yła|ęła|li|ły))[ \t]*$/u;
+const RE_INI_CELL_BEFORE = /\|[ \t]*(?:\p{Lu}{2,3}[ \t]*,[ \t]*){0,4}$/u;
+const RE_INI_CELL_AFTER = /^[ \t]*(?:,[ \t]*\p{Lu}{2,3}[ \t]*){0,4}\|/u;
+// Kropka po wyrazie małą literą: po samym inicjale („cz. B. HDW”) finalizePersons wziąłby literę do maski.
+const RE_PARAPH_BEFORE = /\p{Ll}{2,}\.[ \t]+$/u;
+const RE_PARAPH_AFTER = /^[ \t]*(?:\r?\n|$)/u;
+const RE_INI_ROLE_BEFORE =
+  /(?<!\p{L})(?:pedagog|psycholog|logoped|wychowawc|nauczyciel|koordynator|kurator|asystent|terapeut|pracowni[kc]|opiekun|referent)\p{Ll}{0,4}[ \t]+$/u;
 // Rzeczownik na -ał w miejscu czasownika: „dział”, „wydział” (czasowniki „widział”, „wiedział” mają e/i
 // przed -dział), „materiał”, „potencjał”, „ideał”. Czasowniki na -iał to wąska klasa (miał, chciał, musiał).
 const RE_NOUN_AL = /(?:ri|cj|e|(?:^|[^ei])dzi)ał$/;
@@ -900,6 +973,26 @@ const RE_COLON_LABEL_BEFORE = /(\p{L}+)\.?[ \t]*:[ \t]*$/u;
 const RE_SIGN_LABEL = /^(?:podpis|autor|odp|osob|kontakt|wykonawc|referent|prowadząc|opiekun|koordynator|odpowiedzialn|uczestni|obecn|świad|sporządz|zatwierdz|sprawdz|opracow|przygotow|akceptow|weryfik|zgłasz)/iu;
 const isSignLabel = (label: string): boolean =>
   RE_SIGN_LABEL.test(label) || RE_PERSON_LABEL.test(label) || ROLE_WORDS.has(label.toLowerCase()) || /\p{Ll}(?:ał|ała|ił|iła|ył|yła|ął|ęła|eł|li|ły)$/u.test(label);
+// Nagłówek kolumny osób w tabeli z kreskami: inicjały, wykonawca, prowadzący, odpowiedzialny, podpis.
+const RE_PERSON_COLUMN_HEADER =
+  /^(?:inicja\p{L}*|odpowiad\p{L}*|odpowiedzialn\p{L}*|wykonaw\p{L}*|wykonuj\p{L}*|prowadz\p{L}*|realizuj\p{L}*|realizator\p{L}*|kto|osob\p{L}*|podpis\p{L}*|paraf\p{L}*|sporządzi\p{L}*|opiekun\p{L}*|koordynator\p{L}*|nauczyciel\p{L}*|pracowni\p{L}*)$/iu;
+/** Czy komórka w `offset` leży w kolumnie, której nagłówek (pierwszy wiersz tabeli) mówi o osobie. */
+function personColumnAt(t: string, offset: number): boolean {
+  const ls = t.lastIndexOf('\n', offset - 1) + 1;
+  const col = countOf(t.slice(ls, offset), '|');
+  if (col < 1) return false;
+  // pierwszy wiersz tej samej tabeli (ciąg wierszy z kreską na początku), najwyżej 60 wierszy w górę
+  let hs = ls;
+  for (let k = 0; k < 60 && hs > 0; k++) {
+    const prevStart = t.lastIndexOf('\n', hs - 2) + 1;
+    if (!/^[ \t]*\|/.test(t.slice(prevStart, hs))) break;
+    hs = prevStart;
+  }
+  if (hs === ls) return false;
+  const he = t.indexOf('\n', hs);
+  const header = t.slice(hs, he < 0 ? t.length : he).split('|')[col]?.trim() ?? '';
+  return header.split(/[ \t]+/).some((w) => RE_PERSON_COLUMN_HEADER.test(w));
+}
 function propagateInitials(ctx: RedactCtx, seeds: Seed[]): void {
   const owners = new Map<string, Map<string, Seed>>();
   for (const s of seeds) {
@@ -933,7 +1026,14 @@ function propagateInitials(ctx: RedactCtx, seeds: Seed[]): void {
       if (/\p{Lu}{2,}[ \t]*$|\d[ \t]*$/u.test(before) || /^[ \t]*(?:\p{Lu}{2,}|\d)/u.test(after)) return m;
       // i tylko w miejscu osoby: po „przez/dla”, myślniku, dwukropku, nawiasie albo czasowniku
       // („utrzymuje JS”); „do akceptacji MZ” to urząd
-      if (!RE_BARE_INI_SLOT.test(before)) return m;
+      // Komórka tabeli z samymi inicjałami („| RG |”, „| BL, RG |”: kolumna wykonawcy albo inicjałów
+      // w dzienniku) i inicjały tuż za rolą w szkole czy pomocy („w notatkach pedagoga NK”) to też
+      // miejsce osoby, gdy litery należą do osoby z pisma.
+      // Tylko w kolumnie osób według nagłówka tabeli: „| Niebieska Karta | NK |” w kolumnie „Kod” to skrót.
+      const cell = RE_INI_CELL_BEFORE.test(before) && RE_INI_CELL_AFTER.test(after) && personColumnAt(t, offset);
+      // parafa na końcu wiersza po końcu zdania („… przekazano do akt. HDW”)
+      const paraph = RE_PARAPH_BEFORE.test(before) && RE_PARAPH_AFTER.test(after);
+      if (!RE_BARE_INI_SLOT.test(before) && !cell && !paraph && !RE_INI_ROLE_BEFORE.test(before)) return m;
       const slot = RE_SLOT_WORD.exec(before);
       if (slot && /ła?$/.test(slot[1])) {
         if (RE_NOUN_AL.test(slot[1].toLowerCase())) return m;

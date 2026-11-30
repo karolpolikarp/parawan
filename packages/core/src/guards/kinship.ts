@@ -141,7 +141,8 @@ const KIN_NOMINATIVE = new Set(
     'konkubent konkubina partner partnerka partnerki opiekun opiekunka opiekunki podopieczny podopieczna ' +
     'ciocia ciotka ciotki wujek wuj kuzyn kuzynka kuzynki teść teściowa szwagier szwagierka ' +
     'bratanek bratanica siostrzeniec siostrzenica pasierb pasierbica narzeczony narzeczona ' +
-    'chłopak chlopak dziewczyna dziewczyny dzieci dziecko'
+    'chłopak chlopak dziewczyna dziewczyny dzieci dziecko ' +
+    'kolega koleżanka sąsiad sąsiadka przyjaciel przyjaciółka znajomy znajoma'
   ).split(' '),
 );
 // Mianownik liczby mnogiej, który brzmi też jak dopełniacz („do dzieci Mikołaj”, „córki Zuzanna”):
@@ -203,6 +204,23 @@ export function inBiblicalSentence(t: string, at: number): boolean {
  * Kotwica pokrewieństwa tuż przed wyrazem (nasiona rozlania): „siostra ”, „Żona, ”, „mojego chłopaka, ”,
  * etykieta „Dzieci: ”, „dzieci – ”, także drugie imię w wyliczeniu („dzieci Zuzanna (7 lat) i ”).
  */
+// Bliska osoba spoza rodziny w wtrąceniu („koleżanka z klasy, Julka,”, „sąsiad zza ściany, Marek,”).
+// Tylko w wtrąceniu z przecinkiem: „kolega Marek” bez przecinka bywa częścią nazwy („Kolega Kot”).
+const SOCIAL_FORMS_PL = (
+  'kolega kolegi koledze kolegę kolegą koleżanka koleżanki koleżance koleżankę koleżanką ' +
+  'sąsiad sąsiada sąsiadowi sąsiadem sąsiadka sąsiadki sąsiadce sąsiadkę sąsiadką ' +
+  'przyjaciel przyjaciela przyjacielowi przyjacielem przyjaciółka przyjaciółki przyjaciółce przyjaciółkę przyjaciółką ' +
+  'znajomy znajomego znajomemu znajomym znajoma znajomej znajomą'
+).split(' ');
+const SOCIAL_SET = new Set(SOCIAL_FORMS_PL);
+/** Rzeczownik bliskiej osoby spoza rodziny („koleżanka”, „Sąsiad”). */
+export const isSocialNoun = (w: string): boolean => SOCIAL_SET.has(w.toLowerCase());
+export const SOCIAL_SRC =`(?:${SOCIAL_FORMS_PL.sort(byLength).map(capFirst).join('|')})`;
+/**
+ * Kotwica wtrącenia tuż przed wyrazem (nasiona rozlania): rzeczownik pokrewieństwa albo bliskiej osoby,
+ * do dwóch wyrazów dopełnienia małą literą i przecinek („wnuczka wnioskodawcy, ”, „koleżanka z klasy, ”).
+ */
+export const RE_KIN_APPOSITION_BEFORE = new RegExp(`(?<![\\p{L}])(?:${KIN_SRC}|${SOCIAL_SRC})(?:[ \\t]+\\p{Ll}{1,15}){1,2}[ \\t]*,[ \\t]+$`, 'u');
 export const RE_KIN_ANCHOR_BEFORE = new RegExp(
   `(?<![\\p{L}])(${KIN_SRC})(?:[ \\t]*[,:]|[ \\t]+[–—-])?[ \\t]+(?:\\p{Lu}\\p{Ll}+(?:[ \\t]*\\([^()\\n]{1,20}\\))?(?:[ \\t]*,|[ \\t]+(?:i|oraz))[ \\t]+){0,3}$`,
   'u',

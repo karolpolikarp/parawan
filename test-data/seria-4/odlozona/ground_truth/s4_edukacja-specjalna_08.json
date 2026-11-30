@@ -1,0 +1,534 @@
+{
+  "id": "s4_edukacja-specjalna_08",
+  "template": "edukacja-specjalna",
+  "title": "Wykaz uczniów niepełnosprawnych dowożonych na trasie gminnej, tabela z tabulatorami",
+  "seed": null,
+  "traps": [
+    "tabela rozdzielana tabulatorami z PESEL, adresem i niepełnosprawnością w wierszu",
+    "adresy we wsiach z ulicą i bez ulicy, wsie także w opisie trasy (policy)",
+    "przewoźnik JDG z imieniem i nazwiskiem, jego NIP i REGON",
+    "nazwiska pospolite Pałka, Sroka, Kozieł, Bednarz; nazwisko dwuczłonowe opiekunki",
+    "opiekun prawny z dopiskiem o rodzinie zastępczej",
+    "numer 112 i telefon urzędu z numerem wewnętrznym do zachowania"
+  ],
+  "entities": [
+    {
+      "text": "Gminny Zespół Ekonomiczno-Administracyjny Szkół w Somoninie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Ceynowy 21",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "83-314",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "GZEAS.4463.2.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak sprawy",
+      "count": 1
+    },
+    {
+      "text": "Prawo oświatowe",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rąty",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "wieś na trasie i w adresie ucznia",
+      "count": 2
+    },
+    {
+      "text": "Somonino",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Hopowo",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "licznik obejmuje adres ucznia",
+      "count": 2
+    },
+    {
+      "text": "Ostrzyce",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Goręczyno",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "licznik obejmuje adres ucznia i pocztę przewoźnika",
+      "count": 3
+    },
+    {
+      "text": "Kartuzy",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rąt",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "dopełniacz nazwy wsi w rozkładzie",
+      "count": 1
+    },
+    {
+      "text": "Kartuz",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "dopełniacz",
+      "count": 2
+    },
+    {
+      "text": "Usługi Transportowe Stanisław Kmieć",
+      "type": "JDG_NAME",
+      "expect": "mask",
+      "note": "firma JDG z imieniem i nazwiskiem",
+      "count": 1
+    },
+    {
+      "text": "ul. Słoneczna 9",
+      "type": "COMPANY_ADDRESS",
+      "expect": "policy",
+      "note": "adres JDG przewoźnika",
+      "count": 1
+    },
+    {
+      "text": "83-341",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod adresu JDG",
+      "count": 1
+    },
+    {
+      "text": "4026859958",
+      "type": "NIP_PERSON",
+      "expect": "mask",
+      "note": "NIP przedsiębiorcy będącego osobą fizyczną",
+      "count": 1
+    },
+    {
+      "text": "721590101",
+      "type": "REGON_PERSON",
+      "expect": "mask",
+      "note": "REGON JDG",
+      "count": 1
+    },
+    {
+      "text": "Mercedes-Benz Sprinter",
+      "type": "VEHICLE_MODEL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "GKA 52HT7",
+      "type": "PLATE",
+      "expect": "mask",
+      "note": "pojazd przewoźnika JDG",
+      "count": 1
+    },
+    {
+      "text": "Stanisław Kmieć",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "licznik obejmuje nazwę firmy",
+      "count": 2
+    },
+    {
+      "text": "691 405 228",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon kierowcy",
+      "count": 1
+    },
+    {
+      "text": "Elżbieta Formela",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "opiekunka w busie",
+      "count": 1
+    },
+    {
+      "text": "662 118 470",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "7/D/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer umowy",
+      "count": 1
+    },
+    {
+      "text": "ZP.271.9.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak przetargu",
+      "count": 1
+    },
+    {
+      "text": "Wiktoria Pałka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "17281156467",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Leśna 3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Przedszkole Specjalne „Promyk” w Kartuzach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "niepełnosprawności sprzężone",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "słabowidzenie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niepełnosprawność ruchowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ewa Pałka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "600 219 845",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wózek składany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pośrednio stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "Kacper Mazurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "11230306095",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Ogrodowa 15",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SOSW w Kartuzach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "skrót nazwy ośrodka",
+      "count": 2
+    },
+    {
+      "text": "niepełnosprawność intelektualna w stopniu znacznym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bożena Mazurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "510 774 302",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "napady padaczkowe",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Buccolam",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek doraźny",
+      "count": 1
+    },
+    {
+      "text": "Hubert Sroka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "15212912632",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Hopowo 27",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "SP w Somoninie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "autyzm",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "podstawa orzeczenia w komórce",
+      "count": 1
+    },
+    {
+      "text": "Piotr Sroka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "728 300 611",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "słuchawki wyciszające",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "dostosowanie, pośrednio wskazuje na zaburzenie",
+      "count": 1
+    },
+    {
+      "text": "Lena Kozieł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "19250764585",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kaszubska 44",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niesłyszenie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Aleksandra Kozieł-Bigus",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "693 058 120",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "aparat słuchowy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Igor Bednarz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "10301497016",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Goręczyno 5/2",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres bez ulicy z numerem lokalu",
+      "count": 1
+    },
+    {
+      "text": "niepełnosprawność intelektualna w stopniu umiarkowanym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca typu 1",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mirosława Bednarz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "babcia",
+      "count": 1
+    },
+    {
+      "text": "rodzina zastępcza",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza",
+      "count": 1
+    },
+    {
+      "text": "517 662 093",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "glukometr",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "112",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "numer alarmowy",
+      "count": 1
+    },
+    {
+      "text": "Teresa Klinkosz",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik prowadzący sprawy dowozów",
+      "count": 1
+    },
+    {
+      "text": "58 684 16 40 wew. 3",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dowozy@gzeas.somonino.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Grzenkowicz",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kierownik zatwierdzający wykaz",
+      "count": 1
+    }
+  ]
+}

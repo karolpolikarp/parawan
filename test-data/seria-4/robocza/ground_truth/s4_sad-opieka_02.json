@@ -1,0 +1,417 @@
+{
+  "id": "s4_sad-opieka_02",
+  "template": "sad-opieka",
+  "title": "Wniosek syna o ubezwłasnowolnienie całkowite ojca (formularz z dwukropkami)",
+  "seed": null,
+  "traps": [
+    "formularz z wyrównanymi kolumnami po dwukropku",
+    "imiona rodziców uczestnika jako gołe imiona („Józef, Stanisława”) i patron w adresie (Generała Józefa Bema)",
+    "ten sam rdzeń nazwiska w czterech formach (Głowacz, Głowacza, Ireneusza Głowacza, Stanisławy Głowacz)",
+    "nazwisko rodowe matki po „z d.” (Pierzchała)",
+    "eponim w rozpoznaniu (choroba Alzheimera)",
+    "adresy wiejskie bez ulicy (Smogorzów 31, Smogorzów 29) i miejscownik nazwy wsi",
+    "księga wieczysta, NRB, numer aktu zgonu, PWZ",
+    "fakt wniosku o ubezwłasnowolnienie jako dana szczególna"
+  ],
+  "entities": [
+    {
+      "text": "Opole",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "siedziba sądu",
+      "count": 2
+    },
+    {
+      "text": "Sąd Okręgowy w Opolu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I Wydział Cywilny",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Ozimska 60",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "45-368",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mirosław Głowacz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wnioskodawca",
+      "count": 2
+    },
+    {
+      "text": "69083075435",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZSU499474",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Generała Józefa Bema 12/4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "46-100",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "kod z adresów osób",
+      "count": 3
+    },
+    {
+      "text": "Namysłów",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresów osób",
+      "count": 3
+    },
+    {
+      "text": "+48 513 902 446",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "miroslaw.glowacz@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zdzisław Głowacz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "uczestnik",
+      "count": 1
+    },
+    {
+      "text": "41021795050",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "XRP052174",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Smogorzów 31",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "Józef",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię ojca uczestnika",
+      "count": 1
+    },
+    {
+      "text": "Stanisława",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię matki uczestnika",
+      "count": 1
+    },
+    {
+      "text": "wdowiec",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Prokuratury Rejonowej w Namysłowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "100 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "opłata sądowa",
+      "count": 1
+    },
+    {
+      "text": "art. 13 § 1 Kodeksu cywilnego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kodeksu postępowania cywilnego",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolnienie całkowite",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "żądanie ubezwłasnowolnienia konkretnej osoby",
+      "count": 1
+    },
+    {
+      "text": "Zdzisława Głowacza",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Elżbiety Kulik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "świadek",
+      "count": 1
+    },
+    {
+      "text": "Smogorzów 29",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres świadka",
+      "count": 1
+    },
+    {
+      "text": "Ireneusza Głowacza",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "świadek, brat uczestnika",
+      "count": 1
+    },
+    {
+      "text": "ul. Kołłątaja 3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "Samodzielnego Publicznego Zakładu Opieki Zdrowotnej w Namysłowie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "chorobę Alzheimera",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "eponim",
+      "count": 1
+    },
+    {
+      "text": "otępienie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie rozpoznaje osób z rodziny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "nie orientuje się w czasie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "donepezil",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "memantynę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "nietrzymający moczu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wymaga pomocy przy myciu i ubieraniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "Smogorzowie",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "położenie gospodarstwa",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy w Namysłowie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "OP1O/67744154/3",
+      "type": "LAND_REGISTER",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agro-Kredyt Plus sp. z o.o.",
+      "type": "COMPANY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "18 000 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "KRUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "26 1020 5561 4265 5428 6651 9857",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bogdana Pałki",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz psychiatra",
+      "count": 1
+    },
+    {
+      "text": "5648294",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer PWZ",
+      "count": 1
+    },
+    {
+      "text": "Stanisławy Głowacz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "zmarła matka",
+      "count": 1
+    },
+    {
+      "text": "Pierzchała",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko rodowe",
+      "count": 1
+    },
+    {
+      "text": "1612042/00/AZ/2019/000318",
+      "type": "CIVIL_RECORD",
+      "expect": "mask",
+      "note": "numer aktu zgonu",
+      "count": 1
+    },
+    {
+      "text": "Oddział Neurologii SP ZOZ w Namysłowie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "85 lat",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek uczestnika",
+      "count": 1
+    },
+    {
+      "text": "myli dzień z nocą",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "usług opiekuńczych",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "korzystanie z pomocy społecznej",
+      "count": 1
+    },
+    {
+      "text": "nic nie pamięta",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zaburzenia pamięci",
+      "count": 1
+    },
+    {
+      "text": "nie jest w stanie zrozumieć skutków podpisywanych dokumentów",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    }
+  ]
+}

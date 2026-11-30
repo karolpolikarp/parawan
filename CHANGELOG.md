@@ -12,6 +12,92 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+## v0.50.0 — 2026-11-30
+
+**Nowy typ: dane szczególne (karalność, procedura „Niebieskie Karty”, ubezwłasnowolnienie, wyznanie). Parawan zakrywa też dużo więcej danych o zdrowiu w pismach z pomocy społecznej, orzekania o niepełnosprawności i spraw opiekuńczych, a adresy i telefony ośrodków i poradni zostawia jawne.**
+
+Pilność: pilna
+
+Na czwartej serii 60 fikcyjnych pism o zdrowiu i sprawach społecznych (pomoc społeczna,
+niepełnosprawność, edukacja specjalna, kadry, polecenia dla AI, sąd opiekuńczy;
+`docs/EWALUACJA-SERIA-4.md`) Parawan zakrywa 89,1% danych do zakrycia zamiast 69,4%, a niepotrzebnie
+zakrytych danych urzędu jest 10 zamiast 54 na 326. Na części serii, do której reguł nie
+dopasowywano, zysk jest dużo mniejszy: 72,5% zamiast 67,5%, w tym dane o zdrowiu ok. 41% zamiast
+34%. Choroba opisana zwykłymi słowami nadal często zostaje jawna, więc wynik pisma o zdrowiu
+trzeba przeczytać przed wysłaniem. Części kontrolne starszych serii: seria 2 82,9% zamiast 78,1%,
+seria 3 92,9% zamiast 90,9%; pierwszy zestaw 50 pism 100% zamiast 99,5%. W żadnym zestawie nie
+przybyło niepotrzebnych zakryć.
+
+- **Nowy typ: dane szczególne, znacznik `[DANE SZCZEGÓLNE]`.** Parawan zasłania karalność,
+  procedurę „Niebieskie Karty”, ubezwłasnowolnienie, ograniczenie władzy rodzicielskiej, wyznanie,
+  orientację seksualną i przynależność do związku zawodowego, ale tylko jako fakt o konkretnej
+  osobie: „wszczęto procedurę Niebieskiej Karty”, „jest osobą częściowo ubezwłasnowolnioną”, „był
+  w przeszłości karany za znęcanie się nad rodziną”, „od sierpnia odbywa karę pozbawienia
+  wolności”, „napisał z więzienia”, „jest wyznania greckokatolickiego”, „jest Świadkiem Jehowy”,
+  rezygnacja z lekcji religii dla dziecka. Także w punkcie notatki z postanowieniem sądu i w tabeli
+  przy osobie z PESEL-em. Jedna maska obejmuje cały opis skazania: czyn, przepis, wymiar kary,
+  okres próby, grzywnę i zakład karny z miejscowością. Jawne zostają przepis i pouczenie („Sąd może
+  orzec zakaz…”), statystyka („wszczęto 120 procedur”), szkolenie, tytuł pisma, oświadczenie
+  o niekaralności, zdanie o każdym takim człowieku („Kierowca, który został skazany…”), kara spoza
+  prawa karnego („kara umowna”, „nagana dyrektora”), kara dla spółki, nazwa zakładu karnego, sądu
+  i parafii, zwrot „skazany na sukces” oraz pytania z FAQ i hasła kampanii. Typ można wyłączyć
+  w „Co maskować”. Wcześniej procedura „Niebieskie Karty” i wyrok zostawały jawne.
+- **Dane o zdrowiu w strukturze pisma.** W piśmie o konkretnej osobie znika treść sekcji
+  z nagłówkiem po numerze albo myślniku („1. Rozpoznanie choroby zasadniczej:”, „– leki wg
+  karty:”), wartość pól opisu stanu („Dysfunkcja:”, „Przeciwwskazania:”, „Uwagi lekarza:”, „Rodzaj
+  niepełnosprawności:”, „Zastosowane leczenie:”, „W badaniu:”), kolumny „Rozpoznanie” i „Leki stałe”
+  w tabeli z osobami, tabela pionowa „| Pole | Dane |”, wiersz notatki „- p. Wróblowa: …”, punkty
+  orzeczenia o stopniu niepełnosprawności i skróty z notatek („orzecz. o znacznym st.
+  niepełnospr.”, „w szpitalu psych.”). Maska obejmuje też dopowiedzenia („typu 2”, „EDSS 6,5”, kod
+  ICD-10, wynik w skali). Te same nagłówki zostają jawne w ofercie, ulotce, wzorze druku,
+  statystyce i liście załączników („należy dołączyć: 1. orzeczenie o…”), tak jak odpowiedź „brak”
+  i nazwa placówki po wartości.
+- **Objawy, urazy, stan funkcjonalny, leki i leczenie konkretnej osoby.** Przy osobie w zdaniu
+  (imię i nazwisko, „syn”, „pacjentka”, zaimek, autor pisma w pierwszej osobie) znikają objawy
+  i urazy bez nazwy choroby („omamy słuchowe”, „odleżyna okolicy krzyżowej”, „zasinienie lewego
+  przedramienia”), stan funkcjonalny („nie widzi na prawe oko”, „nie orientuje się w czasie”, pomoc
+  „przy higienie”), leki i wyroby („jest leczona risdiplamem”, „gorset typu Chêneau”), leczenie
+  jako zdarzenie („chodzi na rehabilitację”, „był na odwyku”, „odmawia leczenia”), zalecenie
+  i przeciwwskazanie lekarza, nietrzeźwość, picie i narkotyki („pije codziennie od ok. 3 lat”,
+  „używa amfetaminy”), samookaleczenie i myśli samobójcze. Zdanie od „Mam…” albo „Jestem…” jest
+  traktowane jak każde inne („Mam cukrzycę typu 2.”, „Jestem w ciąży”), a w pismach po angielsku
+  działa to samo („hip fracture”, „in a wheelchair”). Jawne zostają przepis, regulamin, szkolenie,
+  statystyka, oferta i przenośnie: „Drżenie konstrukcji mostu”, „halucynacje modelu AI”, „Bank nie
+  wyklucza operacji”, „pije codziennie w pracy kawę”, „Izba Wytrzeźwień”, „terapia zajęciowa”.
+- **Więcej osób zakrytych.** Zdrobnienie osoby z pisma („Franek”, „Arek”), forma żony i rodziny
+  („p. Kowalczykowa”, „Wróbelowie”), nazwisko równe imieniu („Anna Marek”), imię z inicjałem
+  („Kacpra W.”), nazwisko po skróconym tytule i „p.” spoza słownika („dr Lipa”, „p. Wróblowa”),
+  imię w nawiasie przy osobie albo krewnym („Żona (Agata)”), inicjały z tabeli zespołu i parafa,
+  nazwisko po roli samorządowej z czasownikiem („Radny Kmieć poparł”), reszta nazwisk w liście
+  głosowania, pseudonim i firma jednoosobowa z nazwiskiem właściciela („GEO-ZAWADA”). Jawne
+  zostają imieniny, patron i święty z inicjałem, „Radny Powiatu”, dziedzina studiów i zawód po
+  tytule („mgr Administracji”), punkt dokumentu („p. Uwagi końcowe”), spółki i stowarzyszenia
+  po „pod nazwą”.
+- **Druki, daty urodzenia i adresy osoby.** Znikają imiona, nazwisko i data z druku skopiowanego
+  z PDF-u bez dwukropków („Imię (imiona) ZENON Nazwisko GOŁĄB Data urodzenia 19 07 1955”), data po
+  „urodzonego/ej:”, sam rok urodzenia przy osobie („(ur. 2019)”), adres wiejski po „zam.”, dalsze
+  wzmianki tego samego adresu i adres osoby za granicą w całości, z lokalem i kodem. Nagłówek
+  tabeli, instrukcja druku („Nazwisko WIELKIMI LITERAMI”) oraz adres konsulatu, muzeum czy firmy
+  zostają jawne.
+- **Numery w całości, także po OCR.** Numer prawa jazdy po kategorii, dłuższy numer zagraniczny,
+  telefon z zagranicznym kodem kraju, PESEL, rachunek, NIP i REGON przeniesione do następnego
+  wiersza, księga wieczysta ze spacją i etykiety po angielsku („born”, „driving licence”). Numer
+  ze skanu z literą O albo l zamiast cyfry („tel. 6O2 l18 437”, „PESEL: 9O0l0l12345”) znika przy
+  etykiecie, przy zgodnej sumie kontrolnej i w wyliczeniu, a kod pocztowy i numer domu z taką
+  literą w adresie osoby. Jawne zostają numer ambasady i centrali, kwoty ze znakiem, „Kod błędu
+  drukarki: 5O1 2l3 4O5”, „Dz.U. 2O24 poz. 1O” i faks urzędu.
+- **Dane urzędu jawne w większej liczbie pism.** Adres, telefon, e-mail, rachunek i REGON zostają
+  jawne także przy nazwie złamanej na dwa wiersze („POWIATOWY ZESPÓŁ DO SPRAW ORZEKANIA⏎O
+  NIEPEŁNOSPRAWNOŚCI”), przy ośrodkach o nazwach z ustaw („Środowiskowy Dom Samopomocy”, „Centrum
+  Usług Wspólnych”), patronie z tytułem, filii, skrócie urzędu w notatce („MOPS Pruszków, ul. …”),
+  adresie wiejskim siedziby bez ulicy, skrzynce działu, „rachunku gminy do wpłat” i niepublicznej
+  przychodni działającej jako spółka. Dalej zakryte są te same dane osoby prywatnej: adres pod
+  imieniem i nazwiskiem, imienna skrzynka pracownika („m.szymczak@…”, „kgibas@…”), skrzynka
+  w prywatnej poczcie i rachunek wskazany przez osobę.
+- **Bez spowolnienia.** Długi ciąg spacji w tabeli albo polu, także po „zamieszkały” czy „adres
+  zamieszkania”, i wiele adresów e-mail w piśmie nie spowalniają redakcji, a długi rejestr ze skanu ma zakryte wszystkie numery (wcześniej po 2000
+  numerach reszta przechodziła jawna). Ponowna redakcja wyniku nie dokłada już masek.
+
 ## v0.49.0 — 2026-11-27
 
 **Znaczniki w Parawan.html mają nowe, łatwiej rozróżnialne kolory kategorii, a strona produktu nowy wygląd.**
@@ -2949,7 +3035,8 @@ Przegląd stabilizacyjny:
 - Opcjonalny lokalny NER (spaCy PL): usługa `services/ner` (Docker) + klient
   `anonimizator/ner` (fail-safe, circuit breaker).
 
-[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.49.0...HEAD
+[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.50.0...HEAD
+[v0.50.0]: https://github.com/karolpolikarp/parawan/compare/v0.49.0...v0.50.0
 [v0.49.0]: https://github.com/karolpolikarp/parawan/compare/v0.48.2...v0.49.0
 [v0.48.2]: https://github.com/karolpolikarp/parawan/compare/v0.48.1...v0.48.2
 [v0.48.1]: https://github.com/karolpolikarp/parawan/compare/v0.48.0...v0.48.1

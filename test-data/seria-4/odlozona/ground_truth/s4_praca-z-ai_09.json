@@ -1,0 +1,381 @@
+{
+  "id": "s4_praca-z-ai_09",
+  "template": "praca-z-ai",
+  "title": "Polecenie do AI: ocena skargi pacjentki na lekarza SOR i projekt odpowiedzi, z wklejonym czatem Teams",
+  "seed": null,
+  "traps": [
+    "nazwisko Dąb (zwykłe słowo) po „p.” i „Pani”, w nazwisku dwuczłonowym córki",
+    "czat Teams: odwrócony porządek „@Lisiecki Adam”, nazwiska z działem w nawiasie",
+    "numery PWZ lekarzy podane w czacie",
+    "patron w nazwie szpitala i adres szpitala do zachowania",
+    "rozpoznanie słownie i kodem ICD-10, zabieg, wynik glikemii",
+    "przynależność związkowa skarżącej (SENSITIVE) i jej miejsce pracy (policy)",
+    "droga ekspresowa S17 i przepisy ustawy o prawach pacjenta do zachowania"
+  ],
+  "entities": [
+    {
+      "text": "SK/318/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer skargi w rejestrze",
+      "count": 1
+    },
+    {
+      "text": "Lublin",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Elżbieta Dąb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "skarżąca",
+      "count": 2
+    },
+    {
+      "text": "ul. Nadbystrzycka 93/15",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "20-618",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "62042288808",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "600 914 287",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ela.dab62@example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wojewódzki Szpital Specjalistyczny im. Stefana Kardynała Wyszyńskiego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "al. Kraśnicka 100",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "20-718",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "silnym bólem w prawym podżebrzu i wymiotami",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objawy",
+      "count": 1
+    },
+    {
+      "text": "kamicę pęcherzyka żółciowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dwóch atakach kolki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Adam Lisiecki",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz SOR",
+      "count": 3
+    },
+    {
+      "text": "z taką wagą",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "uwaga o masie ciała pacjentki",
+      "count": 1
+    },
+    {
+      "text": "oddziale chirurgii",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "oddział, na którym leżała pacjentka",
+      "count": 1
+    },
+    {
+      "text": "laparoskopowe usunięcie pęcherzyka żółciowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zabieg",
+      "count": 1
+    },
+    {
+      "text": "pielęgniarką z 30-letnim stażem",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "zawód skarżącej",
+      "count": 1
+    },
+    {
+      "text": "przewodniczącą Komisji Zakładowej NSZZ „Solidarność”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność związkowa",
+      "count": 1
+    },
+    {
+      "text": "Szpitalu Neuropsychiatrycznym",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "miejsce pracy skarżącej",
+      "count": 1
+    },
+    {
+      "text": "cukrzycę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nadciśnienie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "07 1837 8322 6616 6304 9403 2699",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rzecznika Praw Pacjenta",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Beata Kowalczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "Dział Jakości",
+      "count": 3
+    },
+    {
+      "text": "Dział Jakości",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dąb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, zwykłe słowo; liczone też w pełnych nazwach",
+      "count": 6
+    },
+    {
+      "text": "@Lisiecki Adam",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wzmianka w Teams, odwrócona kolejność",
+      "count": 1
+    },
+    {
+      "text": "@Pietras Monika",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wzmianka w Teams, odwrócona kolejność",
+      "count": 1
+    },
+    {
+      "text": "Monika Pietras",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pielęgniarka oddziałowa",
+      "count": 1
+    },
+    {
+      "text": "pielęgniarka oddziałowa SOR",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kategoria pilności 3 (żółta)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik triażu",
+      "count": 1
+    },
+    {
+      "text": "S17",
+      "type": "ROAD",
+      "expect": "keep",
+      "note": "droga ekspresowa",
+      "count": 1
+    },
+    {
+      "text": "Paracetamol iv",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek podany pacjentce",
+      "count": 1
+    },
+    {
+      "text": "Glikemia zmierzona przy przyjęciu, 214 mg/dl",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania",
+      "count": 1
+    },
+    {
+      "text": "pobudzona",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan pacjentki",
+      "count": 1
+    },
+    {
+      "text": "Kamiński",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "chirurg, samo nazwisko z tytułem; liczone też w pełnej nazwie",
+      "count": 3
+    },
+    {
+      "text": "Tomasz Kamiński",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "chirurg",
+      "count": 1
+    },
+    {
+      "text": "Oddział Chirurgii Ogólnej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Anna Dąb-Wierzbicka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka pacjentki",
+      "count": 1
+    },
+    {
+      "text": "K80.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "kamica pęcherzyka z ostrym zapaleniem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "7892152",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "PWZ chirurga",
+      "count": 1
+    },
+    {
+      "text": "6300245",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "PWZ lekarza SOR",
+      "count": 1
+    },
+    {
+      "text": "515 207 663",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon córki",
+      "count": 1
+    },
+    {
+      "text": "art. 237 kpa",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ustawa z 6 listopada 2008 r. o prawach pacjenta i Rzeczniku Praw Pacjenta",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dyrektora ds. Medycznych",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "funkcja bez nazwiska",
+      "count": 1
+    },
+    {
+      "text": "RPP",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "skrót Rzecznika Praw Pacjenta",
+      "count": 1
+    },
+    {
+      "text": "Szpitalnego Oddziału Ratunkowego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Samodzielny Publiczny Zakład Opieki Zdrowotnej w Lublinie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "druga linia nazwy szpitala",
+      "count": 1
+    }
+  ]
+}

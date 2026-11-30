@@ -1,0 +1,345 @@
+{
+  "id": "s4_edukacja-specjalna_01",
+  "template": "edukacja-specjalna",
+  "title": "Opinia poradni o potrzebie wczesnego wspomagania rozwoju dziecka",
+  "seed": null,
+  "traps": [
+    "nazwiska będące zwykłymi słowami (Gołąb, Rak-Domańska, Pszczoła)",
+    "REGON i telefon poradni do zachowania obok telefonu matki",
+    "kod ICD-10 i wstępne rozpoznanie w toku diagnozy",
+    "babcia jako osoba trzecia z nazwiskiem innym niż dziecko",
+    "biernik imienia i nazwiska matki we wstępie",
+    "nazwa placówki z adresem do zachowania obok adresu rodziny"
+  ],
+  "entities": [
+    {
+      "text": "PORADNIA PSYCHOLOGICZNO-PEDAGOGICZNA NR 2 W LUBLINIE",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nagłówek poradni wersalikami",
+      "count": 1
+    },
+    {
+      "text": "ul. Magnoliowa 8",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "20-143",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "81 466 21 30",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon sekretariatu poradni",
+      "count": 2
+    },
+    {
+      "text": "sekretariat@ppp2.lublin.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "617603130",
+      "type": "REGON_COMPANY",
+      "expect": "keep",
+      "note": "REGON poradni",
+      "count": 1
+    },
+    {
+      "text": "PPP2.4211.218.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer opinii",
+      "count": 1
+    },
+    {
+      "text": "Lublin",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość siedziby i adresu osoby",
+      "count": 4
+    },
+    {
+      "text": "Lublinie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość siedziby, urodzenia i placówek",
+      "count": 4
+    },
+    {
+      "text": "Poradni Psychologiczno-Pedagogicznej nr 2 w Lublinie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agnieszkę Gołąb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "biernik",
+      "count": 1
+    },
+    {
+      "text": "ul. Ułanów 14 m. 22",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "20-554",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Leon Gołąb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "14 marca 2023",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "23231433137",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "urodziło się w 34. tygodniu ciąży",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wcześniactwo",
+      "count": 1
+    },
+    {
+      "text": "oddziale neonatologii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pobyt na oddziale po porodzie",
+      "count": 1
+    },
+    {
+      "text": "Uniwersyteckiego Szpitala Dziecięcego w Lublinie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Neurologii Dziecięcej",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "poradnia, pod której opieką jest dziecko",
+      "count": 1
+    },
+    {
+      "text": "całościowe zaburzenie rozwoju",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "podejrzenie autyzmu dziecięcego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "F84.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "Leoś",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia",
+      "count": 1
+    },
+    {
+      "text": "echolalii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nadwrażliwość dotykowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "opóźniony rozwój mowy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Teresa Mazurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "babcia, osoba trzecia",
+      "count": 1
+    },
+    {
+      "text": "Paweł Gołąb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pracuje za granicą",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "sytuacja rodzinna",
+      "count": 1
+    },
+    {
+      "text": "komunikacji wspomagającej (AAC)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecona forma terapii konkretnego dziecka",
+      "count": 1
+    },
+    {
+      "text": "terapeutą integracji sensorycznej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecona terapia konkretnego dziecka",
+      "count": 1
+    },
+    {
+      "text": "diagnozy w kierunku autyzmu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego dla Dzieci i Młodzieży",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "typ placówki bez nazwy",
+      "count": 1
+    },
+    {
+      "text": "Przedszkole nr 51 w Lublinie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kosmonautów 21",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres przedszkola",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Gołąb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Iwona Czubak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor poradni przewodnicząca zespołu",
+      "count": 1
+    },
+    {
+      "text": "Sylwia Rak-Domańska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "psycholog poradni, nazwisko z członem pospolitym",
+      "count": 1
+    },
+    {
+      "text": "Barbara Jędrzejewska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "logopeda poradni",
+      "count": 1
+    },
+    {
+      "text": "Ewa Pszczoła",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pedagog poradni, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "607 315 882",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon matki",
+      "count": 1
+    },
+    {
+      "text": "a.golab91@example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zespół Orzekający",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Prawo oświatowe",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "braku mowy czynnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw, z powodu którego zgłoszono dziecko",
+      "count": 1
+    },
+    {
+      "text": "Ministra Edukacji Narodowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "organ w podstawie prawnej",
+      "count": 1
+    }
+  ]
+}

@@ -5,10 +5,20 @@
 import { isConfirmedSurname, looksLikeSurname, surnameBase } from '../surnames.js';
 import { CAP_WORD, NM_BOUND, PERSON_MASK_SRC } from '../charset.js';
 import type { RedactCtx } from '../context.js';
-import { FOREIGN_GIVEN_NAMES, isFirstNameGenitive, isFirstNameLike, WESTERN_GIVEN_NAMES } from '../dict/names.js';
+import { FOREIGN_GIVEN_NAMES, isFirstNameGenitive, isFirstNameLike, NOUN_LIKE_FIRST_NAMES, WESTERN_GIVEN_NAMES } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { precededByEponym } from '../guards/eponyms.js';
-import { inBiblicalSentence, isDeclinedNominativeName, KIN_SRC, kinCaseAgrees, kinHeadOk, kinIsPluralNominative, kinIsReligiousOrFolkTitle } from '../guards/kinship.js';
+import {
+  inBiblicalSentence,
+  isDeclinedNominativeName,
+  isSocialNoun,
+  KIN_SRC,
+  kinCaseAgrees,
+  kinHeadOk,
+  kinIsPluralNominative,
+  kinIsReligiousOrFolkTitle,
+  SOCIAL_SRC,
+} from '../guards/kinship.js';
 import { LEGAL_ENTITY_WORDS, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { firstNameLemmas } from './person-propagate.js';
 
@@ -34,12 +44,15 @@ const motherGenitive = (w: string): boolean =>
 
 // Rzeczownik, opcjonalnie dopełnienie małą literą przed przecinkiem („syn zmarłego, Andrzej”), i imię.
 // Rzeczownik bywa też etykietą z dwukropkiem albo myślnikiem, jak w formularzach i notatkach
-// („Dzieci: Oliwia i Filip”, „Syn: Piotr, ur. 2015”, „dzieci – Oliwia”).
+// („Dzieci: Oliwia i Filip”, „Syn: Piotr, ur. 2015”, „dzieci – Oliwia”), a imię także dopowiedzeniem
+// w nawiasie („Żona (Agata) pracuje”, „z córką (Zuzia, 7 l.)”).
 const RE_KIN_NAME = new RegExp(
-  `(?<![${NM_BOUND}])(${KIN_SRC})((?:[ \\t]+[a-ząćęłńóśźż]{2,15})?[ \\t]*,[ \\t]+|[ \\t]*:[ \\t]{1,8}|[ \\t]+[–—-][ \\t]+|[ \\t]+)(${CAP_WORD})(?![${NM_BOUND}0-9])`,
+  `(?<![${NM_BOUND}])(${KIN_SRC}|${SOCIAL_SRC})((?:[ \\t]+[a-ząćęłńóśźż]{1,15}){0,2}[ \\t]*,[ \\t]+|[ \\t]*:[ \\t]{1,8}|[ \\t]+[–—-][ \\t]+|[ \\t]*\\([ \\t]*|[ \\t]+)(${CAP_WORD})(?![${NM_BOUND}0-9])`,
   'g',
 );
 const RE_LABEL_SEP = /[:–—-]/;
+// Imię w nawiasie kończy nawias albo stoi przed dopowiedzeniem wieku czy daty („(Zuzia, 7 l.)”).
+const RE_PAREN_NAME_END = /^[ \t]*(?:\)|,[ \t]*(?:\d|ur\.|lat|l\.)[^()\n]{0,24}\))/u;
 // Za przecinkiem imię musi kończyć wtrącenie („Żona, Barbara, ale…”), inaczej to początek nowego zdania.
 const RE_APPOSITION_END = /^(?:[ \t]*(?:[,.;:!?)…]|\r?\n|$)|[ \t]+(?:i|oraz)[ \t]|[ \t]*\()/u;
 // Nazwisko tuż za imieniem, które nie trafiło do pary; za końcem wiersza tylko nazwisko kończące wpis
@@ -101,6 +114,7 @@ export function passPersonKinship(ctx: RedactCtx): void {
     const nameAt = m.index + kin.length + sep.length;
     let end = nameAt + name.length;
     const key = kinGivenKey(name);
+    const paren = sep.includes('(');
     const after = t.slice(end, end + 60);
     const masked = RE_MASK_AFTER.exec(t.slice(end, end + 40));
     const sur = masked ? null : surnameAfter(t, end);
@@ -108,9 +122,12 @@ export function passPersonKinship(ctx: RedactCtx): void {
     const before = t.slice(Math.max(0, m.index - 40), m.index);
     const ok =
       !!key &&
+      // bliska osoba spoza rodziny („koleżanka z klasy, Julka,”) tylko w wtrąceniu z przecinkiem
+      (sep.includes(',') || !isSocialNoun(kin)) &&
       kinHeadOk(t, m.index, kin) &&
       // „synowi Marek kupił”, „dzieciom Mikołaj przyniósł”: imię w mianowniku to podmiot, nie krewny
-      kinCaseAgrees(kin, name) &&
+      // imię w nawiasie stoi w mianowniku niezależnie od przypadka rzeczownika („z córką (Zuzia)”)
+      (paren ? RE_PAREN_NAME_END.test(after) : kinCaseAgrees(kin, name)) &&
       // etykieta („Dzieci: Filip chodzi…”) rozstrzyga dwuznaczność mianownika z dopełniaczem
       (!kinIsPluralNominative(kin) || RE_LABEL_SEP.test(sep) || !isDeclinedNominativeName(name) || RE_APPOSITION_END.test(after)) &&
       !kinIsReligiousOrFolkTitle(kin, name, firstNameLemmas(name), after, before, sur ? sur[2] : masked ? masked[1] : null) &&
@@ -153,4 +170,20 @@ export function passPersonKinship(ctx: RedactCtx): void {
   }
   if (last === 0) return;
   ctx.text = out + t.slice(last);
+}
+
+// Imię dopowiedziane w nawiasie tuż za maską osoby („p. Kaczmarczyk (Dorota)”, „[maska] (Ola, 7 l.)”):
+// to ta sama osoba, więc imię dostaje maskę. Tylko imię ze słownika, bez imion-rzeczowników („(Róża)”),
+// i tylko gdy nawias kończy się na imieniu albo na dopowiedzeniu wieku czy daty.
+const RE_MASK_PAREN_GIVEN = new RegExp(`(${PERSON_MASK_SRC})([ \\t]*\\([ \\t]*)(${CAP_WORD})(?=[ \\t]*[),])`, 'g');
+export function passPersonGivenInParens(ctx: RedactCtx): void {
+  if (!ctx.on('IMIE') || !ctx.text.includes('(')) return;
+  ctx.text = ctx.text.replace(RE_MASK_PAREN_GIVEN, (m, mask: string, open: string, w: string, offset: number, t: string) => {
+    const l = w.toLowerCase();
+    if (NOUN_LIKE_FIRST_NAMES.has(l) || !kinGivenKey(w)) return m;
+    const end = offset + m.length;
+    if (!RE_PAREN_NAME_END.test(t.slice(end, end + 40))) return m;
+    ctx.bump('IMIE');
+    return `${mask}${open}${ctx.personMask(kinGivenKey(w) as string)}`;
+  });
 }

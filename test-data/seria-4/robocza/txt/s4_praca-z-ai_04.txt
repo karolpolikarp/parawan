@@ -1,0 +1,23 @@
+Masz poniżej eksport CSV z rejestru wniosków o dofinansowanie wymiany źródła ciepła (gminny program „Czyste Powietrze w Gminie Bochnia”, nabór jesień 2026). Separator to średnik. Zrób trzy rzeczy:
+1) tabelę: sołectwo | liczba wniosków | suma kwot dotacji,
+2) listę wniosków, w których brakuje numeru księgi wieczystej albo telefonu,
+3) policz, ile wniosków jest w poziomie podwyższonym i najwyższym.
+Nie przepisuj PESEL-i ani numerów KW do odpowiedzi, wystarczy numer wniosku.
+
+nr_wniosku;data_wplywu;wnioskodawca;pesel;adres;solectwo;kw;telefon;dochod_mies_na_osobe;poziom;kwota_dotacji;uwagi
+OŚ.6223.1.2026;2026-09-02;Stanisław Kmieć;61051207839;Gierczyce 145, 32-700 Bochnia;Gierczyce;KR1B/43464098/7;605 318 772;2412,50;podstawowy;15000;
+OŚ.6223.2.2026;2026-09-02;Genowefa Pasternak;48090104163;Łapczyca 18A, 32-744 Łapczyca;Łapczyca;KR1B/20246634/6;14 612 33 07;1488,00;najwyższy;35000;wdowa, mieszka sama, na wózku – prosi o oględziny w domu
+OŚ.6223.3.2026;2026-09-05;Mirosław Bęben;77032253135;Nieszkowice Wielkie 77, 32-708 Nieszkowice Wielkie;Nieszkowice Wielkie;;508 990 421;1950,10;podwyższony;25000;brak KW – dom na działce po rodzicach, sprawa spadkowa w toku
+OŚ.6223.4.2026;2026-09-09;Teresa Kmieć-Nowak;55113011869;Gierczyce 151, 32-700 Bochnia;Gierczyce;KR1B/52992313/7;;1703,40;podwyższony;25000;siostra wnioskodawcy z poz. 1, nie podała telefonu
+OŚ.6223.5.2026;2026-09-12;Łukasz Dziedzic;83070707914;Stanisławice 4, 32-015 Stanisławice;Stanisławice;KR1B/87366947/7;727 401 659;3120,00;podstawowy;15000;wykonawca: EKO-TERM Sp. z o.o., NIP 886-579-75-44
+OŚ.6223.6.2026;2026-09-15;Bożena Wrona;70021428907;Pogwizdów 233, 32-700 Bochnia;Pogwizdów;KR1B/06480895/1;691 220 815;1210,75;najwyższy;35000;zasiłek stały z GOPS, mąż po amputacji nogi
+OŚ.6223.7.2026;2026-09-15;Józefa Mrówka;39060673965;Cikowice 2, 32-708 Cikowice;Cikowice;KR1B/09722234/0;14 612 70 44;1895,20;podwyższony;25000;pełnomocnik: wnuk Damian Mrówka, tel. 530 804 126
+OŚ.6223.8.2026;2026-09-21;Ryszard Sikora-Lis;66081871216;Gierczyce 9, 32-700 Bochnia;Gierczyce;KR1B/71924866/0;604 770 389;2290,00;podstawowy;15000;"pompa ciepła, faktura z 18.09; współwłaściciel Edyta Sikora-Lis"
+OŚ.6223.9.2026;2026-10-01;Halina Mazur;;Proszówki 61, 32-700 Bochnia;Proszówki;;;;;;wniosek niekompletny, brak PESEL i załączników, dzwoniła 3.10 z numeru 662 015 948
+
+Kilka uwag z mojej strony, żeby AI dobrze policzyło:
+- poz. 9 nie licz do sum, to tylko zarejestrowany wpływ, wezwanie do uzupełnienia wysłane 6.10 (sprawę prowadzi p. Kasprzyk),
+- w poz. 2 pani Pasternak ma orzeczenie o znacznym stopniu niepełnosprawności, ale w tym programie to nic nie zmienia, poziom wynika z dochodu,
+- pan Bęben dzwonił, że sąd wyznaczył termin w sprawie o stwierdzenie nabycia spadku (I Ns 517/26, SR w Bochni), więc KW dośle później.
+
+Rejestr prowadzi Referat Ochrony Środowiska Urzędu Gminy Bochnia, ul. Kazimierza Wielkiego 26, 32-700 Bochnia, tel. 14 615 22 30.

@@ -5,12 +5,24 @@ import { CAP_WORD, LIST_BULLET, NM_BOUND, PERSON_MASK_SRC, PL_LO, PL_UP } from '
 import { protectSpan, type RedactCtx } from '../context.js';
 import { FORM_LABEL_WORDS } from '../dict/forms.js';
 import { TABLE_HEADER_WORDS, TSV_NOT_SURNAME } from '../dict/headers.js';
-import { COLLIDING_NAME_FORMS, EXTRA_NAME_FORMS, FOREIGN_GIVEN_NAMES, isFirstNameGenitive, isFirstNameLike, isMaleFirstNameGenitive, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
+import {
+  COLLIDING_NAME_FORMS,
+  EXTRA_NAME_FORMS,
+  FOREIGN_GIVEN_NAMES,
+  isDiminutiveName,
+  isFirstNameGenitive,
+  isFirstNameLike,
+  isMaleFirstNameGenitive,
+  NOUN_LIKE_FIRST_NAMES,
+  POLISH_FIRST_NAMES,
+} from '../dict/names.js';
+import { firstNameLemmas } from './person-propagate.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { afterNonPersonContext, EPONYM_HEADS, eponymFits, precededByAdminLabel, precededByEponym, RE_STREET_WORD } from '../guards/eponyms.js';
 import { CAPS_REVERSED_HEAD_EXCL, CAPS_ROLE_OBLIQUE, capsOrgHead, cellEndsAt, cellStartsBefore, HOMOGRAPH_PAIR_EXCL, institutionLabelBefore, LIST_HEAD_NOT_SURNAME, MAIDEN_NOT_SURNAME, ORG_HEAD_WORDS, PATRON_GEN_HEADS, personSlotBefore, RE_PAST_VERB_AFTER, RE_ROLE_LABEL_BEFORE, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
 import { columnGapBetween, headAgreesWithAdjective, LEGAL_ENTITY_WORDS, NON_NAME_LEADERS, NOUN_NAME_LEADERS, OWNER_FIRM_HEADS, PARTY_ROLE_WORDS, PROPER_NAME_HEADS, properNamePairIsPerson, RE_AFTER_PARTY_ADJ, RE_BLUE_CARD_NAME, blueCardAgrees, RE_FOLLOWED_BY_PARK, RE_NEXT_CAP_WORD_1SP, RE_VERB_1ST_PERSON, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { RE_PATRON_ROMAN_REF_BEFORE, rynekNoNotHouse } from '../guards/address-context.js';
+import { inBiblicalSentence } from '../guards/kinship.js';
 import { isPersonRoleValue, NOUN_LIKE_NAMES_IN_TITLES } from '../guards/person-values.js';
 import { RE_DECLINED_NOM_SURNAME, RE_LOWER_RUN, RE_NEXT_CAP_WORD_SP, RE_NON_PL_LETTER, RE_PAIR, RE_SPOUSES, RE_SURNAME_OBLIQUE } from '../person-patterns.js';
 import { splitWords } from '../util.js';
@@ -534,6 +546,36 @@ function startPastEponym(ctx: RedactCtx, m: string, offset: number, words: strin
  * rzymska za parą to papież („Jan Pawła II"). Wyraz z wielkiej litery za parą to nazwisko, które
  * dalszy przebieg maskuje razem z oboma imionami.
  */
+// Męskie imiona na -a: rodzaj z końcówki by je pomylił.
+const MALE_A_NAMES = new Set('kuba barnaba bonawentura kosma jarema zawisza'.split(' '));
+const isMaleLemma = (l: string): boolean => !l.endsWith('a') || MALE_A_NAMES.has(l);
+/**
+ * Dwa wyrazy ze słownika imion, które nie mogą być dwoma imionami jednej osoby, więc drugi to
+ * nazwisko równe imieniu albo zdrobnieniu: imię żeńskie w mianowniku i męskie imię albo zdrobnienie
+ * („Natalia Jurek”, „Anna Marek”), pełne imię i zdrobnienie tej samej płci („Daniel Witek”), męskie
+ * imię w miejscowniku i forma na -u imienia żeńskiego („po Stefanie Maju”).
+ * Dwa pełne imiona tej samej płci zostają jak dotąd (drugie imię: „Anna Maria”, „Adam Wiktor”).
+ */
+function cannotBeTwoGivenNames(f: string, g: string): boolean {
+  const nomF = POLISH_FIRST_NAMES.has(f) && !isFirstNameGenitive(f);
+  const nomG = POLISH_FIRST_NAMES.has(g) && !isFirstNameGenitive(g);
+  if (nomF && nomG) {
+    const femF = !isMaleLemma(f);
+    // „Jezus, Maria, Józef” w wykrzyknieniu
+    if (femF && /[^aeiouyąęó]$/.test(g) && !(f === 'maria' && g === 'józef')) return true;
+    if (!isDiminutiveName(f) && isDiminutiveName(g) && femF === !isMaleLemma(g)) return true;
+    return false;
+  }
+  // „po Stefanie Maju”: miejscownik męskiego imienia i forma na -u, która jest tylko formą imienia żeńskiego
+  if (!nomF && /(?:ie|u)$/.test(f) && /u$/.test(g) && !nomG) {
+    const lf = firstNameLemmas(f);
+    // wołacz imienia żeńskiego na -u („Maju”, „Kasiu”): -u w miejsce -a
+    const fem = `${g.slice(0, -1)}a`;
+    const lg = [...firstNameLemmas(g), ...(POLISH_FIRST_NAMES.has(fem) ? [fem] : [])];
+    if (lf.length && lf.every(isMaleLemma) && lg.length && lg.every((l) => !isMaleLemma(l))) return true;
+  }
+  return false;
+}
 function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, words: string[], parts: string[], start: number, k: number, at: number): string | null {
   const f = words[start].toLowerCase();
   const g = words[k - 1].toLowerCase();
@@ -570,7 +612,9 @@ function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, wor
   const genSurname =
     (nomF || obliqueF || (genF && (anchored || roleGen || genFree))) && isMaleFirstNameGenitive(g) && !POLISH_FIRST_NAMES.has(g);
   const romanAfter = /^[ \t]+[IVX]{1,4}(?!\p{L})/u.test(ctx.text.slice(offset + m.length, offset + m.length + 8));
-  if (!capAfter && !romanAfter && (obliqueHomo || femOblNom || genSurname)) return maskWordRange(ctx, parts, start, k - 1, words[k - 1]);
+  // „Ewa, Adam i Kain” w zdaniu o postaciach biblijnych to dwa imiona
+  const twoNamesAreOnePerson = k - start === 2 && cannotBeTwoGivenNames(f, g) && !inBiblicalSentence(ctx.text, at);
+  if (!capAfter && !romanAfter && (obliqueHomo || femOblNom || genSurname || twoNamesAreOnePerson)) return maskWordRange(ctx, parts, start, k - 1, words[k - 1]);
   return null;
 }
 /**

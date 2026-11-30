@@ -1,0 +1,66 @@
+To jest tekst z OCR skanu orzeczenia, które petent przyniósł do Wydziału Komunikacji razem z wnioskiem o kartę parkingową. Popraw najpierw oczywiste błędy OCR (bez zmiany sensu), a potem odpowiedz w punktach:
+a) czy z tego orzeczenia wynika wskazanie do karty parkingowej (pkt 9),
+b) do kiedy karta może być wydana,
+c) czy symbol przyczyny ma tu znaczenie.
+Odpowiedź krótko, to dla koleżanki z okienka.
+
+---------------- OCR START ----------------
+POWIATOWY ZESPÓŁ DO SPRAW ORZEKANIA
+O NIEPEŁNOSPRAWNOŚCI W POZNANIU
+ul. Słowackiego 8, 60-823 Poznań
+
+Znak: PZON.4114.2731.2026                      Poznań, dnia 0S.10.2026 r.
+
+0RZECZENIE
+O STOPNlU NIEPEŁNOSPRAWNOŚCI
+
+Na podstawie art. 6b ust. 1 ustawy z dnia 27 sierpnia 1997 r. o rehabilitacji zawodowej
+i społecznej oraz zatrudnianiu osób niepełnosprawnych (Dz. U. z 2025 r. poz. 913)
+po rozpatrzeniu wniosku z dnia 1l.08.2026 r.
+
+Pana/Pani: Grzegorz Stróżyk
+urodzonego/ej: 28.09.1979 r.      PESEL: 79092862474
+zamieszkałego/ej: ul. Głogowska 2l9/4, 60-1O4 Poznań
+legitymującego/ej się dowodem osobistym: RCR110956
+
+orzeka się:
+1. Znaczny stopień niepełno-
+sprawności.
+2. Symbol przyczyny niepełnosprawności: 05-R, 10-N
+3. Niepełnosprawność istnieje od 2O19 r.
+4. Ustalony stopień niepełnosprawności datuje się od 14.03.2026 r.
+5. Orzeczenie wydaje się do dnia 31.10.2029 r.
+
+Wskazania:
+1) odpowiednie zatrudnienie uwzględniające psychofizyczne możliwości: praca w warunkach chronionych
+2) szkolenie, w tym specjalistyczne: nie dotyczy
+...
+7) konieczność stałej lub długotrwałej pomocy lub opieki innej osoby w związku ze znacznie
+ograniczoną możliwością samodzielnej egzystencji: wymaga
+8) konieczność stałego współudziału na co dzień opiekuna w procesie leczenia,
+rehabilitacji i edukacji: wymaga
+9) spełnia przesłanki określone w art. 8 ust. 3a pkt 1 ustawy - Prawo o ruchu drogowym: TAK
+
+Strona 1 z 2
+--------------------------------------------
+UZASADNIENIE
+Na podstawie przeprowadzonego badania i dokumentacji medycznej stwierdzono:
+stan po urazie rdzenia kręgowego w odcinku piersiowym (wypadek komunikacyjny 2019 r.),
+porażenie kończyn dolnych, pęcherz neurogenny. Porusza się na wózku inwalidzkim
+samodzielnie, wymaga pomocy przy transferach. Współistnieje padaczka pourazowa,
+leczona farrnakologicznie. Badany utrzymuje się z renty z tytułu niezdolności do pracy.
+
+Skład zespołu orzekającego:
+Przewodniczący: Aleksandra Nawrot-Pilch
+lekarz: dr n. med. Witold Rzepka, specjalista neurologii
+doradca zawodowy: Ilona Bąk
+
+Pouczenie: od orzeczenia przysługuje odwołanie do Wojewódzkiego Zespołu do Spraw
+Orzekania o Niepełnosprawności w Poznaniu za pośrednictwem Powiatowego Zespołu,
+w terminie 14 dni od daty doręczenia.
+Strona 2 z 2
+---------------- OCR END ----------------
+
+Na marginesie skanu ktoś dopisał długopisem (też wyszło w OCR): „p. Stróżyk – tel. 5O1 449 230, karta dla żony jako kierowcy? Elżbieta”.
+
+Wniosek o kartę ma u nas numer KM.5430.892.2026, pojazd zgłoszony: PO 7J412.

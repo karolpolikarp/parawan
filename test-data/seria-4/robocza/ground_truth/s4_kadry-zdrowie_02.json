@@ -1,0 +1,305 @@
+{
+  "id": "s4_kadry-zdrowie_02",
+  "template": "kadry-zdrowie",
+  "title": "Skierowanie na badania okresowe i orzeczenie lekarskie lekarza medycyny pracy",
+  "seed": null,
+  "traps": [
+    "spłaszczony wiersz formularza: imię, PESEL i adres w jednej linii",
+    "nazwisko podhalańskie dwuczłonowe Gąsienica-Sieczka, też z inicjałem imienia",
+    "adres w miejscowości Ząb (zwykłe słowo) bez ulicy",
+    "zdrobnienie imienia (Wojtka) w dopisku kadr",
+    "inicjały kadrowej HDW",
+    "wynik „brak przeciwwskazań” (policy) obok uwag lekarza o chorobach (mask) i niezaznaczonej opcji formularza (keep)",
+    "patron w adresie przychodni (keep)",
+    "nazwisko lekarki Chmiel (zwykłe słowo)"
+  ],
+  "entities": [
+    {
+      "text": "Powiatowy Zarząd Dróg w Nowym Targu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "pracodawca",
+      "count": 3
+    },
+    {
+      "text": "ul. Ludźmierska 29",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "34-400",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "kod pracodawcy i przychodni",
+      "count": 2
+    },
+    {
+      "text": "Nowy Targ",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 4
+    },
+    {
+      "text": "7356120755",
+      "type": "NIP_COMPANY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "168614855",
+      "type": "REGON_COMPANY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "18 266 31 40",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sekretariat@pzd-nowytarg.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PZD.K.1121.57.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 229 § 4a",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wojciech Gąsienica-Sieczka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "79110281412",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "w spłaszczonym wierszu i w orzeczeniu",
+      "count": 2
+    },
+    {
+      "text": "Ząb 214",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy, nazwa wsi to zwykłe słowo",
+      "count": 2
+    },
+    {
+      "text": "34-424",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Szaflary",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "operator koparko-ładowarki / kierowca samochodu ciężarowego",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Obwód Drogowy nr 2 w Szaflarach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "jednostka pracodawcy",
+      "count": 1
+    },
+    {
+      "text": "Halina Dziedzic-Wnuk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "specjalista ds. kadr",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Przychodnia Medycyny Pracy „Podhale-Med” s.c.",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Królowej Jadwigi 12",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w adresie przychodni",
+      "count": 1
+    },
+    {
+      "text": "1877/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "brak przeciwwskazań zdrowotnych do wykonywania pracy na określonym stanowisku",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wynik orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "przeciwwskazania zdrowotne do wykonywania pracy na określonym stanowisku",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "niezaznaczona opcja wzoru orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "w okularach korekcyjnych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wada wzroku",
+      "count": 1
+    },
+    {
+      "text": "kodu 01",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ograniczenia w prawie jazdy (korekcja wzroku)",
+      "count": 1
+    },
+    {
+      "text": "Nadciśnienie tętnicze wyrównane farmakologicznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przewlekła choroba obturacyjna nie stwierdzona",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wynik ujemny",
+      "count": 1
+    },
+    {
+      "text": "spirometria w normie",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wynik prawidłowy",
+      "count": 1
+    },
+    {
+      "text": "Ubytek słuchu odbiorczy obustronny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "praca wyłącznie w ochronnikach słuchu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ograniczenie wynikające ze stanu zdrowia",
+      "count": 1
+    },
+    {
+      "text": "Konsultacja okulistyczna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Marta Kluska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz konsultant",
+      "count": 1
+    },
+    {
+      "text": "Małopolskiego Ośrodka Medycyny Pracy w Krakowie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Chmiel",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz medycyny pracy; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "8446412",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer prawa wykonywania zawodu lekarza",
+      "count": 1
+    },
+    {
+      "text": "W. Gąsienica-Sieczka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inicjał imienia z nazwiskiem w potwierdzeniu odbioru",
+      "count": 1
+    },
+    {
+      "text": "Wojtka",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia",
+      "count": 1
+    },
+    {
+      "text": "HDW",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "inicjały kadrowej",
+      "count": 1
+    },
+    {
+      "text": "Kodeks pracy",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "badanie audiometryczne kontrolne",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "badanie zlecone z powodu ubytku słuchu",
+      "count": 1
+    }
+  ]
+}

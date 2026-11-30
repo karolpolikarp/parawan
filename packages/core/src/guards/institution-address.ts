@@ -105,7 +105,10 @@ const WEAK_HEADS = new Set<string>(
     // Centrum, przedsiębiorstwo, dom i agencja („Powiatowe Centrum Pomocy Rodzinie”, „Przedsiębiorstwo
     // Gospodarki Komunalnej”, „Dom Pomocy Społecznej”) we wszystkich przypadkach.
     'centrum przedsiębiorstwo przedsiębiorstwa przedsiębiorstwu przedsiębiorstwem przedsiębiorstwie ' +
-    'dom domu domowi domem agencja agencji agencją agencję'
+    'dom domu domowi domem agencja agencji agencją agencję ' +
+    // Jednostka terenowa ośrodka czy biblioteki („Filia nr 3”, „Placówka nr 2”): sama nazwa nie mówi,
+    // czyja, więc jak inne słabe człony wymaga znacznika (numeru, przymiotnika organu, miejscowości).
+    'filia filii filię filią placówka placówki placówce placówkę placówką'
   ).split(' '),
 );
 // Słabe człony, którymi zwykle zaczyna się nazwa działalności osoby („Zakład Fryzjerski w Kole”,
@@ -122,7 +125,7 @@ const BUSINESS_WEAK_HEADS = new Set<string>(
 // organu prowadzącego, SP ZOZ, uczelnia, ośrodek pomocy społecznej. „Niepubliczne”
 // się nie liczy (przed znacznikiem nie może stać litera). Bez względu na wielkość liter: nagłówek
 // bywa pisany wersalikami („SZKOŁA PODSTAWOWA NR 5”) albo z „Nr”.
-const PUBLIC_ADJ = String.raw`(?:Publiczn|Miejsk|Gminn|Powiatow|Wojewódzk|Samodzieln|Państwow|Narodow|Badawcz)\p{L}*`;
+const PUBLIC_ADJ = String.raw`(?:Publiczn|Miejsk|Gminn|Powiatow|Wojewódzk|Samodzieln|Państwow|Narodow|Badawcz|Środowiskow)\p{L}*`;
 const RE_PUBLIC_ADJ_WORD = new RegExp(`^${PUBLIC_ADJ}$`, 'u');
 // Forma spółki prawa handlowego („Miejskie Przedsiębiorstwo Komunikacyjne sp. z o.o.”, „Wodociągi
 // Miejskie S.A.”): numer i adres spółki to nie dane osoby fizycznej.
@@ -134,8 +137,9 @@ const PLACE_MARKER = String.raw`we?[ \t]+\p{Lu}`;
 const markerRe = (alts: string[]): RegExp => new RegExp(String.raw`(?<![\p{L}.])(?:${alts.join('|')})`, 'iu');
 // Pełny znacznik; bez miejscowości po „w” dla członów działalności (BUSINESS_WEAK_HEADS) i numerów
 // podmiotu (NIP, REGON firmy osoby to jej dane). „Niepubliczny Zakład Opieki Zdrowotnej”, „Prywatne
-// Przedszkole”: placówka prywatna, często działalność osoby, więc forma spółki ani dziedzina usługi
-// jej nie upubliczniają.
+// Przedszkole”: placówka prywatna, często działalność osoby, więc dziedzina usługi ani spółka cywilna
+// („s.c.”, wspólnicy to osoby fizyczne) jej nie upubliczniają. Spółka kapitałowa („sp. z o.o.”,
+// „S.A.”) to osoba prawna, więc jej adres i numery nie są danymi osoby także przy „Niepubliczny”.
 const RE_PUBLIC_MARKER = markerRe([PLACE_MARKER, PUBLIC_MARKER_BASE, COMPANY_FORM]);
 const RE_PUBLIC_MARKER_NON_PUBLIC = markerRe([PLACE_MARKER, PUBLIC_MARKER_BASE]);
 const RE_PUBLIC_MARKER_STRICT = markerRe([PUBLIC_MARKER_BASE, COMPANY_FORM]);
@@ -165,6 +169,10 @@ const RE_PUBLIC_DOMAIN = new RegExp(
   String.raw`^(?:Gospodarki[ \t]+(?:Komunalnej|Mieszkaniowej|Lokalowej|Nieruchomościami|Wodnej)|` +
     String.raw`Ubezpiecze(?:ń[ \t]+Społecznych|nia[ \t]+Społecznego)|Pomocy[ \t]+Rodzinie|Wodociągów[ \t]+i[ \t]+Kanalizacji|` +
     String.raw`Energetyki[ \t]+Cieplnej|Sportu[ \t]+i[ \t]+Rekreacji|Oczyszczania[ \t]+Miasta|` +
+    // Jednostki z ustaw o samorządzie, pomocy społecznej i rehabilitacji: centrum usług wspólnych
+    // i społecznych, ośrodek interwencji kryzysowej, zespół do spraw orzekania o niepełnosprawności.
+    String.raw`Usług[ \t]+(?:Wspólnych|Społecznych)|Interwencji[ \t]+Kryzysowej|` +
+    String.raw`(?:do[ \t]+)?Spraw[ \t]+Orzekania[ \t]+o[ \t]+Niepełnosprawności|` +
     String.raw`Komunaln(?:y|a|e|ego|ej|emu|ym))(?![\p{L}])${NAME_END}`,
   'iu',
 );
@@ -181,9 +189,11 @@ function publicDomain(ws: string[]): boolean {
   }
   return false;
 }
+const RE_LEGAL_PERSON_FORM = new RegExp(String.raw`(?<![\p{L}.])(?:${COMPANY_FORM})`, 'u');
 function publicMarker(s: string, strict: boolean): boolean {
   const nonPublic = RE_NON_PUBLIC.test(s);
   if (!nonPublic && publicDomain(s.split(/[ \t]+/))) return true;
+  if (nonPublic && RE_LEGAL_PERSON_FORM.test(s)) return true;
   if (strict) return (nonPublic ? RE_PUBLIC_MARKER_STRICT_NON_PUBLIC : RE_PUBLIC_MARKER_STRICT).test(s);
   return (nonPublic ? RE_PUBLIC_MARKER_NON_PUBLIC : RE_PUBLIC_MARKER).test(s);
 }
@@ -213,6 +223,44 @@ const OFFICE_ACRONYMS = new Set<string>(
     'umk uam uw uj uwm ue awf asp'
   ).split(' '),
 );
+// Skróty jednostek publicznych, którymi zaczyna się nazwa w notatce czy w nawiasie („MOPS Pruszków”,
+// „PPP w Pruszkowie”, „MOPR Lublin”, „GOPS”). Bez zarządców lokali (ZGM, ZBK, TBS, MZBM) i bez DPS:
+// adres przy nich bywa mieszkaniem najemcy albo mieszkańca domu pomocy (tak jak RE_DWELLING_UNIT).
+const PUBLIC_UNIT_ACRONYMS = new Set<string>(
+  (
+    'zus krus nfz mops gops mgops ops mopr pcpr pup wup psse wsse pip us um ug umig uw kpp kmp kwp ' +
+    'ppp sds pzon mzon gkrpa mgkrpa cuw oik'
+  ).split(' '),
+);
+/** Czy nazwa to skrót jednostki publicznej, sam albo z miejscowością („MOPS Pruszków”, „PPP
+ *  w Pruszkowie”) lub numerem („PPP nr 2”)? Skrót pisany wersalikami, miejscowość ze słownika albo
+ *  po „w”, bez imienia. */
+function acronymName(ws: string[]): boolean {
+  const a = ws[0].replace(/[,.;]+$/u, '');
+  if (!/^\p{Lu}{2,6}$/u.test(a) || !PUBLIC_UNIT_ACRONYMS.has(a.toLowerCase())) return false;
+  const rest = ws.slice(1).map((w) => w.replace(/[,.;]+$/u, ''));
+  if (rest.length === 0) return true;
+  if (rest.length > 4 || hasFirstName(rest)) return false;
+  if (/^we?$/iu.test(rest[0])) return rest.length > 1 && rest.slice(1).every((w) => /^\p{Lu}\p{Ll}/u.test(w) || w === 'nad' || w === 'pod');
+  if (/^nr$/iu.test(rest[0])) {
+    if (rest.length < 2 || !/^\d{1,3}$/u.test(rest[1])) return false;
+    // Numer z miejscowością po „w” („PPP nr 2 w Lublinie”).
+    return rest.length === 2 || (rest.length >= 4 && /^we?$/iu.test(rest[2]) && rest.slice(3).every((w) => /^\p{Lu}\p{Ll}/u.test(w)));
+  }
+  return rest.length <= 2 && (POLISH_CITIES.has(rest.join(' ').toLowerCase()) || MULTIWORD_CITIES.has(rest.join(' ').toLowerCase()));
+}
+// Tytuł patrona po „im.” („im. św. Brata Alberta”, „im. ks. Jana Twardowskiego”, „im. dr. Aleksandra
+// Majkowskiego”): wyraz z małej litery w nazwie, a imię za nim to patron, nie osoba.
+const PATRON_TITLES = new Set<string>('św. ks. bł. dr dr. gen. prof. kard. bp abp o. s. płk. mjr. kpt. hetm. marsz. kmdr. adm.'.split(' '));
+/** Czy wyraz na pozycji `i` stoi w ciągu patrona: tuż po „im.”/„imienia” albo po tytule za nim? */
+function inPatron(ws: string[], i: number): boolean {
+  for (let k = i - 1; k >= 0 && k >= i - 3; k--) {
+    const w = ws[k].toLowerCase();
+    if (w === 'im.' || w === 'imienia') return true;
+    if (!PATRON_TITLES.has(w)) return false;
+  }
+  return false;
+}
 // Pospolite dopełniacze liczby mnogiej zakończone spółgłoską („Dział Kadr i Płac”, „Zarząd Dróg”):
 // koniec nazwy rodzajowej, nie nazwisko w mianowniku.
 const GENITIVE_PLURAL_TAILS = new Set<string>(
@@ -262,7 +310,8 @@ function ownerTail(ws: string[], strong: boolean): boolean {
   const letters = words.filter((w) => /\p{L}/u.test(w));
   const allCaps = letters.length >= 2 && letters.every((w) => !/\p{Ll}/u.test(w));
   let end = 1;
-  while (end < raw.length && !NAME_TAIL_STOPS.has(lower[end]) && !/^[„"«]/u.test(raw[end])) end++;
+  // Stopy z kropką („im.”, „ds.”, „sp.”) porównywane z wyrazem przed zdjęciem interpunkcji.
+  while (end < raw.length && !NAME_TAIL_STOPS.has(lower[end]) && !NAME_TAIL_STOPS.has(raw[end].toLowerCase()) && !/^[„"«]/u.test(raw[end])) end++;
   if (end < 2) return false;
   const tail = words[end - 1];
   if (!/^\p{Lu}/u.test(tail) || /\d/u.test(tail)) return false;
@@ -307,8 +356,7 @@ function probeFindsPerson(probe: PersonProbe | undefined, checked: string[], con
  *  „JAN KOWALSKI”)? Bez patrona po „im.” albo po liczbie („im. Jana Pawła II”, „3 Maja”). */
 function hasFirstName(ws: string[]): boolean {
   return ws.some((w, i) => {
-    const prev = (ws[i - 1] ?? '').toLowerCase();
-    if (prev === 'im.' || prev === 'imienia' || /^\d/u.test(prev)) return false;
+    if (inPatron(ws, i) || /^\d/u.test(ws[i - 1] ?? '')) return false;
     return /^\p{Lu}/u.test(w) && POLISH_FIRST_NAMES.has(w.replace(/[,.;]+$/u, '').toLowerCase());
   });
 }
@@ -357,8 +405,12 @@ export function institutionNameLevel(line: string, party = false, strictMarker =
   return r;
 }
 const nameLevelMemo = new Map<string, NameLevel>();
+// Błędy OCR w nagłówku skanu: zero zamiast „O” na początku wyrazu („0ddział”), jedynka albo kreska
+// zamiast „l” między literami („Wydzia1”). Poprawka tylko do oceny nazwy, tekst zostaje bez zmian.
+const RE_OCR_ZERO = /(?<![\p{L}\d])0(?=\p{L}{2})/gu;
+const RE_OCR_ONE = /(?<=\p{L})[1|](?=\p{L})/gu;
 function institutionNameLevelNow(line: string, party: boolean, strictMarker: boolean): NameLevel {
-  const s = line.trim().replace(RE_CITY_MASK, 'Miejscowość');
+  const s = line.trim().replace(RE_CITY_MASK, 'Miejscowość').replace(RE_OCR_ZERO, 'O').replace(RE_OCR_ONE, 'l');
   if (s.length < 4 || s.length > 100 || !/^\p{Lu}/u.test(s)) return 0;
   if (/[:@[\]]/u.test(s) || RE_RESIDENCE_LABEL.test(s)) return 0;
   const treasury = RE_STATE_TREASURY.exec(s);
@@ -372,6 +424,7 @@ function institutionNameLevelNow(line: string, party: boolean, strictMarker: boo
   // Łącznik wewnątrz wyrazu zostaje („Sąd Rejonowy dla Łodzi-Śródmieścia”), osobny myślnik nie.
   if (/[:@[\]]|(?<!\p{L})-|-(?!\p{L})/u.test(s) || RE_RESIDENCE_LABEL.test(s)) return 0;
   const ws = s.split(/[ \t]+/);
+  if (acronymName(ws)) return 2;
   const heads = ws
     .slice(0, 3)
     .filter((w) => /^\p{Lu}/u.test(w))
@@ -379,7 +432,7 @@ function institutionNameLevelNow(line: string, party: boolean, strictMarker: boo
   const organ = organLevel(ws);
   const strong = organ === 2 || heads.some((w) => STRONG_HEADS.has(w));
   if (!strong && organ === 0 && !heads.some((w) => WEAK_HEADS.has(w))) return 0;
-  if (ws.some((w) => /^\p{Ll}/u.test(w) && !NAME_LOWER_WORDS.has(w.toLowerCase()))) return 0;
+  if (ws.some((w, i) => /^\p{Ll}/u.test(w) && !NAME_LOWER_WORDS.has(w.toLowerCase()) && !(PATRON_TITLES.has(w.toLowerCase()) && inPatron(ws, i)))) return 0;
   if (hasFirstName(ws) || ownerTail(ws, strong)) return 0;
   if (organ === 1) return 1;
   if (strong) return 2;
@@ -415,6 +468,15 @@ function twoWordNameLine(s: string): boolean {
 }
 // Etykieta adresata w bloku („Dla:”, „Do:”, „Adresat:”): pod nią stoi osoba, której adres się zakrywa.
 const RE_RECIPIENT_LABEL = /^[ \t]*(?:Dla|Do|Adresat\p{L}*|Odbiorc\p{L}*)[ \t]*:/iu;
+/** Czy etykieta adresata zapowiada osobę? Tak, gdy za nią nic nie stoi (osoba w wierszu niżej) albo
+ *  stoi coś innego niż nazwa organu czy instytucji. „Do: Przewodniczący Zespołu Interdyscyplinarnego
+ *  w Gnieźnie” to organ kolegialny, więc adres pod nim to siedziba. */
+function recipientLabelPerson(line: string): boolean {
+  const m = RE_RECIPIENT_LABEL.exec(line);
+  if (!m) return false;
+  const rest = line.slice(m[0].length).trim();
+  return rest === '' || institutionNameLevel(rest) < 2;
+}
 
 /** Czy wiersz nad nazwą instytucji wskazuje, że pod spodem stoi adres osoby: zwrot do adresata,
  *  etykieta zamieszkania, adresu albo adresata, imię i nazwisko (jawne, już zamaskowane albo w samej
@@ -426,7 +488,7 @@ function personLineAbove(line: string | undefined): boolean {
     RE_SALUTATION_LINE.test(s) ||
     RE_RESIDENCE_LABEL.test(s) ||
     RE_PERSON_MASK.test(s) ||
-    RE_RECIPIENT_LABEL.test(s) ||
+    recipientLabelPerson(s) ||
     twoWordNameLine(s) ||
     hasFirstName(s.split(/[ \t]+/))
   );
@@ -460,11 +522,24 @@ function institutionHeaderAbove(t: string, lineStart: number, probe?: PersonProb
   let level = 0;
   while (n < lines.length && n < 4) {
     const l = institutionNameLevel(lines[n]);
-    if (l === 0) break;
+    if (l === 0) {
+      // Nazwa złamana na dwa wiersze, drugi zaczyna się przyimkiem nazwy („POWIATOWY ZESPÓŁ DO SPRAW
+      // ORZEKANIA⏎O NIEPEŁNOSPRAWNOŚCI W POZNANIU”, „Sąd Rejonowy⏎w Lublinie”): ocenia się całość.
+      const joined = n + 1 < lines.length && n + 1 < 4 && RE_NAME_CONTINUATION.test(lines[n]);
+      const merged = joined ? institutionNameLevel(`${lines[n + 1].trim()} ${lines[n].trim()}`) : 0;
+      if (merged === 0) break;
+      level = Math.max(level, merged);
+      n += 2;
+      continue;
+    }
     level = Math.max(level, l);
     n++;
   }
-  if (n === 0 || personLineAbove(lines[n]) || lines.some((l) => RE_RECIPIENT_LABEL.test(l))) return false;
+  if (n === 0 || lines.some(recipientLabelPerson)) return false;
+  // Osoba nad blokiem z jej stanowiskiem i urzędem („Pan⏎Szymon Ogórek⏎Dyrektor Departamentu
+  // Organizacyjnego⏎Urząd Marszałkowski Województwa Opolskiego⏎ul. Piastowska 14”) to adresat w miejscu
+  // pracy, więc adres pod spodem to siedziba. Sonda sprawdza wtedy sam blok nazw.
+  if (personLineAbove(lines[n])) return level === 2 && positionAboveName(lines.slice(0, n)) && !probeFindsPerson(probe, lines.slice(0, n));
   // Nad blokiem stoi sama ulica z numerem albo wiersz z kodem pocztowym: to koniec adresu poprzedniego
   // bloku („Dział Kadr⏎ul. Polna 1⏎Dział Płac⏎ul. Polna 2”), nie osoba. Sonda sprawdza wtedy same
   // nazwy, więc ten sam nagłówek trafia w pamięć sondy zamiast pełnej redakcji przy każdym numerze.
@@ -473,6 +548,22 @@ function institutionHeaderAbove(t: string, lineStart: number, probe?: PersonProb
   if (level < 2 && !(afterAddress && previousBlockStrong(lines, n))) return false;
   if (afterAddress) return !probeFindsPerson(probe, lines.slice(0, n));
   return !probeFindsPerson(probe, lines.slice(0, n + 1), lines[n] === undefined ? undefined : lines[n + 1]);
+}
+
+// Drugi wiersz złamanej nazwy: przyimek albo spójnik nazwy i wyraz z wielkiej litery.
+const RE_NAME_CONTINUATION = /^[ \t]*(?:o|do|dla|w|we|i|oraz|ds\.|z|ze|na)[ \t]+\p{Lu}/iu;
+/** Czy w bloku nazw (od najbliższego adresu) nad nazwą stopnia 2 stoi stanowisko albo organ
+ *  („Dyrektor Departamentu Organizacyjnego”, „Kierownik Referatu”)? Bez jednostek, przy których
+ *  adres bywa mieszkaniem (spółdzielnia, dom pomocy). */
+function positionAboveName(block: string[]): boolean {
+  let name = false;
+  for (const l of block) {
+    const ws = l.trim().split(/[ \t]+/);
+    if (RE_DWELLING_UNIT.test(l)) return false;
+    if (name && organLevel(ws) >= 1) return true;
+    if (institutionNameLevel(l) === 2 && organLevel(ws) === 0) name = true;
+  }
+  return false;
 }
 
 /** Czy nad adresem poprzedniego bloku (wiersze od `n` w górę) stoi nazwa instytucji stopnia 2,
@@ -563,6 +654,8 @@ const SENTENCE_PREPOSITIONS = new Set<string>('pomiędzy między do z ze w we pr
  *  …”); null, gdy odcinek nie ma takiego początku. */
 function nameInSentence(seg: string): string | null {
   const ws = seg.trim().split(/[ \t]+/);
+  // Punktor listy albo myślnik na początku notatki („- zgł. do PPP w Pruszkowie (…)”).
+  while (ws.length > 1 && !/\p{L}/u.test(ws[0])) ws.shift();
   // Przyimek na początku zdania („Pomiędzy Powiatem Bialskim, ul. …”, „Do Urzędu Gminy …”).
   if (ws.length > 1 && SENTENCE_PREPOSITIONS.has(ws[0].toLowerCase()) && /^\p{Lu}/u.test(ws[1])) return ws.slice(1).join(' ');
   // Pierwszy wyraz zdania bywa z wielkiej litery („Pismo skierowano do Urzędu…”).
@@ -575,7 +668,19 @@ function nameInSentence(seg: string): string | null {
   if (ws.slice(lead, i).every((w) => w === 'i' || w === 'oraz')) return null;
   return ws.slice(i).join(' ');
 }
-const RE_INLINE_TAIL = /([,|])[ \t]*$/u;
+/** Nazwa za ostatnim przyimkiem zdania z wyrazem z wielkiej litery za nim („zawarta dnia 4 września
+ *  2026 r. w Jeleśni pomiędzy Gminą Jeleśnia”): gdy pierwszy ciąg wielkich liter to data czy
+ *  miejscowość, a nie nazwa. */
+function nameAfterLastPreposition(seg: string): string | null {
+  const ws = seg.trim().split(/[ \t]+/);
+  for (let i = ws.length - 2; i >= 0; i--) {
+    if (SENTENCE_PREPOSITIONS.has(ws[i].toLowerCase()) && /^\p{Lu}/u.test(ws[i + 1])) return ws.slice(i + 1).join(' ');
+    if (/^\p{Ll}/u.test(ws[i]) && !NAME_LOWER_WORDS.has(ws[i])) break;
+  }
+  return null;
+}
+// Za nazwą przecinek, kreska tabeli albo nawias z samym adresem („PPP w Pruszkowie (ul. Działkowa 41)”).
+const RE_INLINE_TAIL = /([,|(])[ \t]*$/u;
 // Stanowisko urzędnika przed nazwą urzędu, w którym pracuje („inspektor ds. oświaty”, „starszy
 // referent”, „kierownik referatu”, „pracownik socjalny”).
 export const RE_OFFICIAL_ROLE =
@@ -625,6 +730,9 @@ function inlineInstitutionBefore(t: string, from: number, end: number, lineStart
     const seg = segs[k].text;
     const l = institutionNameLevel(seg, false, strict);
     if (l === 2) return l;
+    // Jednostka po myślniku za skrótem albo nazwą urzędu („MOPR Lublin – Dział Pomocy Środowiskowej”).
+    const dash = /[ \t][–-][ \t]/u.exec(seg);
+    if (dash && institutionNameLevel(seg.slice(dash.index + dash[0].length), false, strict) === 2 && institutionNameLevel(seg.slice(0, dash.index)) === 2) return 2;
     const first = seg.trim().split(/[ \t]/, 1)[0].toLowerCase();
     if (!(PARTY_UNITS_NOMINATIVE.has(first) || first === 'skarb') || !representedAfter(t, end, first)) return l;
     const pl = institutionNameLevel(seg, true, strict);
@@ -635,22 +743,29 @@ function inlineInstitutionBefore(t: string, from: number, end: number, lineStart
     j--;
     level = levelOf(j);
   }
-  if (level < 2 && tail[1] === ',') {
+  if (level < 2 && tail[1] !== '|') {
     // Nazwa w zdaniu po wyrazach z małej litery („przekazano do Samodzielnego Publicznego Zakładu
     // Opieki Zdrowotnej w Kole, ul. …”, „umowa zawarta z Gminą Pszczyna, ul. …, NIP …”): siedziba
     // i numer tylko bez osoby w całym zdaniu, przed nazwą i za nią („Jan Kowalski, uczeń Szkoły…, ul. …”).
-    const inSentence = nameInSentence(segs[segs.length - 1].text);
+    const segText = segs[segs.length - 1].text;
+    let inSentence = nameInSentence(segText);
     if (inSentence !== null) {
       // Dopełniacz jednostki samorządu jako strona tylko po „w imieniu” albo „na rzecz” („w imieniu
       // Gminy Miasta Radomia, ul. …”); „mieszkaniec Gminy Kobylnica, ul. …” to adres osoby.
-      const segText = segs[segs.length - 1].text;
-      const onBehalf = RE_ON_BEHALF.test(segText.slice(0, segText.lastIndexOf(inSentence)));
-      if (institutionNameLevel(inSentence, onBehalf, strict) < 2) return false;
+      const behalf = (name: string): boolean => RE_ON_BEHALF.test(segText.slice(0, segText.lastIndexOf(name)));
+      if (institutionNameLevel(inSentence, behalf(inSentence), strict) < 2) {
+        const alt = nameAfterLastPreposition(segText);
+        if (alt === null || institutionNameLevel(alt, behalf(alt), strict) < 2) return false;
+        inSentence = alt;
+      }
       if (tableRowPerson(t, from + segs[segs.length - 1].start, probe, end)) return false;
       const cut = Math.max(sentenceStart(before), before.lastIndexOf(';') + 1, before.lastIndexOf('|') + 1, before.lastIndexOf('\n') + 1);
       const sentence = before.slice(cut);
       if (RE_RESIDENCE_LABEL.test(sentence) || RE_RESIDENT_WORD.test(sentence)) return false;
-      if (personInSentence([sentence, sentenceAfterStreet(t, end)], probe)) return false;
+      // Jednostka samorządu w narzędniku to strona umowy („pomiędzy Gminą Jeleśnia, NIP …, reprezentowaną
+      // przez Wójta – Mariana Pastucha”): osoba dalej w zdaniu to jej reprezentant albo druga strona.
+      const partyUnit = PARTY_UNITS.has(inSentence.split(' ', 1)[0].toLowerCase());
+      if (personInSentence(partyUnit ? [sentence] : [sentence, sentenceAfterStreet(t, end)], probe)) return false;
       return true;
     }
   }
@@ -682,7 +797,7 @@ function inlineInstitutionBefore(t: string, from: number, end: number, lineStart
   if (j === 0) {
     if (!blankBetween(t, lineStart(), from)) return false;
     above = linesAbove(t, lineStart(), 8);
-    if (personLineAbove(above[0]) || above.some((l) => RE_RECIPIENT_LABEL.test(l))) return false;
+    if (personLineAbove(above[0]) || above.some(recipientLabelPerson)) return false;
   }
   return !probeFindsPerson(probe, above[0] === undefined ? [nameText] : [nameText, above[0]], above[1]);
 }
@@ -776,6 +891,27 @@ function seatOfInstitution(t: string, from: number, offset: number, seat: RegExp
   const after = sentenceAfterStreet(t, offset);
   if (personInSentence([after], probe)) return false;
   return linked ? !personInSentence([personParts[1]], probe) : !personInSentence(personParts, probe);
+}
+
+// Jednostka terenowa bez przecinka przed ulicą („Filia ul. Kunickiego 52”).
+const RE_UNIT_BEFORE_STREET = /(?<!\p{L})(?:Filia|Filii|Oddział|Placówka|Delegatura|Ekspozytura)(?:[ \t]+nr[ \t]*\d{1,3})?[ \t]+$/u;
+// „przy” tuż przed ulicą („w Sądzie Rejonowym we Wrocławiu przy ul. Świdnickiej 12”).
+const RE_NEAR_BEFORE_STREET = /(?<!\p{L})przy[ \t]+$/gu;
+// Jednostki, przy których adres bywa mieszkaniem: spółdzielnia, dom pomocy, dom studenta, bursa.
+const RE_DWELLING_UNIT = /(?<!\p{L})(?:spółdziel|dom|domu|domem|bursa|bursie|internat|akademik|hostel|schronisk)\p{L}*/iu;
+/** Czy ulica po „przy” należy do urzędu albo sądu nazwanego tuż przed „przy” w tym samym zdaniu?
+ *  Tylko nazwa stopnia 2 z mocnym członem (urząd, sąd, wydział, komenda), bez jednostek mieszkalnych
+ *  i bez osoby czy etykiety zamieszkania w zdaniu („Jan Kowalski mieszka przy ul. …” zostaje zakryte). */
+function officeNearStreet(t: string, from: number, offset: number, at: number, probe?: PersonProbe): boolean {
+  const before = t.slice(Math.max(from, at - 120), at);
+  const cut = Math.max(sentenceStart(before), before.lastIndexOf(';') + 1, before.lastIndexOf('(') + 1, before.lastIndexOf('\n') + 1, before.lastIndexOf(',') + 1);
+  const seg = before.slice(cut).trim();
+  const name = nameInSentence(seg) ?? seg;
+  const ws = name.split(/[ \t]+/);
+  if (institutionNameLevel(name) !== 2 || !strongName(ws) || RE_DWELLING_UNIT.test(name)) return false;
+  const sentence = before.slice(sentenceStart(before));
+  if (RE_RESIDENCE_LABEL.test(sentence) || RE_RESIDENT_WORD.test(sentence)) return false;
+  return !personInSentence([sentence, sentenceAfterStreet(t, offset)], probe);
 }
 
 /** Początek ostatniego zdania w odcinku (0, gdy w odcinku nie ma granicy zdania). */
@@ -901,9 +1037,19 @@ function institutionStreetNow(t: string, offset: number, probe?: PersonProbe): b
   if (comma >= 0 && RE_FLAT_UNIT_AFTER_COMMA.test(seg.slice(comma + 1))) return false;
   // Pusty początek wiersza liczony od prawdziwego początku wiersza, nie od okna.
   if (blankBetween(t, from, offset) && blankBetween(t, lineStart(), from)) return institutionHeaderAbove(t, lineStart(), probe);
+  // Jednostka terenowa tuż przed ulicą („Filia ul. Kunickiego 52”, „Oddział nr 2 ul. …”): ulica należy
+  // do nazwy przed nią, w nagłówku nad wierszem albo przed przecinkiem.
+  const unit = RE_UNIT_BEFORE_STREET.exec(t.slice(from, offset));
+  if (unit) {
+    const at = from + unit.index;
+    if (blankBetween(t, from, at) && blankBetween(t, lineStart(), from)) return institutionHeaderAbove(t, lineStart(), probe);
+    return inlineInstitutionBefore(t, from, at, lineStart, probe, true);
+  }
   if (execTail(RE_ROOM_IN_BUILDING, t, from, offset)) return true;
   const seat = execTail(RE_SEAT_BEFORE_STREET, t, from, offset);
   if (seat) return seatOfInstitution(t, from, offset, seat, probe);
+  const near = execTail(RE_NEAR_BEFORE_STREET, t, from, offset);
+  if (near) return officeNearStreet(t, from, offset, near.index, probe);
   // Za przecinkiem siedzibę daje tylko nazwa stopnia 2 („Szkoła Jazdy Lis, ul. Lipowa 8” to firma).
   return inlineInstitutionBefore(t, from, offset, lineStart, probe, true);
 }
@@ -915,7 +1061,8 @@ const STREET_TITLE = String.raw`(?:gen|ks|św|kard|marsz|prof|dr|bp|abp|płk|pp�
  *  „3 Maja”, „gen. Władysława Andersa”, „św. Jana”) i numer, ewentualnie drugi po ukośniku, łączniku
  *  albo półpauzie („Koraszewskiego 7–9”). Rynek bez skrótu ulicy („Rynek 1”, „Rynek Główny 12”) też:
  *  tak zapisuje się adres ratusza w setkach gmin. */
-const HOUSE_NO_SRC = String.raw`\d+[a-zA-Z]?(?:[ \t]*[/–-][ \t]*\d+[a-zA-Z]?)?(?![\d\p{L}])`;
+// Numer ze skanu z samych liter OCR („ul. Gminna l,”, „lO”) tylko tuż przed przecinkiem albo końcem wiersza.
+const HOUSE_NO_SRC = String.raw`(?:\d+|[lO][\dlO]{0,3}(?=[ \t]*(?:,|\r?\n|\r?$)))[a-zA-Z]?(?:[ \t]*[/–-][ \t]*\d+[a-zA-Z]?)?(?![\d\p{L}])`;
 export const STREET_SRC = String.raw`(?<!\p{L})(?:(?:[Uu]l\.|[Aa]l\.|[Pp]l\.|[Oo]s\.|(?:[Uu]lica|[Aa]lej[ae]|[Pp]lac|[Oo]siedle)(?!\p{L}))[ \t]*(?:\d+[ \t]+|${STREET_TITLE}[ \t]*)?\p{Lu}[^\n,:;()]{0,60}?[ \t]${HOUSE_NO_SRC}|Rynek(?:[ \t]+\p{Lu}\p{Ll}+){0,2}[ \t]+${HOUSE_NO_SRC})`;
 // Ulica z numerem od pozycji (do odcięcia jej od reszty zdania za siedzibą).
 const RE_STREET_AT = new RegExp(STREET_SRC, 'uy');
@@ -962,10 +1109,50 @@ function institutionPostalNow(t: string, offset: number, probe?: PersonProbe): b
         prevStart = streetStart;
       }
     }
-    return !!m && institutionStreetAt(t, prevStart + m.index + m[0].indexOf(m[1]), probe);
+    if (m) return institutionStreetAt(t, prevStart + m.index + m[0].indexOf(m[1]), probe);
+    const village = RE_VILLAGE_LINE.exec(t.slice(prevStart, lineStart - 1));
+    return !!village && institutionVillageAt(t, prevStart + village.index + village[0].indexOf(village[1]), village[1], probe);
   }
   const m = execTail(RE_STREET_BEFORE_POSTAL_INLINE, t, win.from, offset);
-  return !!m && localitySegment(m[2], probe) && institutionStreetAt(t, m.index + m[0].indexOf(m[1]), probe);
+  if (m) return localitySegment(m[2], probe) && institutionStreetAt(t, m.index + m[0].indexOf(m[1]), probe);
+  const village = execTail(RE_VILLAGE_BEFORE_POSTAL_INLINE, t, win.from, offset);
+  return !!village && institutionVillageAt(t, village.index, village[1], probe);
+}
+
+// Adres we wsi bez ulicy: miejscowość i numer domu przed kodem („Gołcza 80, 32-075 Gołcza”).
+const VILLAGE_SRC = String.raw`(?<![\p{L}\d.])(\p{Lu}\p{Ll}+(?:[ \t]+\p{Lu}\p{Ll}+)?)[ \t]+\d{1,4}[a-zA-Z]?(?![\d\p{L}/])`;
+const RE_VILLAGE_BEFORE_POSTAL_INLINE = new RegExp(String.raw`${VILLAGE_SRC}[ \t]*,[ \t]*$`, 'gu');
+const RE_VILLAGE_LINE = new RegExp(String.raw`^[ \t]*${VILLAGE_SRC}[ \t]*,?[ \t]*\r?$`, 'u');
+/** Adres we wsi przed kodem pocztowym, w tym samym wierszu albo w wierszu nad kodem: grupa 1 to
+ *  miejscowość, grupa 2 kod. Przebieg ochrony siedzib (address.ts) zabezpiecza nim miejscowość
+ *  z numerem, gdy kod uznano za siedzibę. */
+export const RE_VILLAGE_BEFORE_POSTAL = new RegExp(String.raw`${VILLAGE_SRC}[ \t]*,?[ \t]*(?:\r?\n[ \t]*)?(\d{2}-\d{3})(?![\d-])`, 'gu');
+// Miejscowość w roli miejsca w nazwie urzędu nad adresem albo przed nim („Gminny Ośrodek Pomocy
+// Społecznej w Gołczy”, „Urząd Gminy Czarna”, „WÓJT GMINY GOŁCZA”, „Szkoła … w Płonce Kościelnej”).
+const RE_PLACE_IN_NAME = /(?<!\p{L})(?:w|we|gmin\p{L}*|miast\p{L}*|wójt\p{L}*|sołectw\p{L}*)[ \t]+(\p{Lu}\p{L}+(?:[ \t]+\p{Lu}\p{L}+)?)/giu;
+/** Ta sama nazwa z końcówką odmiany („Gołcza”, „w Gołczy”; „Płonka”, „w Płonce”). */
+function samePlaceWord(a: string, b: string): boolean {
+  const x = a.toLowerCase();
+  const y = b.toLowerCase();
+  if (x === y) return true;
+  let cp = 0;
+  while (cp < x.length && cp < y.length && x[cp] === y[cp]) cp++;
+  return cp >= 4 && cp >= Math.min(x.length, y.length) - 2;
+}
+/** Czy adres wiejski (miejscowość z numerem na pozycji `at`) to siedziba instytucji: ta sama
+ *  miejscowość stoi w nazwie urzędu w nagłówku nad adresem albo przed nim w wierszu, a strażnik siedziby
+ *  przyjmuje go tak jak ulicę (nagłówek albo nazwa przed przecinkiem, bez osoby i etykiety zamieszkania). */
+function institutionVillageAt(t: string, at: number, village: string, probe?: PersonProbe): boolean {
+  const ls = t.lastIndexOf('\n', at - 1) + 1;
+  const ctx = `${linesAbove(t, ls, 4).join('\n')}\n${t.slice(Math.max(ls, at - 160), at)}`;
+  const vw = village.split(/[ \t]+/);
+  let same = false;
+  RE_PLACE_IN_NAME.lastIndex = 0;
+  for (let p = RE_PLACE_IN_NAME.exec(ctx); p && !same; p = RE_PLACE_IN_NAME.exec(ctx)) {
+    const pw = p[1].split(/[ \t]+/).slice(0, vw.length);
+    same = pw.length === vw.length && vw.every((w, i) => samePlaceWord(w, pw[i]));
+  }
+  return same && institutionStreetAt(t, at, probe);
 }
 
 // Etykieta numeru podmiotu tuż przed numerem („NIP 3871652842”, „REGON: 672556487”).

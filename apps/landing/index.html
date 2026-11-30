@@ -10,7 +10,7 @@
     <title>Parawan: anonimizacja polskich danych osobowych offline</title>
     <meta
       name="description"
-      content="Parawan zasłania polskie dane osobowe (PESEL, NIP, numer KSeF, e-mail, adres i 24 innych typów), zanim tekst trafi do czatu AI. Jeden plik HTML, działa w przeglądarce bez internetu."
+      content="Parawan zasłania polskie dane osobowe (PESEL, NIP, numer KSeF, e-mail, adres i 25 innych typów), zanim tekst trafi do czatu AI. Jeden plik HTML, działa w przeglądarce bez internetu."
     />
     <link rel="canonical" href="https://parawan.karolwilczynski.com/" />
     <meta property="og:title" content="Parawan zasłania dane osobowe, zanim tekst trafi do czatu AI" />
@@ -31,7 +31,7 @@
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Parawan",
-        "description": "Anonimizator polskich danych osobowych w jednym pliku HTML. Rozpoznaje 29 typów danych regułami, słownikami i sumami kontrolnymi, bez modelu AI, i działa w przeglądarce bez internetu.",
+        "description": "Anonimizator polskich danych osobowych w jednym pliku HTML. Rozpoznaje 30 typów danych regułami, słownikami i sumami kontrolnymi, bez modelu AI, i działa w przeglądarce bez internetu.",
         "url": "https://parawan.karolwilczynski.com/",
         "downloadUrl": "https://github.com/karolpolikarp/parawan/releases/latest/download/Parawan.html",
         "applicationCategory": "UtilitiesApplication",
@@ -229,7 +229,7 @@
       <section class="typy pasmo ziarno" id="typy">
         <div class="wrap">
           <div class="typy-glowa">
-            <h2>29 typów polskich danych w 5 kategoriach</h2>
+            <h2>30 typów polskich danych w 5 kategoriach</h2>
             <p>Parawan <strong>nie używa modelu AI</strong>. O każdym fragmencie rozstrzyga reguła, słownik albo suma kontrolna, więc <mark class="zak">ten sam tekst zawsze daje ten sam wynik</mark>. W pobranym pliku da się wyłączyć typy, których nie trzeba zasłaniać.</p>
           </div>
           <!--IL:KABINY-->
@@ -241,7 +241,7 @@
                 <tr role="row"><th scope="row" role="rowheader" class="c-fin"><span class="leg-z" aria-hidden="true"></span><span class="tl ct-fin">Finanse · 2</span></th><td class="wz" role="cell"><mark class="pii pii-fin">[NR-KONTA]</mark></td><td role="cell"><span class="chip-t ct-fin">IBAN / nr konta</span>, <span class="chip-t ct-fin">nr karty płatniczej</span></td></tr>
                 <tr role="row"><th scope="row" role="rowheader" class="c-contact"><span class="leg-z" aria-hidden="true"></span><span class="tl ct-contact">Kontakt · 2</span></th><td class="wz" role="cell"><mark class="pii pii-contact">[EMAIL]</mark></td><td role="cell"><span class="chip-t ct-contact">e-mail</span>, <span class="chip-t ct-contact">telefon</span></td></tr>
                 <tr role="row"><th scope="row" role="rowheader" class="c-place"><span class="leg-z" aria-hidden="true"></span><span class="tl ct-place">Adres · 3</span></th><td class="wz" role="cell"><mark class="pii pii-place">[ADRES]</mark></td><td role="cell"><span class="chip-t ct-place">adres</span>, <span class="chip-t ct-place">kod pocztowy</span>, <span class="chip-t ct-place">miejscowość</span></td></tr>
-                <tr role="row"><th scope="row" role="rowheader" class="c-person"><span class="leg-z" aria-hidden="true"></span><span class="tl ct-person">Osoby · 3</span></th><td class="wz" role="cell"><mark class="pii pii-person">[IMIĘ I NAZWISKO]</mark></td><td role="cell"><span class="chip-t ct-person">imię i nazwisko</span>, <span class="chip-t ct-person">data urodzenia</span>, <span class="chip-t ct-person">dane o zdrowiu</span></td></tr>
+                <tr role="row"><th scope="row" role="rowheader" class="c-person"><span class="leg-z" aria-hidden="true"></span><span class="tl ct-person">Osoby · 4</span></th><td class="wz" role="cell"><mark class="pii pii-person">[IMIĘ I NAZWISKO]</mark></td><td role="cell"><span class="chip-t ct-person">imię i nazwisko</span>, <span class="chip-t ct-person">data urodzenia</span>, <span class="chip-t ct-person">dane o zdrowiu</span>, <span class="chip-t ct-person">dane szczególne</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -270,6 +270,7 @@
                     <h3>Słowo obok numeru</h3>
                     <p><span class="ty c-ident">Numer paszportu</span> łatwo pomylić z kodem produktu, a <span class="ty c-person">datę urodzenia</span> ze zwykłą datą. Te i kilka innych typów Parawan zasłania, <strong>gdy obok stoi słowo</strong>, które je zapowiada: „paszport”, „KRS”, „prawo jazdy”, „nr rej.”, „Login:”, „ur.”. Numer uprawnień zawodowych rozpoznaje po „PWZ” albo „radca prawny”, numer karty pobytu po „karta pobytu”, a numer aktu stanu cywilnego po „akt małżeństwa nr”. Znak sprawy rozpoznaje po „sygn.” lub „Sygn. akt” przed numerem albo po urzędowym układzie, np. <span class="nw">OR-II.1431.12.2024</span>.</p>
                     <p><span class="ty c-person">Dane o zdrowiu</span> znikają po „Rozpoznanie:” i „Leki:” w karcie, kod ICD-10 po „rozpoznanie” albo „ICD-10”, a lek razem z dawką. Nazwę choroby czy urazu, także spoza listy, Parawan zasłania po słowie rozpoznania („rozpoznano”, „ma rozpoznane”) albo przy konkretnej osobie. Przepis i nazwa szkoły zostają.</p>
+                    <p><span class="ty c-person">Dane szczególne</span>, czyli karalność, procedura „Niebieskie Karty”, ubezwłasnowolnienie, wyznanie, orientacja i związek zawodowy, znikają tylko jako fakt o konkretnej osobie: „odbywa karę pozbawienia wolności”, „jest wyznania prawosławnego”. Przepis, statystyka i nazwa zakładu karnego zostają.</p>
                   </div>
                   <div class="para">
                     <dl>
@@ -367,27 +368,27 @@ npm run build -w anonimizator-web</code></pre>
         <div class="wrap">
           <h2>Zmierzona skuteczność</h2>
           <div class="wynik-glowny">
-            <p class="duza"><span class="duza-l">98,8%</span> <span class="duza-o">danych do zasłonięcia trafiło za parawan</span></p>
-            <p class="duza-pod">Pomiar na 854 syntetycznych zdaniach. Każdy pasek poniżej to jeden z 1200 fragmentów, które w pomiarze miały zniknąć.</p>
+            <p class="duza"><span class="duza-l">98,9%</span> <span class="duza-o">danych do zasłonięcia trafiło za parawan</span></p>
+            <p class="duza-pod">Pomiar na 914 syntetycznych zdaniach. Każdy pasek poniżej to jeden z 1378 fragmentów, które w pomiarze miały zniknąć.</p>
           </div>
           <figure class="rz rz-a">
             <!--IL:RZEDY-A-->
-            <figcaption><span class="kl kl-a" aria-hidden="true"></span>za parawanem: 1185 <span class="kl kl-zly" aria-hidden="true"></span>przeszło: 15</figcaption>
+            <figcaption><span class="kl kl-a" aria-hidden="true"></span>za parawanem: 1363 <span class="kl kl-zly" aria-hidden="true"></span>przeszło: 15</figcaption>
           </figure>
           <figure class="rz rz-b">
-            <h3>Na słońcu miało zostać 1533, zostało 1532</h3>
+            <h3>Na słońcu miało zostać 1730, zostało 1729</h3>
             <!--IL:RZEDY-B-->
-            <figcaption><span class="kl kl-b" aria-hidden="true"></span>zostało: 1532 <span class="kl kl-zly" aria-hidden="true"></span>zasłonięte bez potrzeby: 1</figcaption>
+            <figcaption><span class="kl kl-b" aria-hidden="true"></span>zostało: 1729 <span class="kl kl-zly" aria-hidden="true"></span>zasłonięte bez potrzeby: 1</figcaption>
           </figure>
           <table class="miary" role="table">
             <caption>Wykrywalność, trafność i F1</caption>
             <tbody role="rowgroup">
-              <tr role="row"><th scope="row" role="rowheader">Wykrywalność</th><td class="m-val" role="cell">98,8%</td><td class="m-opis" role="cell">Z 1200 fragmentów, które miały zniknąć, zniknęło 1185.</td></tr>
-              <tr role="row"><th scope="row" role="rowheader">Trafność</th><td class="m-val" role="cell">99,9%</td><td class="m-opis" role="cell">Z 1533 fragmentów, które miały zostać, zostało 1532.</td></tr>
-              <tr role="row"><th scope="row" role="rowheader">F1</th><td class="m-val" role="cell">99,3%</td><td class="m-opis" role="cell">Obie miary w jednej liczbie (średnia harmoniczna).</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Wykrywalność</th><td class="m-val" role="cell">98,9%</td><td class="m-opis" role="cell">Z 1378 fragmentów, które miały zniknąć, zniknęło 1363.</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Trafność</th><td class="m-val" role="cell">99,9%</td><td class="m-opis" role="cell">Z 1730 fragmentów, które miały zostać, zostało 1729.</td></tr>
+              <tr role="row"><th scope="row" role="rowheader">F1</th><td class="m-val" role="cell">99,4%</td><td class="m-opis" role="cell">Obie miary w jednej liczbie (średnia harmoniczna).</td></tr>
             </tbody>
           </table>
-          <p class="notka">Pomiar na deterministycznym zbiorze 854 syntetycznych zdań (rdzeń <code>anonimizator</code> 0.31.1). Dane w zbiorze są zmyślone, a trafność liczy tylko wskazane fragmenty, więc to przybliżenie. Na zmyślonych pismach urzędowych, których nie użyto do strojenia reguł, za parawan trafia mniej: <strong>78,1% danych w serii 2 i 90,9% w serii 3</strong> (<a href="https://github.com/karolpolikarp/parawan/blob/main/docs/EWALUACJA-SERIA-3.md" target="_blank" rel="noopener noreferrer">docs/EWALUACJA-SERIA-3.md</a>). Metodologia i wszystkie porażki: <a href="https://github.com/karolpolikarp/parawan/blob/main/docs/BENCHMARK.md" target="_blank" rel="noopener noreferrer">docs/BENCHMARK.md</a>.</p>
+          <p class="notka">Pomiar na deterministycznym zbiorze 914 syntetycznych zdań (rdzeń <code>anonimizator</code> 0.32.0). Dane w zbiorze są zmyślone, a trafność liczy tylko wskazane fragmenty, więc to przybliżenie. Na zmyślonych pismach urzędowych, których nie użyto do strojenia reguł, za parawan trafia mniej: <strong>82,9% danych w serii 2, 92,9% w serii 3 i 72,5% w serii 4</strong>, czyli w pismach o zdrowiu i sprawach społecznych (<a href="https://github.com/karolpolikarp/parawan/blob/main/docs/EWALUACJA-SERIA-4.md" target="_blank" rel="noopener noreferrer">docs/EWALUACJA-SERIA-4.md</a>). Metodologia i wszystkie porażki: <a href="https://github.com/karolpolikarp/parawan/blob/main/docs/BENCHMARK.md" target="_blank" rel="noopener noreferrer">docs/BENCHMARK.md</a>.</p>
         </div>
       </section>
 
@@ -473,7 +474,7 @@ npm run build -w anonimizator-web</code></pre>
             <dt>Czy autor ma dostęp do danych</dt><dd><strong>Nie.</strong> Autor nie otrzymuje żadnych danych i nie ma dostępu do komputerów urzędu. Czy potrzebna jest umowa powierzenia, wpis w rejestrze czynności albo ocena skutków, rozstrzyga inspektor ochrony danych.</dd>
             <dt>Co zostaje na komputerze</dt><dd>W pamięci przeglądarki (localStorage) tylko ustawienia, <strong>bez treści pism</strong>: <code class="klucz">mask-disabled</code> to typy odznaczone w „Co maskować”, <code class="klucz">pseudonyms</code> to tryb „Rozróżniaj osoby”, a <code class="klucz">motion</code> to zatrzymana animacja przykładu. Klucz <code class="klucz">adnotacja</code> z organem i osobą do adnotacji o wyłączeniu jawności powstaje tylko wtedy, gdy pracownik zaznaczy „Pamiętaj organ i osobę na tym komputerze”. Jeśli zasłanianie części danych jest wyłączone, Parawan pokazuje to przy starcie. Wynik trafia do schowka albo do pliku tylko po kliknięciu, a po zamknięciu karty tekst i wynik znikają.</dd>
             <dt>Anonimizacja czy pseudonimizacja</dt><dd>Parawan zastępuje identyfikatory znacznikami, np. <code>[PESEL]</code>. Czy wynik jest anonimowy w rozumieniu motywu 26 RODO, zależy od reszty treści (opis zdarzenia, stanowisko, nazwa małej miejscowości) i ocenia to pracownik, który czyta wynik. W trybie „Rozróżniaj osoby” <strong>wynik to dane spseudonimizowane</strong>.</dd>
-            <dt>Czego Parawan nie rozpozna</dt><dd><span class="ty c-person">Nazwiska</span> spoza słownika, gdy obok nie ma imienia ani słów Pan czy Pani, numeru w nietypowym zapisie i tekstu na skanach. Numeru działki celowo nie zasłania. W pomiarze na 854 syntetycznych zdaniach zniknęło 1185 z 1200 fragmentów, które miały zniknąć, i zostało 1532 z 1533, które miały zostać.</dd>
+            <dt>Czego Parawan nie rozpozna</dt><dd><span class="ty c-person">Nazwiska</span> spoza słownika, gdy obok nie ma imienia ani słów Pan czy Pani, numeru w nietypowym zapisie i tekstu na skanach. Numeru działki celowo nie zasłania. W pomiarze na 914 syntetycznych zdaniach zniknęło 1363 z 1378 fragmentów, które miały zniknąć, i zostało 1729 z 1730, które miały zostać.</dd>
             <dt>Czego nie obejmuje CSP pliku</dt><dd>CSP ogranicza <strong>stronę, a nie przeglądarkę</strong>. Pola z tekstem mają <code>translate="no"</code> i <code>spellcheck="false"</code>, a usługi w chmurze, które przeglądarka uruchamia sama, wyłączają zasady grupy:
               <ul class="zasady">
                 <li>tłumaczenie strony: <code>TranslateEnabled</code> (Edge i Chrome);</li>

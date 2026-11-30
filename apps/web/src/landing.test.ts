@@ -3,7 +3,7 @@ import { redactPII } from 'anonimizator';
 import { expect, test } from 'vitest';
 import benchmarkMd from '../../../docs/BENCHMARK.md?raw';
 import dlaRaw from '../../../docs/wydanie/DLA-IOD-I-IT.txt?raw';
-import ewaluacjaSeria3 from '../../../docs/EWALUACJA-SERIA-3.md?raw';
+import ewaluacjaSeria4 from '../../../docs/EWALUACJA-SERIA-4.md?raw';
 import coreSrc from '../../../packages/core/src/types.ts?raw';
 import landingHtmlRaw from '../../landing/index.html?raw';
 import landingConfig from '../../landing/vite.config.ts?raw';
@@ -644,12 +644,13 @@ test('landing: hasło skuteczności podaje źródło, a notka wynik na pismach o
   const sekcja = block(landingHtml, /<section[^>]*\bid="skutecznosc"[^>]*>[\s\S]*?<\/section>/, '#skutecznosc');
   expect(sekcja).toContain(`<p class="duza-pod">Pomiar na ${sentences} syntetycznych zdaniach.`);
   expect(sekcja).not.toContain('może wyjść inaczej');
-  // liczby z ostatniego kroku tabeli w docs/EWALUACJA-SERIA-3.md (części odłożone serii 2 i 3)
+  // liczby z tabeli wyniku końcowego w docs/EWALUACJA-SERIA-4.md (części odłożone serii 2, 3 i 4;
+  // do 2026-11-30 notka podawała serie 2 i 3 z docs/EWALUACJA-SERIA-3.md)
   const odl = (seria: number): string | undefined =>
-    [...ewaluacjaSeria3.matchAll(new RegExp(String.raw`\| seria ${seria}, odłożona \|[^\n]*\*\*([\d,]+)%\*\*`, 'g'))].at(-1)?.[1];
-  expect(odl(2) && odl(3)).toBeTruthy();
-  expect(sekcja).toContain(`${odl(2)}% danych w serii 2 i ${odl(3)}% w serii 3`);
-  expect(sekcja).toContain('docs/EWALUACJA-SERIA-3.md');
+    [...ewaluacjaSeria4.matchAll(new RegExp(String.raw`\| seria ${seria}, odłożona \|[^\n]*\*\*([\d,]+)%\*\*`, 'g'))].at(-1)?.[1];
+  expect(odl(2) && odl(3) && odl(4)).toBeTruthy();
+  expect(sekcja).toContain(`${odl(2)}% danych w serii 2, ${odl(3)}% w serii 3 i ${odl(4)}% w serii 4`);
+  expect(sekcja).toContain('docs/EWALUACJA-SERIA-4.md');
 });
 
 test('landing: napis na rozwijanym bloku pasuje do stanu otwartego i zamkniętego', () => {

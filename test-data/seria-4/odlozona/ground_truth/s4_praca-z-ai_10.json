@@ -1,0 +1,368 @@
+{
+  "id": "s4_praca-z-ai_10",
+  "template": "praca-z-ai",
+  "title": "Polecenie do AI (po angielsku): ekstrakcja do JSON spłaszczonego wniosku o Kartę Dużej Rodziny skopiowanego z PDF",
+  "seed": null,
+  "traps": [
+    "spłaszczone wiersze formularza: wiele etykiet i wartości w jednym wierszu bez separatorów",
+    "imię i nazwisko w osobnych polach (Imię (imiona): … Nazwisko: …), dwa imiona",
+    "adres rozbity na pola Miejscowość/Ulica/Nr domu/Nr lokalu/Kod pocztowy, ulica z nazwiska patrona",
+    "błędy OCR: l zamiast 1 w telefonie, O zamiast 0 w dacie urodzenia",
+    "pięć PESEL-i rodziny, dwa dokumenty tożsamości, numer aktu urodzenia USC",
+    "niepełnosprawność dziecka, autyzm i padaczka w notatce na marginesie",
+    "inicjał z nazwiskiem przyjmującej urzędniczki (Ruta, zwykłe słowo) i podpis wnioskodawcy",
+    "polecenie dla AI po angielsku, uczelnia i szkoła specjalna dzieci jako policy"
+  ],
+  "entities": [
+    {
+      "text": "Urząd Miasta Olsztyna",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wydział Spraw Społecznych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pl. Jana Pawła II 1",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w nazwie placu",
+      "count": 1
+    },
+    {
+      "text": "10-101",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Olsztyn",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Tomasz Jakub",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imiona w osobnym polu",
+      "count": 1
+    },
+    {
+      "text": "Wieczorek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko w osobnym polu, liczone też w pełnych nazwach",
+      "count": 6
+    },
+    {
+      "text": "30.06.1987",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "87063050795",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "NJP397482",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "żonaty",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pstrowskiego",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "nazwa ulicy w polu formularza",
+      "count": 1
+    },
+    {
+      "text": "Nr domu: 21 Nr lokalu: 8",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "numer domu i lokalu w polach",
+      "count": 1
+    },
+    {
+      "text": "10-602",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "503 81l 240",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "błąd OCR: l zamiast 1",
+      "count": 1
+    },
+    {
+      "text": "t.wieczorek87@example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Karolina Wieczorek-Ptak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "małżonka, nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "12.12.1992",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "92121230903",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "CEH178991",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bartosz Wieczorek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "syn",
+      "count": 1
+    },
+    {
+      "text": "16.08.2003",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "03281663014",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Uniwersytet Warmińsko-Mazurski w Olsztynie",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "uczelnia syna",
+      "count": 1
+    },
+    {
+      "text": "Nikola Wieczorek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka",
+      "count": 1
+    },
+    {
+      "text": "27.05.2019",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "19252724284",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Filip Wieczorek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "syn",
+      "count": 1
+    },
+    {
+      "text": "03.1O.2014",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "błąd OCR: O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "14300379458",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Orzeczenie o umiarkowanym stopniu niepełnosprawności: TAK",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pole formularza z odpowiedzią",
+      "count": 1
+    },
+    {
+      "text": "Miejski Zespół do Spraw Orzekania o Niepełnosprawności w Olsztynie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "MZON.430.1187.2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia dziecka",
+      "count": 1
+    },
+    {
+      "text": "art. 233 § 6 Kk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "T. Wieczorek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "podpis, inicjał i nazwisko",
+      "count": 1
+    },
+    {
+      "text": "SS-KDR.5240.733.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "A. Ruta",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "urzędniczka, nazwisko zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "st. insp.",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Filip",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "2862011/00/AU/2014",
+      "type": "CIVIL_RECORD",
+      "expect": "mask",
+      "note": "numer aktu urodzenia",
+      "count": 1
+    },
+    {
+      "text": "USC Olsztyn",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "autyzm dziecięcy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "padaczkę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SOSW nr 1",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "szkoła specjalna dziecka, ujawnia niepełnosprawność",
+      "count": 1
+    },
+    {
+      "text": "Filipa",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "dziecko z orzeczeniem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bartosz",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "Iwona Sarnecka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka syna z poprzedniego związku",
+      "count": 1
+    },
+    {
+      "text": "Rodzina korzysta z pomocy MOPS (asystent rodziny)",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "korzystanie z pomocy społecznej",
+      "count": 1
+    },
+    {
+      "text": "kopia orzeczenia",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "załącznik",
+      "count": 1
+    }
+  ]
+}

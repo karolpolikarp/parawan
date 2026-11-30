@@ -1,0 +1,275 @@
+{
+  "id": "s4_edukacja-specjalna_06",
+  "template": "edukacja-specjalna",
+  "title": "Wniosek, zaświadczenie lekarskie i decyzja dyrektora o zwolnieniu z ćwiczeń na wf",
+  "seed": null,
+  "traps": [
+    "trzy dokumenty w jednym pliku: wniosek, zaświadczenie, decyzja",
+    "odmiana imienia i nazwiska uczennicy (Amelii Nowickiej, Amelię Nowicką)",
+    "patron szkoły w pełnej i skróconej formie (C.K. Norwida)",
+    "lekarz z numerem PWZ i nazwiskiem Sikora, nauczyciele o nazwiskach Szczygieł, Mucha, Pająk",
+    "kody ICD-10 i leki wziewne",
+    "dane szkoły i kuratorium do zachowania"
+  ],
+  "entities": [
+    {
+      "text": "Ilona Nowicka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Ilony Nowickiej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "ul. Warszawska 141/37",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "25-547",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kielce",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość osoby i szkoły",
+      "count": 6
+    },
+    {
+      "text": "Kielcach",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 5
+    },
+    {
+      "text": "ilona.nowicka@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III Liceum Ogólnokształcącego im. Cypriana Kamila Norwida w Kielcach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szkoły",
+      "count": 1
+    },
+    {
+      "text": "III Liceum Ogólnokształcące im. Cypriana Kamila Norwida w Kielcach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III LO im. C.K. Norwida w Kielcach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "skrócona nazwa szkoły",
+      "count": 1
+    },
+    {
+      "text": "ul. Sienkiewicza 47",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "25-007",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Amelii Nowickiej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "Amelia Nowicka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Amelię Nowicką",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "biernik",
+      "count": 1
+    },
+    {
+      "text": "09263042808",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ćwiczeń obciążających staw kolanowy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ograniczenie wynikające ze stanu zdrowia",
+      "count": 1
+    },
+    {
+      "text": "rekonstrukcji więzadła krzyżowego przedniego kolana prawego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zabieg",
+      "count": 1
+    },
+    {
+      "text": "S83.5",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "astma oskrzelowa wysiłkowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "J45.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "budezonidem z formoterolem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leki",
+      "count": 1
+    },
+    {
+      "text": "Ortopedyczne Centrum Rehabilitacji „Kinetic” w Kielcach",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "placówka, w której uczennica się rehabilituje",
+      "count": 1
+    },
+    {
+      "text": "Rafał Sikora",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "3671276",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer prawa wykonywania zawodu lekarza",
+      "count": 1
+    },
+    {
+      "text": "NZOZ Ortomed",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "praktyka lekarza",
+      "count": 1
+    },
+    {
+      "text": "ul. Paderewskiego 20",
+      "type": "COMPANY_ADDRESS",
+      "expect": "policy",
+      "note": "adres placówki medycznej",
+      "count": 1
+    },
+    {
+      "text": "25-004",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod placówki medycznej",
+      "count": 1
+    },
+    {
+      "text": "LO3.4410.14.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak sprawy",
+      "count": 1
+    },
+    {
+      "text": "14/WF/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer decyzji",
+      "count": 1
+    },
+    {
+      "text": "Kodeks postępowania administracyjnego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Tadeusz Szczygieł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nauczyciel wf, nazwisko pospolite",
+      "count": 2
+    },
+    {
+      "text": "Świętokrzyskiego Kuratora Oświaty w Kielcach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Hanna Wierzbicka-Pająk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor wydająca decyzję",
+      "count": 1
+    },
+    {
+      "text": "Sabina Mucha",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wychowawczyni, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "wychowania fizycznego",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "nazwa przedmiotu",
+      "count": 3
+    },
+    {
+      "text": "Ministra Edukacji Narodowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "organ w podstawie prawnej",
+      "count": 1
+    }
+  ]
+}

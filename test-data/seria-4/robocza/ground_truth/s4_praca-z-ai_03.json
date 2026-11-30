@@ -1,0 +1,326 @@
+{
+  "id": "s4_praca-z-ai_03",
+  "template": "praca-z-ai",
+  "title": "Polecenie do AI: odpowiedź na wątek maili podatnika z prośbą o umorzenie zaległości",
+  "seed": null,
+  "traps": [
+    "wątek maili z nagłówkami Od/Do i From/To, adresy e-mail w nawiasach ostrych",
+    "nagłówek X-Originating-IP z adresem IP podatnika",
+    "nazwisko dwuczłonowe Gołąb-Wierzbicki w dopełniaczu i z inicjałem imienia",
+    "firma JDG z imieniem i nazwiskiem właściciela, NIP i REGON osoby fizycznej",
+    "imię urzędniczki w dopełniaczu i wołaczu (Moniki, Moniko)",
+    "dwa rachunki: podatnika (mask) i gminy (keep)",
+    "udar i niedowład opisane przez samego podatnika w mailu",
+    "ogólne adresy e-mail i skrytka ePUAP urzędu do zachowania"
+  ],
+  "entities": [
+    {
+      "text": "Gołąb-Wierzbickiego",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko dwuczłonowe w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Moniki",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię urzędniczki w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Monika Szczygieł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "podinspektor, nazwisko zwykłe słowo",
+      "count": 3
+    },
+    {
+      "text": "m.szczygiel@ug-dlugoleka.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "imienny adres służbowy",
+      "count": 3
+    },
+    {
+      "text": "podatki@ug-dlugoleka.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "ogólny adres referatu",
+      "count": 1
+    },
+    {
+      "text": "Arkadiusz Gołąb-Wierzbicki",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "podatnik",
+      "count": 5
+    },
+    {
+      "text": "625-137-79-00",
+      "type": "NIP_PERSON",
+      "expect": "mask",
+      "note": "NIP osoby prowadzącej JDG",
+      "count": 1
+    },
+    {
+      "text": "84110273712",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ARKO-BUD Arkadiusz Gołąb-Wierzbicki",
+      "type": "JDG_NAME",
+      "expect": "mask",
+      "note": "firma JDG z imieniem i nazwiskiem",
+      "count": 1
+    },
+    {
+      "text": "046962424",
+      "type": "REGON_PERSON",
+      "expect": "mask",
+      "note": "REGON JDG",
+      "count": 1
+    },
+    {
+      "text": "7 864,00 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "zaległość",
+      "count": 1
+    },
+    {
+      "text": "186 tys. zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód podatnika",
+      "count": 1
+    },
+    {
+      "text": "112/4",
+      "type": "PARCEL",
+      "expect": "policy",
+      "note": "działka podatnika",
+      "count": 1
+    },
+    {
+      "text": "Kiełczowie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość w miejscowniku",
+      "count": 1
+    },
+    {
+      "text": "WR1K/12633921/5",
+      "type": "LAND_REGISTER",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "FN.3123.88.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak sprawy",
+      "count": 1
+    },
+    {
+      "text": "arko.bud.agw@example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "203.0.113.87",
+      "type": "IP",
+      "expect": "mask",
+      "note": "adres IP nadawcy w nagłówku",
+      "count": 1
+    },
+    {
+      "text": "Moniko",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię w wołaczu",
+      "count": 1
+    },
+    {
+      "text": "udar niedokrwienny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niedowład lewej ręki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "3 miesiącach rehabilitacji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie",
+      "count": 1
+    },
+    {
+      "text": "Szpitalu Wojewódzkim we Wrocławiu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "miejsce leczenia podatnika",
+      "count": 1
+    },
+    {
+      "text": "fizjoterapię",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agata",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "żona, samo imię",
+      "count": 1
+    },
+    {
+      "text": "Kacper",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "syn, samo imię",
+      "count": 1
+    },
+    {
+      "text": "83 1599 7067 6284 8097 8710 2734",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "rachunek podatnika",
+      "count": 1
+    },
+    {
+      "text": "+48 607 332 918",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Jarzębinowa 7",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kiełczów",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresu podatnika",
+      "count": 2
+    },
+    {
+      "text": "55-093",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 67a § 1 pkt 3 Ordynacji podatkowej",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "/ugdlugoleka/SkrytkaESP",
+      "type": "INSTITUTION_CONTACT",
+      "expect": "keep",
+      "note": "skrytka ePUAP urzędu",
+      "count": 1
+    },
+    {
+      "text": "podinspektor",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Referat Podatków i Opłat Lokalnych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Urząd Gminy Długołęka",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Robotnicza 12",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "55-095",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "71 323 02 48",
+      "type": "PHONE_INSTITUTION",
+      "expect": "policy",
+      "note": "telefon urzędniczki",
+      "count": 1
+    },
+    {
+      "text": "UP/2026/1442",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer upomnienia",
+      "count": 1
+    },
+    {
+      "text": "A. Gołąb-Wierzbicki",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inicjał imienia i nazwisko",
+      "count": 1
+    },
+    {
+      "text": "68 1272 9519 8175 6048 0635 8178",
+      "type": "IBAN_INSTITUTION",
+      "expect": "keep",
+      "note": "rachunek gminy do wpłat podatku",
+      "count": 1
+    },
+    {
+      "text": "M.",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "podpis urzędniczki inicjałem",
+      "count": 1
+    },
+    {
+      "text": "Długołęka",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba urzędu",
+      "count": 2
+    }
+  ]
+}

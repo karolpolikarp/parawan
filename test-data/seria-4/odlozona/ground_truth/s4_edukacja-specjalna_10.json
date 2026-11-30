@@ -1,0 +1,332 @@
+{
+  "id": "s4_edukacja-specjalna_10",
+  "template": "edukacja-specjalna",
+  "title": "Wniosek opiekuna prawnego pełnoletniego ucznia ubezwłasnowolnionego o orzeczenie o potrzebie kształcenia specjalnego",
+  "seed": null,
+  "traps": [
+    "formularz z polami wyboru [X] i rozdzielonym nazwiskiem i imionami",
+    "nazwisko pospolite Żuraw samo w polu „Nazwisko”, także jako człon nazwiska dwuczłonowego siostry",
+    "miejscowość Kazimierz Biskupi wygląda jak imię osoby",
+    "ubezwłasnowolnienie całkowite z sygnaturą sprawy osoby (policy) obok sygnatury o ustanowieniu opiekuna",
+    "symbol przyczyny niepełnosprawności 01-U i stopień niepełnosprawności",
+    "dane o zdrowiu ojca, który nie jest stroną, i jego pobyt w DPS",
+    "lekarz z nazwiskiem pospolitym w dopełniaczu (Wojciecha Bociana), inicjał i nazwisko pracownicy sekretariatu"
+  ],
+  "entities": [
+    {
+      "text": "3314/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer z dziennika podawczego",
+      "count": 1
+    },
+    {
+      "text": "Poradni Psychologiczno-Pedagogicznej w Koninie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Wojska Polskiego 2",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "62-510",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Konin",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba poradni i miejsce urodzenia",
+      "count": 2
+    },
+    {
+      "text": "Koninie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 6
+    },
+    {
+      "text": "Żuraw",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko w polu formularza; licznik obejmuje człon nazwiska dwuczłonowego i nazwisko ojca",
+      "count": 5
+    },
+    {
+      "text": "Bartłomiej Jan",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imiona w osobnym polu",
+      "count": 1
+    },
+    {
+      "text": "08.11.2006",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "06310840611",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kasztanowa 12",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Kazimierz Biskupi",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania podobna do imienia",
+      "count": 5
+    },
+    {
+      "text": "62-530",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Szkoła Specjalna Przysposabiająca do Pracy w Specjalnym Ośrodku Szkolno-Wychowawczym nr 1 w Koninie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Magdalena Żuraw-Kępa",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko dwuczłonowe",
+      "count": 3
+    },
+    {
+      "text": "84051999928",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "DVV135181",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "609 551 304",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "m.zuraw.kepa@example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sądu Okręgowego w Koninie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I Ns 214/24",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy o ubezwłasnowolnienie tej osoby",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolniony całkowicie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "Sądu Rejonowego w Koninie III Wydziału Rodzinnego i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III Nsm 512/24",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy o ustanowienie opiekuna",
+      "count": 1
+    },
+    {
+      "text": "zespół Downa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "eponim",
+      "count": 1
+    },
+    {
+      "text": "niepełnosprawność intelektualną w stopniu umiarkowanym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "operację wady serca",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zabieg",
+      "count": 1
+    },
+    {
+      "text": "ubytek w przegrodzie międzykomorowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niedoczynność tarczycy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Euthyrox",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "znacznym stopniu niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "01-U",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny niepełnosprawności",
+      "count": 1
+    },
+    {
+      "text": "Powiatowy Zespół do Spraw Orzekania o Niepełnosprawności w Koninie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "77/2022/2023",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer poprzedniego orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "Henryk Żuraw",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec",
+      "count": 1
+    },
+    {
+      "text": "Domu Pomocy Społecznej w Gnieźnie",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "wskazuje miejsce pobytu osoby",
+      "count": 1
+    },
+    {
+      "text": "choroby Alzheimera",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zdrowie ojca, eponim",
+      "count": 1
+    },
+    {
+      "text": "Wojciecha Bociana",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz rodzinny, nazwisko pospolite w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Przychodnia „Medyk” w Kazimierzu Biskupim",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "przychodnia leczenia ucznia",
+      "count": 1
+    },
+    {
+      "text": "Pauliny Szczepaniak-Lis",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wychowawczyni, człon pospolity",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolnieniu",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "w liście załączników",
+      "count": 1
+    },
+    {
+      "text": "K. Sobierajska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inicjał i nazwisko pracownicy sekretariatu",
+      "count": 1
+    },
+    {
+      "text": "RODO",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "skrót",
+      "count": 1
+    },
+    {
+      "text": "PPP w Koninie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zespołu Orzekającego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

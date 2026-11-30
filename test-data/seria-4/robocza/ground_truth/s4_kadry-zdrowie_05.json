@@ -1,0 +1,327 @@
+{
+  "id": "s4_kadry-zdrowie_05",
+  "template": "kadry-zdrowie",
+  "title": "Notatka kadr z rozmowy powrotnej po długim zwolnieniu, przepisana z notesu skrótami",
+  "seed": null,
+  "traps": [
+    "notatka skrótowa bez pełnych zdań, inicjały sporządzającej (MK) wielokrotnie",
+    "imię i zdrobnienie w kilku przypadkach (Ania, Ani, Anię) bez nazwiska",
+    "nazwisko Kowal (zwykłe słowo) w mianowniku i dopełniaczu",
+    "kod ICD-10 F33.1, leki z dawkami, terapia, hospitalizacje",
+    "uzależnienie męża opisane potocznie (pije, odwyk)",
+    "ubezwłasnowolnienie brata i opieka prawna (SENSITIVE)",
+    "tabela wklejona z tabulatorami z danymi o zdrowiu w kolumnie Uwagi",
+    "ulica bez numeru jako miejsce pobytu (na Krakowskiej) i ulica przychodni (keep)",
+    "miejscowości szpitala psychiatrycznego i DPS (policy)"
+  ],
+  "entities": [
+    {
+      "text": "Sandomierz",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Anna Bąk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące zwykłym słowem",
+      "count": 1
+    },
+    {
+      "text": "MK",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "inicjały sporządzającej",
+      "count": 6
+    },
+    {
+      "text": "Kowal",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kierownik; nazwisko będące zwykłym słowem",
+      "count": 2
+    },
+    {
+      "text": "Kowala",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "szpital 2x",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "hospitalizacje",
+      "count": 1
+    },
+    {
+      "text": "Ania",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 3
+    },
+    {
+      "text": "Ani",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Anię",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie w bierniku",
+      "count": 1
+    },
+    {
+      "text": "psychiatry",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie psychiatryczne",
+      "count": 1
+    },
+    {
+      "text": "Owsiak-Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarka, samo nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "przych. „Salus”",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mickiewicza",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "ulica przychodni, patron",
+      "count": 1
+    },
+    {
+      "text": "depresja nawracająca, epizod obecny umiarkowany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "F33.1",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "sertralinę 100 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "kwetiapinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "senna do 9-tej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "skutki leczenia",
+      "count": 1
+    },
+    {
+      "text": "Terapia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "psychoterapia",
+      "count": 1
+    },
+    {
+      "text": "Kielcach",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Damian",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "mąż tylko z imienia",
+      "count": 1
+    },
+    {
+      "text": "pije od 2 lat",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "uzależnienie męża",
+      "count": 1
+    },
+    {
+      "text": "odwyk",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie odwykowe męża",
+      "count": 1
+    },
+    {
+      "text": "Morawicy",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejscowość szpitala",
+      "count": 1
+    },
+    {
+      "text": "znowu pije",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zuzia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia dziecka",
+      "count": 1
+    },
+    {
+      "text": "Krakowskiej",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "ulica zamieszkania matki bez numeru",
+      "count": 1
+    },
+    {
+      "text": "Piotrek Rogala",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "brat, zdrobnienie imienia z nazwiskiem",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolniony całkowicie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "jest jego opiekunem prawnym",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ujawnia ubezwłasnowolnienie brata",
+      "count": 1
+    },
+    {
+      "text": "DPS w Skarżysku",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "napady paniki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "„Medicus”",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "przychodnia medycyny pracy",
+      "count": 1
+    },
+    {
+      "text": "Iza",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 1
+    },
+    {
+      "text": "ania.bak.sdm@example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "609 552 140",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "szpital psych.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pobyt w szpitalu psychiatrycznym",
+      "count": 1
+    },
+    {
+      "text": "Morawica",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "świadcz. rehabil.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "świadczenie rehabilitacyjne",
+      "count": 1
+    },
+    {
+      "text": "szpital dzienny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "świadcz. rehab.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "218 dni",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "łączna liczba dni niezdolności do pracy",
+      "count": 1
+    },
+    {
+      "text": "L4",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "fakt zwolnienia lekarskiego, także w tabeli absencji",
+      "count": 8
+    },
+    {
+      "text": "UM Sandomierz",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

@@ -5,13 +5,14 @@ import { CAP_WORD, NM_BOUND, NM_LO, NM_UP, PERSON_MASK_SRC, PL_LO, PL_UP, PRECED
 import { JSON_ESC_PUA_EOL, type RedactCtx, VI_GIVEN_SENTINEL } from '../context.js';
 import { FORM_LABEL_WORDS, isEmptyFormValue, RE_STATE_TREASURY_VALUE } from '../dict/forms.js';
 import { TABLE_HEADER_WORDS } from '../dict/headers.js';
-import { FOREIGN_GIVEN_NAMES, isFirstNameGenitive, isFirstNameLike, POLISH_FIRST_NAMES } from '../dict/names.js';
+import { COLLIDING_NAME_FORMS, FOREIGN_GIVEN_NAMES, isDiminutiveName, isFirstNameGenitive, isFirstNameLike, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
-import { afterNonPersonContext, isObliqueSurnameForm, precededByAdminLabel, precededByEponym, STREET_RANK } from '../guards/eponyms.js';
+import { afterNonPersonContext, isObliqueSurnameForm, precededByAdminLabel, precededByEponym, RE_INSTITUTION_WORD, STREET_RANK } from '../guards/eponyms.js';
 import { DOT_CHAIN, dotChainKind, HOMOGRAPH_PAIR_EXCL, INITIAL_START, isHonorificP, RE_PAST_VERB_AFTER } from '../guards/person-context.js';
 import { isOfficeAdjOblique, LEGAL_ENTITY_WORDS, RE_FOLLOWED_BY_PARK, ROLE_COMPLEMENT_GEN, ROLE_HOMOGRAPH_OBLIQUE, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { RE_FOREIGN_BRAND_WORD, RE_FOREIGN_TAIL_START, RE_NON_PL_LETTER, RE_PL_OBLIQUE_ENDING, RE_SLAVIC_TAIL_START, RE_SOLO_DICT, RE_SOLO_MORPH } from '../person-patterns.js';
 import { splitWords } from '../util.js';
+import { firstNameLemmas } from './person-propagate.js';
 
 const isNonPersonWord = (l: string): boolean => LEGAL_ENTITY_WORDS.has(l) || NON_SURNAME_ADJ.has(l) || TITLE_WORDS.has(l) || ROLE_WORDS.has(l);
 
@@ -285,7 +286,8 @@ function initialAnchorsSurname(ctx: RedactCtx, w2: string, offset: number): bool
   if (isNonPersonWord(w2.toLowerCase())) return false;
   if (precededByEponym(ctx.text, offset)) return false;
   if (afterNonPersonContext(ctx.text, offset, w2)) return false;
-  return surnameShaped(w2) || !!homographBase(w2);
+  // nazwisko osoby zakrytej już w piśmie („Tadeusz Lato” … „T. Lato”), także spoza słownika
+  return surnameShaped(w2) || !!homographBase(w2) || ctx.maskedSurnames.has(normalizeSurnameKey(w2));
 }
 
 // Tanie warunki najpierw (granica i lookahead na „X. ”): lookbehindy o zmiennej długości (początek wiersza,
@@ -351,6 +353,96 @@ export function passPersonHomographAnchor(ctx: RedactCtx): void {
     return `${m.slice(0, m.length - w.length)}${ctx.personMask(hb)}`;
   });
 }
+
+// Skrócony tytuł przed nazwiskiem spoza słownika („dr Lipa”, „mgr Kłos”, „p. Wróblowa”, „z p. A. Grzybem”,
+// „dr Owsiak-Mróz”). Kotwica jak „Pan/Pani”: po tytule stoi osoba, także z inicjałem i z drugim stopniem
+// („dr hab. n. med.”). Tylko małą literą: „Dr Oetker” to marka, a wersalikowy „Dr” obsługują przebiegi obce.
+// „p.” nie po liczbie i nie jako „p.o.” (jak w RE_HOMOGRAPH_ANCHOR).
+const TITLE_DEGREE_TAIL = String.raw`(?:[ \t]+(?:hab\.|inż\.|n\.[ \t]?(?:med|hum|praw|społ|ekon|biol|farm|o[ \t]?zdr|techn)\.|med\.|dent\.))*`;
+const RE_TITLE_ANCHOR = new RegExp(
+  String.raw`(?<![\p{L}\p{N}.])((?:dr|prof\.|mgr|inż\.|lek\.[ \t]+(?:med|dent)\.|mec\.|adw\.|(?<![IVXLC\d][ \t]?)p\.(?!o\.))${TITLE_DEGREE_TAIL}[ \t]+)` +
+    String.raw`(?:([${PL_UP}])\.[ \t]*)?(${CAP_WORD})(?![${NM_BOUND}\d-])`,
+  'gu',
+);
+// Nazwa placówki albo przedmiotu po tytule („prof. Uniwersytetu”, „mgr Fizjoterapii”), rola albo zawód
+// pisany wielką literą („p. Księgowa”, „p. Radna”) i miesiąc.
+const RE_TITLE_NON_PERSON = new RegExp(
+  '^(?:uniwersytet|uczeln|politechni|akademi|instytut|wydzia|katedr|zakład|klinik|szpital|fizjoterapi|pielęgniarstw|farmacj|nauk|medycyn|' +
+    'księgow|radn|sekretar|skarbni|kierowni|kadrow|pielęgniar|opiekun|asystent|pedagog|psycholog|terapeut|lekar|nauczyciel|' +
+    'wychowaw|koordynator|referent|specjalist|pracowni|doktor|profesor|magister|sołty|wójt|starost|burmistrz|prezes|dyrektor|' +
+    'przewodnicz|zastęp|członk|mieszka|właściciel|uczestni|wnioskodaw|odbiorc|klient|pacjent|' +
+    '(?:stycz|lut|marc|marzec|kwie[ct]|czerw|lip(?:iec|c)|sierp|wrze[sś]|październik|listopad|grud)(?:ień|eń|ca|cu|nia|niu|ego|y|a|iec|ie)?$|prawa?$)',
+  'iu',
+);
+// Kształt wyrazu pospolitego po tytule, gdy wyraz nie ma kształtu nazwiska: dziedzina studiów w dopełniaczu
+// („mgr Administracji”, „inż. Budownictwa”, „dr Filozofii”, „mgr Zarządzania”, „mgr Informatyki”), nazwa
+// zawodu albo funkcji („dr Inżynier”, „mgr Farmaceuta”, „lek. med. Rezydent”, „mgr Fizjoterapeutką”,
+// „inż. Mechanik”), przymiotnik („prof. Nadzwyczajny”) i łacińskie „honoris causa”. Nazwisko spoza
+// słownika po tytule ma zwykle krótki temat rzeczownikowy („dr Lipa”, „mgr Kłos”), a nie te przyrostki.
+const RE_TITLE_COMMON_SHAPE = new RegExp(
+  '(?:[csz]ji|[^aeiouyąęó]ii|[iy]k[aiię]|[cs]tw[aoie]|[ae]ni[ae]|ości|ur[yaę]|yn[yaę]|' +
+    '[iy]st(?:a|ka|ki|ę|ką|kę|y)|aczk[aiię]|[aeo]rk[aiię]|eut(?:a|ka|ki|ką|kę|ę|y)?|ent(?:ka|ki|ką|kę)?|ier(?:ka|ki|ką)?|cha?nik|' +
+    '(?:yjn|aln|iczn|ajn|ywn|eczn|ow)(?:y|a|e|ego|ej|ą|ym|ych))$|^honoris$',
+  'u',
+);
+// „zob. p. Uwagi”, „w p. Inne”: „p.” to punkt, gdy przed nim stoi odsyłacz albo przyimek miejsca.
+const RE_POINT_P_BEFORE = /(?<!\p{L})(?:[Zz]ob|[Pp]atrz|[Pp]or|[Ww]g|[Ww]edług|lit\.?[ \t]*\p{Ll}|tj|tzn|[Ww]e?)\.?[ \t]*$/u;
+const lowerWordsMemo = new WeakMap<RedactCtx, Set<string>>();
+/** Czy wyraz stoi w oryginale pisma małą literą (zbiór liczony raz na pismo). */
+function lowerInRaw(ctx: RedactCtx, wl: string): boolean {
+  let set = lowerWordsMemo.get(ctx);
+  if (!set) {
+    set = new Set<string>(ctx.raw.match(/(?<![\p{L}-])\p{Ll}+(?![\p{L}-])/gu) ?? []);
+    lowerWordsMemo.set(ctx, set);
+  }
+  return set.has(wl);
+}
+// Końcówki przypadka nazwiska rzeczownikowego („po p. Grzybie”, „z p. Kucem”, „p. Lipy”).
+const RE_SURNAME_CASE_END = /(?:ie|em|owi|om|a|u|y|ę|ą)$/u;
+/** Czy wyraz to forma nazwiska zakrytego już w piśmie („Adam Grzyb” … „po p. Grzybie”). */
+function maskedSurnameForm(ctx: RedactCtx, w: string): boolean {
+  if (ctx.maskedSurnames.has(normalizeSurnameKey(w))) return true;
+  const wl = w.toLowerCase();
+  const end = RE_SURNAME_CASE_END.exec(wl)?.[0];
+  return !!end && wl.length - end.length >= 3 && ctx.maskedSurnames.has(wl.slice(0, -end.length));
+}
+/** Tytuł albo „p.” przed nazwiskiem spoza słownika: kotwica osoby jak „Pan/Pani” (po homografach). */
+export function passPersonTitleAnchor(ctx: RedactCtx): void {
+  if (!ctx.on('IMIE')) return;
+  ctx.text = ctx.text.replace(RE_TITLE_ANCHOR, (m, head: string, ini: string | undefined, w: string, offset: number, t: string) => {
+    const wl = w.toLowerCase();
+    if (isNonPersonWord(wl) || RE_TITLE_NON_PERSON.test(wl) || RE_INSTITUTION_WORD.test(wl) || LEGAL_ENTITY_WORDS.has(wl)) return m;
+    // samo imię po „p.” bierze passPersonPDotName (z drugim wyrazem); tu zostaje imię za tytułem
+    // naukowym, które też jest osobą („dr Ewa”), ale bez inicjału imię to nie nazwisko z pisma
+    if (!ini && isFirstNameLike(w) && !head.startsWith('p')) return m;
+    // Kształt nazwiska: słownik, homograf, nazwisko zakryte już w piśmie, forma żony albo nazwisko
+    // dwuczłonowe. Bez niego wyraz o kształcie pospolitym (dziedzina, zawód) zostaje jawny.
+    const shaped =
+      surnameShaped(w) ||
+      !!homographBase(w) ||
+      maskedSurnameForm(ctx, w) ||
+      RE_TITLE_WIFE_FORM.test(w) ||
+      /^\p{Lu}\p{Ll}+-\p{Lu}\p{Ll}+$/u.test(w);
+    if (!shaped && RE_TITLE_COMMON_SHAPE.test(wl)) return m;
+    // Gołe „p.” bez inicjału bywa punktem dokumentu („zgodnie z p. Harmonogram realizacji”, „p. Uwagi
+    // końcowe”) albo grzecznościowym zawodem („p. Sprzątaczka”): osobą jest tylko wyraz o kształcie
+    // nazwiska albo imię („p. Iza”).
+    if (!ini && head.startsWith('p') && !shaped && !isFirstNameLike(w) && !isDiminutiveName(wl)) return m;
+    if (RE_HOMOGRAPH_FIRM_AFTER.test(t.slice(offset + m.length, offset + m.length + 80))) return m;
+    if (RE_PATRON_BEFORE_TITLE.test(t.slice(Math.max(0, offset - 40), offset))) return m;
+    if (precededByEponym(t, offset)) return m;
+    if (head.startsWith('p') && RE_POINT_P_BEFORE.test(t.slice(Math.max(0, offset - 12), offset))) return m;
+    // po gołym „p.” (bez inicjału) ten sam wyraz małą literą w piśmie to rzeczownik pospolity, a „p.”
+    // to punkt („p. Uwagi” i „uwagi”); tytuł naukowy i inicjał są mocniejsze („dr Lipa” obok „to lipa”)
+    if (!ini && head.startsWith('p') && !homographBase(w) && lowerInRaw(ctx, wl)) return m;
+    ctx.bump('IMIE');
+    // forma żony od nazwiska z pisma („Irena Kowalczyk” … „p. Kowalczykowa”) dostaje pseudonim tej rodziny
+    const wife = RE_TITLE_WIFE_FORM.exec(w);
+    const key = wife && ctx.maskedSurnames.has(normalizeSurnameKey(wife[1])) ? wife[1] : (homographBase(w) ?? w);
+    return `${head}${ctx.personMask(key)}`;
+  });
+}
+const RE_TITLE_WIFE_FORM = /^(\p{Lu}\p{Ll}{2,}?)(?:owa|owej|ową|ówna|ówny|ównie|ównę|ówną)$/u;
 
 const RE_FOREIGN_HYPHEN_NAME = new RegExp(
   `\\b([${NM_UP}][${NM_LO}]{1,6}-[${NM_UP}][${NM_LO}]{1,6})[ \\t]+` +
@@ -527,5 +619,229 @@ export function passPersonSoloMorph(ctx: RedactCtx): void {
     if (placeLocativeAfterW(ctx, m, offset) || placeDateLineAt(ctx, m, offset)) return m;
     ctx.bump('IMIE');
     return ctx.personMask(first);
+  });
+}
+
+// ——— Imię albo zwrot grzecznościowy z inicjałem nazwiska („Kacpra W.”, „Pani K.”) ———
+
+// Imię z wielkiej litery i jedna wielka litera z kropką. Za inicjałem nie stoi kolejne słowo osoby
+// („Jan K. Nowak” to inicjał drugiego imienia, który bierze para) ani dalszy inicjał.
+const RE_GIVEN_INITIAL = new RegExp(String.raw`(?<![${NM_BOUND}.-])(${CAP_WORD})[ \t]+([${PL_UP}])\.(?![${NM_BOUND}\d]|[ \t]*[${PL_UP}]\.)`, 'gu');
+// Zwrot grzecznościowy z inicjałem („Pani K. twierdzi”, „u Pana W.”, „p. Z.”). „p.” nie po liczbie,
+// nie jako „p.o.” i nie po przyimku, bo „w p. A” to punkt.
+const RE_HONORIFIC_INITIAL = new RegExp(
+  String.raw`(?<![${NM_BOUND}.])((?:[Pp]an(?:i|a|u|em|ią|ie)?|(?<!(?:\d|(?<![${NM_BOUND}])(?:w|we|z|do|na|ust\.|pkt|art\.|§))[ \t]?)p\.(?!o\.))[ \t]+)([${PL_UP}])\.(?![${NM_BOUND}\d]|[ \t]*[${PL_UP}]\.)`,
+  'gu',
+);
+const RE_SAINT_ABBR_NEAR = /(?<!\p{L})(?:[Śś]w|[Bb]ł|NMP|[Ii]m)\.?[ \t]+(?:\p{Lu}\p{Ll}+[ \t]+i[ \t]+)?$/u;
+// Liczebnik rzymski za inicjałem: patron albo władca („Pomnik Jana P. II”).
+const RE_ROMAN_AFTER = /^[ \t]+[IVX]{1,4}(?!\p{L})/u;
+// Kropka skrótu, która kończy też zdanie: koniec tekstu, wiersza albo wielka litera dalej.
+const RE_SENTENCE_END_AFTER = /^(?:$|[ \t]*\r?\n|[ \t]+\p{Lu})/u;
+// „p.” jako punkt dokumentu: odsyłacz przed nim („zob.”, „patrz”, „por.”, „wg”, „lit. b”, nawias,
+// przecinek, łącznik) albo rzeczownik dokumentu w dopełniaczu za literą („p. A. regulaminu”).
+const RE_POINT_REF_BEFORE = /(?:(?<!\p{L})(?:[Zz]ob|[Pp]atrz|[Pp]or|[Ww]g|[Ww]edług|[Ll]it\.?[ \t]*\p{Ll}|tj|tzn)\.?|[(,;–-])[ \t]*$/u;
+const RE_DOC_NOUN_AFTER =
+  /^[ \t]*(?:regulamin\p{Ll}*|instrukcj\p{Ll}*|umow\p{Ll}*|załącznik\p{Ll}*|specyfikacj\p{Ll}*|formularz\p{Ll}*|wniosk\p{Ll}*|ustaw\p{Ll}*|rozporządze\p{Ll}*|uchwał\p{Ll}*|statut\p{Ll}*|ogłosze\p{Ll}*|zapytani\p{Ll}*|zarządze\p{Ll}*|protokoł\p{Ll}*|harmonogram\p{Ll}*|opis\p{Ll}*|pism\p{Ll}*|decyzj\p{Ll}*|powyżej|poniżej|wyżej|niżej|SWZ|SIWZ|OPZ)(?!\p{L})/u;
+const RE_NEXT_WORD = new RegExp(String.raw`^[ \t]+(${CAP_WORD}|${PERSON_MASK_SRC})`, 'u');
+/** Czy za inicjałem stoi dalszy człon osoby (imię, nazwisko, maska), a nie zwykłe słowo albo koniec zdania. */
+function personWordAfter(t: string, end: number): boolean {
+  const nx = RE_NEXT_WORD.exec(t.slice(end, end + 40));
+  if (!nx) return false;
+  const w = nx[1];
+  return w.startsWith('[') || isFirstNameLike(w) || surnameShaped(w) || isConfirmedSurname(w.toLowerCase());
+}
+/**
+ * Imię albo „Pan/Pani” z inicjałem nazwiska to skrót osoby („szkoła zgłosiła uczniów: Kacpra W.
+ * z klasy 2b”, „Pani K. twierdzi”). Patron ulicy, szkoły i święty zostają („ul. Jana P.”, „św. Jana B.”).
+ * „Pani K.” dostaje maskę osoby zakrytej w piśmie, której nazwisko zaczyna się tą literą, gdy jest
+ * dokładnie jedna; inaczej osobną.
+ */
+export function passPersonGivenInitial(ctx: RedactCtx): void {
+  if (!ctx.on('IMIE') || !/[\p{Lu}]\./u.test(ctx.text)) return;
+  ctx.text = ctx.text.replace(RE_GIVEN_INITIAL, (m: string, name: string, ini: string, offset: number, t: string) => {
+    const nl = name.toLowerCase();
+    // Imię-rzeczownik („Wiktoria R.”, „Maja K.”) z inicjałem to też osoba; „pola” to liczba mnoga
+    // („Pola A. i B. formularza”), a liczba przed imieniem to data („3 Maja”).
+    const nounLike = NOUN_LIKE_FIRST_NAMES.has(nl) && (nl === 'pola' || /\d[ \t]*$/.test(t.slice(Math.max(0, offset - 4), offset)));
+    if (!isFirstNameLike(name) || nounLike || COLLIDING_NAME_FORMS.has(nl) || ROLE_WORDS.has(nl) || TITLE_WORDS.has(nl) || POLISH_CITIES.has(nl)) return m;
+    if (precededByEponym(t, offset) || RE_SAINT_ABBR_NEAR.test(t.slice(Math.max(0, offset - 30), offset))) return m;
+    const end = offset + m.length;
+    if (personWordAfter(t, end) || RE_ROMAN_AFTER.test(t.slice(end, end + 8)) || RE_DOC_NOUN_AFTER.test(t.slice(end, end + 24))) return m;
+    ctx.bump('IMIE');
+    const dot = RE_SENTENCE_END_AFTER.test(t.slice(end, end + 3)) ? '.' : '';
+    return `${ctx.personMask(`${firstNameLemmas(name)[0] ?? nl} ${ini}`)}${dot}`;
+  });
+  const byLetter = new Map<string, Set<string>>();
+  for (const k of ctx.maskedSurnames) {
+    // tylko nazwiska: bez kluczy imienia z inicjałem („kacper w”) i samych imion
+    if (!/^\p{Ll}{3,}(?:-\p{Ll}{3,})?$/u.test(k) || POLISH_FIRST_NAMES.has(k)) continue;
+    const c = k[0].toUpperCase();
+    let s = byLetter.get(c);
+    if (!s) byLetter.set(c, (s = new Set()));
+    s.add(k);
+  }
+  ctx.text = ctx.text.replace(RE_HONORIFIC_INITIAL, (m: string, head: string, ini: string, offset: number, t: string) => {
+    const end = offset + m.length;
+    if (personWordAfter(t, end)) return m;
+    const same = [...(byLetter.get(ini) ?? [])];
+    const known = same.length === 1;
+    // Sam skrót „p.” bywa punktem dokumentu („zob. p. A.”, „p. B. regulaminu”): osoba tylko wtedy, gdy
+    // w piśmie jest dokładnie jedna zakryta osoba o nazwisku na tę literę i nic nie wskazuje na punkt.
+    if (
+      /^[Pp]\./.test(head) &&
+      (!known || RE_POINT_REF_BEFORE.test(t.slice(Math.max(0, offset - 12), offset)) || RE_DOC_NOUN_AFTER.test(t.slice(end, end + 24)))
+    )
+      return m;
+    ctx.bump('IMIE');
+    const dot = RE_SENTENCE_END_AFTER.test(t.slice(end, end + 3)) ? '.' : '';
+    return `${head}${ctx.personMask(known ? same[0] : `${ini}.`)}${dot}`;
+  });
+}
+
+// ——— Pseudonim, ksywa, przydomek ———
+
+// „pod pseudonimem „Baryła””, „ksywa „Łysy””, „przezwisko „Mały””: wartość w cudzysłowie do 30 znaków.
+// Bez cudzysłowu tylko skrót „ps.” tuż za maską osoby („[..] ps. Baryła”), bo „ps.” na początku zdania to dopisek.
+const RE_NICKNAME_QUOTED = new RegExp(
+  String.raw`(?<![${NM_BOUND}])((?:[Pp]seudonim(?:u|em|ie|y|ami|ów)?|[Kk]syw(?:a|y|ie|ę|ą|ka|ki|ce|kę|ką)|[Pp]rzezwisk(?:o|a|u|iem)|[Pp]rzydom(?:ek|ka|kiem|ku))(?:[ \t]*:[ \t]*|[ \t]+))([„"«])([^„”"«»\n]{1,30})([”"»])`,
+  'gu',
+);
+const RE_NICKNAME_PS = new RegExp(String.raw`((?:${PERSON_MASK_SRC}),?[ \t]+ps\.[ \t]*)([„"«]?)(${CAP_WORD})(?![${NM_BOUND}])([”"»]?)`, 'gu');
+// Osoba w tym samym zdaniu przed pseudonimem: maska osoby, rola albo rzeczownik osoby („Oskarżony,
+// znany pod pseudonimem”). „Pies o przezwisku”, „Program o pseudonimie”, „Firma działa pod
+// pseudonimem” nie mają osoby, więc wartość zostaje.
+const RE_PERSON_NOUN =
+  /(?<!\p{L})(?:mężczyzn\p{Ll}*|kobiet\p{Ll}*|chłopa\p{Ll}*|chłopiec|chłopc\p{Ll}*|dziewczyn\p{Ll}*|nastolat\p{Ll}*|sprawc\p{Ll}*|sprawczyni|podejrzan\p{Ll}*|oskarżon\p{Ll}*|skazan\p{Ll}*|osadzon\p{Ll}*|sąsiad\p{Ll}*|syn\p{Ll}*|córk\p{Ll}*|brat\p{Ll}*|siostr\p{Ll}*|mąż|męża|mężem|żon\p{Ll}*|ojc\p{Ll}*|ojciec|matk\p{Ll}*|koleg\p{Ll}*|koleżank\p{Ll}*|znajom\p{Ll}*|uczeń|uczni\p{Ll}*|uczennic\p{Ll}*|pacjent\p{Ll}*|klient\p{Ll}*|świad\p{Ll}*|pokrzywdzon\p{Ll}*|poszkodowan\p{Ll}*|osob\p{Ll}*|osób)(?!\p{L})/iu;
+const RE_PERSON_MASK_IN = new RegExp(PERSON_MASK_SRC, 'u');
+function personBeforeInSentence(t: string, at: number): boolean {
+  const back = t.slice(Math.max(0, at - 160), at);
+  const cut = Math.max(back.lastIndexOf('. '), back.lastIndexOf('! '), back.lastIndexOf('? '), back.lastIndexOf('\n'));
+  const head = back.slice(cut + 1);
+  if (RE_PERSON_MASK_IN.test(head) || RE_PERSON_NOUN.test(head)) return true;
+  return splitWords(head).words.some((w) => ROLE_WORDS.has(w.toLowerCase()));
+}
+// Czasownik w pierwszej osobie po „ps.” to dopisek („ps. Pozdrawiam”, „ps. Załączam skan”), nie pseudonim.
+const RE_VERB_PRESENT_1ST = /\p{Ll}{3,}(?:am|em|ę)$/u;
+const RE_SINGLE_CAP_WORD = new RegExp(`^[${PL_UP}][${PL_LO}]{2,}$`, 'u');
+/** Pseudonim osoby to jej dana identyfikująca: maska osoby w miejsce wartości, cudzysłów zostaje. */
+export function passPersonNickname(ctx: RedactCtx): void {
+  if (!ctx.on('IMIE') || !/pseudonim|ksyw|przezwisk|przydom|ps\./iu.test(ctx.text)) return;
+  const single = new Map<string, string>();
+  const mask = (head: string, open: string, val: string, close: string): string => {
+    if (/^\[/.test(val) || !/\p{L}/u.test(val)) return `${head}${open}${val}${close}`;
+    ctx.bump('IMIE');
+    const owner = ctx.personMask(`ps ${val}`);
+    if (RE_SINGLE_CAP_WORD.test(val)) single.set(val, owner);
+    return `${head}${open}${owner}${close}`;
+  };
+  ctx.text = ctx.text.replace(RE_NICKNAME_QUOTED, (m, head: string, open: string, val: string, close: string, offset: number, t: string) =>
+    personBeforeInSentence(t, offset) ? mask(head, open, val, close) : m,
+  );
+  ctx.text = ctx.text.replace(RE_NICKNAME_PS, (m, head: string, open: string, val: string, close: string) =>
+    (open && !close) || (!open && close) || (!open && RE_VERB_PRESENT_1ST.test(val)) ? m : mask(head, open, val, close),
+  );
+  // Dalsze wzmianki pseudonimu z kotwicy w tej samej pisowni („ps. Baryła. Baryła przyszedł.”).
+  for (const [val, owner] of single) {
+    ctx.text = ctx.text.replace(new RegExp(`(?<![${NM_BOUND}-])${val}(?![${NM_BOUND}-])`, 'gu'), () => {
+      ctx.bump('IMIE');
+      return owner;
+    });
+  }
+}
+
+// ——— Rola samorządowa przed nazwiskiem i lista głosowania imiennego ———
+
+// Mandat albo funkcja lokalna przed nazwiskiem („Radny Kmieć poparł”, „Sołtys Hajduk zwołał”,
+// „dzielnicowy Witek potwierdził”). Bez kuratora i kierownika: „Kurator Oświaty”, „Kierownik Referatu”.
+const RE_LOCAL_ROLE_NAME = new RegExp(
+  String.raw`(?<![${NM_BOUND}])((?:[Rr]adn(?:y|a|ego|ej|emu|ym|ą)|[Ss]ołtys(?:a|owi|em)?|[Dd]zielnicow(?:y|ego|emu|ym|a|ej|ą)|[Łł]awni(?:k|ka|kowi|kiem|czka|czki))[ \t]+)(${CAP_WORD})(?![${NM_BOUND}.])`,
+  'gu',
+);
+const NOT_PERSON_AFTER_ROLE = new Set('rady gminy powiatu miasta sejmiku województwa dzielnicy osiedla sołectwa wsi komisji klubu'.split(' '));
+// Funkcje, określenia zbiorcze i puste wartości w protokole sesji („Radny Senior”, „Protokolant”,
+// „Tłumacz”, „Brak”, „Pozostali”, „Mieszkańcy”): nie są nazwiskami, choć stoją w miejscu osoby.
+const PROTOCOL_NON_PERSON = new Set(
+  (
+    'senior seniorka junior elekt nestor protokolant protokolantka tłumacz tłumaczka biegły biegła ' +
+    'wiceprzewodniczący wiceprzewodnicząca kurator kuratorka asystent asystentka sołtys radny radna ' +
+    'ławnik ławniczka mieszkańcy mieszkańców goście gość brak nikt nikogo wszyscy pozostali pozostałe inni inne ' +
+    'reszta większość jednogłośnie nieobecni obecni'
+  ).split(' '),
+);
+const RE_CONSONANT_FINAL = /[^aeiouyąęó]$/u;
+const RE_CAP_AFTER_WORD = /^[ \t]+\p{Lu}/u;
+/**
+ * Samo nazwisko w mianowniku za rolą albo w wykazie: nie nazwa rzeczy, rola, funkcja ani miejscowość,
+ * a do tego nazwisko ze słownika albo wyraz zakończony spółgłoską („Kmieć”, „Hajduk”, „Witek”).
+ * Dopełniacz klubu, dzielnicy i wsi („Lewicy”, „Śródmieścia”, „Mokotowa”, „Bukowiny”), przymiotnik
+ * funkcji („Powiatowy”, „Miejski”) i liczba mnoga („Mieszkańcy”) kończą się samogłoską, więc zostają.
+ */
+const bareSurnameCandidate = (w: string): boolean => {
+  const l = w.toLowerCase();
+  if (
+    NOT_PERSON_AFTER_ROLE.has(l) ||
+    PROTOCOL_NON_PERSON.has(l) ||
+    ROLE_WORDS.has(l) ||
+    TITLE_WORDS.has(l) ||
+    LEGAL_ENTITY_WORDS.has(l) ||
+    NON_SURNAME_ADJ.has(l) ||
+    isGeoAdjective(l) ||
+    POLISH_CITIES.has(l) ||
+    TABLE_HEADER_WORDS.has(l) ||
+    RE_INSTITUTION_WORD.test(l)
+  )
+    return false;
+  return isConfirmedSurname(l) || RE_CONSONANT_FINAL.test(l);
+};
+// Lista głosowania albo obecności w jednym wierszu („za (11): Bielecka, Dudek, …”, „Obecni: …”).
+const RE_VOTE_LIST_LINE =
+  /^([ \t]*(?:[-–•*][ \t]*)?(?:[Zz]a|[Pp]rzeciw|[Ww]strzymał\p{Ll}*[ \t]+się|[Oo]becn\p{Ll}*|[Nn]ieobecn\p{Ll}*|[Gg]łosował\p{Ll}*[ \t]+(?:za|przeciw))[ \t]*(?:\(\d{1,3}\)[ \t]*)?:[ \t]*)([^\n]+)$/gmu;
+// Separator tylko od początku odstępu: bez lookbehindu każda pozycja w długim ciągu spacji zaczynała
+// próbę od nowa (czas kwadratowy).
+const RE_LIST_SEP = /((?<![ \t])[ \t]*,[ \t]*|(?<![ \t])[ \t]+(?:i|oraz)[ \t]+)/u;
+/** Końcówka wiersza listy: odstęp, jeden znak interpunkcji, odstęp (bez wyrażenia od każdej pozycji). */
+function listLineEnd(body: string): string {
+  let i = body.length;
+  while (i > 0 && (body[i - 1] === ' ' || body[i - 1] === '\t')) i--;
+  if (i > 0 && ',.;'.includes(body[i - 1])) i--;
+  while (i > 0 && (body[i - 1] === ' ' || body[i - 1] === '\t')) i--;
+  return body.slice(i);
+}
+const RE_PERSON_MASK_ITEM = new RegExp(`^(?:${PERSON_MASK_SRC})$`, 'u');
+const RE_BARE_CAP_ITEM = /^\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?$/u;
+export function passPersonLocalRole(ctx: RedactCtx): void {
+  if (!ctx.on('IMIE')) return;
+  ctx.text = ctx.text.replace(RE_LOCAL_ROLE_NAME, (m: string, head: string, w: string, offset: number, t: string) => {
+    const after = t.slice(offset + m.length, offset + m.length + 30);
+    if (!bareSurnameCandidate(w) || RE_CAP_AFTER_WORD.test(after) || precededByEponym(t, offset + head.length)) return m;
+    if (!RE_PAST_VERB_AFTER.test(after) && !isConfirmedSurname(w.toLowerCase())) return m;
+    ctx.bump('IMIE');
+    return `${head}${ctx.personMask(w)}`;
+  });
+}
+/**
+ * Lista głosowania albo obecności w jednym wierszu, w której co najmniej połowa pozycji to już osoby:
+ * pojedyncze nazwiska też są osobami („za (11): [..], Dudek, [..], Hajduk”). Po rozlaniu osób, bo dopiero
+ * wtedy widać, ile pozycji to osoby z pisma.
+ */
+export function passPersonVoteList(ctx: RedactCtx): void {
+  if (!ctx.on('IMIE')) return;
+  ctx.text = ctx.text.replace(RE_VOTE_LIST_LINE, (m: string, head: string, body: string) => {
+    const end = listLineEnd(body);
+    const parts = body.slice(0, body.length - end.length).split(RE_LIST_SEP);
+    const items = parts.filter((_, i) => i % 2 === 0);
+    const masked = items.filter((x) => RE_PERSON_MASK_ITEM.test(x)).length;
+    if (masked < 2 || masked * 2 < items.length) return m;
+    let changed = false;
+    for (let i = 0; i < parts.length; i += 2) {
+      const x = parts[i];
+      if (RE_BARE_CAP_ITEM.test(x) && bareSurnameCandidate(x)) {
+        parts[i] = ctx.personMask(x);
+        ctx.bump('IMIE');
+        changed = true;
+      }
+    }
+    return changed ? `${head}${parts.join('')}${end}` : m;
   });
 }

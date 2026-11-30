@@ -1,0 +1,304 @@
+{
+  "id": "s4_pomoc-spoleczna_08",
+  "template": "pomoc-spoleczna",
+  "title": "Wniosek o przyznanie pomocy (skan po OCR z błędami rozpoznania)",
+  "seed": null,
+  "traps": [
+    "błędy OCR w nazwisku („Wronska” bez ogonka obok „Wrońska”)",
+    "błąd OCR w numerze domu („l05” zamiast „105”)",
+    "litery „rn” zamiast „m” w słowach i w rozpoznaniu",
+    "rubryki formularza rozjechane w jednej linii",
+    "seria dowodu z odstępem po OCR („CEL 708699”)",
+    "NRB bez spacji w środku po OCR",
+    "córka z PESEL, mąż zmarły (data zgonu jako polityka)"
+  ],
+  "entities": [
+    {
+      "text": "MIEJSKI OŚRODEK POMOCY RODZINIE W KIELCACH",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Głowackiego 4",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "25-368",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "18822/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer dziennika",
+      "count": 1
+    },
+    {
+      "text": "Kielce",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "GRAŻYNA WRONSKA",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wersaliki, błąd OCR bez ogonka",
+      "count": 1
+    },
+    {
+      "text": "30.10.1969",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "69103062168",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "CEL 708699",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "seria i numer rozdzielone spacją",
+      "count": 1
+    },
+    {
+      "text": "ul. Sandomierska l05 m. 22",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "błąd OCR w numerze domu",
+      "count": 1
+    },
+    {
+      "text": "25-324",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "501 227 486",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "grazyna.wronska@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wdowa",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Wroński",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "zmarły mąż",
+      "count": 1
+    },
+    {
+      "text": "14.02.2025",
+      "type": "DATE_DEATH",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "2 140 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "zaległość",
+      "count": 1
+    },
+    {
+      "text": "dofinansowanie do wózka elektrycznego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ujawnia niepełnosprawność ruchową",
+      "count": 1
+    },
+    {
+      "text": "stwardnienie rozsiane",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "postać wtórnie postępująca",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "poruszam się wyłącznie na wózku inwalidzkim",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "niepełnosprawność w stopniu znacznyrn",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "błąd OCR „rn”",
+      "count": 1
+    },
+    {
+      "text": "orzeczenie bezterminowe",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Natalia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię córki (liczone też w pełnym wystąpieniu)",
+      "count": 2
+    },
+    {
+      "text": "Szpitalu Kieleckim",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "pracodawca córki",
+      "count": 1
+    },
+    {
+      "text": "pomocy przy kąpieli, ubieraniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "Ocrevus",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "baklofen",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Detrusitol na pęcherz",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek z wskazaniem",
+      "count": 1
+    },
+    {
+      "text": "Natalia Wrońska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka",
+      "count": 1
+    },
+    {
+      "text": "18.06.1993",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "93061857364",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pielęgniarka",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "renta z ty tułu niezdolności do pracy",
+      "type": "BENEFIT",
+      "expect": "policy",
+      "note": "błąd OCR (rozbite słowo)",
+      "count": 1
+    },
+    {
+      "text": "1 980,44 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "2 105,10 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "60 1600 1114 38948512 0978 3349",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "NRB z rozjechanymi grupami po OCR",
+      "count": 1
+    },
+    {
+      "text": "Grażyna Wrońska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "K. Mazurek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "inspektor przyjmujący wniosek",
+      "count": 1
+    },
+    {
+      "text": "A. Dziedzic",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik socjalny w funkcji",
+      "count": 1
+    },
+    {
+      "text": "osoba leżąca/na wózku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

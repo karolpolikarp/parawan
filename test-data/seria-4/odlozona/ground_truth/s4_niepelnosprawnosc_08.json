@@ -1,0 +1,305 @@
+{
+  "id": "s4_niepelnosprawnosc_08",
+  "template": "niepelnosprawnosc",
+  "title": "Karta oceny merytorycznej wniosku w programie „Aktywny samorząd” (wózek elektryczny)",
+  "seed": null,
+  "traps": [
+    "formularz z tabulatorami (pole TAB wartość)",
+    "tabela kryteriów z punktami, w której stopień niepełnosprawności jest nazwą kryterium",
+    "jednoosobowa działalność z imieniem i nazwiskiem w nazwie firmy, NIP i REGON osoby",
+    "krótkie nazwisko będące zwykłym słowem (Jeż, Ptak w dopełniaczu: Ptaka)",
+    "rozpoznanie ze skrótem (SMA3) i lek podawany dooponowo",
+    "patron w nazwie szpitala do zachowania",
+    "adres wiejski bez ulicy z pocztą w innej miejscowości",
+    "numer wniosku w systemie SOW i kwoty dofinansowania"
+  ],
+  "entities": [
+    {
+      "text": "Powiatowe Centrum Pomocy Rodzinie w Ropczycach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Konopnickiej 5",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "39-100",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ropczyce",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "AS/2026/I/C1/0417",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer wniosku w SOW",
+      "count": 1
+    },
+    {
+      "text": "Ludmiła Jeż",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "liczba obejmuje wystąpienie w nazwie firmy",
+      "count": 2
+    },
+    {
+      "text": "84010925500",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "LDC284873",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Okonin 45",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski",
+      "count": 1
+    },
+    {
+      "text": "39-120",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sędziszów Małopolski",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "691 207 350",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ludmila.jez@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "znaczny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stopień niepełnosprawności, też w nazwie kryterium",
+      "count": 2
+    },
+    {
+      "text": "dysfunkcja narządu ruchu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "05-R",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny",
+      "count": 1
+    },
+    {
+      "text": "Biuro Rachunkowe Ludmiła Jeż",
+      "type": "JDG_NAME",
+      "expect": "mask",
+      "note": "firma z imieniem i nazwiskiem",
+      "count": 1
+    },
+    {
+      "text": "617-805-75-56",
+      "type": "NIP_PERSON",
+      "expect": "mask",
+      "note": "NIP osoby prowadzącej JDG",
+      "count": 1
+    },
+    {
+      "text": "862923600",
+      "type": "REGON_PERSON",
+      "expect": "mask",
+      "note": "REGON JDG",
+      "count": 1
+    },
+    {
+      "text": "18 500,00 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "wnioskowana kwota",
+      "count": 1
+    },
+    {
+      "text": "ZUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rdzeniowy zanik mięśni typu 3",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SMA3",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "skrót rozpoznania",
+      "count": 1
+    },
+    {
+      "text": "nusinersenem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "podawanym dooponowo",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Klinicznym Szpitalu Wojewódzkim nr 1 im. Fryderyka Chopina w Rzeszowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "nie chodzi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "osłabienie kończyn górnych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "skoliozę po operacyjnej stabilizacji kręgosłupa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PFRON",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Romana Ptaka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz; ptak to też słowo",
+      "count": 1
+    },
+    {
+      "text": "specjalista neurologii",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1314023",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer PWZ lekarza",
+      "count": 1
+    },
+    {
+      "text": "3 912,44 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód na osobę",
+      "count": 1
+    },
+    {
+      "text": "61 1160 5535 2777 0578 2446 4127",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "16 650,00 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "kwota dofinansowania",
+      "count": 1
+    },
+    {
+      "text": "Piotr Szewczyk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    },
+    {
+      "text": "starszy specjalista PCPR",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Iwona Kłos-Majewska",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    },
+    {
+      "text": "koordynator programu",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie jest w stanie samodzielnie napędzać wózka ręcznego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    }
+  ]
+}

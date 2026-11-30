@@ -1,0 +1,383 @@
+{
+  "id": "s4_kadry-zdrowie_10",
+  "template": "kadry-zdrowie",
+  "title": "Notatka kadr szkoły o wnioskach dotyczących czasu pracy z wklejonym e-mailem po angielsku",
+  "seed": null,
+  "traps": [
+    "wklejony e-mail po angielsku z rozpoznaniem i zabiegiem (appendectomy, abscess)",
+    "imię z irlandzką diakrytyką i apostrof w nazwisku (Siobhán O'Connor), zdrobnienie Shiv w podpisie",
+    "paszport zagraniczny i karta pobytu obok PESEL",
+    "nazwisko z angielską końcówką dzierżawczą (Nowicki's) i to samo nazwisko w narzędniku",
+    "wyznanie (Kościół Adwentystów Dnia Siódmego) jako SENSITIVE obok nazwy ustawy z tą samą nazwą (keep)",
+    "nazwisko pastora Kłosowski podobne do nazwiska Kłos",
+    "leczenie niepłodności wspomniane mimochodem",
+    "patron w nazwie szkoły i w nazwie szpitala (keep)",
+    "zagraniczny szpital do zachowania"
+  ],
+  "entities": [
+    {
+      "text": "XI Liceum Ogólnokształcące im. Marii Konopnickiej w Bydgoszczy",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szkoły",
+      "count": 1
+    },
+    {
+      "text": "ul. Grunwaldzka 51",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "85-236",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bydgoszcz",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 4
+    },
+    {
+      "text": "LO11.110.18.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Siobhán O'Connor",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "apostrof i diakrytyka irlandzka",
+      "count": 2
+    },
+    {
+      "text": "lektorka języka angielskiego",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "obywatelka Irlandii",
+      "type": "NATIONALITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PB7739102",
+      "type": "PASSPORT",
+      "expect": "mask",
+      "note": "paszport irlandzki",
+      "count": 1
+    },
+    {
+      "text": "RP4170382",
+      "type": "RESIDENCE_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "89052773865",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Gdańska 147/9",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "85-674",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "siobhan.oconnor@example.ie",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "+48 731 208 664",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "na zwolnieniu lekarskim",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "niezdolność do pracy",
+      "count": 1
+    },
+    {
+      "text": "2026/411",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer tłumaczenia przysięgłego",
+      "count": 1
+    },
+    {
+      "text": "Ewelina Grabarz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "tłumaczka przysięgła",
+      "count": 1
+    },
+    {
+      "text": "ZUS Oddział w Bydgoszczy",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kadry.lo11@bydgoszcz.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ms Wachowiak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko z angielskim tytułem",
+      "count": 1
+    },
+    {
+      "text": "laparoscopic appendectomy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zabieg po angielsku",
+      "count": 1
+    },
+    {
+      "text": "Cork University Hospital",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ruptured appendix",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "post-operative abscess",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "IV antibiotics",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Aoife Brennan",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz rodzinny w Irlandii",
+      "count": 1
+    },
+    {
+      "text": "not lift anything heavy for 6 weeks",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecenie lekarza",
+      "count": 1
+    },
+    {
+      "text": "get tired by the afternoon",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "Nowicki",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko z końcówką dzierżawczą 's",
+      "count": 1
+    },
+    {
+      "text": "follow-up scan",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "badanie kontrolne",
+      "count": 1
+    },
+    {
+      "text": "Szpital Uniwersytecki nr 2 im. dr. Jana Biziela",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "Shiv",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia Siobhán w podpisie",
+      "count": 1
+    },
+    {
+      "text": "Arkadiuszem Nowickim",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "badanie kontrolne",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ewa Kłos",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące zwykłym słowem",
+      "count": 1
+    },
+    {
+      "text": "nauczycielka matematyki",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "jest członkiem Kościoła Adwentystów Dnia Siódmego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "przestrzega szabatu",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "praktyka religijna",
+      "count": 1
+    },
+    {
+      "text": "ustawy z dnia 30 czerwca 1995 r. o stosunku Państwa do Kościoła Adwentystów Dnia Siódmego w Rzeczypospolitej Polskiej",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "nazwa ustawy",
+      "count": 1
+    },
+    {
+      "text": "zaświadczenie pastora zboru",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ujawnia wyznanie",
+      "count": 1
+    },
+    {
+      "text": "Andrzej Kłosowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pastor",
+      "count": 1
+    },
+    {
+      "text": "leczenia niepłodności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wizyty w klinice w Toruniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie opisowo",
+      "count": 1
+    },
+    {
+      "text": "B. Wachowiak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inicjał i nazwisko autorki",
+      "count": 1
+    },
+    {
+      "text": "specjalista ds. kadr",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "52 341 18 07",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wew. 22",
+      "type": "PHONE_EXT",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bydgoszczy",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce zboru; licznik obejmuje nazwy instytucji",
+      "count": 3
+    },
+    {
+      "text": "Cork",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce leczenia; licznik obejmuje nazwę szpitala",
+      "count": 3
+    },
+    {
+      "text": "Irlandii",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "kraj obywatelstwa i pobytu",
+      "count": 2
+    },
+    {
+      "text": "sick note",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zwolnienie lekarskie po angielsku",
+      "count": 1
+    }
+  ]
+}

@@ -28,6 +28,7 @@ export type PiiType =
   | 'KOD-POCZTOWY'
   | 'DATA-UR'
   | 'ZDROWIE'
+  | 'DANE-SZCZEGOLNE'
   | 'ADRES'
   | 'MIEJSCOWOSC'
   | 'IMIE';
@@ -92,6 +93,7 @@ export const MASK: Record<PiiType, string> = {
   'KOD-POCZTOWY': '[KOD-POCZTOWY]',
   'DATA-UR': '[DATA-URODZENIA]',
   ZDROWIE: '[DANE O ZDROWIU]',
+  'DANE-SZCZEGOLNE': '[DANE SZCZEGÓLNE]',
   ADRES: '[ADRES]',
   MIEJSCOWOSC: '[MIEJSCOWOŚĆ]',
   IMIE: '[IMIĘ I NAZWISKO]',
@@ -129,6 +131,7 @@ export const HUMAN_LABEL: Record<PiiType, string> = {
   'KOD-POCZTOWY': 'kod pocztowy',
   'DATA-UR': 'datę urodzenia',
   ZDROWIE: 'dane o zdrowiu',
+  'DANE-SZCZEGOLNE': 'dane szczególne',
   ADRES: 'adres',
   MIEJSCOWOSC: 'miejscowość',
   IMIE: 'imię i nazwisko',

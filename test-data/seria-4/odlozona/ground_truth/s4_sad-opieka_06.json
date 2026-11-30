@@ -1,0 +1,458 @@
+{
+  "id": "s4_sad-opieka_06",
+  "template": "sad-opieka",
+  "title": "Opinia OZSS w sprawie o uregulowanie kontaktów ojca z dwojgiem małoletnich",
+  "seed": null,
+  "traps": [
+    "imiona dzieci w wielu formach i zdrobnieniach (Jakub, Kuba, Kuby, Kubuś, Jakuba; Zofia, Zosia, Zofii) i skrót „wujku Adim”",
+    "autor narzędzia badawczego w nazwie metody (M. Plopy) do zachowania",
+    "nazwiska biegłych będące zwykłymi słowami lub zawodami (Szewczyk, Kowal)",
+    "orientacja seksualna ojca i wyznanie matki jako dane szczególne",
+    "rozpoznania, leki z dawką i kody ICD-10 u matki i dwojga dzieci",
+    "adres osiedlowy (os. Zgody 6/18) i miejscowość w miejscowniku (Wieliczce)",
+    "nazwa apteki z cudzysłowem jako pracodawca"
+  ],
+  "entities": [
+    {
+      "text": "OPINIODAWCZY ZESPÓŁ SĄDOWYCH SPECJALISTÓW",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sądzie Okręgowym w Krakowie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Przy Rondzie 7",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "31-547",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kraków",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "siedziba zespołu",
+      "count": 2
+    },
+    {
+      "text": "OZSS.4011.611.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy dla Krakowa-Nowej Huty w Krakowie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "V Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "V RC 1187/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pawła Kruka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wnioskodawca",
+      "count": 1
+    },
+    {
+      "text": "Agnieszce Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "uczestniczka",
+      "count": 1
+    },
+    {
+      "text": "Jakubem Krukiem",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "11 września 2016",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zofią Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "25 stycznia 2020",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ewa Szewczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "biegła psycholog",
+      "count": 2
+    },
+    {
+      "text": "Lucyna Kowal",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "biegła pedagog",
+      "count": 2
+    },
+    {
+      "text": "Test Rysunku Rodziny",
+      "type": "METHOD",
+      "expect": "keep",
+      "note": "nazwa testu",
+      "count": 1
+    },
+    {
+      "text": "Skala Postaw Rodzicielskich M. Plopy",
+      "type": "METHOD",
+      "expect": "keep",
+      "note": "autor narzędzia, nie osoba ze sprawy",
+      "count": 1
+    },
+    {
+      "text": "Kuby",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Szkole Podstawowej nr 98 w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "szkoła dziecka (spójnie z innymi pismami serii)",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "farmaceutka",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "aptece „Pod Złotym Moździerzem”",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "os. Zgody 6/18",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leczy się w poradni zdrowia psychicznego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "epizodu depresyjnego umiarkowanego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sertralinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "nastrój wyrównany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania",
+      "count": 1
+    },
+    {
+      "text": "zboru Kościoła Zielonoświątkowego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "Paweł Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "inżynier automatyk",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wieliczce",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania ojca",
+      "count": 2
+    },
+    {
+      "text": "ul. Asnyka 14",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "związku z partnerem tej samej płci",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "orientacja seksualna",
+      "count": 1
+    },
+    {
+      "text": "Adrianem Sikorą",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "partner ojca",
+      "count": 1
+    },
+    {
+      "text": "Zosia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 2
+    },
+    {
+      "text": "Adim",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie w miejscowniku",
+      "count": 1
+    },
+    {
+      "text": "Jakub",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kuba",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 1
+    },
+    {
+      "text": "zespół nadpobudliwości psychoruchowej z deficytem uwagi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "F90.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "Medikinet CR 20 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek z dawką",
+      "count": 1
+    },
+    {
+      "text": "orzeczenie o potrzebie kształcenia specjalnego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "niepełnosprawność ucznia",
+      "count": 1
+    },
+    {
+      "text": "Poradni Psychologiczno-Pedagogicznej nr 3 w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "poradnia dziecka, wydała orzeczenie (spójnie z „PPP nr 2”)",
+      "count": 1
+    },
+    {
+      "text": "Kubuś",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 1
+    },
+    {
+      "text": "Zofia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Uniwersyteckim Szpitalu Dziecięcym w Krakowie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wrodzonej wady serca",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ubytek przegrody międzykomorowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zabiegu kardiochirurgicznym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zofii",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jakuba",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leczenie depresji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ADHD",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rozpoznanie syna",
+      "count": 1
+    },
+    {
+      "text": "lat 38",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek matki",
+      "count": 1
+    },
+    {
+      "text": "lat 41",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek ojca",
+      "count": 1
+    },
+    {
+      "text": "lat 10",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek syna",
+      "count": 1
+    },
+    {
+      "text": "lat 6",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek córki",
+      "count": 1
+    },
+    {
+      "text": "krytycyzm zachowany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania",
+      "count": 1
+    },
+    {
+      "text": "Kwestionariusz Stylów Przywiązaniowych",
+      "type": "METHOD",
+      "expect": "keep",
+      "note": "nazwa narzędzia",
+      "count": 1
+    },
+    {
+      "text": "pomocą nauczyciela wspomagającego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wsparcie wynikające z orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "Pod stałą kontrolą kardiologiczną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

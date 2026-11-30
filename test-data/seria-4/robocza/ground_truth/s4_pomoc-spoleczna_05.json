@@ -1,0 +1,402 @@
+{
+  "id": "s4_pomoc-spoleczna_05",
+  "template": "pomoc-spoleczna",
+  "title": "Wklejony wątek mailowy o usługach opiekuńczych (fragmenty po angielsku, harmonogram z tabulatorami)",
+  "seed": null,
+  "traps": [
+    "nagłówki maili (Od/Do/DW) z adresami osób i adresem urzędu",
+    "fragment po angielsku z opisem stanu zdrowia i imieniem córki",
+    "nazwisko Zając bez polskich znaków w tekście angielskim („Mr Zajac”)",
+    "nazwiska-słowa: Rydz, Okoń, Sowa",
+    "telefon w formacie +48 i bez spacji",
+    "dane firmy świadczącej usługi (polityka) obok danych opiekunki",
+    "harmonogram wizyt z tabulatorami"
+  ],
+  "entities": [
+    {
+      "text": "Marta Rydz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "koordynatorka firmy, nazwisko-słowo",
+      "count": 4
+    },
+    {
+      "text": "m.rydz@opiekaplus.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "służbowy adres z nazwiskiem pracownika firmy",
+      "count": 3
+    },
+    {
+      "text": "Piotr Okoń",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik socjalny MOPS w funkcji, nazwisko-słowo",
+      "count": 3
+    },
+    {
+      "text": "p.okon@mops.poznan.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "policy",
+      "note": "służbowy adres urzędnika z nazwiskiem",
+      "count": 2
+    },
+    {
+      "text": "Ołena Kowalczuk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "opiekunka",
+      "count": 2
+    },
+    {
+      "text": "o.kowalczuk@opiekaplus.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Ignacy Zając",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "podopieczny",
+      "count": 2
+    },
+    {
+      "text": "ul. Głogowska",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "ulica podopiecznego w temacie maila (liczona też w pełnym adresie)",
+      "count": 3
+    },
+    {
+      "text": "Piotrze",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "wołacz imienia urzędnika",
+      "count": 1
+    },
+    {
+      "text": "Opieka Plus sp. z o.o.",
+      "type": "COMPANY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Dąbrowskiego 77",
+      "type": "COMPANY_ADDRESS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "60-529",
+      "type": "COMPANY_ADDRESS",
+      "expect": "policy",
+      "note": "kod pocztowy firmy",
+      "count": 1
+    },
+    {
+      "text": "Poznań",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "61 845 20 90",
+      "type": "PHONE_INSTITUTION",
+      "expect": "policy",
+      "note": "telefon firmy",
+      "count": 1
+    },
+    {
+      "text": "wew. 12",
+      "type": "PHONE_EXT",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zajac",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko bez polskich znaków",
+      "count": 2
+    },
+    {
+      "text": "refused the bath again",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "zachowanie podopiecznego",
+      "count": 1
+    },
+    {
+      "text": "very confused in the evening",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "splątanie, po angielsku",
+      "count": 1
+    },
+    {
+      "text": "she died in 2019",
+      "type": "DATE_DEATH",
+      "expect": "policy",
+      "note": "zgon żony",
+      "count": 1
+    },
+    {
+      "text": "walks only with the walker",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny po angielsku",
+      "count": 1
+    },
+    {
+      "text": "hip fracture",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Catheter",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ketonal",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 2
+    },
+    {
+      "text": "Sowa",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię córki (liczone też w pełnym wystąpieniu)",
+      "count": 2
+    },
+    {
+      "text": "+48 691 402 113",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Biedronka on Hetmańska",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "miejsce pracy córki",
+      "count": 1
+    },
+    {
+      "text": "Olena",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "podpis opiekunki, inna transliteracja",
+      "count": 1
+    },
+    {
+      "text": "MR",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "inicjały koordynatorki przy tłumaczeniu",
+      "count": 1
+    },
+    {
+      "text": "splątany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "chodzi tylko przy balkoniku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "złamaniu szyjki kości udowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cewnik",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Marto",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "wołacz imienia koordynatorki",
+      "count": 1
+    },
+    {
+      "text": "UO.8311.1.3307.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ignacego Zająca",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "05.05.1947",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "47050568858",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Głogowska 210/7",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "60-104",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zmiana worka cewnika",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Zając-Bury",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka, nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "691402113",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "ten sam telefon bez spacji i prefiksu",
+      "count": 1
+    },
+    {
+      "text": "Zająca",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko w dopełniaczu (liczone też w pełnym wystąpieniu)",
+      "count": 2
+    },
+    {
+      "text": "słabo słyszy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "aparat słuchowy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "3 412 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "emerytura",
+      "count": 1
+    },
+    {
+      "text": "Miejski Ośrodek Pomocy Społecznej w Poznaniu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Cześnikowska 18",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "60-330",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "61 878 35 00",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dział Usług Opiekuńczych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Marta",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię koordynatorki w powitaniu (liczone też w pełnych wystąpieniach)",
+      "count": 5
+    },
+    {
+      "text": "did not know where he is",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "dezorientacja, po angielsku",
+      "count": 1
+    },
+    {
+      "text": "odmowa kąpieli",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "tłumaczenie „refused the bath again”",
+      "count": 1
+    }
+  ]
+}

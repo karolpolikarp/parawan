@@ -1,0 +1,374 @@
+{
+  "id": "s4_sad-opieka_01",
+  "template": "sad-opieka",
+  "title": "Wniosek siostry o przyjęcie do szpitala psychiatrycznego bez zgody z zaświadczeniem lekarskim",
+  "seed": null,
+  "traps": [
+    "nazwisko Sowa w kilku przypadkach i słowo „sowa” małą literą",
+    "nazwisko dwuczłonowe wnioskodawczyni (Sowa-Pietrzak)",
+    "samo imię uczestniczki w celowniku („Halinie”)",
+    "patron w nazwie szpitala (im. dr. Emila Cyrana) do zachowania",
+    "adres wiejski bez ulicy (Kolonia Hadra 14)",
+    "rozpoznanie, kod ICD-10, leki i objawy psychopatologiczne",
+    "numer PWZ lekarza dwa razy, nazwisko lekarza będące zwykłym słowem (Sroka)"
+  ],
+  "entities": [
+    {
+      "text": "Herby",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresu osób",
+      "count": 3
+    },
+    {
+      "text": "Teresa Sowa-Pietrzak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wnioskodawczyni",
+      "count": 3
+    },
+    {
+      "text": "ul. Leśna 7",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "42-284",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "kod z adresów osób",
+      "count": 2
+    },
+    {
+      "text": "604 318 227",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy w Lublińcu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Sądowa 9",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "42-700",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lubliniec",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "adres sądu",
+      "count": 1
+    },
+    {
+      "text": "58110378906",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Halina Sowa",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "uczestniczka",
+      "count": 2
+    },
+    {
+      "text": "61052248664",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kolonia Hadra 14",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "Wojewódzkim Szpitalu Neuropsychiatrycznym im. dr. Emila Cyrana w Lublińcu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "Oddział Psychiatryczny Ogólny nr III",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "nazwa oddziału",
+      "count": 1
+    },
+    {
+      "text": "art. 29 ust. 1 pkt 1",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "ustawy z dnia 19 sierpnia 1994 r. o ochronie zdrowia psychicznego",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dz. U. z 2024 r. poz. 917",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Haliny Sowy",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "schizofrenii paranoidalnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "F20.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "olanzapinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Xeplion",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek w iniekcji",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego w Lublińcu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rafał Dudek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sąsiad",
+      "count": 1
+    },
+    {
+      "text": "Gminnego Ośrodka Pomocy Społecznej w Herbach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Halinie",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię w celowniku",
+      "count": 1
+    },
+    {
+      "text": "nie jest w stanie samodzielnie zaspokajać podstawowych potrzeb życiowych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "sowa",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "ptak, nie nazwisko",
+      "count": 1
+    },
+    {
+      "text": "art. 23 ustawy",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Aleksandra Bryła",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pracownik socjalny, świadek",
+      "count": 1
+    },
+    {
+      "text": "GOPS w Herbach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pracownik socjalny",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wojciecha Sroki",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz",
+      "count": 1
+    },
+    {
+      "text": "4328891",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer PWZ lekarza",
+      "count": 2
+    },
+    {
+      "text": "Halinę Sowę",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "22 maja 1961",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "schizofrenię paranoidalną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "urojenia prześladowcze i oddziaływania",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "omamy słuchowe",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "brak krytycyzmu i wglądu chorobowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Cechy wyniszczenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "BMI 16,8",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wojciech Sroka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "podpis lekarza",
+      "count": 1
+    },
+    {
+      "text": "specjalista psychiatrii",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przyjęcie do szpitala psychiatrycznego bez zgody",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "rodzaj postępowania wobec uczestniczki",
+      "count": 1
+    },
+    {
+      "text": "nie bierze żadnych leków",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "przerwanie leczenia",
+      "count": 1
+    },
+    {
+      "text": "chce ją otruć na zlecenie sąsiadów",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "treść urojeń opisowo",
+      "count": 1
+    },
+    {
+      "text": "puszcza na nią prąd przez ścianę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "treść urojeń opisowo",
+      "count": 1
+    },
+    {
+      "text": "hospitalizacji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wcześniejsze hospitalizacje psychiatryczne",
+      "count": 1
+    }
+  ]
+}

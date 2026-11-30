@@ -1,0 +1,374 @@
+{
+  "id": "s4_edukacja-specjalna_04",
+  "template": "edukacja-specjalna",
+  "title": "Wniosek rodzica o zwrot kosztów dowozu ucznia z niepełnosprawnością i umowa z gminą",
+  "seed": null,
+  "traps": [
+    "formularz z dwukropkami: dowód osobisty, PESEL, NRB",
+    "ten sam rachunek ze spacjami i bez spacji",
+    "telefon z prefiksem 0048 i bez niego",
+    "adres we wsi bez ulicy w mianowniku i w miejscowniku",
+    "wspólny kod pocztowy rodzica i urzędu gminy",
+    "nazwisko dwuczłonowe w narzędniku i celowniku, dziadek z pospolitym nazwiskiem Wilk",
+    "NIP gminy do zachowania, nazwa spółki z pospolitym słowem"
+  ],
+  "entities": [
+    {
+      "text": "Grażyna Wilk-Ostrowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 6
+    },
+    {
+      "text": "Grażyną Wilk-Ostrowską",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "narzędnik",
+      "count": 1
+    },
+    {
+      "text": "Sopotnia Wielka 212",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres we wsi bez ulicy",
+      "count": 2
+    },
+    {
+      "text": "Sopotni Wielkiej 212",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "miejscownik",
+      "count": 1
+    },
+    {
+      "text": "Sopotnia Wielka",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania (licznik obejmuje adres)",
+      "count": 3
+    },
+    {
+      "text": "34-340",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "wspólny kod pocztowy rodzica i urzędu",
+      "count": 3
+    },
+    {
+      "text": "Jeleśnia",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "poczta i siedziba gminy",
+      "count": 6
+    },
+    {
+      "text": "0048 512 604 377",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "z prefiksem 0048",
+      "count": 1
+    },
+    {
+      "text": "512 604 377",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "licznik obejmuje zapis z prefiksem",
+      "count": 2
+    },
+    {
+      "text": "Wójt Gminy Jeleśnia",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Plebańska 1",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Prawo oświatowe",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "PEU719482",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "79011621906",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "45 1240 1239 1948 7574 9118 6252",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "NRB ze spacjami",
+      "count": 1
+    },
+    {
+      "text": "45124012391948757491186252",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "ten sam NRB bez spacji",
+      "count": 1
+    },
+    {
+      "text": "Dawid Ostrowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dawida Ostrowskiego",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "12242793192",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niepełnosprawność intelektualna w stopniu umiarkowanym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "112/2024/2025",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "Poradnię Psychologiczno-Pedagogiczną w Żywcu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Specjalny Ośrodek Szkolno-Wychowawczy im. Jana Brzechwy w Żywcu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie ośrodka",
+      "count": 1
+    },
+    {
+      "text": "ul. Marszałka Józefa Piłsudskiego 18",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron ulicy w adresie szkoły",
+      "count": 1
+    },
+    {
+      "text": "34-300",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "szkoły podstawowej specjalnej",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "typ szkoły zdradza niepełnosprawność",
+      "count": 1
+    },
+    {
+      "text": "Opel Zafira",
+      "type": "VEHICLE_MODEL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SZY 4K271",
+      "type": "PLATE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Józef Wilk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziadek, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "03.02.1951",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zakład Przetwórstwa Mięsnego „Hala” Sp. z o.o. w Żywcu",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "pracodawca rodzica",
+      "count": 1
+    },
+    {
+      "text": "ul. Kolejowa 9",
+      "type": "COMPANY_ADDRESS",
+      "expect": "policy",
+      "note": "adres pracodawcy",
+      "count": 1
+    },
+    {
+      "text": "napady padaczkowe",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "padaczka lekooporna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lewetyracetam",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Poradni Neurologicznej",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "poradnia leczenia dziecka bez nazwy",
+      "count": 1
+    },
+    {
+      "text": "OŚ.4462.3.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer umowy",
+      "count": 1
+    },
+    {
+      "text": "Gminą Jeleśnia",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "2233079248",
+      "type": "NIP_COMPANY",
+      "expect": "keep",
+      "note": "NIP gminy",
+      "count": 1
+    },
+    {
+      "text": "Mariana Pastucha",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "wójt reprezentujący gminę",
+      "count": 1
+    },
+    {
+      "text": "Marian Pastuch",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "wójt podpisujący umowę",
+      "count": 1
+    },
+    {
+      "text": "Danuty Kasprzak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "skarbnik gminy",
+      "count": 1
+    },
+    {
+      "text": "Specjalnego Ośrodka Szkolno-Wychowawczego w Żywcu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "XII/98/2019",
+      "type": "CASE_NUMBER",
+      "expect": "keep",
+      "note": "numer uchwały rady gminy",
+      "count": 1
+    },
+    {
+      "text": "Rady Gminy Jeleśnia",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Krystyna Gibas",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik prowadzący sprawę",
+      "count": 1
+    },
+    {
+      "text": "33 863 92 10 wew. 24",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon urzędu z numerem wewnętrznym",
+      "count": 1
+    },
+    {
+      "text": "oswiata@jelesnia.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jeleśni",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce zawarcia umowy, miejscownik",
+      "count": 1
+    },
+    {
+      "text": "Żywiec",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "poczta adresu ośrodka",
+      "count": 1
+    },
+    {
+      "text": "pobudzenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw u dziecka w czasie jazdy",
+      "count": 1
+    }
+  ]
+}

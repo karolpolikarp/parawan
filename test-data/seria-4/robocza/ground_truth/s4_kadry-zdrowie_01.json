@@ -1,0 +1,381 @@
+{
+  "id": "s4_kadry-zdrowie_01",
+  "template": "kadry-zdrowie",
+  "title": "Wniosek pracownicy o przeniesienie do innej pracy ze względu na stan zdrowia z adnotacją kadr",
+  "seed": null,
+  "traps": [
+    "nazwisko dwuczłonowe Wróbel-Szyszko (pierwszy człon to nazwa ptaka)",
+    "nazwisko Grzyb w trzech formach (Grzyb, Grzybem, Grzybie) obok zwykłego słowa „grzybem”",
+    "nazwisko Ogórek adresata i inicjały dyrektora w dekretacji (SO) obok skrótu departamentu DO",
+    "zalecenia i przeciwwskazania lekarskie opisane w prozie i w adnotacji kadr",
+    "symbol przyczyny niepełnosprawności 05-R",
+    "służbowy telefon urzędniczki (policy) obok prywatnego telefonu pracownicy",
+    "adres szpitala i przychodni medycyny pracy do zachowania"
+  ],
+  "entities": [
+    {
+      "text": "Bogumiła Wróbel-Szyszko",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wnioskodawczyni, też w podpisie",
+      "count": 2
+    },
+    {
+      "text": "ul. Ozimska 61/12",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "45-368",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Opole",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miasto zamieszkania i siedziby urzędu",
+      "count": 4
+    },
+    {
+      "text": "604 218 377",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "84031473004",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szymon Ogórek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor departamentu, adresat wniosku w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Dyrektor Departamentu Organizacyjnego",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Urząd Marszałkowski Województwa Opolskiego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Urzędzie Marszałkowskim Województwa Opolskiego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Piastowska 14",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "45-082",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "głównego specjalisty ds. kontroli terenowych",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Departamencie Geodezji, Kartografii i Gospodarki Nieruchomościami",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "grzybem",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo, nie nazwisko Grzyb",
+      "count": 1
+    },
+    {
+      "text": "operację kręgosłupa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mikrodiscektomię L4/L5",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitalu Wojewódzkim w Opolu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "poradni neurochirurgicznej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie w poradni ujawnia schorzenie",
+      "count": 1
+    },
+    {
+      "text": "nawrotu dyskopatii lędźwiowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Witold Kasprzak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz prowadzący",
+      "count": 1
+    },
+    {
+      "text": "unikanie dźwigania, długiej jazdy samochodem i pracy w pozycji wymuszonej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecenia lekarza",
+      "count": 1
+    },
+    {
+      "text": "pregabalinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "fizjoterapię",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przeciwwskazania do pracy w terenie i do kierowania pojazdem służbowym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "art. 55 § 1 Kodeksu pracy",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Haliny Kurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kierownika Referatu Obrotu Nieruchomościami",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Adam Grzyb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące zwykłym słowem",
+      "count": 1
+    },
+    {
+      "text": "lekkim stopniu niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "05-R",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny niepełnosprawności",
+      "count": 1
+    },
+    {
+      "text": "gimnastykę usprawniającą",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "412/MP/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia lekarskiego",
+      "count": 1
+    },
+    {
+      "text": "OR-K.1110.84.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "14.03.1984",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Grażyna Pyka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz medycyny pracy",
+      "count": 1
+    },
+    {
+      "text": "7386602",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer prawa wykonywania zawodu lekarza",
+      "count": 1
+    },
+    {
+      "text": "NZOZ „Opolmed” Medycyna Pracy",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Reymonta 8",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres przychodni, patron w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "praca w terenie, kierowanie pojazdem służbowym (kat. B), dźwiganie powyżej 5 kg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "przeciwwskazania w adnotacji",
+      "count": 1
+    },
+    {
+      "text": "A. Grzybem",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inicjał i nazwisko w narzędniku",
+      "count": 1
+    },
+    {
+      "text": "Grzybie",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko w miejscowniku",
+      "count": 1
+    },
+    {
+      "text": "orzeczenie o niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Joanna Mech",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące zwykłym słowem",
+      "count": 1
+    },
+    {
+      "text": "77 541 60 12",
+      "type": "PHONE",
+      "expect": "policy",
+      "note": "służbowy telefon urzędniczki",
+      "count": 1
+    },
+    {
+      "text": "j.mech@opolskie.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "służbowy e-mail imienny",
+      "count": 1
+    },
+    {
+      "text": "SO",
+      "type": "PERSON_INITIALS",
+      "expect": "policy",
+      "note": "inicjały dyrektora w dekretacji, w funkcji",
+      "count": 1
+    },
+    {
+      "text": "DO",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "skrót departamentu, nie inicjały",
+      "count": 2
+    },
+    {
+      "text": "UMWO",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "skrót nazwy urzędu",
+      "count": 1
+    },
+    {
+      "text": "Biura Kadr i Szkoleń",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Biuro Kadr i Szkoleń",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Referacie Obrotu Nieruchomościami",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

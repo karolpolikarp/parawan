@@ -1,0 +1,423 @@
+{
+  "id": "s4_praca-z-ai_01",
+  "template": "praca-z-ai",
+  "title": "Polecenie do AI: streszczenie notatki z rozmowy z najemczynią przed przydziałem lokalu socjalnego",
+  "seed": null,
+  "traps": [
+    "nazwisko Sroka (zwykłe słowo) w mianowniku, formie żeńskiej Srokowej i samym nazwisku po „Pani”",
+    "Kruk i Grzyb jako nazwiska będące zwykłymi słowami, Lisowa jako forma żeńska",
+    "dwa rachunki: instytucji (keep) i najemczyni (mask) w tym samym akapicie",
+    "adresy lokali socjalnych z zasobu gminy (policy) obok adresu najemczyni (mask)",
+    "choroby matki i syna, uzależnienie i karalność partnera opisowo",
+    "samo imię najemczyni i syna w odmianie",
+    "polecenie dla AI na początku i na końcu, notatka w środku"
+  ],
+  "entities": [
+    {
+      "text": "URZĄD MIASTA KIELCE",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wydział Gospodarki Mieszkaniowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rynek 1",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "siedziba urzędu",
+      "count": 1
+    },
+    {
+      "text": "25-303",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "GM-II.7140.212.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak sprawy",
+      "count": 1
+    },
+    {
+      "text": "Kielce",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miasto urzędu i adres najemczyni",
+      "count": 3
+    },
+    {
+      "text": "Krystyna Sroka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "najemczyni",
+      "count": 1
+    },
+    {
+      "text": "Sroka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko po „Pani”, zwykłe słowo",
+      "count": 7
+    },
+    {
+      "text": "Krystyna",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię",
+      "count": 2
+    },
+    {
+      "text": "Srokowej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "forma żeńska nazwiska w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "ul. Jagiellońskiej 41/7",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres w miejscowniku",
+      "count": 1
+    },
+    {
+      "text": "25-608",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "58031453207",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dawid Sroka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "syn",
+      "count": 1
+    },
+    {
+      "text": "Dawidem",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię w narzędniku",
+      "count": 1
+    },
+    {
+      "text": "12.06.1990",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Joanna Majewska-Kot",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inspektor, nazwisko dwuczłonowe z członem Kot",
+      "count": 2
+    },
+    {
+      "text": "Paweł Grzyb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pracownik MZBM, nazwisko zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Grzyb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko",
+      "count": 3
+    },
+    {
+      "text": "Miejskiego Zarządu Budynków Mieszkalnych w Kielcach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "MZBM",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "skrót jednostki",
+      "count": 6
+    },
+    {
+      "text": "Sądu Rejonowego w Kielcach",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I C 1873/24",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy eksmisyjnej najemczyni",
+      "count": 1
+    },
+    {
+      "text": "23 418,60 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "zadłużenie",
+      "count": 1
+    },
+    {
+      "text": "2 140 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "emerytura",
+      "count": 1
+    },
+    {
+      "text": "mózgowe porażenie dziecięce",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "choroba syna",
+      "count": 1
+    },
+    {
+      "text": "porusza się na wózku inwalidzkim",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "orzeczenie o znacznym stopniu niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "świadczenie pielęgnacyjne",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "świadczenie wynikające z niepełnosprawności syna",
+      "count": 1
+    },
+    {
+      "text": "nie pokona schodów",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny opisowo",
+      "count": 1
+    },
+    {
+      "text": "Zbigniew Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "partner najemczyni",
+      "count": 1
+    },
+    {
+      "text": "Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, zwykłe słowo",
+      "count": 2
+    },
+    {
+      "text": "przepijał wszystko",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nadużywanie alkoholu opisowo",
+      "count": 1
+    },
+    {
+      "text": "karany za znęcanie się nad rodziną",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "ośrodku terapii uzależnień",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie uzależnienia",
+      "count": 1
+    },
+    {
+      "text": "Morawicy",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce leczenia",
+      "count": 1
+    },
+    {
+      "text": "Lisowa",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sąsiadka, forma żeńska nazwiska Lis",
+      "count": 1
+    },
+    {
+      "text": "leczy się kardiologicznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "stan po zawale",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "bisoprolol",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "atorwastatynę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "operację zaćmy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Szydłówek Górny 9/1",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "lokal socjalny z zasobu gminy",
+      "count": 1
+    },
+    {
+      "text": "ul. Zagnańska 112/2",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "lokal socjalny z zasobu gminy",
+      "count": 1
+    },
+    {
+      "text": "pomocy przy higienie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny syna",
+      "count": 1
+    },
+    {
+      "text": "03 1639 2339 2146 8819 7369 9356",
+      "type": "IBAN_INSTITUTION",
+      "expect": "keep",
+      "note": "rachunek MZBM",
+      "count": 1
+    },
+    {
+      "text": "55 2483 3446 0271 7625 1121 3329",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "rachunek najemczyni",
+      "count": 1
+    },
+    {
+      "text": "412,33 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "692 417 038",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rehabilitacji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rehabilitacja syna",
+      "count": 1
+    },
+    {
+      "text": "k.sroka58@example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "orzeczenia o niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "dokument o niepełnosprawności syna",
+      "count": 1
+    },
+    {
+      "text": "ZUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "inspektor",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "41 367 61 23",
+      "type": "PHONE_INSTITUTION",
+      "expect": "policy",
+      "note": "telefon służbowy inspektor",
+      "count": 1
+    },
+    {
+      "text": "Naczelnik Wydziału",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "funkcja bez nazwiska",
+      "count": 1
+    },
+    {
+      "text": "Szydłówku",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "lokal socjalny z zasobu gminy, miejscownik",
+      "count": 1
+    },
+    {
+      "text": "Zagnańskiej",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "lokal socjalny z zasobu gminy, miejscownik",
+      "count": 1
+    }
+  ]
+}

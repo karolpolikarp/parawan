@@ -1,0 +1,493 @@
+{
+  "id": "s4_pomoc-spoleczna_06",
+  "template": "pomoc-spoleczna",
+  "title": "Protokół posiedzenia grupy diagnostyczno-pomocowej zespołu interdyscyplinarnego (procedura Niebieskie Karty)",
+  "seed": null,
+  "traps": [
+    "podhalańskie nazwisko dwuczłonowe Gąsienica-Roj w kilku przypadkach",
+    "lista obecności w tabeli markdown: urzędnicy w funkcji obok policjanta, kuratora i pedagoga",
+    "zdrobnienie imienia dziecka („Szymek”) i same imiona dzieci",
+    "karalność sprawcy, dozór kuratora i procedura Niebieskie Karty jako dane szczególne",
+    "obrażenia i uzależnienie opisane w protokole",
+    "nr formularza „Niebieska Karta – A” jako numer sprawy",
+    "adres wiejski z numerem domu bez ulicy"
+  ],
+  "entities": [
+    {
+      "text": "ZESPÓŁ INTERDYSCYPLINARNY DS. PRZECIWDZIAŁANIA PRZEMOCY DOMOWEJ",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gminny Ośrodek Pomocy Społecznej w Nowym Targu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Bulwarowa 9",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "34-400",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Nowy Targ",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "47/GDP/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer protokołu",
+      "count": 1
+    },
+    {
+      "text": "ZI.4200.NK.63.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "112/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer formularza Niebieska Karta",
+      "count": 1
+    },
+    {
+      "text": "„Niebieska Karta – A”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "objęcie rodziny procedurą Niebieskie Karty",
+      "count": 1
+    },
+    {
+      "text": "KPP w Nowym Targu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Beata Chowaniec",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik socjalny GOPS w funkcji przewodniczącej",
+      "count": 2
+    },
+    {
+      "text": "Tomasz Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "policjant z imienia i nazwiska",
+      "count": 1
+    },
+    {
+      "text": "Komenda Powiatowa Policji w Nowym Targu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Grażyna Kudasik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pedagog szkolny",
+      "count": 1
+    },
+    {
+      "text": "Szkoła Podstawowa im. Władysława Orkana w Waksmundzie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szkoły",
+      "count": 1
+    },
+    {
+      "text": "Robert Hyrc",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kurator sądowy",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy w Nowym Targu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Anna Pitoń",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "członek GKRPA",
+      "count": 1
+    },
+    {
+      "text": "Gminna Komisja Rozwiązywania Problemów Alkoholowych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sabina Gąsienica-Roj",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko dwuczłonowe",
+      "count": 2
+    },
+    {
+      "text": "12.12.1984",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "84121235286",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Józef Gąsienica-Roj",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "osoba stosująca przemoc",
+      "count": 2
+    },
+    {
+      "text": "13.09.1983",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "83091332638",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szymon",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię dziecka",
+      "count": 1
+    },
+    {
+      "text": "06.06.2011",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "Wiktoria",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię dziecka",
+      "count": 2
+    },
+    {
+      "text": "22.08.2015",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "Waksmund 218",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "34-431",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sabiny",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię w dopełniaczu",
+      "count": 2
+    },
+    {
+      "text": "508 664 129",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nietrzeźwy (1,1 promila)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan po alkoholu przypisany osobie",
+      "count": 1
+    },
+    {
+      "text": "Gąsienicy-Roj",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "żeńska forma nazwiska w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "zasinienia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obrażenia",
+      "count": 1
+    },
+    {
+      "text": "Podhalańskim Szpitalu Specjalistycznym im. Jana Pawła II",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "Pan Gąsienica-Roj",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko z tytułem",
+      "count": 1
+    },
+    {
+      "text": "był wcześniej karany",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "art. 207 § 1 k.k.",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przestępstwo, za które osoba była skazana",
+      "count": 1
+    },
+    {
+      "text": "kara pozbawienia wolności z warunkowym zawieszeniem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "orzeczona kara",
+      "count": 1
+    },
+    {
+      "text": "pod dozorem kuratora",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "R. Hyrc",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kurator, inicjał z nazwiskiem",
+      "count": 2
+    },
+    {
+      "text": "terapii uzależnienia od alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zarządzenie wykonania kary",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szymek",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia dziecka",
+      "count": 1
+    },
+    {
+      "text": "Poradni Psychologiczno-Pedagogicznej w Nowym Targu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "orzeczenie o potrzebie kształcenia specjalnego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "słabowidzenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pani Sabina",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię z tytułem",
+      "count": 2
+    },
+    {
+      "text": "Stanisława i Heleny Gąsieniców-Roj",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "teściowie, liczba mnoga nazwiska",
+      "count": 1
+    },
+    {
+      "text": "nadciśnienie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leki uspokajające",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "hydroksyzyna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Punkcie Interwencji Kryzysowej w Nowym Targu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szymona",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię dziecka w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "B. Chowaniec",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "T. Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "policjant, inicjał z nazwiskiem",
+      "count": 1
+    },
+    {
+      "text": "Józefa Gąsienicy-Roja",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz, odmieniony drugi człon",
+      "count": 2
+    },
+    {
+      "text": "leczenia odwykowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "A. Pitoń",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pana Józefa Gąsienicy-Roja",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "z tytułem",
+      "count": 1
+    },
+    {
+      "text": "Sądu Rejonowego w Nowym Targu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "sąd, który wydał wyrok",
+      "count": 1
+    },
+    {
+      "text": "osoba doznająca przemocy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "status osoby w procedurze Niebieskie Karty",
+      "count": 1
+    },
+    {
+      "text": "przemoc fizyczną i psychiczną",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "doznawanie przemocy przypisane osobie",
+      "count": 1
+    },
+    {
+      "text": "zawsze po alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nadużywanie alkoholu przez sprawcę",
+      "count": 1
+    },
+    {
+      "text": "jest wycofany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan psychiczny dziecka",
+      "count": 1
+    },
+    {
+      "text": "Waksmund",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresu rodziny; liczba obejmuje wystąpienie w adresie",
+      "count": 2
+    }
+  ]
+}

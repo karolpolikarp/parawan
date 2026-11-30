@@ -37,3 +37,23 @@ export function windowMemo(
   };
   return Object.assign(run, { clear: () => memo.clear() });
 }
+
+// Cień OCR ciągów numeru: człony z cyfrą, w których O/o stoi zamiast „0”, a l zamiast „1” („6O2 l18 437”,
+// „8O-254”), rozdzielone spacją albo łącznikiem. Człon jako (litery* cyfra)+ litery*, żeby podział
+// między gwiazdkami był jednoznaczny; człon z samych liter OCR („OOOO” w rachunku, „OO-95O”) tylko
+// krótki, a cały ciąg i tak musi mieć cyfrę. Seria dowodu albo paszportu może stać przed ciągiem
+// („SNE26OOO7”), ale nie etykieta wersalikami („NIP 526O250274”, „TEL 6O2…”) ani same „O” („OO-95O”).
+// „I” zostaje poza mapą: „I10” to kod rozpoznania ICD-10.
+const OCR_DIGIT_TOKEN = String.raw`(?:(?:[Ool]*\d)+[Ool]*|[Ool]{2,4})`;
+const OCR_NOT_SERIES = `(?!(?:NIP|TEL|GSM|FAX|NRB|KOM|MOB|O+)(?![A-Z]))`;
+export const RE_OCR_DIGIT_CLUSTER = new RegExp(
+  String.raw`(?<![\p{L}\d])(?:${OCR_NOT_SERIES}([A-Z]{2,3})[ \t-]?)?(${OCR_DIGIT_TOKEN}(?:[ \t-]${OCR_DIGIT_TOKEN})*)(?![\p{L}\d])`,
+  'gu',
+);
+export const RE_HAS_OCR_DIGIT = /\d[Ool]|[Ool]\d|\d[ \t-][Ool]{2}|[Ool]{2}[ \t-]\d/;
+/** Ten sam ciąg z cyframi w miejscu liter OCR (długość bez zmian). */
+export const ocrDigits = (s: string): string => s.replace(/[Oo]/g, '0').replace(/l/g, '1');
+/** Liczba liter OCR i cyfr w ciągu. */
+export function ocrCounts(cluster: string): { ocr: number; digits: number } {
+  return { ocr: cluster.match(/[Ool]/g)?.length ?? 0, digits: cluster.replace(/\D/g, '').length };
+}

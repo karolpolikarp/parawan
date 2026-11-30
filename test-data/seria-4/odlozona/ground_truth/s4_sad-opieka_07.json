@@ -1,0 +1,494 @@
+{
+  "id": "s4_sad-opieka_07",
+  "template": "sad-opieka",
+  "title": "Sprawozdanie kuratora sądowego z nadzoru nad rodziną (skan z błędami OCR)",
+  "seed": null,
+  "traps": [
+    "błędy OCR w tekście i w nazwisku (Zajqc zamiast Zając, „rn” zamiast „m”, „1” zamiast „l”, przeniesienie wyrazu)",
+    "nazwisko Zając jako zwykłe słowo-zwierzę u pięciu członków rodziny",
+    "imiona dzieci w przypadkach zależnych i zdrobnieniach (Wiktorię, Dawida, Amelkę, Amelka, Amelii)",
+    "nazwa miejscowości Mrozy obok słowa-nazwiska (Młodzieżowy Ośrodek Wychowawczy w Mrozach)",
+    "karalność ojca: kara, czyn i data końca kary",
+    "wyznanie rodziny i odmowa transfuzji",
+    "uzależnienie od leków, samookaleczenia, astma, dysleksja dzieci",
+    "ten sam kod pocztowy dla sądu i rodziny"
+  ],
+  "entities": [
+    {
+      "text": "Sąd Rejonowy w Zduńskiej Woli",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zespół Kuratorskiej Służby Sądowej",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kościuszki 3",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "98-220",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod dla sądu i rodziny",
+      "count": 3
+    },
+    {
+      "text": "Zduńska Wola",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba sądu i miejscowość rodziny",
+      "count": 4
+    },
+    {
+      "text": "III Nsm 77/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nadzór nad wykonywaniem władzy rodzicielskiej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "nadzór kuratora nad rodziną",
+      "count": 1
+    },
+    {
+      "text": "Barbara Czajka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kurator zawodowy",
+      "count": 2
+    },
+    {
+      "text": "kurator zawodowy",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Renata Zając",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka",
+      "count": 1
+    },
+    {
+      "text": "8.03.1983",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "83030820343",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "bezrobotna",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "status zawodowy",
+      "count": 1
+    },
+    {
+      "text": "ul. Łaska 117 m. 3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "506 77 41 90",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Zając",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec",
+      "count": 1
+    },
+    {
+      "text": "16.11.1980",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "80111600052",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zakład Karny w Sieradzu",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "miejsce odbywania kary przez osobę",
+      "count": 1
+    },
+    {
+      "text": "Wiktoria Zając",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "30.05.2010",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "10253063664",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "Dawid Zając",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "7.02.2013",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "13220702238",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "Amelia Zając",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "2018 r.",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "sam rok urodzenia dziecka",
+      "count": 1
+    },
+    {
+      "text": "ojciec dziecka nieustalony",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Amelkę",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie w bierniku",
+      "count": 2
+    },
+    {
+      "text": "Dawida",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "SP nr 4",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "szkoła dziecka (spójnie z „SP 63”)",
+      "count": 2
+    },
+    {
+      "text": "MOPS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Joanną Krawiec",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "asystent rodziny",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Zajqc",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko z błędem OCR",
+      "count": 1
+    },
+    {
+      "text": "odbywa karę 3 lat pozbawienia wolności",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "dane o wyrokach",
+      "count": 1
+    },
+    {
+      "text": "za kradzież z włamaniem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyn, za który skazano",
+      "count": 1
+    },
+    {
+      "text": "12 maja 2028",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "koniec kary",
+      "count": 1
+    },
+    {
+      "text": "6 400 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "zaległości czynszowe",
+      "count": 1
+    },
+    {
+      "text": "uzależniona od leków uspokajających",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "benzodiazepiny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Terapii Uzależnień",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Dąbrowskiego",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "ulica poradni",
+      "count": 1
+    },
+    {
+      "text": "otępiałej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan w czasie wizyty",
+      "count": 1
+    },
+    {
+      "text": "mowa spowo1niona",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw, z błędem OCR",
+      "count": 1
+    },
+    {
+      "text": "Halina Szymańska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "babcia",
+      "count": 1
+    },
+    {
+      "text": "zboru Świadków Jehowy w Zduńskiej Woli",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "nie zgodzi się na transfuzję krwi",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przekonania religijne w sprawach leczenia",
+      "count": 1
+    },
+    {
+      "text": "Wiktorię",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Młodzieżowym Ośrodku Wychowawczym w Mrozach",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "placówka, w której umieszczono dziecko",
+      "count": 1
+    },
+    {
+      "text": "SR w Zduńskiej Woli",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III Nkm 12/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "samookaleczenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pod opieką psychiatry ośrodka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dysleksję",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "astmę oskrzelową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Seretide",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Amelka",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 1
+    },
+    {
+      "text": "Amelii",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rodziny zastępczej spokrewnionej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza",
+      "count": 1
+    },
+    {
+      "text": "p. Szymańska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Sieradzka 9",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "16 l.",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek córki",
+      "count": 1
+    },
+    {
+      "text": "13 l.",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek syna",
+      "count": 1
+    },
+    {
+      "text": "8 l.",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek córki",
+      "count": 1
+    },
+    {
+      "text": "zasiłku okresowego z MOPS",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "korzystanie z pomocy społecznej",
+      "count": 1
+    },
+    {
+      "text": "tabletkę na sen",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "przyjmowanie leków",
+      "count": 1
+    },
+    {
+      "text": "kontynuowania terapii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "terapia uzależnienia matki",
+      "count": 1
+    }
+  ]
+}

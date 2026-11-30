@@ -1,0 +1,403 @@
+{
+  "id": "s4_sad-opieka_05",
+  "template": "sad-opieka",
+  "title": "Odpis nieprawomocnego wyroku karnego za znęcanie się z fragmentem uzasadnienia, w aktach sprawy rodzinnej",
+  "seed": null,
+  "traps": [
+    "skład sądu z nazwiskami będącymi zwykłymi słowami (Gil, Szczygieł, Kocur, Jeż, Gąbka)",
+    "imiona rodziców i nazwisko rodowe matki w formule „syna Andrzeja i Ewy z domu Ptak”",
+    "nazwisko dwuczłonowe prokuratorki w dopełniaczu",
+    "dane o karalności: skazanie, wymiar kary, środki karne, wcześniejsze skazanie",
+    "sygnatura sprawy oskarżonego (policy) obok sygnatury cytowanego wyroku SN (keep)",
+    "nazwisko Wróbel i podobne Wróblewska, imię dziecka w narzędniku",
+    "ulica bez numeru i bez „ul.” („przy Zamkowej”)",
+    "patron w nazwie szpitala (im. Jana Pawła II)"
+  ],
+  "entities": [
+    {
+      "text": "II K 318/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy oskarżonego",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy w Pabianicach II Wydział Karny",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Marcin Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sędzia",
+      "count": 2
+    },
+    {
+      "text": "Wanda Szczygieł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ławnik",
+      "count": 1
+    },
+    {
+      "text": "Roman Kocur",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ławnik",
+      "count": 1
+    },
+    {
+      "text": "Patrycja Jeż",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "protokolant",
+      "count": 1
+    },
+    {
+      "text": "Prokuratury Rejonowej w Pabianicach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agnieszki Rogalskiej-Wit",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "prokurator, nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "Krystiana Gąsiora",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "oskarżony",
+      "count": 3
+    },
+    {
+      "text": "Andrzeja",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię ojca",
+      "count": 1
+    },
+    {
+      "text": "Ewy",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię matki",
+      "count": 1
+    },
+    {
+      "text": "Ptak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko rodowe matki",
+      "count": 1
+    },
+    {
+      "text": "19 kwietnia 1984",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Łodzi",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce urodzenia",
+      "count": 1
+    },
+    {
+      "text": "84041928970",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Zamkowej 41 m. 6",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "znęcał się fizycznie i psychicznie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "opis czynu, za który skazano",
+      "count": 1
+    },
+    {
+      "text": "konkubiną",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Natalią Wróbel",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pokrzywdzona",
+      "count": 2
+    },
+    {
+      "text": "złamanie kości nosa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obrażenia pokrzywdzonej",
+      "count": 1
+    },
+    {
+      "text": "art. 207 § 1 kk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "uznaje za winnego popełnienia zarzucanego mu czynu",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "skazanie",
+      "count": 1
+    },
+    {
+      "text": "karę 1 (jednego) roku i 6 (sześciu) miesięcy pozbawienia wolności",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wymiar kary",
+      "count": 1
+    },
+    {
+      "text": "zakaz kontaktowania się z pokrzywdzoną",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "środek karny",
+      "count": 1
+    },
+    {
+      "text": "terapii uzależnienia od alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obowiązek terapii",
+      "count": 1
+    },
+    {
+      "text": "8 000 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "zadośćuczynienie",
+      "count": 1
+    },
+    {
+      "text": "uprzednio karany",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "Sądu Rejonowego w Zgierzu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "II K 455/21",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura wcześniejszego skazania",
+      "count": 1
+    },
+    {
+      "text": "za przestępstwo z art. 178a § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wcześniejsze skazanie",
+      "count": 1
+    },
+    {
+      "text": "na karę grzywny",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wcześniejsza kara",
+      "count": 1
+    },
+    {
+      "text": "nie jest chory psychicznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik opinii",
+      "count": 1
+    },
+    {
+      "text": "zespół zależności alkoholowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "F10.2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "osobowość dyssocjalną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zachowaną poczytalność",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik opinii sądowo-psychiatrycznej",
+      "count": 1
+    },
+    {
+      "text": "Natalia Wróbel",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przy Zamkowej",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "ulica bez numeru",
+      "count": 1
+    },
+    {
+      "text": "Leną",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "Ksawerowie",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania pokrzywdzonej",
+      "count": 1
+    },
+    {
+      "text": "ul. Szkolna 22",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitala Powiatowego im. Jana Pawła II w Pabianicach",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron",
+      "count": 1
+    },
+    {
+      "text": "Ireny Wróblewskiej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "świadek",
+      "count": 1
+    },
+    {
+      "text": "Sąd Najwyższy",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "V KK 293/18",
+      "type": "CITED_RULING",
+      "expect": "keep",
+      "note": "sygnatura cytowanego wyroku SN",
+      "count": 1
+    },
+    {
+      "text": "Bożena Gąbka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kierownik sekretariatu",
+      "count": 1
+    },
+    {
+      "text": "Sądu Rejonowego w Pabianicach III Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III Nsm 204/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ograniczenie władzy rodzicielskiej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "postępowanie rodzinne wobec osoby",
+      "count": 1
+    },
+    {
+      "text": "Leny Wróbel",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "pod wpływem alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nietrzeźwość oskarżonego",
+      "count": 1
+    },
+    {
+      "text": "zakaz zbliżania się do niej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "środek karny",
+      "count": 1
+    },
+    {
+      "text": "czteroletnią",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek dziecka",
+      "count": 1
+    },
+    {
+      "text": "Pabianicach",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce czynu i siedziby organów",
+      "count": 5
+    },
+    {
+      "text": "st. sekr. sąd.",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

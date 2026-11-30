@@ -1,0 +1,303 @@
+{
+  "id": "s4_edukacja-specjalna_03",
+  "template": "edukacja-specjalna",
+  "title": "IPET ucznia z zespołem Aspergera w tabelach markdown",
+  "seed": null,
+  "traps": [
+    "tabele markdown z danymi w komórkach",
+    "inicjały nauczycieli w kolumnie i w treści (NK jak skrót Niebieskiej Karty, IMF)",
+    "nazwiska pospolite Gil, Kot, Bąk",
+    "dwoje rodziców w jednym zapisie „Małgorzata i Tomasz Bąk”",
+    "patron w nazwie szkoły, numer orzeczenia z rokiem szkolnym",
+    "lek i kod ICD-10 w ocenie funkcjonowania"
+  ],
+  "entities": [
+    {
+      "text": "Szkoła Podstawowa nr 12 im. Kornela Makuszyńskiego w Gliwicach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szkoły",
+      "count": 1
+    },
+    {
+      "text": "ul. Jasnogórska 25",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "44-100",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gliwice",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba szkoły i adres rodziców",
+      "count": 2
+    },
+    {
+      "text": "Gliwicach",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Szymon Bąk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "Szymon",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię; licznik obejmuje też pełne imię i nazwisko",
+      "count": 2
+    },
+    {
+      "text": "5.10.2014",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "14300559616",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Renata Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wychowawczyni, nazwisko pospolite",
+      "count": 2
+    },
+    {
+      "text": "731/2025/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "PPP nr 1 w Gliwicach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "autyzm, w tym zespół Aspergera",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "podstawa orzeczenia konkretnego ucznia",
+      "count": 1
+    },
+    {
+      "text": "Małgorzata i Tomasz Bąk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dwoje rodziców w jednym zapisie",
+      "count": 1
+    },
+    {
+      "text": "ul. Kozielska 101/4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "44-121",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "694 220 517",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ilona Majchrzak-Fudali",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pedagog specjalny, nazwisko dwuczłonowe",
+      "count": 2
+    },
+    {
+      "text": "IMF",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "inicjały w tabeli",
+      "count": 1
+    },
+    {
+      "text": "RG",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Oskar Wiśniewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nauczyciel",
+      "count": 2
+    },
+    {
+      "text": "OW",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Natalia Kot",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "psycholog szkolny, nazwisko pospolite",
+      "count": 2
+    },
+    {
+      "text": "NK",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "inicjały psychologa, nie Niebieska Karta",
+      "count": 2
+    },
+    {
+      "text": "Beata Lewandowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "BL",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "zespół Aspergera (F84.5)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rozpoznanie z kodem",
+      "count": 1
+    },
+    {
+      "text": "zaburzenia lękowe",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pod opieką psychiatry",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sertralinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "nadwrażliwość słuchowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "napady złości",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zachowanie opisane w ocenie funkcjonowania",
+      "count": 1
+    },
+    {
+      "text": "Małgorzata Bąk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Hucie Łabędy",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "pracodawca ojca",
+      "count": 1
+    },
+    {
+      "text": "Poradnią Psychologiczno-Pedagogiczną nr 1 w Gliwicach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Elżbieta Gajda-Wolny",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz w prywatnej praktyce",
+      "count": 1
+    },
+    {
+      "text": "Zabrze",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce praktyki lekarza",
+      "count": 1
+    },
+    {
+      "text": "Wojciech Lasota",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor szkoły",
+      "count": 1
+    },
+    {
+      "text": "Prawo oświatowe",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wychowania fizycznego",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "nazwa przedmiotu",
+      "count": 1
+    },
+    {
+      "text": "Ministra Edukacji Narodowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "organ w podstawie prawnej",
+      "count": 1
+    }
+  ]
+}

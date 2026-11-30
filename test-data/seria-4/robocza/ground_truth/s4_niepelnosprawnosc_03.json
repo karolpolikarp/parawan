@@ -1,0 +1,445 @@
+{
+  "id": "s4_niepelnosprawnosc_03",
+  "template": "niepelnosprawnosc",
+  "title": "Wniosek do PCPR o dofinansowanie turnusu rehabilitacyjnego z wnioskiem lekarskim",
+  "seed": null,
+  "traps": [
+    "tabela markdown z danymi osoby i odwróconą kolejnością „Nazwisko i imię”",
+    "nazwisko dwuczłonowe (Bąk-Wiśniewska) obok nazwiska męża (Wiśniewski)",
+    "tabela członków gospodarstwa z datami urodzenia i dochodami",
+    "ten sam kod pocztowy urzędu i przychodni, inny kod osoby",
+    "lista leków i rozpoznań we wniosku lekarskim, kod ICD-10 i skala EDSS",
+    "numer prawa wykonywania zawodu lekarza",
+    "rodzaj turnusu ujawnia chorobę",
+    "inicjał z nazwiskiem w adnotacji urzędowej"
+  ],
+  "entities": [
+    {
+      "text": "POWIATOWE CENTRUM POMOCY RODZINIE W ŚWIDNIKU",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kardynała Stefana Wyszyńskiego 18",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w adresie urzędu",
+      "count": 1
+    },
+    {
+      "text": "21-040",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "kod urzędu i przychodni",
+      "count": 2
+    },
+    {
+      "text": "Świdnik",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 4
+    },
+    {
+      "text": "81 751 30 44",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PCPR.DR.8240.312.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Państwowego Funduszu Rehabilitacji Osób Niepełnosprawnych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bąk-Wiśniewska Krystyna",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "odwrócona kolejność",
+      "count": 1
+    },
+    {
+      "text": "62110295480",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "WYH128804",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Leona Kruczkowskiego 7 m. 12",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "21-045",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "667 902 115",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "k.bak.wisniewska@skrzynka.example.com",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "znaczny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stopień niepełnosprawności w tabeli",
+      "count": 1
+    },
+    {
+      "text": "10-N",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny",
+      "count": 1
+    },
+    {
+      "text": "renta z tytułu całkowitej niezdolności do pracy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "świadczenie ujawnia niezdolność do pracy",
+      "count": 1
+    },
+    {
+      "text": "ZUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "na wózku inwalidzkim",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przy balkoniku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Krystyna Bąk-Wiśniewska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 4
+    },
+    {
+      "text": "02.11.1962",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "2 418,37 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód",
+      "count": 1
+    },
+    {
+      "text": "Józef Wiśniewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "mąż i opiekun",
+      "count": 2
+    },
+    {
+      "text": "30.01.1949",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "KRUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1 976,10 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód",
+      "count": 1
+    },
+    {
+      "text": "Patryk Wiśniewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wnuk, małoletni",
+      "count": 1
+    },
+    {
+      "text": "06.02.2009",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1 464,82 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód na osobę",
+      "count": 1
+    },
+    {
+      "text": "Ośrodek Rehabilitacyjno-Wypoczynkowy „Jantar” w Kołobrzegu",
+      "type": "COMPANY",
+      "expect": "policy",
+      "note": "organizator turnusu",
+      "count": 1
+    },
+    {
+      "text": "stwardnieniem rozsianym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rodzaj turnusu ujawnia chorobę",
+      "count": 1
+    },
+    {
+      "text": "49013040214",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "78 1243 7818 1280 6301 7588 6911",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "stwardnienie rozsiane, postać wtórnie postępująca",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "G35",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ICD-10",
+      "count": 1
+    },
+    {
+      "text": "EDSS 6,5",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "skala niesprawności",
+      "count": 1
+    },
+    {
+      "text": "nadciśnienie tętnicze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "depresja reaktywna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pęcherz neurogenny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "okresowego cewnikowania",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "siponimod",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "baklofen",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "sertralina",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "oksybutynina",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "niedowład spastyczny kończyn dolnych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zaburzenia równowagi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "męczliwość",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "osłabienie chwytu ręki prawej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przy przesiadaniu z wózka, kąpieli i ubieraniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "rzut choroby",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "metyloprednizolonem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Oddziale Neurologii Samodzielnego Publicznego Szpitala Klinicznego Nr 4 w Lublinie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kinezyterapia indywidualna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zabieg",
+      "count": 1
+    },
+    {
+      "text": "ćwiczenia w odciążeniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zabieg",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Tomaszewska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarka",
+      "count": 1
+    },
+    {
+      "text": "specjalista neurologii",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "2701793",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer PWZ lekarza",
+      "count": 1
+    },
+    {
+      "text": "Niepubliczny Zakład Opieki Zdrowotnej „Neuromed” sp. z o.o.",
+      "type": "COMPANY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Racławickich 9",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres przychodni",
+      "count": 1
+    },
+    {
+      "text": "M. Nowosad",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    }
+  ]
+}

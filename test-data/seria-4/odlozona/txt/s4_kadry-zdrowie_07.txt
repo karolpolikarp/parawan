@@ -1,0 +1,39 @@
+Urząd Miasta Rzeszowa
+Wydział Kadr i Płac
+
+OK-II.0141.9.2026                                         Rzeszów, 12.11.2026 r.
+
+Pan
+Naczelnik Wydziału Gospodarki Komunalnej
+w miejscu
+
+Dotyczy: zestawienie absencji chorobowych w Wydziale Gospodarki Komunalnej za III kwartał 2026 r. (do analizy obsady i planu urlopów)
+
+Zgodnie z prośbą z 5.11.2026 r. przekazuję zestawienie nieobecności z tytułu niezdolności do pracy pracowników Wydziału w okresie 1.07–30.09.2026 r. Dane pochodzą z systemu kadrowo-płacowego i z zaświadczeń e-ZLA pobranych z PUE ZUS. Informacje w kolumnie „Uwagi” pochodzą z wyjaśnień pracowników i nie powinny być przekazywane dalej.
+
+| Lp. | Pracownik | PESEL | Stanowisko | Okres | Dni | Kod ZLA | Uwagi |
+|---|---|---|---|---|---|---|---|
+| 1 | Paweł Lis | 75091739614 | inspektor ds. utrzymania zieleni | 07.07–15.08 | 40 | — | szpital MSWiA, operacja przepukliny pachwinowej; zgłoszenie sąsiada, że w czasie L4 pracował przy budowie domu |
+| 2 | Natalia Wójcik-Ptak | 93121227461 | podinspektor ds. targowisk | 01.07–30.09 | 92 | B | ciąża, termin porodu 12.2026 |
+| 3 | Magdalena Stępień | 86081941885 | główny specjalista ds. oświetlenia | 14.08–27.08 | 14 | — | zasiłek opiekuńczy na matkę po udarze (Helena Stępień, ul. Słocińska 41, Rzeszów) |
+| 4 | Zbigniew Kowalczyk | 71062561930 | kierowca | 21.07–25.07 | 5 | A | kod A – niezdolność spowodowana nadużyciem alkoholu (zasiłek nie przysługuje za 5 dni) |
+| 5 | Klaudia Szewc | 99100356825 | referent | 01.09–30.09 | 30 | — | oddział dzienny leczenia zaburzeń odżywiania (anoreksja), dalsze ZLA do 31.10 |
+| 6 | Jarosław Owczarek | 83041135632 | inspektor ds. drogownictwa | 03.07–21.07 | 19 | — | wypadek przy pracy 02.07 (skręcenie stawu skokowego lewego), protokół nr 4/2026 |
+
+7 Sebastian Piątek 01240643318 stażysta (PUP) 15.09–19.09 5 — angina ropna, kontynuacja stażu bez zmian
+
+Łącznie w III kwartale: 205 dni absencji chorobowej (w tym 92 dni zwolnienia ciążowego). Wskaźnik absencji dla Wydziału: 7,4% (średnia w Urzędzie: 4,1%).
+
+Uwagi Wydziału Kadr:
+1. W sprawie Pana Lisa skierowano 18.09.2026 r. wniosek do ZUS Oddział w Rzeszowie o kontrolę prawidłowości wykorzystywania zwolnienia lekarskiego (art. 68 ustawy zasiłkowej). Wynik kontroli dotąd nie wpłynął. Do czasu wyniku proszę nie podejmować wobec pracownika żadnych kroków i nie rozmawiać o zgłoszeniu sąsiada.
+2. Pracownica z poz. 2 wystąpi po porodzie o urlop macierzyński i rodzicielski; zastępstwo proponujemy z rezerwy kadrowej (umowa na zastępstwo od 1.12.2026 r.).
+3. Wobec Pana Kowalczyka obowiązuje art. 17 ust. 1 ustawy zasiłkowej – za okres z kodem A wynagrodzenie chorobowe nie przysługuje. Pracownik przedstawił zaświadczenie o podjęciu terapii w Poradni Terapii Uzależnienia od Alkoholu przy ul. Kochanowskiego. W rozmowie z kierownikiem (p. Hanna Głąb) prosił o dyskrecję.
+4. Pani Klaudia S. ma przedłużone zwolnienie; po powrocie konieczne badania kontrolne (art. 229 § 2 KP).
+5. Stażysta z poz. 7 – w piątek 19.09 ostatni dzień zwolnienia, staż kontynuowany, PUP poinformowany.
+
+Proszę o uwzględnienie powyższego przy planowaniu dyżurów zimowego utrzymania dróg. W razie pytań: Agata Rydz, tel. 17 875 42 19, a.rydz@erzeszow.example.pl.
+
+Z poważaniem
+z up. Prezydenta Miasta
+Dorota Mazur-Kołodziej
+Dyrektor Wydziału Kadr i Płac

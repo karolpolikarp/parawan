@@ -1,0 +1,487 @@
+{
+  "id": "s4_sad-opieka_09",
+  "template": "sad-opieka",
+  "title": "Opinia biegłych psychiatry i psychologa w przedmiocie uzależnienia od alkoholu z tabelą wyników testów",
+  "seed": null,
+  "traps": [
+    "nazwiska biegłych będące zwykłymi słowami (Pająk, Wrona) w nagłówku i podpisie",
+    "przynależność związkowa jako dana szczególna (NSZZ „Solidarność”)",
+    "tabela z tabulatorami z nazwami testów (keep) i wynikami badania (mask)",
+    "eponim w nazwie testu (Test Matryc Ravena) do zachowania",
+    "adres wiejski z łącznikiem (Kolechowice-Kolonia 47)",
+    "nazwa miejscowości urodzenia taka sama jak w nazwach instytucji (Ostrów Lubelski)",
+    "kody ICD-10, opis picia, objawy odstawienia, wyniki badania somatycznego",
+    "numer wpisu na listę biegłych i PWZ"
+  ],
+  "entities": [
+    {
+      "text": "Tomasz Pająk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "biegły psychiatra",
+      "count": 2
+    },
+    {
+      "text": "specjalista psychiatra",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sądzie Okręgowym w Lublinie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kinga Wrona",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "biegła psycholog",
+      "count": 2
+    },
+    {
+      "text": "Lubartów",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "siedziba sądu",
+      "count": 2
+    },
+    {
+      "text": "Sąd Rejonowy w Lubartowie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Szaniawskiego 1",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "21-100",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III RNs 233/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ustawy o wychowaniu w trzeźwości i przeciwdziałaniu alkoholizmowi",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Leszek Kogut",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "badany",
+      "count": 2
+    },
+    {
+      "text": "30.03.1972",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "72033000533",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "CEG627368",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kolechowice-Kolonia 47",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski z łącznikiem",
+      "count": 1
+    },
+    {
+      "text": "21-110",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ostrów Lubelski",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresu badanego",
+      "count": 1
+    },
+    {
+      "text": "Gminna Komisja Rozwiązywania Problemów Alkoholowych w Ostrowie Lubelskim",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradnia Zdrowia Psychicznego SP ZOZ w Lubartowie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Cicha 11",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres poradni",
+      "count": 1
+    },
+    {
+      "text": "ślusarz",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zakładach Mechanicznych „Lubmet” S.A. w Lubartowie",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "członkiem NSZZ „Solidarność”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność związkowa",
+      "count": 1
+    },
+    {
+      "text": "Iwoną Kogut",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "żona",
+      "count": 1
+    },
+    {
+      "text": "codziennie ok. 0,5 l wódki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wzorzec picia",
+      "count": 1
+    },
+    {
+      "text": "Poranne „klinowanie”",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw uzależnienia",
+      "count": 1
+    },
+    {
+      "text": "drgawki alkoholowe w okresie odstawienia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddziale Neurologii SP ZOZ w Lubartowie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "detoksykację",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddziale Leczenia Alkoholowych Zespołów Abstynencyjnych w Lublinie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Posterunku Policji w Ostrowie Lubelskim",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "667 308 115",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon żony",
+      "count": 1
+    },
+    {
+      "text": "Nastrój obniżony",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Drżenie rąk",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rumień twarzy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Krytycyzm wobec picia ograniczony",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wątroba powiększona",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "stłuszczenie wątroby",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "AUDIT",
+      "type": "METHOD",
+      "expect": "keep",
+      "note": "nazwa testu",
+      "count": 1
+    },
+    {
+      "text": "prawdopodobne uzależnienie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik testu",
+      "count": 1
+    },
+    {
+      "text": "uzależnienie średniego stopnia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik testu",
+      "count": 1
+    },
+    {
+      "text": "Test Matryc Ravena",
+      "type": "METHOD",
+      "expect": "keep",
+      "note": "eponim w nazwie testu",
+      "count": 1
+    },
+    {
+      "text": "inteligencja przeciętna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik testu",
+      "count": 1
+    },
+    {
+      "text": "Zespół zależności alkoholowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "F10.24",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "K70.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "napadzie drgawek alkoholowych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "jest uzależniony od alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leczenie w trybie stacjonarnym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wskazanie leczenia",
+      "count": 1
+    },
+    {
+      "text": "Ośrodek Terapii Uzależnień w Gołębiu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wojewódzki Ośrodek Terapii Uzależnień i Współuzależnienia w Lublinie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1994733",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer PWZ",
+      "count": 1
+    },
+    {
+      "text": "41/P/2019",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer wpisu na listę biegłych",
+      "count": 1
+    },
+    {
+      "text": "Ostrowie Lubelskim",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce urodzenia; dwa wystąpienia w nazwach instytucji",
+      "count": 3
+    },
+    {
+      "text": "lat 54",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek badanego",
+      "count": 1
+    },
+    {
+      "text": "Alkohol pije od 16. roku życia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wzorzec picia",
+      "count": 1
+    },
+    {
+      "text": "hospitalizowany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "terapii nie podjął",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pod wpływem alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "awantury pod wpływem alkoholu",
+      "count": 1
+    },
+    {
+      "text": "picie codzienne",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zorientowany auto- i allopsychicznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania",
+      "count": 1
+    },
+    {
+      "text": "Bez objawów psychotycznych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania",
+      "count": 1
+    },
+    {
+      "text": "MAST",
+      "type": "METHOD",
+      "expect": "keep",
+      "note": "nazwa testu",
+      "count": 1
+    },
+    {
+      "text": "SADD",
+      "type": "METHOD",
+      "expect": "keep",
+      "note": "nazwa testu",
+      "count": 1
+    },
+    {
+      "text": "uzależnienie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik testów w tabeli",
+      "count": 3
+    },
+    {
+      "text": "brak skuteczności leczenia ambulatoryjnego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

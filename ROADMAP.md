@@ -10,6 +10,10 @@ Zasady, które tu obowiązują: precyzja ważniejsza niż nadmaskowanie, jeden s
 
 ## Teraz
 
+v0.50.0 (2026-11-30, rdzeń 0.32.0): nowy typ danych szczególnych (karalność, „Niebieskie Karty”,
+ubezwłasnowolnienie, wyznanie) i więcej zakrytych danych o zdrowiu, osób, numerów i tekstu ze skanu;
+czwarta seria 60 pism (`docs/EWALUACJA-SERIA-4.md`). Reguły zdrowia słabo przenoszą się na pisma spoza
+strojenia (72,5% wobec 89,1%), więc dalej seria 5.
 v0.49.0 (2026-11-27): znaczniki w nadmorskiej palecie kategorii, zawsze ze znakiem, i nowy wygląd
 strony produktu („Sosna o poranku”). Rdzeń i wynik anonimizacji bez zmian.
 v0.48.2 (2026-11-23): okno przy CPU ×4 po ok. 1,2 s zamiast 1,4 s (silnik wczytywany po pokazaniu
@@ -142,19 +146,18 @@ v0.46.25. Dlatego następna fala (A10, A11 i L02) przesuwa się z v0.47.1 na v0.
     `github.com/akowalski` świadomie zostaje bez reguły, bo ten sam kształt ma organizacja i projekt
     (komentarz przy `URL_PROFILE_PATH_RULES`). Źródło: docs/SCENARIUSZ-TESTOW-v0.45.md, sekcja 4.
 
-28. **Procedura „Niebieskiej Karty” jako osobny typ danych**
-    v0.47.x / rdzeń 0.30.x · M
-    Zdanie „Pani Nowak jest objęta procedurą Niebieskiej Karty.” zakrywa dziś osobę, ale fakt
-    procedury zostaje jawny. Na zestawie odłożonym ewaluacji to 0 z 5 takich miejsc. Podpięcie
-    pod `[DANE O ZDROWIU]` dawałoby błędną etykietę, więc potrzebny jest nowy typ (roboczo
-    `[PRZEMOC-DOMOWA]`) z kotwicą: osoba w zdaniu, czasownik albo rzeczownik procedury
-    (`procedur*`, `założon*`, `objęt*`, `wszczęt*`) i „Niebiesk* Kart*” albo „NK”. Przypadki do
-    testów: „W sprawie Jana Nowaka założono Niebieską Kartę w 2023 r.”, „Wobec Jana Nowaka
-    wszczęto procedurę „Niebieskiej Karty”.”, „procedurę NK wobec rodziny Kowalskich”. Typ
-    przechodzi przez pełną listę z CLAUDE.md (types.ts, pii-meta.ts, tokens.ts i index.html
-    landingu, README, testy, dataset.mjs). „NK” jest skrótem wieloznacznym, więc wymaga
-    osobnego audytu precyzji (np. „NK” jako inicjały osoby albo skrót nazwy firmy). Źródło:
-    docs/EWALUACJA.md i raport zestawu odłożonego (ziarna 7001–7050).
+28. **Dane szczególne jako osobny typ, z procedurą „Niebieskiej Karty” (wydane w v0.50.0, 2026-11-30)**
+    v0.50.0 / rdzeń 0.32.0 · M
+    Zrobione na gałęzi `feat/wykrywanie-seria-4`: typ `DANE-SZCZEGOLNE` ze znacznikiem
+    `[DANE SZCZEGÓLNE]` obejmuje procedurę „Niebieskie Karty”, karalność i wyrok, ubezwłasnowolnienie
+    i ograniczenie władzy rodzicielskiej, wyznanie, orientację i związek zawodowy, zawsze tylko jako
+    fakt o konkretnej osobie (przepis, statystyka, szkolenie i nazwa zakładu karnego zostają jawne).
+    Zamiast roboczego `[PRZEMOC-DOMOWA]` jeden typ dla wszystkich danych z art. 9 i 10 RODO, które
+    pojawiają się w pismach urzędu. Seria 4 (`docs/EWALUACJA-SERIA-4.md`): w części roboczej 26 z 27
+    takich danych zakrytych zamiast 0, w odłożonej 11 z 44 zamiast 1, więc reguły dla danych
+    szczególnych przenoszą się na nowe pisma słabo i to jest następny krok tej pozycji. Gołe „NK” bez
+    słowa procedury zostaje jawne (inicjały, skrót w tabeli). Źródło: docs/EWALUACJA.md, Backlog 12,
+    CHANGELOG.md [Unreleased].
 
 ### Propozycje
 

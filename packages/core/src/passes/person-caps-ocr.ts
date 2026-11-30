@@ -318,6 +318,7 @@ const RE_PARENTS_AFTER_MASK = new RegExp(
     `(?:((?:[ \\t]+i|,)[ \\t]+)([${PL_UP}][${PL_UP}${PL_LO}]+)(?:([ \\t]+)([${PL_UP}][${PL_UP}${PL_LO}]+))?)?(?![${NM_BOUND}])`,
   'g',
 );
+const RE_ENTRY_END_AFTER = /^[ \t]*(?:[,;]|\r?\n|$)/;
 export function passPersonParents(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;
   ctx.text = ctx.text.replace(
@@ -335,6 +336,8 @@ export function passPersonParents(ctx: RedactCtx): void {
       b: string | undefined,
       spb: string | undefined,
       b2: string | undefined,
+      offset: number,
+      t: string,
     ) => {
       const abbr = kin.endsWith('.');
       const head = mask.length + sep.length + kin.length + sp.length;
@@ -352,12 +355,16 @@ export function passPersonParents(ctx: RedactCtx): void {
       // maskowana w całości.
       const motherGen =
         b !== undefined && /^[ \t]+i[ \t]+$/.test(mid ?? '') && /^\p{Lu}\p{Ll}+[iy]$/u.test(b) && !surnameBase(b) && !looksLikeSurname(b);
+      // Po skrócie jedno imię tylko w dopełniaczu i na końcu wpisu („[..], s. Mariana, ur.”,
+      // „[..], c. Stanisława⏎”); liczba, mała litera albo dalszy tekst to nie rodzic („s. 15”).
+      const soloAbbr =
+        abbr && a2 === undefined && isFirstNameGenitive(a.toLowerCase()) && RE_ENTRY_END_AFTER.test(t.slice(offset + head + a.length, offset + head + a.length + 4));
       if (!isFirstNameLike(a) || (b !== undefined && !isFirstNameLike(b) && !motherGen)) {
         // drugi wyraz to nie imię („syn Józefa, Kowalski …"): pierwszy rozstrzyga sam
-        if (abbr || !isFirstNameLike(a)) return m;
+        if ((abbr && !soloAbbr) || !isFirstNameLike(a)) return m;
         b = undefined;
       }
-      if (abbr && b === undefined) return m;
+      if (abbr && b === undefined && !soloAbbr) return m;
       ctx.bump('IMIE');
       const tail = b !== undefined ? `${mid}${ctx.M.IMIE}${motherTail}` : m.slice(head + father.length);
       return `${mask}${sep}${kin}${sp}${ctx.M.IMIE}${tail}`;
@@ -536,4 +543,44 @@ export function passPersonOcrMix(ctx: RedactCtx): void {
       return `${w1 ? `${w1}${sep}` : ''}${ctx.personMask(n2)}`;
     },
   );
+}
+
+// Komórka „NAZWISKO Imię” w kolumnie osób tabeli TAB („5⇥MUC Weronika⇥[PESEL]”): krótkie nazwisko
+// wersalikami wygląda jak skrót, więc rozstrzyga kolumna, w której inne wiersze mają już maskę osoby.
+const RE_CAPS_SURNAME_GIVEN_CELL = new RegExp(`^([ ]*)([${PL_UP}]{2,}(?:-[${PL_UP}]{2,})?)[ ]+([${PL_UP}][${PL_LO}]+)([ ]*)$`);
+const RE_PERSON_MASK_CELL = new RegExp(`^[ ]*(?:${PERSON_MASK_SRC})[ ]*$`);
+// Skróty urzędów i jednostek publicznych przed nazwą miejscowości („PUP Jarosław”, „MOPS Bogdanka”):
+// jednostka w wykazie obok osób, nie „NAZWISKO Imię”.
+const PUBLIC_UNIT_ACRONYMS = new Set(
+  'pup mup wup mops gops mops mgops pcpr rops ops cuw ug um sp zs zsp zus krus us nfz pfron arimr kowr gddkia zdp zdw zgk zgm pgk mpk zoz spzoz osp kgw pinb psse wios rdos'.split(' '),
+);
+export function passPersonTsvSurnameCell(ctx: RedactCtx): void {
+  if (!ctx.on('IMIE') || !ctx.text.includes('\t')) return;
+  const lines = ctx.text.split('\n');
+  const rows = lines.map((l) => (l.includes('\t') ? l.replace(/\r$/, '').split('\t') : null));
+  const personCols = new Map<number, number>();
+  for (const r of rows) {
+    r?.forEach((c, i) => {
+      if (RE_PERSON_MASK_CELL.test(c)) personCols.set(i, (personCols.get(i) ?? 0) + 1);
+    });
+  }
+  if (!personCols.size) return;
+  let changed = false;
+  rows.forEach((r, li) => {
+    if (!r) return;
+    let rowChanged = false;
+    r.forEach((c, i) => {
+      if (!personCols.get(i)) return;
+      const m = RE_CAPS_SURNAME_GIVEN_CELL.exec(c);
+      if (!m || !isFirstNameLike(m[3]) || NOUN_LIKE_FIRST_NAMES.has(m[3].toLowerCase()) || POLISH_CITIES.has(m[3].toLowerCase()) || PUBLIC_UNIT_ACRONYMS.has(m[2].toLowerCase()) || LEGAL_ENTITY_WORDS.has(m[2].toLowerCase()) || ROLE_WORDS.has(m[2].toLowerCase())) return;
+      ctx.bump('IMIE');
+      r[i] = `${m[1]}${ctx.personMask(m[2])}${m[4]}`;
+      rowChanged = true;
+    });
+    if (rowChanged) {
+      lines[li] = r.join('\t') + (lines[li].endsWith('\r') ? '\r' : '');
+      changed = true;
+    }
+  });
+  if (changed) ctx.text = lines.join('\n');
 }

@@ -1,0 +1,313 @@
+{
+  "id": "s4_niepelnosprawnosc_02",
+  "template": "niepelnosprawnosc",
+  "title": "Wniosek o wydanie karty parkingowej składany przez pełnomocnika",
+  "seed": null,
+  "traps": [
+    "spłaszczony wiersz formularza: wszystkie pola osoby w jednej linii",
+    "PESEL wpisany w kratki (cyfry rozdzielone spacjami)",
+    "imiona i nazwisko wersalikami, nazwisko Gołąb to też słowo",
+    "seria dowodu oddzielona spacją od numeru",
+    "adres wiejski bez ulicy (Wola Radziszowska 412)",
+    "ulica z patronem (Jana Pawła II) w adresie osoby",
+    "opis stanu zdrowia potocznym językiem w uwagach wnioskodawcy",
+    "zaznaczone pole formularza ujawnia stopień niepełnosprawności",
+    "numery kart parkingowych i nadania listu"
+  ],
+  "entities": [
+    {
+      "text": "Powiatowy Zespół do Spraw Orzekania o Niepełnosprawności w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "al. Słowackiego 20",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "30-037",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kraków",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PZON-KP.5530.1182.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZENON TADEUSZ",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imiona wersalikami w spłaszczonym wierszu",
+      "count": 1
+    },
+    {
+      "text": "GOŁĄB",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko wersalikami",
+      "count": 1
+    },
+    {
+      "text": "19 07 1955",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "data w kratkach",
+      "count": 1
+    },
+    {
+      "text": "SKAWINA",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia",
+      "count": 1
+    },
+    {
+      "text": "5 5 0 7 1 9 3 3 8 5 8",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL w kratkach",
+      "count": 1
+    },
+    {
+      "text": "JLG 233147",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "seria oddzielona spacją",
+      "count": 1
+    },
+    {
+      "text": "Wola Radziszowska 412",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "32-052",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Radziszów",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "12 270 41 86",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon stacjonarny osoby",
+      "count": 1
+    },
+    {
+      "text": "Damian Gołąb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pełnomocnik, syn",
+      "count": 2
+    },
+    {
+      "text": "88121260134",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Jana Pawła II 67/9",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron w nazwie ulicy",
+      "count": 2
+    },
+    {
+      "text": "32-050",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Skawina",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "604 118 352",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "damian.golab@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "znacznym stopniu niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zaznaczone pole formularza",
+      "count": 1
+    },
+    {
+      "text": "PZON.4110.2207.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia",
+      "count": 2
+    },
+    {
+      "text": "04-O",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny: narząd wzroku",
+      "count": 1
+    },
+    {
+      "text": "0051877",
+      "type": "DOCUMENT_NUMBER",
+      "expect": "policy",
+      "note": "numer poprzedniej karty parkingowej",
+      "count": 2
+    },
+    {
+      "text": "Kodeksu karnego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie widzi na prawe oko",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zakrzepie żyły środkowej siatkówki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "widzi tylko kontury",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "jaskra zaawansowana",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "trabekulektomii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zabieg",
+      "count": 1
+    },
+    {
+      "text": "Kliniki Okulistyki Szpitala Uniwersyteckiego w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zastrzyki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie iniekcjami",
+      "count": 1
+    },
+    {
+      "text": "dializy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Skawinie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niewydolność nerek",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie słyszy dzwonka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "niedosłuch opisowo",
+      "count": 1
+    },
+    {
+      "text": "Powiatu Krakowskiego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "K. Mrozek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    },
+    {
+      "text": "0063104",
+      "type": "DOCUMENT_NUMBER",
+      "expect": "policy",
+      "note": "numer wydanej karty parkingowej",
+      "count": 1
+    },
+    {
+      "text": "00759007731409926514",
+      "type": "DOCUMENT_NUMBER",
+      "expect": "policy",
+      "note": "numer nadania przesyłki",
+      "count": 1
+    }
+  ]
+}

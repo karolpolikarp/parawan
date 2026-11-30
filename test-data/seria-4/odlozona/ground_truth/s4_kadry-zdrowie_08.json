@@ -1,0 +1,390 @@
+{
+  "id": "s4_kadry-zdrowie_08",
+  "template": "kadry-zdrowie",
+  "title": "Zgłoszenie wypadku w drodze do pracy z wyjaśnieniami poszkodowanej i informacją policji (tekst z OCR)",
+  "seed": null,
+  "traps": [
+    "błędy OCR w słowach (irnię, zielonyrn, rnnie, zlarnanie, Poszkodowaria) i w datach (27.1O.2026)",
+    "nazwisko poszkodowanej zniekształcone przez OCR w podpisie (Krnieć)",
+    "PESEL rozbity spacją przez OCR i telefon z literą l zamiast cyfry 1",
+    "formularz z kolejnością „nazwisko imię”",
+    "podobne nazwiska Kmieć i Kmieć-Danilczuk różnych osób",
+    "karalność sprawcy kolizji z sygnaturą sprawy karnej (SENSITIVE)",
+    "patron w adresie urzędu (keep) i w nazwie szpitala (keep)",
+    "kod pocztowy wspólny dla urzędu i osób",
+    "nazwiska będące zwykłymi słowami: Sęk, Sroka, Wilk, Żak"
+  ],
+  "entities": [
+    {
+      "text": "URZĄD MIASTA BIAŁA PODLASKA",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Marszałka J. Piłsudskiego 3",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w adresie urzędu",
+      "count": 1
+    },
+    {
+      "text": "21-500",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod dla urzędu, poszkodowanej i sprawcy",
+      "count": 3
+    },
+    {
+      "text": "Biała Podlaska",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 5
+    },
+    {
+      "text": "Or.1431.2.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kmieć Elżbieta",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kolejność nazwisko imię w formularzu",
+      "count": 1
+    },
+    {
+      "text": "651201 73647",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL rozbity spacją przez OCR",
+      "count": 1
+    },
+    {
+      "text": "01.12.1965",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sitnik 84",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "83 343 2l 90",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon z błędem OCR (l zamiast 1)",
+      "count": 1
+    },
+    {
+      "text": "668 914 205",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kasjer",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Terebelskiej",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce zdarzenia",
+      "count": 2
+    },
+    {
+      "text": "Sidorską",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce zdarzenia",
+      "count": 1
+    },
+    {
+      "text": "Sidorskiej",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce zdarzenia",
+      "count": 1
+    },
+    {
+      "text": "Szpitala Wojewódzkiego im. Jana Pawła II w Białej Podlaskiej",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "Oddział Chirurgii Urazowo-Ortopedycznej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nazwa oddziału ujawnia uraz",
+      "count": 1
+    },
+    {
+      "text": "zlarnanie szyjki kości udowej lewej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rozpoznanie z błędem OCR",
+      "count": 1
+    },
+    {
+      "text": "leczone operacyjnie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "endoproteza połowicza",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wstrząśnienie mózgu bez utraty przytomności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "liczne otarcia naskórka kończyn",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rehabilitacja",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poszkodowaria",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "słowo „Poszkodowana” zniekształcone przez OCR",
+      "count": 1
+    },
+    {
+      "text": "choruje przewlekle na osteoporozę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Komendy Miejskiej Policji w Białej Podlaskiej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "RSD-1143/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer notatki policji",
+      "count": 1
+    },
+    {
+      "text": "Kamil Sęk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "policjant; nazwisko będące zwykłym słowem",
+      "count": 1
+    },
+    {
+      "text": "Dawid Żak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sprawca kolizji",
+      "count": 1
+    },
+    {
+      "text": "03.03.1990",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "90030325693",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Warszawska 112 m. 6",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Opel Astra",
+      "type": "VEHICLE_MODEL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "LB 47291",
+      "type": "PLATE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PZU SA",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1047 2290 3318",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer polisy",
+      "count": 1
+    },
+    {
+      "text": "0,00 mg/l",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wynik badania trzeźwości sprawcy",
+      "count": 1
+    },
+    {
+      "text": "był już karany za kierowanie pojazdem w stanie nietrzeźwości",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "SR w Białej Podlaskiej",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "II K 512/19",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy karnej osoby, ujawnia skazanie",
+      "count": 1
+    },
+    {
+      "text": "Sądu Rejonowego w Białej Podlaskiej",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jadwiga Sroka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "świadek; nazwisko to nazwa ptaka",
+      "count": 1
+    },
+    {
+      "text": "ul. Sidorska 41/3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres świadka na tej samej ulicy co miejsce zdarzenia",
+      "count": 1
+    },
+    {
+      "text": "512 337 096",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZUS Inspektorat w Białej Podlaskiej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Krzysztof Wilk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące zwykłym słowem",
+      "count": 1
+    },
+    {
+      "text": "inspektor ds. BHP i ochrony ppoż.",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sekretarz Miasta",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Urszula Kmieć-Danilczuk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "sekretarz miasta zatwierdzający w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Elżbieta Krnieć",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko zniekształcone przez OCR",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Kmieć",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka poszkodowanej",
+      "count": 1
+    },
+    {
+      "text": "Białej Podlaskiej",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce zdarzenia; licznik obejmuje nazwy instytucji",
+      "count": 6
+    },
+    {
+      "text": "skierowano wniosek o ukaranie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "postępowanie w sprawie wykroczenia sprawcy",
+      "count": 1
+    }
+  ]
+}

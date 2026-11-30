@@ -64,9 +64,11 @@ const NOT_UNIT = String.raw`(?![ \t]*(?:zł|PLN|złotych|EUR|os(?:ób|obom|obach
  * Przy etykiecie PWZ maskujemy także przy złej sumie (literówka), jak PESEL. Wartość to 5–8 cyfr
  * z opcjonalną literą P/A pielęgniarki i położnej albo z rokiem po ukośniku; rok („PWZ od 2010”)
  * ma za mało cyfr, a telefon za dużo. Cyfry pogrupowane spacjami („2 663 347”) tylko z sumą NPWZ.
+ * Angielska etykieta z pism dwujęzycznych („licence to practise no. 5751816P”) jest słaba jak sama
+ * fraza „prawo wykonywania zawodu”: numer bez litery P/A tylko z sumą NPWZ.
  */
 const RE_PWZ_LABEL = new RegExp(
-  String.raw`((?<![${WORD}])(?:\(?N?PWZ[LPF]?\)?|(?:${NR}\s+)?${ci('praw')}(?:${ciAlt(['o', 'a', 'em', 'ie'])})\s+${ci('wykonywania')}\s+${ci('zawodu')}(?:\s+\(N?PWZ\))?)(?:\s+${PWZ_PROFESSION}){0,2}(?:\s+${NR})?)([\s:.=-]*)(\d{5,8}[PA]?(?:\/\d{4})?|\d[ ]\d{3}[ ]\d{3})(?![${WORD}]|\/\d)${NOT_UNIT}`,
+  String.raw`((?<![${WORD}])(?:\(?N?PWZ[LPF]?\)?|(?:${NR}\s+)?${ci('praw')}(?:${ciAlt(['o', 'a', 'em', 'ie'])})\s+${ci('wykonywania')}\s+${ci('zawodu')}(?:\s+\(N?PWZ\))?|${ci('licen')}[cs]${ci('e')}\s+${ci('to')}\s+${ci('practi')}[cs]${ci('e')}(?:\s+(?:${ci('no')}\.?|${ci('number')}))?)(?:\s+${PWZ_PROFESSION}){0,2}(?:\s+${NR})?)([\s:.=-]*)(\d{5,8}[PA]?(?:\/\d{4})?|\d[ ]\d{3}[ ]\d{3})(?![${WORD}]|\/\d)${NOT_UNIT}`,
   'g',
 );
 
@@ -529,10 +531,11 @@ const RESIDENCE_ANCHOR = String.raw`${ci('kart')}(?:${ciAlt(['a', 'y', 'ą', 'ę
  * Numer karty pobytu w tym samym zdaniu co „karta pobytu”: zaraz po niej (z nazwą rodzaju karty
  * albo jednym, dwoma słowami: „karty pobytu cudzoziemca RP1234567”) albo po „nr”, „numer” lub
  * nawiasie („kartę pobytu (nr RP1234567)”, „Karta pobytu czasowego wydana przez Wojewodę, nr
- * RP1234567”). Wtrącenie z innym dokumentem (paszport, dowód) przerywa kotwicę.
+ * RP1234567”), a także po dopowiedzeniu w nawiasie z dwukropkiem („Karta pobytu (pobyt stały):
+ * BK2548095”). Wtrącenie z innym dokumentem (paszport, dowód) przerywa kotwicę.
  */
 const RE_RESIDENCE = new RegExp(
-  String.raw`((?<![${WORD}])${RESIDENCE_ANCHOR}(?:(?:\s+(?:[${LOWER}]{2,20}|[${UPPER}]{3,20})){0,2}[\s:.=-]*|[^\n.;\d]{0,80}?(?<![${WORD}])(?:${NR}|\()[\s:]*))(${RESIDENCE_VALUE})(?!\d)`,
+  String.raw`((?<![${WORD}])${RESIDENCE_ANCHOR}(?:(?:\s+(?:[${LOWER}]{2,20}|[${UPPER}]{3,20})){0,2}[\s:.=-]*|[ \t]*\([^()\n\d]{1,40}\)[ \t]*:[ \t]*|[^\n.;\d]{0,80}?(?<![${WORD}])(?:${NR}|\()[\s:]*))(${RESIDENCE_VALUE})(?!\d)`,
   'g',
 );
 

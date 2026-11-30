@@ -1,0 +1,366 @@
+{
+  "id": "s4_pomoc-spoleczna_02",
+  "template": "pomoc-spoleczna",
+  "title": "Decyzja o przyznaniu specjalnego zasiłku celowego na leki i opał",
+  "seed": null,
+  "traps": [
+    "nazwisko Pająk (zwykłe słowo) w mianowniku, dopełniaczu i celowniku",
+    "adres wiejski bez ulicy („Przybysławice 41”)",
+    "choroby i leki w uzasadnieniu decyzji",
+    "rachunek osoby i rachunek gminy obok siebie",
+    "sygnatura cytowanego wyroku do zachowania",
+    "syn za granicą (miejsce pobytu jako polityka)"
+  ],
+  "entities": [
+    {
+      "text": "WÓJT GMINY GOŁCZA",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gminny Ośrodek Pomocy Społecznej w Gołczy",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gołcza 80",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "32-075",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "12 388 50 14",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "gops@golcza.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "GOPS.8310.212.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gołcza",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba gminy",
+      "count": 6
+    },
+    {
+      "text": "0052.4.2019",
+      "type": "DOC_NUMBER",
+      "expect": "keep",
+      "note": "numer upoważnienia",
+      "count": 1
+    },
+    {
+      "text": "Zdzisława Pająka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "2 listopada 1949",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "49110213416",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Przybysławice 41",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 2
+    },
+    {
+      "text": "32-076",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zdzisławowi Pająkowi",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "celownik",
+      "count": 1
+    },
+    {
+      "text": "38 1050 0099 6574 5523 1900 1578",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "rachunek osoby",
+      "count": 1
+    },
+    {
+      "text": "Zdzisław Pająk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "jest wdowcem",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1 523,40 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "wysokość emerytury",
+      "count": 1
+    },
+    {
+      "text": "przewlekłą obturacyjną chorobę płuc",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cukrzycę typu 2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leczoną insuliną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "amputację podudzia lewego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "porusza się o kulach",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "na wózku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "orzeczenie o znacznym stopniu niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Powiatowy Zespół do Spraw Orzekania o Niepełnosprawności w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PZON.4102.1873.2025",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "Apteki „Pod Lipą” w Gołczy",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "nazwa apteki ze słowem Lipa",
+      "count": 1
+    },
+    {
+      "text": "Berodual N",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Spiriva",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "insulina Humalog",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "paski do glukometru",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ujawnia cukrzycę",
+      "count": 1
+    },
+    {
+      "text": "Wolbromiu",
+      "type": "CITY",
+      "expect": "keep",
+      "note": "miejscowość składu opału, nie osoby",
+      "count": 1
+    },
+    {
+      "text": "Paweł Pająk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "syn",
+      "count": 1
+    },
+    {
+      "text": "Norwegii",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce pobytu syna",
+      "count": 1
+    },
+    {
+      "text": "Kazimierz Pająk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "brat",
+      "count": 1
+    },
+    {
+      "text": "Miechowie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania brata",
+      "count": 1
+    },
+    {
+      "text": "sam jest osobą schorowaną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ogólna informacja o zdrowiu brata",
+      "count": 1
+    },
+    {
+      "text": "I OSK 1543/19",
+      "type": "CITED_RULING",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "17 1020 2892 8050 3175 6638 3860",
+      "type": "IBAN_INSTITUTION",
+      "expect": "keep",
+      "note": "rachunek GOPS",
+      "count": 1
+    },
+    {
+      "text": "Samorządowego Kolegium Odwoławczego w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Renata Czajka",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kierownik podpisujący z upoważnienia",
+      "count": 1
+    },
+    {
+      "text": "Kierownik GOPS w Gołczy",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Iwona Ptak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik socjalny prowadzący, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "412/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer decyzji",
+      "count": 1
+    },
+    {
+      "text": "Referat Finansowy Urzędu Gminy Gołcza",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "KRUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wójta Gminy Gołcza",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kierownika Gminnego Ośrodka Pomocy Społecznej w Gołczy",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

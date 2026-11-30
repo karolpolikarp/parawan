@@ -1,5 +1,5 @@
 // Słowniki i bramki pól formularza (etykieta → wartość).
-import { MONTHS_GEN } from '../charset.js';
+import { DATE_EN_SRC, MONTHS_GEN } from '../charset.js';
 import { normStructKey, STRUCT_KEYS } from '../struct-keys.js';
 import { type PiiType } from '../types.js';
 
@@ -38,7 +38,7 @@ const FORM_PERSON_OF = String.raw`(?:\s+(?:pacjent(?:a|ki)|dziecka|ucznia|uczenn
 export const FORM_FIELDS: FormField[] = [
   { re: /^imię\s+i\s+nazwisko$|^nazwisko\s+i\s+imię$/i, type: 'IMIE', kind: 'name' },
   { re: /^nazwisk[ao](?:\s+(?:rodowe|panieńskie|poprzednie))?(?:\s+(?:matki|ojca))?$/i, type: 'IMIE', kind: 'name' },
-  { re: /^(?:pierwsze\s+|drugie\s+|kolejne\s+)?imi(?:ę|ona)(?:\s+(?:ojca|matki))?$/i, type: 'IMIE', kind: 'name' },
+  { re: /^(?:pierwsze\s+|drugie\s+|kolejne\s+)?imi(?:ę|ona)(?:\s+(?:pierwsze|drugie|kolejne))?(?:\s+(?:ojca|matki))?$/i, type: 'IMIE', kind: 'name' },
   { re: /^imiona\s+rodzic[oó]w$/i, type: 'IMIE', kind: 'name', nameList: true },
   { re: new RegExp(`^imi[eę]\\s+i\\s+nazwisko${FORM_PERSON_OF}$`, 'i'), type: 'IMIE', kind: 'name', surnameAt: 'last', gated: true },
   { re: new RegExp(`^nazwisko\\s+i\\s+imi[eę]${FORM_PERSON_OF}$`, 'i'), type: 'IMIE', kind: 'name', surnameAt: 'first', gated: true },
@@ -78,7 +78,7 @@ export const FORM_LABEL_WORDS = new Set<string>(
 );
 /** Data cyfrowa lub słowna: w polu „Data urodzenia” maskujemy samą datę. */
 export const RE_DATE_VALUE = new RegExp(
-  String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:${MONTHS_GEN})\s+\d{4}`,
+  String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:${MONTHS_GEN})\s+\d{4}|${DATE_EN_SRC}`,
   'i',
 );
 /** Skarb Państwa (osoba prawna, najczęstszy właściciel w decyzjach o nieruchomościach) pod etykietą osoby. */

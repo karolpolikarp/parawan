@@ -1,0 +1,543 @@
+{
+  "id": "s4_praca-z-ai_04",
+  "template": "praca-z-ai",
+  "title": "Polecenie do AI: zestawienie z eksportu CSV rejestru wniosków o dofinansowanie wymiany źródła ciepła",
+  "seed": null,
+  "traps": [
+    "CSV ze średnikiem: PESEL, adres wiejski (miejscowość + numer), numer KW i telefon w jednym wierszu",
+    "puste pola i pole w cudzysłowie ze średnikiem w środku",
+    "nazwiska będące zwykłymi słowami (Kmieć, Pasternak, Bęben, Wrona, Mrówka, Sikora, Lis) i dwuczłonowe",
+    "ten sam kod pocztowy u osób i w adresie urzędu (policy)",
+    "sołectwo jako osobna kolumna obok tej samej nazwy w adresie (policy)",
+    "niepełnosprawność i amputacja w kolumnie uwag",
+    "wykonawca jako spółka z NIP (policy), znak sprawy jako numer wniosku (policy)",
+    "sygnatura sprawy spadkowej wnioskodawcy w notatce"
+  ],
+  "entities": [
+    {
+      "text": "Urzędu Gminy Bochnia",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Referat Ochrony Środowiska",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kazimierza Wielkiego 26",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w nazwie ulicy urzędu",
+      "count": 1
+    },
+    {
+      "text": "14 615 22 30",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "32-700",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod w adresach osób i w adresie urzędu",
+      "count": 6
+    },
+    {
+      "text": "Bochnia",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "poczta w adresach i nazwa gminy",
+      "count": 8
+    },
+    {
+      "text": "OŚ.6223.1.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer wniosku",
+      "count": 1
+    },
+    {
+      "text": "Stanisław Kmieć",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "61051207839",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gierczyce 145",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "Gierczyce",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "sołectwo i miejscowość adresu",
+      "count": 6
+    },
+    {
+      "text": "KR1B/43464098/7",
+      "type": "LAND_REGISTER",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "605 318 772",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Genowefa Pasternak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "48090104163",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Łapczyca 18A",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "32-744",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Łapczyca",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "KR1B/20246634/6",
+      "type": "LAND_REGISTER",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "14 612 33 07",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon stacjonarny",
+      "count": 1
+    },
+    {
+      "text": "wdowa",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "na wózku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny w kolumnie uwag",
+      "count": 1
+    },
+    {
+      "text": "Mirosław Bęben",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "77032253135",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Nieszkowice Wielkie 77",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "32-708",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Nieszkowice Wielkie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "508 990 421",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Teresa Kmieć-Nowak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "55113011869",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gierczyce 151",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "KR1B/52992313/7",
+      "type": "LAND_REGISTER",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Łukasz Dziedzic",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "83070707914",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Stanisławice 4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "32-015",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Stanisławice",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "KR1B/87366947/7",
+      "type": "LAND_REGISTER",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "727 401 659",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "EKO-TERM Sp. z o.o.",
+      "type": "COMPANY",
+      "expect": "policy",
+      "note": "wykonawca",
+      "count": 1
+    },
+    {
+      "text": "886-579-75-44",
+      "type": "NIP_COMPANY",
+      "expect": "policy",
+      "note": "NIP spółki",
+      "count": 1
+    },
+    {
+      "text": "Bożena Wrona",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "70021428907",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pogwizdów 233",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pogwizdów",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "KR1B/06480895/1",
+      "type": "LAND_REGISTER",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "691 220 815",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zasiłek stały z GOPS",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "korzystanie z pomocy społecznej",
+      "count": 1
+    },
+    {
+      "text": "po amputacji nogi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan zdrowia męża wnioskodawczyni",
+      "count": 1
+    },
+    {
+      "text": "Józefa Mrówka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "39060673965",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Cikowice 2",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Cikowice",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "KR1B/09722234/0",
+      "type": "LAND_REGISTER",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "14 612 70 44",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Damian Mrówka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wnuk, pełnomocnik",
+      "count": 1
+    },
+    {
+      "text": "530 804 126",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Sikora-Lis",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko dwuczłonowe ze zwykłych słów",
+      "count": 1
+    },
+    {
+      "text": "66081871216",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gierczyce 9",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "KR1B/71924866/0",
+      "type": "LAND_REGISTER",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "604 770 389",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Edyta Sikora-Lis",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "współwłaścicielka",
+      "count": 1
+    },
+    {
+      "text": "Halina Mazur",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Proszówki 61",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Proszówki",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "662 015 948",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kasprzyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "urzędnik, samo nazwisko",
+      "count": 1
+    },
+    {
+      "text": "Pasternak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "orzeczenie o znacznym stopniu niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bęben",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "I Ns 517/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sprawa spadkowa wnioskodawcy",
+      "count": 1
+    },
+    {
+      "text": "SR w Bochni",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "2412,50",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód na osobę (przykład z kolumny)",
+      "count": 1
+    },
+    {
+      "text": "„Czyste Powietrze w Gminie Bochnia”",
+      "type": "PROGRAM",
+      "expect": "keep",
+      "note": "nazwa programu",
+      "count": 1
+    }
+  ]
+}

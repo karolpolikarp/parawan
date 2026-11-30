@@ -1,0 +1,430 @@
+{
+  "id": "s4_pomoc-spoleczna_04",
+  "template": "pomoc-spoleczna",
+  "title": "Decyzja o skierowaniu do domu pomocy społecznej i ustaleniu odpłatności (tabela z tabulatorami)",
+  "seed": null,
+  "traps": [
+    "rzadkie imię Teodozja w odmianie (Teodozji, Teodozję) i nazwisko-słowo Szpak",
+    "ubezwłasnowolnienie i wyznanie jako dane szczególne",
+    "opiekun prawny i zobowiązani krewni z dochodami w tabeli z tabulatorami",
+    "numer księgi wieczystej mieszkania osoby",
+    "patron w nazwie DPS („im. św. Brata Alberta”) do zachowania",
+    "typ DPS ujawniający stan zdrowia",
+    "sygnatura postanowienia sądu o ubezwłasnowolnieniu"
+  ],
+  "entities": [
+    {
+      "text": "PREZYDENT MIASTA KRAKOWA",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Miejski Ośrodek Pomocy Społecznej w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Józefińska 14",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "30-529",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "DPI-4.4012.2.884.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kraków",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 6
+    },
+    {
+      "text": "Teodozji Szpak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "rzadkie imię, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "24 grudnia 1939",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "39122434400",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "os. Złotego Wieku 34/61",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "osiedle",
+      "count": 1
+    },
+    {
+      "text": "31-617",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "os. Złotego Wieku",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "osiedle bez numeru w uzasadnieniu (liczone też w pełnym adresie)",
+      "count": 2
+    },
+    {
+      "text": "Teodozję Szpak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "biernik",
+      "count": 1
+    },
+    {
+      "text": "Domu Pomocy Społecznej im. św. Brata Alberta w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie",
+      "count": 1
+    },
+    {
+      "text": "ul. Nowaczyńskiego 1",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres DPS",
+      "count": 1
+    },
+    {
+      "text": "dla osób przewlekle somatycznie chorych",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "typ placówki pośrednio o zdrowiu",
+      "count": 1
+    },
+    {
+      "text": "2 371,95 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Teodozja Szpak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "3 388,50 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód mieszkanki",
+      "count": 1
+    },
+    {
+      "text": "Wacław Szpak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "syn",
+      "count": 3
+    },
+    {
+      "text": "6 912,00 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód syna",
+      "count": 1
+    },
+    {
+      "text": "Irena Grochal",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka",
+      "count": 3
+    },
+    {
+      "text": "2 150,00 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód córki",
+      "count": 1
+    },
+    {
+      "text": "Gmina Miejska Kraków",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Sądu Okręgowego w Krakowie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I Ns 214/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy osoby",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolniona całkowicie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "Sądu Rejonowego dla Krakowa-Nowej Huty w Krakowie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "IV RNs 512/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bartłomieja Gila",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "opiekun prawny, krótkie nazwisko w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "ul. Bulwarowa 9/14",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "31-751",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "727 905 361",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "b.gil@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pani Szpak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko z tytułem",
+      "count": 2
+    },
+    {
+      "text": "chorobę Parkinsona",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "eponim",
+      "count": 1
+    },
+    {
+      "text": "cukrzycę typu 2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przewlekłą niewydolność serca",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "po udarze niedokrwiennym mózgu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niedowładem prawostronnym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "całodobowej opieki, karmienia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "skala Barthel 10 pkt",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Józef Mikołajczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz wystawiający zaświadczenie",
+      "count": 1
+    },
+    {
+      "text": "5904435",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer PWZ lekarza",
+      "count": 1
+    },
+    {
+      "text": "stałego nadzoru pielęgniarskiego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wyznania greckokatolickiego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "udziału w nabożeństwach",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "praktyki religijne osoby",
+      "count": 1
+    },
+    {
+      "text": "ul. Wiślnej",
+      "type": "STREET",
+      "expect": "keep",
+      "note": "ulica parafii",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy dla Krakowa-Podgórza w Krakowie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "KR1P/27867267/4",
+      "type": "LAND_REGISTER",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wieliczce",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania syna",
+      "count": 1
+    },
+    {
+      "text": "osobą samotnie gospodarującą",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Samorządowego Kolegium Odwoławczego w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Małgorzata Kwaśniak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kierownik podpisujący z upoważnienia",
+      "count": 1
+    },
+    {
+      "text": "Bartłomiej Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "mianownik",
+      "count": 1
+    },
+    {
+      "text": "DPS im. św. Brata Alberta",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "skrót nazwy z patronem",
+      "count": 1
+    },
+    {
+      "text": "pomocy we wszystkich czynnościach dnia codziennego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "Prezydenta Miasta Krakowa",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kierownik Działu Pomocy Instytucjonalnej",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

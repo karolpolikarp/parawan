@@ -1,0 +1,50 @@
+Program „Aktywny samorząd” – Moduł I, Obszar C, Zadanie 1
+(pomoc w zakupie wózka inwalidzkiego o napędzie elektrycznym)
+Realizator: Powiatowe Centrum Pomocy Rodzinie w Ropczycach, ul. Konopnickiej 5, 39-100 Ropczyce
+
+KARTA OCENY MERYTORYCZNEJ WNIOSKU
+Nr wniosku w systemie SOW: AS/2026/I/C1/0417
+Data wpływu: 2026-10-08
+
+DANE WNIOSKODAWCY (z wniosku w SOW)
+Imię i nazwisko:	Ludmiła Jeż
+PESEL:	84010925500
+Dowód osobisty:	LDC284873
+Adres:	Okonin 45, 39-120 Sędziszów Małopolski
+Telefon:	691 207 350
+E-mail:	ludmila.jez@poczta.example.pl
+Stopień niepełnosprawności:	znaczny (orzeczenie bezterminowe z 2001 r.)
+Rodzaj niepełnosprawności:	dysfunkcja narządu ruchu, 05-R
+Aktywność zawodowa:	prowadzi działalność gospodarczą
+Nazwa firmy:	Biuro Rachunkowe Ludmiła Jeż
+NIP:	617-805-75-56
+REGON:	862923600
+Wnioskowana kwota:	18 500,00 zł (wózek z napędem elektrycznym, sterowanie joystickiem, pionizacja)
+
+KRYTERIA OCENY
+Lp.	Kryterium	Max pkt	Przyznano	Uwagi
+1	Stopień niepełnosprawności znaczny	30	30	orzeczenie w aktach
+2	Wnioskodawca jest osobą aktywną zawodowo	15	15	JDG od 2012 r., zaświadczenie z ZUS o niezaleganiu
+3	Niepełnosprawność sprzężona	10	0	brak drugiego symbolu
+4	Wiek do 50 lat	5	5
+5	Zamieszkanie na wsi lub w mieście do 5 tys.	10	10	wieś
+6	Brak wcześniejszego dofinansowania w tym zadaniu	10	10
+7	Uzasadnienie potrzeby (opis)	20	18	spójne z dokumentacją
+	RAZEM	100	88
+
+UZASADNIENIE POTRZEBY (streszczenie opisu wnioskodawczyni)
+Wnioskodawczyni choruje na rdzeniowy zanik mięśni typu 3 (SMA3), od 2019 r. leczona nusinersenem podawanym dooponowo w Klinicznym Szpitalu Wojewódzkim nr 1 im. Fryderyka Chopina w Rzeszowie. Od 2017 r. nie chodzi, obecnie postępuje osłabienie kończyn górnych i nie jest w stanie samodzielnie napędzać wózka ręcznego na dłuższym odcinku. Ma skoliozę po operacyjnej stabilizacji kręgosłupa. Dotychczasowy wózek elektryczny (zakupiony w 2016 r. ze środków PFRON) uległ awarii, a naprawa przekracza wartość sprzętu. Biuro rachunkowe prowadzi w domu, ale co tydzień dojeżdża do klientów i do urzędu skarbowego. Do wniosku dołączono zaświadczenie lekarskie od lek. Romana Ptaka (specjalista neurologii, PWZ 1314023) oraz ofertę sprzedawcy.
+
+WERYFIKACJA
+– dochód na osobę w gospodarstwie domowym: 3 912,44 zł (poniżej progu 200% kwoty bazowej),
+– zgodność celu z orzeczeniem: TAK (wskazanie: konieczność zaopatrzenia w przedmioty ortopedyczne),
+– udział własny wnioskodawczyni: 10% ceny brutto,
+– rachunek do przekazania dofinansowania sprzedawcy, rachunek wnioskodawczyni do zwrotu: 61 1160 5535 2777 0578 2446 4127.
+
+Ocena: wniosek pozytywny, rekomendacja dofinansowania w kwocie 16 650,00 zł.
+
+Oceniający:
+1) Piotr Szewczyk – starszy specjalista PCPR
+2) Iwona Kłos-Majewska – koordynator programu
+
+Ropczyce, 2026-11-20

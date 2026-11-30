@@ -2,7 +2,7 @@
 // wiersza, „p. Marek”, obce tytuły (Mr, Mrs, Ms, Herr, Frau, Dr) oraz imię i nazwisko pod formułą
 // pożegnalną. Kotwicą jest sama forma zwrotu: wołacz różny od mianownika („Marku”, „Ewo”, „Kasiu”)
 // stoi tylko przy osobie. „Panie Prezesie”, „Panie Boże”, „Szanowni Państwo” zostają, bo to nie imiona.
-import { isConfirmedSurname, isGeoAdjective } from '../surnames.js';
+import { foldAscii, isConfirmedSurname, isGeoAdjective, normalizeSurnameKey } from '../surnames.js';
 import { CAP_WORD, NM_BOUND, NM_UP } from '../charset.js';
 import type { RedactCtx } from '../context.js';
 import { COLLIDING_NAME_FORMS, FIRST_NAME_DIMINUTIVES, FOREIGN_GIVEN_NAMES, firstNameOfBareVocative, firstNameOfVocative, isFirstNameLike, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES, vocativeEqualsLocative, WESTERN_GIVEN_NAMES, WESTERN_SURNAMES } from '../dict/names.js';
@@ -178,6 +178,13 @@ const RE_DR_GIVEN_SURNAME = new RegExp(`(?<![\\p{L}])(Dr\\.?[ \\t]+)(${CAP_WORD}
 const RE_DEGREE_SURNAME = new RegExp(`(?<![\\p{L}])((?:Dr|Prof)\\.?[ \\t]+(?:${DEGREE_ABBR}[ \\t]+){0,2})(${CAP_WORD})(?![${NM_BOUND}])`, 'gu');
 const RE_PATRON_BEFORE = /(?:(?<!\p{L})(?:im|ul|al|pl|os)\.|(?<!\p{L})(?:imienia|ulic[ayę]|alej[ai]?|placu))[ \t]*$/iu;
 /** Nazwisko ze słownika: polskie potwierdzone albo częste angielskie i niemieckie. */
+/** Klucz nazwiska zakrytego w piśmie, gdy wyraz to ono samo bez polskich znaków, albo pusty napis. */
+function maskedSurnameFolded(ctx: RedactCtx, w: string): string {
+  if (/[^A-Za-z]/.test(w)) return '';
+  const f = normalizeSurnameKey(w);
+  for (const k of ctx.maskedSurnames) if (k !== f && k.length >= 3 && foldAscii(k) === f) return k;
+  return '';
+}
 const isKnownSurname = (w: string): boolean => isConfirmedSurname(w) || WESTERN_SURNAMES.has(w.toLowerCase());
 // Powitanie tuż przed tytułem („Dear Mr Dalloway,”, „Sehr geehrte Frau Holm”): druga kotwica osoby.
 const RE_GREETING_BEFORE_TITLE =
@@ -230,9 +237,11 @@ export function passPersonForeignTitle(ctx: RedactCtx): void {
     // tytuł angielski z wyrazami z wielkiej litery („Mr. Smith Goes to Washington”, „Mr Prime Minister”)
     if (english && w2 && !isKnownSurname(w2) && !isGivenAny(w2)) return m;
     if (english && !w2 && RE_POSSESSIVE_TITLE_AFTER.test(t.slice(offset + m.length, offset + m.length + 12))) return m;
-    if (!isKnownSurname(w) && !isGivenAny(w) && !greeted) return m;
+    // nazwisko osoby zakrytej w piśmie zapisane bez polskich znaków („Pan Ignacy Zając” … „Mr Zajac”)
+    const folded = !w2 && maskedSurnameFolded(ctx, w);
+    if (!isKnownSurname(w) && !isGivenAny(w) && !greeted && !folded) return m;
     ctx.bump('IMIE');
-    return `${kw}${ctx.personMask(w)}${sep ?? ''}${w2 ?? ''}`;
+    return `${kw}${ctx.personMask(folded || w)}${sep ?? ''}${w2 ?? ''}`;
   });
   ctx.text = ctx.text.replace(RE_DR_GIVEN_SURNAME, (m, kw: string, w: string, _sep: string, w2: string, offset: number, t: string) => {
     if (!isGivenAny(w) || nonPersonWord(w) || nonPersonWord(w2)) return m;

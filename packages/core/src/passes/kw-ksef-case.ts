@@ -61,7 +61,9 @@ export function passKsef(ctx: RedactCtx): void {
 // maskKwMatch wymaga ukośników. Łącznik z ciągiem dalej („WA1M/00512345/6-12") to dłuższy znak
 // sprawy, który passZnakSprawy maskuje w całości.
 const KW_SLASH = '[ \\t]*[/-][ \\t]*(?:\\r?\\n[ \\t]*)?';
-const KW_SHAPE = `([A-Za-z]{2}[1-9][A-Za-z])(?:${KW_SLASH}(\\d{8})${KW_SLASH}|[ \\t]+(\\d{8})[ \\t]+)(\\d)`;
+// Numer między ukośnikami bywa rozdzielony spacją po czterech cyfrach (OCR, ręczne grupowanie:
+// „WR1K/7267 8795/7”); taki zapis maskKwMatch przyjmuje tylko z poprawną cyfrą kontrolną.
+const KW_SHAPE = `([A-Za-z]{2}[1-9][A-Za-z])(?:${KW_SLASH}(\\d{4}[ \\t]?\\d{4})${KW_SLASH}|[ \\t]+(\\d{8})[ \\t]+)(\\d)`;
 export const RE_KW_VALUE = new RegExp(
   `(?<![\\p{L}\\d/])${KW_SHAPE}(?![\\p{L}\\d/]|[.,]\\d|[-–][\\p{L}\\d])`,
   'gu',
@@ -205,6 +207,7 @@ export function maskKwMatch(ctx: RedactCtx, inUrl = false) {
           RE_KW_LIST_GAP.test(t.slice(prevEnd, offset))) ||
         kwAnchoredBefore(t, offset);
     const valid = isValidKw(`${code}${num}${c}`);
+    if (/[ \t]/.test(numSlash ?? '') && !valid) return m;
     // Bez kotwicy tylko pełna pewność: wielkie litery, ukośniki, znany sąd i poprawna cyfra
     // kontrolna. Przy kotwicy maskujemy mimo złej sumy (literówka w piśmie), jak PESEL po „PESEL:".
     const ok =
@@ -457,6 +460,12 @@ function neighbourCase(s: string): boolean {
   return RE_CASE_LINK.test(s);
 }
 
+/** Sąd, którego orzeczenia tworzą linię orzeczniczą, nazwany wprost („Sąd Najwyższy”, „NSA”). */
+const RE_ISSUING_COURT =
+  /(?<!\p{L})(?:Sąd\p{L}*[ \t]+Najwyższ|Naczeln\p{L}*[ \t]+Sąd\p{L}*[ \t]+Administracyjn|Trybunał\p{L}*[ \t]+(?:Konstytucyjn|Sprawiedliwości)|(?:NSA|SN|TK|TSUE)(?!\p{L}))/u;
+/** Środek, który trafia do takiego sądu w sprawie osoby („wniósł kasację”, „skarga kasacyjna”). */
+const RE_SAME_COURT_REMEDY = /(?<!\p{L})(?:kasac|skarg\p{L}*[ \t]+(?:kasacyjn|konstytucyjn)|pytani\p{L}*[ \t]+prawn)/iu;
+
 /** Kandydat na koniec zdania: kropka, wykrzyknik albo pytajnik przed wielką literą. */
 const RE_SENTENCE_STOP = /[.!?](?=[ \t\r\n]+[A-ZĄĆĘŁŃÓŚŹŻ])/gu;
 /**
@@ -554,7 +563,17 @@ function isCitedRuling(t: string, offset: number, end: number, value: string): b
     return false;
   // Porównanie („podobnie”, „por.”, „analogicznie”) mówi o innej sprawie niż ta z pisma, więc osoba
   // ze zdania obok nie wiąże się z cytatem; w samym zdaniu z sygnaturą ślad osoby dalej zakrywa.
-  if (!inParen && !RE_COMPARISON.test(`${before} ${after}`) && neighbourCase(neighbours)) return false;
+  // Tak samo zapowiedź tezy sądu z linii orzeczniczej nazwanego w zdaniu („Jak wskazał Sąd Najwyższy
+  // w wyroku …, sygn. akt …”): świadek ze zdania obok nie robi z cytatu sprawy osoby. Zostaje zakryty,
+  // gdy zdanie obok mówi o adresacie albo o środku, który trafia do tego sądu (kasacja, skarga kasacyjna).
+  const citedByCourt =
+    RE_ISSUING_COURT.test(`${before} ${after}`) &&
+    RE_CITE_MARKER.test(`${before} ${after}`) &&
+    !RE_ADDRESSEE.test(neighbours) &&
+    !RE_PAN_NAME.test(neighbours) &&
+    !RE_SAME_COURT_REMEDY.test(neighbours) &&
+    !RE_ISSUING_COURT.test(neighbours);
+  if (!inParen && !citedByCourt && !RE_COMPARISON.test(`${before} ${after}`) && neighbourCase(neighbours)) return false;
   // Zapowiedź cytatu i rodzaj orzeczenia szukane tylko w wierszu sygnatury i jego miękkich
   // przedłużeniach: nagłówek pisma w wierszu wyżej cytatu nie zapowiada.
   const hardB = lastMatchEnd(RE_HARD_NEWLINE, before);

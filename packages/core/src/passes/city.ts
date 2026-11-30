@@ -314,8 +314,12 @@ function maskCityPrefix(ctx: RedactCtx, head: string, run: string): string | nul
 const TERYT_UNIT =
   `\\([ \\t]*(?:[Mm]iasto(?:[ \\t]+na[ \\t]+prawach[ \\t]+powiatu)?|[Gg]mina(?:[ \\t]+(?:miejska|wiejska|miejsko-wiejska))?|[Ww]ieś|[Oo]sada)[ \\t]*\\)`;
 const RE_CITY_TERYT = new RegExp(`${CITY_START}(?:(${CAP_CITY})([ \\t]+))?(${CAP_CITY})([ \\t]*${TERYT_UNIT})`, 'g');
+// Odstęp po markerze: „[ \t]*” przed dwukropkiem albo „w/we” i osobna gałąź z samym „[ \t]+”. Dawny
+// zapis „[ \t]*(?::…|[Ww]e?…|[ \t]+)” dzielił ten sam ciąg odstępów między dwa kwantyfikatory, więc
+// przy długim ciągu spacji bez miasta za nim nawroty dawały czas kwadratowy („zamieszkały” i 64 tys.
+// spacji: ok. 2 s). Grupa 1 obejmuje cały odstęp, więc wynik jest ten sam.
 const RE_CITY_RESIDENCE = new RegExp(
-  `\\b((?:[Zz]am\\.|${RESIDENCE_MARKER})[ \\t]*(?::[ \\t]*|[Ww]e?[ \\t]+|[ \\t]+))(${CITY_RUN})${CITY_END}`,
+  `\\b((?:[Zz]am\\.|${RESIDENCE_MARKER})(?:[ \\t]*(?::[ \\t]*|[Ww]e?[ \\t]+)|[ \\t]+))(${CITY_RUN})${CITY_END}`,
   'g',
 );
 

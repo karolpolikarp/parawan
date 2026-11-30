@@ -1,57 +1,54 @@
-# Status 2026-11-28 (przegląd po przerwie)
+# Status 2026-11-29 (przegląd po przerwie)
 
-**Stan w jednym zdaniu:** strona i plik do pobrania działają (v0.49.0, suma zgodna z Release),
-lokalnie wszystko zielone; jedyna czerwień to test czasu G7 na CI w PR #30 Dependabota.
+**Stan w jednym zdaniu:** produkcja v0.49.0 działa, CI na `main` zielone, lokalnie wszystko
+zielone; od wczoraj nic nowego, zostało sprzątanie gałęzi i kroki właściciela (npm, iPhone).
 
 ## Co się działo
-- 01–27.11: 197 commitów. Serie 2 i 3 pism (v0.48.0), szybszy start (v0.48.1, v0.48.2), odporne
-  testy czasu (PR #34), nowy landing „Sosna o poranku” i paleta „u” (v0.49.0, 27.11).
-- Ostatnia sesja (27.11) zakończona `/zamknij`, bez urwanych próśb. Pytanie „co się pobiera”
-  rozwiązane: `/pobierz/Parawan.html` daje aplikację (2,6 MB, SHA-256 `94b7e589…` = Release).
-- Rozgrzebane: gałąź `fix/tarnowski-przymiotnik` (3 commity z 14.11, 113 commitów za `main`, bez PR),
-  PR #30 Dependabota otwarty.
-- Niezacommitowane: nic. Stash: pusty. `[Unreleased]` w CHANGELOG pusty.
+- 22–28.11: szybszy start (v0.48.1, v0.48.2), landing „Sosna o poranku” (v0.49.0, 27.11),
+  28.11 przegląd, PR #30 Dependabota, odporny pomiar czasu w testach (PR #38), kotwica startu
+  v0.49.0 (PR #39), handoff (PR #40). Gałąź „tarnowski” porzucona decyzją właściciela.
+- Ostatnia sesja zakończona `/zamknij`, bez urwanych próśb.
+- Niezacommitowane: nic. Stash: pusty. `[Unreleased]` w CHANGELOG pusty. Otwartych PR: 0.
 
 ## Produkcja
 | cel | stan | co konkretnie | od kiedy |
 |---|---|---|---|
-| parawan.karolwilczynski.com | działa | 200, 0,35 s | — |
-| /log/ | działa | 200, 0,34 s | — |
-| /pobierz/Parawan.html | działa | 200, suma = Release v0.49.0 | 27.11 |
-| GitHub Release v0.49.0 | działa | 4 pliki, Parawan.html pobrany 2× | 27.11 |
+| parawan.karolwilczynski.com | działa | 200, 0,41 s | — |
+| /log/ | działa | 200, 0,36 s | — |
+| /pobierz/Parawan.html | działa | 200, SHA-256 `94b7e589…` = Release v0.49.0 | 27.11 |
+| GitHub Release v0.49.0 | działa | Parawan.html pobrany 10× (wczoraj 2×) | 27.11 |
 | npm `anonimizator`, `parawan` | uwaga | w npm 0.29.13, w repo 0.31.1 | od 0.29.14 |
-| CI `main` | działa | ostatni przebieg zielony (27.11) | — |
-| CI PR #30 | uwaga | G7 „inline”: stosunek 6,29 przy progu 6, test 4962 ms | 27.11 16:44 |
+| CI `main` | działa | 10 ostatnich przebiegów zielonych, pomiar czasu procesora przeszedł 5× | 28.11 |
 
-Pi, Vercel, baza: projekt ich nie ma. Alerty Dependabota wyłączone w repo (nie sprawdzone).
+Pi, Vercel, baza: projekt ich nie ma. Alerty Dependabota wyłączone w repo (API 403).
 
 ## Zużycie
-- Claude, ten projekt, 7 dni: wejście 1,7 mln, cache 70,5 mln, wyjście 262 tys. (Opus 5.5).
-  Dziś: 77 tys. wejścia. Limit sesji i tygodnia: tylko `/usage`.
-- Darmowe plany: GitHub Pages i Actions, bez progów bliskich limitu. Brak płatnych API.
+- Claude, ten projekt, 7 dni: wejście 2,2 mln, cache 85,7 mln, wyjście 319 tys. (Opus 5.5).
+  Najwięcej 23.11 (149 tys. wyjścia). Limit sesji i tygodnia: tylko `/usage`.
+- Darmowe plany: GitHub Pages i Actions, daleko od limitu. Brak płatnych API.
 
 ## Kontrola kodu
-- Rdzeń: 978 testów zielonych (1 pominięty, jak dotąd). Typecheck web: czysto. Web: 347 zielonych.
-  Bramka benchmarku: brak regresji (recall 98,8%, precyzja 99,9%).
-- TODO/FIXME: zero prawdziwych. Trafienia to wzorzec „XX-XXX” kodu pocztowego i przykłady
-  w testach.
-- Zmiany z 30 dni: bez sekretów i ryzykownych miejsc.
+- Build rdzenia: OK. Rdzeń: 978 testów zielonych (1 pominięty, jak dotąd). Typecheck web: czysto.
+  Web: 347 zielonych. Bramka benchmarku: brak regresji (recall 98,8%, precyzja 99,9%).
+  Lint: 0 błędów, 15 ostrzeżeń, 8 informacji (jak przy włączonym zestawie reguł).
+- TODO/FIXME/HACK poza testami: 0.
+- Zmiany z 30 dni: bez sekretów i ryzykownych miejsc (bez nowych zmian od wczoraj).
 
 ## Do naprawy i zrobienia
+Awarie: brak.
+
 Ryzyka:
-- #15 Test czasu G7 padł na CI mimo dopomiarowania: 6,29 przy progu 6 w PR #30 (zmiana tylko
-  narzędzi dev, rdzeń bez zmian). Test trwał 4962 ms, czyli budżet dopomiarowania 4 s skończył się
-  po kilku rundach. Co to da: koniec fałszywych czerwonych PR. Zakres: `pomiar-czasu.ts` albo
-  rozmiar wejścia G7. Waga: średnia. Wraca gdy: ponowiony przebieg PR #30 da wynik.
-- #13 PR #30 Dependabota (biome, axe-core, playwright, vite): po zielonym CI sprawdzić reguły
-  biome i scalić. Waga: niska.
+- #15 Pomiar czasu w testach: obserwować job `test` na kolejnych PR. Dotąd 5 zielonych przebiegów
+  z nowym pomiarem. Wraca gdy: test czasu padnie (zapisać stosunek, test, czas).
 
 Rozgrzebane:
-- #3 „tarnowski”: gałąź 113 commitów za `main`, wymaga rebase lub przeniesienia na nową gałąź.
+- #14 Sprzątanie zdalnych gałęzi: 16 scalonych (0 commitów poza `main`) plus 2 gałęzie
+  Dependabota po zamkniętych PR #16 i #24 i porzucona `fix/tarnowski-przymiotnik` (8 commitów,
+  porzucona decyzją). Lokalnie też `fix/tarnowski-przymiotnik`. Co to da: czytelna lista gałęzi.
+  Waga: niska. Usunięcie zdalnej gałęzi jest nieodwracalne bez kopii, więc tylko na „tak”.
 - #4 npm 0.31.1 (wymaga logowania autora z 2FA).
 
-Reszta: #1 kotwica czasu startu v0.49.0, #2 i #5 część „Właściciel”, #6–12, #14 bez zmian
-(lista w `CLAUDE.md`).
+Reszta: #2 i #5 część „Właściciel”, #6–12 bez zmian (lista w `CLAUDE.md`).
 
 ## Wymaga Ciebie
 1. Twój PC: `npm login`, potem `npm publish -w anonimizator` i `npm publish -w parawan`.
@@ -59,16 +56,6 @@ Reszta: #1 kotwica czasu startu v0.49.0, #2 i #5 część „Właściciel”, #6
 2. Telefon: obejrzeć https://parawan.karolwilczynski.com (najlepiej iPhone/Safari).
 
 ## Rekomendacja
-Najpierw #15 (test G7), bo czerwone CI z przypadku blokuje #13 i każdy przyszły PR; potem #1
-kotwica czasu startu v0.49.0 według handoffu.
-
-## Realizacja (2026-11-28, po przeglądzie)
-1. #15 Test czasu G7: przyczyna to przeciążenie planisty na CI, nie rdzeń (rdzeń liniowy).
-   Poprawka pomiaru w PR #38 (czas procesora w dopomiarowaniu, progi bez zmian,
-   `LIMIT_TESTU_CZASU` 30 → 60 s). Dwóch sceptyków: ok. Czeka na CI i decyzję o scaleniu.
-2. #13 PR #30: CI po ponowieniu zielone, scalony, CI na `main` zielone. `$schema` biome na 2.6.9.
-3. #3 „tarnowski”: gałąź scalona z `main` (merge, bez przepisywania historii), 3 rundy poprawek,
-   wypchnięta bez PR. Jeden sceptyk dalej na „nie”: wyciek, gdy „Dąbrowa”, „Kotlina” albo „Ziemia”
-   jest w piśmie nazwiskiem. Decyzja właściciela: gałąź porzucona, zostaje stan z `main`.
-4. #1 Kotwica czasu startu v0.49.0: pary wobec v0.48.2, stosunki 0,99–1,00, wpis
-   w `scripts/perf/kalibracja.json` (Playwright 1.65.1).
+#14 sprzątanie gałęzi (szybkie, zamyka wczorajszy dzień), potem #8 czwarta seria pism pod
+zdrowie, bo tam reguły najsłabiej przenoszą się na pisma odłożone, a to największy zysk
+skuteczności dla urzędników.

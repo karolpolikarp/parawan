@@ -1,27 +1,29 @@
 // Orkiestrator redakcji: przygotowuje kontekst i woła przebiegi w ustalonej kolejności.
 import { normalizeSurnameKey } from './surnames.js';
 import { indexToLetters, type RedactCtx } from './context.js';
-import { passAddress, passAddressAfterResidenceLabel, passPostalNoHyphen, passProtectInstitutionStreets, passRestoreInstitutionStreets } from './passes/address.js';
+import { passAddress, passAddressAfterResidenceLabel, passAddressPropagate, passForeignAddress, passPostalNoHyphen, passProtectInstitutionStreets, passProtectInstitutionVillages, passRestoreInstitutionStreets } from './passes/address.js';
 import { passBirthDate } from './passes/birth-date.js';
 import { passCity } from './passes/city.js';
 import { passDriverLicense, passIdCard, passKrs, passPassport, passPlate, passPostal } from './passes/documents.js';
 import { passEmail } from './passes/email.js';
 import { finalizePersons, passApplyOwnMasks, passJsonRequote, passRestoreJsonEscapes, passRestoreUrls } from './passes/finalize.js';
-import { passFormFields, passInlineFieldValues } from './passes/forms.js';
+import { passFlatPrintNames, passFormFields, passInlineFieldValues } from './passes/forms.js';
 import { passHealth } from './passes/health.js';
 import { hasKsefAnchor, passKsef, passKw, passZnakSprawy } from './passes/kw-ksef-case.js';
 import { passLogin } from './passes/login.js';
 import { passIp, passMac, passTokens, passVin } from './passes/network.js';
+import { passOcrDigits } from './passes/ocr.js';
 import { passAccount, passCard, passIban, passNip, passPesel, passPhone, passRegon } from './passes/numeric.js';
 import { passPersonInitialsAfterAnchor } from './passes/person-initials.js';
-import { passPersonMaidenAfterMask, passPersonMixedCase, passPersonOcrMix, passPersonOcrPair, passPersonOcrTitle, passPersonParents } from './passes/person-caps-ocr.js';
-import { passPersonKinship } from './passes/person-kin.js';
+import { passPersonMaidenAfterMask, passPersonMixedCase, passPersonOcrMix, passPersonOcrPair, passPersonOcrTitle, passPersonParents, passPersonTsvSurnameCell } from './passes/person-caps-ocr.js';
+import { passPersonGivenInParens, passPersonKinship } from './passes/person-kin.js';
 import { passPersonPairs, passProtectFictional } from './passes/person-pairs.js';
 import { passPersonPropagate } from './passes/person-propagate.js';
 import { passPersonSpeaker } from './passes/person-speaker.js';
 import { passPersonForeignTitle, passPersonPDotName, passPersonSignature, passPersonVocative } from './passes/person-vocative.js';
-import { passPersonForeign, passPersonHomographAnchor, passPersonVietnamese, passPersonInitial, passPersonRoleComplement, passPersonSoloDict, passPersonSoloMorph, passPersonStrongTrigger, passPersonTrigger } from './passes/person-triggers.js';
+import { passPersonForeign, passPersonGivenInitial, passPersonLocalRole, passPersonNickname, passPersonVoteList, passPersonHomographAnchor, passPersonTitleAnchor, passPersonVietnamese, passPersonInitial, passPersonRoleComplement, passPersonSoloDict, passPersonSoloMorph, passPersonStrongTrigger, passPersonTrigger } from './passes/person-triggers.js';
 import { passProtectJsonEscapes, passProtectUrls } from './passes/protect.js';
+import { passSensitive } from './passes/sensitive.js';
 import { passCivilRecord, passProfessionalNumber, passResidenceCard } from './passes/registers.js';
 import { passDelimitedTable, passStructured } from './passes/structured.js';
 import { HUMAN_LABEL, MASK, type PiiFinding, type PiiType, type RedactionResult, type RedactOptions } from './types.js';
@@ -115,6 +117,7 @@ function redactWith(input: string, options: RedactOptions | undefined, withProbe
   passIp(ctx);
   passVin(ctx);
   passFormFields(ctx);
+  passFlatPrintNames(ctx); // „Imię (imiona) ZENON Nazwisko GOŁĄB Data urodzenia …”: druk bez dwukropków
   passInlineFieldValues(ctx); // pole osoby w prozie i w środku wiersza („nazwisko rodowe matki: …”)
   passStructured(ctx);
   passDelimitedTable(ctx);
@@ -143,10 +146,15 @@ function redactWith(input: string, options: RedactOptions | undefined, withProbe
   passDriverLicense(ctx);
   passPlate(ctx);
   passPostal(ctx);
+  // Numery z literą OCR zamiast cyfry („tel. 6O2 l18 437”, „8O-266 Gdańsk”) przez cień tekstu: po zwykłych
+  // numerach, przed adresem. Kod pocztowy z OCR jest wtedy jeszcze w tekście, a strażnik siedziby
+  // instytucji w powtórce widzi go w cieniu tak jak zapis cyframi.
+  passOcrDigits(ctx);
 
   // Faza 3: data urodzenia, adres, miejscowość
   passBirthDate(ctx);
   passProtectInstitutionStreets(ctx); // ulica siedziby w całości poza zasięgiem wzorców adresu
+  passForeignAddress(ctx); // „Kleppingstraße 21”, „14 Elm Road” przy osobie albo zamieszkaniu
   passAddress(ctx);
   passAddressAfterResidenceLabel(ctx);
   passRestoreInstitutionStreets(ctx);
@@ -156,10 +164,16 @@ function redactWith(input: string, options: RedactOptions | undefined, withProbe
   // Kod bez myślnika i miejscowość kotwiczą na już zamaskowanym [ADRES] i [KOD-POCZTOWY],
   // dlatego biegną po adresie.
   passPostalNoHyphen(ctx);
+  passOcrDigits(ctx); // kod z OCR pod ulicą bez skrótu „ul.”, która trafiła pod [ADRES] („Rynek 5⏎3O-001 Kraków”)
   passCity(ctx);
+  passProtectInstitutionVillages(ctx); // wieś siedziby z numerem, zanim przebiegi osób wezmą ją za nazwisko
   // Dane o zdrowiu przed osobami: eponim w nazwie choroby („choroba Leśniowskiego-Crohna”) znika
   // pod maską zdrowia, zanim reguły osobowe wezmą go za nazwisko. Numery i adresy są już zakryte.
   passHealth(ctx);
+  // Dane szczególne poza zdrowiem (karalność, „Niebieska Karta”, ubezwłasnowolnienie, wyznanie) z tą samą
+  // kotwicą osoby, po zdrowiu (maska zdrowia w zdaniu nie przeszkadza) i przed osobami: osoba z nazwy jest
+  // jeszcze w tekście jako kotwica.
+  passSensitive(ctx);
 
   // Faza 4: imię i nazwisko (heurystyka)
   passProtectFictional(ctx);
@@ -183,6 +197,7 @@ function redactWith(input: string, options: RedactOptions | undefined, withProbe
   passPersonSoloDict(ctx);
   passPersonInitial(ctx);
   passPersonHomographAnchor(ctx);
+  passPersonTitleAnchor(ctx); // „dr Lipa”, „p. A. Grzybem”: tytuł jako kotwica nazwiska spoza słownika
   passPersonForeign(ctx);
   passPersonSoloMorph(ctx);
   passPersonOcrTitle(ctx); // przed parą: para wzięłaby „tytuł + imię” i osierociła nazwisko
@@ -191,11 +206,22 @@ function redactWith(input: string, options: RedactOptions | undefined, withProbe
   passPersonMaidenAfterMask(ctx);
   passPersonParents(ctx);
   passPersonKinship(ctx); // po rodzicach za maską: tamten przebieg zna skróty „s.” i „c.”
+  passPersonGivenInParens(ctx); // „p. Kaczmarczyk (Dorota)”: imię w nawiasie za maską osoby
+  // Imię albo „Pan/Pani” z inicjałem nazwiska („Kacpra W.”, „Pani K.”): po osobach, bo „Pani K.”
+  // bierze maskę osoby zakrytej w piśmie.
+  passPersonGivenInitial(ctx);
+  passPersonTsvSurnameCell(ctx); // „MUC Weronika” w kolumnie z maskami osób
+  passPersonNickname(ctx); // pseudonim w cudzysłowie albo po „ps.” za maską osoby
+  passPersonLocalRole(ctx); // „Radny Kmieć poparł”, lista „za (11): …” z osobami
   passPersonInitialsAfterAnchor(ctx); // po osobach, przed finalizePersons: relabelPersons numeruje też te maski
   // Osoba potwierdzona pewną kotwicą (para, „Pan/Pani”, pole) zakryta też w innych wzmiankach: samo
   // nazwisko, samo imię i zdrobnienie, inicjały, login. Po wszystkich przebiegach osobowych, bo nasiona
   // czyta z ich masek; przed finalizePersons, który domyka imię przy masce i numeruje etykiety.
   passPersonPropagate(ctx);
+  passPersonVoteList(ctx); // „za (11): [..], Dudek, [..]”: po rozlaniu widać, które pozycje to osoby
+  // Adres osoby zakryty raz pewną kotwicą także w skróconych powtórzeniach (temat maila, rozdzielnik,
+  // „przy Zamkowej”). Po osobach: imię i nazwisko przed adresem są już maską.
+  passAddressPropagate(ctx);
 
   // Faza 5: domknięcia osób, stabilna numeracja, przywrócenie URL-i i ucieczek
   finalizePersons(ctx);

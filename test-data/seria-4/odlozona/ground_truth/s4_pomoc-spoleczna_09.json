@@ -1,0 +1,388 @@
+{
+  "id": "s4_pomoc-spoleczna_09",
+  "template": "pomoc-spoleczna",
+  "title": "Indywidualny program wychodzenia z bezdomności (kontrakt socjalny z listą zobowiązań i streszczeniem po angielsku)",
+  "seed": null,
+  "traps": [
+    "cudzoziemiec: nazwisko w transliteracji, karta pobytu i PESEL",
+    "imię w zdrobnieniu („Sasza”) i forma odmieniona („Oleksandra Tkachenki”)",
+    "streszczenie zobowiązań po angielsku z danymi o zdrowiu",
+    "karalność (pobyt w zakładzie karnym) i przynależność do wspólnoty religijnej",
+    "schronisko z patronem w nazwie i adres schroniska jako adres pobytu osoby",
+    "lista numerowana zobowiązań stron",
+    "e-mail i telefon osoby obok telefonu urzędu"
+  ],
+  "entities": [
+    {
+      "text": "MIEJSKI OŚRODEK POMOCY SPOŁECZNEJ WE WROCŁAWIU",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Strzegomska 6",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "53-611",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wrocław",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "214/DPOB/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer kontraktu",
+      "count": 1
+    },
+    {
+      "text": "Agnieszkę Strzelczyk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik socjalny w funkcji, biernik",
+      "count": 1
+    },
+    {
+      "text": "Oleksandrem Tkachenką",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "narzędnik nazwiska ukraińskiego",
+      "count": 1
+    },
+    {
+      "text": "obywatelem Ukrainy",
+      "type": "NATIONALITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "9 marca 1972",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Białej Cerkwi",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce urodzenia",
+      "count": 1
+    },
+    {
+      "text": "72030917539",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "RG4730519",
+      "type": "RESIDENCE_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Schronisku dla Mężczyzn Towarzystwa Pomocy im. św. Brata Alberta",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie",
+      "count": 1
+    },
+    {
+      "text": "ul. Bogedaina 3",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "adres schroniska jako miejsce pobytu osoby",
+      "count": 1
+    },
+    {
+      "text": "731 508 226",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sasha.tkachenko72@example.com",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pan Tkachenko",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko z tytułem",
+      "count": 1
+    },
+    {
+      "text": "Sasza",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 1
+    },
+    {
+      "text": "w kryzysie bezdomności",
+      "type": "SOCIAL_SITUATION",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "po odbyciu kary pozbawienia wolności",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "dane o wyroku skazującym",
+      "count": 1
+    },
+    {
+      "text": "Zakład Karny we Wrocławiu",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "nazwa zakładu karnego pośrednio ujawnia karalność",
+      "count": 1
+    },
+    {
+      "text": "Jest uzależniony od alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "utrzymuje abstynencję",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mityngi AA",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "udział w ruchu AA ujawnia uzależnienie",
+      "count": 1
+    },
+    {
+      "text": "ul. Kruczej",
+      "type": "STREET",
+      "expect": "keep",
+      "note": "ulica parafii",
+      "count": 1
+    },
+    {
+      "text": "przewlekłe zapalenie trzustki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cukrzycę wtórną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "był hospitalizowany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitalu im. Marciniaka",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "zboru Kościoła Zielonoświątkowego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "Darią Tkachenko",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka, nazwisko nieodmienne w żeńskiej formie",
+      "count": 1
+    },
+    {
+      "text": "Lublinie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania córki",
+      "count": 1
+    },
+    {
+      "text": "Poradni Leczenia Uzależnień",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "rodzaj poradni ujawnia uzależnienie",
+      "count": 1
+    },
+    {
+      "text": "ul. Joannitów",
+      "type": "STREET",
+      "expect": "keep",
+      "note": "ulica poradni",
+      "count": 1
+    },
+    {
+      "text": "poradni gastroenterologicznej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "specjalność poradni ujawnia chorobę",
+      "count": 1
+    },
+    {
+      "text": "Kreonu i insuliny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leki",
+      "count": 1
+    },
+    {
+      "text": "Powiatowym Urzędzie Pracy we Wrocławiu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "12 1090 2532 6894 7261 5608 7039",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wydziału Lokali Mieszkalnych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Klubu Integracji Społecznej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ewą Grzesiak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kuratorka sądowa",
+      "count": 1
+    },
+    {
+      "text": "dozór po warunkowym przedterminowym zwolnieniu",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "dane o wykonaniu kary",
+      "count": 1
+    },
+    {
+      "text": "Oleksandr Tkachenko",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Oleksandra Tkachenki",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz nazwiska ukraińskiego",
+      "count": 1
+    },
+    {
+      "text": "stay sober",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "abstynencja, po angielsku",
+      "count": 1
+    },
+    {
+      "text": "addiction clinic",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "insulin and Creon",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leki po angielsku",
+      "count": 1
+    },
+    {
+      "text": "chronic pancreatitis",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "If he drinks alcohol in the shelter",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "warunek kontraktu odnoszący się do uzależnienia",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Strzelczyk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "podpis pracownika socjalnego",
+      "count": 1
+    },
+    {
+      "text": "MOPS Wrocław",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "71 782 23 50",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Utrzymanie abstynencji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zobowiązanie ujawnia uzależnienie",
+      "count": 1
+    }
+  ]
+}

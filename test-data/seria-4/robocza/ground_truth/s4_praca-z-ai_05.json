@@ -1,0 +1,304 @@
+{
+  "id": "s4_praca-z-ai_05",
+  "template": "praca-z-ai",
+  "title": "Polecenie do AI: poprawa OCR orzeczenia o stopniu niepełnosprawności i ocena wskazania do karty parkingowej",
+  "seed": null,
+  "traps": [
+    "błędy OCR w danych osoby: l zamiast 1 w numerze domu, O zamiast 0 w kodzie pocztowym i telefonie",
+    "podział wyrazu z łącznikiem na końcu wiersza w opisie stopnia niepełnosprawności",
+    "symbole przyczyny niepełnosprawności 05-R, 10-N",
+    "skład zespołu orzekającego z nazwiskami będącymi zwykłymi słowami (Rzepka, Bąk)",
+    "przepis o ruchu drogowym i podstawa prawna orzeczenia do zachowania",
+    "dopisek odręczny z samym imieniem żony i nazwiskiem po „p.”",
+    "numer rejestracyjny pojazdu z literą w środku części cyfrowej"
+  ],
+  "entities": [
+    {
+      "text": "POWIATOWY ZESPÓŁ DO SPRAW ORZEKANIA",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nagłówek organu, pierwszy wiersz",
+      "count": 1
+    },
+    {
+      "text": "ul. Słowackiego 8",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "60-823",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PZON.4114.2731.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Stróżyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "28.09.1979",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "79092862474",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Głogowska 2l9/4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "błąd OCR: l zamiast 1",
+      "count": 1
+    },
+    {
+      "text": "60-1O4",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "błąd OCR: O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "RCR110956",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Znaczny stopień niepełno-\nsprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stopień niepełnosprawności rozdzielony łącznikiem na dwa wiersze",
+      "count": 1
+    },
+    {
+      "text": "05-R",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny",
+      "count": 1
+    },
+    {
+      "text": "10-N",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny",
+      "count": 1
+    },
+    {
+      "text": "Niepełnosprawność istnieje od 2O19 r.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "data powstania niepełnosprawności, błąd OCR",
+      "count": 1
+    },
+    {
+      "text": "praca w warunkach chronionych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wskazanie w orzeczeniu",
+      "count": 1
+    },
+    {
+      "text": "konieczność stałej lub długotrwałej pomocy lub opieki innej osoby",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "treść ustawowego punktu formularza; samo „wymaga” przypisuje to osobie",
+      "count": 1
+    },
+    {
+      "text": "stan po urazie rdzenia kręgowego w odcinku piersiowym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wypadek komunikacyjny 2019 r.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "okoliczność urazu",
+      "count": 1
+    },
+    {
+      "text": "porażenie kończyn dolnych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pęcherz neurogenny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Porusza się na wózku inwalidzkim",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wymaga pomocy przy transferach",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "padaczka pourazowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "farrnakologicznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "błąd OCR: rn zamiast m",
+      "count": 1
+    },
+    {
+      "text": "renty z tytułu niezdolności do pracy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "świadczenie z powodu stanu zdrowia",
+      "count": 1
+    },
+    {
+      "text": "Aleksandra Nawrot-Pilch",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "przewodnicząca zespołu",
+      "count": 1
+    },
+    {
+      "text": "Witold Rzepka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz orzecznik, nazwisko zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "specjalista neurologii",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ilona Bąk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "doradca zawodowy",
+      "count": 1
+    },
+    {
+      "text": "Wojewódzkiego Zespołu do Spraw\nOrzekania o Niepełnosprawności w Poznaniu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nazwa organu odwoławczego na dwóch wierszach",
+      "count": 1
+    },
+    {
+      "text": "art. 8 ust. 3a pkt 1 ustawy - Prawo o ruchu drogowym",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ustawy z dnia 27 sierpnia 1997 r. o rehabilitacji zawodowej",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "słowo rehabilitacja w tytule ustawy",
+      "count": 1
+    },
+    {
+      "text": "Stróżyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "5O1 449 230",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "błąd OCR: O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "Elżbieta",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "żona, samo imię",
+      "count": 1
+    },
+    {
+      "text": "KM.5430.892.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PO 7J412",
+      "type": "PLATE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wydziału Komunikacji",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poznań",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba organu i adres osoby",
+      "count": 3
+    },
+    {
+      "text": "konieczność stałego współudziału na co dzień opiekuna",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "treść ustawowego punktu 8 formularza; „wymaga” przypisuje to osobie",
+      "count": 1
+    },
+    {
+      "text": "Powiatowego Zespołu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "organ w pouczeniu",
+      "count": 1
+    }
+  ]
+}

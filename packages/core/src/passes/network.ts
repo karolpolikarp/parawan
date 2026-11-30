@@ -157,6 +157,17 @@ export function passVin(ctx: RedactCtx): void {
     /\b((?:vin|n(?:ume)?r\s+nadwozia)[\s:.=-]*)([A-HJ-NPR-Za-hj-npr-z0-9]{17})\b/gi,
     maskKeepPrefix(ctx, 'VIN'),
   );
+  // VIN rozdzielony jedną spacją albo łącznikiem (OCR, przepisany z dowodu rejestracyjnego:
+  // „VIN TMBJG7NE5L 0412283”): tylko po samym „VIN”, wersalikami, 17 znaków po złączeniu, z cyframi
+  // na czterech ostatnich pozycjach (numer seryjny) i co najmniej trzema literami.
+  ctx.text = ctx.text.replace(
+    /\b((?:VIN|[Vv]in)(?:[ \t]+(?:nr|numer)\.?)?[ \t:.=-]*)([A-HJ-NPR-Z0-9]{3,14})[ -]([A-HJ-NPR-Z0-9]{3,14})(?![A-Za-z0-9])/g,
+    (m, pre: string, a: string, b: string) => {
+      const v = a + b;
+      if (v.length !== 17 || !/\d{4}$/.test(v) || (v.match(/[A-Z]/g) || []).length < 3) return m;
+      return `${pre}${ctx.hit('VIN')}`;
+    },
+  );
   ctx.text = ctx.text.replace(/\b[A-HJ-NPR-Z0-9]{17}\b/g, (m) => {
     const digits = (m.match(/\d/g) || []).length;
     const letters = (m.match(/[A-Z]/g) || []).length;
