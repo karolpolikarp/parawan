@@ -38,7 +38,20 @@ działają na GitHubie od chwili wypchnięcia tagów.
   statystyce, ofercie i technice („Pieluchomajtki dla osób z nietrzymaniem moczu refunduje NFZ”,
   „Drżenie konstrukcji mostu”, „napady rabunkowe”, „112 nietrzeźwych kierujących”, „Izba
   Wytrzeźwień”, „Pacjent ma prawo odmówić leczenia”, „rehabilitacja finansowa”, „Kierownik zalecił
-  unikanie nadgodzin”, „wheelchair ramp”). Ewaluacja serii 4 (część robocza): dane zakryte 76,8% →
+  unikanie nadgodzin”, „wheelchair ramp”). Zabieg, hospitalizacja, zalecenie i przeciwwskazanie są
+  zakrywane tylko przy lekarzu albo orzeczeniu w zdaniu, więc jawne zostają „Bank nie wyklucza
+  operacji”, „Zarząd zaplanował operację przejęcia”, „Inspektor stwierdził przeciwwskazania do
+  prowadzenia robót” i zalecenie „w całym dziale produkcji”. Jawne zostają też picie innego napoju
+  („pije codziennie w pracy kawę”, „pije regularnie, ale tylko wodę”), norma regulaminu („pracownika,
+  który jest pod wpływem alkoholu”), „kierowanie pojazdem mechanicznym w stanie nietrzeźwości”
+  w kwalifikacji czynu, „Spółka przepija pieniądze”, „odwyk od mediów”, „detoks cyfrowy”, „terapia
+  zajęciowa”, „mam chemię” w planie lekcji, „halucynacje modelu AI”, „to urojenia, a nie fakty”,
+  „źle widzi swoją sytuację”, „nie orientuje się w sytuacji finansowej firmy”, „Kto, powodując…”
+  w przepisie, „dolegliwości w działaniu aplikacji”, „gorset typu Vintage” oraz po angielsku
+  „concert tickets”, „dementia care home”, „incontinence pads” w sklepie i „confused by the letter”.
+  Cała nazwa leczenia jest pod jedną maską („po 2 latach leczenia odwykowego”, „terapię uzależnień od
+  alkoholu”, „po 6 tygodniach hospitalizacji i 3 miesiącach rehabilitacji”), a przeciwwskazanie ze
+  skrótem („kat. C”) nie urywa się na kropce. Ewaluacja serii 4 (część robocza): dane zakryte 76,8% →
   83,0%, nadmiarowe bez zmian (54 na 326); serie 1–3 bez zmian i bez nowego nadmaskowania.
 - **Dane o zdrowiu w strukturze pisma: punkty listy, pola opisu stanu i tabele.** W piśmie
   o konkretnej osobie (PESEL, pole „Imię i nazwisko:”, „Pacjent:”) zakrywana jest treść sekcji

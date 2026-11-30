@@ -821,7 +821,8 @@ const stayAnchor: Anchor = (text, starts, from, to, mask) =>
 
 /**
  * Objaw, stan i zaburzenie bez nazwy choroby, jednoznacznie medyczne: wyraz wieloznaczny tylko
- * z dopełnieniem objawu („napady paniki”, nie „napady rabunkowe”; „drżenie rąk”, nie „drżenie
+ * z dopełnieniem objawu („halucynacje słuchowe”, nie „halucynacje modelu AI”; „urojenia” po „ma”, nie „to urojenia, a nie fakty”;
+ * „napady paniki”, nie „napady rabunkowe”; „drżenie rąk”, nie „drżenie
  * konstrukcji”; „nadwrażliwość dotykowa”, „zakrzep żyły”), stan przewlekły po przysłówku
  * („przewlekle chory”, „schorowana”).
  */
@@ -829,8 +830,8 @@ const SYMPTOM = [
   `nietrzym(?:ani${L}|ując${L})${WS}(?:moczu|stolca)`,
   `odleżyn${L}(?:${WS}(?:w${WS})?okolicy${WS}[${LO}]{3,}(?:ej|ego))?`,
   `pęcherz${L}${WS}neurogenn${L}`,
-  `urojeni(?:a|e|ami|om|ach)${WS}(?:prześladowcz|ksobn|wielkościow|zazdrości|hipochondryczn|nihilistyczn|oddziaływania)${L}|urojeni(?:a|e|ami|om|ach)(?=${SP0}[,;]|${SP}i${SP}omam)`,
-  `omam(?:y|ów|ami|ach)?${WS}(?:słuchow|wzrokow|węchow|czuciow|imperatywn)${L}|halucynacj${L}`,
+  `urojeni(?:a|e|ami|om|ach)${WS}(?:prześladowcz|ksobn|wielkościow|zazdrości|hipochondryczn|nihilistyczn|oddziaływania)${L}|(?<=${NLB}(?:ma|miewa|miał|miała|doznaje|doznawał|doznawała|przejawia|zgłasza|występują|występowały|pojawiły${SP}się|pojawiają${SP}się)${SP4})urojeni(?:a|e)|urojeni(?:a|e|ami|om|ach)(?=${SP}i${SP}(?:omam|halucynacj))`,
+  `(?:omam(?:y|ów|ami|ach)?|halucynacj${L})${WS}(?:słuchow|wzrokow|węchow|czuciow|dotykow|imperatywn)${L}|halucynacj${L}(?=${SP}i${SP}(?:omam|urojeni))`,
   `(?:echo|kopro|pali)lali${L}`,
   `nadwrażliwoś(?:ć|ci|cią)${WS}(?:dotykow|słuchow|sensoryczn|wzrokow|smakow|węchow)${L}`,
   `napad(?:y|ów|u|ami|em|ach)?${WS}(?:paniki|lęku|lękow${L}|złości|agresji|drgawek|drgawkow${L}|duszności|padaczkow${L}|szału|astmy)`,
@@ -898,8 +899,8 @@ const PHRASES: Phrase[] = [
   // urazy z częścią ciała
   dx(phrase(INJURY)),
   // skutek czynu sprawcy („uderzył ją pięścią w twarz, powodując złamanie kości nosa”): uraz pokrzywdzonego;
-  // imiesłów czynu wskazuje zdarzenie, a przepis pisze „kto powoduje”
-  phrase(`(?<=(?:powodując|spowodował${L}|w${SP}wyniku${SP}czego${SP}doznał${L})${SP8}(?:u${SP}(?:niej|niego|pokrzywdzon${L})${SP8})?)(?:${INJURY})`, true),
+  // imiesłów czynu wskazuje zdarzenie, a przepis pisze „kto powoduje” albo „Kto, powodując…”
+  phrase(`(?<=(?<!${NLB}${cap('kto')}${NLA}[^.;\\n]{0,80})(?:powodując|spowodował${L}|w${SP}wyniku${SP}czego${SP}doznał${L})${SP8}(?:u${SP}(?:niej|niego|pokrzywdzon${L})${SP8})?)(?:${INJURY})`, true),
   // zabiegi, leczenie, wizyty
   phrase(`cesarski${L}${SP}cięci${L}|cięci${L}${SP}cesarski${L}`),
   phrase(`rehabilitacj${L}${SP}(?:ruchow|lecznicz|medyczn|kardiologiczn|neurologiczn|ortopedyczn|pulmonologiczn)${L}`),
@@ -928,9 +929,9 @@ const PHRASES: Phrase[] = [
   // objawy i stany bez nazwy choroby, jednoznacznie medyczne („nietrzymanie moczu”, „omamy słuchowe”,
   // „napady paniki”): kotwica jak przy chorobie, więc w przepisie, programie i szkoleniu zostają jawne
   phrase(SYMPTOM, false, diseaseAnchor),
-  // ślad urazu z miejscem na ciele przed nim („Na przedramieniu L widoczne zadrapania”)
+  // ślad urazu z miejscem na ciele przed nim („Na przedramieniu L widoczne zadrapania”, „na przedramieniu lewym”)
   phrase(
-    `na${SP}(?:(?:lewym|prawym|lewej|prawej|obu)${SP})?(?:przedramieniu|przedramionach|ramieniu|ramionach|ręce|rękach|nodze|nogach|szyi|twarzy|udzie|udach|plecach|brzuchu|policzku|czole|dłoni|dłoniach|nadgarstku|nadgarstkach|kolanie|kolanach|głowie|pośladkach)(?:${SP}[LP](?![${LETTER}]))?(?:${SP}(?:widoczne|widoczny|widać|są|ma|miał[ao]?|stwierdzono|zauważono|liczne|świeże))*${SP}(?:zadrapani${L}|zasinieni${L}|siniak${L}|since|sińce|krwiak${L}|otarci${L}|blizn${L}|rany|ranę|zaczerwienieni${L})`,
+    `na${SP}(?:(?:lewym|prawym|lewej|prawej|obu)${SP})?(?:przedramieniu|przedramionach|ramieniu|ramionach|ręce|rękach|nodze|nogach|szyi|twarzy|udzie|udach|plecach|brzuchu|policzku|czole|dłoni|dłoniach|nadgarstku|nadgarstkach|kolanie|kolanach|głowie|pośladkach)(?:${SP}(?:[LP](?![${LETTER}])|lew(?:ym|ej)|praw(?:ym|ej)))?(?:${SP}(?:widoczne|widoczny|widać|są|ma|miał[ao]?|stwierdzono|zauważono|liczne|świeże))*${SP}(?:zadrapani${L}|zasinieni${L}|siniak${L}|since|sińce|krwiak${L}|otarci${L}|blizn${L}|rany|ranę|zaczerwienieni${L})`,
     false,
     diseaseAnchor,
   ),
@@ -1515,7 +1516,7 @@ function thingSubject(whole: string, offset: number, m: string, starts: number[]
  * Używanie substancji, które nie mówi o konkretnej osobie: przeczenie tuż przed czasownikiem („nie pije
  * alkoholu w pracy”), pytanie („Czy dziecko bierze dopalacze?”, „Sprawca brał narkotyki?”), dane z badań
  * („wynika z badań ESPAD”), podmiot zwierzę, instytucja albo zbiorowość w członie przed czasownikiem
- * („Pies służbowy wącha…”, „Policja bierze narkotyki…”, „młodzież pije”, „statystyczny Polak”,
+ * („Pies służbowy wącha…”, „Policja bierze narkotyki…”, „Spółka przepija pieniądze”, „młodzież pije”, „statystyczny Polak”,
  * „dorosły mieszkaniec”) i cel czynności po substancji („do analizy”, „z magazynu depozytów”).
  */
 const RE_NEGATION_BEFORE = new RegExp(`${NOT_LETTER_BEFORE}nie${SP4}$`, 'i');
@@ -1523,7 +1524,7 @@ const RE_NEGATION_BEFORE = new RegExp(`${NOT_LETTER_BEFORE}nie${SP4}$`, 'i');
 const RE_QUESTION_AHEAD = /^[^.!?\n,;:]{0,160}\?/;
 const RE_SURVEY = nb(`(?:wynik(?:a|ało|ają)${SP}z|z${SP}(?:badań|danych|raportu|ankiet${L})|według${SP}(?:badań|danych|raportu)|CBOS|ESPAD|PARPA|GUS)${NLA}`, 'i');
 const RE_CONSUMER_NOT_SUBJECT = nb(
-  `(?:pies|psa|psy|psem|suk[aię]|kot|kota|koty|kotka|koń|konia|zwierz[${LO}]*|policj[${LO}]*|straż[${LO}]*|służb[${LO}]*|prokuratur[${LO}]*|laboratori[${LO}]*|młodzież[${LO}]*|statystyczn[${LO}]*|przeciętn[${LO}]*|mieszka(?:niec|ńcy|ńca|ńców)|Pola(?:k|cy|ków)|Polk[ai])${NLA}`,
+  `(?:pies|psa|psy|psem|suk[aię]|kot|kota|koty|kotka|koń|konia|zwierz[${LO}]*|policj[${LO}]*|straż[${LO}]*|służb[${LO}]*|prokuratur[${LO}]*|laboratori[${LO}]*|młodzież[${LO}]*|statystyczn[${LO}]*|przeciętn[${LO}]*|mieszka(?:niec|ńcy|ńca|ńców)|Pola(?:k|cy|ków)|Polk[ai]|spółk[${LO}]*|firm[aiyęą]|zarząd[${LO}]*|bank[${LO}]{0,3}|gmin[${LO}]*|urząd|urzęd[${LO}]*|instytucj[${LO}]*|fundacj[${LO}]*|stowarzyszeni[${LO}]*|ministerstw[${LO}]*)${NLA}`,
   'i',
 );
 const RE_HANDLING_AFTER = atStart(
@@ -1587,6 +1588,8 @@ const evEn = (src: string): HealthEvent => ({
   re: new RegExp(`(?<![A-Za-z])(?:${src})(?![A-Za-z])`, 'g'),
   en: true,
 });
+/** Rzeczownik po nazwie stanu w roli przydawki („dementia care home”, „incontinence pads” w sklepie): placówka i towar, a nie stan osoby. */
+const EN_NOT_ATTR = `(?!${WS}(?:care|support|unit|ward|homes?|services?|pads?|products?|nurse|nurses|team|friendly|awareness|charity|training|clinic|specialist|research|strategy|village)(?![A-Za-z]))`;
 const EN_EVENTS: HealthEvent[] = [
   // „is on sick leave until 30 November”, „has been on sick leave since 3 March”
   evEn(`(?<=(?:is|was|been|be|am|are|remains|remained|currently|still|went)${SP4})on${WS}sick${WS}leave${EN_PERIOD}|sick${WS}leave${WS}(?:from|until|since)${WS}${EN_DATE}(?:${WS}(?:to|until)${WS}${EN_DATE})?`),
@@ -1622,10 +1625,10 @@ const EN_EVENTS: HealthEvent[] = [
   // „walks only with the walker”, „shower at the rehab centre”, „was very confused”; „wheelchair ramp”
   // i „The rehab centre is closed” zostają
   evEn(
-    `(?:hip|wrist|leg|arm|ankle|femur|femoral${SP}neck|spine|spinal|pelvic|skull)${WS}fracture|(?:pressure|bed)${WS}(?:sores?|ulcers?)|(?:urinary${WS})?incontinen(?:t|ce)|dementia` +
+    `(?:hip|wrist|leg|arm|ankle|femur|femoral${SP}neck|spine|spinal|pelvic|skull)${WS}fracture|(?:pressure|bed)${WS}(?:sores?|ulcers?)|(?<=(?:has|had|have|with|from|of|is|was|been|became|becoming|her|his|developed|developing|diagnosed)${SP4}(?:(?:severe|mild|early|advanced|moderate|vascular|urinary|faecal|fecal|double|progressive)${SP4})?)(?:(?:urinary${WS})?incontinen(?:t|ce)|dementia)${EN_NOT_ATTR}` +
       `|(?<=(?:is|was|been|be|am|sits|sitting|lives)${SP4})in${WS}a${WS}wheelchair|walks${WS}(?:only${WS})?with${WS}(?:(?:a|the|his|her)${WS})?(?:walker|cane|crutches|zimmer${SP}frame)` +
-      `|(?:shower|exercises?|therapy|sessions?)${WS}at${WS}the${WS}rehab(?:ilitation)?${WS}cent(?:re|er)|(?<=(?:at|to)${SP4}the${SP4})rehab(?:ilitation)?${WS}cent(?:re|er)` +
-      `|(?<=(?:is|was|been|gets|got|became|seems|seemed)${SP4})(?:very${WS})?confused(?:${WS}in${WS}the${WS}(?:evening|night|morning))?|(?:did|does)(?:${WS}not|n't)${WS}know${WS}where${WS}(?:he|she)${WS}(?:is|was)`,
+      `|(?:shower|exercises?|therapy|sessions?)${WS}at${WS}the${WS}rehab(?:ilitation)?${WS}cent(?:re|er)|(?<=(?:(?:is|was|been|stays|stayed|staying|lives|living)${SP4}at|(?:taken|sent|admitted|moved|transferred|referred|returned|went|goes|gone|back)${SP4}to)${SP4}the${SP4})rehab(?:ilitation)?${WS}cent(?:re|er)` +
+      `|(?<=(?:is|was|been|gets|got|became|seems|seemed)${SP4})(?:very${WS})?confused(?:${WS}in${WS}the${WS}(?:evening|night|morning))?(?!${WS}(?:by|about|with|over|as|why|what|how|whether|that)(?![A-Za-z]))|(?:did|does)(?:${WS}not|n't)${WS}know${WS}where${WS}(?:he|she)${WS}(?:is|was)(?=${SP0}(?:[,.;:!?)]|$)|${WS}(?:or|and|anymore|any${SP}more|at${SP}night|at${SP}times)(?![A-Za-z]))`,
   ),
 ];
 /** Osoba w zdaniu angielskim: tytuł z nazwiskiem, pierwsza osoba, zaimek, rola w liczbie pojedynczej. */
@@ -1849,7 +1852,7 @@ const FN_NOT = `${cap('nie')}${WS}(?:mówi|chodzi|siedzi|słyszy|widzi|porusza${
 const FN_SELF = `(?:się${WS})?(?:zaspokajać${WS}(?:swoich${WS})?podstawowych${WS}potrzeb(?:${WS}życiowych)?|(?:porusza|przemieszcza|ubiera|wstawa)ć|chodzić|funkcjonować|egzystować|ubrać|u?myć|jeść|wstać|siedzieć|kąpać)(?:${WS}się)?`;
 /** Posiadacz albo pacjent przed sprzętem („ma założony”, „nosi”, „korzysta z”, „z”); wyraz przed sprzętem nie jest bezokolicznikiem („ma zamówić cewnik”). */
 const FN_HAVE = `(?<=${NLB}(?:ma|mam|miał[ao]?|posiada|nosi|nosił[ao]?|stosuj[eę]|stosował[ao]?|stosowan[aey](?:${SP8}(?:jest|był[ao]?))?|używa|używał[ao]?|korzyst(?:a|ał[ao]?)${SP8}z|zaopatrzon[yaą]${SP8}w|(?:jest|był[ao]?)${SP8}na|ze?)${SP8}(?:(?![${LO}]*ć${NLA})[${LO}]{3,14}${SP8})?)`;
-const FN_DEV = `(?:gastro|kolo|ileo|uro|tracheo)?stomi[aięą]|work(?:i|ów|ami)${WS}stomijn[${LO}]{1,3}|pieluchomajt[${LO}]{2,4}|cewnik(?:a|iem)?|tlenoterapi[${LO}]{1,2}(?:${WS}domow[${LO}]{1,3})?|gorset(?:u|em)?(?:${WS}(?:ortopedyczn[${LO}]{1,3}|typu${WS}[${UP}][^ \t\n,.;:()]{2,20}))?|orte(?:za|zy|zę|zą|zie)(?:${WS}[${LO}]{3,}(?:ą|ego|ej|y|a))?|kołnierz(?:a|em)?${WS}ortopedyczn[${LO}]{1,3}|protez(?:a|y|ę|ą|ie)(?:${WS}(?:kończyny|nogi|ręki|biodra|kolana)(?:${WS}(?:dolnej|górnej|prawej|lewej))?)?`;
+const FN_DEV = `(?:gastro|kolo|ileo|uro|tracheo)?stomi[aięą]|work(?:i|ów|ami)${WS}stomijn[${LO}]{1,3}|pieluchomajt[${LO}]{2,4}|cewnik(?:a|iem)?|tlenoterapi[${LO}]{1,2}(?:${WS}domow[${LO}]{1,3})?|gorset(?:u|em)?${WS}(?:ortopedyczn[${LO}]{1,3}|typu${WS}(?:Ch[eê]neau|Boston|Jewett|TLSO|Milwaukee|Rigo|Lyon|Charleston|Providence|Wilmington)(?:-[A-Za-z]+)?)|orte(?:za|zy|zę|zą|zie)(?:${WS}[${LO}]{3,}(?:ą|ego|ej|y|a))?|kołnierz(?:a|em)?${WS}ortopedyczn[${LO}]{1,3}|protez(?:a|y|ę|ą|ie)(?:${WS}(?:kończyny|nogi|ręki|biodra|kolana)(?:${WS}(?:dolnej|górnej|prawej|lewej))?)?`;
 /** Sygnał zdrowia obok opieki i niesamodzielności: choroba, uraz, niepełnosprawność, leczenie; małą literą i w liczbie pojedynczej, bo „Polski Związek Niewidomych” i „osób niewidomych” nie mówią o tej osobie. */
 const RE_FN_CUE = nb(
   `(?:[cC]hor(?:ob|y|a|ej|uj|ow|zy)|zdrow|niepełnospraw|schorz|udar|wylew|zawał|operac|amputac|złama|uraz|wypad|demencj|otępi|niedowład|paraliż|sparaliż|porażeni|rehabilit|medyczn|pielęgn|hospicj|(?:leżąc|niesamodzieln|niewidom|niesłysząc)(?:a|y|ą|ego|ej)${NLA})`,
@@ -1930,15 +1933,53 @@ const fnHelp = (w: string, o: number, m: string, s: number[], mask: string): boo
 const fnDesc = (w: string, o: number, m: string, s: number[]): boolean =>
   fnGeneric(w, o, m, s) || fnScale(w, o, m) || (/ym$/.test(m) && /om[ \t]+$/.test(lookBack(w, o, 16)));
 
-/** Kwalifikacja czynu przed stanem po alkoholu („prowadzenie pojazdu w stanie nietrzeźwości”, „jazdę pod wpływem”). */
-const RE_DRIVE_BEFORE = nb(`(?:jazd|kierowani|prowadzeni|prowadząc|kierując|prowadził|kierował)${L}(?:${SP}[${LO}]{2,})?${SP}$`, 'i');
-/** Leczenie bez rodzaju niemedycznego po nazwie („rehabilitacji finansowej”, „terapii zajęciowej w szkole” zostaje). */
-const REHAB_NOT = `(?!${WS}(?:zawodow|społeczn|prawn|finansow|kredytow|zadłużeni|długu|firmy|spółki|przedsiębiorstw|pedagogiczn|małżeńsk|rodzinn)${L})`;
+/**
+ * Zdanie względne po ogólnej roli („nie dopuszcza do pracy pracownika, który jest pod wpływem alkoholu”,
+ * „Pracownik, który stawił się do pracy pod wpływem alkoholu, zostaje odsunięty”): norma regulaminu
+ * o każdym, kto tak postąpi. Rola z nazwiskiem albo inicjałem przed „który” to konkretna osoba.
+ */
+const RE_RULE_RELATIVE = nb(
+  `(?:(?:pracownik|pracownic|osob|kierowc|kierując|uczestnik|uczestniczk|ucz(?:eń|nia|ennic)|pacjent|zawodnik|student|pasażer|klient|najemc|lokator|zatrudnion|każd)${L}|(?:ten|ta|tego|tej|ci|tych)${NLA})${SP0},${SP0}któr(?:y|a|ego|ej|zy)(?:${SP}[${LO}]{1,15}){0,6}${SP}$`,
+  'i',
+);
+const ruleRelative = (w: string, o: number): boolean => mtest(RE_RULE_RELATIVE, lookBack(w, o, 90));
+/** Kwalifikacja czynu przed stanem po alkoholu („prowadzenie pojazdu w stanie nietrzeźwości”, „kierowanie pojazdem mechanicznym w stanie nietrzeźwości”, „jazdę pod wpływem”). */
+const RE_DRIVE_BEFORE = nb(`(?:jazd|kierowani|prowadzeni|prowadząc|kierując|prowadził|kierował)${L}(?:${SP}[${LO}]{2,}){0,3}${SP}$`, 'i');
+/** Leczenie bez rodzaju niemedycznego po nazwie („rehabilitacji finansowej”, „terapii zajęciowej” zostaje). */
+const REHAB_NOT = `(?!${WS}(?:zawodow|społeczn|prawn|finansow|kredytow|zadłużeni|długu|firmy|spółki|przedsiębiorstw|pedagogiczn|małżeńsk|rodzinn|zajęciow)${L})`;
 /** Lekarz albo orzeczenie przed zaleceniem („Lekarz prowadzący, dr n. med. …, zalecił”). */
 const RE_ADVICE_CLINICIAN = nb(`(?:(?:lekar|lekark|orzecznik|specjalist|neurolog|ortoped|neurochirurg|psychiatr|kardiolog|reumatolog|fizjoterapeut|ordynator|orzeczeni|zaświadczeni)${L}|dr${NLA}|zalecenia${SP}lekarskie)`, 'i');
+/**
+ * Samo „pije codziennie”, „pije regularnie” bez nazwy alkoholu: napój nazwany dalej w tym samym zdaniu
+ * („pije codziennie w pracy kawę”, „pije regularnie, ale tylko wodę”) albo przyimek z dopełnieniem tuż po
+ * przysłówku to picie czegoś innego; „pije codziennie od ok. 3 lat” i „pije codziennie i matka zostaje sama” zostają.
+ */
+const RE_DRINK_ALCOHOL = /(?:alkohol|piwo|wódkę|wino|denaturat|nałogowo|za[ \t]+dużo|weekendy)/i;
+const RE_DRINK_PREP_AFTER = atStart(`${WS}(?:w|we|z|ze|po|przy|do|u)${NLA}`, 'i');
+const RE_DRINK_OTHER = nb(`(?:wod|kaw|herbat|sok|mlek|mleczk|napoj|napój|kompot|lemoniad|kefir|maślank|jogurt|koktajl|izotonik|płyn|naparu?|zioł|colę|col[iy]|energetyk|syrop)${L}`, 'i');
+const drinkNotAlcohol = (w: string, o: number, m: string): boolean => {
+  if (RE_DRINK_ALCOHOL.test(m) || !/^[pP]i/.test(m)) return false;
+  const rest = /^[^.;!?\n]{0,80}/.exec(w.slice(o + m.length))![0];
+  return mtest(RE_DRINK_PREP_AFTER, rest) || mtest(RE_DRINK_OTHER, rest);
+};
+const clinicianBefore =(w: string, o: number, st: number[]): boolean =>
+  mtest(RE_ADVICE_CLINICIAN, sentenceHead(w, st, o)) || mtest(RE_ADVICE_CLINICIAN, lookBack(w, o, 60));
+/** Zalecenie dla grupy albo jednostki („w całym dziale”, „wszystkim pracownikom”, „dla zespołu”). */
+const RE_ADVICE_GROUP = nb(`(?:cał(?:ym|ej|ego|ą)${SP}(?:dzia|zesp|zakład|firm|wydzia|oddzia|zmian|brygad)|wszystki(?:ch|m)|pracownik(?:ów|om)|dział(?:u|ach|ów)|zespoł(?:u|ów|ach)|zespół|zmian(?:ach|ie)${SP}nocn)${L}`, 'i');
 /** Rodzaj leczenia po nazwie wchodzi do maski („terapię integracji sensorycznej”, „rehabilitację ruchową”). */
-const THERAPY_TAIL = `(?:${WS}(?:integracji${WS}sensorycznej|uzależnień|odwykow${L}|ruchow${L}|lecznicz${L}|logopedyczn${L}|psychologiczn${L}|[${LO}]{3,}(?:ową|ną|ską|czną)))?`;
+const THERAPY_TAIL = `(?:${WS}(?:integracji${WS}sensorycznej|uzależnie(?:ń|nia)(?:${WS}od${WS}${SUBST})?|odwykow${L}|ruchow${L}|lecznicz${L}|logopedyczn${L}|psychologiczn${L}|[${LO}]{3,}(?:ową|ną|ską|czną)))?`;
 /** Rehabilitacja lecznicza; zawodowa, społeczna i prawna (skazanego) to nie leczenie. */
+/**
+ * Rodzaj leczenia w dopełniaczu po „leczenia”, „terapii”, „hospitalizacji” wchodzi do maski („po 2 latach
+ * leczenia odwykowego”, „terapii uzależnień od alkoholu”, „hospitalizacji psychiatrycznej”); rodzaj
+ * niemedyczny odcina REHAB_NOT przed nim.
+ */
+const TREAT_TAIL_GEN = `(?:${WS}(?:uzależnie(?:ń|nia)(?:${WS}od${WS}${SUBST})?|integracji${WS}sensorycznej|[${LO}]{3,}(?:owego|owej|nego|nej|czego|czej|skiego|skiej)))?`;
+/** Okres leczenia („po 6 tygodniach hospitalizacji”) z rodzajem; kolejny okres po „i” wchodzi do tej samej maski. */
+const TREAT_PERIOD_ONE = `(?:(?:\\d{1,2}|kilku|kilkunastu|dwóch|trzech|czterech|pięciu|sześciu)${WS})?(?:dniach|tygodniach|miesiącach|latach)${WS}(?:rehabilitacji|leczenia|hospitalizacji|fizjoterapii|psychoterapii|terapii|chemioterapii|radioterapii|dializ)${REHAB_NOT}${TREAT_TAIL_GEN}`;
+const TREAT_PERIOD = `po${WS}${TREAT_PERIOD_ONE}(?:(?:${SP0},|${WS}(?:i|oraz))${WS}${TREAT_PERIOD_ONE})?`;
+/** Przenośnia „odwyku”, „detoksu” („na odwyku od mediów”, „detoksie cyfrowym”): odpoczynek, a nie leczenie. */
+const DETOX_NOT = `(?!${WS}(?:cyfrow|informacyjn|medialn|internetow|ekranow|technologiczn|od${WS}(?:medi|telefon|smartfon|internet|ekran|sieci|portal|social|gier|pracy|zakup|cukr|słodycz|kaw|telewizj))${L})`;
 const REHAB_MED = `(?!${WS}(?:zawodow|społeczn|prawn))`;
 const REHAB = `rehabilitacji${REHAB_MED}`;
 /** Dopełniacz rzeczy po leczeniu („leczenia zaległości”, „leczenie pacjentów”, „sprawy”) albo maska tuż po nim. */
@@ -2028,16 +2069,16 @@ const EVENTS: HealthEvent[] = [
   // „pije mało wody”, „nadal pije kawę” zostają; koniec członu także w komórce tabeli („| nadal pije |”)
   ev(
     `(?:${capAlt('pije|piję|pił|piła|piłem|piłam')})${WS}(?:alkohol|piwo|wódkę|wino|denaturat|nałogowo|za${WS}dużo|w${WS}weekendy|codziennie|regularnie|ciągami|od${WS}(?:ok\\.${WS})?\\d{1,2}${WS}(?:lat|roku|miesięcy))(?:${WS}(?:alkohol|codziennie|w${WS}weekendy|od${WS}(?:ok\\.${WS})?\\d{1,2}${WS}(?:lat|roku|miesięcy))){0,2}(?=${SP0}(?:[,.;:!?)”"|\\n]|$)|${WS}(?:i|a|ale|oraz|więc|dlatego|od|w|we|z|ze|po|przy|codziennie|regularnie|często|wieczorami)${NLA})|(?<=(?:${capAlt(`nadal|wciąż|ciągle|dalej|znów|znowu|ponownie|nadmiernie|nałogowo|mimo${SP}to`)})${SP8})pi(?:je|ł|ła)(?=${SP0}(?:[,.;:!?)”"|\\n]|$)|${WS}(?:i|a|ale|oraz|więc|dlatego)${NLA})`,
-    { self: true, reject: (w, o, m, st) => consumerNot(w, o, m, st) },
+    { self: true, reject: (w, o, m, st) => consumerNot(w, o, m, st) || drinkNotAlcohol(w, o, m) },
   ),
   // nietrzeźwość przy osobie wskazanej czasownikiem w liczbie pojedynczej („wytrzeźwiał”, „przyszedł po
   // spożyciu”, „był pod wpływem alkoholu”, „będąc pod wpływem alkoholu wszczynał”, „czuć od niego alkohol”,
   // „przepijał wszystko”); „Izba Wytrzeźwień” to nazwa placówki
   ev(
     `(?<!${cap('izb')}${L}${SP4})${cap('wytrzeźwia')}(?:ł|ła)|(?:przyszedł|przyszła|stawił${L}${WS}się|przyjechał${L}|wrócił${L})${WS}(?:po${WS}spożyciu(?:${WS}alkoholu)?|pijan${L}|pod${WS}wpływem${WS}alkoholu)` +
-      `|(?<=${NLB}(?:był|była|jest|będąc)${SP8}(?:(?:wyraźnie|kompletnie|mocno|znowu|ponownie|często|zawsze)${SP8})?)(?:nietrzeźw[ya]|pod${WS}wpływem${WS}alkoholu)|czuć${WS}od${WS}(?:niego|niej)${WS}alkohol(?:em)?` +
+      `|(?<=${NLB}(?:był|była|jest|będąc)${SP8}(?:(?:wyraźnie|kompletnie|mocno|znowu|ponownie|często|zawsze)${SP8})?)(?:nietrzeźw[ya]|pod${WS}wpływem${WS}alkoholu)|${cap('czuć')}${WS}od${WS}(?:niego|niej)${WS}alkohol(?:em)?` +
       `|${cap('przepija')}(?:ł|ła)?${WS}(?:wszystko|pieniądze|pensję|wypłatę|rentę|emeryturę|zasiłek)`,
-    { self: true, reject: (w, o, m, st) => consumerNot(w, o, m, st) },
+    { self: true, reject: (w, o, m, st) => consumerNot(w, o, m, st) || ruleRelative(w, o) },
   ),
   // stan, wynik alkomatu i objawy nietrzeźwości przy osobie w zdaniu albo w polu druku („Stan w chwili
   // interwencji: nietrzeźwy (badanie alkomatem 0,82 mg/l)”, „zapach alk., mowa bełkotliwa”, „ciągi
@@ -2047,7 +2088,7 @@ const EVENTS: HealthEvent[] = [
     `${cap('nietrzeźw')}(?:y|a|ego|ej|emu|ym|ą)|w${WS}stanie${WS}(?:nietrzeźwości|po${WS}użyciu${WS}alkoholu)|pod${WS}wpływem${WS}alkoholu` +
       `|badani(?:e|a|em|u)${WS}(?:alkomatem|alkotestem)${SP0}(?:[–:-]${SP0})?(?:wynik${SP0}:?${SP0})?\\d[,.]\\d{1,2}${SP0}(?:mg/l|mg/dm3|‰|promila)` +
       `|czuć${WS}alkohol(?:em)?|zapach${WS}alk(?:\\.|oholu)(?:${WS}z${WS}ust)?|mowa${WS}bełkotliwa|bełkotliw${L}${WS}mow${L}|ciąg(?:i|ów|ami)?${WS}(?:alkoholow${L}|kilkudniow${L}|picia)`,
-    { reject: (w, o, m, st) => consumerNot(w, o, m, st) || mtest(RE_DRIVE_BEFORE, lookBack(w, o, 40)) },
+    { reject: (w, o, m, st) => consumerNot(w, o, m, st) || mtest(RE_DRIVE_BEFORE, lookBack(w, o, 40)) || ruleRelative(w, o) },
   ),
   // leczenie jako zdarzenie osoby wskazanej czasownikiem: okres po leczeniu („Jestem po 3 miesiącach
   // rehabilitacji”), uczęszczanie i termin („chodzę na fizjoterapię”, „przed południem mam rehabilitację”),
@@ -2056,12 +2097,12 @@ const EVENTS: HealthEvent[] = [
   // poddania się terapii uzależnienia”); „ma prawo odmówić leczenia”, „może zobowiązać” i rehabilitacja
   // zawodowa, społeczna albo finansowa zostają
   ev(
-    `(?<=${NLB}(?:${capAlt('jestem|jest|był|była|byłem|byłam')})${SP8})po${WS}(?:(?:\\d{1,2}|kilku|kilkunastu|dwóch|trzech|czterech|pięciu|sześciu)${WS})?(?:dniach|tygodniach|miesiącach|latach)${WS}(?:rehabilitacji|leczenia|hospitalizacji|fizjoterapii|psychoterapii|terapii|chemioterapii|radioterapii|dializ)${REHAB_NOT}` +
+    `(?<=${NLB}(?:${capAlt('jestem|jest|był|była|byłem|byłam')})${SP8})${TREAT_PERIOD}` +
       `|(?<=${NLB}(?:${capAlt('chodzę|chodzi|chodził|chodziła|jeżdżę|jeździ|jeździł|jeździła|uczęszczam|uczęszcza|uczęszczał|uczęszczała')})${SP8}(?:(?:\\d{1,2}|dwa|trzy|raz|regularnie|codziennie|nadal|dalej|też|także|razy|w|tygodniu|dziennie)${SP8}){0,4}na${SP8})(?:fizjoterapię|rehabilitację|psychoterapię|terapię|dializy|chemioterapię|radioterapię|naświetlania)${REHAB_NOT}${THERAPY_TAIL}` +
-      `|(?<=${NLB}(?:${capAlt('mam|miałem|miałam')})${SP8}(?:(?:dziś|dzisiaj|jutro|teraz|potem|codziennie|rano|wtedy)${SP8})?)(?:rehabilitację|fizjoterapię|dializy|chemioterapię|chemię|radioterapię|naświetlania|psychoterapię)${REHAB_NOT}${THERAPY_TAIL}` +
-      `|(?<=${NLB}(?:${capAlt('był|była|byłem|byłam|jest|jestem')})${SP8}(?:(?:też|już|ponownie|w${SP}lipcu|wcześniej)${SP8})?)(?:na${WS}(?:odwyku|detoksie|detoksykacji)|odwyk)` +
+      `|(?<=${NLB}(?:${capAlt('mam|miałem|miałam')})${SP8}(?:(?:dziś|dzisiaj|jutro|teraz|potem|codziennie|rano|wtedy)${SP8})?)(?:rehabilitację|fizjoterapię|dializy|chemioterapię|radioterapię|naświetlania|psychoterapię)${REHAB_NOT}${THERAPY_TAIL}` +
+      `|(?<=${NLB}(?:${capAlt('był|była|byłem|byłam|jest|jestem')})${SP8}(?:(?:też|już|ponownie|w${SP}lipcu|wcześniej)${SP8})?)(?:na${WS}(?:odwyku|detoksie|detoksykacji)|odwyk)${DETOX_NOT}` +
       `|(?<=${NLB}(?:${capAlt('jest|jestem|był|była|bywa')})${SP8}z${SP8}[${LO}]{3,12}${SP8})na${WS}(?:rehabilitacji|fizjoterapii|dializach|chemioterapii|turnusie${WS}rehabilitacyjnym)${REHAB_NOT}` +
-      `|(?:${capAlt('odmawia|odmówił|odmówiła|przerwał|przerwała')})${WS}(?:dalszego${WS})?(?:leczenia|terapii|hospitalizacji|rehabilitacji)(?:${WS}(?:odwykowego|odwykowej|psychiatrycznego|szpitalnego))?` +
+      `|(?:${capAlt('odmawia|odmówił|odmówiła|przerwał|przerwała')})${WS}(?:dalszego${WS})?(?:leczenia|terapii|hospitalizacji|rehabilitacji)${REHAB_NOT}${TREAT_TAIL_GEN}` +
       `|(?:${capAlt('wyraził|wyraziła|wyraża')}|nie${WS}wyraża)${WS}zgod[yę]${WS}na${WS}(?:leczenie|terapię|hospitalizację)(?:${WS}(?:odwykowe|odwykową|psychiatryczne|szpitalne|w${WS}trybie${WS}dobrowolnym))?` +
       `|(?<=zobowiązuj${L}${SP}(?:oskarżon|skazan|uczestnik|sprawc|pozwan)${L}${SP}do${SP})(?:poddania${WS}się|podjęcia)${WS}(?:leczenia|terapii)(?:${WS}(?:uzależnienia|odwykowego|odwykowej|psychiatrycznego)(?:${WS}od${WS}${SUBST})?)?`,
     { self: true, subject: true },
@@ -2070,18 +2111,21 @@ const EVENTS: HealthEvent[] = [
   // w pozycji wymuszonej”): ograniczenie czynności do końca członu; zalecenie lekarza w czasie przeszłym dotyczy
   // konkretnej osoby, a zalecenie kierownika zostaje
   ev(
-    `(?<=${NLB}(?:zalecił|zaleciła|zalecili|zalecono|zaleciłem|zaleciłam)${SP8}(?:(?:mi|mu|jej|pacjentowi|pacjentce|pracownikowi|pracownicy|stale|bezwzględnie)${SP8})?)(?:unikani|oszczędzani|odciążeni|ograniczeni)(?:e|a|u)${WS}[${LETTER} \t,]{2,120}?(?=${SP0}(?:[.;:)]|$)|${SP0},${SP0}(?:jeżeli|jeśli|gdy|bo|ponieważ|a|ale|i${SP}wskazał|że)${NLA})`,
-    { self: true, reject: (w, o, _m, st) => !mtest(RE_ADVICE_CLINICIAN, sentenceHead(w, st, o)) && !mtest(RE_ADVICE_CLINICIAN, lookBack(w, o, 60)) },
+    `(?<=${NLB}(?:zalecił|zaleciła|zalecili|zalecono|zaleciłem|zaleciłam)${SP8}(?:(?:mi|mu|jej|pacjentowi|pacjentce|pracownikowi|pracownicy|stale|bezwzględnie|(?:Panu|Pani)${SP4}(?:\\[[^\\]\\n]{1,30}\\]|[${UP}][${LO}]+(?:${SP4}[${UP}][${LO}]+)?))${SP8})?)(?:unikani|oszczędzani|odciążeni|ograniczeni)(?:e|a|u)${WS}[${LETTER} \t,\\d]{2,120}?(?=${SP0}(?:[.;:)]|$)|${SP0},${SP0}(?:jeżeli|jeśli|gdy|bo|ponieważ|a|ale|i${SP}wskazał|że)${NLA})`,
+    // zalecenie dla działu, zespołu albo wszystkich pracowników to organizacja pracy, a nie zdrowie osoby
+    { self: true, reject: (w, o, m, st) => !clinicianBefore(w, o, st) || mtest(RE_ADVICE_GROUP, m) },
   ),
   // okres hospitalizacji przy osobie („po kilku tygodniach hospitalizacji wracała do domu”)
-  ev(`po${WS}(?:(?:\\d{1,2}|kilku|kilkunastu|dwóch|trzech|czterech)${WS})?(?:dniach|tygodniach|miesiącach)${WS}(?:hospitalizacji|leczenia${WS}szpitalnego|pobytu${WS}w${WS}szpitalu)`),
+  ev(`po${WS}(?:(?:\\d{1,2}|kilku|kilkunastu|dwóch|trzech|czterech)${WS})?(?:dniach|tygodniach|miesiącach)${WS}(?:hospitalizacji${TREAT_TAIL_GEN}|leczenia${WS}szpitalnego|pobytu${WS}w${WS}szpitalu)`),
   // ustalenie lekarza o pracy osoby: przeciwwskazanie („stwierdził przeciwwskazania do pracy w terenie i do
-  // kierowania pojazdem”), możliwy zabieg („nie wykluczył zabiegu operacyjnego”); samo „Przeciwwskazania do
-  // pracy ocenia lekarz” to przepis
+  // kierowania pojazdem kat. C”), możliwy zabieg („nie wykluczył zabiegu operacyjnego”). Tylko z lekarzem albo
+  // orzeczeniem w zdaniu: przeciwwskazania inspektora i konserwatora do robót, operacja banku, policji
+  // i zarządu oraz hospitalizacja w programie dyrekcji to nie dane o zdrowiu; samo „Przeciwwskazania do
+  // pracy ocenia lekarz” to przepis. Skrót z kropką („kat.”, „np.”) nie kończy członu.
   ev(
-    `(?<=${NLB}(?:stwierdził|stwierdziła|stwierdzono|orzekł|orzekła|orzeczono|wskazał|wskazała)${SP8})przeciwwskazani(?:a|e)${WS}do${WS}(?:pracy|kierowania|wykonywania|prowadzenia|dźwigania)[${LETTER} \\t/]{0,80}?(?=${SP0}(?:[,.;:)]|$))` +
+    `(?<=${NLB}(?:stwierdził|stwierdziła|stwierdzono|orzekł|orzekła|orzeczono|wskazał|wskazała)${SP8})przeciwwskazani(?:a|e)${WS}do${WS}(?:pracy|kierowania|wykonywania|prowadzenia|dźwigania)(?:[${LETTER} \\t/]|(?<=${NLB}(?:kat|np|ok|tzw|godz|pkt|in))\\.){0,80}?(?=${SP0}(?:[,;:)]|(?<!${NLB}(?:kat|np|ok|tzw|godz|pkt|in))\\.|$))` +
       `|(?<=${NLB}(?:nie${SP}wykluczył|nie${SP}wykluczyła|nie${SP}wyklucza|zakwalifikował${L}${SP}(?:do|na)|zaplanował${L}|zaplanowano)${SP8})(?:zabieg${L}${WS}operacyjn${L}|operacj${L}|leczeni${L}${WS}operacyjn${L}|hospitalizacj${L})`,
-    { self: true },
+    { self: true, reject: (w, o, _m, st) => !clinicianBefore(w, o, st) },
   ),
   // remisja choroby osoby („jest w remisji od dwóch lat”): osoba w zdaniu albo pierwsza osoba,
   // bo „Inwestycja jest w remisji” to przenośnia
@@ -2235,8 +2279,8 @@ const EVENTS: HealthEvent[] = [
   // „nie widzi podstaw”, „nie orientuje się w przepisach” i „nie rozpoznaje sprawcy” zostają
   ev(
     `${cap('nie')}${WS}(?:widzi|słyszy)${WS}na${WS}(?:(?:praw|lew|jedn)[eo]${WS})?(?:oko|ucho|oczy|uszy)|(?:(?:lew|praw)ym${WS}(?:okiem|uchem)${WS})?(?:widzi|słyszy)${WS}(?:tylko|jedynie)${WS}(?:kontury|cienie|zarysy|kształty|plamy|światło)` +
-      `|(?:(?:bardzo${WS})?(?:słabo|źle)|coraz${WS}gorzej)${WS}(?:słyszy|widzi)|niedo(?:widzi|słyszy)` +
-      `|${cap('nie')}${WS}orientuje${WS}się${WS}w${WS}(?:czasie|miejscu|otoczeniu|sytuacji)(?:${WS}i${WS}(?:czasie|miejscu|otoczeniu|sytuacji))?|${cap('nie')}${WS}rozpoznaje${WS}(?:osób${WS}z${WS}rodziny|członków${WS}rodziny|bliskich|najbliższych|domowników)|myli${WS}dzień${WS}z${WS}nocą` +
+      `|(?:(?:bardzo${WS})?(?:słabo|źle)|coraz${WS}gorzej)${WS}(?:słyszy|widzi)(?=${SP0}(?:[,.;:!?)]|$)|${WS}(?:i|oraz|a|ale|lub|na${WS}(?:(?:praw|lew|jedn|ob)[eoa]${WS})?(?:oko|ucho|oczy|uszy)|bez${WS}(?:okularów|aparatu)|z${WS}(?:daleka|bliska)|nawet|już|od)${NLA})|niedo(?:widzi|słyszy)` +
+      `|${cap('nie')}${WS}orientuje${WS}się${WS}w${WS}(?:czasie|miejscu|otoczeniu|sytuacji)(?:${WS}i${WS}(?:czasie|miejscu|otoczeniu|sytuacji))?(?!${WS}(?!(?:i|oraz|ani|a|ale|lub|już|od|nawet)${NLA})[${LO}])|${cap('nie')}${WS}rozpoznaje${WS}(?:osób${WS}z${WS}rodziny|członków${WS}rodziny|bliskich|najbliższych|domowników)|myli${WS}dzień${WS}z${WS}nocą` +
       `|kontakt${WS}(?:słowny|logiczny|werbalny)${WS}(?:(?:b\\.|bardzo|znacznie|mocno)${WS})?(?:ograniczony|utrudniony)(?!${WS}z${NLA})`,
     { reject: fnDesc },
   ),
@@ -3940,11 +3984,16 @@ const RE_EN_DRUG = new RegExp(
   `((?<![A-Za-z])(?:(?:is|was|has${SP}been|have${SP}been|had${SP}been)${SP}(?:taking|on|prescribed|receiving|given|started${SP}on|treated${SP}with)|takes|took|receives|received|uses|prescribed|(?:gave|give|given|administered)${SP}(?:him|her))${SP}(?:(?:daily|regularly|currently|also|still|now)${SP})?)(${EN_DRUG_CLASS}|${DRUG_NAME}|${INN_WORD})(?![A-Za-z])`,
   'gi',
 );
+const RE_EN_GIVE_END = /(?:gave|give|given|administered)[ \t]+(?:him|her)[ \t]+(?:(?:daily|regularly|currently|also|still|now)[ \t]+)?$/i;
+const RE_EN_GENERIC_DRUG = new RegExp(`^(?:${EN_DRUG_CLASS}|${INN_WORD})$`, 'i');
 function maskEnglishDrugs(ctx: RedactCtx): void {
   if (!/(?:taking|prescribed|receiv|takes|took|given|gave|administered|uses|is on|was on)/i.test(ctx.text)) return;
   const starts = sentenceStarts(ctx.text);
   ctx.text = ctx.text.replace(RE_EN_DRUG, (m: string, pre: string, drug: string, offset: number, whole: string) => {
     const from = offset + pre.length;
+    // „gave him concert tickets”: po „gave him” nazwa handlowa tylko z wielkiej litery, a grupa leków i nazwa
+    // międzynarodowa także małą literą („gave her antibiotics”, „administered him sertraline”)
+    if (RE_EN_GIVE_END.test(pre) && !/^[A-Z]/.test(drug) && !RE_EN_GENERIC_DRUG.test(drug)) return m;
     return enAnchor(whole, starts, from, from + drug.length) ? `${pre}${ctx.hit('ZDROWIE')}` : m;
   });
 }
@@ -4249,7 +4298,7 @@ const RE_DX_PERSON_BEFORE = nl(`${DX_PERSON_U}${SP4}$`, 'i');
  * „z powodu awarii”, „leczenie nowotworów w Polsce” zostają).
  */
 const RE_DX_WEAK = new RegExp(
-  String.raw`${NOT_LETTER_BEFORE}(?:stwierdz(?:ono|ił|iła|ili|iły)|stwierdzon[oyae]|podejrzeni(?:e|a|em|u)(?:${SP4}(?:o|na))?|objaw(?:y|ami|ów)|z${SP4}powodu|ze${SP4}względu${SP4}na|z${SP4}uwagi${SP4}na|w${SP4}związku${SP4}z|w${SP4}przebiegu|na${SP4}skutek|wskutek|leczeni(?:e|a|u|em)|(?:uskarża|skarży|uskarżał|skarżył)(?:a)?${SP4}się${SP4}na|(?:zgłasza|zgłaszał|odczuwa|odczuwał)(?:a)?(?=${SP4}(?:bóle|ból|dolegliwości|duszność|drętwienie|zawroty))|stan(?:u|em|ie)?${SP4}po|diagnoz(?:a|ę|y|ie)(?:${SP4}w${SP4}kierunku)?|rozpoznani(?:e|a|em|u))${NLA}(?:${SP4}(${DX_PERSON_U}))?${SP0}:?(?=[ \t\n,–—])`,
+  String.raw`${NOT_LETTER_BEFORE}(?:stwierdz(?:ono|ił|iła|ili|iły)|stwierdzon[oyae]|podejrzeni(?:e|a|em|u)(?:${SP4}(?:o|na))?|objaw(?:y|ami|ów)|z${SP4}powodu|ze${SP4}względu${SP4}na|z${SP4}uwagi${SP4}na|w${SP4}związku${SP4}z|w${SP4}przebiegu|na${SP4}skutek|wskutek|leczeni(?:e|a|u|em)|(?:uskarża|skarży|uskarżał|skarżył)(?:a)?${SP4}się${SP4}na|(?:zgłasza|zgłaszał|odczuwa|odczuwał)(?:a)?(?=${SP4}(?:bóle|ból|dolegliwości|duszność|drętwienie|zawroty)(?!${SP4}(?:w${SP4}(?:działaniu|funkcjonowaniu|obsłudze|pracy${SP4}(?:systemu|aplikacji|urządzenia|serwisu))|związane${SP4}z${SP4}(?:działaniem|obsługą|pracą${SP4}(?:systemu|aplikacji)))${NLA}))|stan(?:u|em|ie)?${SP4}po|diagnoz(?:a|ę|y|ie)(?:${SP4}w${SP4}kierunku)?|rozpoznani(?:e|a|em|u))${NLA}(?:${SP4}(${DX_PERSON_U}))?${SP0}:?(?=[ \t\n,–—])`,
   'gi',
 );
 

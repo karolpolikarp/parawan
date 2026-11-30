@@ -1111,6 +1111,84 @@ test('Seria 4: uraz, sprzęt i stan osoby po angielsku są zakrywane, ogólne zd
   for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
 });
 
+test('Seria 4: zalecenie, zabieg i przeciwwskazanie tylko od lekarza, picie i leczenie bez przenośni, cała nazwa leczenia', () => {
+  const cases: [string, string][] = [
+    // cała nazwa leczenia pod jedną maską, także drugi okres po „i”
+    ['Pan Nowak jest po 2 latach leczenia odwykowego.', `Pan ${N} jest ${Z}.`],
+    ['Jestem po 6 miesiącach terapii uzależnień.', `Jestem ${Z}.`],
+    ['Pani Nowak jest po kilku tygodniach hospitalizacji psychiatrycznej.', `Pani ${N} jest ${Z}.`],
+    ['Pan Nowak chodzi na terapię uzależnień od alkoholu.', `Pan ${N} chodzi na ${Z}.`],
+    ['Pan Adam Lis jest po 6 tygodniach hospitalizacji i 3 miesiącach rehabilitacji.', `Pan ${N} jest ${Z}.`],
+    ['Ojciec odmówił leczenia psychiatrycznego.', `Ojciec ${Z}.`],
+    // lekarz w zdaniu: zabieg, przeciwwskazanie ze skrótem „kat.”, zalecenie dla osoby z nazwiska
+    ['Lekarz nie wykluczył zabiegu operacyjnego.', `Lekarz nie wykluczył ${Z}.`],
+    [
+      'Lekarz medycyny pracy stwierdził przeciwwskazania do kierowania pojazdem kat. C, do pracy na wysokości.',
+      `Lekarz medycyny pracy stwierdził ${Z}, do pracy na wysokości.`,
+    ],
+    ['Dr Kasprzak zalecił Panu Nowakowi unikanie dźwigania ciężarów powyżej 5 kg.', `Dr ${N} zalecił Panu ${N} ${Z}.`],
+    ['Sąsiadka twierdzi, że pije codziennie i matka zostaje sama.', `Sąsiadka twierdzi, że ${Z} i matka zostaje sama.`],
+    ['Czuć od niego alkohol, mowa bełkotliwa.', `${Z}, ${Z}.`],
+    ['Pan Nowak: na przedramieniu lewym widoczne zadrapania.', `Pan ${N}: ${Z}.`],
+    ['Sprawca uderzył go, powodując złamanie kości nosa.', `Sprawca uderzył go, powodując ${Z}.`],
+    ['Pani Nowak nosi gorset typu Chêneau przez 18 godzin na dobę.', `Pani ${N} nosi ${Z} przez 18 godzin na dobę.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  const same = [
+    // operacja, hospitalizacja i przeciwwskazanie bez lekarza
+    'Bank nie wyklucza operacji na rachunku w dniu wolnym od pracy.',
+    'Policja zaplanowała operację zatrzymania grupy przestępczej na 12 marca.',
+    'Zarząd zaplanował operację przejęcia spółki zależnej w II kwartale.',
+    'Dyrekcja nie wykluczyła hospitalizacji jako elementu programu pilotażowego.',
+    'Inspektor stwierdził przeciwwskazania do prowadzenia robót w strefie ochronnej.',
+    'Organ wskazał przeciwwskazania do wykonywania robót ziemnych w okresie lęgowym ptaków.',
+    'Rada Nadzorcza wskazała przeciwwskazania do kierowania spółką przez osobę spoza zarządu.',
+    'Lekarz medycyny pracy zalecił ograniczenie godzin nadliczbowych w całym dziale produkcji.',
+    // picie innego napoju, norma regulaminu, kwalifikacja czynu, przenośnia
+    'Mąż pije codziennie w pracy kawę z mlekiem.',
+    'Ojciec pije codziennie z sąsiadem herbatę na ławce.',
+    'Syn pije regularnie, ale tylko wodę.',
+    'Pacjentka pije regularnie i dużo wody.',
+    'Kasia pije codziennie, bo lubi sok jabłkowy.',
+    'Pracodawca nie dopuszcza do pracy pracownika, który jest pod wpływem alkoholu.',
+    'Pracownik, który stawił się do pracy pod wpływem alkoholu, zostaje odsunięty od pracy.',
+    'Spółka przepija pieniądze inwestorów.',
+    'Ojciec odmówił rehabilitacji finansowej oferowanej przez bank.',
+    'Byłem na odwyku od mediów społecznościowych przez miesiąc.',
+    'Był na detoksie cyfrowym przez weekend, bez telefonu.',
+    'Rehabilitacja zawodowa: uczestnik uczęszcza na terapię zajęciową 3 razy w tygodniu.',
+    'Jutro mam chemię i fizykę w szkole.',
+    'W poniedziałek mam chemię, a we wtorek biologię.',
+    'Kto, powodując złamanie kości nosa, działa umyślnie, podlega karze.',
+    // angielski: bilety, parkowanie, placówka i towar, list, kurier
+    'She gave him concert tickets for his birthday.',
+    'He did not know where he was going to park.',
+    'He works in a dementia care home.',
+    'She sells incontinence pads in her shop.',
+    'He drove to the rehab centre to deliver the parcel.',
+  ];
+  for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
+  // z osobą w zdaniu zostaje zakryta tylko osoba
+  const onlyName: [string, string][] = [
+    ['Pan Nowak nie wyklucza operacji na rynku walutowym.', `Pan ${N} nie wyklucza operacji na rynku walutowym.`],
+    ['Pan Nowak orzekł przeciwwskazania do wykonywania umowy.', `Pan ${N} orzekł przeciwwskazania do wykonywania umowy.`],
+    ['Pan Nowak zauważył halucynacje modelu AI w odpowiedziach.', `Pan ${N} zauważył halucynacje modelu AI w odpowiedziach.`],
+    ['Pani Nowak twierdzi, że chatbot ma halucynacje.', `Pani ${N} twierdzi, że chatbot ma halucynacje.`],
+    ['Zarzuty Pana Nowaka to urojenia, a nie fakty.', `Zarzuty Pana ${N} to urojenia, a nie fakty.`],
+    ['Pan Nowak źle widzi swoją sytuację prawną.', `Pan ${N} źle widzi swoją sytuację prawną.`],
+    ['Pan Nowak słabo widzi szanse na ugodę.', `Pan ${N} słabo widzi szanse na ugodę.`],
+    ['Pan Kowalski nie orientuje się w sytuacji finansowej firmy.', `Pan ${N} nie orientuje się w sytuacji finansowej firmy.`],
+    ['Mr Smith was confused by the letter from the council.', `Mr ${N} was confused by the letter from the council.`],
+    [
+      'Jan Kowalski został skazany za kierowanie pojazdem mechanicznym w stanie nietrzeźwości.',
+      `${N} został skazany za kierowanie pojazdem mechanicznym w stanie nietrzeźwości.`,
+    ],
+    ['Pani Nowak zgłasza dolegliwości w działaniu aplikacji bankowej.', `Pani ${N} zgłasza dolegliwości w działaniu aplikacji bankowej.`],
+    ['Pani Nowak nosi gorset typu Vintage na wesele.', `Pani ${N} nosi gorset typu Vintage na wesele.`],
+  ];
+  for (const [t, want] of onlyName) expect(redactPII(t).redacted, t).toBe(want);
+});
+
 test('Seria 4: nowe wzorce zdrowia z długim ciągiem odstępów mają czas liniowy', () => {
   const shapes = [
     (n: number) => `Jestem${' '.repeat(n)}po kilku`,
@@ -1120,6 +1198,9 @@ test('Seria 4: nowe wzorce zdrowia z długim ciągiem odstępów mają czas lini
     (n: number) => `stwierdził przeciwwskazania do pracy${' '.repeat(n)}x`,
     (n: number) => `Na przedramieniu${' '.repeat(n)}widoczne`,
     (n: number) => `Pan Nowak przyjmuje stale pregabalinę i${' '.repeat(n)}x`,
+    (n: number) => `Pracownika, który${' jest'.repeat(n / 4)} pod wpływem alkoholu`,
+    (n: number) => `Kto${' '.repeat(n)}, powodując złamanie kości nosa`,
+    (n: number) => `Mąż pije codziennie${' '.repeat(n)}w`,
   ];
   const time = (s: string): number => {
     const t0 = performance.now();
