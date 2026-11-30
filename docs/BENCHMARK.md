@@ -1,7 +1,7 @@
 # Benchmark anonimizacji: precision i recall
 
 - **Data uruchomienia:** 2026-11-30
-- **Wersja rdzenia (`anonimizator`):** 0.31.1
+- **Wersja rdzenia (`anonimizator`):** 0.32.0
 - **Zbiór ewaluacyjny:** 914 syntetycznych zdań (deterministyczny, seed `20260704`), 1378 elementów do zamaskowania (mustMask), 1730 elementów do zachowania (mustKeep)
 - **Reprodukcja:** `npm run build -w anonimizator && node scripts/benchmark/run.mjs`
 

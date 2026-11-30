@@ -10,6 +10,10 @@ Zasady, które tu obowiązują: precyzja ważniejsza niż nadmaskowanie, jeden s
 
 ## Teraz
 
+v0.50.0 (2026-11-30, rdzeń 0.32.0): nowy typ danych szczególnych (karalność, „Niebieskie Karty”,
+ubezwłasnowolnienie, wyznanie) i więcej zakrytych danych o zdrowiu, osób, numerów i tekstu ze skanu;
+czwarta seria 60 pism (`docs/EWALUACJA-SERIA-4.md`). Reguły zdrowia słabo przenoszą się na pisma spoza
+strojenia (72,5% wobec 89,1%), więc dalej seria 5.
 v0.49.0 (2026-11-27): znaczniki w nadmorskiej palecie kategorii, zawsze ze znakiem, i nowy wygląd
 strony produktu („Sosna o poranku”). Rdzeń i wynik anonimizacji bez zmian.
 v0.48.2 (2026-11-23): okno przy CPU ×4 po ok. 1,2 s zamiast 1,4 s (silnik wczytywany po pokazaniu
@@ -142,7 +146,7 @@ v0.46.25. Dlatego następna fala (A10, A11 i L02) przesuwa się z v0.47.1 na v0.
     `github.com/akowalski` świadomie zostaje bez reguły, bo ten sam kształt ma organizacja i projekt
     (komentarz przy `URL_PROFILE_PATH_RULES`). Źródło: docs/SCENARIUSZ-TESTOW-v0.45.md, sekcja 4.
 
-28. **Dane szczególne jako osobny typ, z procedurą „Niebieskiej Karty” (zrobione 2026-11-30, do następnego wydania)**
+28. **Dane szczególne jako osobny typ, z procedurą „Niebieskiej Karty” (wydane w v0.50.0, 2026-11-30)**
     v0.50.0 / rdzeń 0.32.0 · M
     Zrobione na gałęzi `feat/wykrywanie-seria-4`: typ `DANE-SZCZEGOLNE` ze znacznikiem
     `[DANE SZCZEGÓLNE]` obejmuje procedurę „Niebieskie Karty”, karalność i wyrok, ubezwłasnowolnienie

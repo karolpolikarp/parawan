@@ -12,6 +12,8 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+## v0.50.0 — 2026-11-30
+
 **Nowy typ: dane szczególne (karalność, procedura „Niebieskie Karty”, ubezwłasnowolnienie, wyznanie). Parawan zakrywa też dużo więcej danych o zdrowiu w pismach z pomocy społecznej, orzekania o niepełnosprawności i spraw opiekuńczych, a adresy i telefony ośrodków i poradni zostawia jawne.**
 
 Pilność: pilna
@@ -3033,7 +3035,8 @@ Przegląd stabilizacyjny:
 - Opcjonalny lokalny NER (spaCy PL): usługa `services/ner` (Docker) + klient
   `anonimizator/ner` (fail-safe, circuit breaker).
 
-[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.49.0...HEAD
+[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.50.0...HEAD
+[v0.50.0]: https://github.com/karolpolikarp/parawan/compare/v0.49.0...v0.50.0
 [v0.49.0]: https://github.com/karolpolikarp/parawan/compare/v0.48.2...v0.49.0
 [v0.48.2]: https://github.com/karolpolikarp/parawan/compare/v0.48.1...v0.48.2
 [v0.48.1]: https://github.com/karolpolikarp/parawan/compare/v0.48.0...v0.48.1
