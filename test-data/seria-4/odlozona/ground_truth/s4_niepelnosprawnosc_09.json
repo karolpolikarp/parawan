@@ -1,0 +1,495 @@
+{
+  "id": "s4_niepelnosprawnosc_09",
+  "template": "niepelnosprawnosc",
+  "title": "Protokół komisji PCPR rozpatrującej wnioski o likwidację barier (tabela wielu osób)",
+  "seed": null,
+  "traps": [
+    "tabela markdown z sześcioma osobami w kolejności „Nazwisko Imię”",
+    "nazwiska będące zwykłymi słowami (Kos, Pietruszka, Wróbel, Grad) i słowo „gradobicia”",
+    "członek komisji o tym samym nazwisku co wnioskodawczyni (rodzeństwo)",
+    "inicjał z nazwiskiem (Ł. Wróbel)",
+    "dziecko z datą urodzenia w komórce tabeli",
+    "ten sam kod pocztowy urzędu i czterech osób (17-100)",
+    "adresy wiejskie bez ulicy (Orla 41, Hryniewicze Duże 17, Łubin Kościelny 3)",
+    "ulica z liczebnikiem (ul. 3 Maja)",
+    "symbole przyczyny i rozpoznania w nawiasach w komórkach tabeli"
+  ],
+  "entities": [
+    {
+      "text": "Powiatowe Centrum Pomocy Rodzinie w Bielsku Podlaskim",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kazimierza Wielkiego 9",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w adresie urzędu",
+      "count": 1
+    },
+    {
+      "text": "17-100",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod wspólny dla urzędu i czterech osób",
+      "count": 5
+    },
+    {
+      "text": "Bielsk Podlaski",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 5
+    },
+    {
+      "text": "4/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer protokołu",
+      "count": 1
+    },
+    {
+      "text": "PFRON",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PCPR",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Anna Ostapczuk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 2
+    },
+    {
+      "text": "kierownik działu",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Łukasz Wróbel",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 3
+    },
+    {
+      "text": "inspektor",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jerzy Siemieniuk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 2
+    },
+    {
+      "text": "Powiatowej Społecznej Rady ds. Osób Niepełnosprawnych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "BA.31.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kos Marianna",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kos to też słowo",
+      "count": 1
+    },
+    {
+      "text": "ul. Wiejska 8",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "znaczny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stopień w tabeli",
+      "count": 3
+    },
+    {
+      "text": "05-R",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "amputacja obu podudzi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wózek",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "BA.32.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pietruszka Bogdan",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pietruszka to też słowo",
+      "count": 1
+    },
+    {
+      "text": "Orla 41",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski",
+      "count": 1
+    },
+    {
+      "text": "17-106",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Orla",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "liczba obejmuje wystąpienie w adresie",
+      "count": 2
+    },
+    {
+      "text": "04-O",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lupa elektroniczna z mową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pomoc ujawnia niepełnosprawność wzroku",
+      "count": 1
+    },
+    {
+      "text": "zwyrodnienie plamki żółtej obu oczu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "BA.34.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wróbel Natalia",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka",
+      "count": 1
+    },
+    {
+      "text": "Leny Wróbel",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "14.05.2018",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "data urodzenia dziecka",
+      "count": 1
+    },
+    {
+      "text": "ul. Brańska 112",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "orzeczenie o niepełnosprawności dziecka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "12-C",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny: całościowe zaburzenia rozwojowe",
+      "count": 1
+    },
+    {
+      "text": "komunikacji AAC",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "komunikacja wspomagająca",
+      "count": 1
+    },
+    {
+      "text": "autyzm dziecięcy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dziecko niemówiące",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "BA.35.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Grad Kazimierz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "grad to też słowo",
+      "count": 1
+    },
+    {
+      "text": "Hryniewicze Duże 17",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski",
+      "count": 1
+    },
+    {
+      "text": "umiarkowany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stopień w tabeli",
+      "count": 2
+    },
+    {
+      "text": "07-S",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny: choroby układu krążenia",
+      "count": 1
+    },
+    {
+      "text": "amputacja lewego podudzia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "powikłaniach cukrzycy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niewydolność serca",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "BA.36.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Maksymiuk Olga",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. 3 Maja 14 m. 2",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "ulica z liczebnikiem",
+      "count": 1
+    },
+    {
+      "text": "03-L",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny: słuch, mowa",
+      "count": 1
+    },
+    {
+      "text": "aparat wspomagający słyszenie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "BA.37.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bajko Mikołaj",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Łubin Kościelny 3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski",
+      "count": 1
+    },
+    {
+      "text": "17-120",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Brańsk",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "10-N",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "materacem przeciwodleżynowym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "stwardnienie zanikowe boczne",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leżący",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "aparat słuchowy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ł. Wróbel",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    },
+    {
+      "text": "PEG założony",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kazimierz Grad",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "gradobicia",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo podobne do nazwiska Grad",
+      "count": 1
+    },
+    {
+      "text": "Kinga Daniluk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    },
+    {
+      "text": "referent",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rodzina zgłosiła pogorszenie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pogorszenie stanu zdrowia wnioskodawcy",
+      "count": 1
+    }
+  ]
+}

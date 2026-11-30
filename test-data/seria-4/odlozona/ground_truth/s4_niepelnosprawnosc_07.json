@@ -1,0 +1,312 @@
+{
+  "id": "s4_niepelnosprawnosc_07",
+  "template": "niepelnosprawnosc",
+  "title": "Decyzja odmowna w sprawie świadczenia pielęgnacyjnego (skan z błędami OCR)",
+  "seed": null,
+  "traps": [
+    "błędy OCR w danych osoby (Gi1, litera l w PESEL) i w nazwach (Pornocy, adrninistracyjnego)",
+    "wyrazy dzielone na końcu wiersza (wnioskodaw-czyni, czynnoś-ciach)",
+    "nazwisko Gil (zwykłe słowo) w wielu przypadkach: Gil, Gi1, Agacie, Stefanią, Stefanii",
+    "karalność brata (odbywanie kary pozbawienia wolności) jako dana szczególna",
+    "nazwa zakładu karnego jako instytucja",
+    "adres wiejski bez ulicy, ta sama nazwa jako miejscowość",
+    "nazwa organu i miejscowości w wersalikach i w odmianie",
+    "nazwisko dwuczłonowe w podpisie"
+  ],
+  "entities": [
+    {
+      "text": "WÓJT GMINY LIPNICA MUROWANA",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gminny Ośrodek Pornocy Społecznej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "błąd OCR w nazwie",
+      "count": 1
+    },
+    {
+      "text": "32-724",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lipnica Murowana",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba gminy, też w adresie urzędu",
+      "count": 4
+    },
+    {
+      "text": "GOPS.ŚR.5230.19.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dz. U. z 2024 r. poz. 323",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agaty Gi1",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "błąd OCR: 1 zamiast l",
+      "count": 1
+    },
+    {
+      "text": "79022l42984",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "błąd OCR: litera l zamiast cyfry 1",
+      "count": 1
+    },
+    {
+      "text": "ASF938625",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rajbrot 233",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "32-725",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rajbrot",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "liczba obejmuje wystąpienie w adresie",
+      "count": 2
+    },
+    {
+      "text": "Stefanią Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "narzędnik",
+      "count": 2
+    },
+    {
+      "text": "Agacie Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "celownik",
+      "count": 1
+    },
+    {
+      "text": "53051165604",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agata Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Orzekania o Niepełnosprawności w Bochni",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "końcówka nazwy zespołu przełamanej w dwóch wierszach",
+      "count": 1
+    },
+    {
+      "text": "Stefanii Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "znacznego stopnia niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "10-N",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny",
+      "count": 1
+    },
+    {
+      "text": "03-L",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny: zaburzenia głosu, mowy",
+      "count": 1
+    },
+    {
+      "text": "stan po udarze niedokrwiennym mózgu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niedowładem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "afazję mieszaną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wymaga pomocy przy wszystkich",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny, fraza przełamana dalej z dzieleniem wyrazu",
+      "count": 1
+    },
+    {
+      "text": "karmiona przez PEG",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bochni",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba zespołu i pracodawcy",
+      "count": 2
+    },
+    {
+      "text": "Zakładzie Usług Komunalnych",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "referenta ds. księgowości",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Marek Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "brat",
+      "count": 1
+    },
+    {
+      "text": "odbywa karę pozbawienia wolności",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "Zakładzie Karnym w Tarnowie",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "nazwa zakładu karnego pośrednio ujawnia karalność brata (jak w pomoc-spoleczna_09)",
+      "count": 1
+    },
+    {
+      "text": "Gminny Ośrodek Pomocy Społecznej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lipnicy Murowanej",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Samorządowego Kolegium Odwoławczego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Nowym Sączu",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kierownik GOPS",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Urszula Bies-Jarząbek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    },
+    {
+      "text": "Katarzyna Pyrek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    },
+    {
+      "text": "14 685 10 22",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "telefon urzędu z numerem wewnętrznym",
+      "count": 1
+    },
+    {
+      "text": "Lipnica Murowana 54",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres GOPS",
+      "count": 1
+    },
+    {
+      "text": "Wójta Gminy Lipnica Murowana",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "id": "s4_pomoc-spoleczna_03",
+  "template": "pomoc-spoleczna",
+  "title": "Notatka pracownika socjalnego z wizyty (przepisana z odręcznych zapisków, skróty)",
+  "seed": null,
+  "traps": [
+    "kolejność „nazwisko imię” po skrócie „p.” („p. Wróbel Krystyna”)",
+    "forma żeńska nazwiska po mężu („p. Wróblowa”)",
+    "zdrobnienie imienia córki („Jola”) i nazwisko dwuczłonowe córki",
+    "telefon zapisany z łącznikami, rok urodzenia po „ur.”",
+    "skróty: ZOL, ŚDS, POZ, GKRPA obok danych osób",
+    "nazwisko lekarza będące zwykłym słowem (Lipa) i lipa jako zwykłe słowo",
+    "rozpoznania i opis stanu funkcjonalnego zapisane skrótowo"
+  ],
+  "entities": [
+    {
+      "text": "MOPR Lublin",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kunickiego 52",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres filii, ta sama ulica co adres osoby",
+      "count": 1
+    },
+    {
+      "text": "DPŚ-II.4010.6624.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "M. Osika",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik socjalny w funkcji, inicjał z nazwiskiem",
+      "count": 2
+    },
+    {
+      "text": "Wróbel Krystyna",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kolejność nazwisko imię",
+      "count": 1
+    },
+    {
+      "text": "1944",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "rok urodzenia",
+      "count": 1
+    },
+    {
+      "text": "Andrzej Wróbel",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "syn",
+      "count": 1
+    },
+    {
+      "text": "1972",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "rok urodzenia syna",
+      "count": 1
+    },
+    {
+      "text": "Lucyna Zaręba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sąsiadka",
+      "count": 1
+    },
+    {
+      "text": "ul. Kunickiego 88 m. 3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lublin",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Wróblowa",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "żeńska forma po mężu",
+      "count": 1
+    },
+    {
+      "text": "otępienie typu Alzheimera",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SPSK4",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "szpital kliniczny",
+      "count": 1
+    },
+    {
+      "text": "leżąca od ok. 3 mies.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "nietrzymanie moczu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "odleżyna okolicy krzyżowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Donepex 10 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Polpril",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Kwetaplex",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Andrzej",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię syna (liczone też w pełnym wystąpieniu)",
+      "count": 2
+    },
+    {
+      "text": "pije codziennie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nadużywanie alkoholu przypisane osobie",
+      "count": 1
+    },
+    {
+      "text": "leczeniu odwykowym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "2 870 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "emerytura",
+      "count": 1
+    },
+    {
+      "text": "Jolanta Wróbel-Nowicka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka, nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "Jola",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 1
+    },
+    {
+      "text": "Świdniku",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania córki",
+      "count": 1
+    },
+    {
+      "text": "603-118-274",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon z łącznikami",
+      "count": 1
+    },
+    {
+      "text": "Lipa",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz POZ, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Przychodnia „Na Bronowicach”",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lipa",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo w cytacie",
+      "count": 1
+    },
+    {
+      "text": "15 pkt",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik skali Barthel",
+      "count": 1
+    },
+    {
+      "text": "GKRPA",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Probostwo 15",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres punktu konsultacyjnego",
+      "count": 1
+    },
+    {
+      "text": "K. Sobczuk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik Działu Usług w funkcji",
+      "count": 1
+    },
+    {
+      "text": "starsza osoba leżąca, zależna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "opiekun nadużywa alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "procedury NK",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura Niebieskie Karty wobec rodziny",
+      "count": 1
+    },
+    {
+      "text": "kontakt słowny b. ograniczony",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "pampersy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wyrób medyczny ujawnia nietrzymanie moczu",
+      "count": 1
+    },
+    {
+      "text": "czuć alkohol",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan po alkoholu przypisany synowi",
+      "count": 1
+    },
+    {
+      "text": "dod. pielęgnacyjny",
+      "type": "BENEFIT",
+      "expect": "policy",
+      "note": "świadczenie ujawnia niezdolność do samodzielnej egzystencji",
+      "count": 1
+    },
+    {
+      "text": "zobowiązanie do leczenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie odwykowe syna",
+      "count": 1
+    },
+    {
+      "text": "MO",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "inicjały pracownika socjalnego (M. Osika)",
+      "count": 1
+    }
+  ]
+}

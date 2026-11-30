@@ -1,0 +1,375 @@
+{
+  "id": "s4_kadry-zdrowie_06",
+  "template": "kadry-zdrowie",
+  "title": "Zawiadomienie ZUS o skierowaniu na rehabilitację leczniczą z tabelą danych i notatką pracodawcy",
+  "seed": null,
+  "traps": [
+    "tabela markdown z danymi osoby i rozpoznaniem",
+    "kody ICD-10 (I21.4, E11) i leki z dawkami",
+    "patron w adresie inspektoratu ZUS (keep) i patron w nazwie szpitala (keep)",
+    "nazwa oddziału szpitala ujawniająca chorobę",
+    "dwa telefony w jednej komórce tabeli",
+    "zdrobnienie imienia w dopełniaczu (Zdziśka) i inicjały w notatce",
+    "nazwisko lekarki orzecznika Żuraw (nazwa ptaka)",
+    "miejscowość zamieszkania taka sama jak nazwa gminy płatnika"
+  ],
+  "entities": [
+    {
+      "text": "ZAKŁAD UBEZPIECZEŃ SPOŁECZNYCH",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddział w Lublinie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Inspektorat w Puławach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Piłsudskiego 37",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w adresie instytucji",
+      "count": 1
+    },
+    {
+      "text": "24-100",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Puławy",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "270000/OR/2026/4417",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zdzisław Bielecki",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "ul. Pożowska 14",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "24-130",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Końskowola",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania i nazwa gminy płatnika",
+      "count": 5
+    },
+    {
+      "text": "rehabilitację leczniczą w systemie stacjonarnym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "62022818272",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "28.02.1962",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "DSS705782",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "81 881 47 05",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon stacjonarny",
+      "count": 1
+    },
+    {
+      "text": "698 230 117",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "7168172115",
+      "type": "NIP_COMPANY",
+      "expect": "policy",
+      "note": "NIP urzędu gminy",
+      "count": 1
+    },
+    {
+      "text": "schorzenia układu krążenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "profil rehabilitacji",
+      "count": 1
+    },
+    {
+      "text": "I21.4",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "stan po zawale mięśnia sercowego bez uniesienia ST",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca typu 2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "E11",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "otyłość I stopnia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nadciśnienie tętnicze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ośrodek Rehabilitacyjny ZUS w Nałęczowie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "ul. Lipowa 8",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "24-150",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Nałęczów",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "21 1090 0206 2959 6258 5964 6159",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddział Kardiologii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nazwa oddziału ujawnia chorobę",
+      "count": 1
+    },
+    {
+      "text": "Szpitala Specjalistycznego im. Stefana Kardynała Wyszyńskiego w Lublinie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "ticagrelor",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "kwas acetylosalicylowy 75 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "atorwastatyna 80 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "metformina 1000 mg 2x dz.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Inspektorat ZUS w Puławach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "22 560 16 00",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Halina Żuraw",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz orzecznik; nazwisko to nazwa ptaka",
+      "count": 1
+    },
+    {
+      "text": "lekarz orzecznik ZUS",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "2250506",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer prawa wykonywania zawodu lekarza",
+      "count": 1
+    },
+    {
+      "text": "Monika Węgrzyn-Pałka",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kierownik referatu podpisujący z up. dyrektora w funkcji",
+      "count": 1
+    },
+    {
+      "text": "kierownik Referatu Prewencji i Rehabilitacji",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bieleckiego",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "kierowca autobusu szkolnego",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rehabilitacja ZUS",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Stanisław Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące zwykłym słowem",
+      "count": 1
+    },
+    {
+      "text": "607 118 402",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zdziśka",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "chodzi o serce po lipcu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "choroba opisana potocznie",
+      "count": 1
+    },
+    {
+      "text": "B.K.",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "inicjały autora notatki",
+      "count": 1
+    }
+  ]
+}

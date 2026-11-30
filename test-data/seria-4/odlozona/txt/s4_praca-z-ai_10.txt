@@ -1,0 +1,19 @@
+Extract the data from the application below into JSON. Keys: "wnioskodawca", "malzonek", "dzieci" (array), "adres", "kontakt", "zalaczniki", "uwagi_urzedu". Dates as YYYY-MM-DD. Where a field is empty, use null. Tekst jest skopiowany z PDF-a ze skanu, więc wiersze formularza się posklejały i są drobne błędy, popraw je w JSON-ie, ale napisz pod spodem, co poprawiłeś.
+
+WNIOSEK O PRZYZNANIE KARTY DUŻEJ RODZINY / DOPISANIE CZŁONKA RODZINY Urząd Miasta Olsztyna, Wydział Spraw Społecznych, Pl. Jana Pawła II 1, 10-101 Olsztyn
+CZĘŚĆ I. DANE WNIOSKODAWCY Imię (imiona): Tomasz Jakub Nazwisko: Wieczorek Data urodzenia: 30.06.1987 PESEL: 87063050795 Obywatelstwo: polskie Seria i numer dokumentu tożsamości: NJP397482 Stan cywilny: żonaty
+Adres zamieszkania: Miejscowość: Olsztyn Ulica: Pstrowskiego Nr domu: 21 Nr lokalu: 8 Kod pocztowy: 10-602 Telefon: 503 81l 240 Adres e-mail: t.wieczorek87@example.pl
+CZĘŚĆ II. CZŁONKOWIE RODZINY WIELODZIETNEJ
+1. Imię i nazwisko: Karolina Wieczorek-Ptak Stopień pokrewieństwa: małżonka Data urodzenia: 12.12.1992 PESEL: 92121230903 Dokument: CEH178991
+2. Imię i nazwisko: Bartosz Wieczorek Stopień pokrewieństwa: syn Data urodzenia: 16.08.2003 PESEL: 03281663014 Uczy się w szkole/uczelni do 25 r.ż.: TAK (Uniwersytet Warmińsko-Mazurski w Olsztynie, zaświadczenie z 02.10.2026)
+3. Imię i nazwisko: Nikola Wieczorek Stopień pokrewieństwa: córka Data urodzenia: 27.05.2019 PESEL: 19252724284
+4. Imię i nazwisko: Filip Wieczorek Stopień pokrewieństwa: syn Data urodzenia: 03.1O.2014 PESEL: 14300379458 Orzeczenie o umiarkowanym stopniu niepełnosprawności: TAK (Miejski Zespół do Spraw Orzekania o Niepełnosprawności w Olsztynie, nr MZON.430.1187.2026, ważne do 31.08.2028)
+CZĘŚĆ III. OŚWIADCZENIA Oświadczam, że... [pouczenie o odpowiedzialności karnej za złożenie fałszywego oświadczenia – art. 233 § 6 Kk] Data: 20.11.2026 Podpis: T. Wieczorek
+CZĘŚĆ IV. WYPEŁNIA URZĄD Data wpływu: 20.11.2026 Nr sprawy: SS-KDR.5240.733.2026 Przyjął: A. Ruta (st. insp.)
+
+Notatka ołówkiem na marginesie, przepisana z PDF:
+„Filip – sprawdzić z odpisem aktu urodzenia (USC Olsztyn 2862011/00/AU/2014), czy to na pewno ten sam dzień, bo na pierwszej stronie wniosku ktoś poprawiał długopisem. Chłopiec ma autyzm dziecięcy i padaczkę, chodzi do SOSW nr 1. Prosi o kartę dla Filipa bezterminowo (dziecko z orzeczeniem). Bartosz – pierwszy syn z poprzedniego związku, matka Iwona Sarnecka, ma pisemną zgodę. Rodzina korzysta z pomocy MOPS (asystent rodziny) – nie wpisywać do KDR.”
+
+Załączniki: odpis skrócony aktu urodzenia x3, zaświadczenie z uczelni, kopia orzeczenia, zdjęcia x5 (do wersji tradycyjnej).
+
+Remember: do not invent any values. If a date looks corrupted by OCR, keep the raw value in JSON and add a note in "uwagi_urzedu".

@@ -1,0 +1,402 @@
+{
+  "id": "s4_praca-z-ai_07",
+  "template": "praca-z-ai",
+  "title": "Polecenie do AI: notatka służbowa z przepisanych skrótami notatek z wizyty pracownika socjalnego",
+  "seed": null,
+  "traps": [
+    "notatki skrótami: odwrócony porządek nazwisko–imię, „p. K.”, inicjały kierownika JK",
+    "nazwisko Kos (zwykłe słowo) w wielu miejscach, zdrobnienie imienia wnuczki (Oliwia, Oliwka)",
+    "skrócone rozpoznania (cukrz. t. 2 insulinozal., nadciśn., podejrz. ADHD)",
+    "karalność ojca dziecka i zakład karny, rodzina zastępcza, wyznanie (SENSITIVE)",
+    "numer mieszkania sąsiada bez ulicy",
+    "szkoła dziecka, poradnia i placówka leczenia jako policy",
+    "sygnatura postanowienia sądu rodzinnego i znak sprawy MOPR"
+  ],
+  "entities": [
+    {
+      "text": "MOPR Gdańsk",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dział Pomocy Rodzinie – Filia Orunia",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "MOPR/DPR-4/5231/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Siennicka 7/3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "80-758",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gdańsk",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Kos Jadwiga",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "odwrócona kolejność nazwisko–imię",
+      "count": 1
+    },
+    {
+      "text": "05.03.1964",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "64030566349",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oliwia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "wnuczka",
+      "count": 1
+    },
+    {
+      "text": "Oliwka",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia wnuczki",
+      "count": 3
+    },
+    {
+      "text": "l. 7",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek dziecka",
+      "count": 1
+    },
+    {
+      "text": "SP 63",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "szkoła dziecka",
+      "count": 2
+    },
+    {
+      "text": "Magdalena Leszczyńska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "asystent rodziny",
+      "count": 1
+    },
+    {
+      "text": "rodz. zastępcza spokrewniona",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza",
+      "count": 1
+    },
+    {
+      "text": "III RNsm 412/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura postanowienia sądu rodzinnego",
+      "count": 1
+    },
+    {
+      "text": "Patrycja Kos",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka dziecka",
+      "count": 1
+    },
+    {
+      "text": "p. K.",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "inicjał nazwiska",
+      "count": 1
+    },
+    {
+      "text": "Marek Gwizdała",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec dziecka",
+      "count": 1
+    },
+    {
+      "text": "odbywa karę pozb. wol. 3 l.",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "ZK Sztum",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "zakład karny",
+      "count": 1
+    },
+    {
+      "text": "kradzież z włamaniem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przestępstwo",
+      "count": 1
+    },
+    {
+      "text": "koniec kary 2027",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "Kos",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, liczone też w pełnych nazwach",
+      "count": 6
+    },
+    {
+      "text": "cukrz. t. 2 insulinozal.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "skrót rozpoznania",
+      "count": 1
+    },
+    {
+      "text": "nadciśn.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "skrót rozpoznania",
+      "count": 1
+    },
+    {
+      "text": "wszczepienia endoprotezy biodra",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "chodzi o kuli",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "obniż. nastroju",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie śpi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw",
+      "count": 1
+    },
+    {
+      "text": "leczy się u psychiatry",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "CZP przy ul. Srebrniki",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "placówka leczenia",
+      "count": 1
+    },
+    {
+      "text": "escitalopram",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "PPP nr 2",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "poradnia dziecka",
+      "count": 1
+    },
+    {
+      "text": "podejrz. ADHD",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "trudności w koncentracji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "logopeda 1x/tydz.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "terapia dziecka",
+      "count": 1
+    },
+    {
+      "text": "2 310 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "emerytura",
+      "count": 1
+    },
+    {
+      "text": "świadcz. na pokrycie kosztów utrzym. dz. w rodz. zast.",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "świadczenie związane z pieczą zastępczą",
+      "count": 1
+    },
+    {
+      "text": "1 900 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "zaległość",
+      "count": 1
+    },
+    {
+      "text": "GPK",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "gminna spółka, wierzyciel",
+      "count": 2
+    },
+    {
+      "text": "Wiesław Kruczek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sąsiad",
+      "count": 1
+    },
+    {
+      "text": "m. 4",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "numer mieszkania sąsiada bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "509 336 120",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Banaś",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wychowawczyni, samo nazwisko",
+      "count": 1
+    },
+    {
+      "text": "JK",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "kierownik, inicjały",
+      "count": 1
+    },
+    {
+      "text": "PCPR",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Leszczyńska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "692 015 774",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Świadkiem Jehowy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "rozmowa o transfuzji",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "kontekst wyznania i ewentualnego zabiegu",
+      "count": 1
+    },
+    {
+      "text": "Renata Ołdakowska-Struk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pracownik socjalny",
+      "count": 1
+    },
+    {
+      "text": "wew. 214",
+      "type": "PHONE_EXT",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "schody ciężko",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "SR Gd-Płd",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "skrót sądu",
+      "count": 1
+    }
+  ]
+}

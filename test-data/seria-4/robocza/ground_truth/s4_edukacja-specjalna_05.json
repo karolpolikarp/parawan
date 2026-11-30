@@ -1,0 +1,291 @@
+{
+  "id": "s4_edukacja-specjalna_05",
+  "template": "edukacja-specjalna",
+  "title": "Notatka pedagoga szkolnego przepisana z zeszytu dyżurów, skróty i lista zadań",
+  "seed": null,
+  "traps": [
+    "notatka odręczna przepisana skrótami (wych., rozm., zgł., psych. szk.)",
+    "inicjał ucznia „O.” zamiast imienia",
+    "nazwiska pospolite Lis, Wrona, Kur, nazwisko Zawada jak nazwa wsi",
+    "zdrobnienia Kasia i Hania",
+    "karalność ojca i miejsce odbywania kary",
+    "wyznanie rodziny i jego skutek (brak religii)",
+    "zdrowie matki (lek) i podejrzenie samookaleczeń dziecka",
+    "lista zadań z polami [ ] i nazwiskami pracowników"
+  ],
+  "entities": [
+    {
+      "text": "SP nr 4 w Pruszkowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oskar Lis",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "9.12.2013",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "13320908873",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kaczmarczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko wychowawczyni po „p.”",
+      "count": 2
+    },
+    {
+      "text": "Dorota",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię w nawiasie",
+      "count": 1
+    },
+    {
+      "text": "O.",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "inicjał ucznia",
+      "count": 2
+    },
+    {
+      "text": "samookaleczenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "podejrzenie u konkretnego dziecka",
+      "count": 1
+    },
+    {
+      "text": "Katarzyna Lis",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kasia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 1
+    },
+    {
+      "text": "788 024 116",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oskara",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "Oskar",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "licznik obejmuje pełne imię i nazwisko",
+      "count": 2
+    },
+    {
+      "text": "Marek Lis",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "odbywa karę pozbawienia wolności",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "ZK w Płocku",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "zakład karny wskazuje miejsce pobytu osoby",
+      "count": 1
+    },
+    {
+      "text": "wyrok za kradzież z włamaniem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyn, za który skazano",
+      "count": 1
+    },
+    {
+      "text": "leczy się na depresję",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "escitalopram",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Biedronce przy ul. Bohaterów Warszawy",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "miejsce pracy matki",
+      "count": 1
+    },
+    {
+      "text": "Hania",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie, młodsza siostra",
+      "count": 1
+    },
+    {
+      "text": "Jadwigi Zawady",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko jak nazwa miejscowości",
+      "count": 1
+    },
+    {
+      "text": "ul. Lipowa 6",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Piastów",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość babci",
+      "count": 1
+    },
+    {
+      "text": "Świadkowie Jehowy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie rodziny",
+      "count": 1
+    },
+    {
+      "text": "nie chodzi na religię",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "pośrednio wyznanie",
+      "count": 1
+    },
+    {
+      "text": "M. Wrona",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inicjał i nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "PPP w Pruszkowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Działkowa 41",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zaburzeń emocj.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kierunek diagnozy, skrót",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy w Pruszkowie III Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Bochenek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wychowawca świetlicy",
+      "count": 1
+    },
+    {
+      "text": "nie zawsze jest co jeść w domu",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "sytuacja materialna rodziny",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Kur",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nauczyciel, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "MOPS Pruszków",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kraszewskiego 14A",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron ulicy w adresie instytucji",
+      "count": 1
+    },
+    {
+      "text": "Agata Stolarek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pedagog, autorka notatki",
+      "count": 1
+    },
+    {
+      "text": "kota",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "zadrapania",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obrażenia na przedramieniu dziecka (podejrzenie samookaleczeń)",
+      "count": 3
+    }
+  ]
+}

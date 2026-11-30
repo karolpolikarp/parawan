@@ -1,0 +1,381 @@
+{
+  "id": "s4_praca-z-ai_06",
+  "template": "praca-z-ai",
+  "title": "Polecenie do AI: tłumaczenie angielskiego maila pracodawcy o zezwoleniach na pracę i odpowiedź po angielsku",
+  "seed": null,
+  "traps": [
+    "mail po angielsku: daty urodzenia w formacie słownym i numerycznym, miejsce urodzenia za granicą",
+    "paszport filipiński i ukraiński (bez polskiej sumy kontrolnej), karta pobytu, PESEL nadany cudzoziemcowi",
+    "wieloczłonowe imię i nazwisko z partykułą (Maria Cristina Dela Cruz), nazwisko ukraińskie bez odmiany po „Pana”",
+    "ciąża i cukrzyca ciążowa, operacja kolana opisane po angielsku",
+    "wyznanie w notatce dla AI (SENSITIVE)",
+    "dane pracodawcy (spółka, NIP, rachunek, adres) jako policy obok danych pracowników",
+    "sygnatury spraw cudzoziemców w temacie maila i notatce"
+  ],
+  "entities": [
+    {
+      "text": "Kovalenko",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko po „Pana”/„Mr”, liczone też w pełnej nazwie",
+      "count": 7
+    },
+    {
+      "text": "Natalia Kozłowska-Brennan",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "HR pracodawcy",
+      "count": 2
+    },
+    {
+      "text": "n.kozlowska-brennan@nordpack-hr.example.com",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "imienny adres pracownicy firmy",
+      "count": 1
+    },
+    {
+      "text": "legalizacja.pracy@uw-warszawa.example.gov.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Piotr Zawisza",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "przełożony",
+      "count": 1
+    },
+    {
+      "text": "piotr.zawisza@nordpack.example.com",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dela Cruz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, liczone też w pełnej nazwie",
+      "count": 5
+    },
+    {
+      "text": "WSC-II-P.6151.48803.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "WSC-II-P.6151.49117.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "NordPack Logistics Sp. z o.o.",
+      "type": "COMPANY",
+      "expect": "policy",
+      "note": "pracodawca",
+      "count": 2
+    },
+    {
+      "text": "397-926-22-41",
+      "type": "NIP_COMPANY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Annopol 22",
+      "type": "COMPANY_ADDRESS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "03-236",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod pocztowy spółki",
+      "count": 1
+    },
+    {
+      "text": "Maria Cristina Dela Cruz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dwa imiona i nazwisko z partykułą",
+      "count": 1
+    },
+    {
+      "text": "14 February 1991",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "data słownie po angielsku",
+      "count": 1
+    },
+    {
+      "text": "Cebu City",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia",
+      "count": 1
+    },
+    {
+      "text": "P4471902B",
+      "type": "PASSPORT",
+      "expect": "mask",
+      "note": "paszport filipiński",
+      "count": 1
+    },
+    {
+      "text": "RF2045831",
+      "type": "RESIDENCE_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "30.06.2027",
+      "type": "DATE",
+      "expect": "policy",
+      "note": "ważność karty pobytu",
+      "count": 1
+    },
+    {
+      "text": "ul. Kondratowicza 18 m. 112",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "03-242",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "she is pregnant",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ciąża",
+      "count": 1
+    },
+    {
+      "text": "due date in May 2027",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "termin porodu",
+      "count": 1
+    },
+    {
+      "text": "Zawisza",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "gestational diabetes",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "cukrzyca ciążowa",
+      "count": 1
+    },
+    {
+      "text": "Oleksandr Kovalenko",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "08.04.1994",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "94040857872",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL nadany na podstawie specustawy",
+      "count": 1
+    },
+    {
+      "text": "FT 381904",
+      "type": "PASSPORT",
+      "expect": "mask",
+      "note": "paszport ukraiński",
+      "count": 1
+    },
+    {
+      "text": "ul. Bartnicza 4/27",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "03-358",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "on sick leave",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zwolnienie lekarskie",
+      "count": 1
+    },
+    {
+      "text": "knee surgery",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "anterior cruciate ligament reconstruction",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "+48 579 204 661",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mcdelacruz91@example.com",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "+48 731 088 215",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PLN 6,200 gross",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "wynagrodzenie na stanowisku",
+      "count": 1
+    },
+    {
+      "text": "PL 33 3468 1451 3840 1916 1461 0033",
+      "type": "IBAN_COMPANY",
+      "expect": "policy",
+      "note": "rachunek pracodawcy",
+      "count": 1
+    },
+    {
+      "text": "+48 512 640 387",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "komórka pracownicy HR",
+      "count": 1
+    },
+    {
+      "text": "HR Business Partner",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wydział Spraw Cudzoziemców Mazowieckiego Urzędu Wojewódzkiego w Warszawie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddział Legalizacji Pracy",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Marszałkowska 3/5",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "00-624",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "WSC-II-S.6151.22604.2025",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wyznanie prawosławne",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "04 1766 6196 3451 4506 1231 0077",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "rachunek pracownika",
+      "count": 1
+    },
+    {
+      "text": "ciąża",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "w poleceniu, ogólnie o przesłance, ale dotyczy konkretnej pracownicy",
+      "count": 1
+    },
+    {
+      "text": "Warszawa",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 4
+    },
+    {
+      "text": "ISCO 9333",
+      "type": "CODE",
+      "expect": "keep",
+      "note": "kod zawodu",
+      "count": 1
+    },
+    {
+      "text": "warehouse operative",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "stanowisko",
+      "count": 1
+    }
+  ]
+}

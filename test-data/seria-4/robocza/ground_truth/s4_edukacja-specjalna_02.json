@@ -1,0 +1,317 @@
+{
+  "id": "s4_edukacja-specjalna_02",
+  "template": "edukacja-specjalna",
+  "title": "Orzeczenie o potrzebie kształcenia specjalnego ze względu na niepełnosprawność ruchową",
+  "seed": null,
+  "traps": [
+    "formularz z dwukropkami (Imię i nazwisko, PESEL, Adres)",
+    "adres osoby we wsi bez ulicy obok adresu szkoły w tej samej wsi",
+    "wspólny kod pocztowy osoby, szkoły i poradni",
+    "nazwiska pospolite (Kruk, Sokół, Kapusta, Sowa) i dwuczłonowe z tym samym członem co dziecko",
+    "zdrobnienie Zuzia",
+    "nazwa leku i choroby rzadkiej, patron w nazwie szkoły"
+  ],
+  "entities": [
+    {
+      "text": "Poradnia Psychologiczno-Pedagogiczna w Łapach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Cmentarna 3",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "85 715 22 64",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "18-100",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "wspólny kod pocztowy osoby, szkoły i poradni",
+      "count": 5
+    },
+    {
+      "text": "Łapy",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "poczta adresu osoby i siedziby",
+      "count": 5
+    },
+    {
+      "text": "ZO.4212.47.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "Prawo oświatowe",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Andrzej Sokół",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor poradni, przewodniczący zespołu",
+      "count": 2
+    },
+    {
+      "text": "Joanna Kapusta",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "psycholog, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "Wioletta Tomaszewska-Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pedagog, człon nazwiska jak u dziecka",
+      "count": 1
+    },
+    {
+      "text": "Dariusz Wróblewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz w składzie zespołu",
+      "count": 1
+    },
+    {
+      "text": "Paulina Ignaciuk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "fizjoterapeutka",
+      "count": 1
+    },
+    {
+      "text": "Ewelina Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "88112309642",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Płonka Kościelna 18A",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres we wsi bez ulicy",
+      "count": 3
+    },
+    {
+      "text": "503-118-940",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon z łącznikami",
+      "count": 1
+    },
+    {
+      "text": "Zuzanna Maria Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dwa imiona",
+      "count": 1
+    },
+    {
+      "text": "2 lipca 2016",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Białystok",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia",
+      "count": 1
+    },
+    {
+      "text": "16270207487",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec",
+      "count": 1
+    },
+    {
+      "text": "Szkoła Podstawowa im. Jana Pawła II w Płonce Kościelnej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szkoły",
+      "count": 1
+    },
+    {
+      "text": "Płonka Kościelna 1",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres szkoły w tej samej wsi",
+      "count": 1
+    },
+    {
+      "text": "niepełnosprawność ruchową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "podstawa orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "Zuzia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 1
+    },
+    {
+      "text": "rdzeniowy zanik mięśni typu 2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SMA2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "skrót choroby",
+      "count": 1
+    },
+    {
+      "text": "nusinersen",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Uniwersyteckim Dziecięcym Szpitalu Klinicznym w Białymstoku",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "risdiplamem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Porusza się na wózku inwalidzkim",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "skoliozę nerwowo-mięśniową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "gorset typu Chêneau",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zaopatrzenie ortopedyczne, eponim",
+      "count": 1
+    },
+    {
+      "text": "Siła chwytu jest osłabiona",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "Rozwój intelektualny w normie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania psychologicznego",
+      "count": 1
+    },
+    {
+      "text": "Skalą Inteligencji Wechslera dla Dzieci",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "nazwa narzędzia diagnostycznego, eponim",
+      "count": 1
+    },
+    {
+      "text": "Halina Sowa",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wychowawczyni, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "rehabilitacji ruchowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecenie dla dziecka",
+      "count": 1
+    },
+    {
+      "text": "Podlaskiego Kuratora Oświaty",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zespół Orzekający",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Zespołu Orzekającego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Ministra Edukacji Narodowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "organ w podstawie prawnej",
+      "count": 1
+    },
+    {
+      "text": "CKE",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "skrót Centralnej Komisji Egzaminacyjnej",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,410 @@
+{
+  "id": "s4_kadry-zdrowie_07",
+  "template": "kadry-zdrowie",
+  "title": "Zestawienie absencji chorobowych wydziału z tabelą i uwagami kadr",
+  "seed": null,
+  "traps": [
+    "tabela markdown z PESEL-ami i danymi o zdrowiu w kolumnach „Kod ZLA” i „Uwagi”",
+    "spłaszczony wiersz tabeli bez separatorów",
+    "pojedyncze litery kodów ZLA (A, B) jako dane o zdrowiu",
+    "nazwiska będące zwykłymi słowami: Lis, Szewc, Piątek (obok słowa „piątek”), Głąb, Rydz",
+    "nazwisko Lis w bierniku (Lisa) i inicjał nazwiska z imieniem",
+    "nazwa poradni uzależnień jako dana o zdrowiu",
+    "dane matki pracownicy z adresem w komórce tabeli",
+    "dane agregowane wydziału (policy)"
+  ],
+  "entities": [
+    {
+      "text": "Urząd Miasta Rzeszowa",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "OK-II.0141.9.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rzeszów",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Naczelnik Wydziału Gospodarki Komunalnej",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Paweł Lis",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące zwykłym słowem",
+      "count": 1
+    },
+    {
+      "text": "75091739614",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "inspektor ds. utrzymania zieleni",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "szpital MSWiA",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "hospitalizacja",
+      "count": 1
+    },
+    {
+      "text": "operacja przepukliny pachwinowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Natalia Wójcik-Ptak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "93121227461",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "podinspektor ds. targowisk",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "B",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod literowy ZLA (ciąża) w komórce tabeli",
+      "count": 1
+    },
+    {
+      "text": "ciąża",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "termin porodu 12.2026",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Magdalena Stępień",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "86081941885",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "główny specjalista ds. oświetlenia",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "po udarze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "choroba matki",
+      "count": 1
+    },
+    {
+      "text": "Helena Stępień",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka pracownicy",
+      "count": 1
+    },
+    {
+      "text": "ul. Słocińska 41",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zbigniew Kowalczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "71062561930",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "A",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod literowy ZLA (alkohol) w tabeli i w uwagach",
+      "count": 3
+    },
+    {
+      "text": "nadużyciem alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Klaudia Szewc",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące zwykłym słowem",
+      "count": 1
+    },
+    {
+      "text": "99100356825",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "oddział dzienny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zaburzeń odżywiania",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "anoreksja",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jarosław Owczarek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "83041135632",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "inspektor ds. drogownictwa",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "skręcenie stawu skokowego lewego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "4/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer protokołu powypadkowego",
+      "count": 1
+    },
+    {
+      "text": "Sebastian Piątek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące zwykłym słowem, w spłaszczonym wierszu",
+      "count": 1
+    },
+    {
+      "text": "01240643318",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL z 2001 r. (miesiąc +20)",
+      "count": 1
+    },
+    {
+      "text": "angina ropna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "92 dni zwolnienia ciążowego",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "dane zbiorcze, ale wskazują jedną osobę",
+      "count": 1
+    },
+    {
+      "text": "Lisa",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko Lis w bierniku",
+      "count": 1
+    },
+    {
+      "text": "ZUS Oddział w Rzeszowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kowalczyka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Poradni Terapii Uzależnienia od Alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie uzależnienia",
+      "count": 1
+    },
+    {
+      "text": "ul. Kochanowskiego",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "ulica poradni, patron",
+      "count": 1
+    },
+    {
+      "text": "Hanna Głąb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące zwykłym słowem",
+      "count": 1
+    },
+    {
+      "text": "Klaudia S.",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "imię z inicjałem nazwiska",
+      "count": 1
+    },
+    {
+      "text": "piątek",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "dzień tygodnia, nie nazwisko Piątek",
+      "count": 1
+    },
+    {
+      "text": "Agata Rydz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące zwykłym słowem",
+      "count": 1
+    },
+    {
+      "text": "17 875 42 19",
+      "type": "PHONE",
+      "expect": "policy",
+      "note": "służbowy telefon urzędniczki",
+      "count": 1
+    },
+    {
+      "text": "a.rydz@erzeszow.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "służbowy e-mail imienny",
+      "count": 1
+    },
+    {
+      "text": "Dorota Mazur-Kołodziej",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor wydziału podpisujący z up. prezydenta w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Dyrektor Wydziału Kadr i Płac",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "L4",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "fakt zwolnienia lekarskiego",
+      "count": 1
+    },
+    {
+      "text": "po porodzie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ujawnia ciążę pracownicy z poz. 2",
+      "count": 1
+    },
+    {
+      "text": "Wydział Kadr i Płac",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wydziale Gospodarki Komunalnej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

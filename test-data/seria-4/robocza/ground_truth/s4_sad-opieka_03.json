@@ -1,0 +1,409 @@
+{
+  "id": "s4_sad-opieka_03",
+  "template": "sad-opieka",
+  "title": "Protokół posiedzenia GKRPA z tabelą osób wezwanych i notatką odręczną",
+  "seed": null,
+  "traps": [
+    "tabela markdown z danymi trzech osób, datami urodzenia w formacie d.mm.rrrr i adresami wiejskimi",
+    "nazwisko będące zwykłym słowem w kilku formach (Mróz, Mroza, Mrozu, p. Mróz)",
+    "nazwiska-słowa członków komisji i biegłych (Bąk, Kuc, Śliwa, Kłos, Baran)",
+    "inicjały w notatce odręcznej (H.M., B.M.) i skróty („uzal.”, „psych.”, „17 l.”)",
+    "ten sam kod pocztowy dla urzędu i mieszkańców gminy",
+    "uzależnienie od alkoholu, narkotyki i choroba przypisane osobom",
+    "procedura „Niebieskie Karty” wobec konkretnej rodziny"
+  ],
+  "entities": [
+    {
+      "text": "Gminna Komisja Rozwiązywania Problemów Alkoholowych w Czarnej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Urząd Gminy Czarna",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Czarna 260",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres urzędu",
+      "count": 1
+    },
+    {
+      "text": "39-215",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod dla urzędu i dla adresów osób",
+      "count": 3
+    },
+    {
+      "text": "Czarna",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "gmina i miejscowość z adresów osób",
+      "count": 5
+    },
+    {
+      "text": "GKRPA.8520.14.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jolanta Bąk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "przewodnicząca komisji",
+      "count": 2
+    },
+    {
+      "text": "Stefan Kuc",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "członek komisji",
+      "count": 1
+    },
+    {
+      "text": "Iwona Śliwa",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sekretarz komisji",
+      "count": 2
+    },
+    {
+      "text": "Henryk Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "9.01.1975",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Golemki 58",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "Bożena Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "żona, zgłaszająca",
+      "count": 1
+    },
+    {
+      "text": "Zenon Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "14.06.1968",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Żukowa 112",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "Posterunek Policji w Czarnej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Krzysztof Nowicki",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "2.12.1991",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Ogrodowa 5",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "39-200",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dębica",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Danuta Nowicka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka",
+      "count": 1
+    },
+    {
+      "text": "pije codziennie od ok. 3 lat",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nadużywanie alkoholu przypisane osobie",
+      "count": 1
+    },
+    {
+      "text": "ciągi kilkudniowe",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "picie ciągami",
+      "count": 1
+    },
+    {
+      "text": "wszczęta procedura „Niebieskie Karty”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura przemocy domowej wobec rodziny",
+      "count": 1
+    },
+    {
+      "text": "zapalenia trzustki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "p. Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko z „p.”",
+      "count": 1
+    },
+    {
+      "text": "Mrozu",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "gołe nazwisko w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Henryka Mroza",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "uzależnienia od alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "skierowanie na badanie konkretnej osoby",
+      "count": 1
+    },
+    {
+      "text": "art. 25 ustawy z dnia 26 października 1982 r. o wychowaniu w trzeźwości i przeciwdziałaniu alkoholizmowi",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "H.M.",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mowa bełkotliwa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw nietrzeźwości",
+      "count": 1
+    },
+    {
+      "text": "B.M.",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "p. Kuc",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko z „p.”",
+      "count": 1
+    },
+    {
+      "text": "698 120 553",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mazurkiewicz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "biegły psychiatra, samo nazwisko po „dr”",
+      "count": 1
+    },
+    {
+      "text": "Kłos",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "biegła psycholog, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "używa amfetaminy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "używanie narkotyków",
+      "count": 1
+    },
+    {
+      "text": "pije alkohol w weekendy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Terapii Uzależnienia i Współuzależnienia od Alkoholu w Dębicy",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zenona Barana",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "GOPS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "odmawia leczenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie uzależnienia, tabela",
+      "count": 1
+    },
+    {
+      "text": "zgoda na terapię",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie uzależnienia, tabela",
+      "count": 1
+    },
+    {
+      "text": "dwukrotna interwencja Policji",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "interwencje domowe wobec rodziny",
+      "count": 1
+    },
+    {
+      "text": "Rzeszowie",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce leczenia",
+      "count": 1
+    },
+    {
+      "text": "od picia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "przyczyna choroby",
+      "count": 1
+    },
+    {
+      "text": "nie widział trzeźwego od tygodnia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nadużywanie alkoholu opisowo",
+      "count": 1
+    },
+    {
+      "text": "przyszedł po spożyciu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nietrzeźwość",
+      "count": 1
+    },
+    {
+      "text": "zapach alk.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw nietrzeźwości",
+      "count": 1
+    },
+    {
+      "text": "17 l.",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek syna",
+      "count": 1
+    },
+    {
+      "text": "12 l.",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek córki",
+      "count": 1
+    },
+    {
+      "text": "zgodę na leczenie w trybie dobrowolnym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie uzależnienia",
+      "count": 1
+    },
+    {
+      "text": "interwencji domowej",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "interwencja Policji w rodzinie",
+      "count": 1
+    }
+  ]
+}

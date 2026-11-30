@@ -1,0 +1,325 @@
+{
+  "id": "s4_kadry-zdrowie_03",
+  "template": "kadry-zdrowie",
+  "title": "Protokół ustalenia okoliczności i przyczyn wypadku przy pracy",
+  "seed": null,
+  "traps": [
+    "nazwiska będące nazwami zwierząt i roślin: Kruk, Sowa, Dzik, Gil, Bażant, Pietruszka",
+    "nazwisko Dzik w celowniku (Dzikowi) i zdrobnienie imienia (Heniek) w zeznaniu świadka",
+    "kod pocztowy wspólny dla poszkodowanego i pracodawcy",
+    "eponim w nazwie środka (szyna Kramera) i patron w nazwie szpitala",
+    "wynik badania trzeźwości (policy)",
+    "miejsce urodzenia (policy)",
+    "obrażenia i leczenie w liście punktowanej"
+  ],
+  "entities": [
+    {
+      "text": "3/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer protokołu",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące nazwą ptaka",
+      "count": 2
+    },
+    {
+      "text": "inspektor ds. bhp",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Teresa Sowa",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko będące nazwą ptaka",
+      "count": 2
+    },
+    {
+      "text": "społeczny inspektor pracy",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Henryk Pietruszka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "poszkodowany, też w podpisie",
+      "count": 2
+    },
+    {
+      "text": "9 maja 1968",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kolnie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia",
+      "count": 1
+    },
+    {
+      "text": "68050923533",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Podgórze 17",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres bez „ul.”",
+      "count": 1
+    },
+    {
+      "text": "18-400",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod dla poszkodowanego i pracodawcy",
+      "count": 2
+    },
+    {
+      "text": "Łomża",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "BGP766157",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "konserwatora obiektów sportowych",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Miejski Ośrodek Sportu i Rekreacji w Łomży",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "pracodawca",
+      "count": 1
+    },
+    {
+      "text": "ul. Zjazd 22",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "7188970127",
+      "type": "NIP_COMPANY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "813565767",
+      "type": "REGON_COMPANY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kierownik Pływalni Miejskiej",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kamil Dzik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dzikowi",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko w celowniku w zeznaniu",
+      "count": 1
+    },
+    {
+      "text": "Pływalnia Miejska „Wodny Park”",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mateusz Dudek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "świadek",
+      "count": 2
+    },
+    {
+      "text": "Weronika Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ratowniczka",
+      "count": 1
+    },
+    {
+      "text": "unieruchomienie ręki szyną Kramera",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pierwsza pomoc, eponim",
+      "count": 1
+    },
+    {
+      "text": "Szpitala Wojewódzkiego im. Kardynała Stefana Wyszyńskiego w Łomży",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "Paweł Ostrowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz SOR",
+      "count": 1
+    },
+    {
+      "text": "6259526",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer prawa wykonywania zawodu lekarza",
+      "count": 1
+    },
+    {
+      "text": "złamanie dalszej nasady kości promieniowej prawej z przemieszczeniem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "stłuczenie odcinka lędźwiowego kręgosłupa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "otarcie naskórka okolicy łokcia prawego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "repozycja zamknięta w znieczuleniu miejscowym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "opatrunek gipsowy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niezdolny do pracy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zabiegu operacyjnego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "0,00 mg/l",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wynik badania trzeźwości",
+      "count": 1
+    },
+    {
+      "text": "nie był pod wpływem alkoholu ani środków odurzających",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "501 772 418",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon świadka",
+      "count": 1
+    },
+    {
+      "text": "Heniek",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia poszkodowanego",
+      "count": 1
+    },
+    {
+      "text": "Dyrektor MOSiR w Łomży",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Bażant",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor zatwierdzający protokół w funkcji; nazwisko to nazwa ptaka",
+      "count": 1
+    },
+    {
+      "text": "ZUS Inspektorat w Łomży",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Łomży",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce wypadku i siedziba instytucji; licznik obejmuje nazwy instytucji",
+      "count": 5
+    },
+    {
+      "text": "Zespół Ratownictwa Medycznego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,383 @@
+{
+  "id": "s4_niepelnosprawnosc_05",
+  "template": "niepelnosprawnosc",
+  "title": "Wątek e-mail w sprawie likwidacji barier architektonicznych z kosztorysem i wiadomością po angielsku",
+  "seed": null,
+  "traps": [
+    "nazwisko Lato i słowo „lato” w zdaniu o terminie prac",
+    "odmiana nazwiska Lato (Laty) i imię samo w tekście angielskim",
+    "nagłówki wklejonych maili z adresami osób i adresami funkcyjnymi urzędu",
+    "fragment po angielsku z danymi o zdrowiu (wheelchair, pressure sores)",
+    "kosztorys wklejony z PDF jako tabela z tabulatorami",
+    "firma jednoosobowa z imieniem i nazwiskiem właściciela i jego NIP",
+    "numer księgi wieczystej nieruchomości osoby",
+    "zagraniczny numer telefonu",
+    "osiedle z patronem w adresie wykonawcy"
+  ],
+  "entities": [
+    {
+      "text": "Marta Szymczak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 2
+    },
+    {
+      "text": "m.szymczak@pcpr-poznan.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "policy",
+      "note": "służbowy adres urzędniczki z nazwiskiem (jak w pomoc-spoleczna_05)",
+      "count": 1
+    },
+    {
+      "text": "bariery@pcpr-poznan.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "adres funkcyjny",
+      "count": 3
+    },
+    {
+      "text": "rehabilitacja@pcpr-poznan.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "adres funkcyjny",
+      "count": 1
+    },
+    {
+      "text": "T. Lato",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "w temacie maila",
+      "count": 2
+    },
+    {
+      "text": "Skórzewo",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "BA/2026/093",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Tadeusza Laty",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "Tadeusz Lato",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 4
+    },
+    {
+      "text": "Tadeusz",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię w tekście angielskim; liczba obejmuje wystąpienia w pełnym nazwisku",
+      "count": 5
+    },
+    {
+      "text": "75040403133",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Polna 3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "60-185",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "512 640 097",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "znaczny stopień",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stopień niepełnosprawności",
+      "count": 1
+    },
+    {
+      "text": "05-R",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny",
+      "count": 1
+    },
+    {
+      "text": "Powiatowy Zespół do Spraw Orzekania o Niepełnosprawności w Poznaniu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "paraplegia po urazie rdzenia kręgowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Th10",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "poziom uszkodzenia rdzenia",
+      "count": 1
+    },
+    {
+      "text": "wózku aktywnym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cewnika zewnętrznego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nawracające zakażenia układu moczowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PO1P/17431517/3",
+      "type": "LAND_REGISTER",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ireny Laty",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka",
+      "count": 1
+    },
+    {
+      "text": "Remonty Bez Barier Kamil Nowicki",
+      "type": "JDG_NAME",
+      "expect": "mask",
+      "note": "firma jednoosobowa z imieniem i nazwiskiem",
+      "count": 1
+    },
+    {
+      "text": "955-381-72-14",
+      "type": "NIP_PERSON",
+      "expect": "mask",
+      "note": "NIP właściciela JDG",
+      "count": 1
+    },
+    {
+      "text": "os. Bohaterów II Wojny Światowej 12/40",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "adres działalności JDG",
+      "count": 1
+    },
+    {
+      "text": "61-381",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod adresu działalności JDG",
+      "count": 1
+    },
+    {
+      "text": "Poznań",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "16 754,00",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "wartość kosztorysu",
+      "count": 1
+    },
+    {
+      "text": "lato",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo, termin prac",
+      "count": 1
+    },
+    {
+      "text": "specjalista pracy socjalnej",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Powiatowe Centrum Pomocy Rodzinie w Poznaniu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poznaniu",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "w nazwach instytucji",
+      "count": 2
+    },
+    {
+      "text": "ul. Jackowskiego 18",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "60-509",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Byrne",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "siostra, nazwisko obce",
+      "count": 2
+    },
+    {
+      "text": "aga.byrne@mail.example.ie",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dublin",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "in a wheelchair",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "po angielsku",
+      "count": 1
+    },
+    {
+      "text": "can't use the bathtub",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "po angielsku, stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "pressure sores",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "po angielsku, odleżyny",
+      "count": 1
+    },
+    {
+      "text": "Irena",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię matki",
+      "count": 1
+    },
+    {
+      "text": "+353 87 412 9036",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "numer irlandzki",
+      "count": 1
+    },
+    {
+      "text": "tadek.lato75@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pawła Gromka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz",
+      "count": 1
+    },
+    {
+      "text": "Wielkopolskiego Centrum Rehabilitacji",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "74 1092 3797 4096 3366 6157 3866",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mam rehabilitację",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "samodzielnie przesiada się z wózka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "shower at the rehab centre",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "po angielsku, rehabilitacja",
+      "count": 1
+    },
+    {
+      "text": "is 79",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "wiek matki po angielsku",
+      "count": 1
+    }
+  ]
+}

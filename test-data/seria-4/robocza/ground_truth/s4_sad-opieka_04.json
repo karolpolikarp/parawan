@@ -1,0 +1,417 @@
+{
+  "id": "s4_sad-opieka_04",
+  "template": "sad-opieka",
+  "title": "Formularz Niebieska Karta – A z tabelą domowników i wklejonym mailem dzielnicowego",
+  "seed": null,
+  "traps": [
+    "spłaszczone wiersze formularza: kilka pól z etykietami w jednej linii",
+    "tabela z tabulatorami z PESEL-ami dzieci i pustym polem „—”",
+    "nazwisko w formach potocznych (Dziedzicowa, Dziedzicowie) i z „Pani”",
+    "samo imię w narzędniku i dopełniaczu (Eweliną, Igora), „Pani Ewelina”",
+    "skrót ulicy bez „ul.” w mailu („na Kawiary”) i osiedle w miejscowniku",
+    "telefon służbowy i e-mail zespołu do zachowania obok prywatnego telefonu i służbowego e-maila policjanta",
+    "obrażenia, ciąża, nietrzeźwość i autyzm dziecka jako dane o zdrowiu",
+    "patron w nazwie ulicy urzędu (Chrobrego) i nazwa szpitala (Pomnik Chrztu Polski)"
+  ],
+  "entities": [
+    {
+      "text": "KOMENDA POWIATOWA POLICJI W GNIEŹNIE",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Lecha 15",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "62-200",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod dla urzędów i osoby",
+      "count": 3
+    },
+    {
+      "text": "Gniezno",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba urzędów i miejscowość osób",
+      "count": 5
+    },
+    {
+      "text": "KPP-Pr-5562/431/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zespołu Interdyscyplinarnego w Gnieźnie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Miejski Ośrodek Pomocy Społecznej w Gnieźnie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Chrobrego 13",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w nazwie ulicy urzędu",
+      "count": 1
+    },
+    {
+      "text": "112/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer Niebieskiej Karty",
+      "count": 2
+    },
+    {
+      "text": "ul. Kawiary 8/12",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Ewelina Dziedzic",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "osoba doznająca przemocy",
+      "count": 1
+    },
+    {
+      "text": "90071246542",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "12.07.1990",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "731 004 829",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Damian Dziedzic",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "osoba stosująca przemoc",
+      "count": 1
+    },
+    {
+      "text": "87120152093",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nietrzeźwy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan nietrzeźwości osoby",
+      "count": 1
+    },
+    {
+      "text": "0,82 mg/l",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania alkomatem",
+      "count": 1
+    },
+    {
+      "text": "Oliwia Dziedzic",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "15230526703",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "Igor Dziedzic",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "19302807712",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "Grażyna Pawlak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "babcia",
+      "count": 1
+    },
+    {
+      "text": "os. Jagiellońskie 41/3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pani Dziedzic",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zaczerwienienie szyi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obrażenia",
+      "count": 1
+    },
+    {
+      "text": "zasinienie lewego przedramienia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obrażenia",
+      "count": 1
+    },
+    {
+      "text": "Fabryce Okien „Drewbud” sp. z o.o.",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "były pracodawca",
+      "count": 1
+    },
+    {
+      "text": "Pani Ewelina",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "22. tygodniu ciąży",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ciąża",
+      "count": 1
+    },
+    {
+      "text": "PDOZ KPP w Gnieźnie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 15a ustawy o Policji",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kamil Rybak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dzielnicowy",
+      "count": 3
+    },
+    {
+      "text": "dzielnicowy rejonu nr 6",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "47 771 22 60",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "telefon służbowy",
+      "count": 1
+    },
+    {
+      "text": "kamil.rybak@gniezno.kpp.example.gov.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "imienny e-mail służbowy",
+      "count": 1
+    },
+    {
+      "text": "zespol.interdyscyplinarny@mops-gniezno.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dziedzicowie",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko rodziny w liczbie mnogiej",
+      "count": 1
+    },
+    {
+      "text": "na Kawiary",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "ulica osoby bez „ul.”",
+      "count": 1
+    },
+    {
+      "text": "w sprawie z art. 207 § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "dane o czynie zabronionym (art. 10 RODO)",
+      "count": 1
+    },
+    {
+      "text": "Dziedzicowa",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "forma potoczna nazwiska żony",
+      "count": 1
+    },
+    {
+      "text": "Szpitalu Pomnik Chrztu Polski",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "stłuczenie przedramienia lewego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "powierzchowny uraz szyi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ciąża bez zagrożeń",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "MOPS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Eweliną",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię w narzędniku",
+      "count": 1
+    },
+    {
+      "text": "p. Pawlak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "osiedlu Jagiellońskim",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "osiedle zamieszkania babci",
+      "count": 1
+    },
+    {
+      "text": "Igora",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię dziecka w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "w spektrum autyzmu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "7 lat",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek dziecka",
+      "count": 1
+    },
+    {
+      "text": "pod wpływem alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nietrzeźwość sprawcy",
+      "count": 1
+    },
+    {
+      "text": "wytrzeźwiał",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nietrzeźwość sprawcy",
+      "count": 1
+    },
+    {
+      "text": "od nocy nie chce mówić",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw u dziecka",
+      "count": 1
+    },
+    {
+      "text": "nakaz natychmiastowego opuszczenia wspólnie zajmowanego mieszkania",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "środek wobec osoby stosującej przemoc",
+      "count": 1
+    },
+    {
+      "text": "sierż. szt.",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "stopień policyjny",
+      "count": 2
+    }
+  ]
+}

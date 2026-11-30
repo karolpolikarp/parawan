@@ -1,0 +1,28 @@
+Na podstawie tabeli poniżej przygotuj plan zajęć terapeutycznych na grudzień dla dwóch grup (poniedziałek–piątek, 8:00–15:00). Uwzględnij przeciwwskazania z kolumny „Uwagi”, np. kto nie może brać udziału w zajęciach ruchowych albo w kuchni. Grupę A prowadzi Ewelina, grupę B Marcin. Format: tabela markdown, a pod nią lista uczestników, którzy w danym tygodniu mają wizytę u psychiatry (wtedy wypadają z zajęć po południu).
+
+Tabela jest z naszego arkusza, wkleiłam tylko potrzebne kolumny:
+
+| Lp. | Uczestnik | PESEL | Rozpoznanie (zaświadczenie lekarskie) | Leki stałe | Opiekun / kontakt | Uwagi |
+|---|---|---|---|---|---|---|
+| 1 | Tadeusz Wilk | 55072155774 | schizofrenia paranoidalna (F20.0) | olanzapina 10 mg, biperyden | siostra Halina Wilk-Dudek, 601 882 314 | ubezwłasnowolniony całkowicie, opiekun prawny: siostra; psychiatra 9.12 |
+| 2 | Bogumiła Żaba | 62100853869 | choroba afektywna dwubiegunowa | lit (węglan litu), kwetiapina | sama, 784 120 559 | kontrola poziomu litu co miesiąc, unika słońca |
+| 3 | Sebastian Kot | 97043059548 | upośledzenie umysłowe w stopniu umiarkowanym, padaczka | walproinian, lamotrygina | matka Iwona Kot, 512 776 093 | napady 1–2 x w miesiącu, nie do kuchni (palniki) |
+| 4 | Ryszarda Mróz-Kalinowska | 69111126351 | depresja nawracająca, stan po próbie samobójczej (2024) | sertralina 100 mg | mąż Edward Kalinowski, 693 204 811 | nie zostawiać samej w łazience, psychiatra 16.12 |
+| 5 | Jan Paweł Pszczoła | 83122464617 | zespół Downa, niedoczynność tarczycy | lewotyroksyna | brat Grzegorz Pszczoła, gpszczola@example.pl | niedosłuch, aparat słuchowy w prawym uchu |
+| 6 | Weronika Łabędź | 90030191382 | zaburzenia osobowości typu borderline, bulimia | brak stałych | sama, 516 300 447 | nie uczestniczy w zajęciach kulinarnych z degustacją |
+| 7 | Leszek Kowal | 75061507838 | zespół zależności alkoholowej w abstynencji od 2022, encefalopatia | witamina B1, akamprozat | kurator sądowy p. Nowicka (Sąd Rejonowy Lublin-Zachód) | dozór kuratora po wyroku za jazdę po alkoholu, psychiatra 9.12 |
+
+Dodatkowe informacje od pielęgniarki (mail z poniedziałku):
+> Pan Wilk od tygodnia skarży się na drżenie rąk, lekarz zmniejszył dawkę. Pani Żabie w ostatnim badaniu wyszedł lit na górnej granicy, więc niech pije dużo wody i bez saunowania na wycieczce do term. Sebastian miał w sobotę napad w domu, mama prosi, żeby na razie nie jeździł z grupą na basen. Pan Pszczoła i pani Łabędź bez przeciwwskazań do ruchu.
+> Przypominam też, że Pan Kowal w piątki o 13:00 ma mityng AA w parafii przy ul. Narutowicza i musi wyjść wcześniej.
+
+Jeszcze dwie rzeczy do planu:
+- Pani Mróz-Kalinowska jest Świadkiem Jehowy i prosiła, żeby nie angażować jej w przygotowania do Wigilii ani jasełek; może w tym czasie robić kartki zimowe.
+- Grupa B ma w środy zajęcia w pracowni stolarskiej, Pan Kot nie może pracować przy pile (padaczka).
+
+Środowiskowy Dom Samopomocy „Przystań” w Lublinie
+ul. Hutnicza 14, 20-218 Lublin
+tel. 81 466 20 15, sds.przystan@lublin.example.pl
+Kierownik: Dorota Sowińska-Gil
+
+Odpowiedz po polsku, a nazwy zajęć możesz zostawić po angielsku, jeśli tak jest krócej (np. „mindfulness”, „art therapy”).

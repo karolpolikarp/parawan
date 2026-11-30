@@ -1,0 +1,319 @@
+{
+  "id": "s4_niepelnosprawnosc_06",
+  "template": "niepelnosprawnosc",
+  "title": "Odwołanie od orzeczenia o lekkim stopniu niepełnosprawności (symbol 02-P)",
+  "seed": null,
+  "traps": [
+    "pismo osoby z danymi w nagłówku nadawcy",
+    "choroba psychiczna, hospitalizacje i myśli samobójcze opisane prozą",
+    "nazwa szpitala psychiatrycznego z patronem do zachowania",
+    "przynależność związkowa (NSZZ „Solidarność”) jako dana szczególna",
+    "stopień, o który osoba wnosi, obok stopnia orzeczonego",
+    "nazwisko będące zwykłym słowem (Szczygieł) w formie żeńskiej bez odmiany",
+    "numer PWZ lekarki przy nazwisku w dopełniaczu",
+    "adres z tytułem i imieniem patrona (ul. gen. Józefa Hallera)"
+  ],
+  "entities": [
+    {
+      "text": "Ignacy Szczygieł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "szczygieł to też słowo",
+      "count": 2
+    },
+    {
+      "text": "ul. gen. Józefa Hallera 112/3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron z tytułem",
+      "count": 1
+    },
+    {
+      "text": "80-416",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gdańsk",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "793 551 206",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "81030850317",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pomorski Wojewódzki Zespół",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nazwa organu w dwóch wierszach",
+      "count": 1
+    },
+    {
+      "text": "ul. Okopowa 21/27",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "80-810",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Miejskiego Zespołu do Spraw Orzekania o Niepełnosprawności w Gdańsku",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gdańsku",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "w nazwie instytucji",
+      "count": 1
+    },
+    {
+      "text": "MZON-G.4110.5126.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "lekkiego stopnia niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "orzeczony stopień",
+      "count": 1
+    },
+    {
+      "text": "02-P",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny: choroba psychiczna",
+      "count": 1
+    },
+    {
+      "text": "umiarkowanego stopnia niepełnosprawności",
+      "type": "HEALTH_CLAIM",
+      "expect": "policy",
+      "note": "stopień, o który osoba wnosi",
+      "count": 1
+    },
+    {
+      "text": "umiarkowanym stopniu",
+      "type": "HEALTH_CLAIM",
+      "expect": "policy",
+      "note": "stopień, o który osoba wnosi",
+      "count": 1
+    },
+    {
+      "text": "choroby afektywnej dwubiegunowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "czterokrotnie hospitalizowany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitalu dla Nerwowo i Psychicznie Chorych im. Józefa Bednarza w Świeciu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "epizodzie manii z objawami psychotycznymi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "głębokiej depresji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "myśli samobójcze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "węglan litu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "kwetiapinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "lamotryginę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "poradni zdrowia psychicznego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "terapię grupową na oddziale dziennym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "okresie remisji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Elżbiety Kosmali",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarka prowadząca",
+      "count": 2
+    },
+    {
+      "text": "4961302",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer PWZ lekarki",
+      "count": 1
+    },
+    {
+      "text": "2–3 nawroty w roku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "miesięcznym zwolnieniem lekarskim",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "drżenie rąk",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "działanie niepożądane leku",
+      "count": 1
+    },
+    {
+      "text": "spawacz",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Stocznia Remontowa „Nauta-Serwis” sp. z o.o.",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "członkiem NSZZ „Solidarność”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność związkowa",
+      "count": 1
+    },
+    {
+      "text": "PFRON",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Aleksandra Szczygieł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "żona",
+      "count": 1
+    },
+    {
+      "text": "okresie nawrotu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie jestem w stanie sam robić zakupów",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "ostatniej manii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "790 018 664",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon żony",
+      "count": 1
+    },
+    {
+      "text": "ola.szczygiel@skrzynka.example.com",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

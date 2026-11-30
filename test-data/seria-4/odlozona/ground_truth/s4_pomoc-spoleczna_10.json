@@ -1,0 +1,402 @@
+{
+  "id": "s4_pomoc-spoleczna_10",
+  "template": "pomoc-spoleczna",
+  "title": "Wniosek ośrodka do sądu o umieszczenie w domu pomocy społecznej bez zgody (art. 39 ustawy o ochronie zdrowia psychicznego)",
+  "seed": null,
+  "traps": [
+    "nazwisko Słowik (zwykłe słowo) u uczestniczki i jej brata, w kilku przypadkach",
+    "rozpoznanie psychiatryczne, kod ICD-10 i opis stanu funkcjonalnego w uzasadnieniu",
+    "lekarz psychiatra z numerem PWZ",
+    "partnerka tej samej płci (orientacja jako dana szczególna)",
+    "brat za granicą z adresem zagranicznym",
+    "sąsiedzi jako świadkowie z imienia i nazwiska",
+    "przepisy ustawy i nazwa sądu do zachowania, sygnatury cytowanych postanowień"
+  ],
+  "entities": [
+    {
+      "text": "Częstochowa",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 5
+    },
+    {
+      "text": "Sąd Rejonowy w Częstochowie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Dąbrowskiego 23/35",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres sądu",
+      "count": 1
+    },
+    {
+      "text": "42-200",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Miejski Ośrodek Pomocy Społecznej w Częstochowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Polskiego Czerwonego Krzyża 9/11",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "42-217",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wanda Słowik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "3 sierpnia 1958",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "58080314526",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kościuszki 15 m. 4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "42-202",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Henryk Słowik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "brat",
+      "count": 2
+    },
+    {
+      "text": "Lindenstraße 41, 45127 Essen",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres zagraniczny",
+      "count": 1
+    },
+    {
+      "text": "Niemcy",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "DPS.4013.39.17.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ustawy z dnia 19 sierpnia 1994 r. o ochronie zdrowia psychicznego",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wandy Słowik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "leczona była psychiatrycznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "schizofrenii paranoidalnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "F20.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "nie przyjmuje leków",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wojewódzkiego Szpitala Specjalistycznego im. NMP w Częstochowie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "oddział psychiatryczny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przyjęcie bez zgody",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "przymusowa hospitalizacja psychiatryczna",
+      "count": 1
+    },
+    {
+      "text": "wypowiada treści urojeniowe",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zespół zbieractwa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jest wyniszczona",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "z zaburzeniami psychicznymi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rodzaj usług przypisany osobie",
+      "count": 1
+    },
+    {
+      "text": "Agatą Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz psychiatra, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "5251377",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer PWZ",
+      "count": 1
+    },
+    {
+      "text": "z powodu choroby psychicznej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "w cytacie z zaświadczenia i w ocenie przesłanek wobec uczestniczki",
+      "count": 2
+    },
+    {
+      "text": "Zarządu Gospodarki Mieszkaniowej TBS w Częstochowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sanepidu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "osobą samotną",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Niemczech",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "kraj zamieszkania brata",
+      "count": 1
+    },
+    {
+      "text": "+49 201 4417 623",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon zagraniczny",
+      "count": 1
+    },
+    {
+      "text": "wieloletnia partnerka",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ujawnia orientację seksualną",
+      "count": 1
+    },
+    {
+      "text": "Jadwiga Ostrowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "partnerka",
+      "count": 1
+    },
+    {
+      "text": "ul. Okólna 30",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lat 71",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "wiek osoby",
+      "count": 1
+    },
+    {
+      "text": "endoprotezoplastyce stawu biodrowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Teresa Mazur",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sąsiadka, świadek",
+      "count": 1
+    },
+    {
+      "text": "ul. Kościuszki 15 m. 5",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zbigniew Kaczor",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "świadek, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "ul. Kościuszki 15 m. 2",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Joanna Zięba",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik socjalny MOPS w funkcji",
+      "count": 1
+    },
+    {
+      "text": "I CSK 615/20",
+      "type": "CITED_RULING",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agaty Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "Dorota Lis-Pawlak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "zastępca dyrektora podpisujący, człon-słowo Lis",
+      "count": 1
+    },
+    {
+      "text": "zdolna do samodzielnego zaspokajania podstawowych potrzeb życiowych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny uczestniczki (opis, cytat zaświadczenia, ocena przesłanek)",
+      "count": 3
+    },
+    {
+      "text": "potrzebuje stałej opieki i pielęgnacji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny uczestniczki",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "rodzaj poradni ujawnia leczenie",
+      "count": 1
+    },
+    {
+      "text": "Zastępca Dyrektora MOPS w Częstochowie",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,360 @@
+{
+  "id": "s4_pomoc-spoleczna_07",
+  "template": "pomoc-spoleczna",
+  "title": "Decyzja odmowna w sprawie zasiłku okresowego (spłaszczony wiersz danych, tabela wyliczenia dochodu)",
+  "seed": null,
+  "traps": [
+    "spłaszczony wiersz formularza: imię, PESEL, adres i telefon w jednej linii",
+    "nazwisko Bocian (zwykłe słowo) u dwóch osób, w tym w nazwie JDG",
+    "NIP i REGON osoby fizycznej prowadzącej działalność",
+    "tabela markdown z dochodami członków rodziny",
+    "schorzenie psychiczne i stopień niepełnosprawności w uzasadnieniu",
+    "cytowane orzeczenie WSA do zachowania",
+    "nazwa sklepu „Pod Bocianem” (zwykłe słowo) do zachowania"
+  ],
+  "entities": [
+    {
+      "text": "BURMISTRZ SUPRAŚLA",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Miejsko-Gminny Ośrodek Pomocy Społecznej w Supraślu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Piłsudskiego 58",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "16-030",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "85 713 24 40",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sekretariat@mgops-suprasl.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "MGOPS.4120.77.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Supraśl",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość urzędu i strony",
+      "count": 3
+    },
+    {
+      "text": "Kamil Bocian",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo, spłaszczony wiersz",
+      "count": 5
+    },
+    {
+      "text": "95112006257",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Cieszyńska 4/2",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "16-031",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "509 113 820",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kawaler",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kamilowi Bocianowi",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "celownik",
+      "count": 1
+    },
+    {
+      "text": "Danutą Bocian",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "narzędnik, nazwisko nieodmienione",
+      "count": 1
+    },
+    {
+      "text": "04.04.1961",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "61040434402",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "„Krawiectwo Lekkie Danuta Bocian”",
+      "type": "JDG_NAME",
+      "expect": "mask",
+      "note": "firma JDG z imieniem i nazwiskiem",
+      "count": 1
+    },
+    {
+      "text": "8344401360",
+      "type": "NIP_PERSON",
+      "expect": "mask",
+      "note": "NIP osoby fizycznej",
+      "count": 1
+    },
+    {
+      "text": "879194130",
+      "type": "REGON_PERSON",
+      "expect": "mask",
+      "note": "REGON JDG",
+      "count": 1
+    },
+    {
+      "text": "leczy się psychiatrycznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "schizofrenii paranoidalnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "trzykrotnie hospitalizowany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitalu Psychiatrycznym w Choroszczy",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "rodzaj szpitala ujawnia chorobę",
+      "count": 1
+    },
+    {
+      "text": "orzeczenie o umiarkowanym stopniu niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "02-P",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny niepełnosprawności (choroba psychiczna)",
+      "count": 1
+    },
+    {
+      "text": "olanzapinę w iniekcjach",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Mickiewicza",
+      "type": "STREET",
+      "expect": "keep",
+      "note": "ulica poradni",
+      "count": 1
+    },
+    {
+      "text": "Białymstoku",
+      "type": "CITY",
+      "expect": "keep",
+      "note": "miejscowość instytucji",
+      "count": 4
+    },
+    {
+      "text": "jego stan jest stabilny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "renta socjalna",
+      "type": "BENEFIT",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1 535,23 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Danuta Bocian",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "liczone też w nazwie JDG",
+      "count": 3
+    },
+    {
+      "text": "2 877,23 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "II SA/Bk 512/24",
+      "type": "CITED_RULING",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "„Pod Bocianem”",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "nazwa sklepu ze słowem bocian",
+      "count": 1
+    },
+    {
+      "text": "Powiatowy Urząd Pracy w Białymstoku",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "odmówił przyjęcia propozycji pracy",
+      "type": "SOCIAL_SITUATION",
+      "expect": "policy",
+      "note": "zachowanie strony",
+      "count": 1
+    },
+    {
+      "text": "Środowiskowego Domu Samopomocy „Promyk” w Sobolewie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Łukasz Gwiazda",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik socjalny w funkcji, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "85 713 24 46",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon służbowy",
+      "count": 1
+    },
+    {
+      "text": "Samorządowego Kolegium Odwoławczego w Białymstoku",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ewelina Sienkiewicz",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor podpisujący z upoważnienia",
+      "count": 1
+    },
+    {
+      "text": "1093/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer decyzji",
+      "count": 1
+    },
+    {
+      "text": "długotrwałej choroby i niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "przesłanka przypisana stronie w sentencji",
+      "count": 1
+    },
+    {
+      "text": "Burmistrza Supraśla",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dyrektor MGOPS w Supraślu",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

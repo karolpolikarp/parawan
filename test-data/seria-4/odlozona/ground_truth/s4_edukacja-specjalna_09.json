@@ -1,0 +1,275 @@
+{
+  "id": "s4_edukacja-specjalna_09",
+  "template": "edukacja-specjalna",
+  "title": "Opinia poradni o specyficznych trudnościach w uczeniu się po OCR, ze spłaszczonym wierszem formularza",
+  "seed": null,
+  "traps": [
+    "błędy OCR: 0 zamiast O, l zamiast 1, rn zamiast m w nazwisku (Szyrnańska), brak diakrytyków (Krakow, zwiazku)",
+    "spłaszczony wiersz formularza: imię, data, PESEL, adres i szkoła w jednej linii bez separatorów",
+    "adres osiedlowy z nazwą „Na Lotnisku” i numerem budynku/lokalu",
+    "zniekształcony telefon poradni do zachowania",
+    "dysleksja, dysortografia, dysgrafia oraz zaburzenia lękowe jako dane o zdrowiu",
+    "nazwisko góralskie dwuczłonowe, nazwisko pospolite Pieróg"
+  ],
+  "entities": [
+    {
+      "text": "PORADNIA PSYCH0LOGICZNO-PEDAGOGICZNA NR 3",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "zero zamiast O po OCR",
+      "count": 1
+    },
+    {
+      "text": "os. Złotego Wieku 36",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "31-616",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "12 648 0l 77",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon poradni zniekształcony przez OCR",
+      "count": 1
+    },
+    {
+      "text": "Kraków",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba, miejsce urodzenia i adres osoby",
+      "count": 4
+    },
+    {
+      "text": "Krakow",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "bez diakrytyku po OCR",
+      "count": 1
+    },
+    {
+      "text": "PPP3-0P.4213.902.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer opinii z błędem OCR",
+      "count": 1
+    },
+    {
+      "text": "Julia Szymańska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "w spłaszczonym wierszu formularza",
+      "count": 1
+    },
+    {
+      "text": "21.09.2012",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "12292159083",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "os. Na Lotnisku 17/42",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "osiedle z nazwą przyimkową",
+      "count": 2
+    },
+    {
+      "text": "31-979",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Szkoła Podstawowa nr 85 im. Mikołaja Kopernika w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szkoły",
+      "count": 1
+    },
+    {
+      "text": "Beata Szymańska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Julia Szyrnańska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko zniekształcone przez OCR (rn zamiast m)",
+      "count": 1
+    },
+    {
+      "text": "ryzyka dysleksji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wcześniejsza diagnoza",
+      "count": 1
+    },
+    {
+      "text": "1188/2022",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer wcześniejszej opinii",
+      "count": 1
+    },
+    {
+      "text": "inteligencja ogólna na poziomie powyżej przeciętnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania psychologicznego",
+      "count": 1
+    },
+    {
+      "text": "bóle głowy przed sprawdzianami",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego „Harmonia”",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "placówka, w której dziecko się leczy",
+      "count": 1
+    },
+    {
+      "text": "zaburzeń lękowych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Julii",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "dysleksję rozwojową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dysortografii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dysgrafii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kontynuacja pomocy psychologicznej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecenie dla konkretnego dziecka",
+      "count": 1
+    },
+    {
+      "text": "Kamila Pieróg",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "psycholog poradni, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "Łukasz Gąsienica-Byrcyn",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pedagog poradni, nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "Jolanta Rusin",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor poradni",
+      "count": 1
+    },
+    {
+      "text": "specyficznych trudności w uczeniu się",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "tytuł rodzaju opinii, nie dotyczy jeszcze osoby",
+      "count": 1
+    },
+    {
+      "text": "dysleksji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "licznik obejmuje „ryzyka dysleksji”",
+      "count": 2
+    },
+    {
+      "text": "specyficzne trudności w uczeniu się",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rozpoznanie stwierdzone u dziecka",
+      "count": 1
+    },
+    {
+      "text": "korzysta z pomocy psychologa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie w poradni zdrowia psychicznego",
+      "count": 1
+    },
+    {
+      "text": "PPP nr 3",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "CKE",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ministra Edukacji Narodowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "organ w podstawie prawnej",
+      "count": 1
+    },
+    {
+      "text": "KRAKOWIE",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba poradni w nagłówku wersalikami",
+      "count": 1
+    }
+  ]
+}

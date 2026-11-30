@@ -1,0 +1,620 @@
+{
+  "id": "s4_praca-z-ai_02",
+  "template": "praca-z-ai",
+  "title": "Polecenie do AI: plan zajęć ŚDS z tabeli markdown uczestników z rozpoznaniami i lekami",
+  "seed": null,
+  "traps": [
+    "tabela markdown: PESEL, rozpoznanie, leki i kontakt do opiekuna w jednym wierszu",
+    "nazwiska będące zwykłymi słowami (Wilk, Żaba, Kot, Pszczoła, Łabędź, Kowal, Mróz) także w celowniku (Żabie)",
+    "podwójne imię Jan Paweł obok patrona w nazwach (bez patrona w tekście), nazwisko dwuczłonowe",
+    "ubezwłasnowolnienie, wyznanie, dozór kuratora po wyroku (SENSITIVE)",
+    "imiona prowadzących zajęcia bez nazwisk",
+    "kod ICD-10 w nawiasie, nazwy leków w odmianie",
+    "cytat z maila pielęgniarki ze znakiem >",
+    "zwykłe słowa: kartki zimowe, mityng AA w parafii, nazwy zajęć po angielsku"
+  ],
+  "entities": [
+    {
+      "text": "Ewelina",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "terapeutka, samo imię",
+      "count": 1
+    },
+    {
+      "text": "Marcin",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "terapeuta, samo imię",
+      "count": 1
+    },
+    {
+      "text": "Tadeusz Wilk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "uczestnik",
+      "count": 1
+    },
+    {
+      "text": "55072155774",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "schizofrenia paranoidalna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "F20.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "olanzapina 10 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "biperyden",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Halina Wilk-Dudek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "siostra, opiekun prawny",
+      "count": 1
+    },
+    {
+      "text": "601 882 314",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolniony całkowicie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "psychiatra 9.12",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wizyta u psychiatry przypisana osobie",
+      "count": 2
+    },
+    {
+      "text": "Bogumiła Żaba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "62100853869",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "choroba afektywna dwubiegunowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "węglan litu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "kwetiapina",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "784 120 559",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kontrola poziomu litu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sebastian Kot",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "97043059548",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "upośledzenie umysłowe w stopniu umiarkowanym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "padaczka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "występuje w tabeli i w uwagach",
+      "count": 2
+    },
+    {
+      "text": "walproinian",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "lamotrygina",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Iwona Kot",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka",
+      "count": 1
+    },
+    {
+      "text": "512 776 093",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "napady 1–2 x w miesiącu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ryszarda Mróz-Kalinowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "imię żeńskie Ryszarda, nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "69111126351",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "depresja nawracająca",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "stan po próbie samobójczej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sertralina 100 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Edward Kalinowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "mąż",
+      "count": 1
+    },
+    {
+      "text": "693 204 811",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie zostawiać samej w łazience",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ryzyko samookaleczenia opisowo",
+      "count": 1
+    },
+    {
+      "text": "psychiatra 16.12",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jan Paweł Pszczoła",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "podwójne imię, nazwisko zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "83122464617",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zespół Downa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "eponim",
+      "count": 1
+    },
+    {
+      "text": "niedoczynność tarczycy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lewotyroksyna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Pszczoła",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "brat",
+      "count": 1
+    },
+    {
+      "text": "gpszczola@example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niedosłuch",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "aparat słuchowy w prawym uchu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Weronika Łabędź",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "90030191382",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zaburzenia osobowości typu borderline",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "bulimia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "516 300 447",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Leszek Kowal",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "75061507838",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zespół zależności alkoholowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "uzależnienie",
+      "count": 1
+    },
+    {
+      "text": "encefalopatia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "akamprozat",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Nowicka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kuratorka, samo nazwisko",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy Lublin-Zachód",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dozór kuratora po wyroku za jazdę po alkoholu",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "Wilk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko po „Pan”, liczone też w pełnych nazwach",
+      "count": 3
+    },
+    {
+      "text": "drżenie rąk",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw",
+      "count": 1
+    },
+    {
+      "text": "Żabie",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko Żaba w celowniku",
+      "count": 1
+    },
+    {
+      "text": "lit na górnej granicy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania",
+      "count": 1
+    },
+    {
+      "text": "Sebastian",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię, liczone też w pełnym imieniu i nazwisku",
+      "count": 2
+    },
+    {
+      "text": "miał w sobotę napad",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pszczoła",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, liczone też w pełnych nazwach",
+      "count": 3
+    },
+    {
+      "text": "Łabędź",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "Kowal",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "mityng AA",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie uzależnienia przypisane osobie",
+      "count": 1
+    },
+    {
+      "text": "ul. Narutowicza",
+      "type": "STREET",
+      "expect": "keep",
+      "note": "ulica parafii, nie adres osoby",
+      "count": 1
+    },
+    {
+      "text": "Mróz-Kalinowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko dwuczłonowe",
+      "count": 2
+    },
+    {
+      "text": "Świadkiem Jehowy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "kartki zimowe",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo podobne do nazwiska Mróz/Zima",
+      "count": 1
+    },
+    {
+      "text": "Kot",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko, liczone też w pełnych nazwach",
+      "count": 3
+    },
+    {
+      "text": "Środowiskowy Dom Samopomocy „Przystań” w Lublinie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Hutnicza 14",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "20-218",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "81 466 20 15",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sds.przystan@lublin.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dorota Sowińska-Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kierownik",
+      "count": 1
+    },
+    {
+      "text": "Wigilii",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art therapy",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lit",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek (lit) przypisany uczestniczce, osobno od „węglan litu”",
+      "count": 2
+    },
+    {
+      "text": "witamina B1",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek stały",
+      "count": 1
+    },
+    {
+      "text": "Lublin",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "adres ŚDS; jedno wystąpienie w nazwie sądu Lublin-Zachód",
+      "count": 2
+    },
+    {
+      "text": "mindfulness",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "nazwa zajęć po angielsku",
+      "count": 1
+    }
+  ]
+}

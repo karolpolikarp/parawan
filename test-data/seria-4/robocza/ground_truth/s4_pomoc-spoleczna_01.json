@@ -1,0 +1,401 @@
+{
+  "id": "s4_pomoc-spoleczna_01",
+  "template": "pomoc-spoleczna",
+  "title": "Rodzinny wywiad środowiskowy, część I (formularz z tabelą członków rodziny)",
+  "seed": null,
+  "traps": [
+    "nazwisko dwuczłonowe w pełnej formie i samo z tytułem („Pani Sroka-Wiśniewska”)",
+    "nazwisko Kmieć będące zwykłym słowem, także w odmianie („Kmiecia”)",
+    "tabela markdown członków gospodarstwa z PESEL i datami urodzenia",
+    "pracownik socjalny w funkcji obok danych rodziny",
+    "rozpoznania i uzależnienie wpisane w rubrykach formularza",
+    "szkoła i poradnia jako instytucje do zachowania"
+  ],
+  "entities": [
+    {
+      "text": "MIEJSKI OŚRODEK POMOCY SPOŁECZNEJ W RADOMIU",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Struga 5",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres filii",
+      "count": 1
+    },
+    {
+      "text": "26-610",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "48 362 41 70",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "telefon filii",
+      "count": 1
+    },
+    {
+      "text": "DPS-III.4011.1187.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Radom",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość urzędu i osoby",
+      "count": 3
+    },
+    {
+      "text": "Halina Sroka-Wiśniewska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko dwuczłonowe",
+      "count": 3
+    },
+    {
+      "text": "30.01.1981",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "81013038844",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "AZK383160",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Żeromskiego 47 m. 12",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "26-612",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "512 730 914",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rozwiedziona, pozostaje w związku nieformalnym",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Powiatowym Urzędzie Pracy w Radomiu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mariusz Kmieć",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "23.06.1978",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "78062363173",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oskar Sroka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 2
+    },
+    {
+      "text": "05.09.2009",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "09290528137",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "Lena Kmieć",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 2
+    },
+    {
+      "text": "17.04.2013",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "13241752760",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "zasiłek pielęgnacyjny",
+      "type": "BENEFIT",
+      "expect": "policy",
+      "note": "świadczenie ujawnia niepełnosprawność dziecka",
+      "count": 1
+    },
+    {
+      "text": "1 615,84 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Miejskiego Zarządu Lokalami w Radomiu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "3 860,12 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "zadłużenie osoby",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "rodzaj poradni ujawnia leczenie",
+      "count": 1
+    },
+    {
+      "text": "ul. Tochtermana",
+      "type": "STREET",
+      "expect": "keep",
+      "note": "ulica poradni, nie adres osoby",
+      "count": 1
+    },
+    {
+      "text": "depresji nawracającej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sertralinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "dwukrotnie hospitalizowana na oddziale dziennym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "bóle kręgosłupa lędźwiowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nadużywa alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "uzależnienie przypisane osobie",
+      "count": 1
+    },
+    {
+      "text": "terapię odwykową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "orzeczenie o niepełnosprawności do 18. roku życia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "autyzm dziecięcy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Specjalnego Ośrodka Szkolno-Wychowawczego nr 1 w Radomiu",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "szkoła specjalna pośrednio ujawnia niepełnosprawność",
+      "count": 1
+    },
+    {
+      "text": "Publicznej Szkoły Podstawowej nr 23 w Radomiu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oskara",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię dziecka",
+      "count": 2
+    },
+    {
+      "text": "Grzegorz Wiśniewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec dziecka",
+      "count": 1
+    },
+    {
+      "text": "Kozienicach",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania ojca",
+      "count": 2
+    },
+    {
+      "text": "Sądzie Rejonowym w Kozienicach",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kmieć",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko-słowo (liczone też w pełnych wystąpieniach)",
+      "count": 5
+    },
+    {
+      "text": "Lena",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię dziecka",
+      "count": 3
+    },
+    {
+      "text": "Mariusza Kmiecia",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz nazwiska-słowa",
+      "count": 1
+    },
+    {
+      "text": "Sroka-Wiśniewska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko dwuczłonowe (liczone też w pełnych wystąpieniach)",
+      "count": 4
+    },
+    {
+      "text": "Pana Kmiecia",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "Miejskiej Komisji Rozwiązywania Problemów Alkoholowych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Edyta Bąk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik socjalny w funkcji",
+      "count": 1
+    },
+    {
+      "text": "starszy pracownik socjalny",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "długotrwałej choroby",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "choroba wnioskodawczyni w ocenie sytuacji",
+      "count": 1
+    },
+    {
+      "text": "niepełnosprawności dziecka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "niepełnosprawność syna w ocenie sytuacji",
+      "count": 1
+    },
+    {
+      "text": "turnus rehabilitacyjny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "skierowanie syna na rehabilitację",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "id": "s4_kadry-zdrowie_04",
+  "template": "kadry-zdrowie",
+  "title": "Wątek e-mailowy kadr z pracownicą w sprawie e-ZLA z kodem B i zasiłku opiekuńczego",
+  "seed": null,
+  "traps": [
+    "wklejony wątek z nagłówkami Od/Do/DW i adresami e-mail w nawiasach ostrych",
+    "kod literowy B na e-ZLA (ciąża) jako dana o zdrowiu",
+    "PESEL dziecka i choroba dziecka (ospa wietrzna)",
+    "imiona w wołaczu i zdrobnienia (Katarzyno, Rafale, Ewelinie, Kaśka, Kasia, Franka, Tomek)",
+    "nazwisko z inicjałem w temacie wiadomości i nazwisko w dopełniaczu",
+    "telefon z prefiksem +48 i myślnikami",
+    "centrala instytucji z numerem wewnętrznym obok prywatnego telefonu",
+    "seria i numer zaświadczenia lekarskiego (policy)"
+  ],
+  "entities": [
+    {
+      "text": "Katarzyna Lewandowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "kasia.lewandowska.88@example.com",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "prywatny e-mail pracownicy",
+      "count": 2
+    },
+    {
+      "text": "kadry@gcuw.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Rafał Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "naczelnik, nazwisko będące zwykłym słowem",
+      "count": 3
+    },
+    {
+      "text": "r.baran@gcuw.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "służbowy e-mail imienny",
+      "count": 2
+    },
+    {
+      "text": "Jakubowskiej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarka, samo nazwisko",
+      "count": 1
+    },
+    {
+      "text": "kod B",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod literowy e-ZLA oznaczający ciążę",
+      "count": 1
+    },
+    {
+      "text": "w 14. tygodniu ciąży",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ciąża jest zagrożona",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ewelinie",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię w celowniku",
+      "count": 1
+    },
+    {
+      "text": "ospę wietrzną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "choroba dziecka",
+      "count": 1
+    },
+    {
+      "text": "Franka",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia dziecka",
+      "count": 1
+    },
+    {
+      "text": "Rafale",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię w wołaczu",
+      "count": 1
+    },
+    {
+      "text": "Tomek",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 1
+    },
+    {
+      "text": "Kaśka",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie w podpisie",
+      "count": 1
+    },
+    {
+      "text": "+48 512-447-903",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ewelina Szymańska-Puchała",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "e.szymanska-puchala@gcuw.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Katarzyno",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię w wołaczu",
+      "count": 1
+    },
+    {
+      "text": "GCUW",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "skrót nazwy jednostki",
+      "count": 4
+    },
+    {
+      "text": "ZY 4471206",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "seria i numer zaświadczenia lekarskiego",
+      "count": 1
+    },
+    {
+      "text": "Magdalenę Jakubowską",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarka w bierniku",
+      "count": 1
+    },
+    {
+      "text": "NZOZ Przychodnia „Zaspa”",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "chory może chodzić",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wskazania lekarskie z e-ZLA",
+      "count": 1
+    },
+    {
+      "text": "kodzie B",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "ogólna zasada wynagrodzenia przy kodzie B",
+      "count": 1
+    },
+    {
+      "text": "15252029350",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "29 1140 4024 3782 8840 4232 3626",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mBank",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "starszy specjalista ds. kadr i płac",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gdańskie Centrum Usług Wspólnych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Partyzantów 74",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "80-254",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gdańsk",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "58 524 18 70",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wew. 211",
+      "type": "PHONE_EXT",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "K. Lewandowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inicjał i nazwisko w temacie",
+      "count": 1
+    },
+    {
+      "text": "sprawy ciążowe",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lewandowskiej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Tomasz Pyrek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kasia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 1
+    },
+    {
+      "text": "ograniczeniem pracy przy monitorze do 6 h",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ograniczenie z orzeczenia lekarskiego",
+      "count": 1
+    },
+    {
+      "text": "przed porodem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ujawnia ciążę",
+      "count": 1
+    },
+    {
+      "text": "Naczelnik Wydziału Rozliczeń",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "L4",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "fakt zwolnienia lekarskiego",
+      "count": 1
+    },
+    {
+      "text": "ZUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Wydziału Rozliczeń",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "licznik obejmuje stanowisko naczelnika",
+      "count": 2
+    },
+    {
+      "text": "Wydział Rozliczeń",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

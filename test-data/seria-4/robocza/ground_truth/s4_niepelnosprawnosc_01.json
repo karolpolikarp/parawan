@@ -1,0 +1,325 @@
+{
+  "id": "s4_niepelnosprawnosc_01",
+  "template": "niepelnosprawnosc",
+  "title": "Orzeczenie o umiarkowanym stopniu niepełnosprawności z symbolami przyczyny",
+  "seed": null,
+  "traps": [
+    "symbole przyczyny niepełnosprawności (05-R, 10-N) jako dane o zdrowiu",
+    "nazwiska będące zwykłymi słowami (Sowa, Kruk, Pałka, Ćwik)",
+    "samo nazwisko w dopełniaczu („u Pani Sowy”)",
+    "nazwisko dwuczłonowe członka składu (Wrzos-Pietrzak)",
+    "patron w nazwie szpitala do zachowania",
+    "wskazania orzeczenia w formie punktów formularza",
+    "dane zespołu (adres, telefon, e-mail) do zachowania"
+  ],
+  "entities": [
+    {
+      "text": "MIEJSKI ZESPÓŁ DO SPRAW ORZEKANIA O NIEPEŁNOSPRAWNOŚCI W KRAKOWIE",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nagłówek organu",
+      "count": 1
+    },
+    {
+      "text": "ul. Józefińska 14",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "30-529",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "12 616 50 00",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "telefon zespołu",
+      "count": 1
+    },
+    {
+      "text": "sekretariat@mzon-krakow.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "MZON.4110.3381.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kraków",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość urzędu i adresu osoby",
+      "count": 3
+    },
+    {
+      "text": "Dz. U. z 2025 r. poz. 913",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wiesław Kruk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 2
+    },
+    {
+      "text": "specjalista ortopedii i traumatologii narządu ruchu",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bożena Wrzos-Pietrzak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    },
+    {
+      "text": "psycholog",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jadwiga Ćwik",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    },
+    {
+      "text": "doradca zawodowy",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Halina Sowa",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sowa to też słowo",
+      "count": 3
+    },
+    {
+      "text": "58031461208",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "14.03.1958",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "GMW001102",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kordiana 37/4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "30-653",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "umiarkowanego stopnia niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stopień z orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "05-R",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny: narząd ruchu",
+      "count": 1
+    },
+    {
+      "text": "10-N",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny: choroba neurologiczna",
+      "count": 1
+    },
+    {
+      "text": "niepełnosprawność istnieje od 61 roku życia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "12.06.2019",
+      "type": "DATE",
+      "expect": "policy",
+      "note": "data powstania niepełnosprawności",
+      "count": 2
+    },
+    {
+      "text": "bez dźwigania ciężarów i bez długotrwałego stania",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ograniczenia funkcjonalne we wskazaniach",
+      "count": 1
+    },
+    {
+      "text": "balkonik",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pomoc techniczna",
+      "count": 1
+    },
+    {
+      "text": "kula łokciowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pomoc techniczna",
+      "count": 1
+    },
+    {
+      "text": "Moniki Lipińskiej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka",
+      "count": 1
+    },
+    {
+      "text": "Szpitala Specjalistycznego im. Józefa Dietla w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "Sowy",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "chorobę zwyrodnieniową obu stawów biodrowych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "endoprotezoplastykę lewego stawu biodrowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "poradni pulmonologicznej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie w poradni wskazuje schorzenie",
+      "count": 1
+    },
+    {
+      "text": "przewlekłej obturacyjnej choroby płuc",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "tiotropium",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "chód o kulach",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ograniczenie ruchomości prawego biodra",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "duszność wysiłkową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "bóle biodra",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Małopolskiego Wojewódzkiego Zespołu do Spraw Orzekania o Niepełnosprawności w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "organ odwoławczy",
+      "count": 1
+    },
+    {
+      "text": "Miejskiego Zespołu do Spraw Orzekania o Niepełnosprawności w Krakowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Pałka",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    },
+    {
+      "text": "praca siedząca",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ograniczenie funkcjonalne we wskazaniach",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+Na podstawie tabeli poniżej przygotuj wniosek do Wydziału Edukacji Urzędu Miasta Gdyni o zwiększenie w arkuszu organizacji na rok szkolny 2026/2027 liczby godzin: nauczyciela wspomagającego, rewalidacji i zajęć specjalistycznych. Policz, ile godzin brakuje razem, i wpisz to w uzasadnieniu. We wniosku NIE wymieniaj uczniów z nazwiska, tylko „uczeń kl. 6b, orzeczenie z czerwca 2025”. Tabelę skopiowałam z Excela, kolumny są rozdzielone tabulatorami.
+
+Szkoła Podstawowa nr 12 im. Marii Konopnickiej w Gdyni
+ul. Władysława IV 58, 81-395 Gdynia
+sekretariat@sp12.gdynia.example.pl, tel. 58 620 18 44
+
+Lp.	Uczeń	PESEL	Klasa	Orzeczenie PPP (nr / data)	Rodzaj	Zalecane wsparcie	Rodzic / opiekun
+1	Antoni Szpak	14220384899	6b	PPP-3/O/214/2025 z 12.06.2025	autyzm, w tym zespół Aspergera	nauczyciel wspomagający, TUS 2 h/tydz.	Kamila Szpak, 608 331 274
+2	Zuzanna Gil	15271417905	5a	PPP-3/O/087/2024 z 28.05.2024	niepełnosprawność intelektualna w stopniu lekkim	rewalidacja 2 h, logopeda 1 h	Rafał Gil, rgil@example.pl
+3	Kacper Nowicki-Baran	13312102755	7c	PPP-3/O/301/2026 z 02.09.2026	niesłyszący, implant ślimakowy	tłumacz PJM na lekcjach, rewalidacja 2 h	Agnieszka Nowicka, 501 778 204
+4	Hamza Al-Sayed	16290902919	4a	PPP-3/O/155/2026 z 21.05.2026	niepełnosprawności sprzężone (słabowidzący + ruchowa)	nauczyciel wspomagający, asystent	Omar Al-Sayed, 789 044 516
+5	Lena Jeż	12242661149	8b	PPP-3/O/022/2023 z 15.02.2023	zagrożenie niedostosowaniem społecznym	zajęcia socjoterapeutyczne 1 h	babcia Danuta Jeż (rodzina zastępcza), 58 622 41 09
+6	Maja Chmiel	14320109783	6a	wniosek złożony 10.10.2026, posiedzenie zespołu 3.12	w trakcie diagnozy (podejrzenie dysleksji głębokiej i zaburzeń lękowych)	–	Joanna Chmiel-Kurek, 696 210 337
+
+Uwagi pedagoga szkolnego (Teresa Wójcik-Sęk):
+– Antoni ma od września nasilone napady złości, mama zgłasza, że od października bierze risperidon. Na razie nauczyciel wspomagający jest dzielony z klasą 6a, co się nie sprawdza.
+– Kacper od listopada po reimplantacji, do końca semestru dużo nieobecności (kontrole w Instytucie Fizjologii i Patologii Słuchu w Kajetanach). Mama prosi o nagrywanie lekcji.
+– Hamza: rodzice zgłosili, że rodzina jest wyznania muzułmańskiego i chłopiec nie uczęszcza na religię ani etykę; w czasie lekcji religii jest w bibliotece. Asystent jest konieczny przy przemieszczaniu się po schodach (wózek).
+– Lena: od września pod nadzorem kuratora sądowego, kuratorka p. Rybarczyk kontaktuje się z wychowawczynią raz w miesiącu. W tym roku 2 ucieczki z domu, zgłoszone na policję.
+– Maja: wynik diagnozy po 3.12, ale już teraz potrzebuje zajęć korekcyjno-kompensacyjnych, mama jest gotowa dostarczyć opinię psychiatry z poradni prywatnej (dr Szymański).
+
+Dane do wniosku: dyrektor Grażyna Lewandowska-Pyka, znak SP12.0112.4.2026.
+Termin złożenia: 10 grudnia. Podstawa: § 9 rozporządzenia w sprawie warunków organizowania kształcenia, wychowania i opieki dla dzieci i młodzieży niepełnosprawnych, niedostosowanych społecznie i zagrożonych niedostosowaniem społecznym.

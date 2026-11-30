@@ -1,0 +1,446 @@
+{
+  "id": "s4_sad-opieka_10",
+  "template": "sad-opieka",
+  "title": "Wniosek matki o zezwolenie na sprzedaż udziałów małoletnich w lokalu po zmarłym ojcu",
+  "seed": null,
+  "traps": [
+    "nazwisko dwuczłonowe zawierające zwykłe słowo (Lis-Kowalczyk) i nazwa firmy JDG z „LIS”",
+    "nazwisko notariuszki podobne do słowa (Lisowską)",
+    "nazwisko małżonków w liczbie mnogiej w dopełniaczu i mianowniku (Mikołajczaków, Mikołajczakowie)",
+    "imię dziecka w dopełniaczu Mai, mianowniku Maja i zdrobnienie w celowniku (Antkowi)",
+    "NIP i REGON osoby fizycznej prowadzącej działalność",
+    "dwie księgi i dwa rachunki: KW nieruchomości, subkonto małoletnich i rachunek do zwrotu",
+    "numer aktu zgonu i data zgonu",
+    "eponimy w nazwie szpitala (im. Karola Jonschera) i w rozpoznaniu (zespół Aspergera)",
+    "spłaszczony wiersz z danymi do zwrotu nadpłaty bez przecinków"
+  ],
+  "entities": [
+    {
+      "text": "Poznań",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba sądu i miejscowość wnioskodawczyni",
+      "count": 6
+    },
+    {
+      "text": "Sąd Rejonowy Poznań-Grunwald i Jeżyce w Poznaniu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "IV Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kamiennogórska 26",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "60-179",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dorota Lis-Kowalczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wnioskodawczyni, także w nazwie firmy",
+      "count": 4
+    },
+    {
+      "text": "86050757000",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Jarochowskiego 54/7",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "60-246",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "600 145 932",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dorota.lk@skrzynka.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Antoniego Kowalczyka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 2
+    },
+    {
+      "text": "2 kwietnia 2012",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "12240237034",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "Mai Kowalczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 2
+    },
+    {
+      "text": "19 sierpnia 2017",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "17281925326",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "art. 101 § 3 Kodeksu rodzinnego i opiekuńczego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Swarzędzu",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "położenie lokalu i siedziba kancelarii",
+      "count": 3
+    },
+    {
+      "text": "ul. Cieszkowskiego 21",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres lokalu należącego do osób",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy Poznań-Stare Miasto w Poznaniu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PO1P/33902141/7",
+      "type": "LAND_REGISTER",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "62 000 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ryszarda i Elżbiety Mikołajczaków",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kupujący, nazwisko w liczbie mnogiej",
+      "count": 1
+    },
+    {
+      "text": "08 2490 1044 3925 0930 0131 1852",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "subkonto małoletnich",
+      "count": 1
+    },
+    {
+      "text": "Tomasz Kowalczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "zmarły ojciec",
+      "count": 1
+    },
+    {
+      "text": "2 lutego 2026",
+      "type": "DATE_DEATH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "3064011/00/AZ/2026/000127",
+      "type": "CIVIL_RECORD",
+      "expect": "mask",
+      "note": "numer aktu zgonu",
+      "count": 1
+    },
+    {
+      "text": "Hannę Lisowską",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "notariusz",
+      "count": 1
+    },
+    {
+      "text": "Rep. A nr 1418/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer repertorium",
+      "count": 1
+    },
+    {
+      "text": "Biuro Rachunkowe „LIS” Dorota Lis-Kowalczyk",
+      "type": "JDG_NAME",
+      "expect": "mask",
+      "note": "firma JDG z imieniem i nazwiskiem",
+      "count": 1
+    },
+    {
+      "text": "900-248-30-42",
+      "type": "NIP_PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "574398854",
+      "type": "REGON_PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "5 100 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód",
+      "count": 1
+    },
+    {
+      "text": "rentą rodzinną dzieci",
+      "type": "BENEFIT",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "18 000 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pompy insulinowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ciągłego monitorowania glikemii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Antoni",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "cukrzycę typu 1",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitalu Klinicznym im. Karola Jonschera w Poznaniu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron",
+      "count": 1
+    },
+    {
+      "text": "NFZ",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Maja",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "zespół Aspergera",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "eponim",
+      "count": 1
+    },
+    {
+      "text": "terapię integracji sensorycznej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "480 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Witolda Gąski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "rzeczoznawca majątkowy",
+      "count": 1
+    },
+    {
+      "text": "6211",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer uprawnień rzeczoznawcy",
+      "count": 1
+    },
+    {
+      "text": "Państwo Mikołajczakowie",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "z ul. Cieszkowskiego",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "ulica bez numeru",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Mikołajczak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Antkowi",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie w celowniku",
+      "count": 1
+    },
+    {
+      "text": "Klinika Diabetologii",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradnia Psychologiczno-Pedagogiczna nr 7 w Poznaniu",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "poradnia dziecka (spójnie z innymi pismami serii)",
+      "count": 1
+    },
+    {
+      "text": "43 1910 1048 5493 6477 3863 0775",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "rachunek do zwrotu",
+      "count": 1
+    },
+    {
+      "text": "IV Nsm 1530/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "14 lat",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek syna",
+      "count": 1
+    },
+    {
+      "text": "Kancelarii Notarialnej w Swarzędzu",
+      "type": "COMPANY",
+      "expect": "policy",
+      "note": "kancelaria notarialna",
+      "count": 1
+    },
+    {
+      "text": "lokalu mieszkalnego nr 3",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "numer lokalu bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "lokal nr 4",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "numer lokalu sąsiadów bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "rzeczoznawcy majątkowego",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

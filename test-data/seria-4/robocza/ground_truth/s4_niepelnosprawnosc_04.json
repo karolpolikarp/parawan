@@ -1,0 +1,459 @@
+{
+  "id": "s4_niepelnosprawnosc_04",
+  "template": "niepelnosprawnosc",
+  "title": "Notatka robocza z wywiadu w sprawie świadczenia pielęgnacyjnego (skróty, opiekun prawny)",
+  "seed": null,
+  "traps": [
+    "notatka przepisana z bloczka: skróty (os. wymag. opieki, st. po, symb.)",
+    "inicjały osób zamiast nazwisk (B.K., M.K.)",
+    "samo imię sąsiadki (p. Zdzisława)",
+    "ubezwłasnowolnienie całkowite jako dana szczególna i sygnatury spraw opiekuńczych",
+    "wyznanie osoby i cerkiew jako instytucja",
+    "uzależnienie od alkoholu i terapia odwykowa opiekuna",
+    "rozpoznania z kodem ICD-10 i leki z dawkami",
+    "nazwiska będące zwykłymi słowami (Kwiatek, Borsuk, Żmuda) i nazwisko dwuczłonowe (Kwiatek-Sokół)"
+  ],
+  "entities": [
+    {
+      "text": "MOPR",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Białystok",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "ŚO.5230.417.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Słonimska 4 m. 17",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bronisława Kwiatek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "05.12.1947",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "47120546607",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mirosław Kwiatek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "opiekun prawny",
+      "count": 1
+    },
+    {
+      "text": "68102368978",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zdzisława",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię sąsiadki",
+      "count": 2
+    },
+    {
+      "text": "B.K.",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "znacznym st. niepełnospr.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stopień niepełnosprawności skrótem",
+      "count": 1
+    },
+    {
+      "text": "MZON",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "02-P",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny: choroba psychiczna",
+      "count": 1
+    },
+    {
+      "text": "05-R",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny: narząd ruchu",
+      "count": 1
+    },
+    {
+      "text": "otępienie w ch. Alzheimera",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "eponim",
+      "count": 1
+    },
+    {
+      "text": "F00.1",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ICD-10",
+      "count": 1
+    },
+    {
+      "text": "st. po złamaniu szyjki k. udowej lewej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nietrzymanie moczu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "odleżyna okolicy krzyżowej II st.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leżąca od ok. roku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "siada na wózek",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "donepezil 10 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "kwetiapina 25 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "enoksaparyna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "pieluchomajtki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wyrób medyczny",
+      "count": 1
+    },
+    {
+      "text": "NFZ",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Hanny Bielawskiej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarka rodzinna",
+      "count": 1
+    },
+    {
+      "text": "POZ „Rodzinna”",
+      "type": "COMPANY",
+      "expect": "policy",
+      "note": "przychodnia",
+      "count": 1
+    },
+    {
+      "text": "ul. Mickiewicza",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres przychodni",
+      "count": 1
+    },
+    {
+      "text": "nie rozpoznaje sąsiadki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "kontakt słowny ograniczony",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mówi pojedynczymi słowami",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "po białorusku",
+      "type": "ETHNICITY",
+      "expect": "policy",
+      "note": "może wskazywać pochodzenie",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolniona całkowicie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "Białymstoku",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I Ns 214/24",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sprawa o ubezwłasnowolnienie tej osoby",
+      "count": 1
+    },
+    {
+      "text": "III RNs 88/24",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sprawa opiekuńcza",
+      "count": 1
+    },
+    {
+      "text": "M.K.",
+      "type": "PERSON_INITIALS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kierowca",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "„Trans-Pol Logistyka” sp. z o.o.",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nadużywał alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "uzależnienie opiekuna",
+      "count": 1
+    },
+    {
+      "text": "terapia odwykowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wojewódzkim Ośrodku Terapii Uzależnień w Choroszczy",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "abstynent",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mityngi AA",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cukrzycę typu 2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "metformina",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "po zawale",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "601 233 418",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mkwiatek68@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "93 1052 7764 8343 6952 8563 5715",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wyznania prawosławnego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "cerkwi św. Mikołaja",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Walentyna Kwiatek-Sokół",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "Grajewie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "A. Żmuda",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    },
+    {
+      "text": "E. Borsuk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji (poprawka recenzji: dane urzędu nie są mask)",
+      "count": 1
+    },
+    {
+      "text": "os. wymag. opieki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "osoba wymagająca opieki, skrót",
+      "count": 1
+    },
+    {
+      "text": "lat 58",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "wiek opiekuna",
+      "count": 1
+    },
+    {
+      "text": "myje ją w łóżku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "SO w Białymstoku",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SR Białystok",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

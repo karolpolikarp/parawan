@@ -1,0 +1,515 @@
+{
+  "id": "s4_praca-z-ai_08",
+  "template": "praca-z-ai",
+  "title": "Polecenie do AI: wniosek szkoły do organu prowadzącego o godziny wsparcia na podstawie tabeli uczniów z orzeczeniami",
+  "seed": null,
+  "traps": [
+    "tabela z tabulatorami wklejona z Excela: PESEL dzieci, rodzaj niepełnosprawności i kontakt do rodzica",
+    "patron w nazwie szkoły (Maria Konopnicka) i w nazwie ulicy (Władysław IV) do zachowania",
+    "nazwiska będące zwykłymi słowami (Szpak, Jeż, Chmiel, Gil) i dwuczłonowe, imię arabskie z przedrostkiem Al-",
+    "eponim w rozpoznaniu (zespół Aspergera), implant ślimakowy, lek",
+    "wyznanie rodziny i nadzór kuratora nad uczennicą (SENSITIVE)",
+    "same imiona dzieci w uwagach pedagoga",
+    "numery orzeczeń poradni jako policy",
+    "instytut medyczny i nazwa miejscowości Kajetany jako miejsce leczenia"
+  ],
+  "entities": [
+    {
+      "text": "Wydziału Edukacji Urzędu Miasta Gdyni",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szkoła Podstawowa nr 12 im. Marii Konopnickiej w Gdyni",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szkoły",
+      "count": 1
+    },
+    {
+      "text": "ul. Władysława IV 58",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "81-395",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sekretariat@sp12.gdynia.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "58 620 18 44",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Antoni Szpak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "uczeń",
+      "count": 1
+    },
+    {
+      "text": "14220384899",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PPP-3/O/214/2025",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia PPP",
+      "count": 1
+    },
+    {
+      "text": "autyzm, w tym zespół Aspergera",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "eponim",
+      "count": 1
+    },
+    {
+      "text": "Kamila Szpak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka",
+      "count": 1
+    },
+    {
+      "text": "608 331 274",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zuzanna Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "15271417905",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PPP-3/O/087/2024",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niepełnosprawność intelektualna w stopniu lekkim",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rafał Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec",
+      "count": 1
+    },
+    {
+      "text": "rgil@example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kacper Nowicki-Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "13312102755",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PPP-3/O/301/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niesłyszący, implant ślimakowy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "tłumacz PJM na lekcjach",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wsparcie wynikające z niepełnosprawności",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Nowicka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka",
+      "count": 1
+    },
+    {
+      "text": "501 778 204",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Hamza Al-Sayed",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "imię i nazwisko arabskie z przedrostkiem",
+      "count": 1
+    },
+    {
+      "text": "16290902919",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PPP-3/O/155/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niepełnosprawności sprzężone (słabowidzący + ruchowa)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Omar Al-Sayed",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec",
+      "count": 1
+    },
+    {
+      "text": "789 044 516",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lena Jeż",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "12242661149",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PPP-3/O/022/2023",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zagrożenie niedostosowaniem społecznym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rodzaj orzeczenia przypisany uczennicy",
+      "count": 1
+    },
+    {
+      "text": "zajęcia socjoterapeutyczne 1 h",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Danuta Jeż",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "babcia",
+      "count": 1
+    },
+    {
+      "text": "(rodzina zastępcza)",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza",
+      "count": 1
+    },
+    {
+      "text": "58 622 41 09",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon stacjonarny babci",
+      "count": 1
+    },
+    {
+      "text": "Maja Chmiel",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "14320109783",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "podejrzenie dysleksji głębokiej i zaburzeń lękowych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Joanna Chmiel-Kurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka",
+      "count": 1
+    },
+    {
+      "text": "696 210 337",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Teresa Wójcik-Sęk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pedagog szkolny",
+      "count": 1
+    },
+    {
+      "text": "Antoni",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "nasilone napady złości",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "risperidon",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Kacper",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "po reimplantacji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Instytucie Fizjologii i Patologii Słuchu w Kajetanach",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "miejsce leczenia ucznia",
+      "count": 1
+    },
+    {
+      "text": "Hamza",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "rodzina jest wyznania muzułmańskiego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "nie uczęszcza na religię ani etykę",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przekonania",
+      "count": 1
+    },
+    {
+      "text": "(wózek)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "Lena",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "pod nadzorem kuratora sądowego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "nadzór kuratora",
+      "count": 1
+    },
+    {
+      "text": "Rybarczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kuratorka, samo nazwisko",
+      "count": 1
+    },
+    {
+      "text": "2 ucieczki z domu",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "zachowanie uczennicy zgłoszone na policję",
+      "count": 1
+    },
+    {
+      "text": "Maja",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię, liczone też w pełnej nazwie",
+      "count": 2
+    },
+    {
+      "text": "opinię psychiatry",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szymański",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz, samo nazwisko z tytułem",
+      "count": 1
+    },
+    {
+      "text": "Grażyna Lewandowska-Pyka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dyrektor szkoły",
+      "count": 1
+    },
+    {
+      "text": "SP12.0112.4.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "6b",
+      "type": "CLASS",
+      "expect": "policy",
+      "note": "klasa ucznia",
+      "count": 2
+    },
+    {
+      "text": "TUS 2 h/tydz.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecane wsparcie z orzeczenia ucznia",
+      "count": 1
+    },
+    {
+      "text": "logopeda 1 h",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecana terapia uczennicy",
+      "count": 1
+    },
+    {
+      "text": "rewalidacja 2 h",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "zalecone wsparcie wynikające z orzeczenia, przypisane uczniom",
+      "count": 2
+    },
+    {
+      "text": "przemieszczaniu się po schodach",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny ucznia",
+      "count": 1
+    },
+    {
+      "text": "zajęć korekcyjno-kompensacyjnych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potrzeba terapii uczennicy",
+      "count": 1
+    },
+    {
+      "text": "Gdynia",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "adres szkoły",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "id": "s4_edukacja-specjalna_07",
+  "template": "edukacja-specjalna",
+  "title": "Przekazany mail od ojca (po angielsku) o cukrzycy i ADHD ucznia z komentarzem wychowawczyni",
+  "seed": null,
+  "traps": [
+    "wklejony łańcuch maili z nagłówkami Od/Do/DW i From/To",
+    "treść medyczna po angielsku (type 1 diabetes, ADHD, insulin pump, nazwy leków i urządzeń)",
+    "zagraniczne imię i nazwisko ojca, matka z innym nazwiskiem",
+    "zdrobnienie Kuba w odmianie (Kuby) i wołacz imienia adresatki (Pani Mario)",
+    "brytyjski numer +44 i polskie numery komórkowe obok telefonów szpitala i szkoły",
+    "służbowy e-mail wychowawczyni (osoba) obok skrzynek funkcyjnych szkoły",
+    "stopka szkoły z patronem i adresem do zachowania"
+  ],
+  "entities": [
+    {
+      "text": "Monika Cieślak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wychowawczyni",
+      "count": 2
+    },
+    {
+      "text": "m.cieslak@sp87.poznan.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "służbowy e-mail imienny",
+      "count": 2
+    },
+    {
+      "text": "pedagog@sp87.poznan.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "keep",
+      "note": "skrzynka funkcyjna",
+      "count": 1
+    },
+    {
+      "text": "dyrektor@sp87.poznan.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "keep",
+      "note": "skrzynka funkcyjna",
+      "count": 1
+    },
+    {
+      "text": "Jakub Whitmore",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "zagraniczne nazwisko",
+      "count": 2
+    },
+    {
+      "text": "Mario",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "wołacz imienia pedagog",
+      "count": 1
+    },
+    {
+      "text": "Kuby",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie w dopełniaczu",
+      "count": 2
+    },
+    {
+      "text": "Kuba",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 4
+    },
+    {
+      "text": "Joanna Dziedzic",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka, inne nazwisko niż dziecko",
+      "count": 1
+    },
+    {
+      "text": "Londynie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce pobytu matki",
+      "count": 1
+    },
+    {
+      "text": "cukrzycę typu 1",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pompę insulinową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ADHD",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Medikinet",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek (licznik obejmuje nazwę z dawką)",
+      "count": 2
+    },
+    {
+      "text": "Daniel Whitmore",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec, zagraniczne imię i nazwisko",
+      "count": 2
+    },
+    {
+      "text": "daniel.whitmore@example.co.uk",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Cieślak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko po „Mrs” (licznik obejmuje pełne imię i nazwisko)",
+      "count": 3
+    },
+    {
+      "text": "18 February 2015",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "data po angielsku",
+      "count": 1
+    },
+    {
+      "text": "15221824618",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "type 1 diabetes",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Great Ormond Street Hospital",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "nazwa szpitala z ulicą",
+      "count": 1
+    },
+    {
+      "text": "London",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Omnipod insulin pump",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "urządzenie medyczne",
+      "count": 1
+    },
+    {
+      "text": "Dexcom G7 glucose sensor",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "urządzenie medyczne",
+      "count": 1
+    },
+    {
+      "text": "ADHD (combined type)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bristol",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce diagnozy",
+      "count": 1
+    },
+    {
+      "text": "Medikinet XL 20 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek z dawką",
+      "count": 1
+    },
+    {
+      "text": "Poznań",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 4
+    },
+    {
+      "text": "Agnieszka Woźniak-Brandt",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz prowadzący",
+      "count": 1
+    },
+    {
+      "text": "Szpital Kliniczny im. Karola Jonschera",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "61 849 13 00",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon szpitala",
+      "count": 1
+    },
+    {
+      "text": "Northgate Systems Polska sp. z o.o.",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "pracodawca ojca",
+      "count": 1
+    },
+    {
+      "text": "+44 7700 900481",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "numer brytyjski",
+      "count": 1
+    },
+    {
+      "text": "698 441 205",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "604 773 019",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon matki",
+      "count": 1
+    },
+    {
+      "text": "Joanna",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "z dopełniaczem saksońskim „Joanna's”; licznik obejmuje pełne imię i nazwisko",
+      "count": 2
+    },
+    {
+      "text": "ul. Głogowska 228/14",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "60-104",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szkoła Podstawowa nr 87 im. Stanisława Moniuszki w Poznaniu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szkoły",
+      "count": 1
+    },
+    {
+      "text": "ul. Dmowskiego 7",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "60-222",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "61 867 40 12",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sensor na ramieniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "czujnik glukozy, urządzenie medyczne dziecka",
+      "count": 1
+    }
+  ]
+}

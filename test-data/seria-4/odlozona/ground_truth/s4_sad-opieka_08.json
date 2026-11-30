@@ -1,0 +1,332 @@
+{
+  "id": "s4_sad-opieka_08",
+  "template": "sad-opieka",
+  "title": "Wątek e-mail MOPS do sądu o umieszczenie w DPS bez zgody, z korespondencją z bratem po angielsku",
+  "seed": null,
+  "traps": [
+    "wklejony wątek e-mail z nagłówkami Od/Do/From/To i imiennymi adresami e-mail",
+    "fragment po angielsku: zdrobnienia i angielska wersja imienia (Stan's, Stas, Michael, Michał), imię żony (Siobhan)",
+    "zagraniczny adres, kod Eircode i telefon +353",
+    "IBAN z prefiksem PL w tekście angielskim",
+    "eponimy w rozpoznaniu (choroba Parkinsona, Parkinson's) i w nazwie szpitala (im. dr. Antoniego Jurasza)",
+    "zdrobnienie w cudzysłowie („Michaś”)",
+    "telefon i e-mail sądu oraz MOPS do zachowania obok imiennego e-maila pracownika"
+  ],
+  "entities": [
+    {
+      "text": "Monika Sadowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pracownik socjalny",
+      "count": 5
+    },
+    {
+      "text": "m.sadowska@mops.bydgoszcz.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "imienny e-mail służbowy",
+      "count": 2
+    },
+    {
+      "text": "Sąd Rejonowy w Bydgoszczy – VI Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rodzinny@bydgoszcz.sr.example.gov.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dział Pomocy Instytucjonalnej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "VI RNs 402/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Stanisława Wierzby",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "uczestnik",
+      "count": 1
+    },
+    {
+      "text": "52090929198",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 39 ust. 1 ustawy o ochronie zdrowia psychicznego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pan Wierzba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Klinice Psychiatrii Szpitala Uniwersyteckiego nr 1 im. dr. Antoniego Jurasza w Bydgoszczy",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "wychłodzonego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan przy przyjęciu",
+      "count": 1
+    },
+    {
+      "text": "ul. Nakielskiej 88",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Piotra Wesołowskiego",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz prowadzący",
+      "count": 1
+    },
+    {
+      "text": "chorobę Parkinsona",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "eponim",
+      "count": 1
+    },
+    {
+      "text": "otępienie w przebiegu choroby Parkinsona",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nawracające upadki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie jest w stanie samodzielnie przyjmować leków",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "lewodopa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Michaś",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia brata",
+      "count": 1
+    },
+    {
+      "text": "Dom Pomocy Społecznej „Słoneczko”",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Rycerskiej 14",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres DPS",
+      "count": 1
+    },
+    {
+      "text": "starszy pracownik socjalny",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Miejski Ośrodek Pomocy Społecznej w Bydgoszczy, Filia Szwederowo",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "52 340 18 77 wew. 212",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Michael Wierzba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "brat, angielska forma imienia",
+      "count": 2
+    },
+    {
+      "text": "mike.wierzba@mail.example.ie",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Stanisław Wierzba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Ms Sadowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Stan's",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "angielskie zdrobnienie z dopełniaczem saksońskim",
+      "count": 1
+    },
+    {
+      "text": "Michał",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "3 March 1958",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "data po angielsku",
+      "count": 1
+    },
+    {
+      "text": "Cork",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania brata",
+      "count": 2
+    },
+    {
+      "text": "Siobhan",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "żona brata",
+      "count": 1
+    },
+    {
+      "text": "on dialysis",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "dializy żony brata",
+      "count": 1
+    },
+    {
+      "text": "Stas",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie bez diakrytyku",
+      "count": 1
+    },
+    {
+      "text": "PL54 1090 1056 8540 7110 9709 0808",
+      "type": "IBAN",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Krystyna",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zmarła siostra",
+      "count": 1
+    },
+    {
+      "text": "Parkinson's",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rozpoznanie po angielsku",
+      "count": 1
+    },
+    {
+      "text": "+353 87 412 6603",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "14 Ballyhooly Road",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres zagraniczny",
+      "count": 1
+    },
+    {
+      "text": "T23 XK82",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "kod Eircode",
+      "count": 1
+    },
+    {
+      "text": "Mr Wierzba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie rozumie swojej sytuacji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "umieszczenie w DPS bez zgody",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "rodzaj postępowania wobec uczestnika",
+      "count": 1
+    }
+  ]
+}
