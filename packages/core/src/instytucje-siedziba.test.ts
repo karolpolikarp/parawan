@@ -238,3 +238,15 @@ test('wiele adresów e-mail w długim piśmie: czas liniowy', () => {
   const [t1, t4] = bestTimes(time, doc(10000), doc(40000), 6);
   expect(t4 / t1).toBeLessThan(6);
 }, LIMIT_TESTU_CZASU);
+
+test('Audyt: nagłówek urzędu ze skanu z numerem domu „l” zostaje jawny, adres osoby z takim numerem zakryty w całości', () => {
+  for (const t of [
+    'Urząd Gminy w Łyszkowicach\nul. Gminna l, 99-42O Łyszkowice\ntel. 46 838 7O 9O',
+    'URZĄD GMINY W ŁYSZKOWICACH\nul. Gminna l, 99-42O Łyszkowice\ntel. 46 838 7O 9O, fax 46 838 7O 91, NIP 834-1O-OO-123',
+    'Urząd Gminy w Łyszkowicach\nul. Gminna l, 99-420 Łyszkowice\ntel. 46 838 70 90',
+  ]) {
+    expect(red(t), t).toBe(t);
+  }
+  expect(red('Pan Jan Nowak\nul. Gminna l, 99-42O Łyszkowice')).toBe('Pan [IMIĘ I NAZWISKO]\n[ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]');
+  expect(red('Pan Jan Nowak\nul. Lipowa lO, 99-420 Łyszkowice')).toBe('Pan [IMIĘ I NAZWISKO]\n[ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]');
+});

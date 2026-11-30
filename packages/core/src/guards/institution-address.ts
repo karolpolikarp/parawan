@@ -1061,7 +1061,8 @@ const STREET_TITLE = String.raw`(?:gen|ks|św|kard|marsz|prof|dr|bp|abp|płk|pp�
  *  „3 Maja”, „gen. Władysława Andersa”, „św. Jana”) i numer, ewentualnie drugi po ukośniku, łączniku
  *  albo półpauzie („Koraszewskiego 7–9”). Rynek bez skrótu ulicy („Rynek 1”, „Rynek Główny 12”) też:
  *  tak zapisuje się adres ratusza w setkach gmin. */
-const HOUSE_NO_SRC = String.raw`\d+[a-zA-Z]?(?:[ \t]*[/–-][ \t]*\d+[a-zA-Z]?)?(?![\d\p{L}])`;
+// Numer ze skanu z samych liter OCR („ul. Gminna l,”, „lO”) tylko tuż przed przecinkiem albo końcem wiersza.
+const HOUSE_NO_SRC = String.raw`(?:\d+|[lO][\dlO]{0,3}(?=[ \t]*(?:,|\r?\n|\r?$)))[a-zA-Z]?(?:[ \t]*[/–-][ \t]*\d+[a-zA-Z]?)?(?![\d\p{L}])`;
 export const STREET_SRC = String.raw`(?<!\p{L})(?:(?:[Uu]l\.|[Aa]l\.|[Pp]l\.|[Oo]s\.|(?:[Uu]lica|[Aa]lej[ae]|[Pp]lac|[Oo]siedle)(?!\p{L}))[ \t]*(?:\d+[ \t]+|${STREET_TITLE}[ \t]*)?\p{Lu}[^\n,:;()]{0,60}?[ \t]${HOUSE_NO_SRC}|Rynek(?:[ \t]+\p{Lu}\p{Ll}+){0,2}[ \t]+${HOUSE_NO_SRC})`;
 // Ulica z numerem od pozycji (do odcięcia jej od reszty zdania za siedzibą).
 const RE_STREET_AT = new RegExp(STREET_SRC, 'uy');

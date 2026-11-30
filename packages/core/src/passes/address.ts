@@ -72,7 +72,8 @@ const RE_HOUSE_NO_SENTENCE_END = new RegExp(`(?<=[${PL_LO}])[ \\t]+\\d{1,4}[A-Za
 const ADDR_OCR_NO = String.raw`(?:[lIO]+\d+)*`;
 // Numer lokalu po „/” może zaczynać się od litery OCR („4/l2”, „1l/O3”).
 const ADDR_UNIT_SLASH_NO = String.raw`(?:\d|[lIO](?=\d))\d*${ADDR_OCR_NO}[A-Za-z]?`;
-const ADDR_HOUSE = String.raw`\d+${ADDR_OCR_NO}[A-Za-z]?(?:(?<!\d{4})[-–]\d{1,3}[A-Za-z]?(?!\d))?`;
+// Numer ze skanu z samych liter OCR („ul. Gminna l,”, „Lipowa lO”) tylko tuż przed przecinkiem albo końcem wiersza.
+const ADDR_HOUSE = String.raw`(?:\d+${ADDR_OCR_NO}|[lO][\dlO]{0,3}(?=[ \t]*(?:,|\r?\n|\r?$)))[A-Za-z]?(?:(?<!\d{4})[-–]\d{1,3}[A-Za-z]?(?!\d))?`;
 const RE_YEAR_TAIL = /[ \t](?:19|20)\d{2}$/;
 // Numer lokalu nie zaczyna dłuższego wyrazu („mieszkanie 3-pokojowe"), nie jest metrażem („lokal
 // 120 m2", „lokal 32,4 m2") ani początkiem dłuższej liczby (cofanie skróciłoby „120" do „12").

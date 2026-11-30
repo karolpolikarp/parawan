@@ -507,6 +507,24 @@ function tableDelim(header: string): string {
   if (header.includes(',')) return ',';
   return /\S {2,}\S/.test(header) ? '  ' : '';
 }
+/**
+ * Wartość komórki bez odstępów na brzegach i bez pary cudzysłowów wokół („ "Jan" ” daje „Jan”); sam
+ * jeden cudzysłów zostaje. Pętla po znakach zamiast wyrażenia: leniwe „(.*?)” przed „("?[ \t]*)$”
+ * próbowało końca przy każdym znaku długiego ciągu spacji w komórce, czyli czas kwadratowy.
+ */
+function unquoteCell(raw: string): string {
+  const ws = (c: string | undefined): boolean => c === ' ' || c === '\t';
+  let a = 0;
+  while (a < raw.length && ws(raw[a])) a++;
+  const qa = raw[a] === '"';
+  const start = qa ? a + 1 : a;
+  let e = raw.length;
+  while (e > start && ws(raw[e - 1])) e--;
+  const qb = e > start && raw[e - 1] === '"';
+  if (qa !== qb) return raw.trim();
+  return raw.slice(start, qb ? e - 1 : e);
+}
+
 export function passDelimitedTable(ctx: RedactCtx): void {
   const t = ctx.text;
   if (!/[;,\t|]|\S {2,}\S/.test(t)) return;
@@ -541,10 +559,7 @@ export function passDelimitedTable(ctx: RedactCtx): void {
       const texts = cells.map((c) => line.slice(c.start, c.end));
       // przecinek bez spacji po separatorze („Dzień dobry, przesyłam listę.") to proza, nie wiersz
       if (delim === ',' && texts.some((x, i) => i > 0 && /^ /.test(x))) break;
-      const values = texts.map((raw) => {
-        const q = /^([ \t]*"?)(.*?)("?[ \t]*)$/.exec(raw) as RegExpExecArray;
-        return q[1].endsWith('"') !== q[3].startsWith('"') ? raw.trim() : q[2];
-      });
+      const values = texts.map(unquoteCell);
       // Kolejny nagłówek zaczyna nową tabelę: kolumny poprzedniej przestają obowiązywać, a ten wiersz
       // bada pętla zewnętrzna.
       if (rowLooksLikeHeader(values)) break;

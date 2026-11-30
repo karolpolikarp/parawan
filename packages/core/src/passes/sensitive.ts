@@ -34,27 +34,42 @@ const RE_NEG_COPULA = new RegExp(`${NLB}nie${SP8}(?:jest|jestem|był|była|byłe
 
 const KAR_ADV = `uprzednio|wcześniej|już|wielokrotnie|kilkakrotnie|kilkukrotnie|dwukrotnie|trzykrotnie|prawomocnie|kiedyś|niegdyś|ponownie|sądownie|w${SP8}przeszłości`;
 /** Wyraz opisu czynu po „za” („za znęcanie się nad rodziną”, „za przestępstwo z art. 178a § 1 kk”): bez spójnika i nowego członu. */
-const CODE = `(?:kk|kw|kks|k\\.k\\.|k\\.w\\.|Kodeksu${WS}karnego|Kodeksu${WS}wykroczeń)(?![${LETTER}])`;
+/** „k.k.” także bez końcowej kropki: kropka po skrócie bywa zarazem końcem zdania. */
+const CODE = `(?:kk|kw|kks|k\\.k\\.?|k\\.w\\.?|Kodeksu${WS}karnego|Kodeksu${WS}wykroczeń)(?![${LETTER}])`;
+/**
+ * Spójnik przed dalszym rzeczownikiem czynu („za kradzież z włamaniem i rozbój”, „nad żoną i dziećmi”),
+ * ale nie przed czasownikiem nowego członu („i od jesieni mieszka”, „i nie podjął”, „i chodzi”).
+ */
+const CZYN_CONJ = `(?:i|oraz|lub|albo)(?=${WS}(?!(?:nie|się|jest|są|ma|od|do|po|na|w|we|z|ze|za|to|tam|też|już)${NLA})[${LO}]{3,}(?<!ł|ła|ło|li|ły|je|dzi|ci|si|wi|bi|pi)${NLA})`;
 /**
  * Przepis przed wyrazem i z nazwą kodeksu: gołe „art” nie jest wyrazem opisu czynu, inaczej maska
  * urywa się w środku przepisu („[…]. 286 § 1 kk”).
  */
-const CZYN_W = `(?:art\\.${SP0}\\d+[a-z]?(?:${SP0}§${SP0}\\d+)?(?:${SP0}pkt${SP0}\\d+)?(?:${WS}${CODE})?|§${SP0}\\d+(?:${WS}${CODE})?|(?!(?:i|a|oraz|ale|lecz|że|iż|który|która|które|wyrokiem|wyrok|od|przez|na|do|mimo|art)${NLA})[${LO}]{2,}|się|(?:z|ze|w|we|nad|pod|po)(?=${WS}[${LETTER}§]))`;
+const CZYN_W = `(?:art\\.${SP0}\\d+[a-z]?(?:${SP0}§${SP0}\\d+)?(?:${SP0}pkt${SP0}\\d+)?(?:${WS}${CODE})?|§${SP0}\\d+(?:${WS}${CODE})?|\\((?=${SP0}(?:art|§|[${LO}]))[^()\\n]{1,50}\\)|${CZYN_CONJ}|(?!(?:i|a|oraz|ale|lecz|że|iż|który|która|które|wyrokiem|wyrok|od|przez|na|do|mimo|art|grzywną|grzywny|karą|karę)${NLA})[${LO}]{2,}|się|(?:z|ze|w|we|nad|pod|po)(?=${WS}[${LETTER}§]))`;
 const CZYN = `za${WS}(?!(?:to|co|niego|nią|nich|pomocą|pośrednictwem|zgodą)${NLA})[${LO}]{2,}(?:${WS}${CZYN_W}){0,6}`;
 /** Rodzaj i wymiar kary („grzywny”, „2 lat pozbawienia wolności w zawieszeniu”). */
 /** Wysokość grzywny („w wysokości 100 stawek dziennych po 20 zł”) i okres próby („na okres 3 lat próby”). */
 const FINE_AMOUNT = `${WS}w${WS}(?:wysokości|liczbie)${WS}[^;,.\\n]{0,40}?(?:stawek${WS}dziennych(?:${WS}po${WS}\\d[\\d ]{0,8}${WS}(?:zł|złotych))?|zł|złotych)(?![${LETTER}])`;
-const PROBATION = `${WS}na${WS}okres${WS}(?:\\d{1,2}|[${LO}]{3,12})${WS}(?:lat|lata|roku|miesięcy|miesiące)(?:${WS}próby)?`;
-const KARA = `karę${WS}(?:grzywny(?:${FINE_AMOUNT})?|aresztu|ograniczenia${WS}wolności|pozbawienia${WS}wolności|[^;.\\n]{1,60}?(?:pozbawienia|ograniczenia)${WS}wolności)(?:${WS}(?:w${WS}zawieszeniu|z${WS}warunkowym${WS}zawieszeniem(?:${WS}jej${WS}wykonania)?)(?:${PROBATION})?)?`;
+const PROBATION = `${WS}na${WS}(?:okres${WS})?(?:\\d{1,2}|[${LO}]{3,12})${WS}(?:lat|lata|rok|roku|miesięcy|miesiące)(?:${WS}próby)?`;
+/** Zawieszenie wykonania z okresem próby („w zawieszeniu na 4 lata”, „z warunkowym zawieszeniem jej wykonania na okres 2 lat próby”). */
+const SUSP = `(?:${WS}(?:w${WS}zawieszeniu|z${WS}warunkowym${WS}zawieszeniem(?:${WS}(?:jej${WS})?wykonania)?)(?:${PROBATION})?)?`;
+/** Treść kary ograniczenia wolności („polegającą na wykonywaniu nieodpłatnej kontrolowanej pracy na cele społeczne w wymiarze 30 godzin miesięcznie”). */
+const WORK = `(?:${WS}polegając(?:ą|ej)${WS}na${WS}wykonywaniu(?:${WS}(?:nieodpłatnej|kontrolowanej|pracy|na|cele|społeczne|społecznej|rzecz)){1,7}(?:${WS}w${WS}wymiarze${WS}\\d{1,3}${WS}godzin(?:${WS}(?:w${WS}stosunku${WS})?miesięcznie)?)?)?`;
+const KARA = `karę${WS}(?:grzywny(?:${FINE_AMOUNT})?|aresztu|ograniczenia${WS}wolności|pozbawienia${WS}wolności|[^;.\\n]{1,60}?(?:pozbawienia|ograniczenia)${WS}wolności)${SUSP}${WORK}`;
+/** Kara karna w narzędniku po „karany” („grzywną w wysokości 300 zł”, „karą 2 lat pozbawienia wolności”). */
+const KARA_INS = `(?:grzywną(?:${FINE_AMOUNT})?|karą${WS}(?:grzywny(?:${FINE_AMOUNT})?|aresztu|ograniczenia${WS}wolności|pozbawienia${WS}wolności|[^;.\\n]{1,60}?(?:pozbawienia|ograniczenia)${WS}wolności)${SUSP}${WORK})`;
 /** „skazany na sukces”, „skazana na niepowodzenie” to zwrot, a nie wyrok: po „na” tylko kara. */
 const KARAN = `(?:karan|skazan)(?:y|a)(?!${WS}na${WS}(?!kar[ęy]|łączną|\\d|dożywo|śmierć)[${LETTER}])`;
 /** Wymiar bez słowa „karę” („skazany na 2 lata pozbawienia wolności”, „na rok i 6 miesięcy ograniczenia wolności”). */
 const NUM_W = `(?:\\d{1,2}|[${LO}]{3,12})`;
-const TERM = `${NUM_W}${WS}(?:lat|lata|rok|roku|miesięcy|miesiące)(?:${WS}i${WS}${NUM_W}${WS}(?:miesięcy|miesiące))?${WS}(?:pozbawienia|ograniczenia)${WS}wolności(?:${WS}(?:w${WS}zawieszeniu|z${WS}warunkowym${WS}zawieszeniem(?:${WS}jej${WS}wykonania)?)(?:${PROBATION})?)?`;
+const TERM = `${NUM_W}${WS}(?:lat|lata|rok|roku|miesięcy|miesiące)(?:${WS}i${WS}${NUM_W}${WS}(?:miesięcy|miesiące))?${WS}(?:pozbawienia|ograniczenia)${WS}wolności${SUSP}${WORK}`;
 const SENTENCE_TAIL = `na${WS}(?:${KARA}|${TERM})`;
-const KARAN_TAIL = `(?:${WS}(?:prawomocnie|wielokrotnie|dwukrotnie))?(?:${WS}${CZYN})?(?:${WS}${SENTENCE_TAIL})?`;
+/** Czyn i kara w dowolnej kolejności („za kradzież grzywną…”, „grzywną … za kradzież”, „na karę … za przyjęcie korzyści”). */
+const KARAN_TAIL = `(?:${WS}(?:prawomocnie|wielokrotnie|dwukrotnie))?(?:${WS}${KARA_INS})?(?:${WS}${CZYN})?(?:${WS}${KARA_INS})?(?:${WS}${SENTENCE_TAIL})?(?:${WS}${CZYN})?`;
 /** Miejsce pozbawienia wolności po czasowniku osoby („przebywa w zakładzie karnym”, „napisał z więzienia”). */
-const PRISON = `(?:w|z|do|ze)${WS}(?:[Zz]akładzie${WS}[Kk]arnym|[Zz]akładu${WS}[Kk]arnego|areszcie(?:${WS}śledczym)?|aresztu(?:${WS}śledczego)?|więzieniu|więzienia|ZK|AŚ)${NLA}`;
+/** Miejscowość w nazwie zakładu („w Zakładzie Karnym w Garbalinie”): bez niej maska urywa się w środku nazwy. */
+const PRISON_TOWN = `(?:${WS}(?:w|we)${WS}[${UP}][${LO}]+(?:-[${UP}][${LO}]+)?(?:[ \\t]{1,4}[${UP}][${LO}]+(?=[ \\t]*[,.;:)\\n]|[ \\t]*$))?)?`;
+const PRISON = `(?:w|z|do|ze)${WS}(?:(?:[Zz]akładzie${WS}[Kk]arnym|[Zz]akładu${WS}[Kk]arnego|[Aa]reszcie${WS}[Śś]ledczym|[Aa]resztu${WS}[Śś]ledczego|ZK|AŚ)${NLA}${PRISON_TOWN}|(?:areszcie|aresztu|więzieniu|więzienia)${NLA})`;
 const PRISON_VERB = alt(
   'przebywa', 'przebywał', 'przebywała', 'siedzi', 'siedział', 'siedziała', 'jest', 'był', 'była', 'trafił', 'trafiła', 'wyszedł', 'wyszła',
   'wrócił', 'wróciła', 'napisał', 'napisała', 'pisze', 'pisał', 'pisała', 'dzwoni', 'dzwonił', 'dzwoniła', 'osadzony', 'osadzona',
@@ -99,6 +114,8 @@ const nkCount = (w: string, o: number, m: string): boolean =>
 
 /** Osoba w dopełniaczu zaraz po rzeczowniku („mojego ojca”, „Krystiana Gąsiora”, „uczestnika”, „wobec małoletniej”). */
 const GEN_PERSON = `${WS}(?:(?:mojego|mojej|mego|mej|naszego|naszej|jego|jej)${WS}[${LO}]{3,}|(?:Pana|Pani)${WS}[${UP}]|(?!(?:Sąd|Sądu|Sądem|Sądzie|Prokurator|Ośrod|Miejsk|Gminn|Powiatow|Rejonow|Okręgow|Rodzinn|Wydzia)[${LO}]*${NLA})[${UP}][${LO}]+${WS}[${UP}][${LO}]+|(?:uczestni(?:ka|czki)|wnioskodaw(?:cy|czyni)|ojca|matki|syna|córki|brata|siostry|męża|żony|babci|dziadka|rodziców|pozwan(?:ego|ej)|małoletni(?:ego|ej))${NLA}|wobec${WS}(?:małoletni|dzieck|syn|córk|[${UP}]))`;
+/** Orzeczenie normy po frazie („… ojca następuje, gdy”, „polega na”, „może nastąpić”): zasada, nie sprawa. */
+const RE_RULE_VERB_AFTER = new RegExp(`^[^.;\\n]{0,50}?${NLB}(?:następuje|następują|polega|polegają|oznacza|wymaga|stanowi|może${WS}(?:nastąpić|być|zostać)|mogą|jest${WS}(?:możliwe|dopuszczalne|środkiem))${NLA}`);
 /**
  * Postanowienie w konkretnej sprawie: sygnatura albo postanowienie sądu rejonowego lub okręgowego.
  * Samo „z dnia”, „orzeczenie” i „wyrok” trafiały w każdy cytat ustawy („ustawą z dnia…”),
@@ -119,7 +136,7 @@ const genericOsoba = (w: string, o: number): boolean => {
 
 const REL_ADJ_GEN =
   'rzymskokatolickiego|katolickiego|greckokatolickiego|grekokatolickiego|prawosławnego|ewangelickiego|ewangelicko-augsburskiego|ewangelicko-reformowanego|ewangelicko-metodystycznego|protestanckiego|luterańskiego|kalwińskiego|mojżeszowego|żydowskiego|judaistycznego|muzułmańskiego|islamskiego|buddyjskiego|hinduistycznego|adwentystycznego|baptystycznego|zielonoświątkowego|mariawickiego|starokatolickiego|polskokatolickiego|staroobrzędowego|unickiego';
-const REL_NOUN_INS = `katoliczką|katolikiem|grekokatoliczką|grekokatolikiem|greckokatoliczką|greckokatolikiem|muzułmanką|muzułmaninem|protestantką|protestantem|luteranką|luteraninem|ewangeliczką|ewangelikiem|ateistką|ateistą|agnostyczką|agnostykiem|buddystką|buddystą|hinduistką|hinduistą|adwentystką|adwentystą|baptystką|baptystą|mormonką|mormonem|[Żż]ydówką|[Żż]ydem|wyznawc(?:ą|zynią)${WS}(?:islamu|judaizmu|buddyzmu|hinduizmu|prawosławia|katolicyzmu|protestantyzmu)|Świadk(?:iem|ami|owie)${WS}Jehowy`;
+const REL_NOUN_INS = `katoliczką|katolikiem|grekokatoliczką|grekokatolikiem|greckokatoliczką|greckokatolikiem|muzułmanką|muzułmaninem|protestantką|protestantem|luteranką|luteraninem|ewangeliczką|ewangelikiem|ateistką|ateistą|agnostyczką|agnostykiem|buddystką|buddystą|hinduistką|hinduistą|adwentystką|adwentystą|baptystką|baptystą|mormonką|mormonem|[Żż]ydówką|[Żż]ydem|wyznawc(?:ą|zynią)${WS}(?:islamu|judaizmu|buddyzmu|hinduizmu|prawosławia|katolicyzmu|protestantyzmu)|[Śś]wiadk(?:iem|ami|owie)${WS}Jehowy`;
 const REL_PERSON_NOUN =
   'matka|ojciec|syn|córka|brat|siostra|mąż|żona|babcia|dziadek|wnuk|wnuczka|teściowa|teść|osoba|pacjent|pacjentka|podopieczny|podopieczna|wnioskodawca|wnioskodawczyni|mieszkaniec|mieszkanka|uczeń|uczennica|dziecko|kandydat|kandydatka|pracownik|pracownica|zmarły|zmarła|pan|pani|on|ona';
 
@@ -141,7 +158,7 @@ const ORIENT = `homoseksualn(?:y|a|ą|ym)|biseksualn(?:y|a|ą|ym)|aseksualn(?:y|
  * („OPZZ i NSZZ”) pod jedną maską, bo fragment nazwy zdradza przynależność.
  */
 const QUOTED = `„[^”\\n]{1,40}”|"[^"\\n]{1,40}"`;
-const UNION_NAME = `(?:${QUOTED}|[${UP}][${LETTER}-]*(?:${WS}[${UP}][${LETTER}-]*){0,3})`;
+const UNION_NAME = `(?:${QUOTED}|[${UP}][${LETTER}-]*(?:${WS}[${UP}][${LETTER}-]*){0,3}(?:${WS}(?:${QUOTED}))?)`;
 const PARTY_NAME = `(?:${QUOTED}|[${UP}][${LETTER}-]*(?:${WS}(?:i${WS})?[${UP}][${LETTER}-]*){0,4})`;
 const UNION_ONE = `(?:związku${WS}zawodowego|NSZZ|ZNP|OPZZ)(?:${WS}${UNION_NAME})?`;
 const UNION = `(?:${UNION_ONE}(?:${WS}(?:i|oraz)${WS}${UNION_ONE})?|partii(?:${WS}politycznej)?(?:${WS}${PARTY_NAME})?)`;
@@ -232,6 +249,33 @@ const titleLine = (w: string, o: number): boolean => RE_TITLE_LINE.test(o <= 160
 const RE_PENALTY_RULE_AFTER = new RegExp(
   `^[^.;\\n]{0,40}?${NLB}(?:(?:od|do)${WS}\\d|za${WS}(?:niestawiennictw|nieusprawiedliwion|naruszeni${L}${WS}(?:powagi|porządku)|odmow)${L}|(?:spółce|firmie|gminie|spółdzielni|fundacji|stowarzyszeniu|przedsiębiorstwu|organizacji|zakładowi|instytucji|podmiotowi)${NLA})`,
 );
+/**
+ * „Karany” spoza prawa karnego (art. 10 RODO obejmuje wyroki i czyny zabronione): organ inny niż sąd
+ * albo policja („przez Prezesa UOKiK”, „przez Komisję Dyscyplinarną”, „przez RIO”), kara umowna,
+ * porządkowa, szkolna czy sportowa („karą upomnienia”, „naganą”, „walkowerem”) i zwłoka w umowie.
+ */
+const RE_NONCRIMINAL_AFTER = new RegExp(
+  `^${WS}(?:przez${WS}(?![Ss]ąd|[Pp]olicj|[Ss]traż${WS}[Mm]iejsk|S[RO]${NLA})|kar(?:ą|ami)${WS}(?:umown|porządkow|dyscyplinarn|regulaminow|administracyjn|pieniężn|finansow|upomnienia|nagany|statutow)|nagan(?:ą|ami)|upomnieni(?:em|ami)|ostrzeżeni(?:em|ami)|walkower(?:em|ami)|dyskwalifikacj(?:ą|ami)|zakazem${WS}(?:ubiegania|startu|gry|udziału|wstępu)|za${WS}(?:zwłok|opóźnieni|nienależyt|niewykonani|nieterminow|niezłożeni|niezgłoszeni|spóźnieni)${L})`,
+);
+/**
+ * Podmiot w roli z umowy, rynku albo komentarza do przepisu na początku członu, bez nazwiska
+ * („Wykonawca był karany…”, „Przedsiębiorca był karany za niezłożenie deklaracji”, „Sprawca był
+ * wcześniej karany – to okoliczność obciążająca”): strona umowy, firma albo rola ogólna, nie osoba z pisma.
+ */
+const KARAN_ROLE = alt(
+  'wykonawca', 'podwykonawca', 'przewoźnik', 'przedsiębiorca', 'dostawca', 'oferent', 'kontrahent', 'pracodawca', 'zleceniobiorca', 'zleceniodawca',
+  'drużyna', 'zespół', 'sprawca', 'kierowca', 'podatnik', 'płatnik', 'zarządca', 'operator', 'najemca', 'dzierżawca', 'sprzedawca', 'ubezpieczyciel',
+);
+const RE_KARAN_ROLE_HEAD = new RegExp(`^[ \\t"„(–-]*(?:\\d{1,2}[.)][ \\t]*)?(?:(?:${THING_DET})${SP8})?(?:${KARAN_ROLE})${NLA}(?:${SP8}[${LO}]+){0,3}${SP0}$`);
+/** Karalność bez danej szczególnej: kara spoza prawa karnego albo podmiot w roli strony umowy czy rynku. */
+function notCriminal(w: string, o: number, m: string): boolean {
+  if (RE_KARAN_ROLE_HEAD.test(clauseHead(w, o))) return true;
+  const k = /karan[ya]/.exec(m);
+  return !!k && RE_NONCRIMINAL_AFTER.test(`${m.slice(k.index + k[0].length)}${w.slice(o + m.length, o + m.length + 60)}`);
+}
+/** Wymierzona kara z wysokością grzywny, zawieszeniem i okresem próby, cała pod jedną maską. */
+const PENALTY_IMPOSED = `(?:łączną${WS})?karę${WS}(?:grzywny|aresztu|[^;\\n]{0,80}?(?:pozbawienia|ograniczenia)${WS}wolności)(?:${FINE_AMOUNT})?${SUSP}${WORK}`;
+const penaltyRule = (w: string, o: number, m: string): boolean => RE_PENALTY_RULE_AFTER.test(w.slice(o + m.length, o + m.length + 80));
 /** Przynależność bez danej szczególnej: podmiot rzeczowy („Spółka jest członkiem…”) albo partia osoby z urzędu. */
 const memberNot = (w: string, o: number, m: string): boolean => thingHead(w, o) || (/partii/.test(m) && RE_PUBLIC_OFFICE_HEAD.test(clauseHead(w, o)));
 /** Pobyt w zakładzie bez pozbawienia wolności: rzecz, zawód na początku członu albo cel wizyty po miejscu. */
@@ -267,10 +311,11 @@ const EVENTS_SRC: AnchoredEvent[] = [
     accept: (s, w, o, m) => RE_RULING.test(s) || RE_RULING.test(w.slice(o, o + m.length + 60)) || personRow(w, o),
   }),
   // żądanie albo orzeczenie wobec osoby nazwanej zaraz po rzeczowniku („ubezwłasnowolnienie całkowite
-  // mojego ojca”, „o ograniczenie władzy rodzicielskiej Krystiana Gąsiora”); sam tytuł pisma i przepis zostają
+  // mojego ojca”, „o ograniczenie władzy rodzicielskiej Krystiana Gąsiora”); sam tytuł pisma i przepis zostają,
+  // tak samo zasada z gołym krewnym („Ograniczenie władzy rodzicielskiej ojca następuje, gdy…”)
   ev(
     `(?:${cap('ubezwłasnowolnieni')}(?:e|a|u|em)(?:${WS}(?:całkowite|częściowe|całkowitego|częściowego|całkowitym|częściowym))?|(?:${cap('ograniczeni')}|${cap('pozbawieni')}|${cap('zawieszeni')})(?:e|a|u|em)${WS}(?:(?:mu|jej|im)${WS})?władzy${WS}rodzicielskiej)(?=${GEN_PERSON})`,
-    { self: true },
+    { self: true, reject: (w, o, m) => RE_RULE_VERB_AFTER.test(w.slice(o + m.length, o + m.length + 70)) },
   ),
   // karalność jako orzeczenie o osobie („był w przeszłości karany za znęcanie się nad rodziną”, „został
   // prawomocnie skazany za jazdę…”, „uprzednio karany”): łącznik, przysłówek uprzedniości albo czyn po „za”;
@@ -279,11 +324,11 @@ const EVENTS_SRC: AnchoredEvent[] = [
     self: true,
     citations: true,
     noTopic: true,
-    reject: (w, o) => RE_NEG_COPULA.test(lookBack(w, o, 40)) || thingHead(w, o),
+    reject: (w, o, m) => RE_NEG_COPULA.test(lookBack(w, o, 40)) || thingHead(w, o) || notCriminal(w, o, m),
   }),
   ev(`(?:(?:${KAR_ADV})${WS}){1,2}${KARAN}${KARAN_TAIL}|${cap('karan')}(?:y|a)${WS}${CZYN}(?:${WS}na${WS}${KARA})?|${cap('skazan')}(?:y|a)${WS}(?:prawomocnym${WS})?(?:wyrokiem|${CZYN})`, {
     citations: true,
-    reject: (w, o) => RE_NEG_COPULA.test(lookBack(w, o, 40)) || /(?:^|[^\p{L}])(?:nie|być)[ \t]+$/iu.test(lookBack(w, o, 12)) || thingHead(w, o),
+    reject: (w, o, m) => RE_NEG_COPULA.test(lookBack(w, o, 40)) || /(?:^|[^\p{L}])(?:nie|być)[ \t]+$/iu.test(lookBack(w, o, 12)) || thingHead(w, o) || notCriminal(w, o, m),
   }),
   // odbywanie kary przez osobę („od sierpnia odbywa karę pozbawienia wolności”, „odsiaduje karę”); nazwa
   // zakładu po frazie zostaje, a „osób odbywających karę” to grupa
@@ -309,10 +354,16 @@ const EVENTS_SRC: AnchoredEvent[] = [
     self: true,
     citations: true,
   }),
-  ev(
-    `(?<=${NLB}${cap('wymierz')}(?:a|ył|yła|ono)${SP8}(?:(?:mu|jej|im|oskarżon[${LO}]{0,4}|obwinion[${LO}]{0,4})${SP8})?)(?:łączną${WS})?karę${WS}(?:grzywny|aresztu|[^;\\n]{0,80}?(?:pozbawienia|ograniczenia)${WS}wolności)(?:${FINE_AMOUNT})?`,
-    { self: true, citations: true, noTopic: true, reject: (w, o, m) => RE_PENALTY_RULE_AFTER.test(w.slice(o + m.length, o + m.length + 80)) },
-  ),
+  // wymiar kary wobec osoby: z adresatem przy czasowniku („wymierza mu karę”, „wymierzył oskarżonemu”)
+  // czasownik wskazuje osobę sam; bez adresata („sąd wymierzył karę 3 lat … z naruszeniem art. 53 k.k.”
+  // w komentarzu do orzecznictwa) potrzebna jest osoba w zdaniu, jak przy innych zdarzeniach
+  ev(`(?<=${NLB}${cap('wymierz')}(?:a|ył|yła|ono)${SP8}(?:mu|jej|im|oskarżon[${LO}]{0,4}|obwinion[${LO}]{0,4})${SP8})${PENALTY_IMPOSED}`, {
+    self: true,
+    citations: true,
+    noTopic: true,
+    reject: penaltyRule,
+  }),
+  ev(`(?<=${NLB}${cap('wymierz')}(?:a|ył|yła|ono)${SP8})${PENALTY_IMPOSED}`, { citations: true, noTopic: true, reject: penaltyRule }),
   ev(
     `${cap('zakaz')}(?:u)?${WS}(?:kontaktowania${WS}się|zbliżania${WS}się|kontaktu|przebywania)${WS}(?:z|ze|do|w)${WS}(?:pokrzywdzon${L}|niej|niego|nich|małoletni${L}|dzieckiem|dziećmi|żoną|mężem|matką|ojcem|byłą${WS}żoną|byłym${WS}mężem)`,
     { citations: true, reject: (w, o) => !RE_IMPOSED.test(lookBack(w, o, 160).split(/[.!?]\s|\n/).pop() ?? '') },
@@ -337,7 +388,7 @@ const EVENTS_SRC: AnchoredEvent[] = [
     reject: thingHead,
   }),
   // wyznanie po łączniku albo zaraz po osobie („jest wyznania greckokatolickiego”, „matka wyznania prawosławnego”)
-  ev(`(?<=${NLB}(?:${COPULA}|są|byli|były|${alt(...REL_PERSON_NOUN.split('|'))})${SPN})wyznania${WS}(?:${REL_ADJ_GEN})`, { self: true, noTopic: true, reject: thingHead }),
+  ev(`(?<=${NLB}(?:${COPULA}|są|byli|były|${alt('jesteśmy', 'jesteście', 'byliśmy', 'byłyśmy')}|${alt(...REL_PERSON_NOUN.split('|'))})(?:${SP8}(?:rodziną|osobą|osobami))?${SPN})wyznania${WS}(?:${REL_ADJ_GEN})`, { self: true, noTopic: true, reject: thingHead }),
   // wyznanie jako orzecznik („jest osobą głęboko wierzącą, praktykującą katoliczką”, „rodzina to Świadkowie Jehowy”)
   ev(
     `(?<=${NLB}(?:${COPULA}|są|byli|były|to)${SPN})(?:osobą${WS}(?:(?:głęboko|bardzo|silnie)${WS})?(?:wierzącą|religijną|niewierzącą|niereligijną|bezwyznaniową)(?:${SP0},${WS}(?:(?:praktykującą|niepraktykującą|wierzącą)${WS})?(?:${REL_NOUN_INS}))?|(?:(?:praktykując|niepraktykując|wierząc|gorliw)(?:ą|ym)${WS})?(?:${REL_NOUN_INS}))`,
@@ -402,7 +453,9 @@ function maskTails(text: string, mask: string): string {
 /** Dwie sąsiednie maski danych szczególnych („[…] [DANE SZCZEGÓLNE]”) to jedna wzmianka. */
 function mergeAdjacent(text: string, mask: string): string {
   const M = escapeRe(mask);
-  return text.replace(new RegExp(`${M}(?:[ \\t]{1,4}${M})+`, 'g'), mask);
+  // Sąd i wyrok bez daty ani sygnatury między karalnością a czynem („został […] wyrokiem Sądu
+  // Rejonowego w Sieradzu […]”) to wnętrze jednej wzmianki; kropka w dacie albo sygnaturze zostawia oba.
+  return text.replace(new RegExp(`${M}(?:[ \\t]{1,4}(?:(?:prawomocnym|nieprawomocnym)[ \\t]{1,4})?wyrok(?:iem|u)?[ \\t]{1,4}[^.;:!?\\n[\\]]{0,100}?)?(?:[ \\t]{1,4}${M})+`, 'g'), mask);
 }
 
 const countOf = (text: string, mask: string): number => text.split(mask).length - 1;

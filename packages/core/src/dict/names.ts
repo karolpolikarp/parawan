@@ -58,7 +58,8 @@ export const DIMINUTIVE_NAME_LIST =
 export const POLISH_FIRST_NAMES = new Set<string>(
   (
     `${OFFICE_FOREIGN_FIRST_NAMES} ` +
-    'oliwier eryk nataniel fryderyk aleksy juliusz lucjan marian ireneusz longin ' +
+    'oliwier oliwer marcel natan miłosz eryk nataniel fryderyk aleksy juliusz lucjan marian ireneusz longin ' +
+    'marcelina matylda lilianna konstancja józefina noemi ' +
     'roksana marlena adrianna liwia jagna marianna leokadia kazimiera aldona honorata julianna daria ' +
     'adam adrian agata agnieszka aleksander aleksandra alicja alina amelia andrzej aniela anna ' +
     'antoni antonina arkadiusz artur bartłomiej bartosz beata bogdan bogumił bogusław bożena ' +

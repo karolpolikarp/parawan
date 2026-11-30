@@ -12,6 +12,29 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+- **Dane szczególne i zdrowie: poprawki po końcowym audycie.** Jawne zostają: kara spoza prawa
+  karnego („był karany karą umowną”, „przez Prezesa UOKiK”, „przez Komisję Dyscyplinarną”, „naganą
+  dyrektora”, „walkowerem”), karalność strony umowy albo roli z komentarza bez nazwiska („Wykonawca
+  był karany”, „Sprawca był wcześniej karany – to okoliczność obciążająca”), wymiar kary bez osoby
+  w zdaniu („sąd wymierzył karę 3 lat … z naruszeniem art. 53 k.k.”), zasada prawa rodzinnego
+  („Ograniczenie władzy rodzicielskiej rodziców następuje, gdy…”), pytanie z FAQ, hasło kampanii
+  i tytuł poradnika w pierwszej osobie („1. Jestem w ciąży i straciłam pracę. Czy przysługuje mi
+  zasiłek?”, „„Jestem w ciąży – ustąp mi miejsca””), nietrzeźwość i uzależnienie w regulaminie
+  („Klient w stanie nietrzeźwości nie zostanie obsłużony”) oraz nagłówek urzędu ze skanu z numerem
+  domu „l” („ul. Gminna l, 99-42O Łyszkowice”, telefon i NIP urzędu). Jedna maska obejmuje teraz
+  cały opis skazania: okres próby bez słowa „okres” („w zawieszeniu na 4 lata”), treść kary
+  ograniczenia wolności, czyn po wymiarze kary, czyn ze spójnikiem i przepisem w nawiasie („za
+  znęcanie się nad żoną i dziećmi (art. 207 § 1 kk)”), grzywnę w narzędniku z kwotą, sąd między
+  karalnością a czynem, zakład karny z miejscowością („w Zakładzie Karnym w Garbalinie”) i całą
+  nazwę związku („NSZZ „Solidarność””). Zakryte są też: „świadkiem Jehowy” małą literą, „Jesteśmy
+  rodziną wyznania prawosławnego”, „jest osobą uzależnioną od alkoholu”, nietrzeźwość po „przez
+  Policję”, leczenie antyretrowirusowe, pole „Przyczyna zgonu:” i „Niepełnosprawność:” w piśmie
+  o osobie, mowa o samobójstwie przy osobie, imię z inicjałem przy imionach Oliwer, Marcel, Natan,
+  Miłosz, Marcelina, Matylda, Lilianna, Konstancja, Józefina i Noemi oraz adres osoby z numerem
+  domu „l” w całości. Ponowna redakcja wyniku nie dokłada już masek zdrowia przy notatce z maską
+  osoby („- p. [IMIĘ I NAZWISKO]: …”), a tabela z długim ciągiem spacji w komórce ma czas liniowy
+  (wcześniej 80 tys. spacji to ok. 2 s). Ewaluacja części roboczych: seria 3 98,1% → 98,2%,
+  pozostałe bez zmian; nadmiarowe maski bez zmian we wszystkich czterech zestawach.
 - **Numery ze skanu z literą zamiast cyfry są zakryte w całości.** Po OCR „0” bywa literą O albo o,
   a „1” literą l: „tel. 6O2 l18 437”, „kom. 79l 6O5 114”, „dowodu osobistego CCG l87981”,
   „dowodem osobistym SNE26OOO7”, „PESEL: 9O0l0l12345”, „NIP 5260OOO118”, „Paszport: EA l234567”,

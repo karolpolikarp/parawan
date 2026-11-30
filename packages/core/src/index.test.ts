@@ -14576,3 +14576,24 @@ test('Seria 4 (poprawki): długi odstęp po etykiecie zamieszkania i daty urodze
     expect(big, head).toBeLessThan(Math.max(small, 15) * 16);
   }
 }, LIMIT_TESTU_CZASU);
+
+test('tabela z separatorem i długim ciągiem odstępów w komórce: czas liniowy', () => {
+  const time = (s: string): number => {
+    const t0 = performance.now();
+    redactPII(s);
+    return performance.now() - t0;
+  };
+  const shapes = [
+    (n: number) => `Imię | Nazwisko | PESEL\nJan | "Kowalski${' '.repeat(n)}x" | 44051401359`,
+    (n: number) => `Imię | Nazwisko | PESEL\nJan | Kowalski${' '.repeat(n)}x | 44051401359`,
+    (n: number) => `Imię\tNazwisko\tPESEL\nJan\tKowalski${'\t'.repeat(n)}x\t44051401359`,
+    (n: number) => `Imię;Nazwisko;PESEL\nJan;Kowalski${' '.repeat(n)}x;44051401359`,
+  ];
+  for (const shape of shapes) {
+    redactPII(shape(200));
+    const [t1, t4] = bestTimes(time, shape(5000), shape(20000), 6);
+    expect(t4 / t1, shape(10).slice(0, 30)).toBeLessThan(6);
+  }
+  // cudzysłowy wokół komórki dalej znikają z wartości
+  expect(redactPII('Imię;Nazwisko;PESEL\n"Jan";"Kowalski";44051401359').redacted).toBe('Imię;Nazwisko;PESEL\n"[IMIĘ I NAZWISKO]";"[IMIĘ I NAZWISKO]";[PESEL]');
+}, LIMIT_TESTU_CZASU);

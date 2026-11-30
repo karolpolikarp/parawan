@@ -1245,3 +1245,63 @@ test('Notatka: skrót wersalikami po OCR w masce zdrowia, kropka końca zdania p
   // sam początek wyrazu nie jest skrótem
   for (const t of ['Pan Kowalski ma psychologa.', 'Poradnia PSYCH. przyjmuje we wtorki.']) expect(redactPII(t).redacted, t).not.toContain(Z);
 });
+
+test('Audyt: pytanie z FAQ, hasło kampanii i tytuł poradnika w pierwszej osobie zostają jawne, mail osoby nie', () => {
+  for (const t of [
+    'Najczęściej zadawane pytania\n1. Jestem w ciąży i straciłam pracę. Czy przysługuje mi zasiłek?\n2. Jestem na zwolnieniu lekarskim – czy mogę złożyć wniosek przez internet?\n7. Jestem w ciąży. Czy mogę wcześniej skorzystać z urlopu?',
+    'Mam orzeczenie o niepełnosprawności. Jak uzyskać kartę parkingową?',
+    'Poradnik: „Mam orzeczenie o niezdolności do pracy. Co dalej?”',
+    'Plakat w autobusie: „Jestem w ciąży – ustąp mi miejsca”.',
+  ]) {
+    expect(redactPII(t).redacted, t).toBe(t);
+  }
+  expect(redactPII('Dzień dobry,\nJestem w ciąży. Czy mogę wcześniej skorzystać z urlopu?').redacted).toBe(`Dzień dobry,\nJestem ${Z}. Czy mogę wcześniej skorzystać z urlopu?`);
+  expect(redactPII('Szanowni Państwo, mam cukrzycę i choruję na depresję.').redacted).toBe(`Szanowni Państwo, mam ${Z} i choruję na ${Z}.`);
+  expect(redactPII('Pani Nowak powiedziała: „Mam cukrzycę od dziecka”.').redacted).toContain(Z);
+});
+
+test('Audyt: nietrzeźwość i uzależnienie w regulaminie bez osoby zostają jawne, zdarzenie i „jest osobą uzależnioną” nie', () => {
+  for (const t of [
+    'Uczeń pod wpływem alkoholu zostaje odebrany przez rodziców, a szkoła powiadamia policję.',
+    'Klient zgłaszający się w stanie nietrzeźwości zostanie poproszony o przyjście w innym terminie.',
+    'Klient w stanie nietrzeźwości nie zostanie obsłużony. Osoby uzależnione od hazardu mogą skorzystać z bezpłatnej terapii.',
+  ]) {
+    expect(redactPII(t).redacted, t).toBe(t);
+  }
+  expect(redactPII('Klient przyszedł wczoraj w stanie nietrzeźwości i awanturował się.').redacted).toBe(`Klient przyszedł wczoraj ${Z} i awanturował się.`);
+  expect(redactPII('Pan Józef Lis jest osobą uzależnioną od alkoholu i nie podejmuje leczenia.').redacted).toBe(`Pan [IMIĘ I NAZWISKO] jest ${Z} i nie podejmuje leczenia.`);
+  expect(redactPII('Osoba uzależniona od alkoholu może skorzystać z pomocy.').redacted).not.toContain(Z);
+  expect(redactPII('Pan Michał Nowak został zatrzymany przez Policję w stanie nietrzeźwości (1,2 promila).').redacted).toBe(`Pan [IMIĘ I NAZWISKO] został zatrzymany przez Policję ${Z} (1,2 promila).`);
+  expect(redactPII('Policja zatrzymała w nocy dwóch nietrzeźwych kierowców.').redacted).not.toContain(Z);
+});
+
+test('Audyt: leczenie antyretrowirusowe, przyczyna zgonu, pole niepełnosprawności i mowa o samobójstwie przy osobie', () => {
+  expect(redactPII('Pani Anna Lis przyjmuje leczenie antyretrowirusowe.').redacted).toBe(`Pani [IMIĘ I NAZWISKO] przyjmuje ${Z}.`);
+  expect(redactPII('Przyczyna zgonu: niewydolność krążeniowo-oddechowa. Zmarły: Jan Kowalski, PESEL 44051401359.').redacted).toBe(
+    `Przyczyna zgonu: ${Z}. Zmarły: [IMIĘ I NAZWISKO], PESEL [PESEL].`,
+  );
+  expect(redactPII('Pan Edward Michalak zmarł 3 marca. Przyczyna zgonu: rak trzustki z przerzutami do wątroby. Pogrzeb w sobotę.').redacted).toBe(
+    `Pan [IMIĘ I NAZWISKO] zmarł 3 marca. Przyczyna zgonu: ${Z}. Pogrzeb w sobotę.`,
+  );
+  expect(redactPII('Imię i nazwisko: Jan Kowalski\nPESEL: 44051401359\nNiepełnosprawność: umiarkowany stopień, symbol 02-P').redacted).toBe(
+    `Imię i nazwisko: [IMIĘ I NAZWISKO]\nPESEL: [PESEL]\nNiepełnosprawność: ${Z}`,
+  );
+  for (const t of ['Przyczyna zgonu: ……………………', 'Niepełnosprawność: tak / nie', 'Imię i nazwisko: ………\nNiepełnosprawność: tak / nie', 'Najczęstsza przyczyna zgonu w Polsce to choroby układu krążenia.']) {
+    expect(redactPII(t).redacted, t).not.toContain(Z);
+  }
+  expect(redactPII('Pani Pedagog, w klasie 4b jest uczeń, Oliwer M., który ma objawy depresji i wspominał o samobójstwie.').redacted).toBe(
+    `Pani [IMIĘ I NAZWISKO], w klasie 4b jest uczeń, [IMIĘ I NAZWISKO], który ma objawy ${Z}.`,
+  );
+  expect(redactPII('Na lekcji wychowawczej pedagog mówił o samobójstwie i depresji wśród młodzieży.').redacted).not.toContain(Z);
+});
+
+test('Audyt: maska osoby z przebiegu osób nie jest kotwicą zdrowia przy ponownej redakcji (idempotencja)', () => {
+  const t = '- p. Wróblowa: otępienie typu Alzheimera, leżąca od ok. 3 mies., nietrzymanie moczu, pampersy z NFZ.\n- lek. POZ: dr Lipa (Przychodnia).';
+  const r = redactPII(t).redacted;
+  expect(redactPII(r).redacted).toBe(r);
+  // pole „Imię i nazwisko:” zakryte przed zdrowiem dalej wskazuje kartę osoby
+  const karta = 'Imię i nazwisko: Jan Nowak\nStan zdrowia: astma oskrzelowa';
+  const k = redactPII(karta).redacted;
+  expect(k).toBe(`Imię i nazwisko: [IMIĘ I NAZWISKO]\nStan zdrowia: ${Z}`);
+  expect(redactPII(k).redacted).toBe(k);
+});

@@ -284,3 +284,57 @@ test('dane szczególne: czas liniowy przy długich odstępach i wielu trafieniac
     expect(t4 / t1, shape(10).slice(0, 40)).toBeLessThan(6);
   }
 }, LIMIT_TESTU_CZASU);
+
+test('dane szczególne: kara spoza prawa karnego i rola z umowy albo komentarza zostają jawne', () => {
+  kept([
+    '2. W 2025 r. Wykonawca, firma ABC Sp. z o.o., był już karany karą umowną za zwłokę w wysokości 12 400 zł.',
+    'Wykonawca był karany przez Prezesa UOKiK za naruszenie zbiorowych interesów konsumentów.',
+    'Przewoźnik był wielokrotnie karany przez Inspekcję Transportu Drogowego.',
+    'Przedsiębiorca był karany za niezłożenie deklaracji VAT.',
+    'Drużyna seniorów była karana walkowerem.',
+    'Wykonawca robót, Jan Nowak, był karany zakazem ubiegania się o zamówienia.',
+    'Pracownica była karana karą upomnienia w 2024 r.; kara uległa zatarciu po roku nienagannej pracy.',
+    'Uczeń klasy 7b był karany naganą dyrektora szkoły.',
+    'Trener Mariusz Gil był wcześniej karany przez Komisję Dyscyplinarną.',
+    'Burmistrz był karany przez RIO upomnieniem.',
+    'Sprawca był wcześniej karany – to okoliczność obciążająca (art. 53 k.k.).',
+    'Kierowca był karany mandatem karnym – w takim przypadku punkty karne wpisuje się do ewidencji.',
+    'W wyroku z 10 maja 2022 r. Sąd Apelacyjny w Łodzi wskazał, że sąd wymierzył karę 3 lat pozbawienia wolności z naruszeniem dyrektyw z art. 53 k.k.',
+    'Sąd wymierzył karę 8 miesięcy pozbawienia wolności z warunkowym zawieszeniem jej wykonania na okres 2 lat próby.',
+    'Pozbawienie władzy rodzicielskiej jest najdalej idącą ingerencją sądu. Ograniczenie władzy rodzicielskiej rodziców następuje, gdy dobro dziecka jest zagrożone.',
+  ]);
+  // karalność osoby z nazwy, także przez sąd, zostaje zakryta
+  masked([
+    ['Pan Jan Nowak był wcześniej karany.', `Pan ${N} był ${S}.`],
+    ['Pan Jan Nowak był karany przez Sąd Rejonowy w Kutnie.', `Pan ${N} był ${S} przez Sąd Rejonowy w Kutnie.`],
+    ['Wnoszę o ograniczenie władzy rodzicielskiej ojca małoletniej Zofii.', `Wnoszę o ${S} ojca małoletniej Zofii.`],
+  ]);
+});
+
+test('dane szczególne: cały czyn, cały wymiar kary z okresem próby i cała nazwa zakładu albo związku pod jedną maską', () => {
+  masked([
+    ['Wywiad środowiskowy: Pan Marek Wilk był skazany na karę 2 lat pozbawienia wolności w zawieszeniu na 4 lata.', `Wywiad środowiskowy: Pan ${N} był ${S}.`],
+    ['Pan Marek Wilk był skazany na karę 2 lat pozbawienia wolności z warunkowym zawieszeniem jej wykonania na 3 lata.', `Pan ${N} był ${S}.`],
+    ['Pan Marek Wilk był skazany na karę 10 miesięcy ograniczenia wolności polegającą na wykonywaniu nieodpłatnej kontrolowanej pracy na cele społeczne.', `Pan ${N} był ${S}.`],
+    ['Były wójt gminy Dmosin został skazany na karę 2 lat pozbawienia wolności w zawieszeniu na 4 lata za przyjęcie korzyści majątkowej.', `Były wójt gminy Dmosin został ${S}.`],
+    ['Pan Marek Wilk był skazany za znęcanie się nad żoną i dziećmi (art. 207 § 1 kk) na 2 lata pozbawienia wolności.', `Pan ${N} był ${S}.`],
+    ['Pani Anna Lis była karana grzywną za wykroczenie z art. 119 k.w. (kradzież w sklepie).', `Pani ${N} była ${S}.`],
+    ['Pan Marek Wilk został skazany wyrokiem Sądu Rejonowego w Sieradzu za przestępstwo z art. 207 § 1 k.k.', `Pan ${N} został ${S}.`],
+    ['Pan Marek Wilk jest osadzony w Zakładzie Karnym w Garbalinie.', `Pan ${N} jest ${S}.`],
+    ['Pan Adam Kos był karany grzywną w wysokości 300 zł za kradzież.', `Pan ${N} był ${S}.`],
+    ['Pani Jolanta Lis była karana za wykroczenie z art. 51 § 1 k.w. grzywną w wysokości 500 zł.', `Pani ${N} była ${S}.`],
+    ['Oskarżonego Jana Nowaka Sąd uznał za winnym. Sąd wymierzył oskarżonemu karę 8 miesięcy pozbawienia wolności z warunkowym zawieszeniem jej wykonania na okres 2 lat próby.', `Oskarżonego ${N} Sąd uznał za winnym. Sąd wymierzył oskarżonemu ${S}.`],
+    ['Pani Sylwia Duda należy do związku zawodowego NSZZ „Solidarność” od 2010 r.', `Pani ${N} należy ${S} od 2010 r.`],
+  ]);
+  // „i” przed nowym członem z czasownikiem nie wchodzi do opisu czynu
+  masked([['Pan Kruk był karany za kradzież i od jesieni mieszka sam.', `Pan ${N} był ${S} i od jesieni mieszka sam.`]]);
+});
+
+test('dane szczególne: wyznanie „świadkiem Jehowy” małą literą i rodziny w pierwszej osobie liczby mnogiej', () => {
+  masked([
+    ['Pan Roman Dudek jest świadkiem Jehowy i odmawia transfuzji krwi.', `Pan ${N} jest ${S} i odmawia transfuzji krwi.`],
+    ['Pan Jan Lis jest wyznania mojżeszowego, a jego żona jest świadkiem Jehowy.', `Pan ${N} jest ${S}, a jego żona jest ${S}.`],
+    ['Jesteśmy rodziną wyznania prawosławnego. Syn Kacper Lis nie chodzi na religię.', `Jesteśmy rodziną ${S}. Syn ${N} ${S}.`],
+  ]);
+  kept(['Pan Jan Lis był świadkiem zdarzenia.', 'W szkole są lekcje religii wyznania prawosławnego.']);
+});
