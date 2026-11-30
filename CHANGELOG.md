@@ -12,314 +12,89 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
-- **Dane szczególne i zdrowie: poprawki po końcowym audycie.** Jawne zostają: kara spoza prawa
-  karnego („był karany karą umowną”, „przez Prezesa UOKiK”, „przez Komisję Dyscyplinarną”, „naganą
-  dyrektora”, „walkowerem”), karalność strony umowy albo roli z komentarza bez nazwiska („Wykonawca
-  był karany”, „Sprawca był wcześniej karany – to okoliczność obciążająca”), wymiar kary bez osoby
-  w zdaniu („sąd wymierzył karę 3 lat … z naruszeniem art. 53 k.k.”), zasada prawa rodzinnego
-  („Ograniczenie władzy rodzicielskiej rodziców następuje, gdy…”), pytanie z FAQ, hasło kampanii
-  i tytuł poradnika w pierwszej osobie („1. Jestem w ciąży i straciłam pracę. Czy przysługuje mi
-  zasiłek?”, „„Jestem w ciąży – ustąp mi miejsca””), nietrzeźwość i uzależnienie w regulaminie
-  („Klient w stanie nietrzeźwości nie zostanie obsłużony”) oraz nagłówek urzędu ze skanu z numerem
-  domu „l” („ul. Gminna l, 99-42O Łyszkowice”, telefon i NIP urzędu). Jedna maska obejmuje teraz
-  cały opis skazania: okres próby bez słowa „okres” („w zawieszeniu na 4 lata”), treść kary
-  ograniczenia wolności, czyn po wymiarze kary, czyn ze spójnikiem i przepisem w nawiasie („za
-  znęcanie się nad żoną i dziećmi (art. 207 § 1 kk)”), grzywnę w narzędniku z kwotą, sąd między
-  karalnością a czynem, zakład karny z miejscowością („w Zakładzie Karnym w Garbalinie”) i całą
-  nazwę związku („NSZZ „Solidarność””). Zakryte są też: „świadkiem Jehowy” małą literą, „Jesteśmy
-  rodziną wyznania prawosławnego”, „jest osobą uzależnioną od alkoholu”, nietrzeźwość po „przez
-  Policję”, leczenie antyretrowirusowe, pole „Przyczyna zgonu:” i „Niepełnosprawność:” w piśmie
-  o osobie, mowa o samobójstwie przy osobie, imię z inicjałem przy imionach Oliwer, Marcel, Natan,
-  Miłosz, Marcelina, Matylda, Lilianna, Konstancja, Józefina i Noemi oraz adres osoby z numerem
-  domu „l” w całości. Ponowna redakcja wyniku nie dokłada już masek zdrowia przy notatce z maską
-  osoby („- p. [IMIĘ I NAZWISKO]: …”), a tabela z długim ciągiem spacji w komórce ma czas liniowy
-  (wcześniej 80 tys. spacji to ok. 2 s). Ewaluacja części roboczych: seria 3 98,1% → 98,2%,
-  pozostałe bez zmian; nadmiarowe maski bez zmian we wszystkich czterech zestawach.
-- **Numery ze skanu z literą zamiast cyfry są zakryte w całości.** Po OCR „0” bywa literą O albo o,
-  a „1” literą l: „tel. 6O2 l18 437”, „kom. 79l 6O5 114”, „dowodu osobistego CCG l87981”,
-  „dowodem osobistym SNE26OOO7”, „PESEL: 9O0l0l12345”, „NIP 5260OOO118”, „Paszport: EA l234567”,
-  „Konto: 6l 1O2O 1026 …”. Taki numer znika, gdy stoi przy etykiecie (telefon, PESEL, NIP, REGON,
-  rachunek, dowód lub paszport z serią), gdy po poprawieniu liter zgadza się jego suma kontrolna,
-  albo gdy jest dalszym numerem wyliczenia („tel. 6O1-227-48O lub 5O2 3l3 444”). Kod pocztowy
-  z literą OCR jest zakryty w adresie, przy ulicy w tym samym albo poprzednim wierszu („ul.
-  Grunwaldzka 2l1/4, 8O-266 Gdańsk”, „os. Słoneczne 4/l2⏎33-3OO Nowy Sącz”), a numer domu i lokalu
-  z taką literą trafia pod maskę adresu w całości (wcześniej zostawało „1/4” albo „/l2”). Maska
-  obejmuje oryginalny zapis, reszta tekstu zostaje znak w znak. Jawne zostają ten sam kształt bez
-  etykiety („Kod błędu drukarki: 5O1 2l3 4O5”, „kod produktu 2O-618”, „Dz.U. 2O24 poz. 1O”, „pokój
-  1O1”, „Seria testu 5O2 3l3 444”), litera „I” („I10” to kod rozpoznania) oraz adres, kod i telefon
-  siedziby urzędu po OCR, tak jak przy zapisie cyframi. W notatce skrót przymiotnika po placówce
-  i skrót świadczenia należą do maski zdrowia („przebywała w szpitalu psych.”, „leczy się w poradni
-  psych.”, „pobierała świadcz. rehabil.”), a „konsultacja z psych. szk.” i „Poradnia psych.
-  przyjmuje” zostają. Ewaluacja części roboczych: wykryte dane w serii 2 96,3% → 97,2% (wycieki
-  50 → 38), w serii 4 88,9% → 89,1%, seria 1 i 3 bez zmian; nadmiarowe maski bez zmian we wszystkich
-  czterech zestawach.
-- **Numery ze skanu: poprawki po przeglądzie.** Drugi numer urzędu w tym samym wierszu i faks pod
-  telefonem z grupą z samych liter („tel. 58 3O2 3O 3O, fax 58 3O2 3O 31”, „tel. 81 535 11 OO⏎faks
-  81 535 l1 O1”) zostają jawne jak przy zapisie cyframi (wcześniej faks dostawał maskę telefonu).
-  Zakryte są też: numer po etykiecie wersalikami bez dwukropka („NIP 526O250274”, „TEL 6O2 l18 437”,
-  „FAX 22 6O1 22 33”), numer pod etykietą w wierszu wyżej („Telefon:⏎6O2 l18 437”), telefon
-  z łącznikami („tel. 6O2-l18-437”; wcześniej koniec dostawał maskę kodu pocztowego, a „6O2-l”
-  zostawało), telefon po „(+48)”, numer z wieloma „O” przy etykiecie („OOOO” w rachunku, „PESEL
-  44O51O1O12O”, „NIP: 526OOO1l18”), kod pocztowy z samych liter w pierwszej grupie („OO-95O
-  Warszawa”, „3O-OOl Kraków”) i lokal od „O” („1l/O3”). Długi rejestr ze skanu ma zakryte wszystkie
-  numery (wcześniej po 2000 numerach reszta przechodziła jawna), a czas rośnie liniowo. W masce
-  zdrowia skrót wersalikami („w szpitalu PSYCH.”) i okres z datą po OCR („do 3O sierpnia”); kropka
-  skrótu na końcu zdania zostaje za maską („[DANE O ZDROWIU]. Koniec.”). Ewaluacja części roboczych
-  bez zmian wobec poprzedniej wersji, nadmiarowe maski też.
-- **Więcej osób, adresów i dat urodzenia zakrytych w notatkach, drukach i mailach.** Skrót tytułu
-  albo „p.” przed nazwiskiem spoza słownika wystarcza za kotwicę osoby: „dr Lipa”, „mgr Kłos
-  psycholog”, „dr Owsiak-Mróz”, „z p. A. Grzybem”, „(p. M. Wrona)”, „p. Wróblowa”, „p. Iza”.
-  Inicjał imienia przed nazwiskiem osoby z pisma też („T. Lato” przy „Tadeusz Lato”). Zakryte jest
-  imię w nawiasie przy osobie i krewnym („p. Kaczmarczyk (Dorota)”, „Żona (Agata)”, „z córką (Zuzia,
-  7 l.)”), nazwisko z pisma bez polskich znaków po „Mr” i w temacie maila („Mr Zajac”), nazwisko
-  będące zwykłym słowem na początku zdania przed „wie”, „twierdzi”, „odmówił” („Kowal wie tylko
-  o L4” przy „p. Kowal”) oraz inicjały osoby z pisma w komórce tabeli, po roli („pedagoga NK”)
-  i jako parafa po końcu zdania. W druku skopiowanym z PDF-u bez dwukropków („Imię (imiona) ZENON
-  TADEUSZ Nazwisko GOŁĄB Data urodzenia 19 07 1955”) znikają imiona, nazwisko i data w kratkach,
-  a data urodzenia także po „urodzonego/ej:” i jako sam rok przy osobie („Szymon Formela (ur.
-  2019)”, „córka Natalia Dudek, ur. 1999 r.”). Adres wiejski po „zam.” przy osobie i po
-  „zamieszkałą w Sopotni Wielkiej 212”, adres niemiecki i brytyjski przy osobie albo zamieszkaniu
-  („Kleppingstraße 21, 44135 Dortmund”, „14 Elm Road, Reading RG1 5AB”) oraz powtórzenia raz
-  zakrytego adresu osoby („ul. Głogowska” w temacie maila, „przy os. Złotego Wieku”, „z mieszkania
-  przy Zamkowej”, „Zdzisław Pająk – Przybysławice 41”, „(sąsiadka, Smogorzów 29)”) też są zakryte.
-  Pobyt na oddziale i uraz dziecka w rodzaju nijakim („Dziecko przebywało na oddziale
-  neonatologii”) traktowane są jak u innych osób. Jawne zostają patron („Szpital im. dr. Lipy”),
-  rola („p. Dyrektor”, „p. Księgowa”), punkt („zob. p. 3”), próg w przepisie („osoby ur. 1950
-  i wcześniej”), statystyka („dzieci ur. 2019 – 45”), nazwa miejsca („na Zamkowej Górze”), adres
-  firmy i zabytku za granicą („Friedrichstraße 43 w Berlinie”) oraz pogoda i zwierzę na
-  początku zdania („Mróz sparaliżował drogi”, „Sroka ukradła łyżeczkę”). Ewaluacja części roboczych: wykryte dane w serii 2
-  96,1% → 96,3%, w serii 3 97,4% → 98,1%, w serii 4 85,2% → 88,9%, seria 1 bez zmian (100%);
-  nadmiarowe maski bez zmian we wszystkich czterech zestawach.
-- **Mniej nadmiarowych masek z nowych kotwic osób i adresów.** Po tytule zostają jawne dziedzina
-  studiów i zawód („mgr Administracji”, „inż. Budownictwa”, „dr Inżynier”, „mgr Farmaceuta”,
-  „prof. Uczelni”, „prof. Nadzwyczajny”, „dr Honoris Causa”), a po gołym „p.” punkt dokumentu
-  i zawód („zgodnie z p. Harmonogram realizacji zadań”, „p. Uwagi końcowe”, „p. Sprzątaczka”).
-  Druk z instrukcją albo nagłówek tabeli nie dostaje maski osoby („Nazwisko NIE DOTYCZY”, „Nazwisko
-  WIELKIMI LITERAMI”, „Nazwisko PESEL Data urodzenia”), za to nazwisko na końcu wiersza druku jest
-  zakryte („Imiona JAN Nazwisko KOWALSKI”). Skrót w komórce tabeli jest inicjałami tylko w kolumnie
-  osób („Odpowiada”, „Inicjały”), więc „| Niebieska Karta | NK |” zostaje. Adres instytucji we wsi
-  osoby („Szkoła, Rajbrot 50”, „(Urząd Gminy, Lipnica 1)”) i ulica przy obiekcie publicznym („Remont
-  ul. Kościuszki”, „Pomnik przy Kościuszki”) są jawne. Adres za granicą: jawne są adres konsulatu,
-  ambasady, muzeum czy firmy i słowa „Monitoring”, „Catering”; adres osoby jest zakryty w całości,
-  z lokalem, zakresem numerów i kodem („Gartenstraße 18/3”, „Flat 3, 14 Elm Road, Reading, RG1 5AB”).
-  Jawne zostają też „Polak chce …” na początku zdania, kategoria „Żak (ur. 2014)”, pobyt zwierzęcia
-  w klinice weterynaryjnej i „zam.” przy sztukach towaru, a wyliczenie lat („ur. 1960, 1962”) jest
-  zakryte w całości. Ewaluacja części roboczych bez zmian wobec poprzedniej poprawki.
-- **Nowy typ: dane szczególne, znacznik `[DANE SZCZEGÓLNE]`.** Parawan zasłania karalność,
-  procedurę „Niebieskie Karty”, ubezwłasnowolnienie, wyznanie, orientację seksualną i przynależność
-  do związku zawodowego, ale tylko jako fakt o konkretnej osobie. Znika na przykład „wszczęto
-  procedurę Niebieskiej Karty”, „wobec którego prowadzona jest procedura”, „jest osobą częściowo
-  ubezwłasnowolnioną”, „ubezwłasnowolnienie całkowite mojego ojca…”, „o ograniczenie władzy
-  rodzicielskiej Krystiana…”, „był w przeszłości karany za znęcanie się nad rodziną”, „został
-  prawomocnie skazany za…”, „od sierpnia odbywa karę pozbawienia wolności”, „przebywa obecnie
-  w zakładzie karnym”, „napisał z więzienia”, „(wyrok za kradzież z włamaniem)”, uznanie winy,
-  wymiar kary i zakaz zbliżania się w wyroku, przyjęty mandat karny, „jest wyznania
-  greckokatolickiego”, „jest Świadkiem Jehowy”, „jest osobą głęboko wierzącą, praktykującą
-  katoliczką”, „nosi chustę z powodów wyznaniowych (islam)” i rezygnacja z lekcji religii dla
-  dziecka. Także w punkcie notatki z postanowieniem sądu i w komórce tabeli przy osobie z PESEL-em.
-  Jawne zostają przepis i pouczenie („może być ubezwłasnowolniona”, „Sąd może orzec zakaz…”),
-  statystyka („wszczęto 120 procedur”), szkolenie, tytuł pisma („WNIOSEK O UBEZWŁASNOWOLNIENIE”),
-  oświadczenie o niekaralności („nie był skazany”), zdanie o każdym takim człowieku („Kierowca,
-  który został skazany…, traci prawo jazdy”), nazwa zakładu karnego, sądu i parafii oraz lekcje
-  religii w szkole. Typ można wyłączyć w „Co maskować”. Wcześniej procedura „Niebieskie Karty”
-  i wyrok zostawały jawne. Ewaluacja części roboczych: wykryte dane w serii 1 99,5% → 100%,
-  w serii 2 95,5% → 96,1%, w serii 3 96,7% → 97,4%, w serii 4 83,0% → 85,2%; nadmiarowe maski bez
-  zmian we wszystkich czterech zestawach. Pod jedną maską jest cały przepis („za przestępstwo
-  z art. 286 § 1 kk”), cały wymiar kary (wysokość grzywny, okres próby, „1 roku i 6 miesięcy”)
-  i cała nazwa partii albo związku („Prawo i Sprawiedliwość”, „OPZZ i NSZZ”). Jawne zostają też
-  zwrot „skazany na sukces”, kara dla spółki albo gminy, cecha rzeczy („Zmienna jest niebinarna”,
-  „Cmentarz jest wyznania…”), służbowa wizyta kuratora czy adwokata w zakładzie karnym, teza
-  orzeczenia i przepis o „osobie ubezwłasnowolnionej”, pytanie, warunek, statystyka po frazie
-  („w 45 przypadkach”), szkolenie i przynależność partyjna posła.
-- **Adres, telefon, e-mail, rachunek i numery urzędu zostają jawne w większej liczbie pism.**
-  Dotyczy nagłówków i stopek ośrodków, poradni, szkół i urzędów, których wcześniej strażnik
-  siedziby nie rozpoznawał: nazwa złamana na dwa wiersze („POWIATOWY ZESPÓŁ DO SPRAW
-  ORZEKANIA⏎O NIEPEŁNOSPRAWNOŚCI W POZNANIU”), „Gdańskie Centrum Usług Wspólnych”, „Środowiskowy
-  Dom Samopomocy”, patron z tytułem („im. ks. Jana Twardowskiego”, „im. dr. Aleksandra
-  Majkowskiego”, też „im. Adama Mickiewicza” bez numeru szkoły), błąd skanu „0ddział”, filia
-  („Filia nr 3, ul. Struga 5”, „Filia ul. Kunickiego 52”), skrót urzędu w notatce („MOPS Pruszków,
-  ul. …”, „PPP w Pruszkowie (ul. Działkowa 41)”), „przy ul. …” tuż po nazwie sądu czy urzędu
-  w zdaniu, adres wiejski bez ulicy, gdy ta sama miejscowość stoi w nazwie urzędu („Gminny Ośrodek
-  Pomocy Społecznej w Gołczy⏎Gołcza 80, 32-075 Gołcza”, „Urząd Gminy Czarna, Czarna 260”), adresat
-  ze stanowiskiem w urzędzie („Pan⏎…⏎Dyrektor Departamentu⏎Urząd Marszałkowski⏎ul. Piastowska 14”)
-  i organ kolegialny po „Do:” („Przewodniczący Zespołu Interdyscyplinarnego”). Jawne zostają też
-  telefon działu za pokojem („Dział Rehabilitacji…, pok. 12, tel. …”), centrala z numerem
-  wewnętrznym za osobą prowadzącą sprawę (osoba dalej zakryta), skrzynki działów w domenie urzędu
-  („bariery@pcpr-…”, „zespol.interdyscyplinarny@mops-…”), skrzynka w domenie ze skrótu nazwy
-  z pisma („kadry@gcuw…”), rachunek „GOPS”, „MZBM” i „rachunek gminy do wpłat podatku”, REGON
-  w osobnym wierszu pod adresem siedziby, NIP gminy jako strony umowy oraz adres niepublicznego
-  zakładu opieki zdrowotnej działającego jako spółka z o.o. Sygnatura wyroku Sądu Najwyższego po
-  „Jak wskazał” zostaje jawna mimo świadka w zdaniu obok. Dalej zakryte są te same kształty przy
-  osobie prywatnej: adres pod imieniem i nazwiskiem albo po „zam.”, lokal z numerem mieszkania,
-  dom pomocy i spółdzielnia mieszkaniowa przy osobie, imienne skrzynki („m.szymczak@…”), komórka
-  i telefon bez numeru wewnętrznego przy osobie, rachunek indywidualny i spółka cywilna. Ewaluacja
-  części roboczych: nadmiarowe maski w serii 4 54 → 10 na 326, w serii 2 17 → 10 na 359, seria 1
-  i 3 bez zmian; dane zakryte bez zmian we wszystkich czterech zestawach.
-- **Skrzynka pracownika urzędu i rachunek wskazany przez osobę znów są zakrywane.** Skrzynka
-  w domenie urzędu spoza listy działów zostaje jawna tylko wtedy, gdy składa się z wyrazów nazwy
-  komórki („zespol.interdyscyplinarny@…”, „sds.przystan@…” pod nazwą „Przystań”). Nazwisko spoza
-  słownika („gibas@”, „pastuch@”), inicjały („akw@”, „kgibas@”), zdrobnienie („jarek@”, „kuba@”),
-  forma na -owa i skrzynka u prywatnego dostawcy („…@gmail.com”) w bloku siedziby są zakryte.
-  „Rachunek gminy dla pana”, „rachunek ośrodka wskazany przez wnioskodawcę” i podobne są zakryte,
-  jawny zostaje rachunek gminy do wpłat. Wieś równa nazwisku w adresie urzędu („Urząd Gminy
-  Mielnik⏎Mielnik 1⏎17-307 Mielnik”) nie dostaje maski osoby, telefon i skrzynka pod adresem
-  wiejskim siedziby zostają jawne, „PPP nr 2 w Lublinie, ul. …” też. Adres przy „DPS” jest zakryty
-  jak przy domu pomocy. Wiele adresów e-mail w długim piśmie znów nie spowalnia redakcji.
-- **Objawy, urazy, nietrzeźwość i leczenie konkretnej osoby są zakrywane.** Przy osobie w zdaniu
-  (imię i nazwisko, „syn”, „pacjentka”, zaimek, pierwsza osoba autora) znikają objawy i stany bez
-  nazwy choroby: „nietrzymanie moczu”, „odleżyna okolicy krzyżowej”, „pęcherz neurogenny”, „urojenia
-  prześladowcze”, „omamy słuchowe”, „echolalia”, „nadwrażliwość dotykowa”, „napady paniki”, „drżenie
-  rąk”, „zakrzep żyły środkowej siatkówki”, „całościowe zaburzenie rozwoju”, „osoba schorowana”,
-  „dyskopatia lędźwiowa”, urazy powierzchowne („zasinienie lewego przedramienia”, „zadrapania” na
-  przedramieniu) i uraz jako skutek czynu („…, powodując złamanie kości nosa”). Zakrywany jest stan
-  funkcjonalny: „nie widzi na prawe oko”, „lewym okiem widzi tylko kontury”, „słabo słyszy”, „nie
-  orientuje się w czasie”, „nie rozpoznaje osób z rodziny”, „kontakt słowny b. ograniczony”, pomoc
-  „przy transferach”, „przy higienie”, „przy przesiadaniu z wózka”, „nie jest w stanie samodzielnie
-  zaspokajać podstawowych potrzeb życiowych”, „konieczność stałego nadzoru pielęgniarskiego”, „chód
-  o kulach”. Leki i wyroby: „nusinersen”, „jest leczona risdiplamem”, drugi lek po „+” („sertralina
-  100 mg + kwetiapina”), lek po przysłówku z dalszym członem („Przyjmuję stale pregabalinę i dwa razy
-  w tygodniu chodzę na fizjoterapię”), „gorset typu Chêneau”, „repozycja zamknięta”, „opatrunek
-  gipsowy”. Nietrzeźwość: „nietrzeźwy (badanie alkomatem 0,82 mg/l)” w druku o osobie, „pod wpływem
-  alkoholu wszczął awanturę”, „wytrzeźwiał”, „czuć od niego alkohol”, „pije codziennie od ok. 3 lat”,
-  „ciągi kilkudniowe”, „używa amfetaminy”, „przepijał wszystko”. Leczenie jako zdarzenie: „Jestem po 3
-  miesiącach rehabilitacji”, „chodzi na rehabilitację”, „przed południem mam rehabilitację”, „był na
-  odwyku”, „odmawia leczenia”, „wyraził zgodę na leczenie”, obowiązek terapii w wyroku, zalecenie
-  lekarza („zalecił unikanie dźwigania, długiej jazdy samochodem…”), „stwierdził przeciwwskazania do
-  pracy w terenie”, „nie wykluczył zabiegu operacyjnego”. Po angielsku: „hip fracture”, „pressure
-  sores”, „in a wheelchair”, „walks only with the walker”, „shower at the rehab centre”, „very
-  confused”, „I gave him Ketonal”. Te same słowa zostają jawne w przepisie, regulaminie, szkoleniu,
-  statystyce, ofercie i technice („Pieluchomajtki dla osób z nietrzymaniem moczu refunduje NFZ”,
-  „Drżenie konstrukcji mostu”, „napady rabunkowe”, „112 nietrzeźwych kierujących”, „Izba
-  Wytrzeźwień”, „Pacjent ma prawo odmówić leczenia”, „rehabilitacja finansowa”, „Kierownik zalecił
-  unikanie nadgodzin”, „wheelchair ramp”). Zabieg, hospitalizacja, zalecenie i przeciwwskazanie są
-  zakrywane tylko przy lekarzu albo orzeczeniu w zdaniu, więc jawne zostają „Bank nie wyklucza
-  operacji”, „Zarząd zaplanował operację przejęcia”, „Inspektor stwierdził przeciwwskazania do
-  prowadzenia robót” i zalecenie „w całym dziale produkcji”. Jawne zostają też picie innego napoju
-  („pije codziennie w pracy kawę”, „pije regularnie, ale tylko wodę”), norma regulaminu („pracownika,
-  który jest pod wpływem alkoholu”), „kierowanie pojazdem mechanicznym w stanie nietrzeźwości”
-  w kwalifikacji czynu, „Spółka przepija pieniądze”, „odwyk od mediów”, „detoks cyfrowy”, „terapia
-  zajęciowa”, „mam chemię” w planie lekcji, „halucynacje modelu AI”, „to urojenia, a nie fakty”,
-  „źle widzi swoją sytuację”, „nie orientuje się w sytuacji finansowej firmy”, „Kto, powodując…”
-  w przepisie, „dolegliwości w działaniu aplikacji”, „gorset typu Vintage” oraz po angielsku
-  „concert tickets”, „dementia care home”, „incontinence pads” w sklepie i „confused by the letter”.
-  Cała nazwa leczenia jest pod jedną maską („po 2 latach leczenia odwykowego”, „terapię uzależnień od
-  alkoholu”, „po 6 tygodniach hospitalizacji i 3 miesiącach rehabilitacji”), a przeciwwskazanie ze
-  skrótem („kat. C”) nie urywa się na kropce. Ewaluacja serii 4 (część robocza): dane zakryte 76,8% →
-  83,0%, nadmiarowe bez zmian (54 na 326); serie 1–3 bez zmian i bez nowego nadmaskowania.
-- **Dane o zdrowiu w strukturze pisma: punkty listy, pola opisu stanu i tabele.** W piśmie
-  o konkretnej osobie (PESEL, pole „Imię i nazwisko:”, „Pacjent:”) zakrywana jest treść sekcji
-  także wtedy, gdy nagłówek stoi po numerze albo myślniku („1. Rozpoznanie choroby zasadniczej:”,
-  „3. Przyjmowane leki:”, „– leki wg karty:”, „– rozpozn.:”), oraz wartość pól opisu stanu:
-  „Dysfunkcja:”, „Przeciwwskazania:”, „Uwagi lekarza:” z listą pod spodem, „Rodzaj
-  niepełnosprawności:”, „Stopień niepełnosprawności”, „Symbol przyczyny”, „Rodzaj urazu”,
-  „Zastosowane leczenie:”, „Ostatni rzut choroby:”, „Zalecane zabiegi:”, „Poruszanie się”, „W badaniu:”
-  w środku zaświadczenia i lista pod „Sytuacja zdrow. B.K.”. Tabela pionowa „| Pole | Dane |”
-  traktuje wiersze jak pola formularza (także „| Data urodzenia | 5.10.2014 |”), a w tabeli z osobami
-  znika zawartość kolumn „Rozpoznanie” i „Leki stałe” oraz data w kolumnie „Data ur.”. W notatce
-  z wiersza „- p. Wróblowa: …” znikają człony o stanie zdrowia („leżąca od ok. 3 mies.”,
-  „nietrzymanie moczu”, „pampersy z NFZ”). W orzeczeniu o osobie zakrywane są punkty „jest zaliczona
-  do umiarkowanego stopnia niepełnosprawności”, „niepełnosprawność istnieje od 61 roku życia”,
-  skróty z notatek („orzecz. o znacznym st. niepełnospr.”, „symb. 02-P”) i wyraz przeniesiony
-  („niepełno-⏎sprawności”). Maska obejmuje też dopowiedzenia tuż za nią: „typu 2”, „leczoną
-  insuliną”, „na poziomie Th10”, „EDSS 6,5”, kod „F33.1” po „epizod obecny umiarkowany”, przymiotnik
-  „reaktywną” i wynik „skala Barthel 10 pkt”. Nazwa placówki po wartości zostaje jawna („w Oddziale
-  Neurologii …”, „z MZON Białystok”, „(zlecenie POZ „Rodzinna”)”), tak jak te same nagłówki
-  w ofercie, ulotce, wzorze druku, statystyce i protokole bez osoby („Dysfunkcja: awaria systemu”,
-  „Zalecane zabiegi: masaż – 60 zł”, „| Rozpoznanie | Liczba przypadków |”), odpowiedź „brak”
-  albo „dobry” i kryterium „w skali Barthel uzyskały 0–40 pkt”. Ewaluacja serii 4 (część robocza):
-  dane zakryte 69,9% → 76,8%, nadmiarowe bez zmian (54 na 326); serie 1–3 bez nowego nadmaskowania.
-  Po przeglądzie zostają jawne: lista załączników, warunków i stawek w piśmie do osoby („należy
-  dołączyć: 1. orzeczenie o znacznym stopniu …”, „1. znaczny stopień … – 300 zł”), komórki kolumn
-  „Diagnoza” i „Rozpoznanie” bez choroby („diagnoza potrzeb szkoleniowych”, „wniosek
-  uwzględniony”), wiersz notatki o dokumentach i kontakcie („dostarczyła zaświadczenie lekarskie,
-  skierowanie do poradni”), pusty druk „Pacjent: ……”, instrukcje i odesłania w polach („proszę
-  zabrać skierowanie”, „zgodnie z orzeczeniem nr …”, „wypełnia lekarz kierujący”), „Ostatni rzut:
-  rzut oszczepem”, „W badaniu: ankieta satysfakcji”, dojazd w „Poruszanie się”, kryterium „skala
-  Barthel poniżej 40 pkt”, numer sali („sala numer B12.3”) i zdanie po „39 st.”. Choroba od
-  nazwiska i lek z nazwą handlową w polu („choruje na Alzheimera”, „uczulenie na Penicylinę”) są
-  zakryte w całości, a tabela pionowa z imieniem i nazwiskiem oraz wiersz „- Anna Wróbel: leżąca …”
-  dają ten sam wynik już przy pierwszej redakcji. Długi ciąg spacji w polu opisu stanu nie spowalnia
-  już redakcji.
+**Nowy typ: dane szczególne (karalność, procedura „Niebieskie Karty”, ubezwłasnowolnienie, wyznanie). Parawan zakrywa też dużo więcej danych o zdrowiu w pismach z pomocy społecznej, orzekania o niepełnosprawności i spraw opiekuńczych, a adresy i telefony ośrodków i poradni zostawia jawne.**
 
-- **Więcej osób zakrytych: zdrobnienia, nazwiska równe imieniu, inicjały, role samorządowe i firmy
-  jednoosobowe.** Osoba zakryta w piśmie znika też pod zdrobnieniem z listy imion („Franciszek” →
-  „Franek”, „Maciej” → „Maciek”, „Arkadiusz” → „Arek”), w zdaniu zaczętym po liczbie („od lipca
-  2024. Darek odsiaduje karę”), po „na” przy świadczeniu („zasiłek dla opiekuna na Szymona”), pod
-  formą żony („Irena Kowalczyk” → „p. Kowalczykowa”) i w liczbie mnogiej rodziny („Wróbelowie”).
-  W czacie ze znacznikami „RRRR-MM-DD GG:MM” imię małą literą po „pana” („do pana marka”) jest
-  zakrywane jak w zwykłym czacie. Nazwisko równe imieniu albo zdrobnieniu znika razem z imieniem,
-  gdy dwa wyrazy nie mogą być imionami jednej osoby: „Natalia Jurek”, „Anna Marek”, „Daniel Witek”,
-  „po Stefanie Maju”. Zakrywane są też: imię z inicjałem nazwiska („Kacpra W.”, „Zuzannę M.”),
-  „Pani K.” (z pseudonimem osoby z pisma o nazwisku na tę literę), bliska osoba w wtrąceniu
-  („koleżanka z klasy, Julka,”), wartość pola imienia w następnym wierszu („Imię:⏎ALISA”) i pola
-  „Imię drugie:”, imię rodzica po „s.” i „c.” („[osoba], c. Stanisława, ur. …”), pseudonim
-  w cudzysłowie („pod pseudonimem „Baryła””), komórka „NAZWISKO Imię” w kolumnie osób tabeli
-  („MUC Weronika”), nazwisko po roli samorządowej z czasownikiem („Radny Kmieć poparł”, „Sołtys
-  Hajduk zwołał”) i pozostałe nazwiska w liście głosowania, w której większość pozycji to już osoby
-  („za (11): …, Dudek, …, Hajduk”). Nazwa firmy jednoosobowej po „pod firmą” z nazwiskiem właściciela
-  w dowolnym miejscu znika w całości, także przy kolejnej wzmiance („GEO-ZAWADA”, „AGRO-BOR”
-  od Bór, „Usługi Remontowo-Budowlane DZIEDZIC”, „GEOKRUP Usługi Geodezyjne”). Jawne zostają:
-  imieniny i święta („prezenty na Mikołaja”, „na imieniny na Jana”), „ulica 3 Maja”, „s. 15
-  protokołu”, „Imię drugie: brak”, dwa pełne imiona tej samej płci („Anna Maria”, „Adam Wiktor”),
-  patron i święty z inicjałem („ul. Jana P.”, „św. Jana B.”), „p. A.” po numerze ustępu,
-  „pseudonimizacja”, dopisek „ps.” na początku zdania, „Radny Klub Seniora”, „Radny Powiatu”,
-  lista miejscowości po „Obecni:” i spółki („NOWAK-BUD S.A.”, „AGRO-BOR Sp. z o.o.”). Jawne
-  zostają też: klub, dzielnica, wieś i przymiotnik funkcji po roli („Radna Lewicy”, „Radny
-  Śródmieścia”, „Sołtys Bukowiny”, „Radny Powiatowy”, „Radny Senior”), funkcje i określenia
-  zbiorcze w liście („Protokolant”, „Tłumacz”, „Brak”, „Pozostali”), „p. A.” jako punkt dokumentu
-  („zob. p. A.”, „p. B. regulaminu”), nazwa stowarzyszenia, fundacji, programu i festiwalu po „pod
-  nazwą” (firma tylko przy działalności gospodarczej), urząd w wykazie („PUP Jarosław”), miejscowość
-  i ulica od nazwiska („Miejscowość Grabowa”, „Sadowa 3”), dzielnica po „na” („na Kazimierzu”),
-  przydomek zwierzęcia, rzeczy i programu („Pies o przezwisku „Burek””) oraz dopisek „ps. Pozdrawiam”.
-  Pseudonim po „ps.”, skrót firmy („GEOKRUP wykonał mapę”) i imię z inicjałem („Kacpra W.” →
-  „Kacper”) są zakrywane też w dalszych wzmiankach, a „Wiktoria R.” i „Maja K.” jak inne imiona.
-- **Numery dokumentów i telefony zakryte w całości, także w pismach dwujęzycznych i po OCR.**
-  Numer prawa jazdy po kategorii („kat. B nr AB12345”) i dłuższy numer zagraniczny
-  („SMITH803057D99XY”) znika cały, bez jawnego początku albo końcówki. Telefon z zagranicznym
-  kodem kraju („+44 113 496 0215”, „+49 1512 3456789”, „+31 6 4127 3390”) jest zakrywany razem
-  z kodem; numer biura („Biuro w Berlinie: +49 …”) i liczba ze znakiem w wyniku finansowym
-  („Saldo: +31 600 412 000”) zostają. PESEL, numer rachunku, NIP i REGON przeniesione do
-  następnego wiersza („3803028-⏎4237”) są zakrywane, gdy suma kontrolna się zgadza, tak samo
-  numer księgi wieczystej ze spacją w środku („WR1K/7267 8795/7”) i VIN rozdzielony spacją.
-  W pismach po angielsku działają etykiety „born”, „Date of birth”, „registration”, „trailer”,
-  „driving licence” i „licence to practise”. Zakrywane są też: „Karta pobytu (pobyt stały): …”,
-  „paszport ukraiński nr …”, „paszport Republiki Białorusi nr …”, pole „Seria i numer
-  dokumentu:”, „mój nr 698 555 112” i „tablice tymczasowe o numerze …”.
-  Liczba tuż za telefonem zagranicznym (godzina „8:00”, „7 dni”, data, rok, kod pocztowy) zostaje
-  jawna i nie odbiera numerowi maski. Jawne zostają też: numer ambasady, centrali i sekretariatu
-  zapisany po „tel.”, przesunięcie strefy czasowej („UTC +1 2026-11-29”), kwoty ze znakiem
-  („Nadwyżka: +12 345 678 901”), rok uzyskania kategorii prawa jazdy („kat. B, C 2019 r.”),
-  „jej nr …” i „jego nr …” odnoszące się do dokumentu oraz próg „born on … or later”.
-- **Więcej danych o zdrowiu zakrytych w pismach w pierwszej osobie i w opisach rodzin.**
-  Zdanie zaczynające się od „Mam…”, „Jestem…”, „Posiadam…” jest traktowane tak samo jak to samo
-  zdanie w środku tekstu: „Mam cukrzycę typu 2.”, „Jestem w ciąży, proszę o zmianę grafiku.”,
-  „Jestem na zwolnieniu lekarskim do piątku.” i „Jestem po operacji.” mają zakrytą daną o zdrowiu.
-  Zakrywane są też: celiakia, wstrząs anafilaktyczny, alergia z nazwą alergenu w całości („alergia
-  na orzechy arachidowe”), samookaleczenie i myśli albo próba samobójcza przy konkretnej osobie,
-  używanie narkotyków („pali marihuanę”, „bierze narkotyki”), picie alkoholu opisane wprost („nadal
-  pije”, „pije za dużo”, „pije w weekendy”), uraz zapisany imiesłowem („zerwane więzadło krzyżowe”,
-  „złamaną rękę”), rozrusznik serca, remisja choroby („jest w remisji”, „in full remission”),
-  opis rozwoju dziecka z opinii poradni („rozwój psychoruchowy przebiega nieharmonijnie”) oraz
-  zalecenia leczenia w druku z wypełnionym imieniem i nazwiskiem osoby. Imię z inicjałem nazwiska
-  („Kacpra W.”, „Zuzannę M.”) wskazuje osobę, której dotyczy choroba w tym samym zdaniu.
-  Jawne zostają: zdania ogólne i statystyki („Celiakia to choroba autoimmunologiczna”, „Próby
-  samobójcze wśród młodzieży wzrosły”), programy i zakazy („Program profilaktyki samookaleczeń”,
-  „Zakaz używania substancji psychoaktywnych”), „Dziecko pije mało wody”, „nadal pije kawę”,
-  „Złamana noga stołu”, „Spółka jest w remisji” i pusty druk bez danych osoby.
-  Mniej nadmiarowych zakryć: cytat przepisu bez osoby („Zgodnie z art. 90d … alkoholizmu lub
-  narkomanii”) nie dostaje maski tylko dlatego, że następne zdanie mówi o chorobie dziecka.
-  Sam rok przy kodzie ICD-10 („rozpoznaną w 2021 r. (kod G20)”) nie robi już ze zdania
-  statystyki, a prośba o urlop „przewidziany w art. 186 Kodeksu pracy” nie jest brana za przepis,
-  więc dane o zdrowiu osoby w takim zdaniu („jest rehabilitowana pięć razy w tygodniu”) są zakryte.
-  Używki i picie tylko u konkretnej osoby: jawne zostają „bierze klej z regału” (klej jest używką
-  tylko wąchany), „Pies służbowy wącha narkotyki”, „Policja bierze narkotyki do analizy”, „zakaz
-  używania substancji”, „nie pije alkoholu w pracy”, pytania ankiet, dane z badań („młodzież pije
-  w weekendy, wynika z badań CBOS”), „Kot pije za dużo” i „rozwój mowy przebiega nieharmonijnie
-  u co trzeciego dziecka”. Zakryte są za to „Nadal pije.”, komórka tabeli „| nadal pije |”, „pije
-  alkohol codziennie”, „samookaleczeniami”, cała nazwa urazu („złamaną kość udową”, „zerwane
-  więzadło poboczne przyśrodkowe kolana”) i dalsza wzmianka zakrytej już choroby osoby w zdaniu
-  z przepisem („Anna Nowak ma depresję. Zgodnie z art. 5 należy uwzględnić tę depresję…”).
-  Inicjał autora przed tematem („Wykład prof. Adama K. o cukrzycy”) nie robi z wykładu pacjenta.
+Pilność: pilna
+
+Na czwartej serii 60 fikcyjnych pism o zdrowiu i sprawach społecznych (pomoc społeczna,
+niepełnosprawność, edukacja specjalna, kadry, polecenia dla AI, sąd opiekuńczy;
+`docs/EWALUACJA-SERIA-4.md`) Parawan zakrywa 89,1% danych do zakrycia zamiast 69,4%, a niepotrzebnie
+zakrytych danych urzędu jest 10 zamiast 54 na 326. Na części serii, do której reguł nie
+dopasowywano, zysk jest dużo mniejszy: 72,5% zamiast 67,5%, w tym dane o zdrowiu ok. 41% zamiast
+34%. Choroba opisana zwykłymi słowami nadal często zostaje jawna, więc wynik pisma o zdrowiu
+trzeba przeczytać przed wysłaniem. Części kontrolne starszych serii: seria 2 82,9% zamiast 78,1%,
+seria 3 92,9% zamiast 90,9%; pierwszy zestaw 50 pism 100% zamiast 99,5%. W żadnym zestawie nie
+przybyło niepotrzebnych zakryć.
+
+- **Nowy typ: dane szczególne, znacznik `[DANE SZCZEGÓLNE]`.** Parawan zasłania karalność,
+  procedurę „Niebieskie Karty”, ubezwłasnowolnienie, ograniczenie władzy rodzicielskiej, wyznanie,
+  orientację seksualną i przynależność do związku zawodowego, ale tylko jako fakt o konkretnej
+  osobie: „wszczęto procedurę Niebieskiej Karty”, „jest osobą częściowo ubezwłasnowolnioną”, „był
+  w przeszłości karany za znęcanie się nad rodziną”, „od sierpnia odbywa karę pozbawienia
+  wolności”, „napisał z więzienia”, „jest wyznania greckokatolickiego”, „jest Świadkiem Jehowy”,
+  rezygnacja z lekcji religii dla dziecka. Także w punkcie notatki z postanowieniem sądu i w tabeli
+  przy osobie z PESEL-em. Jedna maska obejmuje cały opis skazania: czyn, przepis, wymiar kary,
+  okres próby, grzywnę i zakład karny z miejscowością. Jawne zostają przepis i pouczenie („Sąd może
+  orzec zakaz…”), statystyka („wszczęto 120 procedur”), szkolenie, tytuł pisma, oświadczenie
+  o niekaralności, zdanie o każdym takim człowieku („Kierowca, który został skazany…”), kara spoza
+  prawa karnego („kara umowna”, „nagana dyrektora”), kara dla spółki, nazwa zakładu karnego, sądu
+  i parafii, zwrot „skazany na sukces” oraz pytania z FAQ i hasła kampanii. Typ można wyłączyć
+  w „Co maskować”. Wcześniej procedura „Niebieskie Karty” i wyrok zostawały jawne.
+- **Dane o zdrowiu w strukturze pisma.** W piśmie o konkretnej osobie znika treść sekcji
+  z nagłówkiem po numerze albo myślniku („1. Rozpoznanie choroby zasadniczej:”, „– leki wg
+  karty:”), wartość pól opisu stanu („Dysfunkcja:”, „Przeciwwskazania:”, „Uwagi lekarza:”, „Rodzaj
+  niepełnosprawności:”, „Zastosowane leczenie:”, „W badaniu:”), kolumny „Rozpoznanie” i „Leki stałe”
+  w tabeli z osobami, tabela pionowa „| Pole | Dane |”, wiersz notatki „- p. Wróblowa: …”, punkty
+  orzeczenia o stopniu niepełnosprawności i skróty z notatek („orzecz. o znacznym st.
+  niepełnospr.”, „w szpitalu psych.”). Maska obejmuje też dopowiedzenia („typu 2”, „EDSS 6,5”, kod
+  ICD-10, wynik w skali). Te same nagłówki zostają jawne w ofercie, ulotce, wzorze druku,
+  statystyce i liście załączników („należy dołączyć: 1. orzeczenie o…”), tak jak odpowiedź „brak”
+  i nazwa placówki po wartości.
+- **Objawy, urazy, stan funkcjonalny, leki i leczenie konkretnej osoby.** Przy osobie w zdaniu
+  (imię i nazwisko, „syn”, „pacjentka”, zaimek, autor pisma w pierwszej osobie) znikają objawy
+  i urazy bez nazwy choroby („omamy słuchowe”, „odleżyna okolicy krzyżowej”, „zasinienie lewego
+  przedramienia”), stan funkcjonalny („nie widzi na prawe oko”, „nie orientuje się w czasie”, pomoc
+  „przy higienie”), leki i wyroby („jest leczona risdiplamem”, „gorset typu Chêneau”), leczenie
+  jako zdarzenie („chodzi na rehabilitację”, „był na odwyku”, „odmawia leczenia”), zalecenie
+  i przeciwwskazanie lekarza, nietrzeźwość, picie i narkotyki („pije codziennie od ok. 3 lat”,
+  „używa amfetaminy”), samookaleczenie i myśli samobójcze. Zdanie od „Mam…” albo „Jestem…” jest
+  traktowane jak każde inne („Mam cukrzycę typu 2.”, „Jestem w ciąży”), a w pismach po angielsku
+  działa to samo („hip fracture”, „in a wheelchair”). Jawne zostają przepis, regulamin, szkolenie,
+  statystyka, oferta i przenośnie: „Drżenie konstrukcji mostu”, „halucynacje modelu AI”, „Bank nie
+  wyklucza operacji”, „pije codziennie w pracy kawę”, „Izba Wytrzeźwień”, „terapia zajęciowa”.
+- **Więcej osób zakrytych.** Zdrobnienie osoby z pisma („Franek”, „Arek”), forma żony i rodziny
+  („p. Kowalczykowa”, „Wróbelowie”), nazwisko równe imieniu („Anna Marek”), imię z inicjałem
+  („Kacpra W.”), nazwisko po skróconym tytule i „p.” spoza słownika („dr Lipa”, „p. Wróblowa”),
+  imię w nawiasie przy osobie albo krewnym („Żona (Agata)”), inicjały z tabeli zespołu i parafa,
+  nazwisko po roli samorządowej z czasownikiem („Radny Kmieć poparł”), reszta nazwisk w liście
+  głosowania, pseudonim i firma jednoosobowa z nazwiskiem właściciela („GEO-ZAWADA”). Jawne
+  zostają imieniny, patron i święty z inicjałem, „Radny Powiatu”, dziedzina studiów i zawód po
+  tytule („mgr Administracji”), punkt dokumentu („p. Uwagi końcowe”), spółki i stowarzyszenia
+  po „pod nazwą”.
+- **Druki, daty urodzenia i adresy osoby.** Znikają imiona, nazwisko i data z druku skopiowanego
+  z PDF-u bez dwukropków („Imię (imiona) ZENON Nazwisko GOŁĄB Data urodzenia 19 07 1955”), data po
+  „urodzonego/ej:”, sam rok urodzenia przy osobie („(ur. 2019)”), adres wiejski po „zam.”, dalsze
+  wzmianki tego samego adresu i adres osoby za granicą w całości, z lokalem i kodem. Nagłówek
+  tabeli, instrukcja druku („Nazwisko WIELKIMI LITERAMI”) oraz adres konsulatu, muzeum czy firmy
+  zostają jawne.
+- **Numery w całości, także po OCR.** Numer prawa jazdy po kategorii, dłuższy numer zagraniczny,
+  telefon z zagranicznym kodem kraju, PESEL, rachunek, NIP i REGON przeniesione do następnego
+  wiersza, księga wieczysta ze spacją i etykiety po angielsku („born”, „driving licence”). Numer
+  ze skanu z literą O albo l zamiast cyfry („tel. 6O2 l18 437”, „PESEL: 9O0l0l12345”) znika przy
+  etykiecie, przy zgodnej sumie kontrolnej i w wyliczeniu, a kod pocztowy i numer domu z taką
+  literą w adresie osoby. Jawne zostają numer ambasady i centrali, kwoty ze znakiem, „Kod błędu
+  drukarki: 5O1 2l3 4O5”, „Dz.U. 2O24 poz. 1O” i faks urzędu.
+- **Dane urzędu jawne w większej liczbie pism.** Adres, telefon, e-mail, rachunek i REGON zostają
+  jawne także przy nazwie złamanej na dwa wiersze („POWIATOWY ZESPÓŁ DO SPRAW ORZEKANIA⏎O
+  NIEPEŁNOSPRAWNOŚCI”), przy ośrodkach o nazwach z ustaw („Środowiskowy Dom Samopomocy”, „Centrum
+  Usług Wspólnych”), patronie z tytułem, filii, skrócie urzędu w notatce („MOPS Pruszków, ul. …”),
+  adresie wiejskim siedziby bez ulicy, skrzynce działu, „rachunku gminy do wpłat” i niepublicznej
+  przychodni działającej jako spółka. Dalej zakryte są te same dane osoby prywatnej: adres pod
+  imieniem i nazwiskiem, imienna skrzynka pracownika („m.szymczak@…”, „kgibas@…”), skrzynka
+  w prywatnej poczcie i rachunek wskazany przez osobę.
+- **Bez spowolnienia.** Długi ciąg spacji w tabeli albo polu i wiele adresów e-mail w piśmie nie
+  spowalniają redakcji, a długi rejestr ze skanu ma zakryte wszystkie numery (wcześniej po 2000
+  numerach reszta przechodziła jawna). Ponowna redakcja wyniku nie dokłada już masek.
 
 ## v0.49.0 — 2026-11-27
 

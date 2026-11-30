@@ -120,7 +120,11 @@ test('skuteczność: liczby i rzędy parawanów zgodne z docs/BENCHMARK.md', () 
       .reduce((x, y) => x + y, 0);
     expect(suma / w).toBe(n);
   }
-  expect(o.a).toContain(`${b.hit} zielonych`);
+  // forma liczebnika zależy od liczby (1185 zielonych, 1363 zielone), więc liczona tu, nie wpisana
+  const n10 = b.hit % 10;
+  const n100 = b.hit % 100;
+  const zielone = b.hit === 1 ? 'zielony' : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 'zielone' : 'zielonych';
+  expect(o.a).toContain(`${b.hit} ${zielone}, czyli zasłonięt`);
   // imiesłów zgadza się z liczbą tak samo jak przymiotnik (przegląd 2026-11-26: „1532 bursztynowe,
   // czyli pozostawionych”); liczby 1, 2–4, 5+ i 22 w obu rzędach
   const opis = (hit: number, mustMask: number, kept: number, mustKeep: number) =>
