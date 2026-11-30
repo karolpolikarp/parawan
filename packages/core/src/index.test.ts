@@ -14571,18 +14571,20 @@ test('Seria 4 (poprawki): adres instytucji we wsi osoby i ulica publiczna zostaj
   ]);
 });
 test('Seria 4 (poprawki): długi odstęp po etykiecie zamieszkania i daty urodzenia: czas liniowy', () => {
-  for (const head of ['Jan Kowalski zamieszkały', 'Data urodzenia']) {
-    const [small, big] = bestTimes(timeRedact, `${head}${' '.repeat(2000)}x`, `${head}${' '.repeat(16000)}x`, (a, b) => b < Math.max(a, 15) * 16, 1);
+  // marker miejsca zamieszkania przed miastem (RE_CITY_RESIDENCE) ze spacjami i z TAB-ami
+  const heads: [string, string][] = [
+    ['Jan Kowalski zamieszkały', ' '],
+    ['Jan Kowalski zameldowany', '	'],
+    ['Adres zamieszkania', ' '],
+    ['Data urodzenia', ' '],
+  ];
+  for (const [head, gap] of heads) {
+    const [small, big] = bestTimes(timeRedact, `${head}${gap.repeat(2000)}x`, `${head}${gap.repeat(16000)}x`, (a, b) => b < Math.max(a, 15) * 16, 1);
     expect(big, head).toBeLessThan(Math.max(small, 15) * 16);
   }
 }, LIMIT_TESTU_CZASU);
 
 test('tabela z separatorem i długim ciągiem odstępów w komórce: czas liniowy', () => {
-  const time = (s: string): number => {
-    const t0 = performance.now();
-    redactPII(s);
-    return performance.now() - t0;
-  };
   const shapes = [
     (n: number) => `Imię | Nazwisko | PESEL\nJan | "Kowalski${' '.repeat(n)}x" | 44051401359`,
     (n: number) => `Imię | Nazwisko | PESEL\nJan | Kowalski${' '.repeat(n)}x | 44051401359`,
@@ -14591,7 +14593,7 @@ test('tabela z separatorem i długim ciągiem odstępów w komórce: czas liniow
   ];
   for (const shape of shapes) {
     redactPII(shape(200));
-    const [t1, t4] = bestTimes(time, shape(5000), shape(20000), 6);
+    const [t1, t4] = bestTimes(timeRedact, shape(5000), shape(20000), 6);
     expect(t4 / t1, shape(10).slice(0, 30)).toBeLessThan(6);
   }
   // cudzysłowy wokół komórki dalej znikają z wartości

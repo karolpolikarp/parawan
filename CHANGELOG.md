@@ -92,8 +92,8 @@ przybyło niepotrzebnych zakryć.
   przychodni działającej jako spółka. Dalej zakryte są te same dane osoby prywatnej: adres pod
   imieniem i nazwiskiem, imienna skrzynka pracownika („m.szymczak@…”, „kgibas@…”), skrzynka
   w prywatnej poczcie i rachunek wskazany przez osobę.
-- **Bez spowolnienia.** Długi ciąg spacji w tabeli albo polu i wiele adresów e-mail w piśmie nie
-  spowalniają redakcji, a długi rejestr ze skanu ma zakryte wszystkie numery (wcześniej po 2000
+- **Bez spowolnienia.** Długi ciąg spacji w tabeli albo polu, także po „zamieszkały” czy „adres
+  zamieszkania”, i wiele adresów e-mail w piśmie nie spowalniają redakcji, a długi rejestr ze skanu ma zakryte wszystkie numery (wcześniej po 2000
   numerach reszta przechodziła jawna). Ponowna redakcja wyniku nie dokłada już masek.
 
 ## v0.49.0 — 2026-11-27
