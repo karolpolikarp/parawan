@@ -112,12 +112,11 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 ## Stan (2026-11-30)
 
-- 2026-11-30, gałąź `feat/wykrywanie-seria-4` (wypchnięta, bez PR): lepsze wykrywanie
+- v0.50.0 wydane 2026-11-30 (PR #41, rdzeń 0.32.0 czeka na npm, Backlog 4; deploy strony do sprawdzenia, handoff). Gałąź `feat/wykrywanie-seria-4`: lepsze wykrywanie
   (numery i dokumenty, zdrowie, osoby, dane urzędu jawne, OCR) i nowy typ `DANE-SZCZEGOLNE`. Seria 4
   (`test-data/seria-4`, `docs/EWALUACJA-SERIA-4.md`). Odłożone v0.49.0 → gałąź: s2 78,1% → 82,9%,
   s3 90,9% → 92,9%, s4 67,5% → 72,5%, nadmiarowe nigdzie nie wzrosły. Robocza s4 69,4% → 89,1%:
-  reguły zdrowia słabo się przenoszą (Backlog 8). Przed wydaniem: przegląd, PR, wersja MINOR.
-  Handoff: `docs/handoff-2026-11-30.md`.
+  reguły zdrowia słabo się przenoszą (Backlog 8).   Handoff: `docs/handoff-2026-11-30.md`.
 - 2026-11-29, przegląd `/powrot` (`STATUS.md`): produkcja v0.49.0 działa, CI na `main` zielone
   (nowy pomiar czasu 5× zielony), lokalnie wszystko zielone, bez zmian od 28.11.
 - 2026-11-28, przegląd `/powrot` (`STATUS.md`): produkcja v0.49.0 działa, suma pliku zgodna
@@ -242,6 +241,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 ## Znane problemy
 
+- 2026-11-30: Cloudflare wstrzykuje do HTML na domenie `<meta name="agent:…">`, przez co kopia
+  `/pobierz/Parawan.html` ma inną sumę niż Release i deploy strony pada (handoff 2026-11-30).
 - Klasy znanych regresji z v0.46.24: formularz z TAB-em z rolą jako etykietą, pierwsza osoba
   wyliczenia w celowniku, dwa imiona bez nazwiska, patron wersalikami (ROADMAP poz. 1, 2 i 13).
 - REGON z długim wtrąceniem po etykiecie dostaje znacznik `[TELEFON]` (ROADMAP poz. 7).
