@@ -110,8 +110,15 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-11-28)
+## Stan (2026-11-30)
 
+- 2026-11-30, gałąź `feat/wykrywanie-seria-4` (22 commity, niewypchnięta, bez PR): lepsze wykrywanie
+  (numery i dokumenty, zdrowie, osoby, dane urzędu jawne, OCR) i nowy typ `DANE-SZCZEGOLNE`. Seria 4
+  (`test-data/seria-4`, `docs/EWALUACJA-SERIA-4.md`). Odłożone v0.49.0 → gałąź: s2 78,1% → 82,9%,
+  s3 90,9% → 92,9%, s4 67,5% → 72,5%, nadmiarowe nigdzie nie wzrosły. Robocza s4 69,4% → 89,1%:
+  reguły zdrowia słabo się przenoszą (Backlog 8). Przed wydaniem: przegląd, PR, wersja MINOR.
+- 2026-11-29, przegląd `/powrot` (`STATUS.md`): produkcja v0.49.0 działa, CI na `main` zielone
+  (nowy pomiar czasu 5× zielony), lokalnie wszystko zielone, bez zmian od 28.11.
 - 2026-11-28, przegląd `/powrot` (`STATUS.md`): produkcja v0.49.0 działa, suma pliku zgodna
   z Release. PR #30 Dependabota scalony (Playwright 1.65.1). Test czasu G7 padł na CI z przeciążenia
   planisty: poprawka pomiaru w PR #38 (Backlog 15). Kotwica czasu startu = v0.49.0 (Backlog 1).
@@ -176,8 +183,11 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 7. Znane ograniczenia z `docs/EWALUACJA.md` poz. 2–11 (m.in. parafia bez „w”, EZD pod numerem,
    „Niebieska wstążka”, „Mariackim”); Niebieska Karta jako typ: ROADMAP poz. 28.
 8. Trudniejsza seria testowa: tabele, OCR, tekst angielski, inne szablony niż 10 z generatora.
-   Zrobione serie 2 i 3 (`docs/EWALUACJA-SERIA-2.md`, `-SERIA-3.md`); następna, czwarta, pod zdrowie,
-   bo tam reguły najsłabiej przenoszą się na pisma odłożone.
+   Zrobione serie 2, 3 i 4 (`docs/EWALUACJA-SERIA-2.md`, `-3.md`, `-4.md`). Seria 4 (zdrowie, 2026-11-30):
+   wycieki zdrowia −59% w roboczej, tylko −10% w odłożonej. Dalej: seria 5 pod zdrowie z nowymi autorami
+   i reguły oparte na strukturze pisma, nie na słowach z pism roboczych. Znane: przebieg OCR liniowy,
+   ale do 50× wolniejszy niż v0.49.0 przy setkach numerów z O/l; „Pan Jan K.” zostawia inicjał;
+   s3_budownictwo_01 nieidempotentne (sygnatura dopiero w 2. przebiegu).
 9. Czas startu na słabym PC: v0.48.1 (2026-11-23) dało „gotowe” ×4 −15…−23% wobec v0.48.0.
    v0.48.2: rdzeń wczytywany dynamicznym importem po pokazaniu okna, okno/LCP ×4
    −13…−16%, „gotowe” bez zmian (praca przechodzi do rozgrzewki). Odrzucone pomiarem i przeglądem:
@@ -200,8 +210,9 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     („Niebieska Karta została założona”).
 13. PR #30 Dependabota: scalony 2026-11-28 (biome 2.6.9, nowe reguły tylko w nursery; axe-core
     4.14.1, playwright 1.65.1, vite 8.3.8). `$schema` w `biome.json` podbity na 2.6.9.
-14. Sprzątanie zdalnych gałęzi: `docs/stan-po-serii-3`, `feat/landing-sosna` (scalone), gałęzie
-    Dependabota po zamkniętych PR i porzucona `fix/tarnowski-przymiotnik` (Backlog 3).
+14. Sprzątanie zdalnych gałęzi: stan 2026-11-29 to 16 scalonych (0 commitów poza `main`),
+    2 gałęzie Dependabota po zamkniętych PR #16 i #24 (`upload-pages-artifact-5`,
+    `npm-all-915f63f870`) i porzucona `fix/tarnowski-przymiotnik` (Backlog 3, też lokalnie).
 15. Progi czasu w testach: zrobione 2026-11-23 (PR #34, w `main`). Wszystkie testy z progiem
     czasu w rdzeniu (`index.test.ts`, `zdrowie.test.ts`) i web (`spans`, `docx`, `docx-inventory`)
     mierzą przez `packages/core/src/pomiar-czasu.ts` (`bestTimes` z dopomiarowaniem, `fastestMs`),
