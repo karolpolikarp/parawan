@@ -1217,6 +1217,7 @@ Do: Zespół Barier <bariery@pcpr-poznan.example.pl>",
 | wychowawca | Renata Gil | RG |
 | psycholog | Natalia Kot | NK |
 Zdarzenia opisane w notatkach psychologa NK.
+| Obszar | Dostosowanie | Odpowiada |
 | plan dnia | plan | RG, NK |",
   "str-346": "Imię (imiona) ZENON TADEUSZ Nazwisko GOŁĄB Data urodzenia 19 07 1955 Miejsce urodzenia SKAWINA
 Szymon Formela (ur. 2019), córka Natalia Dudek, ur. 1999 r., urodzonego/ej: 28.09.1979 r.",
@@ -2508,6 +2509,7 @@ Do: Zespół Barier <bariery@pcpr-poznan.example.pl>",
 | wychowawca | [OSOBA-A] | [OSOBA-A] |
 | psycholog | [OSOBA-B] | [OSOBA-B] |
 Zdarzenia opisane w notatkach psychologa [OSOBA-B].
+| Obszar | Dostosowanie | Odpowiada |
 | plan dnia | plan | [OSOBA-A], [OSOBA-B] |",
   "str-346": "Imię (imiona) [OSOBA-A] Nazwisko [OSOBA-A] Data urodzenia [DATA-URODZENIA] Miejsce urodzenia SKAWINA
 [OSOBA-B] (ur. [DATA-URODZENIA]), córka [OSOBA-C], ur. [DATA-URODZENIA], urodzonego/ej: [DATA-URODZENIA] r.",
@@ -3799,6 +3801,7 @@ Do: Zespół Barier <bariery@pcpr-poznan.example.pl>",
 | wychowawca | [IMIĘ I NAZWISKO] | [IMIĘ I NAZWISKO] |
 | psycholog | [IMIĘ I NAZWISKO] | [IMIĘ I NAZWISKO] |
 Zdarzenia opisane w notatkach psychologa [IMIĘ I NAZWISKO].
+| Obszar | Dostosowanie | Odpowiada |
 | plan dnia | plan | [IMIĘ I NAZWISKO], [IMIĘ I NAZWISKO] |",
   "str-346": "Imię (imiona) [IMIĘ I NAZWISKO] Nazwisko [IMIĘ I NAZWISKO] Data urodzenia [DATA-URODZENIA] Miejsce urodzenia SKAWINA
 [IMIĘ I NAZWISKO] (ur. [DATA-URODZENIA]), córka [IMIĘ I NAZWISKO], ur. [DATA-URODZENIA], urodzonego/ej: [DATA-URODZENIA] r.",
@@ -5139,6 +5142,7 @@ Do: Zespół Barier <bariery@pcpr-poznan.example.pl>",
 | wychowawca | <<osoba>> | <<osoba>> |
 | psycholog | <<osoba>> | <<osoba>> |
 Zdarzenia opisane w notatkach psychologa <<osoba>>.
+| Obszar | Dostosowanie | Odpowiada |
 | plan dnia | plan | <<osoba>>, <<osoba>> |",
   "str-346": "Imię (imiona) <<osoba>> Nazwisko <<osoba>> Data urodzenia <<data>> Miejsce urodzenia SKAWINA
 <<osoba>> (ur. <<data>>), córka <<osoba>>, ur. <<data>>, urodzonego/ej: <<data>> r.",

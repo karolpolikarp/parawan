@@ -1,7 +1,7 @@
 // Adresy: ulice ze skrótem i bez, ulice z patronem w dopełniaczu, adres po etykiecie zamieszkania
 // i przed kodem pocztowym, kod pocztowy bez myślnika.
 import { surnameShaped } from '../surnames.js';
-import { ADR_MASK_SRC, CAP_CITY, KOD_MASK_SRC, MONTHS_GEN, PL_LO, PL_UP, UPPER_AHEAD } from '../charset.js';
+import { ADR_MASK_SRC, CAP_CITY, KOD_MASK_SRC, MONTHS_GEN, PERSON_MASK_SRC, PL_LO, PL_UP, UPPER_AHEAD } from '../charset.js';
 import { indexToLetters, INSTITUTION_STREET_CLOSE, INSTITUTION_STREET_OPEN, lettersToIndex, maskKeepPrefix, PATRON_STREET_MARK, protectSpan, RE_INSTITUTION_STREET_SENTINEL, type RedactCtx } from '../context.js';
 import { isFirstNameGenitive, isFirstNameLike, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
@@ -198,7 +198,8 @@ const RE_ADDR_AFTER_LABEL = new RegExp(
   String.raw`(?<!\p{L})(?:((?:[Aa]dres|ADRES|[Mm]iejsce|MIEJSCE)[ \t]+(?:zamieszkania|zameldowania|pobytu|ZAMIESZKANIA|ZAMELDOWANIA|POBYTU)|[Aa]dres[ \t]+(?:do[ \t]+)?korespondenc\p{Ll}*|[Zz]amieszka(?:ły|ła|li|łe|łą|łej|łego|łemu|łym)|[Zz]ameldowan[aey])|((?<![Nn]r[ \t]{0,3})(?:[Aa]dres(?=[ \t]*:)|zam\.)))` +
     // miejscowość w miejscowniku po „w/we” („zamieszkałą w Sopotni Wielkiej 212”, „zamieszkały
     // w Ravensburgu, Gartenstraße 18”)
-    String.raw`([ \t]*:?[ \t]*(?:we?[ \t]+)?)(?:(\p{Lu}\p{Ll}+(?:[ \t-]\p{Lu}\p{Ll}+)?)([ \t]*,[ \t]*))?` +
+    // odstęp przed i za dwukropkiem jednym ciągiem: dwa sąsiednie [ \t]* dawały czas kwadratowy na długim odstępie
+    String.raw`([ \t]*(?::[ \t]*)?(?:we?[ \t]+)?)(?:(\p{Lu}\p{Ll}+(?:[ \t-]\p{Lu}\p{Ll}+)?)([ \t]*,[ \t]*))?` +
     String.raw`(\p{Lu}[\p{Ll}.-]+(?:[ \t]+(?:\p{Lu}[\p{Ll}.-]+|[IVX]{1,4}|i)){0,3})([ \t]+)` +
     String.raw`(\d{1,4}[a-zA-Z]?(?:[/-]\d{1,4}[a-zA-Z]?)?(?:[ \t]*(?:m\.|lok\.|m)[ \t]*\d{1,3}[a-zA-Z]?)?)` +
     ADDR_END_AHEAD,
@@ -606,6 +607,8 @@ function patronStreetWithNumber(ctx: RedactCtx): void {
   // Skrót albo wyraz uliczny przed oznaczoną maską wchodzi do niej („al. [ADRES]" → „[ADRES]").
   ctx.text = ctx.text.replace(RE_STREET_WORD_BEFORE_MARK, '').replaceAll(PATRON_STREET_MARK, '');
 }
+// Słowa zamówienia i dostawy: przy nich „zam.” to skrót „zamówienia”.
+const RE_ORDER_CONTEXT = /(?<!\p{L})(?:[Dd]ostaw\p{L}*|[Ff]aktur\p{L}*|[Tt]owar\p{L}*|[Zz]amówieni\p{L}*|szt\.|sztuk\p{L}*|kpl\.|netto|brutto)(?!\p{L})/u;
 // Ulice z patronem i adres bez „ul." po etykiecie zamieszkania.
 export function passAddressAfterResidenceLabel(ctx: RedactCtx): void {
   if (!ctx.on('ADRES')) return;
@@ -623,7 +626,13 @@ export function passAddressAfterResidenceLabel(ctx: RedactCtx): void {
         // „zam.” tuż za imieniem i nazwiskiem osoby to zamieszkanie, nie zamówienie
         // („Pani Halina Grzyb, zam. Rajbrot 214”), także adres wiejski bez lokalu
         const before = t.slice(Math.max(0, offset - 60), offset);
-        const personBefore = weak === 'zam.' && (personPairBeforeAddr(before) || labeledPersonBeforeAddr(before));
+        // Kontekst handlowy w wierszu („Odbiorca …, zam. Biurko 2, szt. 5”)
+        // przywraca „zam.” znaczenie zamówienia.
+        const lineStart = t.lastIndexOf('\n', offset) + 1;
+        const lineEnd = t.indexOf('\n', offset);
+        const lineText = t.slice(Math.max(lineStart, offset - 120), Math.min(lineEnd < 0 ? t.length : lineEnd, offset + m.length + 60));
+        const personBefore =
+          weak === 'zam.' && !RE_ORDER_CONTEXT.test(lineText) && (personPairBeforeAddr(before) || labeledPersonBeforeAddr(before));
         if (!flat && !cityOk && !personBefore) return m;
       } else if (!strong) return m;
       rememberPersonAddress(ctx, '', `${street} ${num}`);
@@ -804,23 +813,38 @@ export function passAddressPropagate(ctx: RedactCtx): void {
       // dokładne powtórzenie z numerem, z prefiksem albo bez („Przybysławice 41”, „Zamkowej 41”)
       new RegExp(String.raw`(?<![\p{L}\p{N}.])${p}${n}[ \t]+${escRe(num)}(?![\p{L}\p{N}/])${ADDR_REPEAT_END}`, 'gu'),
     ];
-    // wieś osoby z innym numerem domu w dopowiedzeniu za przecinkiem albo nawiasem („(sąsiadka,
-    // Smogorzów 29)”): sąsiad z tej samej wsi
-    if (!prefix) reps.push(new RegExp(String.raw`(?<=[,(–—][ \t]{0,3})${n}[ \t]+\d{1,4}[a-zA-Z]?(?:\/\d{1,4})?(?![\p{L}\p{N}/])${ADDR_REPEAT_END}`, 'gu'));
-    if (prefix) {
-      // prefiks i nazwa bez numeru („ul. Głogowska –”, „przy os. Złotego Wieku,”)
-      reps.push(new RegExp(String.raw`(?<![\p{L}\p{N}])${escRe(prefix)}[ \t]*${n}(?![\p{L}\p{N}-])(?![ \t]*\d)(?![ \t]+\p{Lu})`, 'gu'));
-    }
     for (const re of reps) {
       ctx.text = ctx.text.replace(re, () => ctx.hit('ADRES'));
     }
+    // Wieś osoby z innym numerem domu w dopowiedzeniu tuż za inną osobą („Elżbiety Kulik (sąsiadka,
+    // Smogorzów 29)”): sąsiad z tej samej wsi. Bez osoby tuż przed to zwykle adres instytucji we wsi
+    // („Szkoła, Rajbrot 50”, „(Urząd Gminy, Lipnica 1)”), który zostaje jawny.
+    if (!prefix) {
+      const re = new RegExp(String.raw`(?<![\p{L}\p{N}])${n}[ \t]+\d{1,4}[a-zA-Z]?(?:\/\d{1,4})?(?![\p{L}\p{N}/])${ADDR_REPEAT_END}`, 'gu');
+      ctx.text = ctx.text.replace(re, (m: string, offset: number, t: string) =>
+        RE_NEIGHBOUR_PERSON_BEFORE.test(t.slice(Math.max(0, offset - 60), offset)) ? ctx.hit('ADRES') : m,
+      );
+    }
     if (prefix) {
-      // sama nazwa po „przy/na” w tej samej formie („z mieszkania przy Zamkowej”, „interwencji na Kawiary”)
-      const re = new RegExp(String.raw`(?<![\p{L}])((?:przy|na)[ \t]+)${n}(?![\p{L}\p{N}-])(?![ \t]*\d)(?![ \t]+\p{Lu})`, 'gu');
-      ctx.text = ctx.text.replace(re, (_m, pre: string) => `${pre}${ctx.hit('ADRES')}`);
+      // Prefiks i nazwa bez numeru („ul. Głogowska –”, „przy os. Złotego Wieku,”) albo sama nazwa po
+      // „przy/na” w tej samej formie („z mieszkania przy Zamkowej”, „interwencji na Kawiary”). Obiekt
+      // albo roboty publiczne na tej ulicy („Remont ul. Kościuszki”, „Pomnik przy Kościuszki”) to nie
+      // adres osoby.
+      const publicBefore = (offset: number, t: string): boolean => RE_STREET_PUBLIC_BEFORE.test(t.slice(Math.max(0, offset - 50), offset));
+      const re1 = new RegExp(String.raw`(?<![\p{L}\p{N}])${escRe(prefix)}[ \t]*${n}(?![\p{L}\p{N}-])(?![ \t]*\d)(?![ \t]+\p{Lu})`, 'gu');
+      ctx.text = ctx.text.replace(re1, (m: string, offset: number, t: string) => (publicBefore(offset, t) ? m : ctx.hit('ADRES')));
+      const re2 = new RegExp(String.raw`(?<![\p{L}])((?:przy|na)[ \t]+)${n}(?![\p{L}\p{N}-])(?![ \t]*\d)(?![ \t]+\p{Lu})`, 'gu');
+      ctx.text = ctx.text.replace(re2, (m: string, pre: string, offset: number, t: string) => (publicBefore(offset, t) ? m : `${pre}${ctx.hit('ADRES')}`));
     }
   }
 }
+// Osoba tuż przed dopowiedzeniem z adresem sąsiada: maska osoby, nawias, przecinek albo myślnik
+// i ewentualnie rola małą literą („[..] (sąsiadka, ”).
+const RE_NEIGHBOUR_PERSON_BEFORE = new RegExp(String.raw`(?:${PERSON_MASK_SRC})[ \t]*(?:[,(–—]|-)[ \t]*(?:\p{Ll}+[ \t]*,[ \t]*)?$`, 'u');
+// Obiekt publiczny albo roboty na ulicy do dwóch wyrazów przed jej nazwą („Remont ul.”, „Pomnik przy”,
+// „Rondo na”, „Przebudowa skrzyżowania przy”).
+const RE_STREET_PUBLIC_BEFORE =
+  /(?<!\p{L})(?:remont|przebudow|rozbudow|modernizacj|budow|napraw|pomnik|rond|skrzyżowani|przystan|objazd|utrudnieni|zamknięci|chodnik|jezdni|kości[oe]ł|szkoł|urzęd|urząd)\p{L}*(?:[ \t]+\p{L}+){0,2}[ \t]+(?:(?:przy|na|w)[ \t]+)?(?:\p{Ll}{1,4}\.[ \t]*)?$/iu;
 // Drugi adres w wyliczeniu tuż za maską („Lokale przy ul. Polnej 5 i Leśnej 7"): łącznik po numerze
 // domu nie jest członem nazwy (ADDR_CONNECTOR). Liczba przed ilością, kwotą, godziną czy datą
 // („… i Leśnej 7 dzieci") zostaje, jak w głównym przebiegu.
@@ -897,25 +921,56 @@ export function passRestoreInstitutionStreets(ctx: RedactCtx): void {
 
 // ——— Adres zagraniczny osoby ———
 // Ulica niemiecka z przyrostkiem typu ulicy („Kleppingstraße 21”, „Am Lindenweg 4”) i adres brytyjski
-// z numerem przed nazwą i typem ulicy („14 Elm Road, Reading RG1 5AB”). Kształt bywa też adresem firmy
-// czy zabytku („Friedrichstraße 43 w Berlinie”), więc kotwicą jest osoba albo zamieszkanie w tym samym
-// wierszu: etykieta, „pod adresem”, PESEL osoby tuż przed adresem albo imię i nazwisko z przecinkiem.
-const RE_DE_STREET = /(?<![\p{L}\p{N}])\p{Lu}[\p{Ll}ß]+(?:straße|strasse|str\.|weg|platz|allee|gasse|ring|damm|ufer)[ \t]+\d{1,4}[a-zA-Z]?(?![\p{L}\p{N}])/gu;
-const RE_UK_STREET =
-  /(?<![\p{L}\p{N}])\d{1,4}[a-zA-Z]?[ \t]+(?:\p{Lu}\p{Ll}+[ \t]+){1,3}(?:Road|Street|Avenue|Lane|Close|Drive|Way|Court|Gardens|Place|Terrace|Crescent)(?:,[ \t]*\p{Lu}\p{Ll}+(?:[ \t]+[A-Z]{1,2}\d[A-Z\d]?[ \t]?\d[A-Z]{2})?)?(?![\p{L}\p{N}])/gu;
-const RE_FOREIGN_ADDR_ANCHOR = /(?<!\p{L})(?:[Zz]amieszka\p{L}*|[Zz]am\.|[Zz]ameldowan\p{L}*|[Mm]ieszka\p{L}*|[Pp]od[ \t]+adresem|[Aa]dres\p{L}*|[Ww]ohnhaft|[Aa]ddress|PESEL)(?!\p{L})/u;
-const RE_FOREIGN_FIRM = /(?<!\p{L})(?:GmbH|AG|KG|OHG|e\.[ \t]?V\.|Ltd|Inc|LLC|plc|S\.A\.|[Ss]p\.[ \t]*z[ \t]*o\.[ \t]*o\.|[Ss]półk\p{L}*|warehouse|Seniorenresidenz|Hotel)(?!\p{L})/u;
+// z numerem przed nazwą i typem ulicy („Flat 3, 14 Elm Road, Reading, RG1 5AB”). Kształt bywa też adresem
+// firmy, urzędu czy zabytku („Friedrichstraße 43 w Berlinie”, „Konsulat …, adres: Kurfürstenstraße 12”),
+// więc kotwicą jest osoba albo zamieszkanie w tym samym zdaniu: zamieszkanie, pobyt, PESEL osoby, imię
+// i nazwisko z przecinkiem tuż przed adresem; samo „adres”/„pod adresem” tylko przy osobie („Pan”, „Mr”).
+// Numer domu w całości, z lokalem i zakresem („12-14”, „18/3”). Przyrostek „ring” nie po samogłosce:
+// „Monitoring”, „Catering” to anglicyzmy, „Kaiserring”, „Ostring” to ulice.
+const DE_HOUSE_NO = String.raw`\d{1,4}[a-zA-Z]?(?:[ \t]?[/-][ \t]?\d{1,4}[a-zA-Z]?)?`;
+const RE_DE_STREET = new RegExp(
+  String.raw`(?<![\p{L}\p{N}])\p{Lu}[\p{Ll}ß]+(?:straße|strasse|str\.|weg|platz|allee|gasse|(?<![aeiouy])ring|damm|ufer)[ \t]+${DE_HOUSE_NO}(?![\p{L}\p{N}]|[/-]\d)`,
+  'gu',
+);
+const UK_POSTCODE = String.raw`[A-Z]{1,2}\d[A-Z\d]?[ \t]?\d[A-Z]{2}`;
+const RE_UK_STREET = new RegExp(
+  String.raw`(?<![\p{L}\p{N}])(?:(?:Flat|Apartment|Apt\.?|Unit)[ \t]+\d{1,4}[a-zA-Z]?,?[ \t]+)?\d{1,4}[a-zA-Z]?[ \t]+(?:\p{Lu}\p{Ll}+[ \t]+){1,3}(?:Road|Street|Avenue|Lane|Close|Drive|Way|Court|Gardens|Place|Terrace|Crescent)` +
+    String.raw`(?:,[ \t]*\p{Lu}\p{Ll}+(?:,?[ \t]+${UK_POSTCODE})?)?(?![\p{L}\p{N}])`,
+  'gu',
+);
+// Silna kotwica: zamieszkanie, pobyt albo PESEL osoby (czasownik „mieszka”, nie „Mieszkańcy”, „Mieszkanie”).
+const RE_FOREIGN_ADDR_ANCHOR =
+  /(?<!\p{L})(?:[Zz]amieszka\p{L}*|[Zz]am\.|[Zz]ameldowan\p{L}*|[Mm]ieszka(?:ł[aoy]?|li|ją|m|sz|jąc[aey]?)?|[Pp]rzebywa\p{L}*|[Ww]ohnhaft|PESEL)(?!\p{L})/u;
+// Słaba kotwica: sam adres, ważny tylko przy osobie w tym samym zdaniu.
+const RE_FOREIGN_ADDR_WEAK = /(?<!\p{L})(?:[Pp]od[ \t]+adresem|[Aa]dres\p{L}*|[Aa]ddress)(?!\p{L})/u;
+const RE_FOREIGN_HONORIFIC = /(?<!\p{L})(?:Pan[ia]?|Pana|Panu|Panią|Mr|Mrs|Ms|Herr|Frau)\.?[ \t]+\p{Lu}/u;
+// Firma, urząd, placówka albo wydarzenie: adres podmiotu, nie osoby.
+const RE_FOREIGN_FIRM = new RegExp(
+  String.raw`(?<!\p{L})(?:GmbH|AG|KG|OHG|e\.[ \t]?V\.|Ltd|Inc|LLC|plc|S\.A\.|[Ss]p\.[ \t]*z[ \t]*o\.[ \t]*o\.|[Ss]półk\p{L}*|warehouse|Seniorenresidenz|Hotel\p{L}*|` +
+    String.raw`[Kk]onsulat\p{L}*|[Aa]mbasad\p{L}*|[Mm]uze\p{L}*|[Ii]nstytut\p{L}*|[Mm]isj\p{L}*|[Bb]iur\p{L}*|[Ff]irm\p{L}*|[Ss]iedzib\p{L}*|[Pp]lacówk\p{L}*|` +
+    String.raw`[Pp]rzedstawicielstw\p{L}*|[Oo]ddzia\p{L}*|[Ff]undacj\p{L}*|[Ss]towarzyszeni\p{L}*|[Pp]arafi\p{L}*|[Kk]ości\p{L}*|[Ss]zk[oó]ł\p{L}*|[Uu]czelni\p{L}*|` +
+    String.raw`[Uu]niwersytet\p{L}*|[Uu]rz[ąę]d\p{L}*|[Zz]akład\p{L}*|[Ff]abryk\p{L}*|[Ss]klep\p{L}*|[Rr]estauracj\p{L}*|[Kk]onferencj\p{L}*|[Ww]ystaw\p{L}*|[Oo]środ\p{L}*|[Cc]entrum)(?!\p{L})`,
+  'u',
+);
+// Koniec zdania w oknie: kropka po wyrazie z co najmniej czterech liter, po cyfrze albo po masce (bez „zam.”, „ul.”).
+const RE_SENTENCE_END = /(?:\p{L}{4}|\d|\])[.!?][ \t]+(?=\p{Lu})/gu;
 export function passForeignAddress(ctx: RedactCtx): void {
   if (!ctx.on('ADRES') || !/stra(?:ß|ss)e|str\.|weg|platz|allee|gasse|ring|damm|ufer|Road|Street|Avenue|Lane|Close|Drive|Way|Court|Gardens|Place|Terrace|Crescent/u.test(ctx.text)) return;
   const onMatch = (m: string, offset: number, t: string): string => {
     // okno ograniczone (bez skanu do początku długiego wiersza): bieżący i poprzedni wiersz
     const win = t.slice(Math.max(0, offset - 240), offset);
     const nl = win.lastIndexOf('\n');
-    const before = win.slice(Math.max(nl + 1, win.length - 90));
+    const line = win.slice(Math.max(nl + 1, win.length - 90));
     // firma albo placówka w tym albo poprzednim wierszu: adres podmiotu
     const prevLine = nl < 0 ? '' : win.slice(win.lastIndexOf('\n', nl - 1) + 1, nl);
-    if (RE_FOREIGN_FIRM.test(before) || RE_FOREIGN_FIRM.test(prevLine)) return m;
-    if (!RE_FOREIGN_ADDR_ANCHOR.test(before) && !personPairBeforeAddr(before)) return m;
+    if (RE_FOREIGN_FIRM.test(line) || RE_FOREIGN_FIRM.test(prevLine)) return m;
+    // kotwica tylko w bieżącym zdaniu: PESEL z poprzedniego zdania nie czyni osobą „Mieszkania przy …”
+    let cut = 0;
+    for (const e of line.matchAll(RE_SENTENCE_END)) cut = (e.index ?? 0) + e[0].length;
+    const before = line.slice(cut);
+    const anchored =
+      RE_FOREIGN_ADDR_ANCHOR.test(before) || personPairBeforeAddr(before) || (RE_FOREIGN_ADDR_WEAK.test(before) && RE_FOREIGN_HONORIFIC.test(before));
+    if (!anchored) return m;
     rememberPersonAddress(ctx, '', m);
     return ctx.hit('ADRES');
   };

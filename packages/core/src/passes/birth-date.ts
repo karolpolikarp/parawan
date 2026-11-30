@@ -37,23 +37,31 @@ const RE_BIRTH_COMBO_CITY_FIRST = new RegExp(
 );
 // Data w kratkach druku tuż za etykietą („Data urodzenia 19 07 1955”): dzień i miesiąc w zakresie.
 const RE_BIRTH_BOXED = new RegExp(
-  String.raw`\b(${BIRTH_DATA_LABEL})([ \t]*:?[ \t]*)((?:0[1-9]|[12]\d|3[01])[ \t]+(?:0[1-9]|1[0-2])[ \t]+(?:19|20)\d{2})(?![ \t]*\d)`,
+  String.raw`\b(${BIRTH_DATA_LABEL})([ \t]*(?::[ \t]*)?)((?:0[1-9]|[12]\d|3[01])[ \t]+(?:0[1-9]|1[0-2])[ \t]+(?:19|20)\d{2})(?![ \t]*\d)`,
   'gi',
 );
-// Krótka forma po „ur.” przy osobie: sam rok („Szymon Formela (ur. 2019)”, „córka Natalia, ur. 1999 r.”)
-// albo dzień i miesiąc słownie z rokiem dwucyfrowym („ur. 5 marca 41”). Kotwicą jest imię albo
-// nazwisko tuż przed „ur.” (z nawiasem albo przecinkiem): bez niej to przepis albo statystyka
-// („osoby ur. 1950 i wcześniej”, „dzieci ur. 2019 – 45”). Próg („i później”, „lub wcześniej”) zostaje jawny.
+// Krótka forma po „ur.” przy osobie: sam rok („Szymon Formela (ur. 2019)”, „córka Natalia, ur. 1999 r.”),
+// także wyliczenie lat („Kowalscy, ur. 1960, 1962”), albo dzień i miesiąc słownie z rokiem dwucyfrowym
+// („ur. 5 marca 41”). Kotwicą jest imię albo nazwisko tuż przed „ur.” (z nawiasem albo przecinkiem): bez
+// niej to przepis albo statystyka („osoby ur. 1950 i wcześniej”, „dzieci ur. 2019 – 45”). Próg („i później”,
+// „lub wcześniej”) zostaje jawny.
+const BIRTH_SHORT_YEAR = String.raw`(?:19|20)\d{2}(?![\d.\-/]\d)`;
 const RE_BIRTH_SHORT = new RegExp(
-  String.raw`(?<![\p{L}])(ur\.|urodzon[ya])([ \t]+(?:w[ \t]+)?)((?:19|20)\d{2}(?![\d.\-/]\d)(?:[ \t]*r\.)?|\d{1,2}[ \t]+(?:${MONTHS_GEN})[ \t]+\d{2})(?![\d\p{L}])`,
+  String.raw`(?<![\p{L}])(ur\.|urodzon[ya])([ \t]+(?:w[ \t]+)?)(${BIRTH_SHORT_YEAR}(?:[ \t]*(?:,|i|oraz)[ \t]*${BIRTH_SHORT_YEAR}){0,3}(?:[ \t]*r\.)?|\d{1,2}[ \t]+(?:${MONTHS_GEN})[ \t]+\d{2})(?![\d\p{L}])`,
   'gu',
 );
+const RE_BIRTH_SHORT_ITEM = /(?:19|20)\d{2}(?:[ \t]*r\.)?|\d{1,2}[ \t]+\p{L}+[ \t]+\d{2}/gu;
 const RE_NAME_BEFORE_UR = /(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?)(?:[ \t]+(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?))?[ \t]*(?:\(|,)?[ \t]*$/u;
 const RE_BIRTH_SHORT_RANGE_AFTER = /^[ \t]*(?:[-–—][ \t]*\d|(?:i|lub|albo|bądź|oraz)[ \t]+(?:później|wcześniej|starsz|młodsz))/u;
+// Para wyrazów to osoba, gdy jest w niej imię albo oba mają kształt nazwiska; pojedynczy wyraz, gdy to imię
+// albo nazwisko ze słownika czy z morfologii. Sam homograf („Kategoria Żak (ur. 2014)”) nie wystarcza.
 function nameBeforeUr(before: string): boolean {
   const m = RE_NAME_BEFORE_UR.exec(before);
   if (!m) return false;
-  return [m[1], m[2]].some((w) => !!w && (isFirstNameLike(w) || surnameShaped(w) || !!homographBase(w)));
+  const ws = [m[1], m[2]].filter((w): w is string => !!w);
+  if (ws.some((w) => isFirstNameLike(w))) return true;
+  if (ws.length === 1) return surnameShaped(ws[0]);
+  return ws.every((w) => surnameShaped(w) || !!homographBase(w));
 }
 // „ur” bez kropki (czat, notatka) tylko tuż przed datą i nie wersalikami („Senat UR 14.02.1993” to uczelnia).
 const RE_BIRTH_UR_NODOT = new RegExp(String.raw`\b([Uu]r)([ \t]+)(${BIRTH_DATE_SRC})`, 'g');
@@ -226,10 +234,11 @@ export function passBirthDate(ctx: RedactCtx): void {
   maskAfterLabel(ctx, RE_BIRTH_COMBO_CITY_FIRST, 'DATA-UR');
   maskAfterLabel(ctx, RE_BIRTH_UR_NODOT, 'DATA-UR');
   maskAfterLabel(ctx, RE_BIRTH_BOXED, 'DATA-UR');
-  ctx.text = ctx.text.replace(RE_BIRTH_SHORT, (m, kw: string, sep: string, _d: string, offset: number, str: string) => {
+  ctx.text = ctx.text.replace(RE_BIRTH_SHORT, (m, kw: string, sep: string, d: string, offset: number, str: string) => {
     const win = str.slice(Math.max(0, offset - 60), offset);
     if (!nameBeforeUr(win.slice(win.lastIndexOf('\n') + 1))) return m;
     if (RE_BIRTH_SHORT_RANGE_AFTER.test(str.slice(offset + m.length, offset + m.length + 30))) return m;
-    return `${kw}${sep}${ctx.hit('DATA-UR')}`;
+    // każdy rok wyliczenia osobno, separatory zostają („ur. [..], [..]”)
+    return `${kw}${sep}${d.replace(RE_BIRTH_SHORT_ITEM, () => ctx.hit('DATA-UR'))}`;
   });
 }

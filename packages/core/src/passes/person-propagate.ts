@@ -12,6 +12,7 @@ import { RE_KIN_ANCHOR_BEFORE, RE_KIN_APPOSITION_BEFORE } from '../guards/kinshi
 import { ORG_HEAD_WORDS, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
 import { LEGAL_ENTITY_WORDS, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { ALWAYS_KEEP_INITIALS, INITIAL_EXAMS } from './person-initials.js';
+import { countOf } from '../util.js';
 import { propagateLoginValues } from './login.js';
 import { fullPartyRoles, RE_ADDRESS_ANCHOR_BEFORE, soloPartyRoles } from './person-vocative.js';
 import { escapeRe } from '../util.js';
@@ -470,6 +471,9 @@ const NOUN_SURNAMES = new Set(
     'warta wisła odra noteć san bug narew pilica'
   ).split(' '),
 );
+// Nazwa mieszkańca kraju albo regionu: na początku zdania z orzeczeniem o człowieku to zwykle podmiot
+// ogólny („Polak chce mieszkać blisko pracy”, „Niemiec uważa”), nie osoba z pisma.
+const DEMONYM_SURNAMES = new Set('polak czech włoch węgier niemiec litwin rusin szwed francuz kaszuba ślązak mazur góral kurp'.split(' '));
 const nounSurnameStems = new Set([...NOUN_SURNAMES].map((w) => canonPart(w)).filter((c): c is string => !!c));
 // Myślnik, nawias albo cudzysłów tuż przed: wyliczenie, diagnoza, hasło („matka – Rak jajnika”). Dwukropek
 // rozstrzyga etykieta (afterFieldLabel), bo „wstrzymała się (1): Sowa” to osoba.
@@ -842,7 +846,7 @@ function propagateNames(ctx: RedactCtx, seeds: Seed[]): void {
         (homograph &&
           !ini &&
           (atSentenceStart(t, offset) || afterFieldLabel(t, offset) || RE_PUNCT_START_BEFORE.test(near)) &&
-          !(seedForm && RE_HUMAN_VERB_AFTER.test(after) && !lowerInDoc().has(ml) && !afterFieldLabel(t, offset))) ||
+          !(seedForm && RE_HUMAN_VERB_AFTER.test(after) && !lowerInDoc().has(ml) && !afterFieldLabel(t, offset) && !DEMONYM_SURNAMES.has(ml))) ||
         (homograph && !ini && DETERMINERS.has(prevLower)) ||
         (homograph && !seedForm && RE_INSTR_FORM.test(ml) && !RE_INSTR_GOVERNOR_BEFORE.test(near)) ||
         (homograph && !seedForm && /[yie]$/.test(ml) && RE_PLURAL_VERB_AFTER.test(after)) ||
@@ -969,6 +973,26 @@ const RE_COLON_LABEL_BEFORE = /(\p{L}+)\.?[ \t]*:[ \t]*$/u;
 const RE_SIGN_LABEL = /^(?:podpis|autor|odp|osob|kontakt|wykonawc|referent|prowadząc|opiekun|koordynator|odpowiedzialn|uczestni|obecn|świad|sporządz|zatwierdz|sprawdz|opracow|przygotow|akceptow|weryfik|zgłasz)/iu;
 const isSignLabel = (label: string): boolean =>
   RE_SIGN_LABEL.test(label) || RE_PERSON_LABEL.test(label) || ROLE_WORDS.has(label.toLowerCase()) || /\p{Ll}(?:ał|ała|ił|iła|ył|yła|ął|ęła|eł|li|ły)$/u.test(label);
+// Nagłówek kolumny osób w tabeli z kreskami: inicjały, wykonawca, prowadzący, odpowiedzialny, podpis.
+const RE_PERSON_COLUMN_HEADER =
+  /^(?:inicja\p{L}*|odpowiad\p{L}*|odpowiedzialn\p{L}*|wykonaw\p{L}*|wykonuj\p{L}*|prowadz\p{L}*|realizuj\p{L}*|realizator\p{L}*|kto|osob\p{L}*|podpis\p{L}*|paraf\p{L}*|sporządzi\p{L}*|opiekun\p{L}*|koordynator\p{L}*|nauczyciel\p{L}*|pracowni\p{L}*)$/iu;
+/** Czy komórka w `offset` leży w kolumnie, której nagłówek (pierwszy wiersz tabeli) mówi o osobie. */
+function personColumnAt(t: string, offset: number): boolean {
+  const ls = t.lastIndexOf('\n', offset - 1) + 1;
+  const col = countOf(t.slice(ls, offset), '|');
+  if (col < 1) return false;
+  // pierwszy wiersz tej samej tabeli (ciąg wierszy z kreską na początku), najwyżej 60 wierszy w górę
+  let hs = ls;
+  for (let k = 0; k < 60 && hs > 0; k++) {
+    const prevStart = t.lastIndexOf('\n', hs - 2) + 1;
+    if (!/^[ \t]*\|/.test(t.slice(prevStart, hs))) break;
+    hs = prevStart;
+  }
+  if (hs === ls) return false;
+  const he = t.indexOf('\n', hs);
+  const header = t.slice(hs, he < 0 ? t.length : he).split('|')[col]?.trim() ?? '';
+  return header.split(/[ \t]+/).some((w) => RE_PERSON_COLUMN_HEADER.test(w));
+}
 function propagateInitials(ctx: RedactCtx, seeds: Seed[]): void {
   const owners = new Map<string, Map<string, Seed>>();
   for (const s of seeds) {
@@ -1005,7 +1029,8 @@ function propagateInitials(ctx: RedactCtx, seeds: Seed[]): void {
       // Komórka tabeli z samymi inicjałami („| RG |”, „| BL, RG |”: kolumna wykonawcy albo inicjałów
       // w dzienniku) i inicjały tuż za rolą w szkole czy pomocy („w notatkach pedagoga NK”) to też
       // miejsce osoby, gdy litery należą do osoby z pisma.
-      const cell = RE_INI_CELL_BEFORE.test(before) && RE_INI_CELL_AFTER.test(after);
+      // Tylko w kolumnie osób według nagłówka tabeli: „| Niebieska Karta | NK |” w kolumnie „Kod” to skrót.
+      const cell = RE_INI_CELL_BEFORE.test(before) && RE_INI_CELL_AFTER.test(after) && personColumnAt(t, offset);
       // parafa na końcu wiersza po końcu zdania („… przekazano do akt. HDW”)
       const paraph = RE_PARAPH_BEFORE.test(before) && RE_PARAPH_AFTER.test(after);
       if (!RE_BARE_INI_SLOT.test(before) && !cell && !paraph && !RE_INI_ROLE_BEFORE.test(before)) return m;

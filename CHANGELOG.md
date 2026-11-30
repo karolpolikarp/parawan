@@ -36,6 +36,21 @@ działają na GitHubie od chwili wypchnięcia tagów.
   początku zdania („Mróz sparaliżował drogi”, „Sroka ukradła łyżeczkę”). Ewaluacja części roboczych: wykryte dane w serii 2
   96,1% → 96,3%, w serii 3 97,4% → 98,1%, w serii 4 85,2% → 88,9%, seria 1 bez zmian (100%);
   nadmiarowe maski bez zmian we wszystkich czterech zestawach.
+- **Mniej nadmiarowych masek z nowych kotwic osób i adresów.** Po tytule zostają jawne dziedzina
+  studiów i zawód („mgr Administracji”, „inż. Budownictwa”, „dr Inżynier”, „mgr Farmaceuta”,
+  „prof. Uczelni”, „prof. Nadzwyczajny”, „dr Honoris Causa”), a po gołym „p.” punkt dokumentu
+  i zawód („zgodnie z p. Harmonogram realizacji zadań”, „p. Uwagi końcowe”, „p. Sprzątaczka”).
+  Druk z instrukcją albo nagłówek tabeli nie dostaje maski osoby („Nazwisko NIE DOTYCZY”, „Nazwisko
+  WIELKIMI LITERAMI”, „Nazwisko PESEL Data urodzenia”), za to nazwisko na końcu wiersza druku jest
+  zakryte („Imiona JAN Nazwisko KOWALSKI”). Skrót w komórce tabeli jest inicjałami tylko w kolumnie
+  osób („Odpowiada”, „Inicjały”), więc „| Niebieska Karta | NK |” zostaje. Adres instytucji we wsi
+  osoby („Szkoła, Rajbrot 50”, „(Urząd Gminy, Lipnica 1)”) i ulica przy obiekcie publicznym („Remont
+  ul. Kościuszki”, „Pomnik przy Kościuszki”) są jawne. Adres za granicą: jawne są adres konsulatu,
+  ambasady, muzeum czy firmy i słowa „Monitoring”, „Catering”; adres osoby jest zakryty w całości,
+  z lokalem, zakresem numerów i kodem („Gartenstraße 18/3”, „Flat 3, 14 Elm Road, Reading, RG1 5AB”).
+  Jawne zostają też „Polak chce …” na początku zdania, kategoria „Żak (ur. 2014)”, pobyt zwierzęcia
+  w klinice weterynaryjnej i „zam.” przy sztukach towaru, a wyliczenie lat („ur. 1960, 1962”) jest
+  zakryte w całości. Ewaluacja części roboczych bez zmian wobec poprzedniej poprawki.
 - **Nowy typ: dane szczególne, znacznik `[DANE SZCZEGÓLNE]`.** Parawan zasłania karalność,
   procedurę „Niebieskie Karty”, ubezwłasnowolnienie, wyznanie, orientację seksualną i przynależność
   do związku zawodowego, ale tylko jako fakt o konkretnej osobie. Znika na przykład „wszczęto

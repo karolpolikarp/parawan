@@ -5,7 +5,7 @@ import { CAP_WORD, NM_BOUND, NM_LO, NM_UP, PERSON_MASK_SRC, PL_LO, PL_UP, PRECED
 import { JSON_ESC_PUA_EOL, type RedactCtx, VI_GIVEN_SENTINEL } from '../context.js';
 import { FORM_LABEL_WORDS, isEmptyFormValue, RE_STATE_TREASURY_VALUE } from '../dict/forms.js';
 import { TABLE_HEADER_WORDS } from '../dict/headers.js';
-import { COLLIDING_NAME_FORMS, FOREIGN_GIVEN_NAMES, isFirstNameGenitive, isFirstNameLike, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
+import { COLLIDING_NAME_FORMS, FOREIGN_GIVEN_NAMES, isDiminutiveName, isFirstNameGenitive, isFirstNameLike, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { afterNonPersonContext, isObliqueSurnameForm, precededByAdminLabel, precededByEponym, RE_INSTITUTION_WORD, STREET_RANK } from '../guards/eponyms.js';
 import { DOT_CHAIN, dotChainKind, HOMOGRAPH_PAIR_EXCL, INITIAL_START, isHonorificP, RE_PAST_VERB_AFTER } from '../guards/person-context.js';
@@ -367,12 +367,23 @@ const RE_TITLE_ANCHOR = new RegExp(
 // Nazwa placówki albo przedmiotu po tytule („prof. Uniwersytetu”, „mgr Fizjoterapii”), rola albo zawód
 // pisany wielką literą („p. Księgowa”, „p. Radna”) i miesiąc.
 const RE_TITLE_NON_PERSON = new RegExp(
-  '^(?:uniwersytet|politechni|akademi|instytut|wydzia|katedr|zakład|klinik|szpital|fizjoterapi|pielęgniarstw|farmacj|nauk|medycyn|' +
+  '^(?:uniwersytet|uczeln|politechni|akademi|instytut|wydzia|katedr|zakład|klinik|szpital|fizjoterapi|pielęgniarstw|farmacj|nauk|medycyn|' +
     'księgow|radn|sekretar|skarbni|kierowni|kadrow|pielęgniar|opiekun|asystent|pedagog|psycholog|terapeut|lekar|nauczyciel|' +
     'wychowaw|koordynator|referent|specjalist|pracowni|doktor|profesor|magister|sołty|wójt|starost|burmistrz|prezes|dyrektor|' +
     'przewodnicz|zastęp|członk|mieszka|właściciel|uczestni|wnioskodaw|odbiorc|klient|pacjent|' +
     '(?:stycz|lut|marc|marzec|kwie[ct]|czerw|lip(?:iec|c)|sierp|wrze[sś]|październik|listopad|grud)(?:ień|eń|ca|cu|nia|niu|ego|y|a|iec|ie)?$|prawa?$)',
   'iu',
+);
+// Kształt wyrazu pospolitego po tytule, gdy wyraz nie ma kształtu nazwiska: dziedzina studiów w dopełniaczu
+// („mgr Administracji”, „inż. Budownictwa”, „dr Filozofii”, „mgr Zarządzania”, „mgr Informatyki”), nazwa
+// zawodu albo funkcji („dr Inżynier”, „mgr Farmaceuta”, „lek. med. Rezydent”, „mgr Fizjoterapeutką”,
+// „inż. Mechanik”), przymiotnik („prof. Nadzwyczajny”) i łacińskie „honoris causa”. Nazwisko spoza
+// słownika po tytule ma zwykle krótki temat rzeczownikowy („dr Lipa”, „mgr Kłos”), a nie te przyrostki.
+const RE_TITLE_COMMON_SHAPE = new RegExp(
+  '(?:[csz]ji|[^aeiouyąęó]ii|[iy]k[aiię]|[cs]tw[aoie]|[ae]ni[ae]|ości|ur[yaę]|yn[yaę]|' +
+    '[iy]st(?:a|ka|ki|ę|ką|kę|y)|aczk[aiię]|[aeo]rk[aiię]|eut(?:a|ka|ki|ką|kę|ę|y)?|ent(?:ka|ki|ką|kę)?|ier(?:ka|ki|ką)?|cha?nik|' +
+    '(?:yjn|aln|iczn|ajn|ywn|eczn|ow)(?:y|a|e|ego|ej|ą|ym|ych))$|^honoris$',
+  'u',
 );
 // „zob. p. Uwagi”, „w p. Inne”: „p.” to punkt, gdy przed nim stoi odsyłacz albo przyimek miejsca.
 const RE_POINT_P_BEFORE = /(?<!\p{L})(?:[Zz]ob|[Pp]atrz|[Pp]or|[Ww]g|[Ww]edług|lit\.?[ \t]*\p{Ll}|tj|tzn|[Ww]e?)\.?[ \t]*$/u;
@@ -386,6 +397,15 @@ function lowerInRaw(ctx: RedactCtx, wl: string): boolean {
   }
   return set.has(wl);
 }
+// Końcówki przypadka nazwiska rzeczownikowego („po p. Grzybie”, „z p. Kucem”, „p. Lipy”).
+const RE_SURNAME_CASE_END = /(?:ie|em|owi|om|a|u|y|ę|ą)$/u;
+/** Czy wyraz to forma nazwiska zakrytego już w piśmie („Adam Grzyb” … „po p. Grzybie”). */
+function maskedSurnameForm(ctx: RedactCtx, w: string): boolean {
+  if (ctx.maskedSurnames.has(normalizeSurnameKey(w))) return true;
+  const wl = w.toLowerCase();
+  const end = RE_SURNAME_CASE_END.exec(wl)?.[0];
+  return !!end && wl.length - end.length >= 3 && ctx.maskedSurnames.has(wl.slice(0, -end.length));
+}
 /** Tytuł albo „p.” przed nazwiskiem spoza słownika: kotwica osoby jak „Pan/Pani” (po homografach). */
 export function passPersonTitleAnchor(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;
@@ -395,6 +415,19 @@ export function passPersonTitleAnchor(ctx: RedactCtx): void {
     // samo imię po „p.” bierze passPersonPDotName (z drugim wyrazem); tu zostaje imię za tytułem
     // naukowym, które też jest osobą („dr Ewa”), ale bez inicjału imię to nie nazwisko z pisma
     if (!ini && isFirstNameLike(w) && !head.startsWith('p')) return m;
+    // Kształt nazwiska: słownik, homograf, nazwisko zakryte już w piśmie, forma żony albo nazwisko
+    // dwuczłonowe. Bez niego wyraz o kształcie pospolitym (dziedzina, zawód) zostaje jawny.
+    const shaped =
+      surnameShaped(w) ||
+      !!homographBase(w) ||
+      maskedSurnameForm(ctx, w) ||
+      RE_TITLE_WIFE_FORM.test(w) ||
+      /^\p{Lu}\p{Ll}+-\p{Lu}\p{Ll}+$/u.test(w);
+    if (!shaped && RE_TITLE_COMMON_SHAPE.test(wl)) return m;
+    // Gołe „p.” bez inicjału bywa punktem dokumentu („zgodnie z p. Harmonogram realizacji”, „p. Uwagi
+    // końcowe”) albo grzecznościowym zawodem („p. Sprzątaczka”): osobą jest tylko wyraz o kształcie
+    // nazwiska albo imię („p. Iza”).
+    if (!ini && head.startsWith('p') && !shaped && !isFirstNameLike(w) && !isDiminutiveName(wl)) return m;
     if (RE_HOMOGRAPH_FIRM_AFTER.test(t.slice(offset + m.length, offset + m.length + 80))) return m;
     if (RE_PATRON_BEFORE_TITLE.test(t.slice(Math.max(0, offset - 40), offset))) return m;
     if (precededByEponym(t, offset)) return m;
