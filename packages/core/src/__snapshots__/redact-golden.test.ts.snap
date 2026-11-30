@@ -363,7 +363,8 @@ Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.
 | depresja | 120 |
 Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.",
   "neg-327": "Pieluchomajtki dla osób z nietrzymaniem moczu refunduje NFZ. Szkolenie dla opiekunów: odleżyny i ich profilaktyka. Drżenie konstrukcji mostu przekroczyło normę. Policja zatrzymała 112 nietrzeźwych kierujących. Kierownik zalecił unikanie nadgodzin w grudniu. Organ nie widzi podstaw do zmiany decyzji.",
-  "neg-328": "Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.",
+  "neg-328": "Jak wskazał Sąd Najwyższy w wyroku z dnia 11 lipca 2019 r., sygn. akt V KK 293/18, znęcanie się nie wymaga, by każde zachowanie sprawcy osobno stanowiło przestępstwo. Wpłaty na rachunek MZBM: 03 1639 2339 2146 8819 7369 9356.",
+  "neg-329": "Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.",
   "neg-33": "Wartość zamówienia: 123.456.789 zł brutto.",
   "neg-34": "Pojazd MERCEDES odholowano na parking strzeżony.",
   "neg-35": "pojazd marki KIA CEED2 oraz auto VW GOLF5 sprzedano.",
@@ -1171,6 +1172,36 @@ Pani Szpak choruje na cukrzycę typu 2 leczoną insuliną.",
   "str-331": "Oskarżony uderzył ją pięścią w twarz, powodując złamanie kości nosa. Mąż po powrocie z pracy pod wpływem alkoholu wszczął awanturę. Syn jest bezrobotny; czuć od niego alkohol.",
   "str-332": "Przyjmuję stale pregabalinę i dwa razy w tygodniu chodzę na fizjoterapię. Jestem po 3 miesiącach rehabilitacji. Lekarz prowadzący zalecił mi unikanie dźwigania i długiej jazdy samochodem.",
   "str-333": "He walks only with the walker, after the hip fracture. He also had pressure sores last winter. I gave him Ketonal at 18:00.",
+  "str-334": "POWIATOWY ZESPÓŁ DO SPRAW ORZEKANIA
+O NIEPEŁNOSPRAWNOŚCI W POZNANIU
+ul. Słowackiego 8, 60-823 Poznań
+
+Pan
+Jan Kowalski
+ul. Polna 3
+61-001 Poznań",
+  "str-335": "MIEJSKI OŚRODEK POMOCY SPOŁECZNEJ W RADOMIU
+Filia nr 3, ul. Struga 5, 26-610 Radom
+tel. 48 362 41 70
+
+Jan Kowalski
+Filia nr 4
+ul. Lipowa 8",
+  "str-336": "WÓJT GMINY GOŁCZA
+Gminny Ośrodek Pomocy Społecznej w Gołczy
+Gołcza 80, 32-075 Gołcza, tel. 12 388 50 14, gops@golcza.example.pl
+Zwroty prosimy kierować na rachunek GOPS nr 17 1020 2892 8050 3175 6638 3860.
+Wnioskodawca: Jan Kowalski, zam. Gołcza 12, 32-075 Gołcza",
+  "str-337": "- zgł. do PPP w Pruszkowie (ul. Działkowa 41) wniosek o diagnozę
+- spotkanie u Pani Nowak (ul. Probostwo 15)
+Sprawę prowadzi: Referat Oświaty, Krystyna Gibas, tel. 33 863 92 10 wew. 24, [EMAIL]",
+  "str-338": "PORADNIA PSYCHOLOGICZNO-PEDAGOGICZNA NR 2 W LUBLINIE
+ul. Magnoliowa 8, 20-143 Lublin
+tel. 81 466 21 30, e-mail: sekretariat@ppp2.lublin.example.pl
+REGON 617603130
+
+Od: Marta Szymczak <[EMAIL]>
+Do: Zespół Barier <bariery@pcpr-poznan.example.pl>",
   "str-34": "Data urodzenia: 1990-01-01 (wg aktu).",
   "str-35": "urodzony 07/11/1978 w Gdańsku",
   "str-36": "Seria i numer dowodu: ABA300000.",
@@ -1604,7 +1635,8 @@ Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.
 | depresja | 120 |
 Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.",
   "neg-327": "Pieluchomajtki dla osób z nietrzymaniem moczu refunduje NFZ. Szkolenie dla opiekunów: odleżyny i ich profilaktyka. Drżenie konstrukcji mostu przekroczyło normę. Policja zatrzymała 112 nietrzeźwych kierujących. Kierownik zalecił unikanie nadgodzin w grudniu. Organ nie widzi podstaw do zmiany decyzji.",
-  "neg-328": "Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.",
+  "neg-328": "Jak wskazał Sąd Najwyższy w wyroku z dnia 11 lipca 2019 r., sygn. akt V KK 293/18, znęcanie się nie wymaga, by każde zachowanie sprawcy osobno stanowiło przestępstwo. Wpłaty na rachunek MZBM: 03 1639 2339 2146 8819 7369 9356.",
+  "neg-329": "Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.",
   "neg-33": "Wartość zamówienia: 123.456.789 zł brutto.",
   "neg-34": "Pojazd MERCEDES odholowano na parking strzeżony.",
   "neg-35": "pojazd marki KIA CEED2 oraz auto VW GOLF5 sprzedano.",
@@ -2410,6 +2442,36 @@ Pani [OSOBA-B] choruje na [DANE O ZDROWIU].",
   "str-331": "Oskarżony uderzył ją pięścią w twarz, powodując [DANE O ZDROWIU]. Mąż po powrocie z pracy [DANE O ZDROWIU] wszczął awanturę. Syn jest bezrobotny; [DANE O ZDROWIU].",
   "str-332": "Przyjmuję stale [DANE O ZDROWIU] i dwa razy w tygodniu chodzę na [DANE O ZDROWIU]. Jestem [DANE O ZDROWIU]. Lekarz prowadzący zalecił mi [DANE O ZDROWIU].",
   "str-333": "He [DANE O ZDROWIU], after the [DANE O ZDROWIU]. He also had [DANE O ZDROWIU] last winter. I gave him [DANE O ZDROWIU] at 18:00.",
+  "str-334": "POWIATOWY ZESPÓŁ DO SPRAW ORZEKANIA
+O NIEPEŁNOSPRAWNOŚCI W POZNANIU
+ul. Słowackiego 8, 60-823 Poznań
+
+Pan
+[OSOBA-A]
+[ADRES]
+[KOD-POCZTOWY] [MIEJSCOWOŚĆ]",
+  "str-335": "MIEJSKI OŚRODEK POMOCY SPOŁECZNEJ W RADOMIU
+Filia nr 3, ul. Struga 5, 26-610 Radom
+tel. 48 362 41 70
+
+[OSOBA-A]
+Filia nr 4
+[ADRES]",
+  "str-336": "WÓJT GMINY GOŁCZA
+Gminny Ośrodek Pomocy Społecznej w Gołczy
+Gołcza 80, 32-075 Gołcza, tel. 12 388 50 14, gops@golcza.example.pl
+Zwroty prosimy kierować na rachunek GOPS nr 17 1020 2892 8050 3175 6638 3860.
+Wnioskodawca: [OSOBA-A], zam. [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]",
+  "str-337": "- zgł. do PPP w Pruszkowie (ul. Działkowa 41) wniosek o diagnozę
+- spotkanie u Pani [OSOBA-A] ([ADRES])
+Sprawę prowadzi: Referat Oświaty, [OSOBA-B], tel. 33 863 92 10 wew. 24, oswiata@jelesnia.example.pl",
+  "str-338": "PORADNIA PSYCHOLOGICZNO-PEDAGOGICZNA NR 2 W LUBLINIE
+ul. Magnoliowa 8, 20-143 Lublin
+tel. 81 466 21 30, e-mail: sekretariat@ppp2.lublin.example.pl
+REGON 617603130
+
+Od: [OSOBA-A] <[EMAIL]>
+Do: Zespół Barier <bariery@pcpr-poznan.example.pl>",
   "str-34": "Data urodzenia: [DATA-URODZENIA] (wg aktu).",
   "str-35": "urodzony [DATA-URODZENIA] w [MIEJSCOWOŚĆ]",
   "str-36": "Seria i numer dowodu: [NR-DOWODU].",
@@ -2843,7 +2905,8 @@ Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.
 | depresja | 120 |
 Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.",
   "neg-327": "Pieluchomajtki dla osób z nietrzymaniem moczu refunduje NFZ. Szkolenie dla opiekunów: odleżyny i ich profilaktyka. Drżenie konstrukcji mostu przekroczyło normę. Policja zatrzymała 112 nietrzeźwych kierujących. Kierownik zalecił unikanie nadgodzin w grudniu. Organ nie widzi podstaw do zmiany decyzji.",
-  "neg-328": "Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.",
+  "neg-328": "Jak wskazał Sąd Najwyższy w wyroku z dnia 11 lipca 2019 r., sygn. akt V KK 293/18, znęcanie się nie wymaga, by każde zachowanie sprawcy osobno stanowiło przestępstwo. Wpłaty na rachunek MZBM: 03 1639 2339 2146 8819 7369 9356.",
+  "neg-329": "Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.",
   "neg-33": "Wartość zamówienia: 123.456.789 zł brutto.",
   "neg-34": "Pojazd MERCEDES odholowano na parking strzeżony.",
   "neg-35": "pojazd marki KIA CEED2 oraz auto VW GOLF5 sprzedano.",
@@ -3649,6 +3712,36 @@ Pani [IMIĘ I NAZWISKO] choruje na [DANE O ZDROWIU].",
   "str-331": "Oskarżony uderzył ją pięścią w twarz, powodując [DANE O ZDROWIU]. Mąż po powrocie z pracy [DANE O ZDROWIU] wszczął awanturę. Syn jest bezrobotny; [DANE O ZDROWIU].",
   "str-332": "Przyjmuję stale [DANE O ZDROWIU] i dwa razy w tygodniu chodzę na [DANE O ZDROWIU]. Jestem [DANE O ZDROWIU]. Lekarz prowadzący zalecił mi [DANE O ZDROWIU].",
   "str-333": "He [DANE O ZDROWIU], after the [DANE O ZDROWIU]. He also had [DANE O ZDROWIU] last winter. I gave him [DANE O ZDROWIU] at 18:00.",
+  "str-334": "POWIATOWY ZESPÓŁ DO SPRAW ORZEKANIA
+O NIEPEŁNOSPRAWNOŚCI W POZNANIU
+ul. Słowackiego 8, 60-823 Poznań
+
+Pan
+[IMIĘ I NAZWISKO]
+[ADRES]
+[KOD-POCZTOWY] [MIEJSCOWOŚĆ]",
+  "str-335": "MIEJSKI OŚRODEK POMOCY SPOŁECZNEJ W RADOMIU
+Filia nr 3, ul. Struga 5, 26-610 Radom
+tel. 48 362 41 70
+
+[IMIĘ I NAZWISKO]
+Filia nr 4
+[ADRES]",
+  "str-336": "WÓJT GMINY GOŁCZA
+Gminny Ośrodek Pomocy Społecznej w Gołczy
+Gołcza 80, 32-075 Gołcza, tel. 12 388 50 14, gops@golcza.example.pl
+Zwroty prosimy kierować na rachunek GOPS nr 17 1020 2892 8050 3175 6638 3860.
+Wnioskodawca: [IMIĘ I NAZWISKO], zam. [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]",
+  "str-337": "- zgł. do PPP w Pruszkowie (ul. Działkowa 41) wniosek o diagnozę
+- spotkanie u Pani [IMIĘ I NAZWISKO] ([ADRES])
+Sprawę prowadzi: Referat Oświaty, [IMIĘ I NAZWISKO], tel. 33 863 92 10 wew. 24, oswiata@jelesnia.example.pl",
+  "str-338": "PORADNIA PSYCHOLOGICZNO-PEDAGOGICZNA NR 2 W LUBLINIE
+ul. Magnoliowa 8, 20-143 Lublin
+tel. 81 466 21 30, e-mail: sekretariat@ppp2.lublin.example.pl
+REGON 617603130
+
+Od: [IMIĘ I NAZWISKO] <[EMAIL]>
+Do: Zespół Barier <bariery@pcpr-poznan.example.pl>",
   "str-34": "Data urodzenia: [DATA-URODZENIA] (wg aktu).",
   "str-35": "urodzony [DATA-URODZENIA] w [MIEJSCOWOŚĆ]",
   "str-36": "Seria i numer dowodu: [NR-DOWODU].",
@@ -4131,7 +4224,8 @@ Sytuacja zdrowotna w gminie: wzrost zachorowań na grypę o 12%.
 | depresja | 120 |
 Do ZOL przyjmowane są osoby, które w skali Barthel uzyskały 0–40 pkt.",
   "neg-327": "Pieluchomajtki dla osób z nietrzymaniem moczu refunduje NFZ. Szkolenie dla opiekunów: odleżyny i ich profilaktyka. Drżenie konstrukcji mostu przekroczyło normę. Policja zatrzymała 112 nietrzeźwych kierujących. Kierownik zalecił unikanie nadgodzin w grudniu. Organ nie widzi podstaw do zmiany decyzji.",
-  "neg-328": "Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.",
+  "neg-328": "Jak wskazał Sąd Najwyższy w wyroku z dnia 11 lipca 2019 r., sygn. akt V KK 293/18, znęcanie się nie wymaga, by każde zachowanie sprawcy osobno stanowiło przestępstwo. Wpłaty na rachunek MZBM: 03 1639 2339 2146 8819 7369 9356.",
+  "neg-329": "Pacjent ma prawo odmówić leczenia. Firma jest po 3 miesiącach rehabilitacji finansowej. The building has a wheelchair ramp and a lift. All patients with hip fracture are eligible for the programme. Gorset typu Chêneau refundowany jest przez NFZ do kwoty 4000 zł.",
   "neg-33": "Wartość zamówienia: 123.456.789 zł brutto.",
   "neg-34": "Pojazd MERCEDES odholowano na parking strzeżony.",
   "neg-35": "pojazd marki KIA CEED2 oraz auto VW GOLF5 sprzedano.",
@@ -4937,6 +5031,36 @@ Pani <<osoba>> choruje na [DANE O ZDROWIU].",
   "str-331": "Oskarżony uderzył ją pięścią w twarz, powodując [DANE O ZDROWIU]. Mąż po powrocie z pracy [DANE O ZDROWIU] wszczął awanturę. Syn jest bezrobotny; [DANE O ZDROWIU].",
   "str-332": "Przyjmuję stale [DANE O ZDROWIU] i dwa razy w tygodniu chodzę na [DANE O ZDROWIU]. Jestem [DANE O ZDROWIU]. Lekarz prowadzący zalecił mi [DANE O ZDROWIU].",
   "str-333": "He [DANE O ZDROWIU], after the [DANE O ZDROWIU]. He also had [DANE O ZDROWIU] last winter. I gave him [DANE O ZDROWIU] at 18:00.",
+  "str-334": "POWIATOWY ZESPÓŁ DO SPRAW ORZEKANIA
+O NIEPEŁNOSPRAWNOŚCI W POZNANIU
+ul. Słowackiego 8, 60-823 Poznań
+
+Pan
+<<osoba>>
+<<adres>>
+<<kod>> <<miejsce>>",
+  "str-335": "MIEJSKI OŚRODEK POMOCY SPOŁECZNEJ W RADOMIU
+Filia nr 3, ul. Struga 5, 26-610 Radom
+tel. 48 362 41 70
+
+<<osoba>>
+Filia nr 4
+<<adres>>",
+  "str-336": "WÓJT GMINY GOŁCZA
+Gminny Ośrodek Pomocy Społecznej w Gołczy
+Gołcza 80, 32-075 Gołcza, tel. 12 388 50 14, gops@golcza.example.pl
+Zwroty prosimy kierować na rachunek GOPS nr 17 1020 2892 8050 3175 6638 3860.
+Wnioskodawca: <<osoba>>, zam. <<adres>>, <<kod>> <<miejsce>>",
+  "str-337": "- zgł. do PPP w Pruszkowie (ul. Działkowa 41) wniosek o diagnozę
+- spotkanie u Pani <<osoba>> (<<adres>>)
+Sprawę prowadzi: Referat Oświaty, <<osoba>>, tel. 33 863 92 10 wew. 24, oswiata@jelesnia.example.pl",
+  "str-338": "PORADNIA PSYCHOLOGICZNO-PEDAGOGICZNA NR 2 W LUBLINIE
+ul. Magnoliowa 8, 20-143 Lublin
+tel. 81 466 21 30, e-mail: sekretariat@ppp2.lublin.example.pl
+REGON 617603130
+
+Od: <<osoba>> <[EMAIL]>
+Do: Zespół Barier <bariery@pcpr-poznan.example.pl>",
   "str-34": "Data urodzenia: <<data>> (wg aktu).",
   "str-35": "urodzony <<data>> w <<miejsce>>",
   "str-36": "Seria i numer dowodu: [NR-DOWODU].",
@@ -5314,6 +5438,7 @@ exports[`golden: lista found — pseudonimizacja 1`] = `
   "neg-326": "",
   "neg-327": "",
   "neg-328": "",
+  "neg-329": "",
   "neg-33": "",
   "neg-34": "",
   "neg-35": "",
@@ -5876,6 +6001,11 @@ exports[`golden: lista found — pseudonimizacja 1`] = `
   "str-331": "ZDROWIE:3",
   "str-332": "ZDROWIE:4",
   "str-333": "ZDROWIE:4",
+  "str-334": "KOD-POCZTOWY:1 ADRES:1 MIEJSCOWOSC:1 IMIE:1",
+  "str-335": "ADRES:1 IMIE:1",
+  "str-336": "KOD-POCZTOWY:1 ADRES:1 MIEJSCOWOSC:1 IMIE:1",
+  "str-337": "ADRES:1 IMIE:2",
+  "str-338": "EMAIL:1 IMIE:1",
   "str-34": "DATA-UR:1",
   "str-35": "DATA-UR:1 MIEJSCOWOSC:1",
   "str-36": "DOWOD:1",
@@ -6252,6 +6382,7 @@ exports[`golden: lista found — wariant domyślny 1`] = `
   "neg-326": "",
   "neg-327": "",
   "neg-328": "",
+  "neg-329": "",
   "neg-33": "",
   "neg-34": "",
   "neg-35": "",
@@ -6814,6 +6945,11 @@ exports[`golden: lista found — wariant domyślny 1`] = `
   "str-331": "ZDROWIE:3",
   "str-332": "ZDROWIE:4",
   "str-333": "ZDROWIE:4",
+  "str-334": "KOD-POCZTOWY:1 ADRES:1 MIEJSCOWOSC:1 IMIE:1",
+  "str-335": "ADRES:1 IMIE:1",
+  "str-336": "KOD-POCZTOWY:1 ADRES:1 MIEJSCOWOSC:1 IMIE:1",
+  "str-337": "ADRES:1 IMIE:2",
+  "str-338": "EMAIL:1 IMIE:1",
   "str-34": "DATA-UR:1",
   "str-35": "DATA-UR:1 MIEJSCOWOSC:1",
   "str-36": "DOWOD:1",

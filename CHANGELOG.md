@@ -12,6 +12,30 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+- **Adres, telefon, e-mail, rachunek i numery urzędu zostają jawne w większej liczbie pism.**
+  Dotyczy nagłówków i stopek ośrodków, poradni, szkół i urzędów, których wcześniej strażnik
+  siedziby nie rozpoznawał: nazwa złamana na dwa wiersze („POWIATOWY ZESPÓŁ DO SPRAW
+  ORZEKANIA⏎O NIEPEŁNOSPRAWNOŚCI W POZNANIU”), „Gdańskie Centrum Usług Wspólnych”, „Środowiskowy
+  Dom Samopomocy”, patron z tytułem („im. ks. Jana Twardowskiego”, „im. dr. Aleksandra
+  Majkowskiego”, też „im. Adama Mickiewicza” bez numeru szkoły), błąd skanu „0ddział”, filia
+  („Filia nr 3, ul. Struga 5”, „Filia ul. Kunickiego 52”), skrót urzędu w notatce („MOPS Pruszków,
+  ul. …”, „PPP w Pruszkowie (ul. Działkowa 41)”), „przy ul. …” tuż po nazwie sądu czy urzędu
+  w zdaniu, adres wiejski bez ulicy, gdy ta sama miejscowość stoi w nazwie urzędu („Gminny Ośrodek
+  Pomocy Społecznej w Gołczy⏎Gołcza 80, 32-075 Gołcza”, „Urząd Gminy Czarna, Czarna 260”), adresat
+  ze stanowiskiem w urzędzie („Pan⏎…⏎Dyrektor Departamentu⏎Urząd Marszałkowski⏎ul. Piastowska 14”)
+  i organ kolegialny po „Do:” („Przewodniczący Zespołu Interdyscyplinarnego”). Jawne zostają też
+  telefon działu za pokojem („Dział Rehabilitacji…, pok. 12, tel. …”), centrala z numerem
+  wewnętrznym za osobą prowadzącą sprawę (osoba dalej zakryta), skrzynki działów w domenie urzędu
+  („bariery@pcpr-…”, „zespol.interdyscyplinarny@mops-…”), skrzynka w domenie ze skrótu nazwy
+  z pisma („kadry@gcuw…”), rachunek „GOPS”, „MZBM” i „rachunek gminy do wpłat podatku”, REGON
+  w osobnym wierszu pod adresem siedziby, NIP gminy jako strony umowy oraz adres niepublicznego
+  zakładu opieki zdrowotnej działającego jako spółka z o.o. Sygnatura wyroku Sądu Najwyższego po
+  „Jak wskazał” zostaje jawna mimo świadka w zdaniu obok. Dalej zakryte są te same kształty przy
+  osobie prywatnej: adres pod imieniem i nazwiskiem albo po „zam.”, lokal z numerem mieszkania,
+  dom pomocy i spółdzielnia mieszkaniowa przy osobie, imienne skrzynki („m.szymczak@…”), komórka
+  i telefon bez numeru wewnętrznego przy osobie, rachunek indywidualny i spółka cywilna. Ewaluacja
+  części roboczych: nadmiarowe maski w serii 4 54 → 10 na 326, w serii 2 17 → 10 na 359, seria 1
+  i 3 bez zmian; dane zakryte bez zmian we wszystkich czterech zestawach.
 - **Objawy, urazy, nietrzeźwość i leczenie konkretnej osoby są zakrywane.** Przy osobie w zdaniu
   (imię i nazwisko, „syn”, „pacjentka”, zaimek, pierwsza osoba autora) znikają objawy i stany bez
   nazwy choroby: „nietrzymanie moczu”, „odleżyna okolicy krzyżowej”, „pęcherz neurogenny”, „urojenia

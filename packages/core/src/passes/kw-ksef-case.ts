@@ -460,6 +460,12 @@ function neighbourCase(s: string): boolean {
   return RE_CASE_LINK.test(s);
 }
 
+/** Sąd, którego orzeczenia tworzą linię orzeczniczą, nazwany wprost („Sąd Najwyższy”, „NSA”). */
+const RE_ISSUING_COURT =
+  /(?<!\p{L})(?:Sąd\p{L}*[ \t]+Najwyższ|Naczeln\p{L}*[ \t]+Sąd\p{L}*[ \t]+Administracyjn|Trybunał\p{L}*[ \t]+(?:Konstytucyjn|Sprawiedliwości)|(?:NSA|SN|TK|TSUE)(?!\p{L}))/u;
+/** Środek, który trafia do takiego sądu w sprawie osoby („wniósł kasację”, „skarga kasacyjna”). */
+const RE_SAME_COURT_REMEDY = /(?<!\p{L})(?:kasac|skarg\p{L}*[ \t]+(?:kasacyjn|konstytucyjn)|pytani\p{L}*[ \t]+prawn)/iu;
+
 /** Kandydat na koniec zdania: kropka, wykrzyknik albo pytajnik przed wielką literą. */
 const RE_SENTENCE_STOP = /[.!?](?=[ \t\r\n]+[A-ZĄĆĘŁŃÓŚŹŻ])/gu;
 /**
@@ -557,7 +563,17 @@ function isCitedRuling(t: string, offset: number, end: number, value: string): b
     return false;
   // Porównanie („podobnie”, „por.”, „analogicznie”) mówi o innej sprawie niż ta z pisma, więc osoba
   // ze zdania obok nie wiąże się z cytatem; w samym zdaniu z sygnaturą ślad osoby dalej zakrywa.
-  if (!inParen && !RE_COMPARISON.test(`${before} ${after}`) && neighbourCase(neighbours)) return false;
+  // Tak samo zapowiedź tezy sądu z linii orzeczniczej nazwanego w zdaniu („Jak wskazał Sąd Najwyższy
+  // w wyroku …, sygn. akt …”): świadek ze zdania obok nie robi z cytatu sprawy osoby. Zostaje zakryty,
+  // gdy zdanie obok mówi o adresacie albo o środku, który trafia do tego sądu (kasacja, skarga kasacyjna).
+  const citedByCourt =
+    RE_ISSUING_COURT.test(`${before} ${after}`) &&
+    RE_CITE_MARKER.test(`${before} ${after}`) &&
+    !RE_ADDRESSEE.test(neighbours) &&
+    !RE_PAN_NAME.test(neighbours) &&
+    !RE_SAME_COURT_REMEDY.test(neighbours) &&
+    !RE_ISSUING_COURT.test(neighbours);
+  if (!inParen && !citedByCourt && !RE_COMPARISON.test(`${before} ${after}`) && neighbourCase(neighbours)) return false;
   // Zapowiedź cytatu i rodzaj orzeczenia szukane tylko w wierszu sygnatury i jego miękkich
   // przedłużeniach: nagłówek pisma w wierszu wyżej cytatu nie zapowiada.
   const hardB = lastMatchEnd(RE_HARD_NEWLINE, before);

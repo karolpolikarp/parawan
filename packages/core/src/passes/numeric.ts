@@ -4,7 +4,7 @@ import { MONTHS_EN, MONTHS_GEN, PERSON_MASK_SRC } from '../charset.js';
 import { maskAfterLabel, protectSpan, type RedactCtx } from '../context.js';
 import { type PiiType } from '../types.js';
 import { institutionIdAt } from '../guards/institution-address.js';
-import { institutionAccountAt, institutionPhoneAt, landlineDigits } from '../guards/institution-contact.js';
+import { institutionAccountAt, institutionIdLineAt, institutionPhoneAt, landlineDigits } from '../guards/institution-contact.js';
 import { CURRENCY_CODES, precededByLegalRef, precededByNonPhoneLabel } from '../guards/numbers.js';
 import { isValidCard, isValidIban, isValidNip, isValidPesel, isValidRegon14, isValidRegon9 } from '../validators.js';
 import { countOf, windowMemo } from '../util.js';
@@ -279,11 +279,12 @@ const RE_NIP_LABELED = labeledRe('nip', NIP_VALUE);
 const RE_NIP_SPACED = spacedLabeledRe('nip', String.raw`(?:PL[- ]?)?\d(?:(?:[ \t|-]{0,3}|${NUM_BREAK_NL})\d){9}`);
 // NIP i REGON instytucji tuż za jej nazwą i adresem („Gminą Miasta Sanoka, Rynek 1, 38-500 Sanok,
 // NIP …”, „Urzędem Miejskim w Kórniku, pl. …, NIP …, REGON …”) zostają jawne: to dane podmiotu,
-// które urzędnik przepisuje do odpowiedzi. Firma osoby i osoba przed numerem dalej pod maską.
+// które urzędnik przepisuje do odpowiedzi. Tak samo numer w osobnym wierszu pod blokiem siedziby.
+// Firma osoby i osoba przed numerem dalej pod maską.
 const institutionId =
   (ctx: RedactCtx) =>
   (off: number, str: string): boolean =>
-    institutionIdAt(str, off, ctx.personProbe);
+    institutionIdAt(str, off, ctx.personProbe) || institutionIdLineAt(str, off, ctx.personProbe);
 function maskLabeledUnlessInstitution(ctx: RedactCtx, re: RegExp, type: PiiType): void {
   const keep = institutionId(ctx);
   ctx.text = ctx.text.replace(re, (m, kw: string, sep: string, _val: string, off: number, str: string) =>
