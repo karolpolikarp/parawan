@@ -247,7 +247,7 @@ export const FIRST_NAME_DIMINUTIVES: Record<string, string[]> = Object.fromEntri
     'marek:marecik nikodem:nikodemek tobiasz:tobiaszek gabriel:gabrielek borys:borysek cyprian:cyprianek ' +
     'fabian:fabianek sebastian:sebastianek ksawery:ksaweryk lucjan:lucek longin:longinek walenty:walek ' +
     'eugeniusz:gieniek henryk:heniuś kamila:kamcia stefania:stefcia alicja:alcia aleksandra:alcia ' +
-    'izabela:izabelka izabella:izabelka marlena:marlenka roksana:roksanka sabina:sabinka wanda:wandzia ' +
+    'izabela:izabelka,iza,izka izabella:izabelka,iza marlena:marlenka roksana:roksanka sabina:sabinka wanda:wandzia ' +
     'wioletta:wiolka,wiola jagna:jagusia jadwiga:jagusia kalina:kalinka kornelia:kornelka,nelka ' +
     'michalina:michasia otylia:otylka róża:rózia aneta:anetka klara:klarka nadia:nadzia nadzieja:nadzia józefa:józia ' +
     'wawrzyniec:wawrek'

@@ -197,10 +197,11 @@ const NLA = `(?![${LETTER}])`;
 /** Brak litery tuż przed (wnętrze wzorca). */
 const NLB = `(?<![${LETTER}])`;
 /** Końcówki czasu przeszłego po „ł” („chorował”, „chorowała”, „chorowałem”) i przypadków żeńskich („terapia”, „terapię”). */
-const PAST = '(?:a|em|am)?';
+// rodzaj nijaki („Dziecko złamało rękę”) też: podmiot-osobę sprawdza dalej kotwica osoby
+const PAST = '(?:a|o|em|am)?';
 /** Łącznik w czasie teraźniejszym i przeszłym („jest”, „była”). */
-const BE = 'jest|jestem|był|była|byłem|byłam';
-const STAY_BE = `przebyw(?:a|am|ał|ała|ałem|ałam)|${BE}`;
+const BE = 'jest|jestem|był|była|było|byłem|byłam';
+const STAY_BE = `przebyw(?:a|am|ał|ała|ało|ałem|ałam)|${BE}`;
 const AYEA = '[ayęą]';
 /** Pierwsza litera wielka albo mała, reszta małymi (fraza na początku zdania, nie w nazwie własnej). */
 const cap = (w: string): string => `[${w[0]}${w[0].toUpperCase()}]${w.slice(1)}`;
@@ -1102,7 +1103,7 @@ const namedIn = (sentence: string): boolean =>
  * Imiesłów („przebywający na zwolnieniu”) opisuje każdego, kogo to dotyczy, więc nie jest tu formą osoby.
  */
 const RE_SELF_FRAME = nb(
-  `(?:(?:${capAlt(STAY_BE)})${SP4}(?:na|po|w)|${capAlt(`przebyw(?:a|am|ał|ała|ałem|ałam)`)}|(?:${capAlt('ma|mam|miał|miała|miałem|miałam')})(?:${SP4}(?:zaplanowan|wyznaczon|stwierdzon|rozpoznan|przyznan|orzeczon|wystawion|zalecon)[${LO}]{1,3})?|${capAlt(`posiada(?:m|łem|łam)?|dostarczył${PAST}|przedstawił${PAST}|otrzymał${PAST}|legitymuj[eę]${SP}się`)})${SP4}$`,
+  `(?:(?:${capAlt(STAY_BE)})${SP4}(?:na|po|w)|${capAlt(`przebyw(?:a|am|ał|ała|ało|ałem|ałam)`)}|(?:${capAlt('ma|mam|miał|miała|miałem|miałam')})(?:${SP4}(?:zaplanowan|wyznaczon|stwierdzon|rozpoznan|przyznan|orzeczon|wystawion|zalecon)[${LO}]{1,3})?|${capAlt(`posiada(?:m|łem|łam)?|dostarczył${PAST}|przedstawił${PAST}|otrzymał${PAST}|legitymuj[eę]${SP}się`)})${SP4}$`,
 );
 const selfFrame = (whole: string, offset: number): boolean => mtest(RE_SELF_FRAME, lookBack(whole, offset, 40));
 /**
@@ -1567,7 +1568,7 @@ function remissionPerson(whole: string, offset: number, m: string, starts: numbe
 /** Pytanie formularza („Czy dziecko posiada orzeczenie? TAK / NIE”): treść druku, a nie fakt o osobie. */
 const RE_QUESTION = /^[ \t"„(]*(?:\d{1,2}[.)][ \t]*)?czy(?![a-ząćęłńóśźż])[^?\n]*\?/i;
 
-const STAY_VERB = `(?:[pP]rzebywa(?:m|sz|ją|ł|ła|łem|łam|li|ły|jąc[${LO}]{0,3})?|[lL]eży|[lL]eżał[${LO}]{0,3}|[tT]rafiał[${LO}]{0,3}|[tT]rafia|[tT]rafił[${LO}]{0,3}|[tT]rafi|[pP]ozostaje|[pP]ozostawał[${LO}]{0,3}|[sS]kierowan[ya]|[zZ]głosił[${LO}]{0,3}${SP4}się|[pP]rzyjęt[${LO}]{1,3}|[uU]mieszczon[${LO}]{1,3}|[hH]ospitalizowan[${LO}]{1,3}|[oO]dwiezion[${LO}]{1,3}|[pP]rzewiezion[${LO}]{1,3})`;
+const STAY_VERB = `(?:[pP]rzebywa(?:m|sz|ją|ł|ła|ło|łem|łam|li|ły|jąc[${LO}]{0,3})?|[lL]eży|[lL]eżał[${LO}]{0,3}|[tT]rafiał[${LO}]{0,3}|[tT]rafia|[tT]rafił[${LO}]{0,3}|[tT]rafi|[pP]ozostaje|[pP]ozostawał[${LO}]{0,3}|[sS]kierowan[ya]|[zZ]głosił[${LO}]{0,3}${SP4}się|[pP]rzyjęt[${LO}]{1,3}|[uU]mieszczon[${LO}]{1,3}|[hH]ospitalizowan[${LO}]{1,3}|[oO]dwiezion[${LO}]{1,3}|[pP]rzewiezion[${LO}]{1,3})`;
 const STAY_PLACE = `(?:szpital[ua]?|klini(?:ka|ki|kę|ce)(?:${WS}${SPECIALTY_GEN})?|hospicjum|sanatorium|uzdrowisku|izb(?:y|ie|ę)${WS}(?:wytrzeźwień|przyjęć)|oddzia(?:ł|łu|le)${WS}(?:${TREAT_ADJ}|${SPECIALTY_GEN})|OIOM(?:-ie|-u)?|detoks(?:ie|u)?|odwyk(?:u)?|turnus(?:ie|u)?${WS}rehabilitacyjn(?:ym|ego|y)|zakład(?:zie|u)?${WS}(?:opiekuńczo-|pielęgnacyjno-)?(?:lecznicz|opiekuńcz)(?:ym|ego|y)(?:${WS}dla${WS}osób${WS}uzależnionych(?:${WS}od${WS}${SUBST})?)?|ośrod(?:ek|ka|ku)${WS}(?:(?:leczenia|terapii)${WS}uzależnie(?:ń|nia)|(?:odwykow|detoksykacyjn|terapeutyczn|rehabilitacyjn)[${LO}]*))(?:${WS}(?:psychiatryczn|neurologiczn|onkologiczn|uzdrowiskow|rehabilitacyjn|zakaźn|dziecięc|odwykow|domow|stacjonarn|dzienn|całodobow|zamknięt|specjalistyczn|kliniczn|wojewódzk|powiatow|miejsk|uniwersyteck|regionaln|rejonow|ogóln|wielospecjalistyczn)[${LO}]*)?`;
 
 /** Leczenie i terapia z rodzajem („leczenia odwykowego”, „terapię integracji sensorycznej”, „psychoterapię”). */

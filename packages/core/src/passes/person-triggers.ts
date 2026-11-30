@@ -286,7 +286,8 @@ function initialAnchorsSurname(ctx: RedactCtx, w2: string, offset: number): bool
   if (isNonPersonWord(w2.toLowerCase())) return false;
   if (precededByEponym(ctx.text, offset)) return false;
   if (afterNonPersonContext(ctx.text, offset, w2)) return false;
-  return surnameShaped(w2) || !!homographBase(w2);
+  // nazwisko osoby zakrytej już w piśmie („Tadeusz Lato” … „T. Lato”), także spoza słownika
+  return surnameShaped(w2) || !!homographBase(w2) || ctx.maskedSurnames.has(normalizeSurnameKey(w2));
 }
 
 // Tanie warunki najpierw (granica i lookahead na „X. ”): lookbehindy o zmiennej długości (początek wiersza,
@@ -352,6 +353,63 @@ export function passPersonHomographAnchor(ctx: RedactCtx): void {
     return `${m.slice(0, m.length - w.length)}${ctx.personMask(hb)}`;
   });
 }
+
+// Skrócony tytuł przed nazwiskiem spoza słownika („dr Lipa”, „mgr Kłos”, „p. Wróblowa”, „z p. A. Grzybem”,
+// „dr Owsiak-Mróz”). Kotwica jak „Pan/Pani”: po tytule stoi osoba, także z inicjałem i z drugim stopniem
+// („dr hab. n. med.”). Tylko małą literą: „Dr Oetker” to marka, a wersalikowy „Dr” obsługują przebiegi obce.
+// „p.” nie po liczbie i nie jako „p.o.” (jak w RE_HOMOGRAPH_ANCHOR).
+const TITLE_DEGREE_TAIL = String.raw`(?:[ \t]+(?:hab\.|inż\.|n\.[ \t]?(?:med|hum|praw|społ|ekon|biol|farm|o[ \t]?zdr|techn)\.|med\.|dent\.))*`;
+const RE_TITLE_ANCHOR = new RegExp(
+  String.raw`(?<![\p{L}\p{N}.])((?:dr|prof\.|mgr|inż\.|lek\.[ \t]+(?:med|dent)\.|mec\.|adw\.|(?<![IVXLC\d][ \t]?)p\.(?!o\.))${TITLE_DEGREE_TAIL}[ \t]+)` +
+    String.raw`(?:([${PL_UP}])\.[ \t]*)?(${CAP_WORD})(?![${NM_BOUND}\d-])`,
+  'gu',
+);
+// Nazwa placówki albo przedmiotu po tytule („prof. Uniwersytetu”, „mgr Fizjoterapii”), rola albo zawód
+// pisany wielką literą („p. Księgowa”, „p. Radna”) i miesiąc.
+const RE_TITLE_NON_PERSON = new RegExp(
+  '^(?:uniwersytet|politechni|akademi|instytut|wydzia|katedr|zakład|klinik|szpital|fizjoterapi|pielęgniarstw|farmacj|nauk|medycyn|' +
+    'księgow|radn|sekretar|skarbni|kierowni|kadrow|pielęgniar|opiekun|asystent|pedagog|psycholog|terapeut|lekar|nauczyciel|' +
+    'wychowaw|koordynator|referent|specjalist|pracowni|doktor|profesor|magister|sołty|wójt|starost|burmistrz|prezes|dyrektor|' +
+    'przewodnicz|zastęp|członk|mieszka|właściciel|uczestni|wnioskodaw|odbiorc|klient|pacjent|' +
+    '(?:stycz|lut|marc|marzec|kwie[ct]|czerw|lip(?:iec|c)|sierp|wrze[sś]|październik|listopad|grud)(?:ień|eń|ca|cu|nia|niu|ego|y|a|iec|ie)?$|prawa?$)',
+  'iu',
+);
+// „zob. p. Uwagi”, „w p. Inne”: „p.” to punkt, gdy przed nim stoi odsyłacz albo przyimek miejsca.
+const RE_POINT_P_BEFORE = /(?<!\p{L})(?:[Zz]ob|[Pp]atrz|[Pp]or|[Ww]g|[Ww]edług|lit\.?[ \t]*\p{Ll}|tj|tzn|[Ww]e?)\.?[ \t]*$/u;
+const lowerWordsMemo = new WeakMap<RedactCtx, Set<string>>();
+/** Czy wyraz stoi w oryginale pisma małą literą (zbiór liczony raz na pismo). */
+function lowerInRaw(ctx: RedactCtx, wl: string): boolean {
+  let set = lowerWordsMemo.get(ctx);
+  if (!set) {
+    set = new Set<string>(ctx.raw.match(/(?<![\p{L}-])\p{Ll}+(?![\p{L}-])/gu) ?? []);
+    lowerWordsMemo.set(ctx, set);
+  }
+  return set.has(wl);
+}
+/** Tytuł albo „p.” przed nazwiskiem spoza słownika: kotwica osoby jak „Pan/Pani” (po homografach). */
+export function passPersonTitleAnchor(ctx: RedactCtx): void {
+  if (!ctx.on('IMIE')) return;
+  ctx.text = ctx.text.replace(RE_TITLE_ANCHOR, (m, head: string, ini: string | undefined, w: string, offset: number, t: string) => {
+    const wl = w.toLowerCase();
+    if (isNonPersonWord(wl) || RE_TITLE_NON_PERSON.test(wl) || RE_INSTITUTION_WORD.test(wl) || LEGAL_ENTITY_WORDS.has(wl)) return m;
+    // samo imię po „p.” bierze passPersonPDotName (z drugim wyrazem); tu zostaje imię za tytułem
+    // naukowym, które też jest osobą („dr Ewa”), ale bez inicjału imię to nie nazwisko z pisma
+    if (!ini && isFirstNameLike(w) && !head.startsWith('p')) return m;
+    if (RE_HOMOGRAPH_FIRM_AFTER.test(t.slice(offset + m.length, offset + m.length + 80))) return m;
+    if (RE_PATRON_BEFORE_TITLE.test(t.slice(Math.max(0, offset - 40), offset))) return m;
+    if (precededByEponym(t, offset)) return m;
+    if (head.startsWith('p') && RE_POINT_P_BEFORE.test(t.slice(Math.max(0, offset - 12), offset))) return m;
+    // po gołym „p.” (bez inicjału) ten sam wyraz małą literą w piśmie to rzeczownik pospolity, a „p.”
+    // to punkt („p. Uwagi” i „uwagi”); tytuł naukowy i inicjał są mocniejsze („dr Lipa” obok „to lipa”)
+    if (!ini && head.startsWith('p') && !homographBase(w) && lowerInRaw(ctx, wl)) return m;
+    ctx.bump('IMIE');
+    // forma żony od nazwiska z pisma („Irena Kowalczyk” … „p. Kowalczykowa”) dostaje pseudonim tej rodziny
+    const wife = RE_TITLE_WIFE_FORM.exec(w);
+    const key = wife && ctx.maskedSurnames.has(normalizeSurnameKey(wife[1])) ? wife[1] : (homographBase(w) ?? w);
+    return `${head}${ctx.personMask(key)}`;
+  });
+}
+const RE_TITLE_WIFE_FORM = /^(\p{Lu}\p{Ll}{2,}?)(?:owa|owej|ową|ówna|ówny|ównie|ównę|ówną)$/u;
 
 const RE_FOREIGN_HYPHEN_NAME = new RegExp(
   `\\b([${NM_UP}][${NM_LO}]{1,6}-[${NM_UP}][${NM_LO}]{1,6})[ \\t]+` +

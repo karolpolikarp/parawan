@@ -12,6 +12,30 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+- **Więcej osób, adresów i dat urodzenia zakrytych w notatkach, drukach i mailach.** Skrót tytułu
+  albo „p.” przed nazwiskiem spoza słownika wystarcza za kotwicę osoby: „dr Lipa”, „mgr Kłos
+  psycholog”, „dr Owsiak-Mróz”, „z p. A. Grzybem”, „(p. M. Wrona)”, „p. Wróblowa”, „p. Iza”.
+  Inicjał imienia przed nazwiskiem osoby z pisma też („T. Lato” przy „Tadeusz Lato”). Zakryte jest
+  imię w nawiasie przy osobie i krewnym („p. Kaczmarczyk (Dorota)”, „Żona (Agata)”, „z córką (Zuzia,
+  7 l.)”), nazwisko z pisma bez polskich znaków po „Mr” i w temacie maila („Mr Zajac”), nazwisko
+  będące zwykłym słowem na początku zdania przed „wie”, „twierdzi”, „odmówił” („Kowal wie tylko
+  o L4” przy „p. Kowal”) oraz inicjały osoby z pisma w komórce tabeli, po roli („pedagoga NK”)
+  i jako parafa po końcu zdania. W druku skopiowanym z PDF-u bez dwukropków („Imię (imiona) ZENON
+  TADEUSZ Nazwisko GOŁĄB Data urodzenia 19 07 1955”) znikają imiona, nazwisko i data w kratkach,
+  a data urodzenia także po „urodzonego/ej:” i jako sam rok przy osobie („Szymon Formela (ur.
+  2019)”, „córka Natalia Dudek, ur. 1999 r.”). Adres wiejski po „zam.” przy osobie i po
+  „zamieszkałą w Sopotni Wielkiej 212”, adres niemiecki i brytyjski przy osobie albo zamieszkaniu
+  („Kleppingstraße 21, 44135 Dortmund”, „14 Elm Road, Reading RG1 5AB”) oraz powtórzenia raz
+  zakrytego adresu osoby („ul. Głogowska” w temacie maila, „przy os. Złotego Wieku”, „z mieszkania
+  przy Zamkowej”, „Zdzisław Pająk – Przybysławice 41”, „(sąsiadka, Smogorzów 29)”) też są zakryte.
+  Pobyt na oddziale i uraz dziecka w rodzaju nijakim („Dziecko przebywało na oddziale
+  neonatologii”) traktowane są jak u innych osób. Jawne zostają patron („Szpital im. dr. Lipy”),
+  rola („p. Dyrektor”, „p. Księgowa”), punkt („zob. p. 3”), próg w przepisie („osoby ur. 1950
+  i wcześniej”), statystyka („dzieci ur. 2019 – 45”), nazwa miejsca („na Zamkowej Górze”), adres
+  firmy i zabytku za granicą („Friedrichstraße 43 w Berlinie”) oraz pogoda i zwierzę na
+  początku zdania („Mróz sparaliżował drogi”, „Sroka ukradła łyżeczkę”). Ewaluacja części roboczych: wykryte dane w serii 2
+  96,1% → 96,3%, w serii 3 97,4% → 98,1%, w serii 4 85,2% → 88,9%, seria 1 bez zmian (100%);
+  nadmiarowe maski bez zmian we wszystkich czterech zestawach.
 - **Nowy typ: dane szczególne, znacznik `[DANE SZCZEGÓLNE]`.** Parawan zasłania karalność,
   procedurę „Niebieskie Karty”, ubezwłasnowolnienie, wyznanie, orientację seksualną i przynależność
   do związku zawodowego, ale tylko jako fakt o konkretnej osobie. Znika na przykład „wszczęto

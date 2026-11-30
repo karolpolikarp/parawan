@@ -8411,7 +8411,7 @@ test('dom3: inwariant ulicy z patronem — para z numerem domu to [ADRES] albo o
     ['PRZY OBECNOŚCI JANA NOWAKA', `PRZY OBECNOŚCI ${N}`],
     ['OGLĘDZIN DOKONANO PRZY UDZIALE JANA NOWAKA I ANNY LIS.', `OGLĘDZIN DOKONANO PRZY UDZIALE ${N} I ${N}.`],
     ['PRZY UDZIALE WŁAŚCICIELA JANA NOWAKA', `PRZY UDZIALE WŁAŚCICIELA ${N}`],
-    ['Świadek: Marek Pawła, zam. Lubień 12', `Świadek: ${N}, zam. Lubień 12`],
+    ['Świadek: Marek Pawła, zam. Lubień 12', `Świadek: ${N}, zam. [ADRES]`],
     ['Pracownik: Ewa Pawła, PESEL 90010112345', `Pracownik: ${N}, PESEL [PESEL]`],
     ['p. Robert Pawła przygotuje akademię.', `p. ${N} przygotuje akademię.`],
     ['Dyrektor szkoły: mgr Andrzej Pawła', `Dyrektor szkoły: mgr ${N}`],
@@ -8576,8 +8576,8 @@ test('dom3-fix2: nazwisko-homograf „Pawła" — imię w mianowniku albo w niez
     ['Ja, niżej podpisany Jan Pawła, oświadczam.', `Ja, niżej podpisany ${N}, oświadczam.`],
     ['Sąsiad Piotr Pawła zakłóca ciszę.', `Sąsiad ${N} zakłóca ciszę.`],
     ['Ustalono, że Piotr Pawła spożywał alkohol.', `Ustalono, że ${N} spożywał alkohol.`],
-    ['- syn Piotr Pawła, ur. 2010', `- syn ${N}, ur. 2010`],
-    ['- córka Anna Pawła, ur. 2013', `- córka ${N}, ur. 2013`],
+    ['- syn Piotr Pawła, ur. 2010', `- syn ${N}, ur. [DATA-URODZENIA]`],
+    ['- córka Anna Pawła, ur. 2013', `- córka ${N}, ur. [DATA-URODZENIA]`],
     ['Nabyli: żona Maria Pawła oraz syn Piotr Pawła po 1/2 części.', `Nabyli: żona ${N} oraz syn ${N} po 1/2 części.`],
     ['Jan Pawła mieszka w Krakowie.', `${N} mieszka w ${C}.`],
     ['Jan Pawła', N],
@@ -11082,7 +11082,7 @@ test('klasa 5: tytuł zakonny i patron z wielkiej litery w każdej pozycji w zda
   masked([
     // zwykły krewny na początku zdania, po numerze i dwukropku zostaje zakryty
     ['Matka Anna złożyła wniosek o zasiłek.', `Matka ${N} złożyła wniosek o zasiłek.`],
-    ['2. Syn Piotr, ur. 2010.', `2. Syn ${N}, ur. 2010.`],
+    ['2. Syn Piotr, ur. 2010.', `2. Syn ${N}, ur. [DATA-URODZENIA].`],
     ['Temat: córka Ola nie chodzi do szkoły.', `Temat: córka ${N} nie chodzi do szkoły.`],
     // skrót nazwy nie zmienia krewnego pisanego małą literą
     ['np. syn Kuba nie chodzi do szkoły.', `np. syn ${N} nie chodzi do szkoły.`],
@@ -11160,7 +11160,7 @@ test('klasa 5: pokrewieństwo jako etykieta z dwukropkiem albo myślnikiem', () 
   masked([
     ['Dzieci: Oliwia (8 lat), Filip (5 lat) i Tymon (2 lata).', `Dzieci: ${N} (8 lat), ${N} (5 lat) i ${N} (2 lata).`],
     ['Dzieci: Oliwia i Filip.', `Dzieci: ${N} i ${N}.`],
-    ['Syn: Piotr, ur. 2015.', `Syn: ${N}, ur. 2015.`],
+    ['Syn: Piotr, ur. 2015.', `Syn: ${N}, ur. [DATA-URODZENIA].`],
     ['dzieci – Oliwia i Filip', `dzieci – ${N} i ${N}`],
     ['Córka - Anna (12 lat).', `Córka - ${N} (12 lat).`],
     ['Dzieci: Filip chodzi do szkoły.', `Dzieci: ${N} chodzi do szkoły.`],
@@ -14290,5 +14290,178 @@ test('osoby (seria 4, poprawki): lista głosowania, pseudonim i nazwa firmy w cz
   for (const [name, gen] of gens) {
     const [t1, t4] = bestTimes(timeRedact, gen(2500), gen(10000), 6);
     expect(t4 / t1, name).toBeLessThan(6);
+  }
+}, LIMIT_TESTU_CZASU);
+
+// ——— Seria 4: osoby, podmioty, inicjały, formularze, adresy i daty urodzenia ———
+test('Seria 4: skrócony tytuł („dr”, „mgr”, „p.”) z inicjałem albo bez jest kotwicą nazwiska spoza słownika', () => {
+  masked([
+    ['- lek. POZ: dr Lipa (Przychodnia „Na Bronowicach”), wizyty domowe; syn mówi, że to lipa.', `- lek. POZ: dr ${N} (Przychodnia „Na Bronowicach”), wizyty domowe; syn mówi, że to lipa.`],
+    ['Opinię wydała mgr Kłos psycholog.', `Opinię wydała mgr ${N} psycholog.`],
+    ['Zwolnienie wystawiła dr Owsiak-Mróz.', `Zwolnienie wystawiła dr ${N}.`],
+    ['- p. Wróblowa: leżąca od 3 miesięcy.', `- p. ${N}: leżąca od 3 miesięcy.`],
+    ['rozwiązanie umowy z p. A. Grzybem, piwnice z grzybem na ścianach', `rozwiązanie umowy z p. ${N}, piwnice z grzybem na ścianach`],
+    ['Wychowawczyni (p. M. Wrona) zgłosiła.', `Wychowawczyni (p. ${N}) zgłosiła.`],
+    ['Sekr. (p. Iza): proszę o kontakt.', `Sekr. (p. ${N}): proszę o kontakt.`],
+    ['Opinię podpisał dr hab. n. med. Krzak.', `Opinię podpisał dr hab. n. med. ${N}.`],
+    // nazwisko zakryte już w piśmie po samym inicjale imienia
+    ['Temat: wniosek – T. Lato, Skórzewo\n\nWnioskodawca: Tadeusz Lato, tel. 512 640 097.', `Temat: wniosek – ${N}, Skórzewo\n\nWnioskodawca: ${N}, tel. [TELEFON].`],
+  ]);
+  keep([
+    'Szpital im. dr. Lipy w Krakowie przyjmuje pacjentów.',
+    'p. Dyrektor zatwierdziła plan.',
+    'p. Księgowa przygotowała zestawienie.',
+    'zob. p. 3 lit. a instrukcji',
+    'Wpisać w p. Uwagi, jeśli uwagi są.',
+    'prof. Uniwersytetu Jagiellońskiego',
+    'Lato 2026 – oferta wakacyjna dla seniorów. T. Lato przyjdzie.',
+  ]);
+});
+test('Seria 4: forma żony po tytule dostaje pseudonim rodziny z pisma', () => {
+  const r = redactPII('Irena Kowalczyk mieszka na Lipowej. Dzwoniła p. Kowalczykowa z Lipowej. Jan Lis.', { pseudonyms: true });
+  expect(r.redacted).toBe('[OSOBA-A] mieszka na Lipowej. Dzwoniła p. [OSOBA-A] z Lipowej. [OSOBA-B].');
+});
+test('Seria 4: imię w nawiasie za osobą albo za krewnym jest zakryte', () => {
+  masked([
+    ['Rozmowa z p. Kaczmarczyk (Dorota) w szkole.', `Rozmowa z p. ${N} (${N}) w szkole.`],
+    ['Żona (Agata) pracuje w sklepie.', `Żona (${N}) pracuje w sklepie.`],
+    ['mieszka z córką (Zuzia, 7 l.) u matki', `mieszka z córką (${N}, 7 l.) u matki`],
+    ['syn (Kuba) i córka (Ola) chodzą do szkoły', `syn (${N}) i córka (${N}) chodzą do szkoły`],
+  ]);
+  keep([
+    'Fundacja „Dobry Start” (Warszawa) prowadzi zajęcia.',
+    'żona (współwłaścicielka) wyraziła zgodę',
+    'Program „Maluch”\n(nagłówek sekcji)',
+  ]);
+  expect(redactPII('p. Kowalska (MOPS) przekazała dokumenty').redacted).toBe(`p. ${N} (MOPS) przekazała dokumenty`);
+  expect(redactPII('Anna Nowak (Róża) przyszła.').redacted).toBe(`${N} (Róża) przyszła.`);
+});
+test('Seria 4: nazwisko-homograf z pisma na początku zdania przed orzeczeniem o człowieku', () => {
+  masked([
+    ['Obecni: kier. p. Kowal – wyszedł. Ustalono wersję. Kowal wie tylko o L4.', `Obecni: kier. p. ${N} – wyszedł. Ustalono wersję. ${N} wie tylko o L4.`],
+    ['Pan Zając był. Zając nie wie, co robić.', `Pan ${N} był. ${N} nie wie, co robić.`],
+  ]);
+  masked([
+    ['Pan Jan Kowal przyszedł. Kowal wykuł podkowę na festynie.', `Pan ${N} przyszedł. Kowal wykuł podkowę na festynie.`],
+    ['Pan Tadeusz Mróz przyszedł. Mróz sparaliżował drogi.', `Pan ${N} przyszedł. Mróz sparaliżował drogi.`],
+    ['Pani Sroka przyszła. Sroka ukradła łyżeczkę.', `Pani ${N} przyszła. Sroka ukradła łyżeczkę.`],
+    // ten sam wyraz małą literą w piśmie: rzeczownik pospolity
+    ['Pan Wilk był. Wilk wie, gdzie jest wilk.', `Pan ${N} był. Wilk wie, gdzie jest wilk.`],
+  ]);
+});
+test('Seria 4: nazwisko z pisma bez polskich znaków po „Mr” i w temacie maila', () => {
+  masked([
+    ['Temat: Pan Ignacy Zając\n\nSubject: visit report – Zajac\n\nToday Mr Zajac refused the bath.', `Temat: Pan ${N}\n\nSubject: visit report – ${N}\n\nToday Mr ${N} refused the bath.`],
+  ]);
+  keep(['Mr Zajac came.']);
+});
+test('Seria 4: inicjały osoby z pisma w komórce tabeli, po roli i jako parafa', () => {
+  const t =
+    '| Funkcja | Imię i nazwisko | Inicjały |\n| pedagog | Ilona Majchrzak-Fudali | IMF |\n| wychowawca | Renata Gil | RG |\n' +
+    '| psycholog | Natalia Kot | NK |\n| nauczyciel | Beata Lewandowska | BL |\nZdarzenia opisane w notatkach pedagoga NK.\n' +
+    '| plan dnia | plan | BL, RG |\nDo rozważenia procedura NK.';
+  expect(redactPII(t).redacted).toBe(
+    `| Funkcja | Imię i nazwisko | Inicjały |\n| pedagog | ${N} | ${N} |\n| wychowawca | ${N} | ${N} |\n` +
+      `| psycholog | ${N} | ${N} |\n| nauczyciel | ${N} | ${N} |\nZdarzenia opisane w notatkach pedagoga ${N}.\n` +
+      `| plan dnia | plan | ${N}, ${N} |\nDo rozważenia procedura NK.`,
+  );
+  masked([['Jan Kowalski był. Sprawę przekazano do Zarządu. JK\nDalej', `${N} był. Sprawę przekazano do Zarządu. ${N}\nDalej`]]);
+  keep(['| Zajęcia | Wymiar | Kto |\n| TUS | 2 h | PPP |', 'Wniosek przekazano do NFZ.\nZUS']);
+  // parafa po samym inicjale zostaje: finalizacja wzięłaby literę „B.” do maski
+  expect(redactPII('Pracownik: Halina Dziedzic-Wnuk\nkopia do akt cz. B. HDW').redacted).toBe(`Pracownik: ${N}\nkopia do akt cz. B. HDW`);
+});
+test('Seria 4: spłaszczony druk bez dwukropków, data w kratkach i alternacja rodzaju', () => {
+  masked([
+    [
+      'Imię (imiona) ZENON TADEUSZ Nazwisko GOŁĄB Data urodzenia 19 07 1955 Miejsce urodzenia SKAWINA Obywatelstwo POLSKIE',
+      `Imię (imiona) ${N} Nazwisko ${N} Data urodzenia [DATA-URODZENIA] Miejsce urodzenia SKAWINA Obywatelstwo POLSKIE`,
+    ],
+    ['Wnioskodawca, urodzonego/ej: 28.09.1979 r.', 'Wnioskodawca, urodzonego/ej: [DATA-URODZENIA] r.'],
+  ]);
+  keep([
+    'Data urodzenia pacjenta w systemie uzupełniono 14.03.2024',
+    'Nazwisko URZĄD Data urodzenia',
+    'Imię ZENON',
+    'osobom urodzonym/urodzonej po 1 stycznia 1953 r. lub później przysługuje',
+  ]);
+});
+test('Seria 4: sam rok urodzenia po „ur.” przy imieniu albo nazwisku', () => {
+  const D = '[DATA-URODZENIA]';
+  masked([
+    ['córka Natalia Dudek, ur. 1999 r., obecnie', `córka ${N}, ur. ${D}, obecnie`],
+    ['Szymon Formela (ur. 2019)', `${N} (ur. ${D})`],
+    ['p. Wróbel Krystyna (ur. 1944), syn Andrzej Wróbel (ur. 1972)', `p. ${N} (ur. ${D}), syn ${N} (ur. ${D})`],
+    ['Ryszard Szymański, ur. 5 marca 41, mieszka sam', `${N}, ur. ${D}, mieszka sam`],
+  ]);
+  keep([
+    'emerytura dla osób ur. 1949 r. i później',
+    'kobietom urodzonym w 1953 r. lub później',
+    'dzieci ur. 2019 – 45',
+    'Program obejmuje osoby ur. 1950 i wcześniej',
+    'świadczenie dla kobiet ur. przed 1953 r.',
+  ]);
+  // biogram sprzed 1900 r.: osoba zakryta, rok zostaje
+  expect(redactPII('Mikołaj Kopernik ur. 1473 w Toruniu').redacted).toBe(`${N} ur. 1473 w Toruniu`);
+});
+test('Seria 4: adres wiejski po „zam.” przy osobie i po odmienionym „zamieszkał*”', () => {
+  masked([
+    ['Pani Halina Grzyb, zam. Rajbrot 214, zgłosiła', `Pani ${N}, zam. [ADRES], zgłosiła`],
+    ['matkę ucznia, zamieszkałą w Sopotni Wielkiej 212, o terminie', 'matkę ucznia, zamieszkałą w [ADRES], o terminie'],
+    ['zamieszkały w Ravensburgu, Gartenstraße 18.', 'zamieszkały w Ravensburgu, [ADRES].'],
+  ]);
+  // liczba lat po miejscowości to nie numer domu (miejscowość ze słownika maskuje osobny przebieg)
+  masked([['zamieszkały w Gdańsku 15 lat temu wyjechał', 'zamieszkały w [MIEJSCOWOŚĆ] 15 lat temu wyjechał']]);
+  expect(redactPII('Jan Kowalski, zam. Nr 214 z dnia 3 marca').redacted).toBe(`${N}, zam. Nr 214 z dnia 3 marca`);
+});
+test('Seria 4: adres osoby zakryty raz jest zakryty w skróconych powtórzeniach', () => {
+  masked([
+    ['zam. Przybysławice 41, 32-076 Gołcza.\nOtrzymują:\n1. Zdzisław Pająk – Przybysławice 41\n2. a/a', `zam. [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ].\nOtrzymują:\n1. ${N} – [ADRES]\n2. a/a`],
+    ['zam. os. Złotego Wieku 34/61, 31-617 Kraków.\nMieszkanie przy os. Złotego Wieku, dla którego', 'zam. [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ].\nMieszkanie przy [ADRES], dla którego'],
+    [
+      'w Pabianicach przy ul. Zamkowej 41 m. 6 mieszkał. Wyprowadziła się z mieszkania przy Zamkowej w kwietniu. Festyn na Zamkowej Górze.',
+      'w Pabianicach przy [ADRES] mieszkał. Wyprowadziła się z mieszkania przy [ADRES] w kwietniu. Festyn na Zamkowej Górze.',
+    ],
+    ['Temat: Pan Ignacy Zając, ul. Głogowska – zmiana\n\nzam. ul. Głogowska 210/7, 60-104 Poznań', `Temat: Pan ${N}, [ADRES] – zmiana\n\nzam. [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]`],
+    ['Adres: ul. Kawiary 8/12, 62-200 Gniezno\nPo interwencji na Kawiary: sprawca w PDOZ.', 'Adres: [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]\nPo interwencji na [ADRES]: sprawca w PDOZ.'],
+    [
+      'Adres: Smogorzów 31, 46-100 Namysłów\nświadków: Elżbiety Kulik (sąsiadka, Smogorzów 29) oraz w Smogorzowie 29 osób',
+      `Adres: [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]\nświadków: ${N} (sąsiadka, [ADRES]) oraz w Smogorzowie 29 osób`,
+    ],
+    ['ul. Polna 3, 00-001 Kraków\nPolna 3 sztuki w zestawieniu', '[ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]\nPolna 3 sztuki w zestawieniu'],
+  ]);
+});
+test('Seria 4: adres zagraniczny przy osobie albo zamieszkaniu', () => {
+  masked([
+    ['2) Henryk Pyka (PESEL 71052705656), Kleppingstraße 21, 44135 Dortmund, Niemcy', `2) ${N} (PESEL [PESEL]), [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ], Niemcy`],
+    ['przebywa w Niemczech pod adresem Lindenstraße 14, 44137 Dortmund i pracuje', 'przebywa w Niemczech pod adresem [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ] i pracuje'],
+    ['zamieszkały w Wielkiej Brytanii (14 Elm Road, Reading RG1 5AB), tel.', 'zamieszkały w Wielkiej Brytanii ([ADRES]), tel.'],
+    ['2. Andrzej Gąsienica-Sieczka, 14 Elm Road, Reading RG1 5AB, Wielka Brytania', `2. ${N}, [ADRES], Wielka Brytania`],
+  ]);
+  keep([
+    'Seniorenresidenz Isarblick GmbH\nLeopoldstraße 41, 80802 München',
+    'from your warehouse (Industriestraße 7, 33689 Bielefeld)',
+    '10 Downing Street, London SW1A 2AA',
+    'Konferencja odbyła się przy Friedrichstraße 43 w Berlinie',
+  ]);
+});
+test('Seria 4: rodzaj nijaki podmiotu przy pobycie i urazie dziecka', () => {
+  const Z = '[DANE O ZDROWIU]';
+  masked([
+    ['Dziecko przebywało na oddziale kardiologii.', `Dziecko przebywało ${Z}.`],
+    ['Dziecko złamało rękę na boisku.', `Dziecko ${Z} na boisku.`],
+  ]);
+  keep(['Przedsiębiorstwo przebywało w stanie upadłości przez dwa lata.', 'Dziecko złamało zabawkę kolegi.', 'Biuro przebywało na oddziale']);
+});
+test('Seria 4: nowe kotwice osób i adresów w długim tekście bez złamań wiersza: czas rośnie liniowo', () => {
+  const units = [
+    'Pani Halina Grzyb, zam. Rajbrot 214, zgłosiła; dr Lipa (ur. 1950) i p. A. Grzybem; ',
+    'Henryk Pyka (PESEL 71052705656), Kleppingstraße 21, 44135 Dortmund; Szymon Formela (ur. 2019), ',
+    'zam. ul. Głogowska 210/7, 60-104 Poznań; ul. Głogowska – temat; przy Głogowskiej; ',
+  ];
+  for (const u of units) {
+    redactPII(u.repeat(200));
+    const [small, big] = bestTimes(timeRedact, u.repeat(1000), u.repeat(8000), (a, b) => b < Math.max(a, 15) * 16, 1);
+    // ośmiokrotnie dłuższy tekst: liniowo około 8×, kwadratowo około 64×
+    expect(big, u).toBeLessThan(Math.max(small, 15) * 16);
   }
 }, LIMIT_TESTU_CZASU);

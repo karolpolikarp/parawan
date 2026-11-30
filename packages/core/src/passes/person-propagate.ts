@@ -474,6 +474,9 @@ const nounSurnameStems = new Set([...NOUN_SURNAMES].map((w) => canonPart(w)).fil
 // Myślnik, nawias albo cudzysłów tuż przed: wyliczenie, diagnoza, hasło („matka – Rak jajnika”). Dwukropek
 // rozstrzyga etykieta (afterFieldLabel), bo „wstrzymała się (1): Sowa” to osoba.
 const RE_PUNCT_START_BEFORE = /(?:[–—(„"«]|(?<![\p{L}\d])-)[ \t]*$/u;
+// Orzeczenie, którego podmiotem bywa tylko człowiek (wiedza, mowa, decyzja), tuż za wyrazem.
+const RE_HUMAN_VERB_AFTER =
+  /^[ \t]+(?:nie[ \t]+)?(?:wie|wiedział[a]?|twierdzi|twierdził[a]?|mówi|mówił[a]?|powiedział[a]?|odmówił[a]?|odmawia|zgłosił[a]?|zgłasza|zadzwonił[a]?|dzwonił[a]?|prosi|prosił[a]?|zeznał[a]?|zeznaje|oświadczył[a]?|oświadcza|uważa|chce|chciał[a]?|zaznaczył[a]?|poinformował[a]?|wyjaśnił[a]?|przyznał[a]?|zapytał[a]?|pyta|podpisał[a]?|zgodził[a]?)(?!\p{L})/u;
 // Narzędnik bez przyimka to przysłówek czasu albo sposobu („Zimą jeździmy”, „Latem”, „Wiosną”).
 const RE_INSTR_FORM = /(?:ą|em)$/;
 const RE_INSTR_GOVERNOR_BEFORE =
@@ -833,7 +836,13 @@ function propagateNames(ctx: RedactCtx, seeds: Seed[]): void {
       const prevLower = RE_PREV_WORD.exec(near)?.[1].toLowerCase() ?? '';
       const blocked =
         // inicjał imienia za nazwiskiem („WILK R.”) przesądza o osobie
-        (homograph && !ini && (atSentenceStart(t, offset) || afterFieldLabel(t, offset) || RE_PUNCT_START_BEFORE.test(near))) ||
+        // Na początku zdania homograf zostaje jawny, chyba że to forma nazwiska z pisma, za nią stoi
+        // orzeczenie mówiące o człowieku, a sam wyraz nie pada w piśmie małą literą („Kowal wie tylko o L4”
+        // przy „p. Kowal”; „Mróz sparaliżował drogi” dalej jawne).
+        (homograph &&
+          !ini &&
+          (atSentenceStart(t, offset) || afterFieldLabel(t, offset) || RE_PUNCT_START_BEFORE.test(near)) &&
+          !(seedForm && RE_HUMAN_VERB_AFTER.test(after) && !lowerInDoc().has(ml) && !afterFieldLabel(t, offset))) ||
         (homograph && !ini && DETERMINERS.has(prevLower)) ||
         (homograph && !seedForm && RE_INSTR_FORM.test(ml) && !RE_INSTR_GOVERNOR_BEFORE.test(near)) ||
         (homograph && !seedForm && /[yie]$/.test(ml) && RE_PLURAL_VERB_AFTER.test(after)) ||
@@ -910,6 +919,13 @@ function mergeNewMasks(ctx: RedactCtx): void {
 const RE_INITIALS = new RegExp(UPPER_AHEAD + /(?<![\p{L}\d.@_/\\-])(?:(\p{Lu})\.[ \t]?(\p{Lu})\.(?:[ \t]?(\p{Lu})\.)?|(\p{Lu}{2,3}))(?![\p{L}\d@_/\\-]|\.\p{L})/u.source, 'gu');
 const RE_ROMAN = /^[IVXLCDM]+$/;
 const RE_BARE_INI_SLOT = /(?:(?<!\p{L})(?:przez|dla|wg|według)|[–—:(]|(?<![\p{L}\d])-|\p{Ll}{2,}(?:uje|je|ał|ała|ił|iła|ył|yła|ęła|li|ły))[ \t]*$/u;
+const RE_INI_CELL_BEFORE = /\|[ \t]*(?:\p{Lu}{2,3}[ \t]*,[ \t]*){0,4}$/u;
+const RE_INI_CELL_AFTER = /^[ \t]*(?:,[ \t]*\p{Lu}{2,3}[ \t]*){0,4}\|/u;
+// Kropka po wyrazie małą literą: po samym inicjale („cz. B. HDW”) finalizePersons wziąłby literę do maski.
+const RE_PARAPH_BEFORE = /\p{Ll}{2,}\.[ \t]+$/u;
+const RE_PARAPH_AFTER = /^[ \t]*(?:\r?\n|$)/u;
+const RE_INI_ROLE_BEFORE =
+  /(?<!\p{L})(?:pedagog|psycholog|logoped|wychowawc|nauczyciel|koordynator|kurator|asystent|terapeut|pracowni[kc]|opiekun|referent)\p{Ll}{0,4}[ \t]+$/u;
 // Rzeczownik na -ał w miejscu czasownika: „dział”, „wydział” (czasowniki „widział”, „wiedział” mają e/i
 // przed -dział), „materiał”, „potencjał”, „ideał”. Czasowniki na -iał to wąska klasa (miał, chciał, musiał).
 const RE_NOUN_AL = /(?:ri|cj|e|(?:^|[^ei])dzi)ał$/;
@@ -986,7 +1002,13 @@ function propagateInitials(ctx: RedactCtx, seeds: Seed[]): void {
       if (/\p{Lu}{2,}[ \t]*$|\d[ \t]*$/u.test(before) || /^[ \t]*(?:\p{Lu}{2,}|\d)/u.test(after)) return m;
       // i tylko w miejscu osoby: po „przez/dla”, myślniku, dwukropku, nawiasie albo czasowniku
       // („utrzymuje JS”); „do akceptacji MZ” to urząd
-      if (!RE_BARE_INI_SLOT.test(before)) return m;
+      // Komórka tabeli z samymi inicjałami („| RG |”, „| BL, RG |”: kolumna wykonawcy albo inicjałów
+      // w dzienniku) i inicjały tuż za rolą w szkole czy pomocy („w notatkach pedagoga NK”) to też
+      // miejsce osoby, gdy litery należą do osoby z pisma.
+      const cell = RE_INI_CELL_BEFORE.test(before) && RE_INI_CELL_AFTER.test(after);
+      // parafa na końcu wiersza po końcu zdania („… przekazano do akt. HDW”)
+      const paraph = RE_PARAPH_BEFORE.test(before) && RE_PARAPH_AFTER.test(after);
+      if (!RE_BARE_INI_SLOT.test(before) && !cell && !paraph && !RE_INI_ROLE_BEFORE.test(before)) return m;
       const slot = RE_SLOT_WORD.exec(before);
       if (slot && /ła?$/.test(slot[1])) {
         if (RE_NOUN_AL.test(slot[1].toLowerCase())) return m;

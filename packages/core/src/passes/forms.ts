@@ -810,3 +810,38 @@ export function passInlineFieldValues(ctx: RedactCtx): void {
     return `${lb}${sp}${inlineMask(ctx, v)}`;
   });
 }
+
+// Spłaszczony wiersz druku bez dwukropków, wypełniony wersalikami („Imię (imiona) ZENON TADEUSZ Nazwisko
+// GOŁĄB Data urodzenia 19 07 1955 Miejsce urodzenia SKAWINA PESEL …”), jak po kopiowaniu z PDF-u.
+// Kotwicą jest sam układ: wartość wersalikami między dwiema etykietami z zamkniętej listy pól druku,
+// najwyżej trzy wyrazy. Etykieta bez wartości wersalikami („Pola Imię Nazwisko wypełnia urząd”) zostaje.
+const FLAT_PRINT_LABEL = String.raw`Imię[ \t]+\(imiona\)|Imiona|Imię(?:[ \t]+(?:ojca|matki))?|Nazwisko(?:[ \t]+(?:rodowe|panieńskie))?|Data[ \t]+urodzenia|Miejsce[ \t]+urodzenia|PESEL|Obywatelstwo|Płeć|Seria[ \t]+i[ \t]+numer|Adres(?:[ \t]+zamieszkania)?`;
+const CAPS_VALUE = String.raw`\p{Lu}[\p{Lu}-]*\p{Lu}(?:[ \t]+\p{Lu}[\p{Lu}-]*\p{Lu}){0,2}`;
+const RE_FLAT_PRINT_NAME = new RegExp(
+  String.raw`(?<![\p{L}])(Imię[ \t]+\(imiona\)|Imiona|Imię(?:[ \t]+(?:ojca|matki))?|Nazwisko(?:[ \t]+(?:rodowe|panieńskie))?)([ \t]+)(${CAPS_VALUE})(?=[ \t]+(?:${FLAT_PRINT_LABEL})(?![\p{L}]))`,
+  'gu',
+);
+const RE_FLAT_PRINT_SURNAME = new RegExp(String.raw`(?<![\p{L}])Nazwisko[ \t]+(${CAPS_VALUE})(?=[ \t]+(?:${FLAT_PRINT_LABEL})(?![\p{L}]))`, 'u');
+/** Imiona i nazwisko w spłaszczonym wierszu druku bez dwukropków (wartości wersalikami). */
+export function passFlatPrintNames(ctx: RedactCtx): void {
+  if (!ctx.on('IMIE') || !/Nazwisko|Imi/u.test(ctx.text)) return;
+  const lines = ctx.text.split('\n');
+  let changed = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!RE_FLAT_PRINT_NAME.test(line)) continue;
+    RE_FLAT_PRINT_NAME.lastIndex = 0;
+    // pseudonim osoby z wiersza bierze się z nazwiska, także dla jej imion
+    const sur = RE_FLAT_PRINT_SURNAME.exec(line)?.[1].split(/[ \t]+/).pop();
+    lines[i] = line.replace(RE_FLAT_PRINT_NAME, (m, label: string, sep: string, value: string) => {
+      const words = value.split(/[ \t]+/);
+      const isSurname = label.startsWith('Nazwisko');
+      if (isSurname ? words.some((w) => LEGAL_ENTITY_WORDS.has(w.toLowerCase())) : !words.every((w) => isFirstNameLike(w))) return m;
+      ctx.bump('IMIE');
+      changed = true;
+      const own = /^Imi(?:ę|ona)(?![ \t]+(?:ojca|matki))/u.test(label) || isSurname;
+      return `${label}${sep}${ctx.personMask(own && sur ? sur : words[words.length - 1])}`;
+    });
+  }
+  if (changed) ctx.text = lines.join('\n');
+}

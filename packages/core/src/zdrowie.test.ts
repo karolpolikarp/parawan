@@ -744,7 +744,7 @@ test('Seria 4: nagłówek sekcji ze znacznikiem listy, pola opisu stanu i tabele
     ],
     [
       'Notatka, PESEL 44051401458\n- p. Wróblowa: otępienie typu Alzheimera (rozpozn. 2023, por. neurol. SPSK4), leżąca od ok. 3 mies., nietrzymanie moczu, odleżyna okolicy krzyżowej ok. 4 cm – opatrunki robi pielęgniarka.',
-      `Notatka, PESEL [PESEL]\n- p. Wróblowa: ${Z} (rozpozn. 2023, por. neurol. SPSK4), ${Z}, ${Z}, ${Z} – opatrunki robi pielęgniarka.`,
+      `Notatka, PESEL [PESEL]\n- p. [IMIĘ I NAZWISKO]: ${Z} (rozpozn. 2023, por. neurol. SPSK4), ${Z}, ${Z}, ${Z} – opatrunki robi pielęgniarka.`,
     ],
     // orzeczenie o osobie: stopień i początek niepełnosprawności jako punkt listy, także przeniesienie wyrazu
     [

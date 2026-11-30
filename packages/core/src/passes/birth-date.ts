@@ -3,6 +3,7 @@ import { CITY_RUN, DATE_EN_SRC, MONTHS_GEN } from '../charset.js';
 import { maskAfterLabel, type RedactCtx } from '../context.js';
 import { isFirstNameGenitive, isFirstNameLike } from '../dict/names.js';
 import { BIRTH_COMBO, birthVerbAboutPerson } from '../guards/birth.js';
+import { homographBase, surnameShaped } from '../surnames.js';
 
 const BIRTH_DATE_SRC = String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:[IVX]{1,4}|${MONTHS_GEN})\s+\d{4}|${DATE_EN_SRC}`;
 const BIRTH_DATA_LABEL = String.raw`data\s+(?:urodzenia|urodz\.|ur\.)`;
@@ -22,7 +23,8 @@ const BIRTH_LABEL_PAREN =String.raw`\([^()\n]{1,40}\)`;
 const RE_BIRTH_LABELED = new RegExp(
   String.raw`\b(${BIRTH_DATA_LABEL}(?:[ \t]+[a-ząćęłńóśźż]{2,}(?:a|y|i|ego|ej)){1,2}(?=[ \t]*(?:${BIRTH_LABEL_PAREN}[ \t]*)?[:\-–—])` +
     String.raw`|urodzi(?:ł(?:a|am|em|aś|eś|o|y|i)?|liśmy|łyśmy|liście|łyście)[ \t]+się` +
-    String.raw`|ur\.|urodz\.|urodzon(?:ego|emu|ej|ym|y|a|ą)|urodzeni[ae]|${BIRTH_DATA_LABEL}|${BIRTH_LABEL_EN}|born(?:[ \t]+on)?)` +
+    // druk z alternacją rodzaju („urodzonego/ej:”, „urodzony(a)”)
+    String.raw`|ur\.|urodz\.|urodzon(?:ego|emu|ej|ym|y|a|ą)(?:\/(?:ego|ej|a|y|e|ą)|\((?:a|ej|y)\))?|urodzeni[ae]|${BIRTH_DATA_LABEL}|${BIRTH_LABEL_EN}|born(?:[ \t]+on)?)` +
     // Tabela pionowa „| Data urodzenia | 5.10.2014 |”: kreska między komórkami w tym samym wierszu.
     String.raw`((?:[ \t]*${BIRTH_LABEL_PAREN})?(?:\s+(?:dnia|w\s+dniu))?(?:[ \t]*\|[ \t]*|[\s:.,\-–—]*))(${BIRTH_DATE_SRC})`,
   'gi',
@@ -33,6 +35,26 @@ const RE_BIRTH_COMBO_CITY_FIRST = new RegExp(
   String.raw`\b(${BIRTH_COMBO}[ \t]*:?\s*${CITY_RUN}[ \t]*,?[ \t]*)()(${BIRTH_DATE_SRC})`,
   'g',
 );
+// Data w kratkach druku tuż za etykietą („Data urodzenia 19 07 1955”): dzień i miesiąc w zakresie.
+const RE_BIRTH_BOXED = new RegExp(
+  String.raw`\b(${BIRTH_DATA_LABEL})([ \t]*:?[ \t]*)((?:0[1-9]|[12]\d|3[01])[ \t]+(?:0[1-9]|1[0-2])[ \t]+(?:19|20)\d{2})(?![ \t]*\d)`,
+  'gi',
+);
+// Krótka forma po „ur.” przy osobie: sam rok („Szymon Formela (ur. 2019)”, „córka Natalia, ur. 1999 r.”)
+// albo dzień i miesiąc słownie z rokiem dwucyfrowym („ur. 5 marca 41”). Kotwicą jest imię albo
+// nazwisko tuż przed „ur.” (z nawiasem albo przecinkiem): bez niej to przepis albo statystyka
+// („osoby ur. 1950 i wcześniej”, „dzieci ur. 2019 – 45”). Próg („i później”, „lub wcześniej”) zostaje jawny.
+const RE_BIRTH_SHORT = new RegExp(
+  String.raw`(?<![\p{L}])(ur\.|urodzon[ya])([ \t]+(?:w[ \t]+)?)((?:19|20)\d{2}(?![\d.\-/]\d)(?:[ \t]*r\.)?|\d{1,2}[ \t]+(?:${MONTHS_GEN})[ \t]+\d{2})(?![\d\p{L}])`,
+  'gu',
+);
+const RE_NAME_BEFORE_UR = /(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?)(?:[ \t]+(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?))?[ \t]*(?:\(|,)?[ \t]*$/u;
+const RE_BIRTH_SHORT_RANGE_AFTER = /^[ \t]*(?:[-–—][ \t]*\d|(?:i|lub|albo|bądź|oraz)[ \t]+(?:później|wcześniej|starsz|młodsz))/u;
+function nameBeforeUr(before: string): boolean {
+  const m = RE_NAME_BEFORE_UR.exec(before);
+  if (!m) return false;
+  return [m[1], m[2]].some((w) => !!w && (isFirstNameLike(w) || surnameShaped(w) || !!homographBase(w)));
+}
 // „ur” bez kropki (czat, notatka) tylko tuż przed datą i nie wersalikami („Senat UR 14.02.1993” to uczelnia).
 const RE_BIRTH_UR_NODOT = new RegExp(String.raw`\b([Uu]r)([ \t]+)(${BIRTH_DATE_SRC})`, 'g');
 // Próg w przepisie, nie data osoby („Kobiecie urodzonej 1 stycznia 1953 r. lub później”); maska
@@ -203,4 +225,11 @@ export function passBirthDate(ctx: RedactCtx): void {
   });
   maskAfterLabel(ctx, RE_BIRTH_COMBO_CITY_FIRST, 'DATA-UR');
   maskAfterLabel(ctx, RE_BIRTH_UR_NODOT, 'DATA-UR');
+  maskAfterLabel(ctx, RE_BIRTH_BOXED, 'DATA-UR');
+  ctx.text = ctx.text.replace(RE_BIRTH_SHORT, (m, kw: string, sep: string, _d: string, offset: number, str: string) => {
+    const win = str.slice(Math.max(0, offset - 60), offset);
+    if (!nameBeforeUr(win.slice(win.lastIndexOf('\n') + 1))) return m;
+    if (RE_BIRTH_SHORT_RANGE_AFTER.test(str.slice(offset + m.length, offset + m.length + 30))) return m;
+    return `${kw}${sep}${ctx.hit('DATA-UR')}`;
+  });
 }
