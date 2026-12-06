@@ -34,7 +34,7 @@ import { normalizeSurnameKey } from '../surnames.js';
 // celowo pominięte: po nim częściej stoi dział albo infolinia („kontakt: BOK”) niż osoba.
 const VERB_END = `(?:a|y|i|\\(a\\))?`;
 const ANCHOR =
-  `(?<![\\p{L}\\d])(?:[Oo]dp|[Ww]yk|[Oo]pr|[Oo]prac|[Ss]porz|[Pp]row)\\.[ \\t]*:?|` +
+  `(?<![\\p{L}\\d])(?:[Oo]dp|[Ww]yk|[Oo]pr|[Oo]prac|[Ss]porz|[Pp]row)\\.(?:[ \\t]*:)?|` +
   `(?<![\\p{L}\\d])(?:[Oo]dpowiedzialn(?:y|a|i|e)|[Oo]soba[ \\t]+odpowiedzialna(?:[ \\t]+\\p{Ll}+){0,4}|` +
   `[Ss]porządził${VERB_END}|[Oo]pracował${VERB_END}|[Ss]prawdził${VERB_END}|[Zz]atwierdził${VERB_END}|` +
   `[Ww]ykonał${VERB_END}|[Pp]rzygotował${VERB_END}|[Pp]rowadząc(?:y|a)|` +
@@ -81,7 +81,7 @@ const RE_AFTER_UNIT_ABBR = /^\.?[ \t]*(?:$|[\n;|\t]|\(|w[ \t]+\p{Lu})/u;
 // komórki, nie skrót osoby.
 const RE_UNIT_WORD_END = /(?:[Ww]ydział|[Rr]eferat|[Bb]iur|[Dd]ział|[Zz]espoł|[Kk]omórk|[Ss]ekcj|[Oo]ddział)\p{L}{0,3}[ \t]+$/u;
 // Po zapisie z kropkami stoi przepis („K.P.A. art. 35”, „K.C. § 2”): to skrót ustawy, nie osoba.
-const RE_AFTER_LAW = /^[ \t]*,?[ \t]*(?:art\.|§|ust\.|pkt[ \t]|\(Dz)/u;
+const RE_AFTER_LAW = /^[ \t]*(?:,[ \t]*)?(?:art\.|§|ust\.|pkt[ \t]|\(Dz)/u;
 // Skróty kodeksów, z kropkami albo bez („K.P.A.”, „KPA”, „K.C.”).
 const LAW_CODES = new Set<string>('KPA KC KK KP KPC KPK KW KSH KRO KPW KKS KKW KPSA PPSA'.split(' '));
 // Symbol komórki w piśmie: prefiks znaku sprawy („GK.6220.1.2026”, „OR-I.1431”, „WOŚ.271”) albo

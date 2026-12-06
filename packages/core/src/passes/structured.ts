@@ -16,6 +16,7 @@ import { PLATE_VOIV_LETTERS, plateYearEndsList, RE_PLATE_ACRONYM_HEAD } from '..
 import { isPersonRoleValue, lowercaseNameLooksLikePerson, PERSON_CATEGORY_VALUES, RE_LOWER_NOT_SURNAME, RE_VALUE_TITLE_OR_INITIAL, SURNAME_PARTICLES } from '../guards/person-values.js';
 import { normStructKey, STRUCT_KEYS, STRUCT_KIND_TYPE, type StructKind, structKindOf } from '../struct-keys.js';
 import { isValidDowod, isValidIban, isValidPesel } from '../validators.js';
+import { ocrCounts, ocrDigits } from '../util.js';
 
 // Rola, która jest też częstym nazwiskiem („Marszałek", „Wójt", „Koło"): pod kluczem osoby wartość
 // z wielkiej litery to nazwisko, nie rola.
@@ -95,6 +96,15 @@ const STRUCT_VALUE_SHAPE: Partial<Record<StructKind, RegExp>> = {
   // 26 cyfr NRB bez sumy kontrolnej, bo kotwicą jest klucz; „R/2026/001" czy „201-01" odpadają
   account: /^(?:PL[ ]?)?\d(?:[ -]?\d){25}$/,
 };
+/**
+ * Wartość numeru albo daty w cieniu OCR („O3.1O.197O” → „03.10.1970”, „5O1 236 884”): kształt
+ * sprawdzamy na cieniu, gdy liter OCR nie ma więcej niż cyfr, a maska i tak obejmuje oryginalny zapis.
+ */
+function ocrValue(v: string): string {
+  const { ocr, digits } = ocrCounts(v);
+  return ocr > 0 && digits > 0 && ocr <= digits ? ocrDigits(v) : v;
+}
+const OCR_SHAPED_KINDS = new Set<StructKind>(['birth', 'pesel', 'phone']);
 /** Maska wartości pod kluczem strukturalnym (XML, JSON, nagłówek tabeli); `null`, gdy wartość nie ma
  *  kształtu danego rodzaju. */
 function structMasker(ctx: RedactCtx): (kind: StructKind, value: string, key?: string) => string | null {
@@ -106,8 +116,9 @@ function structMasker(ctx: RedactCtx): (kind: StructKind, value: string, key?: s
     if (!ctx.on(type)) return null;
     const form = STRUCT_FORM_KIND[kind];
     if (form && !isValidFormValue(v, form)) return null;
+    const sv = OCR_SHAPED_KINDS.has(kind) ? ocrValue(v) : v;
     const shape = STRUCT_VALUE_SHAPE[kind];
-    if (shape && !shape.test(v)) return null;
+    if (shape && !shape.test(sv)) return null;
     switch (kind) {
       case 'name':
       case 'person': {
@@ -137,9 +148,9 @@ function structMasker(ctx: RedactCtx): (kind: StructKind, value: string, key?: s
         break;
       }
       case 'phone':
-        if ((v.match(/\d/g) ?? []).length < 6 || /[A-Za-z]{3,}/.test(v)) return null;
+        if ((sv.match(/\d/g) ?? []).length < 6 || /[A-Za-z]{3,}/.test(v)) return null;
         // data w kolumnie telefonu to stopka eksportu („Stan na;;01.10.2026")
-        if (/^\d{1,2}[./-]\d{1,2}[./-]\d{4}$|^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+        if (/^\d{1,2}[./-]\d{1,2}[./-]\d{4}$|^\d{4}-\d{2}-\d{2}$/.test(sv)) return null;
         break;
       case 'login': {
         if (RE_BUILTIN_ACCOUNT.test(v) || RE_WELL_KNOWN_ACCOUNT.test(v)) return null;
@@ -235,7 +246,7 @@ const TABLE_GATE_KINDS = new Set<StructKind>(['first', 'surname', 'fullname', 'p
 const TABLE_PERSON_KINDS = new Set<StructKind>(['first', 'surname', 'fullname', 'name', 'person']);
 const tablePersonCell = (k: StructKind | undefined): boolean => k !== undefined && TABLE_PERSON_KINDS.has(k);
 const RE_TABLE_HEADER_CELL = /^\p{L}[\p{L}\p{N}_.\-/() ]{0,39}$/u;
-const RE_MD_RULE = /^[ \t]*\|?(?:[ \t]*:?-{3,}:?[ \t]*\|)+(?:[ \t]*:?-{3,}:?[ \t]*)?\|?[ \t]*$/;
+const RE_MD_RULE = /^[ \t]*(?:\|[ \t]*)?:?-{3,}:?[ \t]*\|(?:[ \t]*:?-{3,}:?[ \t]*\|)*(?:[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*)?|\|?[ \t]*)$/;
 interface TableCell { start: number; end: number }
 /**
  * Podział wiersza na komórki (zakresy w wierszu); cudzysłów CSV trzyma separator w środku.
@@ -288,6 +299,113 @@ function splitTableRow(line: string, delim: string): TableCell[] | null {
   if (quoted) return null;
   cells.push({ start, end: to });
   return cells;
+}
+// Linia siatki pod nagłówkiem tabeli tekstowej z krzyżykami („----+-------+----”). Jedna klasa znaków,
+// więc sprawdzenie jest liniowe.
+const RE_GRID_RULE = /^[-+|: \t]+$/;
+const isGridRule = (line: string | undefined): boolean => !!line && line.includes('---') && line.includes('+') && RE_GRID_RULE.test(line);
+// Kolumna liczby porządkowej sklejona pojedynczą spacją z następną nazwą („Lp. Data/godz.”,
+// „Lp. Nazwisko i imię”) w nagłówku wyrównanym spacjami.
+const RE_ALIGNED_ORDINAL_HEAD = /^(?:L\.?p\.?|Nr|Poz\.)(?= \p{Lu})/u;
+/** Komórki nagłówka wyrównanego spacjami z osobną kolumną liczby porządkowej. */
+function splitAlignedHeader(header: string, cells: TableCell[]): TableCell[] {
+  const first = RE_ALIGNED_ORDINAL_HEAD.exec(header.slice(cells[0].start, cells[0].end));
+  if (!first) return cells;
+  const cut = cells[0].start + first[0].length;
+  return [{ start: cells[0].start, end: cut }, { start: cut + 1, end: cells[0].end }, ...cells.slice(1)];
+}
+// Przesunięcie komórki danych w prawo względem początku nazwy kolumny, które jeszcze należy do tej kolumny.
+const ALIGN_SLACK = 2;
+/**
+ * Komórki wiersza tabeli wyrównanej spacjami przypisane do kolumn nagłówka po zakresach znaków, nie po
+ * liczbie komórek: komórka należy do ostatniej kolumny, której nazwa zaczyna się nie dalej niż
+ * ALIGN_SLACK znaków za początkiem komórki. Pusta kolumna dostaje pusty zakres. `skip`, gdy wiersz
+ * zaczyna się wcięciem pod dalszą kolumną (dalszy ciąg komórek wiersza wyżej albo drugi wiersz
+ * nagłówka, „(mg/l)”) albo nie daje się przypisać kolumnom. `null`, gdy wiersz ma jedną komórkę od
+ * pierwszej kolumny (proza pod tabelą).
+ */
+function alignedRowCells(line: string, hc: TableCell[]): { cells: TableCell[]; skip: boolean } | null {
+  const toks: TableCell[] = [];
+  const lead = /^[ \t]*/.exec(line) as RegExpExecArray;
+  let start = lead[0].length;
+  const re = / {2,}|\t/g;
+  re.lastIndex = start;
+  for (let m = re.exec(line); m; m = re.exec(line)) {
+    if (m.index + m[0].length >= line.length) break;
+    toks.push({ start, end: m.index });
+    start = m.index + m[0].length;
+  }
+  let end = line.length;
+  while (end > start && (line[end - 1] === ' ' || line[end - 1] === '\t' || line[end - 1] === '\r')) end--;
+  if (end > start) toks.push({ start, end });
+  if (!toks.length) return null;
+  const colOf = (at: number): number => {
+    let j = 0;
+    while (j + 1 < hc.length && hc[j + 1].start <= at + ALIGN_SLACK) j++;
+    return j;
+  };
+  if (colOf(toks[0].start) > 0) return { cells: [], skip: true };
+  if (toks.length < 2) return null;
+  // Tyle komórek, ile kolumn: kolejno, jak dotąd (nazwa kolumny bywa szersza od jej wartości).
+  if (toks.length === hc.length) return { cells: toks, skip: false };
+  // Komórka, która wchodzi w zakres następnej kolumny, to wiersz niewyrównany: kolumn nie da się
+  // przypisać, więc wiersz odpada (bez maski).
+  for (const t of toks) {
+    const j = colOf(t.start);
+    if (j + 1 < hc.length && t.end > hc[j + 1].start + ALIGN_SLACK) return { cells: [], skip: true };
+  }
+  const cells: TableCell[] = hc.map((c) => {
+    const at = Math.min(c.start, end);
+    return { start: at, end: at };
+  });
+  const used = new Set<number>();
+  for (const t of toks) {
+    const j = colOf(t.start);
+    if (used.has(j)) cells[j].end = t.end;
+    else cells[j] = { start: t.start, end: t.end };
+    used.add(j);
+  }
+  // Pusta kolumna między zajętymi nie może zaczynać się w środku sąsiedniej komórki.
+  for (let j = 0; j < cells.length; j++) {
+    if (used.has(j)) continue;
+    const prev = j > 0 ? cells[j - 1].end : 0;
+    const at = Math.max(cells[j].start, prev);
+    cells[j] = { start: at, end: at };
+  }
+  return { cells, skip: false };
+}
+// Wartość daty w całej komórce (kształt kolumny daty urodzenia przy nadmiarowych komórkach).
+const RE_DATE_CELL = new RegExp(`^(?:${RE_DATE_VALUE.source})$`, 'i');
+/**
+ * Wiersz CSV z separatorem w tekście ostatniej kolumny („spłaca w ratach; w ciąży”): nadmiarowe komórki
+ * wracają do ostatniej kolumny, jeśli jej nagłówek to wolny tekst (bez rodzaju osoby ani numeru),
+ * a każda wcześniejsza niepusta komórka z rodzajem ma kształt swojej kolumny: PESEL z sumą, data pod
+ * datą urodzenia, imię albo nazwisko pod kolumną osoby. Potrzebna co najmniej jedna taka komórka.
+ */
+function mergeOverflowCells(line: string, cells: TableCell[], names: string[], headKinds: (StructKind | undefined)[]): TableCell[] | null {
+  const n = names.length;
+  if (cells.length <= n || headKinds[n - 1] !== undefined) return null;
+  let confirmed = false;
+  for (let i = 0; i < n - 1; i++) {
+    const v = unquoteCell(line.slice(cells[i].start, cells[i].end)).trim();
+    const kind = tableKindOf(names[i], v);
+    if (!v || !kind) continue;
+    const sv = OCR_SHAPED_KINDS.has(kind) ? ocrValue(v) : v;
+    let ok: boolean;
+    if (kind === 'pesel') ok = /^\d{11}$/.test(sv) && isValidPesel(sv);
+    else if (kind === 'birth') ok = RE_DATE_CELL.test(sv);
+    else if (kind === 'phone') ok = (sv.match(/\d/g) ?? []).length >= 6 && !/[A-Za-z]/.test(sv);
+    else if (tablePersonCell(kind)) ok = RE_PROPER_WORDS.test(v) && isValidFormValue(v, 'name');
+    else {
+      const shape = STRUCT_VALUE_SHAPE[kind];
+      if (shape && !shape.test(v)) return null;
+      continue;
+    }
+    if (!ok) return null;
+    confirmed = true;
+  }
+  if (!confirmed) return null;
+  return [...cells.slice(0, n - 1), { start: cells[n - 1].start, end: cells[cells.length - 1].end }];
 }
 function rowLooksLikeHeader(values: string[]): boolean {
   const cells = values.map((v) => v.trim()).filter((v) => v);
@@ -378,7 +496,15 @@ function tableKindOf(name: string, value: string): StructKind | undefined {
   if (k) return k;
   const n = normStructKey(name);
   if (RE_TABLE_FULLNAME_HEAD.test(n)) return 'fullname';
-  return TABLE_PERSON_HEADERS.has(n) ? 'person' : undefined;
+  if (TABLE_PERSON_HEADERS.has(n)) return 'person';
+  // Nagłówek z wariantem po ukośniku („Imię i nazwisko / pseudonim”, „Data ur. / wiek”): rodzaj
+  // pierwszej części, ale tylko osoby i jej identyfikatora („Adres / jednostka” bywa adresem urzędu).
+  const slash = name.indexOf('/');
+  if (slash > 0) {
+    const k1 = tableKindOf(name.slice(0, slash).trim(), value);
+    if (k1 && (TABLE_GATE_KINDS.has(k1) || tablePersonCell(k1))) return k1;
+  }
+  return undefined;
 }
 const RE_TABLE_NAME_WORD = /^\p{Lu}[\p{L}'’‑-]*\p{L}$/u;
 // Dwie wielkie litery obok siebie („MOPS”, „PUP”, „ZGK”, „KOWALCZYK”): skrót jednostki albo firmy
@@ -400,8 +526,8 @@ function tableRowPersonDatum(values: string[], kinds: (StructKind | undefined)[]
   return values.some((v, i) => {
     const t = v.trim();
     if (!t || t.length > 24) return false;
-    if (kinds[i] === 'pesel') return /^\d{11}$/.test(t) && isValidPesel(t);
-    if (kinds[i] === 'birth') return RE_DATE_VALUE.test(t);
+    if (kinds[i] === 'pesel') return /^\d{11}$/.test(ocrValue(t)) && isValidPesel(ocrValue(t));
+    if (kinds[i] === 'birth') return RE_DATE_VALUE.test(ocrValue(t));
     return kinds[i] === 'idcard' && isValidDowod(t);
   });
 }
@@ -536,8 +662,10 @@ export function passDelimitedTable(ctx: RedactCtx): void {
     const header = lines[h];
     const delim = tableDelim(header);
     if (!delim) continue;
-    const hc = splitTableRow(header, delim);
-    if (!hc || hc.length < 2) continue;
+    const hc0 = splitTableRow(header, delim);
+    if (!hc0 || hc0.length < 2) continue;
+    const aligned = delim === '  ';
+    const hc = aligned ? splitAlignedHeader(header, hc0) : hc0;
     const names = hc.map((c) => header.slice(c.start, c.end).trim().replace(/^"(.*)"$/, '$1').trim());
     if (!names.every((n) => RE_TABLE_HEADER_CELL.test(n) && n.split(' ').length <= 4)) continue;
     const headKinds = names.map((n) => tableKindOf(n, ''));
@@ -547,15 +675,36 @@ export function passDelimitedTable(ctx: RedactCtx): void {
     // imion, w której przedmiotem jest nazwa.
     if (headKinds.every((k) => !k || k === 'first' || k === 'city')) continue;
     // Wiersz „---" pod nagłówkiem (Markdown) jest opcjonalny.
-    let r = h + (delim === '|' && RE_MD_RULE.test(lines[h + 1]) ? 2 : 1);
+    let r = h + (delim === '|' && (RE_MD_RULE.test(lines[h + 1]) || isGridRule(lines[h + 1])) ? 2 : 1);
     // Najpierw cała tabela: wiersz z osobą spoza słowników potwierdza kolumna, w której inny wiersz
     // ma imię albo nazwisko ze słownika.
     const rows: TableRow[] = [];
     for (; r < lines.length; r++) {
       const line = lines[r];
       if (!line.trim()) break;
-      const cells = splitTableRow(line, delim);
-      if (!cells || cells.length !== hc.length) break;
+      let cells: TableCell[] | null;
+      if (aligned) {
+        // Kolumny wyrównane spacjami: komórki po zakresach znaków nagłówka. Wiersz z wcięciem to dalszy
+        // ciąg komórek wiersza wyżej albo drugi wiersz nagłówka i nie kończy tabeli.
+        const row = alignedRowCells(line, hc);
+        if (!row) break;
+        if (row.skip) continue;
+        cells = row.cells;
+      } else {
+        cells = splitTableRow(line, delim);
+        if (!cells) break;
+        if (cells.length !== hc.length) {
+          // Separator w tekście ostatniej kolumny („uwagi;spłaca w ratach; w ciąży”) wraca do niej. Wiersz,
+          // który i tak nie pasuje, odpada sam, a tabela biegnie dalej. Wiersz bez separatora (proza),
+          // kolejny nagłówek i wiersz tabeli z kreskami kończą tabelę jak dotąd.
+          const merged = delim !== '|' ? mergeOverflowCells(line, cells, names, headKinds) : null;
+          if (!merged) {
+            if (delim === '|' || cells.length < 2 || rowLooksLikeHeader(cells.map((c) => unquoteCell(line.slice(c.start, c.end))))) break;
+            continue;
+          }
+          cells = merged;
+        }
+      }
       const texts = cells.map((c) => line.slice(c.start, c.end));
       // przecinek bez spacji po separatorze („Dzień dobry, przesyłam listę.") to proza, nie wiersz
       if (delim === ',' && texts.some((x, i) => i > 0 && /^ /.test(x))) break;

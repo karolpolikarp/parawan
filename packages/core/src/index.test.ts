@@ -9404,13 +9404,14 @@ test('tytuł urzędu w formie zależnej po „Panem/Panu” i „Niebieska Karta
     'Rozmawiałam z Panem Rektorem, z Panem Kanclerzem i z Panią Dziekan.',
     'Sprawę omówiono z Panem Starostą, Panem Burmistrzem i Panem Komendantem.',
     'Wniosek trafi do Pana Premiera, a kopia do Pana Marszałka.',
-    'Niebieska Karta została założona w 2024 r.',
     'Wypełniono formularz Niebieska Karta – A, a po nim kolejne Niebieskie Karty.',
     'W ramach Niebieskiej karty zespół spotkał się dwa razy.',
   ]);
   masked([
     // procedura wszczęta wobec rodziny to dana szczególna (nie osoba)
     ['W domu dochodziło do awantur, w związku z czym wszczęto procedurę Niebieskiej Karty.', `W domu dochodziło do awantur, w związku z czym ${S}.`],
+    // karta założona wobec rodziny to też zdarzenie, także z nazwą przed czasownikiem; nazwa nie idzie pod maskę osoby
+    ['Niebieska Karta została założona w 2024 r.', `${S} w 2024 r.`],
   ]);
   masked([
     // nazwisko za tytułem dalej idzie pod maskę, tytuł zostaje
@@ -14494,6 +14495,28 @@ test('Seria 4 (poprawki): po tytule dziedzina studiów, zawód i punkt dokumentu
     ['Rozmowa z p. Kowalską o terminie.', `Rozmowa z p. ${N} o terminie.`],
   ]);
 });
+test('Regresja v0.50.0: kierunek studiów po tytule w wymaganiach i po „tytuł” zostaje jawny, osoba dalej zakryta', () => {
+  keep([
+    'Wymagane wykształcenie: mgr Ochrony Środowiska lub inż. Transportu.',
+    'Kandydat posiada tytuł mgr Finansów i Rachunkowości.',
+    'Wymagania: tytuł mgr Stosunków Międzynarodowych',
+    'Wymagania: wykształcenie wyższe magisterskie na kierunku mgr Gospodarki Przestrzennej, mile widziane inż. Transportu.',
+    'Wymagane wykształcenie: mgr Prawa lub mgr Administracji (preferowane).',
+    'Absolwentka uzyskała stopień naukowy dr Nauk Rolniczych.',
+  ]);
+  masked([
+    // kontekst przerwany czasownikiem albo osoba po nazwie: nazwisko spoza słownika dalej zakryte
+    ['Wymagane dokumenty złożył mgr Lipa.', `Wymagane dokumenty złożył mgr ${N}.`],
+    ['Kwalifikacje kandydata ocenił mgr Kłos.', `Kwalifikacje kandydata ocenił mgr ${N}.`],
+    ['Specjalność: mgr Lipa prowadzi zajęcia.', `Specjalność: mgr ${N} prowadzi zajęcia.`],
+    ['Wymagania: wykształcenie wyższe. Opinię podpisał mgr Kłos.', `Wymagania: wykształcenie wyższe. Opinię podpisał mgr ${N}.`],
+    ['Absolwentka uzyskała tytuł mgr Finansów; promotorem był dr Lipa.', `Absolwentka uzyskała tytuł mgr Finansów; promotorem był dr ${N}.`],
+    // nazwisko o kształcie nazwiska, imię z nazwiskiem i inicjał są osobą także w zdaniu o wymaganiach
+    ['Wymagane wykształcenie: mgr Jan Kowalski nie spełnia wymagań.', `Wymagane wykształcenie: mgr ${N} nie spełnia wymagań.`],
+    ['Sprawę prowadzi mgr Jan Kowalski, opinię wydała inż. Anna Nowak, konsultował dr Kowalski.', `Sprawę prowadzi mgr ${N}, opinię wydała inż. ${N}, konsultował dr ${N}.`],
+    ['Kwalifikacje: mgr A. Lipa.', `Kwalifikacje: mgr ${N}.`],
+  ]);
+});
 test('Seria 4 (poprawki): spłaszczony druk bez wartości osoby zostaje jawny, nazwisko na końcu wiersza zakryte', () => {
   keep([
     'Nazwisko WIELKIMI LITERAMI Imię WIELKIMI LITERAMI PESEL',
@@ -14599,3 +14622,372 @@ test('tabela z separatorem i długim ciągiem odstępów w komórce: czas liniow
   // cudzysłowy wokół komórki dalej znikają z wartości
   expect(redactPII('Imię;Nazwisko;PESEL\n"Jan";"Kowalski";44051401359').redacted).toBe('Imię;Nazwisko;PESEL\n"[IMIĘ I NAZWISKO]";"[IMIĘ I NAZWISKO]";[PESEL]');
 }, LIMIT_TESTU_CZASU);
+
+test('Regresja v0.50.0: nazwisko-rzeczownik po tytule w zdaniu o kwalifikacjach to osoba, nie kierunek studiów', () => {
+  masked([
+    ['Kwalifikacje: mgr Pszczoła, mgr inż. Wierzba.', `Kwalifikacje: mgr ${N}, mgr inż. ${N}.`],
+    ['Kwalifikacje: mgr Malina, mgr Kruk.', `Kwalifikacje: mgr ${N}, mgr ${N}.`],
+    ['Opiekun kierunku mgr Lipa.', `Opiekun kierunku mgr ${N}.`],
+    ['Promotor pracy z kierunku Pedagogika: dr Kos.', `Promotor pracy z kierunku Pedagogika: dr ${N}.`],
+    ['Wymagane kwalifikacje posiada mgr Lipa.', `Wymagane kwalifikacje posiada mgr ${N}.`],
+  ]);
+  keep(['Wymagane wykształcenie: mgr Zarządzania lub mgr Budownictwa.', 'Kwalifikacje: mgr Pedagogiki, mgr Psychologii.']);
+});
+
+test('Starosta z przymiotnikiem powiatu, który jest też nazwiskiem, to organ', () => {
+  keep([
+    'Starosta Nowodworski informuje o wyłożeniu do wglądu projektu operatu ewidencyjnego.',
+    'Starosta Ostrowski wydał decyzję.',
+    'Wniosek skierowano do Starosty Bielskiego.',
+  ]);
+  // poza „Starosta” to dalej nazwisko
+  masked([
+    ['Pan Adam Nowodworski złożył wniosek.', `Pan ${N} złożył wniosek.`],
+    ['Wojewoda Ostrowski wydał decyzję.', `Wojewoda ${N} wydał decyzję.`],
+  ]);
+});
+
+test('Regresja: nazwisko w dopełniaczu albo przymiotnikowe po tytule w zdaniu o kwalifikacjach to osoba', () => {
+  masked([
+    ['Kwalifikacje: mgr Sowy i mgr Kani.', `Kwalifikacje: mgr ${N} i mgr ${N}.`],
+    ['Wymagane kwalifikacje: mgr Kozy, inż. Pszczoły.', `Wymagane kwalifikacje: mgr ${N}, inż. ${N}.`],
+    ['Kwalifikacje: mgr Bąku, mgr Raczy.', `Kwalifikacje: mgr ${N}, mgr ${N}.`],
+    ['Kwalifikacje: mgr Biały i mgr Siwy.', `Kwalifikacje: mgr ${N} i mgr ${N}.`],
+    ['Kierownik specjalizacji: dr Siwy.', `Kierownik specjalizacji: dr ${N}.`],
+    ['Kwalifikacje: mgr Łysy, dr Kudłaty.', `Kwalifikacje: mgr ${N}, dr ${N}.`],
+  ]);
+  keep(['Wymagane wykształcenie: mgr Ekonomii lub mgr Pedagogiki.', 'Wymagane wykształcenie: mgr Kultury Fizycznej lub mgr Medycyny.']);
+});
+
+test('Regresja: Starosta z przymiotnikiem-nazwiskiem i samym imieniem za nim to osoba w szyku nazwisko i imię', () => {
+  masked([
+    ['Starosta Makowski Jan przyjął interesantów.', `Starosta ${N} przyjął interesantów.`],
+    ['Starosta Lipski Andrzej przyjął.', `Starosta ${N} przyjął.`],
+  ]);
+  keep(['Starosta Makowski przyjął interesantów.']);
+});
+
+test('Regresja v0.50.0: dopełniacz nazwiska po tytule w zdaniu o kwalifikacjach to osoba, kierunek wielowyrazowy jawny', () => {
+  masked([
+    ['Kwalifikacje mgr Czarnego w zakresie BHP potwierdzono.', `Kwalifikacje mgr ${N} w zakresie BHP potwierdzono.`],
+    ['Specjalizacja mgr Sroki w zakresie fizjoterapii.', `Specjalizacja mgr ${N} w zakresie fizjoterapii.`],
+    ['Zgodnie z kwalifikacjami mgr Cichej, powierzono jej stanowisko.', `Zgodnie z kwalifikacjami mgr ${N}, powierzono jej stanowisko.`],
+    ['Kwalifikacje mgr Sroki i inż. Kurki są wystarczające.', `Kwalifikacje mgr ${N} i inż. ${N} są wystarczające.`],
+    ['Wykształcenie mgr Białej, inż. Czarnego oraz dr Wesołego spełnia wymagania.', `Wykształcenie mgr ${N}, inż. ${N} oraz dr ${N} spełnia wymagania.`],
+    ['Komisja sprawdziła kwalifikacje mgr Rybki, mgr Pałki oraz inż. Kmiecia.', `Komisja sprawdziła kwalifikacje mgr ${N}, mgr ${N} oraz inż. ${N}.`],
+    ['Kwalifikacje zawodowe mgr Sroki i mgr Kmiecia zostały zweryfikowane.', `Kwalifikacje zawodowe mgr ${N} i mgr ${N} zostały zweryfikowane.`],
+    ['Wymagane kwalifikacje: mgr Kulki, mgr Zięcia', `Wymagane kwalifikacje: mgr ${N}, mgr ${N}`],
+    ['Kwalifikacje mgr Sroki.', `Kwalifikacje mgr ${N}.`],
+  ]);
+  keep([
+    'Wymagane wykształcenie: mgr Fizyki lub mgr Informatyki.',
+    'Wymagania: mgr Wychowania Fizycznego',
+    'Wymagania: wykształcenie wyższe na kierunku mgr Gospodarki Przestrzennej.',
+  ]);
+});
+
+test('Regresja v0.50.0: Starosta z przymiotnikiem-nazwiskiem i imieniem w innym przypadku, po przecinku, w nawiasie albo z inicjałem to osoba', () => {
+  masked([
+    // inicjał imienia za maską też pod maską (klasa „Pan Jan K.”, finalize.ts RE_MASK_THEN_INITIAL)
+    ['Starosta Makowski T. przyjął.', `Starosta ${N} przyjął.`],
+    ['Starosta Dąbrowski, Tomasz, przyjął skargę.', `Starosta ${N}, Tomasz, przyjął skargę.`],
+    ['Starosta Dąbrowski (Tomasz) przyjął skargę.', `Starosta ${N} (${N}) przyjął skargę.`],
+    ['Starosty Makowskiego Jana nie było na sesji.', `Starosty ${N} nie było na sesji.`],
+    ['Starostę Dąbrowskiego Jana poinformowano.', `Starostę ${N} poinformowano.`],
+    ['Spotkanie ze Starostą Ostrowskim Adamem.', `Spotkanie ze Starostą ${N}.`],
+  ]);
+  keep(['Starosta Ostrowski, Wójt Gminy i Burmistrz podpisali porozumienie.', 'Starosta Ostrowski (powiat ostrowski) ogłasza nabór.']);
+});
+
+test('Regresja v0.50.0: przymiotnik każdego powiatu, który jest też nazwiskiem, po „Starosta” to organ', () => {
+  keep([
+    'Wniosek należy złożyć do Starosty Brzozowskiego w terminie 14 dni.',
+    'Starosta Janowski ogłasza nabór.',
+    'Starosta Tucholski ogłasza nabór.',
+    'Starosta Chełmiński ogłasza nabór.',
+    'Starosta Namysłowski ogłasza nabór.',
+    'Obwieszczenie Starosty Strzeleckiego.',
+    'Staroście Lubańskiemu przekazano wniosek.',
+    'STAROSTA JANOWSKI podaje do wiadomości.',
+  ]);
+  masked([['Pan Jan Brzozowski złożył wniosek.', `Pan ${N} złożył wniosek.`]]);
+});
+
+test('Regresja: nazwisko na -nia po tytule w zdaniu o kwalifikacjach to osoba, dopełniacz na -anie/-enie to kierunek', () => {
+  masked([
+    ['Kwalifikacje zawodowe posiada mgr Wiśnia, zatrudniona od 2019 r.', `Kwalifikacje zawodowe posiada mgr ${N}, zatrudniona od 2019 r.`],
+    ['Wykształcenie wyższe posiada mgr Wiśnia.', `Wykształcenie wyższe posiada mgr ${N}.`],
+    ['Specjalność: dr Wiśnia.', `Specjalność: dr ${N}.`],
+    ['Wymagane wykształcenie posiadają mgr Kania i inż. Sarnia.', `Wymagane wykształcenie posiadają mgr ${N} i inż. ${N}.`],
+  ]);
+  keep(['Wymagane wykształcenie: mgr Zarządzania lub mgr Żywienia.', 'Wymagane wykształcenie: mgr Wychowania Fizycznego.']);
+});
+
+test('imię z inicjałem nazwiska po zwrocie, roli i w wyliczeniu: cała osoba pod maską, bez jawnej litery', () => {
+  masked([
+    ['Pan Jan K. złożył wniosek o zasiłek.', `Pan ${N} złożył wniosek o zasiłek.`],
+    ['Opiekunem jest Pan Jan K.', `Opiekunem jest Pan ${N}.`],
+    ['Opiekunem jest Pan Jan K.\nDalej bez zmian.', `Opiekunem jest Pan ${N}.\nDalej bez zmian.`],
+    ['Zgłoszenie przyjęła Pani Maria S. z działu kadr.', `Zgłoszenie przyjęła Pani ${N} z działu kadr.`],
+    ['Rozmawiałem z panem Krzysztofem B. wczoraj.', `Rozmawiałem z panem ${N} wczoraj.`],
+    ['Dziecko Zuzanna P. uczęszcza do przedszkola.', `Dziecko ${N} uczęszcza do przedszkola.`],
+    ['Pani Anna Kowalska i Pan Jan K. stawili się.', `Pani ${N} i Pan ${N} stawili się.`],
+    ['Pan Jan K.-W. odmówił podpisu.', `Pan ${N} odmówił podpisu.`],
+    ['W spotkaniu uczestniczyli: Jan K., Anna N. oraz Piotr W.', `W spotkaniu uczestniczyli: ${N}, ${N} oraz ${N}.`],
+    ['Sporządził: Tomasz Z.', `Sporządził: ${N}.`],
+  ]);
+  // Forma prawna i skrót po masce nie są inicjałem nazwiska; cytat inicjałami bez imienia zostaje.
+  masked([
+    ['Pełnomocnikiem jest Pan Jan Kowalski S.A. nie jest stroną.', `Pełnomocnikiem jest Pan ${N} S.A. nie jest stroną.`],
+    ['Pan Jan Kowalski P.O. Box 12.', `Pan ${N} P.O. Box 12.`],
+  ]);
+  keep(['Jak pisała J. K. Rowling, magia istnieje.', 'Mieszka przy ul. Kwiatowej, a spółka działa jako Sp. k.']);
+});
+
+test('siedziba organu z ustawy, komórki pod nazwą jednostki i spółki kapitałowej jawna, adres osoby zakryty', () => {
+  const kept: [string, string[]][] = [
+    // organ z ustawy jako człon mocny (zakład karny, areszt śledczy, rzecznicy, komisja alkoholowa)
+    ['Areszt Śledczy w Radomiu\nul. Kozienicka 1, 26-600 Radom\ntel. 48 360 00 00', ['ul. Kozienicka 1', '26-600 Radom', '48 360 00 00']],
+    ['ZAKŁAD KARNY W RAWICZU\nul. 3 Maja 1, 63-900 Rawicz', ['ul. 3 Maja 1', '63-900 Rawicz']],
+    ['RZECZNIK PRAW PACJENTA\nul. Młynarska 46, 01-171 Warszawa', ['ul. Młynarska 46', '01-171']],
+    ['Może Pani zwrócić się do Rzecznika Praw Dziecka (ul. Chocimska 6, 00-791 Warszawa).', ['ul. Chocimska 6', '00-791']],
+    ['Miejska Komisja Rozwiązywania\nProblemów Alkoholowych w Częstochowie\nul. Waszyngtona 5', ['ul. Waszyngtona 5']],
+    // komórka w kształcie nazwy pod nazwą stopnia 2
+    ['SPÓŁDZIELNIA MIESZKANIOWA „ZORZA” W KOLE\nAdministracja Osiedla „Wschód”\nul. Polna 2, 62-600 Koło', ['ul. Polna 2', '62-600 Koło']],
+    ['Miejskie Przedsiębiorstwo Gospodarki Mieszkaniowej w Chełmie\nAdministracja Osiedla nr 3 „Śródmieście”\nul. Lwowska 12A', ['ul. Lwowska 12A']],
+    // spółka kapitałowa
+    ['MPK „Sokół” Sp. z o.o.\nul. Polna 1, 62-600 Koło', ['ul. Polna 1', '62-600 Koło']],
+    ['ABC-TRANS S.A.\nul. Polna 2', ['ul. Polna 2']],
+    // podpis: funkcja, osoba, jednostka, adres
+    ['Inspektor\nAnna Nowak\nUrząd Gminy Koło\nul. Polna 1, 62-600 Koło', ['ul. Polna 1', '62-600 Koło']],
+    ['Kurator zawodowy\nEwa Kret\nZespół Kuratorskiej Służby Sądowej przy Sądzie Rejonowym w Lublinie\nul. Boczna 13', ['ul. Boczna 13']],
+    // dopełniacz liczby mnogiej przy mocnym członie to nazwa, nie właściciel
+    ['Wydział Ewidencji Pojazdów i Kierowców\nul. Polna 1', ['ul. Polna 1']],
+    ['Referat Opłat i Składek\nul. Polna 1', ['ul. Polna 1']],
+    ['Wydział Kontroli Płatników Składek\nul. Wyzwolenia 9', ['ul. Wyzwolenia 9']],
+    // „w siedzibie” z miejscowością w nazwie
+    ['Spotkanie w siedzibie Filii nr 2 Biblioteki w Kole, ul. Polna 1', ['ul. Polna 1']],
+    ['Wezwanie do stawienia się w siedzibie Placówki Terenowej KRUS w Kraśniku, ul. Narutowicza 6', ['ul. Narutowicza 6']],
+  ];
+  for (const [t, parts] of kept) {
+    const r = redactPII(t).redacted;
+    for (const p of parts) expect(r, t).toContain(p);
+  }
+  const hidden: [string, string[]][] = [
+    ['Pani\nAnna Nowak\nAdministracja Budynku\nul. Polna 2', ['ul. Polna 2', 'Nowak']],
+    ['Rzecznik prasowy Jan Kowalski\nul. Polna 2', ['ul. Polna 2', 'Kowalski']],
+    ['Pani mieszka przy ul. Polnej 2 w Kole.', ['ul. Polnej 2']],
+    ['Anna Nowak, Jan Nowak s.c.\nul. Polna 3', ['ul. Polna 3']],
+    ['Jan Kowalski Sp. z o.o. w organizacji\nul. Polna 4', ['ul. Polna 4', 'Kowalski']],
+    ['Anna Nowak\nUrząd Gminy Koło\nul. Polna 3', ['ul. Polna 3']],
+    ['Biuro Rachunkowe Nowak\nul. Polna 3', ['ul. Polna 3', 'Nowak']],
+    ['Spotkanie w siedzibie Gabinetu Kosmetycznego w Kole, ul. Polna 3', ['ul. Polna 3']],
+    // kurator społeczny i sam „Rzecznik” nie robią z adresu siedziby
+    ['Kurator społeczny\nAnna Nowak\nUrząd Gminy Koło\nul. Polna 3', ['ul. Polna 3']],
+    ['Rzecznik\nul. Polna 5', ['ul. Polna 5']],
+  ];
+  for (const [t, parts] of hidden) {
+    const r = redactPII(t).redacted;
+    for (const p of parts) expect(r, t).not.toContain(p);
+  }
+});
+
+test('przymiotnik na -ski w przypadku zależnym w nazwie własnej jawny, nazwisko w tej formie zakryte', () => {
+  for (const t of [
+    'Pismo przekazano do Zespołu Kuratorskiej Służby Sądowej.',
+    'Pracuje w Zespole Kuratorskiej Służby Sądowej nr 3.',
+    'Spotkanie odbyło się w Galerii Bałtyckiej.',
+    'Kupiłem buty w Galerii Jurajskiej.',
+    'Przedstawiciel Wojewódzkiej Komisji Lekarskiej był obecny.',
+    'Mąż jest zatrudniony w Spółdzielni Mleczarskiej „Podlasie” w Zambrowie.',
+  ]) {
+    expect(redactPII(t).redacted, t).toBe(t);
+  }
+  // Nazwisko: zwrot, pokrewieństwo albo imię przed nim, początek zdania, czasownik na początku zdania,
+  // nazwisko ze słownika albo rzeczownik nieuzgodniony za nim.
+  for (const [t, surname] of [
+    ['Rozmawiałem z Pani Kowalskiej sąsiadką.', 'Kowalskiej'],
+    ['Wezwano świadka Annę Kowalską oraz Marii Kowalskiej siostrę.', 'Kowalskiej'],
+    ['Sąsiadki Nowickiej nie było w domu.', 'Nowickiej'],
+    ['Wczoraj rozmawiałem z Teściową Sosnowską o mieszkaniu.', 'Sosnowską'],
+    ['Dzieci przebywają u Ciotki Sosnowskiej Grażyny.', 'Sosnowskiej'],
+    ['Wezwano Sosnowską Pocztą do stawienia się.', 'Sosnowską'],
+    ['Sosnowskiej Komisja nie przesłuchała.', 'Sosnowskiej'],
+    ['Kurator rozmawiał z Wnuczką Sosnowską oraz z Matką Lipską.', 'Lipską'],
+    ['Spór dotyczył Lokatorki Sosnowskiej i jej syna.', 'Sosnowskiej'],
+    ['W Galerii Sosnowskiej odbyła się wystawa Bożeny Lipskiej.', 'Lipskiej'],
+  ]) {
+    expect(redactPII(t).redacted, t).not.toContain(surname);
+  }
+});
+
+// Tabele z wierszem, który nie ma tylu komórek co nagłówek: separator w tekście ostatniej kolumny,
+// kolumny wyrównane spacjami z łamanymi komórkami i dwuwierszowym nagłówkiem, siatka „---+---”.
+test('tabela: nadmiarowe komórki CSV wracają do ostatniej kolumny tekstu, wiersz nie kończy tabeli', () => {
+  for (const [input, want] of [
+    [
+      'nazwisko;imie;data_ur;uwagi\nWrona;Celina;12.03.1980;spóźnia się; ma dwoje dzieci',
+      'nazwisko;imie;data_ur;uwagi\n[IMIĘ I NAZWISKO];[IMIĘ I NAZWISKO];[DATA-URODZENIA];spóźnia się; ma dwoje dzieci',
+    ],
+    [
+      'nazwisko;imie;uwagi\nKos;Marta;a; b; c\nNowak;Jan;brak',
+      'nazwisko;imie;uwagi\n[IMIĘ I NAZWISKO];[IMIĘ I NAZWISKO];a; b; c\n[IMIĘ I NAZWISKO];[IMIĘ I NAZWISKO];brak',
+    ],
+    [
+      'nazwisko\timie\tuwagi\nKos\tMarta\ta\tb\nNowak\tJan\tbrak',
+      'nazwisko\timie\tuwagi\n[IMIĘ I NAZWISKO]\t[IMIĘ I NAZWISKO]\ta\tb\n[IMIĘ I NAZWISKO]\t[IMIĘ I NAZWISKO]\tbrak',
+    ],
+  ]) {
+    expect(redactPII(input).redacted, input).toBe(want);
+  }
+  for (const t of [
+    'produkt;cena;uwagi\nMleko;3,20;promocja; do piątku',
+    'ulica;numer;uwagi\nLipowa;5;remont; od maja',
+    // PESEL bez sumy kontrolnej: pierwsze komórki nie pasują do kolumn, wiersz odpada w całości
+    'nazwisko;imie;PESEL;uwagi\nWrona;Celina;12345678901;a; b',
+    // ostatnia kolumna to dana osoby, nie wolny tekst
+    'nazwisko;uwagi;imie\nWrona;a;b;Celina',
+  ]) {
+    expect(redactPII(t).redacted, t).toBe(t);
+  }
+});
+
+test('tabela wyrównana spacjami: kolumny po zakresach nagłówka, wiersz kontynuacji i drugi wiersz nagłówka', () => {
+  for (const [input, want] of [
+    [
+      'Lp. Nazwisko i imię    Data ur.\n                        (rrrr)\n1   SROKA Teodor         O4.O5.1961',
+      'Lp. Nazwisko i imię    Data ur.\n                        (rrrr)\n1   [IMIĘ I NAZWISKO]         [DATA-URODZENIA]',
+    ],
+    [
+      'Lp. Nazwisko i imię    Data ur.     Adres\n1   Lis Ida    12.02.1990   ul. Polna 3\n                            Gdańsk\n2   Kot Ewa    01.01.1985   brak',
+      'Lp. Nazwisko i imię    Data ur.     Adres\n1   [IMIĘ I NAZWISKO]    [DATA-URODZENIA]   [ADRES]\n                            [MIEJSCOWOŚĆ]\n2   [IMIĘ I NAZWISKO]    [DATA-URODZENIA]   brak',
+    ],
+    [
+      'Lp.  Imię i nazwisko /   Data ur. / wiek    Uwagi\n     pseudonim\n1.   Jan Kowal           O2.06.1949         brak',
+      'Lp.  Imię i nazwisko /   Data ur. / wiek    Uwagi\n     pseudonim\n1.   [IMIĘ I NAZWISKO]           [DATA-URODZENIA]         brak',
+    ],
+    [
+      'Lp. Data          Nazwisko i imię    Data ur.      Wynik\n1   O3.11 21:40   KOS Jan                         1,38\n                  PESEL brak\n2   O7.11 O2:15   KOS Adam           O3.1O.197O   1,12',
+      'Lp. Data          Nazwisko i imię    Data ur.      Wynik\n1   O3.11 21:40   [IMIĘ I NAZWISKO]                         1,38\n                  PESEL brak\n2   O7.11 O2:15   [IMIĘ I NAZWISKO]           [DATA-URODZENIA]   1,12',
+    ],
+  ]) {
+    expect(redactPII(input).redacted, input).toBe(want);
+  }
+  for (const t of ['Linia   Odjazd   Kierunek\n12      08:15    Dworzec Główny', 'Rok    Liczba osób\n2025   418']) {
+    expect(redactPII(t).redacted, t).toBe(t);
+  }
+});
+
+test('tabela z siatką „---+---”: telefon z literą OCR w kolumnie telefonu', () => {
+  for (const [input, want] of [
+    ['| Imię i nazwisko | Telefon |\n| Ewa Lis | 7O2 118 9O3 |', '| Imię i nazwisko | Telefon |\n| [IMIĘ I NAZWISKO] | [TELEFON] |'],
+    [
+      ' Lp | Imię i nazwisko | Telefon\n----+-----------------+------------\n 1  | Ewa Lis         | 7O2 118 9O3',
+      ' Lp | Imię i nazwisko | Telefon\n----+-----------------+------------\n 1  | [IMIĘ I NAZWISKO]         | [TELEFON]',
+    ],
+  ]) {
+    expect(redactPII(input).redacted, input).toBe(want);
+  }
+});
+
+test('pole formularza bez dwukropka w wierszu wyrównanym spacjami', () => {
+  for (const [input, want] of [
+    ['Imię ojca        Bogdan', 'Imię ojca        [IMIĘ I NAZWISKO]'],
+    ['Nazwisko         Gołąb\nImię             Ida', 'Nazwisko         [IMIĘ I NAZWISKO]\nImię             [IMIĘ I NAZWISKO]'],
+    ['Imiona rodziców        Zenon, Jadwiga', 'Imiona rodziców        [IMIĘ I NAZWISKO], [IMIĘ I NAZWISKO]'],
+    ['Nazwisko         Gołąb\r\nImię             Ida\r\n', 'Nazwisko         [IMIĘ I NAZWISKO]\r\nImię             [IMIĘ I NAZWISKO]\r\n'],
+    // nagłówek tabeli z kolumną spoza słownika pól: „Klasa” nie jest wartością pola „Nazwisko”
+    ['Nazwisko    Klasa\nKowalska    3b', 'Nazwisko    Klasa\n[IMIĘ I NAZWISKO]    3b'],
+  ]) {
+    expect(redactPII(input).redacted, input).toBe(want);
+  }
+  for (const t of [
+    'Imiona rodziców        (wypełnia urząd)',
+    // jedno imię spoza słownika bez innego pola obok
+    'Imię        Ida',
+    // trzy komórki w wierszu z TAB-em to wiersz tabeli, nie pole
+    'Imię i nazwisko\tLokal\tTelefon\nUlica\tAdama\tMickiewicza',
+  ]) {
+    expect(redactPII(t).redacted, t).toBe(t);
+  }
+});
+
+test('tabela wyrównana spacjami i CSV z nadmiarowymi komórkami: czas liniowy', () => {
+  const time = (s: string): number => {
+    const t0 = performance.now();
+    redactPII(s);
+    return performance.now() - t0;
+  };
+  const aligned = (n: number): string =>
+    `Lp. Nazwisko i imię    Data ur.      Uwagi\n${Array.from({ length: n }, (_, i) => `${i + 1}   Kowal Jan          O3.1O.197O    brak${' '.repeat(40)}x\n                                    ciąg dalszy`).join('\n')}`;
+  const csv = (n: number): string => `nazwisko;imie;data_ur;uwagi\n${Array.from({ length: n }, () => 'Wrona;Celina;12.03.1980;a; b; c').join('\n')}`;
+  for (const gen of [aligned, csv]) {
+    const [t1, t4] = bestTimes(time, gen(2000), gen(8000), 6);
+    expect(t4 / t1).toBeLessThan(6);
+  }
+}, LIMIT_TESTU_CZASU);
+
+// ── Audyt poprawek seria 5, runda 1 (2026-12-06): inicjał nazwiska po masce i koszt adresów e-mail ──
+test('Audyt r1 poz. 28: inicjał nazwiska po „Pan/Pani” w innym zapisie znika razem z osobą', () => {
+  masked([
+    ['Pan Jan K zgłosił się do ośrodka.', `Pan ${N} zgłosił się do ośrodka.`],
+    ['Pani Anna Kowalska-N. zgłosiła się do ośrodka.', `Pani ${N} zgłosiła się do ośrodka.`],
+    ['Pani Anna Kowalska-N.', `Pani ${N}.`],
+  ]);
+  // jednoliterowy przyimek albo spójnik po masce to początek zdania, a spółka po firmie zostaje
+  masked([
+    ['Pan Jan Kowalski W tym roku nie pracował.', `Pan ${N} W tym roku nie pracował.`],
+    ['Pan Jan Kowalski A potem wyszedł.', `Pan ${N} A potem wyszedł.`],
+    ['Firma Jan Kowalski S.A. działa.', `Firma ${N} S.A. działa.`],
+  ]);
+});
+test('Audyt r1 poz. 30: etykieta NIP, REGON albo KRS z długim ciągiem spacji bez wartości: czas rośnie liniowo', () => {
+  const u = `Urząd Gminy Firlej\nul. Szkolna 1, 21-136 Firlej\nREGON${' '.repeat(250)}\nNIP ${' '.repeat(250)}, REGON 431019514\n`;
+  redactPII(u.repeat(20));
+  const [small, big] = bestTimes(timeRedact, u.repeat(40), u.repeat(320), (a, b) => b < Math.max(a, 15) * 16, 1);
+  expect(big).toBeLessThan(Math.max(small, 15) * 16);
+}, LIMIT_TESTU_CZASU);
+test('Audyt r1 poz. 31 i 32: wiele różnych skrzynek w piśmie i w jednym wierszu: czas rośnie liniowo', () => {
+  const mails = (n: number, sep: string): string => {
+    const out: string[] = [];
+    for (let i = 0; i < n; i++) out.push(`dzial${i}@${['pcpr', 'mops', 'gops', 'oik', 'sds'][i % 5]}${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + ((i >> 5) % 26))}.pl`);
+    return `Powiatowe Centrum Pomocy Rodzinie w Łomży\nul. Długa 1, 18-400 Łomża\n${out.join(sep)}\n`;
+  };
+  for (const sep of ['\n', ', ']) {
+    redactPII(mails(50, sep));
+    const [small, big] = bestTimes(timeRedact, mails(150, sep), mails(1200, sep), (a, b) => b < Math.max(a, 15) * 16, 1);
+    expect(big, JSON.stringify(sep)).toBeLessThan(Math.max(small, 15) * 16);
+  }
+}, LIMIT_TESTU_CZASU);
+
+test('Audyt r2 poz. 11, 12, 21 i 32: skrzynka z inicjałem i krótkim nazwiskiem, inicjały z łącznikiem, telefon OCR po „Kontakt”, „do córki” i za nawiasem godzin', () => {
+  const N = '[IMIĘ I NAZWISKO]';
+  for (const [t, want] of [
+    ['Od: Ewa Kot <ekot@krakow.sr.gov.pl>', `Od: ${N} <[EMAIL]>`],
+    ['Od: Igor Lis <ilis@ug.gov.pl>', `Od: ${N} <[EMAIL]>`],
+    ['Od: Adam Kot <akot@krakow.sr.gov.pl>', `Od: ${N} <[EMAIL]>`],
+    ['Pani Ewa Lis\nkurator zawodowy\ntel. 12 619 55 21, e-mail: elis@krakow.sr.gov.pl', `Pani ${N}\nkurator zawodowy\ntel. [TELEFON], e-mail: [EMAIL]`],
+    ['Pani Anna N.-Kowalska złożyła wniosek.', `Pani ${N} złożyła wniosek.`],
+    ['Uczennica Zofia K.-N. z klasy 2a.', `Uczennica ${N} z klasy 2a.`],
+    ['Wnioskodawczyni Anna K.-N. wnosi o zasiłek.', `Wnioskodawczyni ${N} wnosi o zasiłek.`],
+    ['Uczeń Kacper Z.-W. z klasy 3b otrzymał upomnienie.', `Uczeń ${N} z klasy 3b otrzymał upomnienie.`],
+    ['Kontakt: 6O1 2l3 444', `Kontakt: [TELEFON]`],
+    ['Kontakt do syna: 6O1 2l3 444', `Kontakt do syna: [TELEFON]`],
+    ['tel. do córki 5O1 236 884', `tel. do córki [TELEFON]`],
+    ['tel. do córki (Anna) 5O1 236 884', `tel. do córki (${N}) [TELEFON]`],
+    ['Nr kontaktowy (siostra) 6O1 2l3 444', `Nr kontaktowy (siostra) [TELEFON]`],
+    ['Tel. 6O1 234 567 (pon.-pt.), 6O2 345 678 (sob.), Nr konta 12 1O2O 3O4O 5O6O 7O8O 9O1O 1112', `Tel. [TELEFON] (pon.-pt.), [TELEFON] (sob.), Nr konta [NR-KONTA]`],
+  ] as [string, string][]) expect(redactPII(t).redacted, t).toBe(want);
+});
+test('Audyt r2 poz. 11, 12, 21 i 32: skrzynka działu, nazwa po łączniku i numer pokoju zostają', () => {
+  for (const t of [
+    'Od: Ewa Kot <sekretariat@krakow.sr.gov.pl>',
+    'Ewa Kot, e-mail: kancelaria@krakow.sr.gov.pl',
+    'Kontakt: pok. 2O1',
+    'Ośrodek, tel. 41 367 63 33 (pon.-pt.), sala 2O1 (sob.)',
+  ]) {
+    const out = redactPII(t).redacted;
+    expect(out, t).not.toContain('[EMAIL]');
+    expect(out, t).toContain(t.includes('pok.') ? 'pok. 2O1' : t.includes('sala') ? 'sala 2O1' : '@krakow.sr.gov.pl');
+  }
+});

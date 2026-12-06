@@ -16,8 +16,9 @@ import { escapeRe } from '../util.js';
 const LINK_CTX_LEN = 12;
 
 // Początek wpisu listy lub tabeli przed imieniem kończącym wiersz: wiersz albo komórka (po ; | ⇥ , :),
-// opcjonalny punktor, jeden wyraz z wielkiej litery i odstęp lub separator komórki.
-const RE_LIST_ENTRY_HEAD = new RegExp(`(?:^|[;|\\t,:][ \\t]*)${LIST_BULLET}(${CAP_WORD})([ \\t]*[;|\\t,][ \\t]*|[ \\t]+)$`);
+// opcjonalny punktor, jeden wyraz z wielkiej litery i odstęp lub separator komórki. Tabulator jako
+// separator mieści się w „[ \t]+” (w „[ \t]*[;|\t,][ \t]*” ciąg tabulatorów dzielił się kwadratowo).
+const RE_LIST_ENTRY_HEAD = new RegExp(`(?:^|[;|\\t,:][ \\t]*)${LIST_BULLET}(${CAP_WORD})([ \\t]*[;|,][ \\t]*|[ \\t]+)$`);
 // Dalszy ciąg zdania za maską w następnym wierszu („…\nKowalski złożył").
 const RE_PROSE_TAIL = new RegExp(`^(?:[ \\t]+[${PL_LO}]|[.!?…])`);
 /**
@@ -74,7 +75,29 @@ const RE_MASK_GLUED_NAME = new RegExp(`(${PERSON_MASK_SRC})[._]([${PL_UP}][${PL_
 // i katalogu profilu; kropka ze spacją kończy zdanie i nie pasuje. Ucieczka „\t" z JSON-a jak ⇥.
 const RE_NAME_BEFORE_MASK = new RegExp(`(?<![${NM_BOUND}])([${PL_UP}][${PL_LO}]+)([ \\t\\n_.-]|\\\\${JSON_ESC_TO_PUA.t})(${PERSON_MASK_SRC})`, 'g');
 const RE_INITIAL_BEFORE_MASK = new RegExp(`${INITIAL_START}[${PL_UP}]\\.[ \\t]*(${PERSON_MASK_SRC})`, 'g');
-const RE_DOT_CHAIN_BEFORE_MASK = new RegExp(`${DOT_CHAIN}[ \\t]*(${PERSON_MASK_SRC})`, 'g');
+// Inicjał nazwiska za maską („Pan [..] K. złożył”, „Pani [..] S.”, „[..] K.-W.”): przebiegi wyzwalaczy
+// („Pan”, „Dziecko”, rola) zakrywają samo imię, a litera nazwiska zostawała jawna. Bez dalszego
+// inicjału („[..] S.A.”, „[..] J. K. Rowling”) i bez litery, cyfry albo kropki tuż za kropką. Tylko jedna
+// spacja jak w RE_MASK_THEN_NAME: tabulator albo kilka spacji to następna kolumna („[..]⇥B.” klasa).
+const RE_MASK_THEN_INITIAL = new RegExp(
+  `(${PERSON_MASK_SRC}) [${PL_UP}]\\.(?:-[${PL_UP}]\\.)?(?![${NM_BOUND}\\d.]|[ \\t]*[${PL_UP}]\\.)`,
+  'g',
+);
+// Po zwrocie „Pan/Pani” maska stoi na pewno w miejscu osoby, więc inicjał nazwiska w innym zapisie też
+// do niej należy: bez kropki przed czasownikiem („Pan [..] K zgłosił”; bez jednoliterowych spójników
+// i przyimków w, z, i, a, o, u) i drugi człon nazwiska po łączniku („Pani [..]-N.”). Dwie litery sklejone
+// („[..] K.K.”) zostają: tak samo wygląda forma spółki („Pan [..] S.A. nie jest stroną”).
+const RE_MASK_THEN_LOOSE_INITIAL = new RegExp(
+  `(?<=(?<![${NM_BOUND}])(?:Pan|Pani|Pana|Panu|Panią|Panem)[ \\t]{1,8})(${PERSON_MASK_SRC})` +
+    `(?: (?![WZIAOU])[${PL_UP}](?= [${PL_LO}])|-[${PL_UP}]\\.(?![${NM_BOUND}\\d.]))`,
+  'g',
+);
+// Człon sklejony łącznikiem z maską osoby bez odstępu („[..]-N.”, „[..]-Kowalska” z „Anna N.-Kowalska”):
+// maska kończy się na inicjale albo nazwisku, więc łącznik przedłuża to samo nazwisko, w każdej roli
+// przed maską („Uczennica”, „Wnioskodawczyni”), nie tylko po „Pan/Pani”.
+const RE_MASK_GLUED_TAIL = new RegExp(`(${PERSON_MASK_SRC})-(?:([${PL_UP}])\\.(?![${NM_BOUND}\\d.])|([${PL_UP}][${PL_LO}]{2,})(?![${NM_BOUND}\\d-]))`, 'g');
+const RE_SENTENCE_END_AFTER_INITIAL =/^(?:$|[ \t]*\r?\n|[ \t]+\p{Lu})/u;
+const RE_DOT_CHAIN_BEFORE_MASK =new RegExp(`${DOT_CHAIN}[ \\t]*(${PERSON_MASK_SRC})`, 'g');
 const RE_MASK_FOREIGN_PARTICLE = new RegExp(
   `(${PERSON_MASK_SRC})[ \\t]+(?:[Vv][ao]n|[Dd]e[rl]|[Dd]ella|[Bb]in|[Tt]er|D[aei]|De[rl]?|El|Al|L[ae])[ \\t]+[${PL_UP}][${PL_LO}]+`,
   'g',
@@ -446,6 +469,10 @@ function absorbInitialsAndParticles(ctx: RedactCtx): void {
     // „Sp. J." / „Sp. K." to forma prawna spółki
     if (/(?<!\p{L})[Ss][Pp]\.$/u.test(t.slice(Math.max(0, i - 3), i + 1))) return m;
     if (isHonorificP(t, offset)) return m; // „Sz. P. [OSOBA-A]": „P." to „Pan"
+    // Litera przed maską stała już w wejściu (ponowny przebieg na wyniku: „na klatce B. [IMIĘ I
+    // NAZWISKO]”, gdzie pierwszy przebieg zakrył tylko „P. Rogala”): rozstrzygnięcie pierwszego
+    // przebiegu zostaje, inaczej wynik nie byłby idempotentny.
+    if (ctx.raw.includes(m)) return m;
     return mask;
   });
   // Znacznik „z d." z passPersonMaidenAfterMask wraca dopiero po inicjałach, żeby „D." nie poszło do maski.
@@ -456,6 +483,20 @@ function absorbInitialsAndParticles(ctx: RedactCtx): void {
     if (kind === 'absorb') return mask;
     if (kind === 'keepTitle') return `${head}${mask}`;
     return m;
+  });
+  // Inicjał nazwiska za maską; kropka zostaje, gdy kończyła też zdanie.
+  ctx.text = ctx.text.replace(RE_MASK_THEN_INITIAL, (m, mask: string, offset: number, t: string) => {
+    const end = offset + m.length;
+    return RE_SENTENCE_END_AFTER_INITIAL.test(t.slice(end, end + 3)) ? `${mask}.` : mask;
+  });
+  ctx.text = ctx.text.replace(RE_MASK_THEN_LOOSE_INITIAL, (m, mask: string, offset: number, t: string) => {
+    const end = offset + m.length;
+    return m.endsWith('.') && RE_SENTENCE_END_AFTER_INITIAL.test(t.slice(end, end + 3)) ? `${mask}.` : mask;
+  });
+  ctx.text = ctx.text.replace(RE_MASK_GLUED_TAIL, (m, mask: string, ini: string | undefined, word: string | undefined, offset: number, t: string) => {
+    if (word && !surnameBase(word) && !looksLikeSurname(word)) return m;
+    const end = offset + m.length;
+    return ini && RE_SENTENCE_END_AFTER_INITIAL.test(t.slice(end, end + 3)) ? `${mask}.` : mask;
   });
   // Cząstka obcego nazwiska wieloczłonowego („[OSOBA-F] Van Anh").
   ctx.text = ctx.text.replace(RE_MASK_FOREIGN_PARTICLE, '$1');
@@ -476,7 +517,7 @@ const RE_FIRM_TOKEN = new RegExp(`([„"«]?)${FIRM_TOKEN}([”"»]?)(?:( +)(${P
 // Kotwica firmy przed nazwą: „pod firmą”, „pod nazwą”, „Firma:”, „firma/firmy/firmie/firmą”, także
 // z przełamaniem wiersza za nią. Sama kotwica nigdy nie wystarcza: pierwszy człon nazwy musi być
 // nazwiskiem zakrytej osoby.
-const RE_FIRM_ANCHOR_BEFORE = /(?:(?<!\p{L})pod[ \t]+(?:firmą|nazwą)[ \t]*:?|(?<!\p{L})firm(?:a|ą|ie|y)[ \t]*:?)[ \t]*(?:\r?\n[ \t]*)?$/iu;
+const RE_FIRM_ANCHOR_BEFORE = /(?:(?<!\p{L})pod[ \t]+(?:firmą|nazwą)(?:[ \t]*:)?|(?<!\p{L})firm(?:a|ą|ie|y)(?:[ \t]*:)?)[ \t]*(?:\r?\n[ \t]*)?$/iu;
 // Typowe człony branżowe w nazwach firm jednoosobowych („LIS-BUD”, „JABŁOŃS-TRANS”, „POLAK-POL”), także
 // w odmianie („LIS-BUDU”, „LIS-BUDEM”, „LIS-BUDZIE”). Bez kotwicy firmy tylko taki ostatni człon
 // odróżnia nazwę firmy od zwykłego zapisu wersalikami, w którym pierwszy człon przypadkiem równa się

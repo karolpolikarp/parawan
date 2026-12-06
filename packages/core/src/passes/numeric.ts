@@ -7,7 +7,7 @@ import { institutionIdAt } from '../guards/institution-address.js';
 import { institutionAccountAt, institutionIdLineAt, institutionPhoneAt, landlineDigits } from '../guards/institution-contact.js';
 import { CURRENCY_CODES, precededByLegalRef, precededByNonPhoneLabel } from '../guards/numbers.js';
 import { isValidCard, isValidIban, isValidNip, isValidPesel, isValidRegon14, isValidRegon9 } from '../validators.js';
-import { countOf, windowMemo } from '../util.js';
+import { countOf, ocrCounts, ocrDigits, RE_HAS_OCR_DIGIT, RE_OCR_DIGIT_CLUSTER, windowMemo } from '../util.js';
 
 /** Długości IBAN wg rejestru ISO 13616 (kraj → liczba znaków bez spacji). */
 const IBAN_LENGTHS: Record<string, number> = {
@@ -353,7 +353,7 @@ const PHONE_CC = String.raw`(?:\(?(?:(?:\+|00)[ \t]?)?48\)?[\s.-]{0,3}(?:[ \t]?\
 const PHONE_KIND_WORD = String.raw`(?:kontaktow\w+|stacjonarn\w+|służbow\w+|komórkow\w+|domow\w+)`;
 const PHONE_ENUM_MEMBER = String.raw`\s*(?:(?:${PHONE_KIND_WORD}|kom\.?|tel\.?|nr\.?)\s+)?${PHONE_CC}(?:[\s\-().]{0,3}\d){9}`;
 // Żaden człon łańcucha nie może być kwotą („tel. 601 222 333 lub 120 000 000 zł").
-const PHONE_NOT_AMOUNT = String.raw`(?![ \t]*(?:,\d{2})?[ \t]*(?:zł|PLN|EUR|USD|gr\b))`;
+const PHONE_NOT_AMOUNT = String.raw`(?![ \t]*(?:,\d{2}[ \t]*)?(?:zł|PLN|EUR|USD|gr\b))`;
 // Słowo przerwy w mocnej kotwicy. Skróty z wykazów sprzętu („Telefon nr inw. 012345678", „Fax nr
 // fabr. 12 345 67 89") nie są przerwą: za nimi stoi numer składnika majątku.
 const PHONE_GAP_WORD = String.raw`(?!(?:inw|ewid|fabr|ser|kat|poz|szt|egz|lp)\.)[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2,15}`;
@@ -480,13 +480,13 @@ const PHONE_CODES = [...CURRENCY_CODES, 'HUF', 'EURO', 'KČ', 'ZL'].join('|');
 // Waluta albo mnożnik po liczbie, z granicą litery („601 234 567 EUROPA" to nie kwota). Grosze „,50"
 // mogą stać między liczbą a walutą.
 const RE_PHONE_AMOUNT_AFTER = new RegExp(
-  `^${PHONE_GAP}*(?:,\\d{1,2}(?!\\d))?${PHONE_GAP}*(?:(?:${PHONE_CODES}|tys|mln|mld)(?!\\p{L})|[€£]|\\$(?!\\p{L}))`,
+  `^${PHONE_GAP}*(?:,\\d{1,2}(?!\\d)${PHONE_GAP}*)?(?:(?:${PHONE_CODES}|tys|mln|mld)(?!\\p{L})|[€£]|\\$(?!\\p{L}))`,
   'iu',
 );
 // „zł" i „gr" osobno, z rozróżnieniem wielkości liter i tylko w formach waluty: „601 234 567 Złotów"
 // to miasto, „… złożył" to proza, a „… Gr. A" to grupa.
 const RE_PHONE_ZL_AFTER = new RegExp(
-  `^${PHONE_GAP}*(?:,\\d{1,2}(?!\\d))?${PHONE_GAP}*` +
+  `^${PHONE_GAP}*(?:,\\d{1,2}(?!\\d)${PHONE_GAP}*)?` +
     '(?:zł(?:ot(?:y|e|ych|ego|emu|ym|ymi|ówk\\p{L}*|ówek))?|ZŁ(?:OT(?:Y|E|YCH|EGO|EMU|YM|YMI|ÓWK\\p{L}*|ÓWEK))?|' +
     'Zł(?:ot(?:y|e|ych))?|gr(?:osz\\p{L}*)?)(?!\\p{L})',
   'u',
@@ -653,9 +653,9 @@ function foreignPhoneCut(cc: string, rest: string, restAbs: number, str: string)
   return planned ?? any;
 }
 // Kotwica telefonu tuż przed numerem, w tym samym wierszu (te same kotwice i wypełniacze co w trybie
-// kotwicowym).
+// kotwicowym), z dopowiedzeniem, czyj to numer i gdzie („tel. syna w Irlandii:”).
 const RE_PHONE_ANCHOR_BEFORE = new RegExp(
-  String.raw`\b(?:${PHONE_ANCHOR})(?:\s+(?:${PHONE_KIND_WORD}|telefoniczn\w+|pod|numer\w*)|(?:[ \t]*[:.])?[ \t]+(?:nr(?:\.|(?!\.))|na))*[ \t:.=-]*\(?$`,
+  String.raw`\b(?:${PHONE_ANCHOR})(?:\s+(?:${PHONE_KIND_WORD}|telefoniczn\w+|pod|numer\w*)|[ \t]+(?:syna|córki|ojca|matki|żony|męża|brata|siostry|dziecka|rodzica|partner(?:a|ki)|opiekun(?:a|ki))|[ \t]+we?[ \t]+[a-ząćęłńóśźż]{3,}|(?:[ \t]*[:.])?[ \t]+(?:nr(?:\.|(?!\.))|na))*[ \t:.=-]*\(?$`,
   'i',
 );
 // Kotwica numeru osoby („mobile:”, „kom.”, „prywatny”) tuż przed numerem: numer osoby także wtedy,
@@ -692,54 +692,94 @@ const RE_SENTENCE_END = /[.;!?][ \t]+(?=[\p{Lu}„"(])/gu;
  * numerem.
  */
 function maskForeignPhones(ctx: RedactCtx): void {
-  ctx.text = ctx.text.replace(
+  // Wzorzec i strażniki czytają cień OCR numeru po prefiksie („+353 87 412 66O3”), a wynik składa się
+  // z oryginału: cień ma tę samą długość, więc przesunięcia się zgadzają. Bez cienia maska urywała się
+  // na pierwszej literze OCR i zostawiała ogon numeru („[TELEFON]O3”).
+  const orig = ctx.text;
+  const shadow = foreignOcrShadow(orig);
+  const parts: string[] = [];
+  let last = 0;
+  shadow.replace(
     RE_PHONE_FOREIGN,
     (m, open: string | undefined, head: string, rest: string, ext: string | undefined, offset: number, str: string) => {
-      const o = open ?? '';
-      const cc = head.replace(/\D/g, '').replace(/^00/, '');
-      const restAbs = offset + o.length + head.length;
-      const cut = foreignPhoneCut(cc, rest, restAbs, str);
-      if (!cut) return m;
-      // Zakres numerów wewnętrznych („0958/59”) idzie pod maskę razem z numerem, gdy numer kończy ogon.
-      const numRest = rest.slice(0, cut.len) + (cut.len === rest.length ? (ext ?? '') : '');
-      const tail = m.slice(o.length + head.length + numRest.length);
-      const after = str.slice(offset + m.length - tail.length, offset + m.length - tail.length + 16);
-      if (/^[.,]\d/.test(after)) return m;
-      if (RE_PHONE_AMOUNT_AFTER.test(after) || RE_PHONE_ZL_AFTER.test(after) || /^[ \t]*(?:%|°|proc)/.test(after)) return m;
-      const before = str.slice(Math.max(0, offset - 160), offset);
-      const line = before.slice(before.lastIndexOf('\n') + 1);
-      // Numer biura, centrali albo placówki („Biuro w Berlinie: +49 …”, „Ambasada RP w Londynie, tel.
-      // +44 …”) to kontakt instytucji, jawny jak numer urzędu w trybach krajowych. Tylko w tym samym
-      // zdaniu tuż przed numerem i bez osoby w nim: „out of the office … My colleague Ms Vogt (+49 …)”
-      // i „pani Vogt, która pracuje w biurze: +49 …” to numer osoby, tak jak numer po „mobile:”.
-      const near = line.slice(-60);
-      let sentenceStart = 0;
-      for (const s of near.matchAll(RE_SENTENCE_END)) sentenceStart = (s.index ?? 0) + s[0].length;
-      const sentence = near.slice(sentenceStart);
-      if (
-        RE_PHONE_FOREIGN_OFFICE_BEFORE.test(sentence) &&
-        !RE_PHONE_FOREIGN_PERSON_NEAR.test(sentence) &&
-        !RE_PHONE_PERSONAL_ANCHOR_BEFORE.test(line)
-      )
-        return m;
-      if (!RE_PHONE_ANCHOR_BEFORE.test(line)) {
-        if (!head.startsWith('+') || cut.digits < 10 || numRest.includes('.')) return m;
-        if (PHONE_FOREIGN_NSN[cc] && !cut.planned) return m;
-        if (!/\d\)?[ \t-]+\(?\d/.test(numRest)) return m;
-        // Kształt tysięcy na całej liczbie po plusie: „+12 345 678 901” dzieli się na kod „1” i resztę
-        // „2 345 678 901”, w której same trójki nie są widoczne.
-        if (/^\d{1,3}(?:[ \t]\d{3})+$/.test((head + numRest).replace(/^\+[ \t]?/, ''))) return m;
-        if (RE_PHONE_AMOUNT_BEFORE.test(line.slice(-16)) || /[|\t][ \t]*$/.test(line)) return m;
-        if (RE_PHONE_FOREIGN_FINANCE_BEFORE.test(line.slice(-30))) return m;
-        if (RE_PHONE_FOREIGN_TZ_BEFORE.test(line) || RE_PHONE_FOREIGN_ID_BEFORE.test(line)) return m;
-        if (precededByLegalRef(str, offset) || precededByNonPhoneLabel(str, offset)) return m;
-        if (RE_PHONE_FOREIGN_GEO.test(line.slice(-40)) || RE_PHONE_FOREIGN_GEO.test(after)) return m;
-      } else if (head.startsWith('00') && precededByLegalRef(str, offset + o.length)) return m;
-      ctx.bump('TELEFON');
-      const num = head + numRest;
-      return (o && countOf(num, ')') > countOf(num, '(') ? '' : o) + ctx.M.TELEFON + tail;
+      const hit = foreignPhoneAt(ctx, m, open, head, rest, ext, offset, str);
+      const end = offset + m.length;
+      parts.push(orig.slice(last, offset), hit ? hit[0] + orig.slice(end - hit[1], end) : orig.slice(offset, end));
+      last = offset + m.length;
+      return m;
     },
   );
+  parts.push(orig.slice(last));
+  ctx.text = parts.join('');
+}
+/**
+ * Cień OCR ciągu cyfr zaraz po plusie kraju („+353 87 412 66O3”, „+353 87 214 663O”): O/o jako „0”
+ * i l jako „1” tylko w takim ciągu i tylko przy liczbie liter nie większej niż cyfr. Reszta tekstu
+ * zostaje znak w znak.
+ */
+const RE_FOREIGN_OCR_RUN = new RegExp(String.raw`(?<=\+[ \t]?)${RE_OCR_DIGIT_CLUSTER.source}`, 'gu');
+function foreignOcrShadow(text: string): string {
+  if (!text.includes('+') || !RE_HAS_OCR_DIGIT.test(text)) return text;
+  return text.replace(RE_FOREIGN_OCR_RUN, (run: string, series: string | undefined) => {
+    if (series || !RE_HAS_OCR_DIGIT.test(run)) return run;
+    const { ocr, digits } = ocrCounts(run);
+    return ocr > 0 && ocr <= digits ? ocrDigits(run) : run;
+  });
+}
+/** Maska numeru zagranicznego w dopasowaniu na cieniu i długość ogona za numerem albo `null`, gdy numer zostaje jawny. */
+function foreignPhoneAt(
+  ctx: RedactCtx,
+  m: string,
+  open: string | undefined,
+  head: string,
+  rest: string,
+  ext: string | undefined,
+  offset: number,
+  str: string,
+): [lead: string, tailLen: number] | null {
+  const o = open ?? '';
+  const cc = head.replace(/\D/g, '').replace(/^00/, '');
+  const restAbs = offset + o.length + head.length;
+  const cut = foreignPhoneCut(cc, rest, restAbs, str);
+  if (!cut) return null;
+  // Zakres numerów wewnętrznych („0958/59”) idzie pod maskę razem z numerem, gdy numer kończy ogon.
+  const numRest = rest.slice(0, cut.len) + (cut.len === rest.length ? (ext ?? '') : '');
+  const tail = m.slice(o.length + head.length + numRest.length);
+  const after = str.slice(offset + m.length - tail.length, offset + m.length - tail.length + 16);
+  if (/^[.,]\d/.test(after)) return null;
+  if (RE_PHONE_AMOUNT_AFTER.test(after) || RE_PHONE_ZL_AFTER.test(after) || /^[ \t]*(?:%|°|proc)/.test(after)) return null;
+  const before = str.slice(Math.max(0, offset - 160), offset);
+  const line = before.slice(before.lastIndexOf('\n') + 1);
+  // Numer biura, centrali albo placówki („Biuro w Berlinie: +49 …”, „Ambasada RP w Londynie, tel.
+  // +44 …”) to kontakt instytucji, jawny jak numer urzędu w trybach krajowych. Tylko w tym samym
+  // zdaniu tuż przed numerem i bez osoby w nim: „out of the office … My colleague Ms Vogt (+49 …)”
+  // i „pani Vogt, która pracuje w biurze: +49 …” to numer osoby, tak jak numer po „mobile:”.
+  const near = line.slice(-60);
+  let sentenceStart = 0;
+  for (const s of near.matchAll(RE_SENTENCE_END)) sentenceStart = (s.index ?? 0) + s[0].length;
+  const sentence = near.slice(sentenceStart);
+  if (
+    RE_PHONE_FOREIGN_OFFICE_BEFORE.test(sentence) &&
+    !RE_PHONE_FOREIGN_PERSON_NEAR.test(sentence) &&
+    !RE_PHONE_PERSONAL_ANCHOR_BEFORE.test(line)
+  )
+    return null;
+  if (!RE_PHONE_ANCHOR_BEFORE.test(line)) {
+    if (!head.startsWith('+') || cut.digits < 10 || numRest.includes('.')) return null;
+    if (PHONE_FOREIGN_NSN[cc] && !cut.planned) return null;
+    if (!/\d\)?[ \t-]+\(?\d/.test(numRest)) return null;
+    // Kształt tysięcy na całej liczbie po plusie: „+12 345 678 901” dzieli się na kod „1” i resztę
+    // „2 345 678 901”, w której same trójki nie są widoczne.
+    if (/^\d{1,3}(?:[ \t]\d{3})+$/.test((head + numRest).replace(/^\+[ \t]?/, ''))) return null;
+    if (RE_PHONE_AMOUNT_BEFORE.test(line.slice(-16)) || /[|\t][ \t]*$/.test(line)) return null;
+    if (RE_PHONE_FOREIGN_FINANCE_BEFORE.test(line.slice(-30))) return null;
+    if (RE_PHONE_FOREIGN_TZ_BEFORE.test(line) || RE_PHONE_FOREIGN_ID_BEFORE.test(line)) return null;
+    if (precededByLegalRef(str, offset) || precededByNonPhoneLabel(str, offset)) return null;
+    if (RE_PHONE_FOREIGN_GEO.test(line.slice(-40)) || RE_PHONE_FOREIGN_GEO.test(after)) return null;
+  } else if (head.startsWith('00') && precededByLegalRef(str, offset + o.length)) return null;
+  ctx.bump('TELEFON');
+  const num = head + numRest;
+  return [(o && countOf(num, ')') > countOf(num, '(') ? '' : o) + ctx.M.TELEFON, tail.length];
 }
 /** Numer krajowy z cyframi telefonu (bez „48”, „0048” i zera), do porównania wystąpień. */
 const nationalDigits = (d: string): string => (d.length > 9 ? d.slice(-9) : d);
@@ -791,7 +831,10 @@ export function passPhone(ctx: RedactCtx): void {
     // zostaje, gdy numer domyka go dopiero za segmentem.
     const base = offset + kw.length + sep.length;
     const out = nums.replace(RE_PHONE_SEGMENT, (seg: string, segOff: number) => {
-      const lead = seg.match(/^[\s.]*/)?.[0] ?? '';
+      let lead = seg.match(/^[\s.]*/)?.[0] ?? '';
+      // Nawias zamykający dopisek przy kotwicy („Tel. (kom.) 601…”) zostaje przed maską.
+      const close = /^\)[ \t]*/.exec(seg.slice(lead.length));
+      if (close && countOf(seg, ')') > countOf(seg, '(')) lead += close[0];
       const start = base + segOff + lead.length;
       if (officePhone(str, start, base + segOff + seg.length, seg.slice(lead.length))) return `${lead}${protectSpan(ctx, seg.slice(lead.length))}`;
       ctx.bump('TELEFON');

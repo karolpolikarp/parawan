@@ -107,13 +107,13 @@ const RE_DATIVE_PLURAL_BEFORE = /(?:(?<!\p{L})\p{Ll}{3,}om|(?:^|[.!?\n][ \t]*)\p
 const RE_GENERIC_SG_BEFORE = /(?<!\p{L})(?:osoba|osobie|osobę|osobą|rodzina|rodzinie|rodzinę|rodziną)[ \t]+$/iu;
 const RE_RESIDENCE_PARTICIPLE_SG = /^(?:[Zz]a)?[Mm]ieszk(?:uj|aj)ąc(?:a|ej|ą|y|e|ego|emu|ym)(?![\p{L}])/u;
 const RE_GENERIC_PREDICATE_AFTER =
-  /^[ \t]*,?[ \t]*(?:(?:nie|też|także|również|zawsze|jedynie|tylko)[ \t]+)?(?:może|mogą|można|musi|muszą|należy|powinien|powinna|powinno|powinni|powinny|ma[ \t]+prawo|mają[ \t]+prawo|otrzyma|otrzymają|otrzymuje|otrzymują|przysługuje|przysługują|zapłaci|zapłacą|płaci|płacą|skorzysta|skorzystają|korzysta|korzystają|uzyska|uzyskają|będzie|będą|jest[ \t]+uprawnion\p{L}*|jest[ \t]+zobowiązan\p{L}*|są[ \t]+uprawnieni|są[ \t]+zobowiązani)(?!\p{L})/u;
+  /^[ \t]*(?:,[ \t]*)?(?:(?:nie|też|także|również|zawsze|jedynie|tylko)[ \t]+)?(?:może|mogą|można|musi|muszą|należy|powinien|powinna|powinno|powinni|powinny|ma[ \t]+prawo|mają[ \t]+prawo|otrzyma|otrzymają|otrzymuje|otrzymują|przysługuje|przysługują|zapłaci|zapłacą|płaci|płacą|skorzysta|skorzystają|korzysta|korzystają|uzyska|uzyskają|będzie|będą|jest[ \t]+uprawnion\p{L}*|jest[ \t]+zobowiązan\p{L}*|są[ \t]+uprawnieni|są[ \t]+zobowiązani)(?!\p{L})/u;
 // Imiesłów przysłówkowy przed zdaniem bezosobowym („Mieszkając w Krakowie, można korzystać z karty")
 // to porada. Z orzeczeniem osobowym („…, często bywał w teatrze") dotyczy osoby z pisma.
 const RE_RESIDENCE_ADVERBIAL = /^(?:Zam|M)ieszk(?:uj|aj)ąc(?![\p{L}])/u;
 const RE_IMPERSONAL_AFTER =
-  /^[ \t]*,?[ \t]*(?:(?:nie|też|także|również|łatwiej|łatwo|taniej|szybciej|zawsze)[ \t]+)?(?:można|warto|należy|trzeba|wystarczy|da[ \t]+się|opłaca[ \t]+się)(?!\p{L})/u;
-const RE_STREET_ADDR_AFTER_CITY = new RegExp(String.raw`^[ \t]*,?[ \t]*(?:przy[ \t]+)?${ADR_MASK_SRC}`);
+  /^[ \t]*(?:,[ \t]*)?(?:(?:nie|też|także|również|łatwiej|łatwo|taniej|szybciej|zawsze)[ \t]+)?(?:można|warto|należy|trzeba|wystarczy|da[ \t]+się|opłaca[ \t]+się)(?!\p{L})/u;
+const RE_STREET_ADDR_AFTER_CITY = new RegExp(String.raw`^[ \t]*(?:,[ \t]*)?(?:przy[ \t]+)?${ADR_MASK_SRC}`);
 const RE_POPULATION_AFTER =
   /^[ \t]+(?:(?:ok\.|około|ponad|blisko|niemal|prawie|przeszło|już|aż)[ \t]+)?\d[\d  .,]{0,12}(?:[ \t]*(?:tys\.|tysięcy|tys|mln|milion\p{L}*))?[ \t]+(?:osób|osoby|mieszkańców|ludzi|rodzin|obywateli|dzieci|uczniów|studentów|cudzoziemców)(?!\p{L})/u;
 /**
@@ -374,7 +374,7 @@ function maskCityAfterPostalCode(ctx: RedactCtx): void {
 // Miejscowość wersalikami po kodzie („26-900 KOZIENICE"). Wersalikami pisze się też skróty
 // („Partia 11-222 ZUS"), więc tylko słownik albo blok adresowy (kod tuż po [ADRES]), bez stoplisty
 // i bez dwukropka za nazwą („POCZTA: WARSZAWA"). Surowy kod (odrzucony przez passPostal): tylko słownik.
-const RE_ADR_BEFORE_POSTAL = new RegExp(`${ADR_MASK_SRC}[ \\t]*[,/;]?[ \\t]*(?:\\r?\\n[ \\t]*)?$`);
+const RE_ADR_BEFORE_POSTAL = new RegExp(`${ADR_MASK_SRC}[ \\t]*(?:[,/;][ \\t]*)?(?:\\r?\\n[ \\t]*)?$`);
 const RE_CAPS_CITY_AFTER_POSTAL = new RegExp(
   `(${KOD_MASK_SRC}|(?<![\\d-])\\d{2}-\\d{3})([ \\t]+)(${CAPS_CITY_TOK})((?:[ \\t]+(?:(?:NAD|POD)[ \\t]+)?${CAPS_CITY_TOK}){0,2})`,
   'g',
@@ -518,14 +518,14 @@ const RE_CITY_AFTER_BIRTH = new RegExp(
   // jedno łamanie wiersza po dacie tylko przed małym „w/we" („ur. [DATA] r.⏎w Sosnowcu"); „r.⏎W …"
   // zaczyna nowe zdanie. Forma osobowa („urodziłam się [DATA] w Łodzi") jak w passBirthDate.
   `\\b((?:[Uu]r\\.|[Uu]rodzon[a-ząę]+|[Uu]rodzi(?:ł(?:a|am|em|aś|eś|o|y|i)?|liśmy|łyśmy)[ \\t]+się)[ \\t]+(?:(?:dnia|w[ \\t]+dniu)[ \\t]+)?` +
-    `(?:${DUR_MASK_SRC}[ \\t]*r?\\.?,?(?:[ \\t]*\\r?\\n[ \\t]*(?=we?[ \\t])|[ \\t]*))?[Ww]e?[ \\t]+)` +
+    `(?:${DUR_MASK_SRC}(?:[ \\t]*(?=[r.,])r?\\.?,?)?(?:[ \\t]*\\r?\\n[ \\t]*(?=we?[ \\t])|[ \\t]*))?[Ww]e?[ \\t]+)` +
     `(${CITY_RUN})${CITY_END}`,
   'g',
 );
 // Etykieta łączona „Data i miejsce urodzenia:", miasto przed datą albo za nią („…: 12.04.1985,
 // Kielce"). Tylko słownik: „Data i miejsce urodzenia Kandydata podaje się w CV" nie daje maski.
 const RE_CITY_AFTER_BIRTH_COMBO = new RegExp(
-  `\\b(${BIRTH_COMBO}[ \\t]*:?\\s*(?:${DUR_MASK_SRC}[ \\t]*(?:r\\.)?(?:[ \\t]*,[ \\t]*|[ \\t]+)(?:[Ww]e?[ \\t]+)?)?)` +
+  `\\b(${BIRTH_COMBO}(?:[ \\t]*:)?\\s*(?:${DUR_MASK_SRC}(?:[ \\t]*r\\.)?(?:[ \\t]*,[ \\t]*|[ \\t]+)(?:[Ww]e?[ \\t]+)?)?)` +
     `(${CITY_RUN})(?=[ \\t.,;:?!)(\\r\\n]|$)`,
   'g',
 );

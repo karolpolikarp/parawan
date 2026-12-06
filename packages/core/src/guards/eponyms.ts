@@ -39,7 +39,7 @@ export const NON_PERSON_CONTEXT = new Set<string>([
   ...'powiat powiatu powiecie powiatem gmina gminy gminie gminą województwo województwa województwie'.split(/\s+/),
 ]);
 const RE_ADMIN_LABEL_END = new RegExp(
-  String.raw`(?:powiat\w*|gmin[aęyą]|województw[oaeu]m?|dzielnic[aęy])[ \t]*:?[ \t]*(?:\n|\\[${JSON_ESC_PUA}])?[ \t]*$`,
+  String.raw`(?:powiat\w*|gmin[aęyą]|województw[oaeu]m?|dzielnic[aęy])[ \t]*(?::[ \t]*)?(?:(?:\n|\\[${JSON_ESC_PUA}])[ \t]*)?$`,
   'i',
 );
 /**

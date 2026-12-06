@@ -27,7 +27,7 @@ const RE_BIRTH_HYPOTHETICAL =
 // Podmiot ogólny tuż przed czasownikiem („Osoba, która urodziła się …”, „kto”, „nikt”) i rzeczownik
 // ogólny z „, który” w regule. Bez ról z decyzji: wnioskodawca, który urodził się …, to strona.
 const RE_BIRTH_GENERIC_SUBJECT =
-  /(?:^|[^\p{L}])(?:(?:osoba|każdy|każda|ten|ta)[ \t]*,?[ \t]*(?:któr[ay]|kto)|(?:uczeń|uczennica|senior|seniorka|mieszkaniec|mieszkanka|kandydat|kandydatka)[ \t]*,[ \t]*któr[ay]|kto|ktokolwiek|nikt)[ \t]*(?:nie[ \t]+)?$/iu;
+  /(?:^|[^\p{L}])(?:(?:osoba|każdy|każda|ten|ta)[ \t]*(?:,[ \t]*)?(?:któr[ay]|kto)|(?:uczeń|uczennica|senior|seniorka|mieszkaniec|mieszkanka|kandydat|kandydatka)[ \t]*,[ \t]*któr[ay]|kto|ktokolwiek|nikt)[ \t]*(?:nie[ \t]+)?$/iu;
 /** `kw` zaczyna się od „urodzi” (sprawdzają to obaj wołający), `before` to tekst przed kotwicą. */
 export function birthVerbAboutPerson(kw: string, before: string): boolean {
   if (RE_BIRTH_VERB_SELF.test(kw)) return true;

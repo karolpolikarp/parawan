@@ -2,10 +2,11 @@
 import { foldAscii, isConfirmedSurname, normalizeSurnameKey } from '../surnames.js';
 import { type RedactCtx } from '../context.js';
 import { FORM_FIELDS, FORM_LABEL_WORDS, type FormField, formLabelOf, isFormLabelLine, isValidFormValue, RE_DATE_VALUE, RE_PROPER_WORDS, RE_STATE_TREASURY_VALUE, stripFormPrefix, TAB_ROLE_LABELS } from '../dict/forms.js';
-import { NEXT_LINE_HEADER_WORDS, TAB_HEADER_WORDS } from '../dict/headers.js';
+import { NEXT_LINE_HEADER_WORDS, TABLE_GENERIC_HEADERS, TAB_HEADER_WORDS } from '../dict/headers.js';
 import { isFirstNameLike, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { lowercaseNameLooksLikePerson, RE_VALUE_TITLE_OR_INITIAL } from '../guards/person-values.js';
 import { LEGAL_ENTITY_WORDS, ROLE_WORDS } from '../guards/roles.js';
+import { normStructKey, STRUCT_KEYS } from '../struct-keys.js';
 import { escapeRe } from '../util.js';
 
 // Wyraz z wielkiej litery sam po tytule („Pani Nguyen") wskazuje, który wyraz wartości z nierozpoznanym
@@ -448,6 +449,64 @@ function pushLabelValueRow(ctx: RedactCtx, rows: FormRows, srcLines: string[], l
   rows.groups.push({ n: units.length, seps: unitSeps });
   return true;
 }
+/** Komórki wiersza rozdzielone co najmniej dwiema spacjami albo TAB-em (zakresy bez odstępów na brzegach). */
+function alignedCells(line: string): { start: number; end: number }[] {
+  const cells: { start: number; end: number }[] = [];
+  let start = line.length - line.trimStart().length;
+  const re = / {2,}|\t/g;
+  re.lastIndex = start;
+  for (let m = re.exec(line); m; m = re.exec(line)) {
+    if (m.index + m[0].length >= line.length) break;
+    cells.push({ start, end: m.index });
+    start = m.index + m[0].length;
+  }
+  const end = line.trimEnd().length;
+  if (end > start) cells.push({ start, end });
+  return cells;
+}
+// Komórka, która jest nazwą pola albo nagłówkiem kolumny, a nie wartością („Data ur.”, „Telefon”, „Uwagi”).
+const isFieldNameCell = (c: string): boolean => {
+  const t = c.trim();
+  const l = t.toLowerCase();
+  return isFormLabelLine(t) || isTabLabelCell(t) || STRUCT_KEYS.has(normStructKey(t)) || TABLE_GENERIC_HEADERS.has(l) || TAB_HEADER_WORDS.has(l);
+};
+const bareFieldOf = (cell: string): FormField | undefined => FORM_FIELDS.find((f) => f.re.test(cell.trim()));
+/**
+ * Pole formularza bez dwukropka w wierszu wyrównanym spacjami albo TAB-em („Imiona rodziców        Zenon,
+ * Jadwiga”, kopia druku z PDF-a): dwie komórki, etykieta pola i wartość, czytane jak „etykieta:
+ * wartość”. Zwraca początek wartości albo 0. Nie, gdy wartość to inna nazwa pola albo nagłówek
+ * kolumny („Imię i nazwisko    Telefon” to nagłówek tabeli) i gdy wiersz
+ * niżej ma tyle samo komórek, a nie zaczyna się etykietą pola (wiersz danych pod nagłówkiem tabeli).
+ * Wartość osoby musi mieć wyraz ze słownika imion albo nazwisk, chyba że sąsiedni wiersz to też pole
+ * bez dwukropka (blok formularza).
+ */
+function bareFieldValueAt(srcLines: string[], li: number): number {
+  const ln = srcLines[li];
+  if (!/\S(?: {2}|\t)/.test(ln)) return 0;
+  const cells = alignedCells(ln);
+  if (cells.length !== 2) return 0;
+  const field = bareFieldOf(ln.slice(cells[0].start, cells[0].end));
+  if (!field) return 0;
+  const values = cells.slice(1).map((c) => ln.slice(c.start, c.end));
+  if (values.some(isFieldNameCell)) return 0;
+  const below = srcLines[li + 1];
+  if (below?.trim()) {
+    const bc = alignedCells(below);
+    if (bc.length === cells.length && !bareFieldOf(below.slice(bc[0].start, bc[0].end))) return 0;
+  }
+  if (field.kind === 'name') {
+    const words = values.join(' ').split(/[ \t,]+/).filter(Boolean);
+    const known = words.some((w) => isFirstNameLike(w) || w.split('-').some((p) => isConfirmedSurname(p)));
+    const neighbour = (j: number): boolean => {
+      const s = srcLines[j];
+      if (!s?.trim()) return false;
+      const c = alignedCells(s);
+      return c.length >= 2 && !!bareFieldOf(s.slice(c[0].start, c[0].end));
+    };
+    if (!known && !neighbour(li - 1) && !neighbour(li + 1)) return 0;
+  }
+  return cells[1].start;
+}
 function splitFormRows(ctx: RedactCtx): FormRows {
   const rows: FormRows = {
     lines: [],
@@ -464,6 +523,8 @@ function splitFormRows(ctx: RedactCtx): FormRows {
       const cells = parts.filter((_p, k) => k % 2 === 0);
       if (pushColonCellRow(ctx, rows, parts, cells) || pushLabelValueRow(ctx, rows, srcLines, li, parts, cells)) continue;
     }
+    const bareAt = bareFieldValueAt(srcLines, li);
+    if (bareAt) rows.bareLabel.set(rows.lines.length, bareAt);
     rows.lines.push(ln);
     rows.groups.push({ n: 1, seps: [] });
   }
@@ -634,14 +695,19 @@ function maskNextLineValue(ctx: RedactCtx, rows: FormRows, masks: FormMaskers, i
     ({ lead, core, tail } = g);
   }
   const mask = masks.maskFor(field, core);
-  lines[j] = lines[j].replace(/^(\s*)[\s\S]*?(\s*)$/, (_m, a: string, b: string) => `${a}${lead}${mask}${tail}${b}`);
+  // Odstępy wokół wartości zostają. Przez trimStart/trimEnd (ten sam zbiór znaków co \s), bo
+  // wzorzec z dwoma \s* wokół środka cofał się kwadratowo po długich odstępach.
+  const line = lines[j];
+  const a = line.slice(0, line.length - line.trimStart().length);
+  const b = a.length === line.length ? '' : line.slice(line.trimEnd().length);
+  lines[j] = `${a}${lead}${mask}${tail}${b}`;
   ctx.bump(field.type);
 }
 function maskFormLine(ctx: RedactCtx, rows: FormRows, masks: FormMaskers, i: number): void {
   const { lines } = rows;
   // komórka „etykieta bez dwukropka⇥wartość" czytana jak „etykieta: wartość"
   const bareAt = rows.bareLabel.get(i);
-  const bare = bareAt ? `${lines[i].slice(0, bareAt).trim()}: ${lines[i].slice(bareAt)}` : stripFormPrefix(lines[i]);
+  const bare = bareAt ? `${lines[i].slice(0, bareAt).trim()}: ${lines[i].slice(bareAt).trimEnd()}` : stripFormPrefix(lines[i]);
   const label = formLabelOf(bare);
   const field = FORM_FIELDS.find((f) => f.re.test(label));
   if (!field && rows.tabCell.has(i) && ctx.on('IMIE')) {

@@ -385,6 +385,60 @@ const RE_TITLE_COMMON_SHAPE = new RegExp(
     '(?:yjn|aln|iczn|ajn|ywn|eczn|ow)(?:y|a|e|ego|ej|ą|ym|ych))$|^honoris$',
   'u',
 );
+// Kontekst wymagań i kwalifikacji („Wymagane wykształcenie: mgr Ochrony Środowiska lub inż. Transportu”,
+// „kierunek: mgr Stosunków Międzynarodowych”): po tytule stoi nazwa kierunku studiów, nie osoba. Słowo
+// kotwicy w tym samym zdaniu przed tytułem (granica zdania to „;”, nowa linia albo kropka po wyrazie
+// dłuższym niż skrót tytułu, więc „inż.”, „mgr.”, „hab.” jej nie zamykają), a między kotwicą i tytułem
+// tylko wyliczenie kierunków i słowa opisu wykształcenia. Czasownik („Kwalifikacje ocenił mgr Kłos”,
+// „Wymagane dokumenty złożył mgr Lipa”) przerywa kontekst: dalej stoi osoba.
+const RE_FIELD_CONTEXT =
+  /(?<!\p{L})(?:wykształceni\p{L}*|kierun(?:ek|ku|ki|kach|kiem)|specjalnoś\p{L}*|specjalizacj\p{L}*|kwalifikacj\p{L}*|wymagan(?:e|ia|ie|y|ych|ym)|absolwent\p{L}*)(?!\p{L})/giu;
+// „tytuł/stopień (zawodowy|naukowy) mgr …” tuż przed tytułem: dalej nazwa tytułu, nie nazwisko.
+const RE_DEGREE_NOUN_BEFORE = /(?<!\p{L})(?:tytuł\p{L}{0,3}|stop(?:ień|nia|niem|niu))(?:[ \t]+(?:zawodow|naukow)\p{L}{1,3})?[ \t]{1,8}$/iu;
+const RE_SENTENCE_BOUND = /(?:[\p{L}\d]{5,}[.!?]|[;\n])/gu;
+// Wyraz dozwolony między kotwicą a tytułem: nazwa z wielkiej litery (inny kierunek z wyliczenia), skrót
+// tytułu albo słowo opisu wykształcenia.
+const RE_FIELD_GAP_WORD = new RegExp(
+  '^(?:\\p{Lu}\\p{L}*|mgr|inż|dr|lic|prof|hab|wyższ\\p{L}*|magistersk\\p{L}*|inżyniersk\\p{L}*|licencjack\\p{L}*|' +
+    'kierunkow\\p{L}*|zawodow\\p{L}*|naukow\\p{L}*|techniczn\\p{L}*|ekonomiczn\\p{L}*|prawnicz\\p{L}*|pokrewn\\p{L}*|' +
+    'minimum|min|co|najmniej|lub|i|oraz|albo|bądź|np|m\\.in|tj|posiada\\p{L}*|na|w|z|ze|o|po|zakresie|kierun(?:ek|ku|kach)|' +
+    'specjalności|studi\\p{L}*|tytuł\\p{L}*|stopień|stopniem|ukończon\\p{L}*|mile|widzian\\p{L}*|preferowan\\p{L}*|wymagan\\p{L}*|kandydat\\p{L}*)$',
+  'u',
+);
+// Po nazwie kierunku stoi koniec wyliczenia, spójnik albo dalsza część nazwy; po nazwisku zwykle
+// czasownik („Specjalność: mgr Lipa prowadzi zajęcia”).
+const RE_FIELD_AFTER = /^(?:[ \t]*(?:[.,;:)/\n–-]|$)|[ \t]{1,8}(?:\p{Lu}|(?:lub|i|oraz|albo|bądź|ze?|w|na|o|wraz)(?!\p{L})))/u;
+/** Czy tytuł stoi w wyliczeniu wymaganego wykształcenia albo po „tytuł”/„stopień” (dalej kierunek studiów). */
+// Nazwa kierunku po tytule stoi w dopełniaczu („mgr Ekonomii”, „inż. Transportu”, „mgr Finansów”, „mgr
+// Ochrony Środowiska”, „mgr Prawa”, „mgr Zarządzania”, „dr Nauk”). Mianownik rzeczownika pospolitego
+// („mgr Pszczoła”, „mgr Lipa”, „dr Kos”, „mgr Kruk”) to nazwisko, także w zdaniu o kwalifikacjach.
+// Końcówka -i tylko w dopełniaczu rzeczowników na -ia, -ja, -ka, -ga („Ekonomii”, „Administracji”,
+// „Pedagogiki”), a -y tylko w znanych nazwach: „-y” to też mianownik nazwiska przymiotnikowego („dr Siwy”,
+// „mgr Biały”), a „-ni”, „-y” dopełniacz nazwiska-rzeczownika („mgr Kani”, „mgr Sowy”, „mgr Kozy”).
+// Sam wyraz na -ki tylko po -y/-i („Pedagogiki”, „Informatyki”): -ki, -gi, -cia, -ego, -ej, -ych to też
+// dopełniacz częstych nazwisk („Kwalifikacje mgr Sroki”, „mgr Rybki”, „inż. Kmiecia”, „mgr Czarnego”,
+// „mgr Cichej”), więc liczą się tylko w nazwie wielowyrazowej („mgr Gospodarki Przestrzennej”).
+// Końcówka -nia tylko jako dopełniacz rzeczownika odczasownikowego na -anie/-enie z co najmniej
+// czterema literami przed nią („Zarządzania”, „Żywienia”): mianownik nazwiska („mgr Wiśnia”,
+// „mgr Kania”, „inż. Sarnia”) to osoba.
+const RE_FIELD_NAME_SHAPE =
+  /^(?:\p{Lu}\p{L}*(?:ii|ji|[yi]ki|ści|ów|u|ctwa|stwa)|\p{Lu}\p{L}{3,}[ae]nia|Ochrony|Kultury|Architektury|Medycyny|Pracy|Prawa|Nauk)$/u;
+const RE_FIELD_NAME_SHAPE_MULTI = /^\p{Lu}\p{L}*(?:ki|gi|cia|ego|ej|ych)$/u;
+const RE_NEXT_CAP_WORD = /^[ \t]{1,8}\p{Lu}\p{Ll}/u;
+function inFieldOfStudyContext(t: string, offset: number, end: number, w: string): boolean {
+  if (!RE_FIELD_AFTER.test(t.slice(end, end + 12))) return false;
+  const before = t.slice(Math.max(0, offset - 160), offset);
+  if (RE_DEGREE_NOUN_BEFORE.test(before)) return true;
+  if (!RE_FIELD_NAME_SHAPE.test(w) && !(RE_FIELD_NAME_SHAPE_MULTI.test(w) && RE_NEXT_CAP_WORD.test(t.slice(end, end + 12)))) return false;
+  let start = 0;
+  for (const mb of before.matchAll(RE_SENTENCE_BOUND)) start = (mb.index ?? 0) + mb[0].length;
+  const seg = before.slice(start);
+  let gapStart = -1;
+  for (const ma of seg.matchAll(RE_FIELD_CONTEXT)) gapStart = (ma.index ?? 0) + ma[0].length;
+  if (gapStart < 0) return false;
+  const words = seg.slice(gapStart).split(/[\s:,()/–-]+/u);
+  return words.every((x) => x === '' || RE_FIELD_GAP_WORD.test(x.replace(/\.+$/u, '')));
+}
 // „zob. p. Uwagi”, „w p. Inne”: „p.” to punkt, gdy przed nim stoi odsyłacz albo przyimek miejsca.
 const RE_POINT_P_BEFORE = /(?<!\p{L})(?:[Zz]ob|[Pp]atrz|[Pp]or|[Ww]g|[Ww]edług|lit\.?[ \t]*\p{Ll}|tj|tzn|[Ww]e?)\.?[ \t]*$/u;
 const lowerWordsMemo = new WeakMap<RedactCtx, Set<string>>();
@@ -424,6 +478,9 @@ export function passPersonTitleAnchor(ctx: RedactCtx): void {
       RE_TITLE_WIFE_FORM.test(w) ||
       /^\p{Lu}\p{Ll}+-\p{Lu}\p{Ll}+$/u.test(w);
     if (!shaped && RE_TITLE_COMMON_SHAPE.test(wl)) return m;
+    // kierunek studiów w ogłoszeniu albo wymaganiach („mgr Finansów i Rachunkowości”); nazwisko
+    // o kształcie nazwiska, z inicjałem albo imię dalej są osobą także w takim zdaniu
+    if (!shaped && !ini && !head.startsWith('p') && !isFirstNameLike(w) && inFieldOfStudyContext(t, offset, offset + m.length, w)) return m;
     // Gołe „p.” bez inicjału bywa punktem dokumentu („zgodnie z p. Harmonogram realizacji”, „p. Uwagi
     // końcowe”) albo grzecznościowym zawodem („p. Sprzątaczka”): osobą jest tylko wyraz o kształcie
     // nazwiska albo imię („p. Iza”).

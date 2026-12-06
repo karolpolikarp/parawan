@@ -352,3 +352,118 @@ test('OCR: wiele numerów z literą OCR w jednym wierszu i w wielu wierszach: cz
   const [s1, s4] = bestTimes(time, spaced(2000), spaced(8000), 6);
   expect(s4 / s1).toBeLessThan(6);
 }, LIMIT_TESTU_CZASU);
+
+test('OCR: wiersze z wieloma numerami z literą O/l kosztują kilka razy tyle co ten sam tekst cyframi, nie kilkadziesiąt', () => {
+  const time = (s: string): number => {
+    const t0 = performance.now();
+    redactPII(s);
+    return performance.now() - t0;
+  };
+  // Litera OCR w różnych miejscach numeru; ten sam tekst cyframi (`z` = false) to punkt odniesienia.
+  const ocr = (d: string, i: number, z: boolean): string =>
+    z ? [...d].map((c, j) => ((i + j) % 3 === 0 && c === '0' ? 'O' : (i + j) % 3 === 1 && c === '1' ? 'l' : c)).join('') : d;
+  const tel = (i: number, z: boolean): string => ocr(`60${i % 10} ${100 + (i % 900)} ${400 + (i % 500)}`, i, z);
+  const wiersze = {
+    // dziesięć telefonów w wierszu
+    telefony: (n: number, z: boolean): string =>
+      Array.from({ length: n }, (_, w) => Array.from({ length: 10 }, (_, j) => `tel. ${tel(w * 10 + j, z)}`).join(', ')).join('\n'),
+    // PESEL, NIP i trzy telefony w każdym wierszu
+    pesel: (n: number, z: boolean): string =>
+      Array.from({ length: n * 2 }, (_, i) => `${i + 1}. PESEL ${ocr('44051401359', i, z)}, NIP ${ocr('5260250274', i, z)}, tel. ${tel(i, z)}, ${tel(i + 1, z)}, ${tel(i + 2, z)}`).join('\n'),
+  };
+  for (const [nazwa, gen] of Object.entries(wiersze)) {
+    const zLitera = gen(40, true);
+    const cyframi = gen(40, false);
+    expect(zLitera, nazwa).not.toBe(cyframi);
+    // wynik jak przy zapisie cyframi: każdy numer zakryty
+    expect(redactPII(zLitera).redacted, nazwa).toBe(redactPII(cyframi).redacted);
+    // przed grupowaniem ciągów wiersza stosunek wynosił ok. 20, po nim 3–6
+    const [c, o] = bestTimes(time, cyframi, zLitera, 10);
+    expect(o / c, nazwa).toBeLessThan(10);
+  }
+}, LIMIT_TESTU_CZASU);
+
+test('telefon z kodem kraju i literą OCR w numerze: maska na całym zapisie, bez ogona', () => {
+  masked([
+    ['Kontakt: tel. +353 87 412 66O3 w godzinach pracy.', `Kontakt: tel. ${T} w godzinach pracy.`],
+    ['Proszę dzwonić pod numerem +353 87 214 663O.', `Proszę dzwonić pod numerem ${T}.`],
+    ['tel. +44 2O 7946 0958', `tel. ${T}`],
+    ['tel. +49 l512 3456789, potem e-mail.', `tel. ${T}, potem e-mail.`],
+  ]);
+  keep([
+    // bez plusa kraju cień nie powstaje, a bez kotwicy i sumy ciąg z literą zostaje jak dotąd
+    'Kod błędu drukarki: 5O1 2l3 4O5',
+    // więcej liter niż cyfr to nie numer
+    'Wynik: +44 OOl',
+  ]);
+});
+
+test('prawo jazdy: mała litera kategorii po „kat.” z kotwicą „nr” nie odbiera numerowi maski', () => {
+  masked([
+    ['prawo jazdy kat. b nr 04567/09/1234', `prawo jazdy kat. b nr ${PJ}`],
+    ['Kierowca Jan Nowak, prawo jazdy kat. b nr 04567/09/1234, wydane przez Starostę.', `Kierowca [IMIĘ I NAZWISKO], prawo jazdy kat. b nr ${PJ}, wydane przez Starostę.`],
+    ['prawo jazdy kategorii b, c nr 01234/15/1432', `prawo jazdy kategorii b, c nr ${PJ}`],
+  ]);
+  keep([
+    // bez „kat.” albo bez „nr” mała litera dalej jest wyrazem zdania albo rok jest datą uprawnienia
+    'prawo jazdy b 2015',
+    'Kierowcy odebrano prawo jazdy, a 2019 rok był rekordowy.',
+    'prawo jazdy kat. b 2015 r.',
+  ]);
+});
+
+test('prawo jazdy: długi ciąg małych liter kategorii po „kat.” przed „nr” ma czas liniowy', () => {
+  const time = (s: string): number => {
+    const t0 = performance.now();
+    redactPII(s);
+    return performance.now() - t0;
+  };
+  const gen = (n: number): string => `prawo jazdy kat. ${'b '.repeat(n)}nr 04567/09/1234`;
+  expect(redactPII(gen(3)).redacted).toBe(`prawo jazdy kat. ${'b '.repeat(3)}nr ${PJ}`);
+  redactPII(gen(200));
+  const [t1, t4] = bestTimes(time, gen(2000), gen(8000), 6);
+  expect(t4 / t1).toBeLessThan(6);
+}, LIMIT_TESTU_CZASU);
+
+test('telefon z literą OCR po etykiecie z dopiskiem w nawiasie, także złamanym końcem wiersza', () => {
+  masked([
+    ['Tel. (mąż, Pan Adam) 6O1 2l3 444.', `Tel. (mąż, Pan [IMIĘ I NAZWISKO]) ${T}.`],
+    ['Tel. kontaktowy (siostra, Pani\nAnna Wilk) 5O1 236 884.', `Tel. kontaktowy (siostra, Pani\n[IMIĘ I NAZWISKO]) ${T}.`],
+  ]);
+  keep([
+    'Partia towaru 5O1 236 884 przyjęta.',
+    'Kod ICD I10, wynik 5O mg/dl.',
+    // nawias bez etykiety numeru przed nim
+    'Partia (magazyn B) 5O1 236 884 przyjęta.',
+  ]);
+});
+
+// ── Audyt poprawek seria 5, runda 1 (2026-12-06): kotwica telefonu z dopowiedzeniem i nawias przy etykiecie ──
+test('Audyt r1 poz. 16: numer zagraniczny z „00” po „tel. syna w Irlandii:” znika', () => {
+  masked([
+    ['tel. syna w Irlandii: 00353 87 412 6603', `tel. syna w Irlandii: ${T}`],
+    ['tel. w Irlandii: 00353 87 412 6603', `tel. w Irlandii: ${T}`],
+  ]);
+  keep(['Tel. w godz. 8-16: 2024 r.', 'tel. w sprawie 2024 1234 5678']);
+});
+test('Audyt r1 poz. 27: dopisek w nawiasie z kropką skrótu przed numerem z błędem OCR, nawias zostaje', () => {
+  masked([
+    ['Tel. (kom.) 6O1 234 567.', `Tel. (kom.) ${T}.`],
+    ['Tel. (kom.) 601 234 567.', `Tel. (kom.) ${T}.`],
+    ['Tel. (w godz. 8-16) 6O1 234 567.', `Tel. (w godz. 8-16) ${T}.`],
+    ['Tel. (pon.–pt.) 6O1 234 567.', `Tel. (pon.–pt.) ${T}.`],
+    ['tel. (+48 601 234 567)', `tel. (${T})`],
+  ]);
+});
+
+test('Audyt r2 poz. 22: prawo jazdy z kategorią po dwukropku i z datą wydania przed „nr”', () => {
+  masked([
+    ['Nr prawa jazdy: kat. B 01234/15/1201', `Nr prawa jazdy: kat. B ${PJ}`],
+    ['Prawo jazdy kat. B wydane 12.05.2015 r., nr 01234/15/1201.', `Prawo jazdy kat. B wydane 12.05.2015 r., nr ${PJ}.`],
+    ['Dowód osobisty wydany 12.05.2015 r. przez Prezydenta Miasta Krakowa, nr ABC123456.', 'Dowód osobisty wydany 12.05.2015 r. przez Prezydenta Miasta Krakowa, nr [NR-DOWODU].'],
+  ]);
+  keep([
+    'Prawo jazdy kat. B wydaje starosta, decyzja z 12.05.2015 r., nr 1234/2015.',
+    'Prawo jazdy kat. B wydane 12.05.2015 r., pokój nr 1011.',
+  ]);
+});

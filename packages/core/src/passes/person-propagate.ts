@@ -368,7 +368,7 @@ const isAnchorWord = (w: string): boolean => {
   return TITLE_WORDS.has(l) || ROLE_WORDS.has(l) || KIN_HEADS.test(l);
 };
 const RE_PREV_WORD = /(\p{L}+)([ \t]+)$/u;
-const RE_SENTENCE_START = /(?:^|[\n\r]|[.!?…][ \t]+|^[ \t]*(?:\d{1,3}[.)]|[-*•–])[ \t]+)[ \t]*$/u;
+const RE_SENTENCE_START = /(?:^|[\n\r]|[.!?…](?=[ \t])|^[ \t]*(?:\d{1,3}[.)]|[-*•–])(?=[ \t]))[ \t]*$/u;
 const RE_ROMAN_AFTER = /^[ \t]+(?:\p{Lu}\p{Ll}+[ \t]+)?[IVX]+(?![\p{L}\d])/u;
 const RE_NEXT_CAP = /^[ \t]+(\p{Lu}[\p{L}-]*)/u;
 const RE_LOC_PREP_BEFORE = /(?<!\p{L})(?:w|we|do|z|ze|koło|pod|nad|przy|od|na)[ \t]+$/iu;
@@ -631,7 +631,7 @@ const benefitForPerson = (t: string, offset: number, ml: string): boolean => {
 const RE_PREP_BEFORE =
   /(?<!\p{L})(?:[Ww]e?|[Dd]o|[Zz]e?|[Nn]a|[Pp]o|[Oo]d|[Uu]|[Kk]oło|[Oo]bok|[Pp]od|[Nn]ad|[Pp]rzed|[Pp]rzez|[Zz]a|[Ss]pod|[Zz]nad|[Zz]za|[Ss]przed|[Pp]rzy|[Dd]la|[Bb]ez|[Kk]u|[Oo])[ \t]+$/u;
 // Za nazwą jednostka administracyjna: „Zawada w gminie Pilzno”, „Kowale, gm. Kolbudy”.
-const RE_PLACE_AFTER = /^[ \t]*,?[ \t]*(?:(?:w|we)[ \t]+(?:gminie|powiecie|województwie|parafii|sołectwie)|gm\.|gmina|pow\.|powiat|woj\.)(?!\p{L})/u;
+const RE_PLACE_AFTER = /^[ \t]*(?:,[ \t]*)?(?:(?:w|we)[ \t]+(?:gminie|powiecie|województwie|parafii|sołectwie)|gm\.|gmina|pow\.|powiat|woj\.)(?!\p{L})/u;
 // Ulica bez „ul.” po „przy” z numerem domu: „przy Długosza 7”, „przy Krakowskiej 12a”.
 const RE_STREET_PREP_BEFORE = /(?<!\p{L})(?:[Pp]rzy|[Nn]a|[Uu]l\.?|[Aa]l\.?|[Uu]lic\p{Ll}*|[Aa]lej\p{Ll}*)[ \t]+$/u;
 const RE_HOUSE_NO_AFTER = /^[ \t]+\d{1,4}[a-zA-Z]?(?:[ \t]*\/[ \t]*\d{1,4}[a-zA-Z]?)?(?![\d,.:]\d|\p{L})/u;

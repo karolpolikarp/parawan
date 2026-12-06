@@ -26,7 +26,7 @@ const capitalize = (w: string): string => w.charAt(0).toUpperCase() + w.slice(1)
 
 // Postacie sakralne: „Jezus, syn Józefa i Maryi”, „Syn Boży”. Forma „Maryja” to tylko Matka Boża.
 const RE_SACRED_NAME = /^(?:maryj[aeiąęo]|maryi|jezus\p{Ll}*|chrystus\p{Ll}*|bóg|boga|bogu|bogiem|boż\p{Ll}*)$/u;
-const RE_SACRED_BEFORE = /(?<!\p{L})(?:Jezus\p{Ll}*|Chrystus\p{Ll}*|Bóg|Boga|Bogu|Maryj\p{Ll}*|Maryi)[ \t]*,?[ \t]*$/u;
+const RE_SACRED_BEFORE = /(?<!\p{L})(?:Jezus\p{Ll}*|Chrystus\p{Ll}*|Bóg|Boga|Bogu|Maryj\p{Ll}*|Maryi)[ \t]*(?:,[ \t]*)?$/u;
 
 /** Klucz pseudonimu dla imienia za rzeczownikiem pokrewieństwa albo null, gdy wyraz nie jest imieniem. */
 function kinGivenKey(w: string): string | null {

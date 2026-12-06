@@ -36,7 +36,8 @@ function maskSeriesNumber(ctx: RedactCtx, re: RegExp, type: PiiType): void {
  * i mieć kształt danego dokumentu. Inny dokument, przepis albo sprawa w wtrąceniu przerywa
  * kotwicę („Prawo jazdy kat. B wydaje starosta, decyzja nr …”).
  */
-const DOC_GAP_CHAR = String.raw`(?:[^\n.;\d()]|\.(?![ \t]*\p{Lu}\p{Ll})|\([^()\n]{0,60}\))`;
+// Data wydania we wtrąceniu („Prawo jazdy kat. B wydane 12.05.2015 r., nr …”) to jedyne cyfry poza nawiasem.
+const DOC_GAP_CHAR = String.raw`(?:[^\n.;\d()]|\.(?![ \t]*\p{Lu}\p{Ll})|\([^()\n]{0,60}\)|(?<!\d)\d{1,2}\.\d{1,2}\.\d{4}(?:[ \t]?r\.)?(?!\d))`;
 /** Słowo kotwicy bez względu na wielkość liter. Bez flagi „i”: z nią „\p{Lu}” w strażniku końca zdania łapie też małe litery. */
 const ci = (word: string): string => [...word].map((c) => (c.toUpperCase() !== c ? `[${c}${c.toUpperCase()}]` : c)).join('');
 const DOC_GAP_LINK = String.raw`(?<!\p{L})(?:(?:${ci('pod')}|${ci('o')})[ \t]+)?(?:${ci('nr')}\.?|${ci('numer')}(?:${ci('ze')}|${ci('em')}|${ci('u')})?)(?!\p{L})[ \t:]*`;
@@ -84,7 +85,10 @@ const RE_DOC_GAP_VERB_NOUN = /(?:dział|kanał|materiał|kapitał|sygnał|upał|
 const RE_DOC_GAP_ADJ_PARTICIPLE = /(?:[aeo]n(?:y|a|e|ym|ej)|[ęy]t(?:y|a|e|ym|ej))$/u;
 // Granica członu wtrącenia: przecinek, średnik, dwukropek albo myślnik.
 const RE_DOC_GAP_CLAUSE_SEP = /[,;:–—]|[ \t]-[ \t]/gu;
-const RE_DOC_GAP_AUTHORITY = /(?<!\p{L})(?:wydan|wystawion|prowadzon)\p{L}*[ \t]+przez[ \t]+(.*)$/u;
+// Data wydania za imiesłowem, przed „przez” albo przecinkiem („wydany 12.05.2015 r. przez …”, „wydane 12.05.2015 r., nr …”).
+const DOC_GAP_DATE = String.raw`(?:dnia[ \t]+)?\d{1,2}\.\d{1,2}\.\d{4}(?:[ \t]?r\.)?`;
+const RE_DOC_GAP_DATE_BEFORE_COMMA = new RegExp(String.raw`[ \t]+${DOC_GAP_DATE}(?=[ \t]*,[ \t]*$)`, 'u');
+const RE_DOC_GAP_AUTHORITY = new RegExp(String.raw`(?<!\p{L})(?:wydan|wystawion|prowadzon)\p{L}*[ \t]+(?:${DOC_GAP_DATE}[ \t]+)?przez[ \t]+(.*)$`, 'u');
 const RE_AUTHORITY_TOKEN = /^(?:\p{Lu}[\p{L}-]*\.?|[IVXLC]+|w|we|dla|i|z|ze|na|[–-])$/u;
 // Po przecinku organ ciągnie się tylko komórką organu („…, XI Wydział Gospodarczy”, „…, Wydział
 // Komunikacji”) albo siedzibą („…, w Gdańsku”). Każda inna fraza po przecinku zaczyna nową rzecz.
@@ -106,7 +110,7 @@ const RE_DOC_GAP_NATIONALITY = /^[ \t]*\p{Ll}{2,}(?:sk|ck|dzk)(?:i|a|ie|iego|iej
 // kształcie numeru (dowód, paszport), bo numer prawa jazdy ma kształt numeru pokoju czy wydziału.
 const RE_DOC_GAP_COUNTRY_GEN = /^[ \t]*\p{Lu}\p{Ll}+(?:[ \t]+\p{Lu}\p{Ll}+){0,2}[ \t]*$/u;
 function docGapEndsOk(gapWithLink: string, countryWords = false): boolean {
-  const g = gapWithLink.replace(RE_DOC_GAP_LINK_TAIL, '').replace(RE_DOC_GAP_SERIES_TAIL, '');
+  const g = gapWithLink.replace(RE_DOC_GAP_LINK_TAIL, '').replace(RE_DOC_GAP_SERIES_TAIL, '').replace(RE_DOC_GAP_DATE_BEFORE_COMMA, '');
   if (!/\p{L}/u.test(g)) return true;
   if (RE_DOC_GAP_NATIONALITY.test(g) || (countryWords && RE_DOC_GAP_COUNTRY_GEN.test(g))) return true;
   if (RE_DOC_GAP_END_PAREN.test(g) || RE_DOC_GAP_END_CATEGORY.test(g)) return true;
@@ -211,12 +215,14 @@ export function passKrs(ctx: RedactCtx): void {
 const DL_CATEGORY = '(?:AM|A1|A2|B1|BE|C1E|C1|CE|D1E|D1|DE|[ABCDT])(?![A-Za-z0-9])';
 const DL_VALUE = String.raw`(?=[A-Za-z0-9/-]*\d)[A-Za-z0-9]{4,20}(?:[/-][A-Za-z0-9]{1,6}){0,3}(?![\p{L}\d/-])`;
 const RE_DRIVER_LICENSE = new RegExp(
-  String.raw`\b((?:(?:nr|numer)\s+)?(?:praw(?:o|a|em|ie)\s+jazdy|driving\s+licen[cs]e|driver'?s\s+licen[cs]e)(?:[ \t]*\([^()\n\d]{1,40}\)(?=[ \t]*(?::|nr|numer|no\.)))?(?:\s+(?:nr\.?|numer(?:u|ze|em)?|no\.?|number|seri[ai]|kat\.?|kategori[ai]|categor(?:y|ies)|o|${DL_CATEGORY})|[ \t]*,[ \t]*${DL_CATEGORY}|[ \t]*\+[ \t]*(?:E(?![A-Za-z0-9])|${DL_CATEGORY}))*[\s:=.-]*)(${DL_VALUE})`,
+  String.raw`\b((?:(?:nr|numer)\s+)?(?:praw(?:o|a|em|ie)\s+jazdy|driving\s+licen[cs]e|driver'?s\s+licen[cs]e)(?:[ \t]*\([^()\n\d]{1,40}\)(?=[ \t]*(?::|nr|numer|no\.)))?(?::?\s+(?:nr\.?|numer(?:u|ze|em)?|no\.?|number|seri[ai]|kat\.?|kategori[ai]|categor(?:y|ies)|o|${DL_CATEGORY})|[ \t]*,[ \t]*${DL_CATEGORY}|[ \t]*\+[ \t]*(?:E(?![A-Za-z0-9])|${DL_CATEGORY}))*[\s:=.-]*)(${DL_VALUE})`,
   'giu',
 );
 // Symbol kategorii pisany jest wersalikami. Mała litera po przecinku albo po „prawo jazdy” to wyraz
 // zdania („prawo jazdy, a 2019 rok…”, „…jazdy, d…”), więc liczba za nią nie jest numerem dokumentu.
 const RE_DL_CATEGORY_TOKEN = /^(?:am|a1|a2|b1|be|c1e|c1|ce|d1e|d1|de|[abcdt])$/i;
+const RE_DL_CAT_WORD = /^(?:kat|kategori[ai]|category|categories)$/i;
+const RE_DL_NR_WORD = /^(?:nr|numer\p{L}*|no|number)$/iu;
 // Rok albo zakres lat („kat. B 2015”, „C1 2019 r.”, „Driving licence 1990-2020”) to data uzyskania
 // uprawnienia, a liczba z jednostką („a 3000 zł”, „1500 wniosków”) to nie numer.
 const RE_DL_YEAR_VALUE = /^(?:19|20)\d{2}(?:[-/](?:19|20)\d{2})?$/;
@@ -226,8 +232,22 @@ export function passDriverLicense(ctx: RedactCtx): void {
   ctx.text = ctx.text.replace(RE_DRIVER_LICENSE, (m, pre: string, val: string, offset: number, str: string) => {
     if (RE_DL_YEAR_VALUE.test(val)) return m;
     if (RE_DL_UNIT_AFTER.test(str.slice(offset + m.length, offset + m.length + 12))) return m;
-    const cats = pre.split(/[\s,+:=.()-]+/).filter((t) => RE_DL_CATEGORY_TOKEN.test(t));
-    if (cats.some((t) => t !== t.toUpperCase())) return m;
+    const toks = pre.split(/[\s,+:=.()-]+/).filter(Boolean);
+    // Mała litera po „kat.” albo „kategorii” z kotwicą „nr” dalej („prawo jazdy kat. b nr 04567/09/1234”)
+    // to jednoznacznie symbol kategorii zapisany niedbale, a liczba za „nr” to numer dokumentu.
+    // Jedno przejście: czy ciąg kategorii stoi za „kat.” i gdzie jest ostatnie „nr” (przedrostek
+    // kategorii nie ma górnej granicy, więc cofanie się przy każdym tokenie dawało czas kwadratowy).
+    let lastNr = -1;
+    for (let i = 0; i < toks.length; i++) if (RE_DL_NR_WORD.test(toks[i])) lastNr = i;
+    let afterCatWord = false;
+    for (let i = 0; i < toks.length; i++) {
+      const t = toks[i];
+      if (!RE_DL_CATEGORY_TOKEN.test(t)) {
+        afterCatWord = RE_DL_CAT_WORD.test(t);
+        continue;
+      }
+      if (t !== t.toUpperCase() && !(afterCatWord && lastNr > i)) return m;
+    }
     return `${pre}${ctx.hit('PRAWO-JAZDY')}`;
   });
   maskDocAfterGap(ctx, RE_DRIVER_LICENSE_GAP, 'PRAWO-JAZDY');

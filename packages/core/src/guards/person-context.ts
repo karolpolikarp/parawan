@@ -147,7 +147,7 @@ export const LIST_HEAD_NOT_SURNAME = new Set<string>(
 export const RE_PERSON_MASK_BEFORE = new RegExp(`(?:${PERSON_MASK_SRC})(?:[ \\t]+|[ \\t]*[,;|][ \\t]*)$`);
 // Etykieta osoby albo numer wpisu tuż przed nazwiskiem („Pacjent: ", „1. "), także w środku wiersza
 // po końcu zdania. Kotwica dla nazwiska z samej morfologii albo homografu w szyku odwróconym.
-const RE_PERSON_SLOT_BEFORE = /(?:^|\n|[.;!?][ \t]+)[ \t]*(?:\d{1,3}[.)][ \t]*|\p{L}{2,20}(?:[ \t]\p{L}{2,20})?[ \t]*:[ \t]*)$/u;
+const RE_PERSON_SLOT_BEFORE = /(?:^|\n|[.;!?](?=[ \t]))[ \t]*(?:\d{1,3}[.)][ \t]*|\p{L}{2,20}(?:[ \t]\p{L}{2,20})?[ \t]*:[ \t]*)$/u;
 export const personSlotBefore = (t: string, offset: number): boolean => RE_PERSON_SLOT_BEFORE.test(t.slice(Math.max(0, offset - 45), offset));
 // Po tych głowach imię w mianowniku to tytuł władcy albo świętego („KRÓL JAN III SOBIESKI"), nie szyk odwrócony.
 export const CAPS_REVERSED_HEAD_EXCL = new Set<string>('król królowa książę księżna cesarz papież święty święta'.split(' '));

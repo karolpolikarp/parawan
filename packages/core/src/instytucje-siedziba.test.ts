@@ -250,3 +250,59 @@ test('Audyt: nagłówek urzędu ze skanu z numerem domu „l” zostaje jawny, a
   expect(red('Pan Jan Nowak\nul. Gminna l, 99-42O Łyszkowice')).toBe('Pan [IMIĘ I NAZWISKO]\n[ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]');
   expect(red('Pan Jan Nowak\nul. Lipowa lO, 99-420 Łyszkowice')).toBe('Pan [IMIĘ I NAZWISKO]\n[ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]');
 });
+
+test('skrzynka spoza listy działów w mocnej pozycji urzędu jawna, skrzynka osoby zakryta', () => {
+  // Część lokalna spoza listy działów, ale w wierszu kontaktu pod siedzibą, za nazwą funkcji albo
+  // z działem i miejscowością w domenie urzędu.
+  keeps('URZĄD GMINY ŁUKÓW\nul. Polna 1, 21-400 Łuków\ntel. 25 798 11 00, ugl@lukow.example.pl', 'ugl@lukow.example.pl', '25 798 11 00');
+  keeps('Do: Kierownik Działu Kadr <kadry.szpital@zoz-lukow.example.pl>', 'kadry.szpital@zoz-lukow.example.pl');
+  keeps('Prosimy pisać na adres: kancelaria.krakow@zus.example.pl', 'kancelaria.krakow@zus.example.pl');
+  keeps('Sąd Rejonowy w Siedlcach\nZespół Kuratorskiej Służby Sądowej\nul. Polna 1, 08-110 Siedlce\ntel. 25 640 00 00, e-mail: kuratorzy2@siedlce.sr.example.gov.pl', 'kuratorzy2@siedlce.sr.example.gov.pl');
+  keeps('ZAKŁAD KARNY W KOLE\nul. Polna 1, 62-600 Koło\ntel. 63 261 00 00\nzk_kolo@sw.example.gov.pl', 'zk_kolo@sw.example.gov.pl');
+  keeps('ODDZIAŁ REGIONALNY KRUS W LUBLINIE\nul. Polna 1, 20-001 Lublin\ntel. 81 742 00 00, e-mail: or.lublin@krus.example.pl', 'or.lublin@krus.example.pl');
+  keeps('SZPITAL POWIATOWY W KOLE\nul. Polna 1, 62-600 Koło\nDział Jakości i Bezpieczeństwa Pacjenta, tel. 63 261 00 00, jakosc@szpital-kolo.example.pl', 'jakosc@szpital-kolo.example.pl');
+  keeps('Do: Ordynator Oddziału Psychiatrycznego <psychiatria@szpital-kolo.example.pl>', 'psychiatria@szpital-kolo.example.pl');
+  keeps('Od: Anna Nowak <dyrektor@sp9.kolo.example.pl>', 'dyrektor@sp9.kolo.example.pl');
+  // Imię, nazwisko (ze słownika, po kształcie, z homografów), inicjał z nazwiskiem, krótkie nazwisko
+  // o budowie jednej sylaby i nazwisko osoby z pisma zostają zakryte nawet w domenie gov.pl.
+  hides('Sąd Rejonowy w Łukowie\nul. Polna 1\na.zielinska@lukow.sr.example.gov.pl', 'a.zielinska@');
+  hides('Od: Jan Nowak <jan.nowak@ug-lukow.example.pl>', 'jan.nowak@');
+  hides('URZĄD GMINY ŁUKÓW\nul. Polna 1, 21-400 Łuków\ntel. 25 798 11 00, jnowak@lukow.example.pl', 'jnowak@');
+  for (const local of ['sowa', 'kos', 'p.sek', 'an']) {
+    hides(`Sąd Rejonowy w Łukowie\nul. Polna 1, 21-400 Łuków\ntel. 25 798 11 00, ${local}@lukow.sr.example.gov.pl`, `${local}@`);
+  }
+  hides('Sprawę prowadzi Krystyna Gibas.\nSąd Rejonowy w Łukowie\nul. Polna 1, 21-400 Łuków\ntel. 25 798 11 00, gibas@lukow.sr.example.gov.pl', 'gibas@');
+  hides('Do: Kierownik Kowalski <kierownik@firma.example.pl>', 'kierownik@');
+  hides('Do: Dyrektor Anna Nowak <dyrektorka@firma.example.pl>', 'dyrektorka@');
+});
+
+test('skrzynka działu urzędu w domenie bez imienia i nazwiska jawna w każdej pozycji', () => {
+  keeps('DW: sekretariat@zoz-kolo.example.pl', 'sekretariat@zoz-kolo.example.pl');
+  keeps('Do: skargi@centrum-medyczne.example.pl', 'skargi@centrum-medyczne.example.pl');
+  // Nazwisko w domenie, skrzynka ogólna (biuro, info), prywatny dostawca poczty, osoba jako nazwa
+  // wyświetlana: dalej zakryte.
+  hides('DW: sekretariat@nowak-biuro.example.pl', 'sekretariat@nowak-biuro');
+  hides('Do: biuro@janowski.example.pl', 'biuro@janowski');
+  hides('Do: biuro@remonty.example.pl', 'biuro@remonty');
+  hides('Do: sekretariat@gmail.com', 'sekretariat@gmail.com');
+  hides('Do: Michał Dudek <kadry@example.pl>', 'kadry@example.pl');
+});
+
+test('telefon w strefie 47 (resort spraw wewnętrznych) jawny w nagłówku komendy, przy osobie zakryty', () => {
+  keeps('KOMENDA POWIATOWA POLICJI W KOLE\nul. Polna 1, 62-600 Koło\ntel. 47 811 22 00', '47 811 22 00');
+  keeps('KOMENDA MIEJSKA POLICJI W KALISZU\nWydział Prewencji\nul. Polna 7, 62-800 Kalisz, tel. 47 775 00 30', '47 775 00 30');
+  hides('asp. Jan Nowak, tel. 47 811 22 33', '47 811 22 33');
+  hides('Zgłaszający: Anna Nowak, tel. 47 811 22 44', '47 811 22 44');
+  hides('Jan Nowak\nul. Polna 3, 62-600 Koło\ntel. 47 811 22 55', '47 811 22 55');
+});
+
+test('wiersz kontaktu z NIP-em albo z błędami OCR w numerze należy do bloku siedziby', () => {
+  keeps('Zakład Gospodarki Komunalnej w Kole\nul. Polna 1, 62-600 Koło\nNIP 666-000-11-22, tel. 63 261 00 00', '63 261 00 00');
+  keeps('Zakład Gospodarki Komunalnej w Kole\nul. Polna 1, 62-600 Koło\nNIP 6660001122, tel. 63 261 00 00\nkadry@zgk-kolo.example.pl', '63 261 00 00', 'kadry@zgk-kolo.example.pl');
+  keeps('Straż Miejska w Kole\nul. Polna 1, 62-600 Koło\ntel. 63 26l 00 O0, e-mail: sm@kolo.example.pl', 'sm@kolo.example.pl');
+  keeps('STRAŻ MIEJSKA W KOLE\nul. Polna 1, 62-600 Koło\ntel. 63 261 O1 15    e-mail: prewencja@sm.kolo.example.pl', 'prewencja@sm.kolo.example.pl');
+  // Firma osoby: adres nie przechodzi przez strażnika siedziby, więc telefon pod nim zostaje zakryty.
+  hides('Anna Nowak Usługi Remontowe\nul. Polna 3\nNIP 666-000-11-22, tel. 63 261 00 01', '63 261 00 01');
+  // Osoba zamiast numeru podmiotu dalej przerywa wiersz kontaktu.
+  hides('Zakład Gospodarki Komunalnej w Kole\nul. Polna 1, 62-600 Koło\nNIP 666-000-11-22, Jan Nowak, tel. 63 261 00 02', '63 261 00 02');
+});

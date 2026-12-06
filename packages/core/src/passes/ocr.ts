@@ -13,9 +13,11 @@ import { ocrCounts, ocrDigits as shadowOf, RE_HAS_OCR_DIGIT, RE_OCR_DIGIT_CLUSTE
 // Silna etykieta numeru tuż przed ciągiem: najwyżej dwa wyrazy wypełnienia („Telefon kontaktowy:”,
 // „dowodu osobistego”, „nr rachunku”), bez przecinka czy kropki zdania między etykietą a numerem.
 // Etykieta dokumentu tożsamości tylko przed serią liter („dowodu osobistego CCG l87981”), bo sama
-// „seria” stoi też przed numerem badania czy partii towaru.
-const OCR_LABEL_FILL = String.raw`\.?(?:[ \t]+(?:nr\.?|numer\p{L}*|\p{L}{3,}\.?)){0,2}[ \t]*[:=-]?[ \t]*`;
-const OCR_NUM_LABEL = String.raw`(?<!\p{L})(?:tel|telefon\p{L}*|kom|komórk\p{L}*|gsm|mobile|mob|phone|fax|faks|pesel|nip|regon|rachun\p{L}*|kont[oa]|kontem|koncie|iban|nrb)`;
+// „seria” stoi też przed numerem badania czy partii towaru. Dopisek w nawiasie przed numerem („Tel.
+// (mąż, Pan Adam) 6O1…”, „Tel. kontaktowy (siostra, Pani⏎Dorota …) 5O1…”) też, bez kropki zdania
+// w środku (kropka skrótu przed czymś innym niż wielka litera, „(kom.)”, „(w godz. 8-16)”, zostaje); nawias złamany na końcu wiersza czyta clusterAllowed razem z wierszem wyżej.
+const OCR_LABEL_FILL = String.raw`\.?(?:[ \t]+(?:nr\.?|numer\p{L}*|do|dla|\p{L}{3,}\.?)){0,2}[ \t]*(?:\((?:[^().]|\.(?![ \t\n]+\p{Lu})){0,80}\)[ \t]*)?(?:[:=-][ \t]*)?`;
+const OCR_NUM_LABEL = String.raw`(?<!\p{L})(?:tel|telefon\p{L}*|kontakt\p{L}*|kom|komórk\p{L}*|gsm|mobile|mob|phone|fax|faks|pesel|nip|regon|rachun\p{L}*|kont[oa]|kontem|koncie|iban|nrb)`;
 const OCR_DOC_LABEL = String.raw`(?<!\p{L})(?:dow|dow[oó]d\p{L}*|legitymacj\p{L}*|seri[aiięą]|paszport\p{L}*)`;
 // Przed ciągiem może stać numer kierunkowy kraju: „+” przed „48 6O2…” albo „(+48) ” przed „6O2…”.
 const RE_OCR_LABEL_BEFORE = new RegExp(String.raw`${OCR_NUM_LABEL}${OCR_LABEL_FILL}(?:\(?\+[ \t]?|\(\+?48\)[ \t]*)?$`, 'iu');
@@ -28,7 +30,8 @@ const MAX_OCR_UNLABELED = 3;
 /** Ile znaków przed ciągiem czyta ocena etykiety i adresu. */
 const NEAR_CHARS = 300;
 // Odstęp między członami wyliczenia numerów w jednym wierszu.
-const RE_OCR_ENUM_GAP = /^[ \t]*(?:,|;|\/|lub|albo|oraz|i)[ \t]*$/;
+// Dopisek godzin w nawiasie za telefonem („[TELEFON] (pon.-pt.), 6O2…”) nie przerywa wyliczenia.
+const RE_OCR_ENUM_GAP = /^[ \t]*(?:\([^()\n]{1,30}\)[ \t]*)?(?:,|;|\/|lub|albo|oraz|i)[ \t]*$/;
 
 // Kod pocztowy z cieniem tylko w adresie: za maską adresu albo skrótem ulicy w tym samym lub
 // poprzednim wierszu, przed nazwą miejscowości. „kod produktu 2O-618” zostaje.
@@ -66,6 +69,11 @@ function clusterAllowed(
   const lineStart = nl >= 0 ? start - w.length + nl + 1 : 0;
   const before = text.slice(Math.max(lineStart, head - 80), head);
   if (RE_OCR_LABEL_BEFORE.test(before) || (series && RE_OCR_DOC_LABEL_BEFORE.test(before))) return true;
+  // Nawias dopisku etykiety zamknięty w tym wierszu, a otwarty w wierszu wyżej.
+  if (nl >= 0 && before.includes(')') && !before.includes('(')) {
+    const prevStart = start - w.length + prevNl + 1;
+    if (RE_OCR_LABEL_BEFORE.test(text.slice(Math.max(prevStart, head - 160), head))) return true;
+  }
   if (nl >= 0 && /^[ \t]*$/.test(before)) {
     const prevLine = w.slice(prevNl + 1, nl);
     if ((prevNl >= 0 || start - w.length === 0) && prevLine.length <= 80 && RE_OCR_LABEL_LINE.test(prevLine.replace(/\r$/, ''))) return true;
@@ -96,6 +104,7 @@ function mapBack(
   edgeL: number,
   edgeR: number,
   others: { start: number; end: number; allowed: boolean }[],
+  groupable: boolean,
 ): { text: string; masks: string[]; p: number; conflict: boolean } | null {
   if (out === shadow) return null;
   const n = shadow.length;
@@ -128,18 +137,24 @@ function mapBack(
   let rebuilt = '';
   let touches = false;
   let outside = false;
-  let conflict = false;
+  const hit = new Set<number>();
+  // Przerwy z maskami po kolei: zakres w obszarze i maski, które w nim stoją.
+  const gaps: { from: number; to: number; masks: string[] }[] = [];
+  let gapMasks: string[] = [];
   const closeGap = (to: number): void => {
     if (gapFrom >= 0 && to > gapFrom && p + gapFrom < ce && p + to > cs) touches = true;
-    if (gapFrom >= 0 && others.some((o) => p + gapFrom < o.end && p + to > o.start)) conflict = true;
+    if (gapFrom >= 0) for (let j = 0; j < others.length; j++) if (p + gapFrom < others[j].end && p + to > others[j].start) hit.add(j);
     // Maska przy uciętym brzegu odcinka mogła powstać z uciętego kontekstu.
     if (gapFrom >= 0 && (p + gapFrom < edgeL || p + to > edgeR)) outside = true;
+    if (gapFrom >= 0) gaps.push({ from: gapFrom, to, masks: gapMasks });
     gapFrom = -1;
+    gapMasks = [];
   };
   for (let k = 0; k < parts.length; k++) {
     const part = parts[k];
     if (part.mask) {
       if (gapFrom < 0) gapFrom = pos;
+      gapMasks.push(part.t);
       rebuilt += part.t;
       continue;
     }
@@ -155,9 +170,20 @@ function mapBack(
   }
   if (gapFrom >= 0) closeGap(region.length);
   else if (pos !== region.length) return null;
+  // Maska na innym ciągu odcinka. Gdy odcinek to cały wiersz, bieżący ciąg dostał maskę, a każdy inny
+  // ciąg w zmienionym obszarze jest dopuszczony i też ją dostał, wynik obejmuje je wszystkie naraz: jedna
+  // powtórka na wiersz zamiast dwóch na każdy ciąg (wiersz z dziesiątkami numerów). Inaczej konflikt
+  // i powtórka tylko z bieżącym ciągiem. W uciętym odcinku długiego wiersza ciągi z lewej mają krótszy
+  // kontekst niż we własnym odcinku, więc tam zawsze po jednym.
+  const group = hit.size > 0;
+  const conflict =
+    group && (!groupable || !touches || outside || others.some((o, j) => (hit.has(j) ? !o.allowed : o.start < n - s && o.end > p)));
   if (conflict) return { text: '', masks: [], p: 0, conflict };
   if (!touches || outside) return null;
-  return { text: orig.slice(0, p) + rebuilt + orig.slice(n - s), masks: parts.filter((x) => x.mask).map((x) => x.t), p, conflict };
+  // Liczniki jak przy kolejce po jednym ciągu: od końca wiersza, bez masek, które stały w tekście już
+  // wcześniej, a w obszarze wspólnym znalazły się tylko dlatego, że leżą między ciągami.
+  const counted = group ? [...gaps].reverse().filter((g) => region.slice(g.from, g.to) !== g.masks.join('')) : gaps;
+  return { text: orig.slice(0, p) + rebuilt + orig.slice(n - s), masks: counted.flatMap((g) => g.masks), p, conflict };
 }
 
 /** Przebiegi numerów puszczane na cieniu; ta sama kolejność co w redact.ts. */
@@ -384,5 +410,5 @@ function shadowAttempt(
   const outSeg = outLine.slice(colFrom, outLine.length - tail.length);
   const edgeL = cutL ? SEG_CUT_MARGIN : 0;
   const edgeR = cutR ? segLen - SEG_CUT_MARGIN : segLen;
-  return mapBack(view.slice(segFrom, segTo), shadowLine.slice(colFrom, colFrom + segLen), outSeg, start - segFrom, end - segFrom, masks, edgeL, edgeR, others);
+  return mapBack(view.slice(segFrom, segTo), shadowLine.slice(colFrom, colFrom + segLen), outSeg, start - segFrom, end - segFrom, masks, edgeL, edgeR, others, !cutL && !cutR);
 }

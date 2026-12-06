@@ -75,6 +75,24 @@ const ORGAN_GENITIVES = new Set<string>(
 // bywa osobą prywatną z uprawnieniami.
 const RE_INSPECTOR_ORGAN = /^(?:(?:Państwow|Powiatow|Wojewódzk|Główn|Okręgow|Graniczn|Weterynaryjn)\p{L}*[ \t]+){1,2}Inspektor(?!\p{L})/iu;
 const RE_OFFICE_ADJ_WORD = /^(?:Publiczn|Miejsk|Gminn|Powiatow|Wojewódzk|Samorządow|Państwow|Główn|Okręgow|Rejonow|Krajow|Regionaln|Komunaln)\p{L}*$/iu;
+// Organy i jednostki nazwane w ustawach, których nazwa nie zaczyna się członem z list: zakład karny
+// i areszt śledczy (Kodeks karny wykonawczy), rzecznicy praw obywatelskich, dziecka, pacjenta,
+// rzecznik finansowy i rzecznik małych i średnich przedsiębiorców, gminna (miejska) komisja
+// rozwiązywania problemów alkoholowych (ustawa o wychowaniu w trzeźwości), zespół interdyscyplinarny
+// (ustawa o przeciwdziałaniu przemocy domowej) i zespół kuratorskiej służby sądowej (ustawa
+// o kuratorach sądowych). Sam „Rzecznik” nie wystarcza: rzecznik prasowy czy rzecznik firmy to osoba
+// z funkcją, więc tylko z „Praw …” albo z przymiotnikiem urzędu. Każdy przypadek i wersaliki.
+const RE_STATUTORY_ORGAN = new RegExp(
+  String.raw`^(?:[IVX]{1,4}[ \t]+)?(?:` +
+    String.raw`(?:Zakład|Areszt)\p{L}*[ \t]+(?:Karn|Śledcz)\p{L}*|` +
+    String.raw`(?:(?:Miejsk|Powiatow|Wojewódzk|Krajow)\p{L}*[ \t]+)?Rzeczni\p{L}*[ \t]+(?:` +
+    String.raw`Praw[ \t]+(?:Obywatelskich|Dziecka|Pacjenta|Konsumentów|Ucznia)|Finansow\p{L}*|` +
+    String.raw`Małych[ \t]+i[ \t]+Średnich[ \t]+Przedsiębiorców|Konsumentów)|` +
+    String.raw`(?:Gminn|Miejsk|Miejsko-[Gg]minn)\p{L}*[ \t]+Komisj\p{L}*[ \t]+Rozwiązywania[ \t]+Problemów[ \t]+Alkoholowych|` +
+    String.raw`Zesp(?:ół|oł\p{L}*|ole)[ \t]+(?:Interdyscyplinarn\p{L}*|Kuratorskiej[ \t]+Służby[ \t]+Sądowej)` +
+    String.raw`)(?![\p{L}-])`,
+  'iu',
+);
 // Organ terytorialny, po którym przymiotnik od powiatu albo województwa to nazwa urzędu
 // („STAROSTA KŁODZKI”, „Wojewoda Mazowiecki”), a nie nazwisko właściciela.
 const TERRITORIAL_ORGANS = new Set<string>('starosta wojewoda wicestarosta wicewojewoda marszałek starostą wojewodą marszałkiem'.split(' '));
@@ -130,6 +148,8 @@ const RE_PUBLIC_ADJ_WORD = new RegExp(`^${PUBLIC_ADJ}$`, 'u');
 // Forma spółki prawa handlowego („Miejskie Przedsiębiorstwo Komunikacyjne sp. z o.o.”, „Wodociągi
 // Miejskie S.A.”): numer i adres spółki to nie dane osoby fizycznej.
 const COMPANY_FORM = String.raw`sp\.[ \t]*z[ \t]*o\.[ \t]*o\.|S\.A\.`;
+// Forma spółki kapitałowej na końcu nazwy, za co najmniej jednym wyrazem.
+const RE_CAPITAL_COMPANY_END = new RegExp(String.raw`[ \t](?:${COMPANY_FORM})[ \t]*$`, 'iu');
 const PUBLIC_MARKER_BASE =
   String.raw`nr[ \t]*(?:\d|[IVXL]+(?!\p{L}))|im\.|imienia(?!\p{L})|pw\.|${PUBLIC_ADJ}|` +
   String.raw`SP[ \t]*ZOZ|Uniwersytet\p{L}*|Politechni\p{L}*|Pomocy[ \t]+Społecznej|[MG]?OPS(?!\p{L})|MOPR(?!\p{L})|PCPR(?!\p{L})`;
@@ -291,7 +311,10 @@ function ownerWord(w: string, strong: boolean): boolean {
   if (surnameBase(w) || HOMOGRAPH_SURNAMES.has(w) || homographBase(w) || (!strong && looksLikeSurname(w))) return true;
   if (w.endsWith('owie') || isFirstNameGenitive(w) || (w.length >= 3 && isFirstNameLike(w))) return true;
   if (/[aeiouyąęó]$/u.test(w) || /(?:ów|ń|ej|ych|ich|ym|im|ego)$/u.test(w) || GENITIVE_PLURAL_TAILS.has(w)) return false;
-  return true;
+  // Przy mocnym członie nieznany wyraz na spółgłoskę to zwykle dopełniacz liczby mnogiej nazwy
+  // rodzajowej („Wydział Kontroli Płatników Składek”, „Referat Opłat i Składek”): właściciela
+  // potwierdza tam tylko słownik (nazwisko, homograf, imię), sprawdzony wyżej.
+  return !strong;
 }
 
 /** Czy za nazwą instytucji stoi ogon wskazujący właściciela: wyraz wersalikami („Szkoła Jazdy
@@ -430,8 +453,15 @@ function institutionNameLevelNow(line: string, party: boolean, strictMarker: boo
     .filter((w) => /^\p{Lu}/u.test(w))
     .map((w) => w.toLowerCase());
   const organ = organLevel(ws);
-  const strong = organ === 2 || heads.some((w) => STRONG_HEADS.has(w));
-  if (!strong && organ === 0 && !heads.some((w) => WEAK_HEADS.has(w))) return 0;
+  const strong = organ === 2 || heads.some((w) => STRONG_HEADS.has(w)) || RE_STATUTORY_ORGAN.test(s);
+  if (!strong && organ === 0 && !heads.some((w) => WEAK_HEADS.has(w))) {
+    // Spółka kapitałowa: nazwa zakończona formą prawną („PUK „BESKID-KOM” Sp. z o.o.”, „ABC-TRANS S.A.”)
+    // to osoba prawna, więc jej adres nie jest adresem osoby. Bez imienia w nazwie i bez wyrazów
+    // z małej litery spoza nazwy; spółki osobowe (s.c., sp.j., sp.k.) mają wspólników, więc nie.
+    if (!RE_CAPITAL_COMPANY_END.test(s) || hasFirstName(ws)) return 0;
+    if (ws.some((w) => /^\p{Ll}/u.test(w) && !NAME_LOWER_WORDS.has(w.toLowerCase()))) return 0;
+    return 2;
+  }
   if (ws.some((w, i) => /^\p{Ll}/u.test(w) && !NAME_LOWER_WORDS.has(w.toLowerCase()) && !(PATRON_TITLES.has(w.toLowerCase()) && inPatron(ws, i)))) return 0;
   if (hasFirstName(ws) || ownerTail(ws, strong)) return 0;
   if (organ === 1) return 1;
@@ -451,7 +481,7 @@ const NOT_GIVEN_NAMES = new Set<string>(
     'prezydent burmistrz wójt starosta wojewoda marszałek komendant prezes dyrektor dyrektorka kierownik ' +
     'kierowniczka naczelnik sekretarz skarbnik przewodniczący przewodnicząca zastępca rzecznik sędzia ' +
     'prokurator kurator inspektor nadleśnictwo poczta straż wody lasy policja inspekcja kasa biuro ' +
-    'kancelaria zakład fundusz agencja służba centrum zespół'
+    'kancelaria zakład fundusz agencja służba centrum zespół areszt komisja'
   ).split(' '),
 );
 // Drugi wyraz będący przymiotnikiem nazwy instytucji („Poczta Polska”, „Straż Graniczna”).
@@ -524,10 +554,22 @@ function institutionHeaderAbove(t: string, lineStart: number, probe?: PersonProb
     const l = institutionNameLevel(lines[n]);
     if (l === 0) {
       // Nazwa złamana na dwa wiersze, drugi zaczyna się przyimkiem nazwy („POWIATOWY ZESPÓŁ DO SPRAW
-      // ORZEKANIA⏎O NIEPEŁNOSPRAWNOŚCI W POZNANIU”, „Sąd Rejonowy⏎w Lublinie”): ocenia się całość.
-      const joined = n + 1 < lines.length && n + 1 < 4 && RE_NAME_CONTINUATION.test(lines[n]);
-      const merged = joined ? institutionNameLevel(`${lines[n + 1].trim()} ${lines[n].trim()}`) : 0;
-      if (merged === 0) break;
+      // ORZEKANIA⏎O NIEPEŁNOSPRAWNOŚCI W POZNANIU”, „Sąd Rejonowy⏎w Lublinie”) albo całość to organ
+      // z ustawy („Miejska Komisja Rozwiązywania⏎Problemów Alkoholowych”): ocenia się całość.
+      const both = n + 1 < lines.length && n + 1 < 4 ? `${lines[n + 1].trim()} ${lines[n].trim()}` : '';
+      const joined = both !== '' && (RE_NAME_CONTINUATION.test(lines[n]) || RE_STATUTORY_ORGAN.test(both));
+      const merged = joined ? institutionNameLevel(both) : 0;
+      if (merged === 0) {
+        // Komórka pod nazwą jednostki („MPGM w Chełmie⏎Administracja Osiedla nr 3 „Śródmieście””,
+        // „Spółdzielnia Mieszkaniowa⏎Administracja Osiedla „Wschód””): wiersz w kształcie nazwy tuż pod
+        // nazwą stopnia 2 należy do tego samego nagłówka. Bez imienia i ogona właściciela; osobę
+        // sprawdza dalej sonda bloku.
+        if (n + 1 < lines.length && n + 1 < 4 && unitLineShape(lines[n]) && institutionNameLevel(lines[n + 1]) === 2) {
+          n++;
+          continue;
+        }
+        break;
+      }
       level = Math.max(level, merged);
       n += 2;
       continue;
@@ -538,8 +580,13 @@ function institutionHeaderAbove(t: string, lineStart: number, probe?: PersonProb
   if (n === 0 || lines.some(recipientLabelPerson)) return false;
   // Osoba nad blokiem z jej stanowiskiem i urzędem („Pan⏎Szymon Ogórek⏎Dyrektor Departamentu
   // Organizacyjnego⏎Urząd Marszałkowski Województwa Opolskiego⏎ul. Piastowska 14”) to adresat w miejscu
-  // pracy, więc adres pod spodem to siedziba. Sonda sprawdza wtedy sam blok nazw.
-  if (personLineAbove(lines[n])) return level === 2 && positionAboveName(lines.slice(0, n)) && !probeFindsPerson(probe, lines.slice(0, n));
+  // pracy, więc adres pod spodem to siedziba. Sonda sprawdza wtedy sam blok nazw. Tak samo podpis
+  // z funkcją nad osobą („Kurator zawodowy⏎Ewelina Kret⏎Zespół Kuratorskiej Służby Sądowej…⏎ul. …”,
+  // „Inspektor⏎Anna Nowak⏎Urząd Gminy Koło⏎ul. …”): urzędnik podpisuje się nazwą swojej jednostki.
+  if (personLineAbove(lines[n])) {
+    if (level !== 2 || probeFindsPerson(probe, lines.slice(0, n))) return false;
+    return positionAboveName(lines.slice(0, n)) || (personNameLine(lines[n]) && officialRoleLine(lines[n + 1]) && !lines.slice(0, n).some((l) => RE_DWELLING_UNIT.test(l)));
+  }
   // Nad blokiem stoi sama ulica z numerem albo wiersz z kodem pocztowym: to koniec adresu poprzedniego
   // bloku („Dział Kadr⏎ul. Polna 1⏎Dział Płac⏎ul. Polna 2”), nie osoba. Sonda sprawdza wtedy same
   // nazwy, więc ten sam nagłówek trafia w pamięć sondy zamiast pełnej redakcji przy każdym numerze.
@@ -548,6 +595,46 @@ function institutionHeaderAbove(t: string, lineStart: number, probe?: PersonProb
   if (level < 2 && !(afterAddress && previousBlockStrong(lines, n))) return false;
   if (afterAddress) return !probeFindsPerson(probe, lines.slice(0, n));
   return !probeFindsPerson(probe, lines.slice(0, n + 1), lines[n] === undefined ? undefined : lines[n + 1]);
+}
+
+// Funkcja urzędnika w wierszu podpisu nad jego imieniem i nazwiskiem („Inspektor”, „Starszy referent”,
+// „Kurator zawodowy”, „Kierownik Referatu”). Kurator tylko zawodowy: społeczny bywa osobą prywatną.
+const RE_KURATOR_ZAWODOWY = /^(?:(?:starsz|główn)\p{L}*[ \t]+)?kurator\p{L}*[ \t]+(?:zawodow|specjalist|okręgow)\p{L}*/iu;
+const RE_ROLE_FIRST_KURATOR = /^(?:(?:starsz|główn)\p{L}*[ \t]+)?kurator/iu;
+function officialRoleLine(line: string | undefined): boolean {
+  const s = line?.trim();
+  if (!s || s.length > 80 || /[\d:@[\]]/u.test(s) || RE_RESIDENCE_LABEL.test(s)) return false;
+  const ws = s.split(/[ \t]+/);
+  if (ws.length > 6 || hasFirstName(ws)) return false;
+  if (RE_ROLE_FIRST_KURATOR.test(s)) return RE_KURATOR_ZAWODOWY.test(s);
+  return RE_OFFICIAL_ROLE.test(s) || organLevel(ws) >= 1;
+}
+/** Czy wiersz to samo imię i nazwisko (jawne albo zamaskowane), a nie zwrot czy etykieta? */
+function personNameLine(line: string | undefined): boolean {
+  const s = line?.trim();
+  if (!s || RE_SALUTATION_LINE.test(s) || RE_RESIDENCE_LABEL.test(s) || RE_RECIPIENT_LABEL.test(s)) return false;
+  return RE_PERSON_MASK.test(s) || twoWordNameLine(s) || hasFirstName(s.split(/[ \t]+/));
+}
+// Nazwa własna w cudzysłowie w wierszu jednostki („Administracja Osiedla „Wschód””).
+const RE_QUOTED_NAME = /[„"«][^„"”«»\n]{1,40}[”"»]/gu;
+/** Czy wiersz ma kształt nazwy komórki jednostki: dwa do ośmiu wyrazów z wielkiej litery, spójniki
+ *  i przyimki nazwy, „nr” z numerem, nazwa w cudzysłowie; bez imienia, nazwiska ze słownika,
+ *  ogona właściciela, etykiety, maski i adresu. */
+function unitLineShape(line: string): boolean {
+  const s = line.trim();
+  if (s.length < 4 || s.length > 100 || !/^\p{Lu}/u.test(s) || /[:@[\]]/u.test(s) || RE_RESIDENCE_LABEL.test(s)) return false;
+  if (RE_STREET_LINE.test(s) || RE_POSTAL_LINE.test(s)) return false;
+  const ws = s.replace(RE_QUOTED_NAME, ' ').trim().split(/[ \t]+/).filter((w) => w.length > 0);
+  if (ws.length < 2 || ws.length > 8) return false;
+  for (let i = 0; i < ws.length; i++) {
+    const w = ws[i];
+    if (/^\d{1,3}[a-zA-Z]?$/u.test(w) && /^nr\.?$/iu.test(ws[i - 1] ?? '')) continue;
+    if (/^\p{Ll}/u.test(w) && !NAME_LOWER_WORDS.has(w.toLowerCase())) return false;
+    if (/\d/u.test(w)) return false;
+  }
+  const caps = ws.filter((w) => /^\p{Lu}/u.test(w)).map((w) => w.replace(/[,.;]+$/u, '').toLowerCase());
+  if (hasFirstName(ws) || ownerTail(ws, false)) return false;
+  return !caps.slice(1).some((w) => !!surnameBase(w) || HOMOGRAPH_SURNAMES.has(w));
 }
 
 // Drugi wiersz złamanej nazwy: przyimek albo spójnik nazwy i wyraz z wielkiej litery.
@@ -748,7 +835,9 @@ function inlineInstitutionBefore(t: string, from: number, end: number, lineStart
     // Opieki Zdrowotnej w Kole, ul. …”, „umowa zawarta z Gminą Pszczyna, ul. …, NIP …”): siedziba
     // i numer tylko bez osoby w całym zdaniu, przed nazwą i za nią („Jan Kowalski, uczeń Szkoły…, ul. …”).
     const segText = segs[segs.length - 1].text;
-    let inSentence = nameInSentence(segText);
+    // Zdanie zaczyna się dwoma wyrazami z wielkiej litery („Może Pani zwrócić się do Rzecznika Praw
+    // Dziecka (ul. …)”): nazwy szuka się wtedy za ostatnim przyimkiem.
+    let inSentence = nameInSentence(segText) ?? nameAfterLastPreposition(segText);
     if (inSentence !== null) {
       // Dopełniacz jednostki samorządu jako strona tylko po „w imieniu” albo „na rzecz” („w imieniu
       // Gminy Miasta Radomia, ul. …”); „mieszkaniec Gminy Kobylnica, ul. …” to adres osoby.
@@ -806,9 +895,10 @@ function inlineInstitutionBefore(t: string, from: number, end: number, lineStart
 const RE_ROOM_IN_BUILDING = /(?<!\p{L})sal[aię][ \t]+(?:nr[ \t]*)?\d+[a-z]?[ \t]*,[ \t]*(?:w[ \t]+)?(?:budyn\p{L}*|gmach\p{L}*)[ \t]+przy[ \t]+$/giu;
 // Siedziba w zdaniu: „z siedzibą przy ul. …”, „z siedzibą w Białymstoku przy ul. …”, „w siedzibie
 // przedszkola przy ul. …”. Grupa 1 to wyrazy po „w siedzibie” (właściciel siedziby), bez niej właściciel
-// stoi przed „z siedzibą”.
+// stoi przed „z siedzibą”. Grupa 2 to miejscowość po „w” za nimi („w siedzibie Placówki Terenowej KRUS
+// w Kraśniku, ul. …”): część nazwy właściciela, oceniana razem z grupą 1.
 const RE_SEAT_BEFORE_STREET =
-  /(?<!\p{L})(?:[Zz][ \t]+siedzibą|[Ww][ \t]+siedzibie((?:[ \t]+[^\s,;:()]+){1,5}?)?)(?:[ \t]+w[ \t]+\p{Lu}[\p{L}-]*(?:[ \t]+\p{Lu}[\p{L}-]*)?[ \t]*,?)?[ \t]+(?:przy[ \t]+)?$/gu;
+  /(?<!\p{L})(?:[Zz][ \t]+siedzibą|[Ww][ \t]+siedzibie((?:[ \t]+[^\s,;:()]+){1,5}?)?)(?:[ \t]+(w[ \t]+\p{Lu}[\p{L}-]*(?:[ \t]+\p{Lu}[\p{L}-]*)?)(?:[ \t]*,)?)?[ \t]+(?:przy[ \t]+)?$/gu;
 // Ogólne odesłanie do jednostki małą literą po „w siedzibie” („w siedzibie przedszkola”, „w siedzibie
 // urzędu gminy”, „w siedzibie ośrodka pomocy społecznej”). Tylko dopełniacze jednostek publicznych:
 // bez zakładu, centrum, akademii, fundacji, gabinetu i firmy, bo tak nazywa się też działalność osoby.
@@ -821,8 +911,10 @@ const SEAT_GENERIC_HEADS = new Set<string>(
 );
 // Dalsze wyrazy takiego odesłania: jednostka podziału, „pomocy społecznej”, przymiotnik urzędu.
 const SEAT_GENERIC_TAIL = new Set<string>('gminy miasta powiatu województwa pomocy społecznej rodzinie stanu cywilnego'.split(' '));
-// Osoba w zdaniu przy siedzibie: zwrot grzecznościowy albo maska osoby z wcześniejszego przebiegu.
-const RE_PERSON_TITLE = /(?<!\p{L})(?:Pan|Pani|Pana|Panu|Panią|Panem|Państwo|Państwa)(?!\p{L})/u;
+// Osoba w zdaniu przy siedzibie: zwrot grzecznościowy przed wyrazem z wielkiej litery albo maską
+// osoby („Pani Anna Kot”, „Pana [IMIĘ I NAZWISKO]”). Sam zwrot przed wyrazem z małej litery to forma
+// grzecznościowa wobec adresata pisma („Może Pani zwrócić się do Rzecznika…”), a nie osoba w zdaniu.
+const RE_PERSON_TITLE = /(?<!\p{L})(?:Pan|Pani|Pana|Panu|Panią|Panem|Państwo|Państwa)[ \t]+(?:(?:dr|mgr|prof|inż|hab|adw|mec)\.?[ \t]+){0,3}[\p{Lu}[]/u;
 // Granica zdania: kropka, wykrzyknik albo pytajnik po słowie (nie po skrócie „ul.” czy „nr”) albo
 // po liczbie, przed wielką literą.
 const RE_SENTENCE_END = /(?<=\p{Ll}{3}|\d|[”"»)])[.!?](?=[ \t]+\p{Lu}|[ \t]*$)/gu;
@@ -864,7 +956,10 @@ function seatOfInstitution(t: string, from: number, offset: number, seat: RegExp
   let personParts: string[];
   let linked = false;
   if (seat[1] !== undefined) {
-    if (!seatGenericOwner(seat[1])) return false;
+    // Nazwa własna oceniana razem z miejscowością („Placówki Terenowej KRUS w Kraśniku”): znacznik
+    // placówki publicznej bywa tylko w niej. Odesłanie małą literą („przedszkola”) bez niej.
+    const owner = seat[2] !== undefined && /^[ \t]*\p{Lu}/u.test(seat[1]) ? `${seat[1].trim()} ${seat[2]}` : seat[1];
+    if (!seatGenericOwner(owner) && !seatGenericOwner(seat[1])) return false;
     personParts = [sentence, seat[1]];
   } else {
     const cut = Math.max(
@@ -1068,13 +1163,13 @@ export const STREET_SRC = String.raw`(?<!\p{L})(?:(?:[Uu]l\.|[Aa]l\.|[Pp]l\.|[Oo
 const RE_STREET_AT = new RegExp(STREET_SRC, 'uy');
 // Pokój, piętro czy wejście za numerem („ul. Piotrkowska 104, pok. 12”) to część siedziby.
 const ROOM_TAIL = String.raw`(?:[ \t]*,[ \t]*(?:pok\.|pokój|p\.|piętro|wejście|budynek|bud\.)[^\n,]{0,30})?`;
-const RE_STREET_LINE = new RegExp(String.raw`^[ \t]*(${STREET_SRC})${ROOM_TAIL}[ \t]*,?[ \t]*\r?$`, 'u');
+const RE_STREET_LINE = new RegExp(String.raw`^[ \t]*(${STREET_SRC})${ROOM_TAIL}[ \t]*(?:,[ \t]*)?\r?$`, 'u');
 // Miejscowość (poczta) między ulicą a kodem, gdy siedziba leży we wsi z pocztą gdzie indziej
 // („ul. Braci Leśnej 3, Sękocin Stary, 05-090 Raszyn”): do trzech wyrazów z wielkiej litery, także
 // z łącznikiem albo „nad/pod”, albo znacznik miejscowości z pierwszego przebiegu.
 const LOCALITY_SRC = String.raw`(?:\[MIEJSCOWOŚĆ\]|\p{Lu}\p{Ll}+(?:(?:[ \t]+(?:(?:nad|pod)[ \t]+)?|-)\p{Lu}\p{Ll}+){0,2})`;
 const RE_STREET_BEFORE_POSTAL_INLINE = new RegExp(String.raw`(${STREET_SRC})[ \t]*,[ \t]*(?:(${LOCALITY_SRC})[ \t]*,[ \t]*)?$`, 'gu');
-const RE_LOCALITY_LINE = new RegExp(String.raw`^[ \t]*(${LOCALITY_SRC})[ \t]*,?[ \t]*\r?$`, 'u');
+const RE_LOCALITY_LINE = new RegExp(String.raw`^[ \t]*(${LOCALITY_SRC})[ \t]*(?:,[ \t]*)?\r?$`, 'u');
 /** Czy segment między ulicą a kodem to miejscowość, a nie imię i nazwisko („ul. Polna 3, Jan Nowak,”)
  *  ani samo nazwisko, które sonda osób rozpozna („ul. Polna 3, Nowak Kowalski,”)? */
 function localitySegment(seg: string | undefined, probe?: PersonProbe): boolean {
@@ -1122,11 +1217,11 @@ function institutionPostalNow(t: string, offset: number, probe?: PersonProbe): b
 // Adres we wsi bez ulicy: miejscowość i numer domu przed kodem („Gołcza 80, 32-075 Gołcza”).
 const VILLAGE_SRC = String.raw`(?<![\p{L}\d.])(\p{Lu}\p{Ll}+(?:[ \t]+\p{Lu}\p{Ll}+)?)[ \t]+\d{1,4}[a-zA-Z]?(?![\d\p{L}/])`;
 const RE_VILLAGE_BEFORE_POSTAL_INLINE = new RegExp(String.raw`${VILLAGE_SRC}[ \t]*,[ \t]*$`, 'gu');
-const RE_VILLAGE_LINE = new RegExp(String.raw`^[ \t]*${VILLAGE_SRC}[ \t]*,?[ \t]*\r?$`, 'u');
+const RE_VILLAGE_LINE = new RegExp(String.raw`^[ \t]*${VILLAGE_SRC}[ \t]*(?:,[ \t]*)?\r?$`, 'u');
 /** Adres we wsi przed kodem pocztowym, w tym samym wierszu albo w wierszu nad kodem: grupa 1 to
  *  miejscowość, grupa 2 kod. Przebieg ochrony siedzib (address.ts) zabezpiecza nim miejscowość
  *  z numerem, gdy kod uznano za siedzibę. */
-export const RE_VILLAGE_BEFORE_POSTAL = new RegExp(String.raw`${VILLAGE_SRC}[ \t]*,?[ \t]*(?:\r?\n[ \t]*)?(\d{2}-\d{3})(?![\d-])`, 'gu');
+export const RE_VILLAGE_BEFORE_POSTAL = new RegExp(String.raw`${VILLAGE_SRC}[ \t]*(?:,[ \t]*)?(?:\r?\n[ \t]*)?(\d{2}-\d{3})(?![\d-])`, 'gu');
 // Miejscowość w roli miejsca w nazwie urzędu nad adresem albo przed nim („Gminny Ośrodek Pomocy
 // Społecznej w Gołczy”, „Urząd Gminy Czarna”, „WÓJT GMINY GOŁCZA”, „Szkoła … w Płonce Kościelnej”).
 const RE_PLACE_IN_NAME = /(?<!\p{L})(?:w|we|gmin\p{L}*|miast\p{L}*|wójt\p{L}*|sołectw\p{L}*)[ \t]+(\p{Lu}\p{L}+(?:[ \t]+\p{Lu}\p{L}+)?)/giu;
@@ -1156,7 +1251,7 @@ function institutionVillageAt(t: string, at: number, village: string, probe?: Pe
 }
 
 // Etykieta numeru podmiotu tuż przed numerem („NIP 3871652842”, „REGON: 672556487”).
-const RE_ID_LABEL_BEFORE = /(?<!\p{L})(?:NIP|REGON|KRS)(?:[ \t]*nr)?[ \t]*[:.]?[ \t]*(?:PL[ \t-]?)?$/iu;
+const RE_ID_LABEL_BEFORE = /(?<!\p{L})(?:NIP|REGON|KRS)(?:[ \t]*nr)?[ \t]*(?:[:.][ \t]*)?(?:PL[ \t-]?)?$/iu;
 // Odcinki adresu i numerów między nazwą a numerem: ulica z numerem, kod z miejscowością, sama
 // miejscowość, inny numer podmiotu (jawny albo pod maską).
 const RE_STREET_SEGMENT = new RegExp(String.raw`^[ \t]*${STREET_SRC}${ROOM_TAIL}[ \t]*$`, 'u');
@@ -1165,7 +1260,7 @@ const RE_POSTAL_SEGMENT = new RegExp(
   'u',
 );
 const RE_LOCALITY_SEGMENT = new RegExp(String.raw`^[ \t]*${LOCALITY_SRC}[ \t]*$`, 'u');
-const RE_ID_SEGMENT = /^[ \t]*(?:NIP|REGON|KRS)(?:[ \t]*nr)?[ \t]*[:.]?[ \t]*(?:PL[ \t-]?)?(?:\d[\d \t-]{7,16}\d|\[[A-ZĄĆĘŁŃÓŚŹŻ-]+\])[ \t]*$/iu;
+const RE_ID_SEGMENT = /^[ \t]*(?:NIP|REGON|KRS)(?:[ \t]*nr)?[ \t]*(?:[:.][ \t]*)?(?:PL[ \t-]?)?(?:\d[\d \t-]{7,16}\d|\[[A-ZĄĆĘŁŃÓŚŹŻ-]+\])[ \t]*$/iu;
 /** Czy NIP, REGON albo KRS na pozycji `offset` należy do instytucji: za etykietą, a przed nią po
  *  przecinkach tylko adres i inne numery tej samej instytucji, a na początku nazwa stopnia 2
  *  („Gminą Miasta Sanoka, Rynek 1, 38-500 Sanok, NIP 3871652842”, „Urzędem Miejskim w Kórniku,

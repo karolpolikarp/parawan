@@ -22,7 +22,7 @@ import { afterNonPersonContext, EPONYM_HEADS, eponymFits, precededByAdminLabel, 
 import { CAPS_REVERSED_HEAD_EXCL, CAPS_ROLE_OBLIQUE, capsOrgHead, cellEndsAt, cellStartsBefore, HOMOGRAPH_PAIR_EXCL, institutionLabelBefore, LIST_HEAD_NOT_SURNAME, MAIDEN_NOT_SURNAME, ORG_HEAD_WORDS, PATRON_GEN_HEADS, personSlotBefore, RE_PAST_VERB_AFTER, RE_ROLE_LABEL_BEFORE, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
 import { columnGapBetween, headAgreesWithAdjective, LEGAL_ENTITY_WORDS, NON_NAME_LEADERS, NOUN_NAME_LEADERS, OWNER_FIRM_HEADS, PARTY_ROLE_WORDS, PROPER_NAME_HEADS, properNamePairIsPerson, RE_AFTER_PARTY_ADJ, RE_BLUE_CARD_NAME, blueCardAgrees, RE_FOLLOWED_BY_PARK, RE_NEXT_CAP_WORD_1SP, RE_VERB_1ST_PERSON, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { RE_PATRON_ROMAN_REF_BEFORE, rynekNoNotHouse } from '../guards/address-context.js';
-import { inBiblicalSentence } from '../guards/kinship.js';
+import { inBiblicalSentence, KIN_SRC, SOCIAL_SRC } from '../guards/kinship.js';
 import { isPersonRoleValue, NOUN_LIKE_NAMES_IN_TITLES } from '../guards/person-values.js';
 import { RE_DECLINED_NOM_SURNAME, RE_LOWER_RUN, RE_NEXT_CAP_WORD_SP, RE_NON_PL_LETTER, RE_PAIR, RE_SPOUSES, RE_SURNAME_OBLIQUE } from '../person-patterns.js';
 import { splitWords } from '../util.js';
@@ -35,7 +35,7 @@ const RE_PREV_TOKEN = /(\p{L}+)\.?[ \t]*(:?)[ \t]*$/u;
 const RE_TOPONYM_PERSON_ROLE =
   /^(?:pracodawc\p{L}*|dzierżawc\p{L}*|wydzierżawiając\p{L}*|uczestnik\p{L}*|pozwan\p{L}*|powod\p{L}*|wnioskodawc\p{L}*|oskarżon\p{L}*|świadk\p{L}*|pełnomocnik\p{L}*|najemc\p{L}*|wynajmując\p{L}*|zleceniobiorc\p{L}*|zleceniodawc\p{L}*|dłużnik\p{L}*|wierzyciel\p{L}*|właściciel\p{L}*|pracownik\p{L}*|sprzedawc\p{L}*|nabywc\p{L}*|kupując\p{L}*|obywatel\p{L}*|lokator\p{L}*)$/u;
 // Dane osoby tuż za ciągiem („Kazimierz Dolny (PESEL …)", „…, ur. 03.03.1950").
-const RE_PERSON_DATA_AHEAD = /^[ \t]*[,(]?[ \t]*(?:PESEL|ur\.|urodzon|zam\.|zamieszka|syn |córka )/iu;
+const RE_PERSON_DATA_AHEAD = /^[ \t]*(?:[,(][ \t]*)?(?:PESEL|ur\.|urodzon|zam\.|zamieszka|syn |córka )/iu;
 // Początek wiersza albo punkt listy („1. ", „- ") przed wpisem.
 const RE_LINE_HEAD_ONLY = new RegExp(`(?:^|\\n)[ \\t]*${LIST_BULLET}$`);
 /**
@@ -160,8 +160,8 @@ const PEOPLE_GROUP_HEADS = new Set<string>('zespół drużyna chór orkiestra ko
 // czy „Hufiec” wielką literą to częściej nazwa własna z patronem, więc ich tu nie ma.
 const WORK_GROUP_HEADS = new Set<string>('zespół drużyna komitet'.split(' '));
 // Początek zdania, wiersza albo punktu listy tuż przed głową nazwy (z początkiem tekstu i bez niego).
-const RE_LEAD_START_TEXT = /(?:^|[.!?:;][ \t]+|\n)[ \t]*(?:(?:[-–•*]|\d{1,3}[.)])[ \t]+)?$/u;
-const RE_LEAD_START = /(?:[.!?:;][ \t]+|\n)[ \t]*(?:(?:[-–•*]|\d{1,3}[.)])[ \t]+)?$/u;
+const RE_LEAD_START_TEXT = /(?:^|[.!?:;](?=[ \t])|\n)[ \t]*(?:(?:[-–•*]|\d{1,3}[.)])[ \t]+)?$/u;
+const RE_LEAD_START = /(?:[.!?:;](?=[ \t])|\n)[ \t]*(?:(?:[-–•*]|\d{1,3}[.)])[ \t]+)?$/u;
 // Nazwiska postaci, od których zespoły, drużyny i komitety biorą nazwę (dopełniacz, małe litery):
 // „zespół Marii Skłodowskiej-Curie”, „drużyna Lecha Wałęsy” to patroni, nie kierownicy grupy.
 const GROUP_PATRON_SURNAMES_GEN = new Set<string>(
@@ -340,7 +340,84 @@ const RE_FICTIONAL_PAIR = new RegExp(`(?<![\\p{L}\\p{N}])(?:${FICTIONAL_PAIRS_SR
 // Starosta i wojewoda (też wice-) w dowolnym przypadku, potem przymiotnik w rodzaju męskim (nazwa
 // urzędu nie zmienia rodzaju: „Pani Starosta Kłodzki”). Wersaliki też, bo tak bywa w nagłówku.
 const RE_TERRITORIAL_ORGAN_ADJ =
-  /(?<![\p{L}\p{N}])(?:[Ww]ice)?(?:[Ss]tarost(?:a|y|ie|ę|ą|o)|[Ww]ojewod(?:a|y|zie|ę|ą|o)|(?:WICE)?(?:STAROST|WOJEWOD)(?:A|Y|IE|ZIE|Ę|Ą))[ \t]+(\p{Lu}\p{L}*(?:sk|ck|dzk|SK|CK|DZK)(?:i|iego|iemu|im|I|IEGO|IEMU|IM))(?![\p{L}\p{N}-])/gu;
+  /(?<![\p{L}\p{N}])(?:[Ww]ice)?(?:[Ss]tarost(?:a|y|ie|ę|ą|o)|[Ss]taroście|[Ww]ojewod(?:a|y|zie|ę|ą|o)|(?:WICE)?STAROŚCIE|(?:WICE)?(?:STAROST|WOJEWOD)(?:A|Y|IE|ZIE|Ę|Ą))[ \t]+(\p{Lu}\p{L}*(?:sk|ck|dzk|SK|CK|DZK)(?:i|iego|iemu|im|I|IEGO|IEMU|IM))(?![\p{L}\p{N}-])/gu;
+// Przymiotniki powiatów, które są też częstym nazwiskiem, więc nie ma ich w stopliście odmiejscowej
+// („Starosta Nowodworski”, „Starosta Ostrowski”, „Starostę Bielskiego”). Po „Starosta” to nazwa urzędu:
+// organem jest starosta powiatu, a osobę z tym nazwiskiem pismo nazywa imieniem albo „Panem”.
+// Po „Wojewoda” nie, bo te przymiotniki nie są nazwami województw.
+// Pełna lista jednowyrazowych przymiotników powiatów ziemskich (wg województw), a nie tylko tych
+// zauważonych w pismach: przymiotnik spoza stoplisty odmiejscowej, którego tu brakowało („Starosta
+// Brzozowski”, „Starosty Strzeleckiego”), zakrywał nazwę organu jako nazwisko.
+const COUNTY_HOMOGRAPH_ADJ = new Set(
+  (
+    // dolnośląskie
+    'bolesławiecki dzierżoniowski głogowski górowski jaworski jeleniogórski kamiennogórski kłodzki legnicki lubański ' +
+    'lubiński lwówecki milicki oleśnicki oławski polkowicki strzeliński średzki świdnicki trzebnicki wałbrzyski wołowski ' +
+    'wrocławski ząbkowicki zgorzelecki złotoryjski ' +
+    // kujawsko-pomorskie
+    'aleksandrowski brodnicki bydgoski chełmiński grudziądzki inowrocławski lipnowski mogileński nakielski radziejowski ' +
+    'rypiński sępoleński świecki toruński tucholski wąbrzeski włocławski żniński ' +
+    // lubelskie
+    'bialski biłgorajski chełmski hrubieszowski janowski krasnostawski kraśnicki lubartowski lubelski łęczyński łukowski ' +
+    'opolski parczewski puławski radzyński rycki tomaszowski włodawski zamojski ' +
+    // lubuskie
+    'gorzowski krośnieński międzyrzecki nowosolski słubicki sulęciński świebodziński wschowski zielonogórski żagański żarski ' +
+    // łódzkie
+    'bełchatowski brzeziński kutnowski łaski łęczycki łowicki łódzki opoczyński pabianicki pajęczański piotrkowski ' +
+    'poddębicki radomszczański rawski sieradzki skierniewicki wieluński wieruszowski zduńskowolski zgierski ' +
+    // małopolskie
+    'bocheński brzeski chrzanowski dąbrowski gorlicki krakowski limanowski miechowski myślenicki nowosądecki nowotarski ' +
+    'olkuski oświęcimski proszowicki suski tarnowski tatrzański wadowicki wielicki ' +
+    // mazowieckie
+    'białobrzeski ciechanowski garwoliński gostyniński grodziski grójecki kozienicki legionowski lipski łosicki makowski ' +
+    'miński mławski nowodworski ostrołęcki ostrowski otwocki piaseczyński płocki płoński pruszkowski przasnyski przysuski ' +
+    'pułtuski radomski siedlecki sierpecki sochaczewski sokołowski szydłowiecki warszawski węgrowski wołomiński wyszkowski ' +
+    'zwoleński żuromiński żyrardowski ' +
+    // opolskie
+    'głubczycki kluczborski krapkowicki namysłowski nyski oleski prudnicki strzelecki ' +
+    // podkarpackie
+    'bieszczadzki brzozowski dębicki jarosławski jasielski kolbuszowski leski leżajski lubaczowski łańcucki mielecki ' +
+    'niżański przemyski przeworski rzeszowski sanocki stalowowolski strzyżowski tarnobrzeski ' +
+    // podlaskie
+    'augustowski białostocki bielski grajewski hajnowski kolneński łomżyński moniecki sejneński siemiatycki sokólski ' +
+    'suwalski wysokomazowiecki zambrowski ' +
+    // pomorskie
+    'bytowski chojnicki człuchowski gdański kartuski kościerski kościerzyński kwidzyński lęborski malborski pucki słupski ' +
+    'starogardzki sztumski tczewski wejherowski ' +
+    // śląskie
+    'będziński cieszyński częstochowski gliwicki kłobucki lubliniecki mikołowski myszkowski pszczyński raciborski rybnicki ' +
+    'tarnogórski wodzisławski zawierciański żywiecki ' +
+    // świętokrzyskie
+    'buski jędrzejowski kazimierski kielecki konecki opatowski ostrowiecki pińczowski sandomierski skarżyski starachowicki ' +
+    'staszowski włoszczowski ' +
+    // warmińsko-mazurskie
+    'bartoszycki braniewski działdowski elbląski ełcki giżycki gołdapski iławski kętrzyński lidzbarski mrągowski nidzicki ' +
+    'nowomiejski olecki olsztyński ostródzki piski szczycieński węgorzewski ' +
+    // wielkopolskie
+    'chodzieski gnieźnieński gostyński jarociński kaliski kępiński kolski koniński kościański krotoszyński leszczyński ' +
+    'międzychodzki nowotomyski obornicki ostrzeszowski pilski pleszewski poznański rawicki słupecki szamotulski śremski ' +
+    'turecki wągrowiecki wolsztyński wrzesiński złotowski ' +
+    // zachodniopomorskie
+    'białogardzki choszczeński drawski goleniowski gryficki gryfiński kamieński kołobrzeski koszaliński łobeski ' +
+    'myśliborski policki pyrzycki sławieński stargardzki szczecinecki świdwiński wałecki'
+  ).split(' '),
+);
+const RE_STAROSTA = /^(?:wice)?staro(?:st|ś)/i;
+// Samo imię tuż za przymiotnikiem („Starosta Makowski Jan przyjął”) to szyk nazwisko i imię z podpisu
+// albo listy: przymiotnik jest wtedy nazwiskiem. Imię z nazwiskiem dalej („Starosta Lipski Andrzej
+// Nowak”) to organ i osoba.
+// Ten sam szyk z imieniem w przypadku zależnym („Starosty Makowskiego Jana”, „ze Starostą Ostrowskim
+// Adamem”), po przecinku albo w nawiasie („Starosta Dąbrowski, Tomasz,”, „(Tomasz)”) i z inicjałem
+// imienia („Starosta Makowski T.”).
+const RE_LONE_NAME_AFTER = /^(?:[ \t]{1,4}|[ \t]{0,4},[ \t]{0,4}|[ \t]{0,4}\([ \t]{0,4})(\p{Lu}\p{Ll}+)(?![\p{L}\p{N}-])(?![ \t]{1,4}\p{Lu})/u;
+const RE_INITIAL_AFTER = /^[ \t]{1,4}\p{Lu}\.(?![\p{L}\p{N}])/u;
+function starostaOfHomographCounty(organ: string, adj: string, after: string): boolean {
+  if (!RE_STAROSTA.test(organ)) return false;
+  if (!COUNTY_HOMOGRAPH_ADJ.has(adj.toLowerCase().replace(/(sk|ck|dzk)(?:iego|iemu|im|i)$/u, '$1i'))) return false;
+  if (RE_INITIAL_AFTER.test(after)) return false;
+  const next = RE_LONE_NAME_AFTER.exec(after)?.[1];
+  return !(next && (isFirstNameLike(next) || FOREIGN_GIVEN_NAMES.has(next.toLowerCase())));
+}
 export function passProtectFictional(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;
   ctx.text = ctx.text.replace(RE_FICTIONAL_PAIR, (m, offset: number, t: string) => {
@@ -360,7 +437,9 @@ export function passProtectFictional(ctx: RedactCtx): void {
   // „do Wojewody Mazowieckiego”, „przez Starostę Kłodzkiego”, „STAROSTA TARNOWSKI”): nazwa urzędu,
   // także gdy strona pisma nosi to samo nazwisko („Pan Roman Słupski … oceni Starosta Słupski”).
   // Tylko przymiotniki ze stoplisty odmiejscowej; „Sędzia Tarnowski” czy „Dyrektor Krakowski” to osoby.
-  ctx.text = ctx.text.replace(RE_TERRITORIAL_ORGAN_ADJ, (m, adj: string) => (isGeoAdjective(adj) ? protectSpan(ctx, m) : m));
+  ctx.text = ctx.text.replace(RE_TERRITORIAL_ORGAN_ADJ, (m, adj: string, offset: number, t: string) =>
+    isGeoAdjective(adj) || starostaOfHomographCounty(m, adj, t.slice(offset + m.length, offset + m.length + 40)) ? protectSpan(ctx, m) : m,
+  );
   // „Niebieska Karta” to nazwa procedury: chroniona przed wszystkimi przebiegami osobowymi naraz
   // (para „Założono Niebieską”, samodzielny przymiotnik „w Niebieskiej Karcie”).
   // Nie po tytule grzecznościowym ani imieniu („Pani Niebieska karta klienta”, „Joanna Niebieska karta”):
@@ -783,6 +862,70 @@ function maskNicknamePairs(ctx: RedactCtx): void {
 // głowy: żeński po ziemi i krainie, męski po powiecie i regionie.
 const REGION_HEADS_OBLIQUE = new Set<string>('ziemi ziemię ziemią krainy krainie krainę powiatu powiecie powiatem regionu regionie regionem'.split(' '));
 const RE_REGION_ADJ_OBLIQUE = /(?:sk|ck|dzk)(?:iej|ą|iego|im|iemu)$/u;
+// Przymiotnik na -ski w przypadku zależnym (grupa 1 to końcówka przypadka).
+const RE_ADJ_OBLIQUE = /(?:sk|ck|dzk)(iego|iej|iemu|imi|im|ich|ą)$/u;
+// Końcówki rzeczownika uzgodnionego w przypadku z końcówką przymiotnika: „-skiej Służby/Galerii/Komisji/
+// Radzie”, „-skiego Sądu/Okręgu”, „-skiemu Sądowi”, „-skim Sądem/Sądzie”, „-ską Galerię/Galerią”,
+// „-skich Zakładów/Zakładach”, „-skimi Zakładami”.
+const OBLIQUE_NOUN_ENDINGS: Record<string, RegExp> = {
+  iej: /[yie]$/u,
+  iego: /[au]$/u,
+  iemu: /(?:owi|u)$/u,
+  im: /(?:em|e|u|om)$/u,
+  ich: /(?:ów|ach|[iy])$/u,
+  imi: /(?:ami|mi)$/u,
+  ą: /[ęą]$/u,
+};
+// Rzeczownik osobowy przed nazwiskiem w dowolnym przypadku: pokrewieństwo i bliska osoba
+// („Teściową Sosnowską”, „Sąsiadką”), z innych przebiegów.
+const RE_KIN_OR_SOCIAL_WORD = new RegExp(`^(?:${KIN_SRC}|${SOCIAL_SRC})$`, 'u');
+const PERSON_NOUN_STEMS = [...ROLE_WORDS, ...TITLE_WORDS, ...PARTY_ROLE_WORDS, ...NOUN_NAME_LEADERS]
+  .filter((w) => w.length >= 4)
+  .map((w) => w.slice(0, Math.max(4, w.length - 2)));
+/** Czy wyraz to rzeczownik osobowy (rola, tytuł, strona, pokrewieństwo) w dowolnym przypadku? */
+function personNoun(w: string): boolean {
+  const wl = w.toLowerCase();
+  if (TITLE_WORDS.has(wl) || ROLE_WORDS.has(wl) || PARTY_ROLE_WORDS.has(wl) || RE_KIN_OR_SOCIAL_WORD.test(w)) return true;
+  return PERSON_NOUN_STEMS.some((s) => wl.startsWith(s));
+}
+/** Czy rzeczownik zgadza się w przypadku z końcówką przymiotnika na -ski? Imię, nazwisko i rzeczownik
+ *  osobowy nie są członem nazwy. */
+function obliqueNameNoun(noun: string, ending: string): boolean {
+  const nl = noun.toLowerCase();
+  if (!OBLIQUE_NOUN_ENDINGS[ending].test(nl)) return false;
+  if (isFirstNameLike(nl) || isFirstNameGenitive(nl) || surnameBase(nl) || HOMOGRAPH_SURNAMES.has(nl) || looksLikeSurname(nl)) return false;
+  return !personNoun(noun);
+}
+// Wyraz z wielkiej litery tuż za przymiotnikiem (jedna spacja albo tabulator, bez końca wiersza).
+const RE_NEXT_CAP_AFTER_ADJ = new RegExp(`^[ \\t](${CAP_WORD})(?![${NM_BOUND}])`, 'u');
+// Środek zdania przed głową: poprzedni wyraz kończy się małą literą (przyimek, czasownik).
+const RE_MID_SENTENCE_BEFORE = /\p{Ll}[ \t]+$/u;
+/**
+ * Czy przymiotnik na -ski w przypadku zależnym to człon nazwy własnej, a nie nazwisko? Tylko przymiotnik
+ * spoza słownika nazwisk i nazwisk już zamaskowanych w piśmie. (a) Za nim stoi wyraz z wielkiej litery
+ * uzgodniony w przypadku („Zespół Kuratorskiej Służby Sądowej”, „Sądu Okręgowego”), który nie jest
+ * imieniem ani nazwiskiem. (b) Przed nim w środku zdania stoi uzgodniona głowa z wielkiej litery,
+ * która nie jest imieniem ani rzeczownikiem osobowym („w Galerii Jurajskiej”). Głowa na początku
+ * zdania („Sąsiadki Nowickiej nie było”) i wersaliki nie wystarczają.
+ */
+function obliqueAdjectiveInName(ctx: RedactCtx, t: string, offset: number, m: string, w1: string, w2: string): boolean {
+  const w2l = w2.toLowerCase();
+  const adj = RE_ADJ_OBLIQUE.exec(w2l);
+  if (!adj || surnameBase(w2l) || HOMOGRAPH_SURNAMES.has(w2l) || ctx.maskedSurnames.has(normalizeSurnameKey(w2))) return false;
+  const ending = adj[1];
+  const after = t.slice(offset + m.length, offset + m.length + 60);
+  const nextM = RE_NEXT_CAP_AFTER_ADJ.exec(after);
+  const midSentence = !/^\p{Lu}+$/u.test(w1) && RE_MID_SENTENCE_BEFORE.test(t.slice(Math.max(0, offset - 30), offset));
+  // (a) Wyraz uzgodniony za przymiotnikiem wystarcza, gdy nazwa ciągnie się dalej wyrazem z wielkiej
+  // litery („Kuratorskiej Służby Sądowej”) albo głowa stoi w środku zdania; po czasowniku na początku
+  // zdania („Wezwano Sosnowską Pocztą do …”) nie.
+  // Zwrot, pokrewieństwo albo imię przed przymiotnikiem („Pani Sosnowskiej”, „Ciotki Sosnowskiej”,
+  // „Marii Sosnowskiej”) wskazują osobę; funkcja („Dyrektor Lipskiego Szpitala”) nie.
+  const w1l = w1.toLowerCase();
+  if (TITLE_WORDS.has(w1l) || /^(?:pan(?:a|u|em|ie|i|ią)?|państw(?:o|a|u|em))$/u.test(w1l) || RE_KIN_OR_SOCIAL_WORD.test(w1) || isFirstNameLike(w1l) || isFirstNameGenitive(w1l)) return false;
+  if (nextM && obliqueNameNoun(nextM[1], ending) && (midSentence || RE_NEXT_CAP_AFTER_ADJ.test(after.slice(nextM[0].length)))) return true;
+  return midSentence && obliqueNameNoun(w1, ending);
+}
 // Para „Wyraz Nazwisko" z nazwiskiem rozpoznanym po końcówce (-ski/-cki/-icz/-czyk) spoza słownika.
 function maskSuffixSurnamePairs(ctx: RedactCtx): void {
   ctx.text = ctx.text.replace(RE_PAIR, (m, w1: string, w2: string, offset: number, t: string) => {
@@ -820,6 +963,8 @@ function maskSuffixSurnamePairs(ctx: RedactCtx): void {
       // osoby rozpoznanej już w piśmie wygrywa z patronem mostu (patrz afterNonPersonContext).
       const knownOnBridge = w1l === 'moście' && ctx.maskedSurnames.has(normalizeSurnameKey(w2));
       if ((EPONYM_HEADS.has(w1l) && (eponymFits(w1l, w2) || w2s !== w2)) || (w1l === 'moście' && !knownOnBridge)) return m;
+      // przymiotnik w nazwie własnej („Zespół Kuratorskiej Służby Sądowej”, „w Galerii Jurajskiej”)
+      if (w2s === w2 && obliqueAdjectiveInName(ctx, t, offset, m, w1, w2)) return m;
       ctx.bump('IMIE');
       return `${kept}${ctx.personMask(w2)}`;
     }
