@@ -1,0 +1,465 @@
+{
+  "id": "s5_prawa-pacjenta_01",
+  "template": "prawa-pacjenta",
+  "title": "Skarga córki pacjentki na opiekę na oddziale wewnętrznym w wątku mailowym z odpowiedzią ordynator",
+  "seed": null,
+  "traps": [
+    "wątek mailowy w odwrotnej kolejności, stopka pełnomocnika z danymi szpitala do zachowania",
+    "nazwisko Sala (Ewy Sali) obok zwykłego słowa „sala” w temacie i numerze sali",
+    "nazwisko ordynator Sowa, podpis inicjałem (B. Sowa) w funkcji",
+    "samo imię pielęgniarki (Ania) i pacjentki z sali (Zofii)",
+    "dane o zdrowiu po medycznemu (odleżyna II stopnia, Norton, glikemia) i potocznie (ma Alzheimera, nie trzyma moczu, mocno wczorajszy)",
+    "Niebieska Karta jako zdarzenie w rodzinie pacjentki",
+    "statystyka odleżyn oddziału i profilaktyka jako temat ogólny (jawne)"
+  ],
+  "entities": [
+    {
+      "text": "Barbara Sowa",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "ordynator oddziału, w funkcji",
+      "count": 2
+    },
+    {
+      "text": "Kacper",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "samo imię pełnomocnika w zwrocie i podpisie; licznik obejmuje pełne imię i nazwisko",
+      "count": 3
+    },
+    {
+      "text": "14 j.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "dawka insuliny",
+      "count": 1
+    },
+    {
+      "text": "B. Sowa",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "podpis ordynator",
+      "count": 1
+    },
+    {
+      "text": "oddzial.wewnetrzny@szpital-chelmno.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "skrzynka oddziału",
+      "count": 2
+    },
+    {
+      "text": "pelnomocnik.pp@szpital-chelmno.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "skrzynka funkcyjna",
+      "count": 2
+    },
+    {
+      "text": "sekretariat@szpital-chelmno.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "odleżynę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "odleżyna pacjentki w skardze",
+      "count": 2
+    },
+    {
+      "text": "skargi@szpital-chelmno.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Pełnomocnik ds. Praw Pacjenta",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "funkcja, też w polach maila",
+      "count": 3
+    },
+    {
+      "text": "odleżyna II stopnia okolicy krzyżowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Norton przy przyjęciu 9 pkt",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik skali ryzyka odleżyn",
+      "count": 1
+    },
+    {
+      "text": "materac zmiennociśnieniowy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "sprzęt przeciwodleżynowy u pacjentki",
+      "count": 1
+    },
+    {
+      "text": "Mixtard 30",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "insulina",
+      "count": 1
+    },
+    {
+      "text": "ZN/41/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer zgłoszenia zdarzenia niepożądanego",
+      "count": 1
+    },
+    {
+      "text": "glikemia o 6:00 412 mg/dl",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ostrowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko lekarza (liczone też w pełnym wystąpieniu)",
+      "count": 2
+    },
+    {
+      "text": "Ania",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia pielęgniarki",
+      "count": 2
+    },
+    {
+      "text": "Anna Bielecka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pielęgniarka",
+      "count": 1
+    },
+    {
+      "text": "ok. 3% hospitalizacji",
+      "type": "STAT",
+      "expect": "keep",
+      "note": "statystyka oddziału",
+      "count": 1
+    },
+    {
+      "text": "Profilaktyka przeciwodleżynowa",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "temat ogólny, nie dane pacjentki",
+      "count": 1
+    },
+    {
+      "text": "Ordynator Oddziału Chorób Wewnętrznych",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Irena Kłosowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pacjentka",
+      "count": 2
+    },
+    {
+      "text": "19.07.1941",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "41071940240",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zapalenie płuc",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca typu 2 na insulinie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "otępienie w chorobie Alzheimera",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Monika Grabarczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka, skarżąca",
+      "count": 3
+    },
+    {
+      "text": "pominiętą insulinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rzecznika Praw Pacjenta",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ewy Sali",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko Sala w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "sala",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "numer sali, nie nazwisko",
+      "count": 4
+    },
+    {
+      "text": "mocno wczorajszy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie: stan po alkoholu przypisany bratu",
+      "count": 1
+    },
+    {
+      "text": "Kacper Wawrzyniak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pełnomocnik ds. praw pacjenta, podpis w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Szpital Powiatowy im. dr. Aleksandra Majkowskiego w Chełmnie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie",
+      "count": 1
+    },
+    {
+      "text": "ul. Szpitalna 7",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "86-200",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Chełmno",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba szpitala",
+      "count": 1
+    },
+    {
+      "text": "56 677 21 38",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "telefon pełnomocnika",
+      "count": 1
+    },
+    {
+      "text": "monika.grabarczyk@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zapaleniem płuc",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ma też Alzheimera i cukrzycę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie",
+      "count": 1
+    },
+    {
+      "text": "bierze insulinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie wie nawet, który jest rok",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw otępienia potocznie",
+      "count": 1
+    },
+    {
+      "text": "ranę na pośladku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "to odleżyna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "odleżyna pacjentki w relacji córki",
+      "count": 1
+    },
+    {
+      "text": "cukier ponad 400",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie: glikemia",
+      "count": 1
+    },
+    {
+      "text": "była nieprzytomna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zofii",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię pacjentki z sali",
+      "count": 1
+    },
+    {
+      "text": "jest po udarze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zdrowie innej pacjentki",
+      "count": 1
+    },
+    {
+      "text": "Paweł Ostrowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz",
+      "count": 1
+    },
+    {
+      "text": "znowu się zsikała",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nietrzymanie moczu w cytacie",
+      "count": 1
+    },
+    {
+      "text": "pieluchomajtki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie trzyma moczu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nietrzymanie moczu, potocznie",
+      "count": 1
+    },
+    {
+      "text": "Dariusz Kłosowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "brat",
+      "count": 1
+    },
+    {
+      "text": "Brat pije",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg przypisany osobie",
+      "count": 1
+    },
+    {
+      "text": "był na odwyku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie uzależnienia",
+      "count": 1
+    },
+    {
+      "text": "policja założyła Niebieską Kartę",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura Niebieskie Karty wobec rodziny",
+      "count": 1
+    },
+    {
+      "text": "osobą doznającą przemocy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "status w procedurze NK",
+      "count": 1
+    },
+    {
+      "text": "ul. Klonowa 12/5",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "86-100",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Świecie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miasto zamieszkania córki",
+      "count": 1
+    },
+    {
+      "text": "607 314 925",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

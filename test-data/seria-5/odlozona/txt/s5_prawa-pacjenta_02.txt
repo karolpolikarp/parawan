@@ -1,0 +1,44 @@
+Przygotuj projekt odpowiedzi dyrektora szpitala na skargę pacjenta (poniżej). Ton rzeczowy, bez przepraszania za rzeczy, które były zgodne z procedurą, ale przeprosić za czas oczekiwania na korytarzu i za słowa ratownika, jeśli się potwierdzą. Odpowiedź max 1,5 strony. Nie wpisuj w odpowiedzi nic o alkoholu ani o policji poza tym, co pacjent sam napisał. Podpisuje dyrektor ds. medycznych.
+
+=== SKARGA (wpłynęła 20.11.2026, nr w dzienniku KS-412/2026) ===
+
+Szpital Miejski nr 2 w Gnieźnie
+ul. Świętego Józefa 9, 62-200 Gniezno
+
+Skarżę się na to, jak zostałem potraktowany na SOR w nocy z 14 na 15 listopada. Przywieźli mnie z rozbitą głową, krew mi leciała z łuku brwiowego, a położyli mnie na wózku na korytarzu i leżałem tak 9 godzin. Nikt nie zrobił mi tomografii, chociaż wymiotowałem i mówiłem, że mam zawroty. Ratownik z łysą głową powiedział do mnie przy wszystkich „znowu pan, panie Darku, nie szkoda panu wątroby”. To było upokarzające. Zszyli mi łuk dopiero rano. Żądam wyjaśnień i przeprosin.
+Dariusz Gajewski
+os. Grunwaldzkie 17/42, 62-200 Gniezno, tel. 604 118 093
+PESEL 68110522755
+
+=== MOJE NOTATKI Z WYJAŚNIEŃ PERSONELU (Agnieszka, dział jakości) ===
+
+- pacjent przywieziony przez ZRM o 23:40, wezwanie od policji (interwencja domowa, żona wezwała), w karcie ZRM „uraz głowy, rana łuku brwiowego lewego, stan po spożyciu alkoholu”
+- alkomat przy przyjęciu 2,1 promila; GCS 14, potem 15
+- triage: kolor żółty, potem zielony; tomografia głowy NIE była zlecona, bo lekarz ocenił, że objawy wynikają z upojenia; obserwacja neurologiczna co 2 h (jest w karcie)
+- wymioty 1 raz, ok. 1:30
+- rana zaopatrzona o 8:50 (szycie 4 szwy), po wytrzeźwieniu, bo wcześniej odmawiał i był pobudzony
+- personel mówi, że pacjent „jest znany SOR”, w tym roku 6 razy przywożony nietrzeźwy; jest uzależniony od alkoholu, w 2024 r. był na odwyku w Ośrodku Terapii Uzależnień w Gnieźnie i przerwał terapię po 3 tygodniach
+- policjanci mówili pielęgniarce, że wobec pana G. jest założona Niebieska Karta i że „już siedział za znęcanie”; przy wypisie zabrali go do izby wytrzeźwień (UWAGA: tego nie wpisujemy do odpowiedzi)
+- ratownik potwierdza, że powiedział „znowu pan”, zaprzecza słowom o wątrobie; świadek: pielęgniarka Zając słyszała całe zdanie
+- w nocy 14/15.11 na SOR było 47 pacjentów, 2 lekarzy, średni czas oczekiwania 5 h 20 min; w listopadzie SOR średnio przyjmuje ok. 120 osób na dobę
+- ostatnie 2 tygodnie: 3 skargi na czas oczekiwania, wszystkie od pacjentów z kolorem zielonym
+
+Obsada SOR w nocy 14/15.11.2026:
+
+| Funkcja | Imię i nazwisko | Godziny | Uwagi |
+|---|---|---|---|
+| lekarz kierujący zmianą | lek. Paweł Dudziak | 19:00–7:00 | badał pacjenta 23:55 i 6:30 |
+| lekarz | lek. Natalia Szulc-Bogucka | 19:00–7:00 | szycie rany 8:50 (została po dyżurze) |
+| ratownik medyczny | Rafał Kmiecik | 19:00–7:00 | wypowiedź „znowu pan” |
+| pielęgniarka | Teresa Zając | 19:00–7:00 | świadek, obserwacja neurologiczna |
+| pielęgniarka triażowa | Łukasz Brzoza | 19:00–7:00 | triage 23:45 |
+
+Do odpowiedzi możesz przytoczyć: rozporządzenie Ministra Zdrowia z dnia 27 czerwca 2019 r. w sprawie szpitalnego oddziału ratunkowego (segregacja medyczna), art. 9 ust. 1 ustawy o prawach pacjenta (prawo do informacji). Zaznacz, że pacjent może zwrócić się do Rzecznika Praw Pacjenta (bezpłatna infolinia 800 190 590).
+
+Dane do stopki:
+dr n. med. Elżbieta Grabowska
+Zastępca Dyrektora ds. Medycznych
+Szpital Miejski nr 2 w Gnieźnie
+tel. 61 424 37 00, sekretariat@szpital2-gniezno.example.pl
+
+Kopia: kierownik SOR, dział jakości, radca prawny

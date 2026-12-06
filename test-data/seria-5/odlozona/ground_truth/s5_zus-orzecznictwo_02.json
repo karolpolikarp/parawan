@@ -1,0 +1,494 @@
+{
+  "id": "s5_zus-orzecznictwo_02",
+  "template": "zus-orzecznictwo",
+  "title": "Wniosek lekarza o rehabilitację leczniczą w ramach prewencji rentowej (PR-4) z orzeczeniem lekarza orzecznika",
+  "seed": null,
+  "traps": [
+    "formularz wklejony z PDF: dane osoby w rozjechanej tabeli, nazwisko i imię wersalikami w osobnych kolumnach",
+    "nazwisko Mróz to zwykłe słowo (MRÓZ, Teresa Mróz)",
+    "zaznaczone pola formularza (mask) obok niezaznaczonych (keep), w tym „onkologicznych (po leczeniu raka piersi)” jako opcja wzoru",
+    "statystyka o chorobach układu krążenia w nagłówku formularza (keep) obok rozpoznania osoby",
+    "nałóg tytoniowy opisany potocznie, lęk przed pracą w cudzysłowie (słowa pacjentki)",
+    "OCR: O zamiast 0 w telefonie, numerze dowodu i liczbie dni zasiłku",
+    "kod pocztowy przychodni i inspektoratu (keep) różni się jedną cyfrą od kodu osoby (mask)",
+    "specjalizacja lekarza „specjalista kardiolog” (policy) i oddział kardiologii (mask, leczenie osoby)"
+  ],
+  "entities": [
+    {
+      "text": "Inspektorat w Lubinie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Odrodzenia 3",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "59-300",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "kod inspektoratu i przychodni",
+      "count": 2
+    },
+    {
+      "text": "Lubin",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 4
+    },
+    {
+      "text": "Choroby układu krążenia odpowiadają",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "statystyka, choroba jako temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "Oddziale ZUS w Legnicy",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "MRÓZ",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko wersalikami w kolumnie; zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "TERESA",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię wersalikami w kolumnie",
+      "count": 1
+    },
+    {
+      "text": "68090211861",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "02.09.1968",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Stefana Żeromskiego 12/4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron w adresie osoby",
+      "count": 1
+    },
+    {
+      "text": "59-301",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "724 516 O83",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "t.mroz68@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "DCK 4O7731",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "numer dowodu z O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "Zakłady Mięsne „Sudecka Wędlina” sp. z o.o.",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Chocianów",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pakowaczka na linii konfekcjonowania",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zwolnienie lekarskie nieprzerwanie od",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "długie zwolnienie lekarskie",
+      "count": 1
+    },
+    {
+      "text": "wykorzystano 1O3 dni",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "długość zwolnienia, OCR",
+      "count": 1
+    },
+    {
+      "text": "stan po zawale mięśnia sercowego ściany dolnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "NSTEMI",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leczony PCI",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "z implantacją stentu do RCA",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I21.4",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ICD-10",
+      "count": 1
+    },
+    {
+      "text": "nadciśnienie tętnicze II st.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I10",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ICD-10",
+      "count": 1
+    },
+    {
+      "text": "hipercholesterolemia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "E78.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ICD-10",
+      "count": 1
+    },
+    {
+      "text": "otyłość I st. (BMI 32)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "E66",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ICD-10",
+      "count": 1
+    },
+    {
+      "text": "zespół cieśni nadgarstka prawego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "G56.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ICD-10",
+      "count": 1
+    },
+    {
+      "text": "Oddziale Kardiologii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie osoby w oddziale ujawnia chorobę",
+      "count": 1
+    },
+    {
+      "text": "Szpitala Powiatowego w Lubinie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "EF 45%",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "hipokineza ściany dolnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Test wysiłkowy przerwany przy 5 METs",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "z powodu duszności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ok. 20 papierosów dziennie przez 30 lat",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg tytoniowy",
+      "count": 1
+    },
+    {
+      "text": "od zawału nie pali",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lęk przed",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw psychiczny opisany potocznie",
+      "count": 1
+    },
+    {
+      "text": "serce kołacze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "słowa pacjentki",
+      "count": 1
+    },
+    {
+      "text": "bisoprolol 5 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "atorwastatyna 40 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "tikagrelor 90 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "kwas acetylosalicylowy 75 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "ramipryl 5 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "[X] układu krążenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zaznaczone pole profilu rehabilitacji",
+      "count": 1
+    },
+    {
+      "text": "narządu ruchu",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "niezaznaczona opcja",
+      "count": 1
+    },
+    {
+      "text": "układu oddechowego",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "niezaznaczona opcja",
+      "count": 1
+    },
+    {
+      "text": "psychosomatycznych",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "niezaznaczona opcja",
+      "count": 1
+    },
+    {
+      "text": "onkologicznych (po leczeniu raka piersi)",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "niezaznaczona opcja wzoru z nazwą choroby",
+      "count": 1
+    },
+    {
+      "text": "rehabilitacji kardiologicznej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ryzyko trwałej niezdolności do pracy",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "rokowanie",
+      "count": 1
+    },
+    {
+      "text": "Przychodnia Specjalistyczna „Kardio-Lub” sp. z o.o.",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Mikołaja Kopernika 4",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "76 844 21 90",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Paweł Grabowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz prowadzący",
+      "count": 1
+    },
+    {
+      "text": "specjalista kardiolog",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "3218874",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer prawa wykonywania zawodu",
+      "count": 1
+    },
+    {
+      "text": "R/0912/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "schorzeniach układu krążenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "profil rehabilitacji w orzeczeniu",
+      "count": 1
+    },
+    {
+      "text": "Ośrodek Rehabilitacyjny ZUS w Nałęczowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "ośrodek kardiologiczny; nazwa instytucji",
+      "count": 1
+    },
+    {
+      "text": "Teresa Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 69 ust. 4",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Danuta Szczygieł",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "lekarz orzecznik ZUS w funkcji; nazwisko to nazwa ptaka",
+      "count": 1
+    },
+    {
+      "text": "Legnica",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

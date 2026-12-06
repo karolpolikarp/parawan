@@ -1,0 +1,52 @@
+SPZOZ Szpital Powiatowy w Zgierzu
+ul. Parzęczewska 35, 95-100 Zgierz
+Dział Dokumentacji Medycznej, pok. 014, tel. 42 714 45 61
+dokumentacja@szpital-zgierz.example.pl
+
+WNIOSEK O UDOSTĘPNIENIE DOKUMENTACJI MEDYCZNEJ
+(art. 26 i art. 27 ustawy z dnia 6 listopada 2008 r. o prawach pacjenta i Rzeczniku Praw Pacjenta)
+
+I. DANE PACJENTA
+Nazwisko i imię: NOWICKA OLIWIA
+PESEL: 14283030489
+Data urodzenia: 30.08.2014
+Adres: ul. Polna 3, Szczawin, 95-100 Zgierz
+
+II. DANE WNIOSKODAWCY (jeśli inny niż pacjent)
+Nazwisko i imię: Kos Magdalena
+PESEL: 84061241743     Seria i nr dowodu osobistego: CBW360392
+Adres do korespondencji: ul. Polna 3, Szczawin, 95-100 Zgierz
+Telefon: 693 027 514     E-mail: magda.kos.rz@example.pl
+Stosunek do pacjenta: rodzina zastępcza zawodowa (postanowienie SR w Zgierzu, III Nsm 402/25, z 11.06.2025 r. o umieszczeniu małoletniej w pieczy zastępczej; matce ograniczono władzę rodzicielską)
+
+III. ZAKRES DOKUMENTACJI
+[X] historia choroby z hospitalizacji w Oddziale Pediatrycznym 3–10.10.2026 (napady padaczkowe, pierwszy epizod)
+[X] dokumentacja z Poradni Neurologicznej dla Dzieci od 2025 r.
+[X] wyniki EEG i rezonansu magnetycznego głowy
+[ ] dokumentacja z Izby Przyjęć
+[ ] inna: ...........................
+
+IV. SPOSÓB UDOSTĘPNIENIA
+[ ] wgląd na miejscu
+[X] kopia papierowa – odbiór osobisty
+[ ] kopia na nośniku elektronicznym
+[ ] przesłanie pocztą
+
+V. CEL (pole nieobowiązkowe)
+Dokumentacja potrzebna do wniosku o orzeczenie o niepełnosprawności w Powiatowym Zespole do Spraw Orzekania o Niepełnosprawności w Zgierzu oraz dla Poradni Psychologiczno-Pedagogicznej (Oliwia ma zdiagnozowane FASD i ADHD, od października bierze Depakine Chrono 300 mg 2 x dziennie). Proszę też o kopię wypisu dla biologicznej matki NIE wydawać – ma zakaz kontaktu.
+
+Data i podpis wnioskodawcy: 4.11.2026, M. Kos
+
+----------------------------------------------------------------------
+WYPEŁNIA SZPITAL
+
+Data wpływu: 04.11.2026     Nr wniosku: DM/2026/1873
+Tożsamość sprawdzona na podstawie dowodu osobistego: TAK
+Upoważnienie: odpis postanowienia sądu w aktach, k. 12
+Liczba stron kopii: 41     Opłata: 0,00 zł – pierwsza kopia bezpłatnie (art. 28 ust. 2a ustawy)
+Wydano: 12.11.2026     Wydał: Renata Pyka, starszy rejestrator medyczny
+Odebrała: M. Kos
+
+Uwaga rejestracji: matka biologiczna, p. Joanna Nowicka, dzwoniła 6.11 z pytaniem o wyniki córki – odmówiono informacji, pacjentka w pieczy zastępczej, matka bez upoważnienia. Notatka w aktach.
+
+Pouczenie: Dokumentacja medyczna udostępniana jest bez zbędnej zwłoki, nie później niż w terminie 7 dni od dnia złożenia wniosku. Szpital w 2025 r. zrealizował 6 214 wniosków o udostępnienie dokumentacji, w tym 312 złożonych przez opiekunów prawnych i rodziny zastępcze.

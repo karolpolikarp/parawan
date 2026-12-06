@@ -1,0 +1,28 @@
+Cześć, mam prośbę. Jestem pielęgniarką w dwóch szkołach i muszę do piątku oddać dyrektorowi półroczną informację o profilaktyce. Z moich notatek i z tabelki zrób proszę zwięzłe sprawozdanie (max 1,5 strony), same liczby i wnioski, BEZ nazwisk dzieci. Osobno wypisz mi, którym rodzicom mam wysłać skierowania na dalszą diagnostykę. Format jak w zeszłym roku: wstęp, testy przesiewowe, fluoryzacja, sprawy indywidualne (ogólnie!), wnioski.
+
+Szkoła: Szkoła Podstawowa im. Ks. Jana Twardowskiego w Pruszczu Gdańskim, ul. Wojska Polskiego 33, 83-000 Pruszcz Gdański, tel. 58 682 30 41, sekretariat@sp-twardowski.example.pl
+Dyrektor: Marek Olszewski
+
+NOTATKI (wrzesień–grudzień):
+
+- bilans/przesiew kl. IV i VII zrobiony we wrześniu i październiku, razem 118 dzieci; skierowania w zeszycie
+- fluoryzacja kl. I–VI: 5 akcji, średnio 85% zgód rodziców (program „Profilaktyka próchnicy” Ministerstwa Zdrowia)
+- 2x wszawica w kl. II c (październik), rodzice powiadomieni ogólnym listem, bez nazwisk
+- Maja Rogalska (II c): od września 3 razy przychodziła z bólem brzucha rano, mówi, że „mama znowu była chora po imprezie”. Rozmawiałam z pedagogiem, wiemy, że matka jest uzależniona od alkoholu, w rodzinie jest założona Niebieska Karta (od maja, info od pedagoga szkolnego Ewy Cichoń). Do obserwacji, nie dzwonić do matki w tej sprawie, kontakt przez babcię.
+- Oskar Janik (VI a): od listopada w rodzinie zastępczej u wujostwa (Państwo Zalewscy, ul. Długa 9/3, Pruszcz Gdański, tel. 502 774 106). Nowy wpis do karty: alergia na orzeszki ziemne, adrenalina we wstrzykiwaczu w sekretariacie, termin ważności do 08/2027.
+- Lena Kołodziej (VI b), PESEL 14102706218: zgłaszane omdlenia na apelu, ojciec mówi o niskim ciśnieniu; skierowanie do pediatry.
+- dyżur pielęgniarki: pon., śr., pt. 7.30–13.30, gabinet 012, tel. wewn. 104
+
+TABELA (wycinek z arkusza przesiewów, kolumny: imię i nazwisko; klasa; data ur.; wynik; uwagi):
+
+imię_nazwisko;klasa;data_ur;wynik;uwagi
+Kacper Szulc;IV a;22.08.2016;skolioza – kąt 9°;skierowanie do ortopedy
+Zuzanna Bober;IV a;14.09.2016;BMI > 97 centyla, otyłość I st.;rozmowa z rodzicami 12.11
+Igor Pawlak;IV b;03.01.2016;wada wzroku – podejrzenie krótkowzroczności;skierowanie do okulisty
+Amelia Wrona;VII a;18.01.2013;nadciśnienie tętnicze? 145/92;pomiar powtórzony 2x, skierowanie do lekarza POZ
+Filip Kowal;VII b;28.05.2013;prawidłowy;–
+Hanna Biernat;VII b;03.05.2013;koślawość kolan;ćwiczenia korekcyjne w szkole
+
+Dla kontekstu do wstępu: w całym województwie w kl. IV wady postawy ma co czwarte dziecko (dane wojewódzkiego konsultanta), a otyłość dotyczy ok. 12% uczniów w wieku 10–12 lat. U nas wyszło 5 skierowań na 118 przesiewów.
+
+Podpis pod sprawozdaniem: Grażyna Lewandowska-Pióro, pielęgniarka środowiska nauczania i wychowania, Gabinet Profilaktyki Zdrowotnej NZOZ „Medyk-Pruszcz”, ul. Raciborskiego 2, 83-000 Pruszcz Gdański

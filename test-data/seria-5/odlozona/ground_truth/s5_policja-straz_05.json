@@ -1,0 +1,240 @@
+{
+  "id": "s5_policja-straz_05",
+  "template": "policja-straz",
+  "title": "Zawiadomienie Straży Miejskiej o wykroczeniu uczestnika zgromadzenia związkowego",
+  "seed": null,
+  "traps": [
+    "nazwa związku zawodowego jako organizatora zgromadzenia (jawna) obok przynależności konkretnych osób",
+    "nazwisko-słowo Wilk i nazwiska strażników Cios, Cebula",
+    "nazwa zakładu pracy (spółka) i ustawa Prawo o zgromadzeniach",
+    "PESEL po wzmiance o dowodzie bez numeru dowodu",
+    "astma i lek wziewny u uczestniczki zgromadzenia",
+    "data słownie w treści, data urodzenia cyframi"
+  ],
+  "entities": [
+    {
+      "text": "STRAŻ MIEJSKA W STALOWEJ WOLI",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Wolności 7",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "15 842 09 87",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "strazmiejska@stalowawola.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SM.5100.77.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Stalowa Wola",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba i miasto zamieszkania sprawcy",
+      "count": 5
+    },
+    {
+      "text": "Komenda Powiatowa Policji",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Jana Pawła II 1",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Huta Stalowa Wola S.A.",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kwiatkowskiego 1",
+      "type": "COMPANY_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Komisję Zakładową NSZZ „Solidarność”",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "organizator zgromadzenia",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Wilk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "01.12.1987",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Okulickiego 22/15",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wiceprzewodniczący zakładowej organizacji związkowej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność do związku zawodowego",
+      "count": 1
+    },
+    {
+      "text": "okazał legitymację członkowską związku",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność do związku zawodowego",
+      "count": 1
+    },
+    {
+      "text": "art. 52 § 2 pkt 2 k.w.",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ustawy z dnia 24 lipca 2015 r. Prawo o zgromadzeniach",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Iwona Stępień",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "662 410 875",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "choruje na astmę oskrzelową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "silnej duszności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ventolin",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Zespół Ratownictwa Medycznego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "jest członkinią tego samego związku zawodowego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność do związku zawodowego",
+      "count": 1
+    },
+    {
+      "text": "87120105916",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "KN-0412/26",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer nagrania",
+      "count": 1
+    },
+    {
+      "text": "Prezydentowi Miasta Stalowej Woli",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bartosz Cios",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "strażnik, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Renata Cebula",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "strażniczka, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Komendant Straży Miejskiej",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Andrzej Pazdan",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

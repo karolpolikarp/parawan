@@ -1,0 +1,544 @@
+{
+  "id": "s5_zus-orzecznictwo_01",
+  "template": "zus-orzecznictwo",
+  "title": "Orzeczenie lekarza orzecznika ZUS o częściowej niezdolności do pracy z rozpoznaniami ICD-10 i uzasadnieniem",
+  "seed": null,
+  "traps": [
+    "nazwisko będące zwykłym słowem (Kominek, Kominka) i nazwisko-słowo lekarza orzecznika (Kret)",
+    "kody ICD-10 przy rozpoznaniach jako dane o zdrowiu",
+    "daty słownie (data orzeczenia, data urodzenia)",
+    "pobyt w zakładzie karnym wtrącony w wywiad zawodowy (karalność pośrednio)",
+    "nałóg opisany w wywiadzie (papierosy, leczenie odwykowe)",
+    "choroby układu krążenia jako temat ogólny ze statystyką (keep)",
+    "nazwy przepisów i instytucji (ustawa o emeryturach i rentach z FUS, rozporządzenie o orzekaniu, Departament Orzecznictwa Lekarskiego)",
+    "eponim w objawie (Lasègue’a)",
+    "lekarz orzecznik w funkcji (policy) obok lekarza prowadzącego (mask)"
+  ],
+  "entities": [
+    {
+      "text": "ZAKŁAD UBEZPIECZEŃ SPOŁECZNYCH",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddział w Bydgoszczy",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Inspektorat w Inowrocławiu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Toruńska 33",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "88-100",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod dla inspektoratu i adresu osoby",
+      "count": 2
+    },
+    {
+      "text": "Inowrocław",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba inspektoratu i adres osoby",
+      "count": 3
+    },
+    {
+      "text": "Inowrocławiu",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "licznik obejmuje nazwy instytucji",
+      "count": 5
+    },
+    {
+      "text": "52 357 18 00",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "inspektorat.inowroclaw@zus.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "040071/OL/2026/0193",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "0193/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "art. 14 ust. 1 i 2",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ustawy z dnia 17 grudnia 1998 r. o emeryturach i rentach z Funduszu Ubezpieczeń Społecznych",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rozporządzenia Ministra Pracy i Polityki Społecznej z dnia 14 grudnia 2004 r. w sprawie orzekania o niezdolności do pracy",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "OL-9",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "nazwa druku",
+      "count": 2
+    },
+    {
+      "text": "Henryka Kominka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Kominka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko w dopełniaczu („Pana Kominka”); licznik obejmuje pełne imię i nazwisko",
+      "count": 2
+    },
+    {
+      "text": "leczonym angioplastyką",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zabieg",
+      "count": 1
+    },
+    {
+      "text": "do prawej tętnicy wieńcowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "umiejscowienie zabiegu",
+      "count": 1
+    },
+    {
+      "text": "angioplastykę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zabieg w wywiadzie",
+      "count": 1
+    },
+    {
+      "text": "nie pali tytoniu",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "nałóg w przeszłości",
+      "count": 1
+    },
+    {
+      "text": "z promieniowaniem do prawej kończyny dolnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw",
+      "count": 1
+    },
+    {
+      "text": "tętno miarowe 76/min",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania",
+      "count": 1
+    },
+    {
+      "text": "Henryk Kominek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "rozdzielnik",
+      "count": 1
+    },
+    {
+      "text": "siedemnastego marca 1968 r.",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "data urodzenia słownie",
+      "count": 1
+    },
+    {
+      "text": "Strzelnie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia",
+      "count": 1
+    },
+    {
+      "text": "68031704715",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "CDK718377",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Solankowa 14 m. 6",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "częściowo niezdolny do pracy",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "rozstrzygnięcie orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "profil kardiologiczny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "profil rehabilitacji zdradza chorobę",
+      "count": 1
+    },
+    {
+      "text": "I25.2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "stan po przebytym zawale mięśnia sercowego ściany dolnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "implantacją stentu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "w rozpoznaniu i w wywiadzie",
+      "count": 2
+    },
+    {
+      "text": "I50.1",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "niewydolność serca w II klasie wg NYHA",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "frakcja wyrzutowa lewej komory 38%",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "E11",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca typu 2 leczona insuliną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "M51.1",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "dyskopatia lędźwiowa z zespołem korzeniowym L5 prawostronnym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ślusarz-spawacz",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "magazynier",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zakładach Sodowych „Kujawy” S.A.",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "w okresie odbywania kary pozbawienia wolności",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność wtrącona w wywiad zawodowy",
+      "count": 1
+    },
+    {
+      "text": "Zakładzie Karnym w Potulicach",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "nazwa instytucji, ale w zdaniu ujawnia pobyt osoby w zakładzie karnym",
+      "count": 1
+    },
+    {
+      "text": "Zespół Ratownictwa Medycznego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nagły ból w klatce piersiowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitala Miejskiego w Inowrocławiu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "licznik obejmuje nazwę oddziału w wykazie dokumentacji",
+      "count": 2
+    },
+    {
+      "text": "poradni kardiologicznej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pozostaje pod opieką poradni",
+      "count": 1
+    },
+    {
+      "text": "Bisocard 5 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Atoris 40 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Eplerenon 25 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "insulinę Toujeo 26 j.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "duszność przy wejściu na drugie piętro",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "obrzęki podudzi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "w wywiadzie i w badaniu",
+      "count": 2
+    },
+    {
+      "text": "palił ok. 30 papierosów dziennie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg",
+      "count": 1
+    },
+    {
+      "text": "leczony odwykowo",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie uzależnienia",
+      "count": 1
+    },
+    {
+      "text": "Oddziale Terapii Uzależnień w Toruniu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "nazwa placówki w zdaniu o leczeniu osoby",
+      "count": 1
+    },
+    {
+      "text": "Dolegliwości bólowe kręgosłupa lędźwiowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "otyłość I st. (BMI 32)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "RR 145/90 mmHg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "objaw Lasègue’a po stronie prawej dodatni",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "eponim w objawie",
+      "count": 1
+    },
+    {
+      "text": "Departamentu Orzecznictwa Lekarskiego ZUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "choroby układu krążenia",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "choroba jako temat ogólny w statystyce",
+      "count": 1
+    },
+    {
+      "text": "ok. 22% orzeczeń w 2025 r.",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ewę Brzózkę",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz prowadzący, biernik",
+      "count": 1
+    },
+    {
+      "text": "NZOZ Przychodnia „Kujawianka” w Inowrocławiu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddziału Kardiologii Szpitala Miejskiego w Inowrocławiu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "badania echokardiograficznego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "badanie osoby",
+      "count": 1
+    },
+    {
+      "text": "rezonansu magnetycznego odcinka lędźwiowego kręgosłupa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "badanie osoby",
+      "count": 1
+    },
+    {
+      "text": "601 448 207",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Komisji Lekarskiej ZUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bogdan Kret",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "lekarz orzecznik ZUS w funkcji; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "specjalista chorób wewnętrznych",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "id": "s5_szkola-zdrowie_01",
+  "template": "szkola-zdrowie",
+  "title": "Polecenie do AI: decyzja dyrektora szkoły o zwolnieniu ucznia z wychowania fizycznego (wniosek matki i zaświadczenie lekarskie)",
+  "seed": null,
+  "traps": [
+    "polecenie dla asystenta AI z wklejonym wnioskiem i zaświadczeniem",
+    "nazwisko Mróz odmienione (Mroza) obok zwykłego słowa „mrozie”",
+    "nazwisko lekarza Kret jako zwykłe słowo",
+    "statystyka zwolnień i choroby układu oddechowego jako temat ogólny",
+    "pole formularza zaświadczenia z rozpoznaniem, kodem ICD-10 i lekami",
+    "ograniczona władza rodzicielska ojca opisana przez matkę",
+    "wspólny kod pocztowy i miejscowość osoby, szkoły i przychodni",
+    "nazwa przedmiotu „wychowania fizycznego” i podstawa prawna"
+  ],
+  "entities": [
+    {
+      "text": "Szkoła Podstawowa nr 14 im. Bolesława Prusa w Tarnobrzegu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szkoły",
+      "count": 1
+    },
+    {
+      "text": "Szkoły Podstawowej nr 14 w Tarnobrzegu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "adresat wniosku",
+      "count": 1
+    },
+    {
+      "text": "SP 14 Tarnobrzeg",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "skrót szkoły w polu formularza",
+      "count": 1
+    },
+    {
+      "text": "ul. Dekutowskiego 26",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "15 822 61 30",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon szkoły",
+      "count": 1
+    },
+    {
+      "text": "sekretariat@sp14-tarnobrzeg.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Beata Jaworek-Smoleń",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor podpisująca decyzję",
+      "count": 1
+    },
+    {
+      "text": "39-400",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "wspólny kod pocztowy osoby, szkoły i przychodni",
+      "count": 4
+    },
+    {
+      "text": "Tarnobrzeg",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość osoby i siedziby",
+      "count": 6
+    },
+    {
+      "text": "SP14.4321.37.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak sprawy",
+      "count": 1
+    },
+    {
+      "text": "ustawy o systemie oświaty",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ministra Edukacji Narodowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "organ w podstawie prawnej",
+      "count": 1
+    },
+    {
+      "text": "Podkarpackiego Kuratora Oświaty",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wychowania fizycznego",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "nazwa przedmiotu",
+      "count": 3
+    },
+    {
+      "text": "chorobach układu oddechowego",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "choroby jako temat ogólny w statystyce szkoły",
+      "count": 1
+    },
+    {
+      "text": "mrozie",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo podobne do nazwiska Mróz",
+      "count": 1
+    },
+    {
+      "text": "Elżbieta Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka, wnioskodawczyni",
+      "count": 2
+    },
+    {
+      "text": "ul. Sienkiewicza 118 m. 4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "698 204 517",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dawida Mroza",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko pospolite w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Dawida",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię w dopełniaczu, też samo („Ojciec Dawida”)",
+      "count": 2
+    },
+    {
+      "text": "Dawid",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię w dopisku nauczyciela",
+      "count": 2
+    },
+    {
+      "text": "Dawid Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pole formularza",
+      "count": 1
+    },
+    {
+      "text": "Rafał Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec",
+      "count": 1
+    },
+    {
+      "text": "ograniczoną władzę rodzicielską",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ograniczenie władzy rodzicielskiej ojca",
+      "count": 1
+    },
+    {
+      "text": "choruje na astmę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie, we wniosku matki",
+      "count": 1
+    },
+    {
+      "text": "zabiegu kolana",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie może biegać ani skakać",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ograniczenie ruchowe",
+      "count": 1
+    },
+    {
+      "text": "09.03.2013",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "13230904570",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "astma oskrzelowa umiarkowana przewlekła",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rozpoznanie w polu formularza",
+      "count": 1
+    },
+    {
+      "text": "J45.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "artroskopii prawego stawu kolanowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "usunięciem łąkotki przyśrodkowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "budezonid z formoterolem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "salbutamol",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "duszności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw",
+      "count": 1
+    },
+    {
+      "text": "Przychodnia Lekarzy Rodzinnych „Serbinów” Sp. z o.o.",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Mickiewicza 7",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres przychodni",
+      "count": 1
+    },
+    {
+      "text": "biegi powyżej 200 m, skoki, przysiady z obciążeniem, gry zespołowe z kontaktem, ćwiczenia na zimnym powietrzu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "przeciwwskazania ucznia w polu zaświadczenia, jak lista przeciwwskazań w s4_kadry-zdrowie_01",
+      "count": 1
+    },
+    {
+      "text": "Tomasz Kret",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "specjalista medycyny rodzinnej",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "4583217",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer PWZ lekarza",
+      "count": 1
+    },
+    {
+      "text": "Paweł Szczęsny",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nauczyciel WF, nazwisko jak przymiotnik",
+      "count": 1
+    }
+  ]
+}

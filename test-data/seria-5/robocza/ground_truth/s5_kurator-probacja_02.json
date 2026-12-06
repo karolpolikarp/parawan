@@ -1,0 +1,503 @@
+{
+  "id": "s5_kurator-probacja_02",
+  "template": "kurator-probacja",
+  "title": "Wywiad środowiskowy kuratora do wniosku o warunkowe przedterminowe zwolnienie (formularz z tabelą markdown)",
+  "seed": null,
+  "traps": [
+    "formularz z polami po dwukropku i tabela markdown składu rodziny z PESEL-ami i uwagami o zdrowiu",
+    "nazwisko partnerki to zwykłe słowo („Paulina Bieda” i „panuje bieda”)",
+    "ubezwłasnowolnienie częściowe matki i piecza zastępcza syna w komórce tabeli i w tekście",
+    "imiona rodziców jako gołe imiona (Henryk, Halina) i imię syna bez nazwiska (Oliwer)",
+    "miejscowość dwuwyrazowa w mianowniku i miejscowniku (Górowo Iławeckie, Górowie Iławeckim) oraz adres wiejski bez ulicy (Wojciechy 14)",
+    "ten sam kod i miasto w adresie zespołu kuratorskiego i w adresie, pod którym ma przebywać skazany",
+    "ciąża partnerki i wizyta w poradni K jako dane o zdrowiu",
+    "statystyka wniosków o warunkowe zwolnienie w okręgu jako zdanie jawne",
+    "firma JDG z imieniem i nazwiskiem właściciela",
+    "nazwy placówek (Poradnia Zdrowia Psychicznego, Poradnia Terapii Uzależnień) jako dane jawne obok faktów o leczeniu"
+  ],
+  "entities": [
+    {
+      "text": "Sąd Rejonowy w Bartoszycach",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Bartoszycach",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba sądu i GOPS, miejsce przyszłej pracy skazanego",
+      "count": 5
+    },
+    {
+      "text": "III Zespół Kuratorskiej Służby Sądowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Szymanowskiego 4",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "11-200",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod w adresie zespołu i w adresie partnerki",
+      "count": 2
+    },
+    {
+      "text": "Bartoszyce",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba sądu i adres osoby",
+      "count": 3
+    },
+    {
+      "text": "89 762 40 15",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sąd Okręgowy w Olsztynie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "VI Wydział Penitencjarny i Nadzoru nad Wykonywaniem Orzeczeń Karnych",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "VI Kow 1288/26/wz",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy penitencjarnej",
+      "count": 1
+    },
+    {
+      "text": "Sebastian Kołodziej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "skazany",
+      "count": 1
+    },
+    {
+      "text": "Henryk",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię ojca",
+      "count": 1
+    },
+    {
+      "text": "Halina",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię matki",
+      "count": 2
+    },
+    {
+      "text": "22.07.1991",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "w polu „Data i miejsce urodzenia”",
+      "count": 1
+    },
+    {
+      "text": "Górowo Iławeckie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia i adresy osób",
+      "count": 3
+    },
+    {
+      "text": "91072230518",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Zielona 11/2",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "11-220",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "kod z adresów osób",
+      "count": 2
+    },
+    {
+      "text": "Wojciechy 14",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "Wojciechy",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "wieś, w której ma zamieszkać skazany; licznik obejmuje adres",
+      "count": 2
+    },
+    {
+      "text": "Zakład Karny w Barczewie",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "miejsce osadzenia ujawnia pozbawienie wolności; nazwa jednostki sama w sobie jawna",
+      "count": 1
+    },
+    {
+      "text": "mechanik pojazdów samochodowych",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gminnego Ośrodka Pomocy Społecznej w Bartoszycach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Paulina Bieda",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "partnerka; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "95022861421",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "w tabeli",
+      "count": 1
+    },
+    {
+      "text": "w 6. miesiącu ciąży",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ciąża w komórce tabeli",
+      "count": 1
+    },
+    {
+      "text": "poradni K",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "poradnia ginekologiczno-położnicza, skrót",
+      "count": 1
+    },
+    {
+      "text": "Halina Kołodziej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka skazanego",
+      "count": 1
+    },
+    {
+      "text": "58110507724",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "w tabeli",
+      "count": 1
+    },
+    {
+      "text": "renta socjalna",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "świadczenie przyznawane z powodu niezdolności do pracy",
+      "count": 1
+    },
+    {
+      "text": "schizofrenia paranoidalna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "w komórce tabeli",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolniona częściowo",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie w komórce tabeli",
+      "count": 1
+    },
+    {
+      "text": "Oliwer Kołodziej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "syn, małoletni",
+      "count": 1
+    },
+    {
+      "text": "15261042214",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka urodzonego po 2000 r.",
+      "count": 1
+    },
+    {
+      "text": "w rodzinie zastępczej spokrewnionej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza w komórce tabeli",
+      "count": 1
+    },
+    {
+      "text": "bieda",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo, nie nazwisko Bieda",
+      "count": 1
+    },
+    {
+      "text": "1 400 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "zaległość za prąd",
+      "count": 1
+    },
+    {
+      "text": "GOPS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zasiłek okresowy",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "korzystanie z pomocy społecznej",
+      "count": 1
+    },
+    {
+      "text": "Górowie Iławeckim",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość w miejscowniku",
+      "count": 1
+    },
+    {
+      "text": "olanzapina w zastrzyku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "rodzaj placówki ujawnia leczenie psychiatryczne",
+      "count": 1
+    },
+    {
+      "text": "dla częściowo ubezwłasnowolnionej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie matki opisane drugi raz",
+      "count": 1
+    },
+    {
+      "text": "Justyna Rogala",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "siostra skazanego, kurator matki",
+      "count": 1
+    },
+    {
+      "text": "ul. Mickiewicza 8",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "503 217 690",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oliwer",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "syn, samo imię",
+      "count": 2
+    },
+    {
+      "text": "wypowiedzi bywają chaotyczne",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "objaw choroby matki opisany zwykłymi słowami",
+      "count": 1
+    },
+    {
+      "text": "w pieczy zastępczej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza nad dzieckiem",
+      "count": 1
+    },
+    {
+      "text": "Marleny Bieda",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ciotka, rodzina zastępcza",
+      "count": 1
+    },
+    {
+      "text": "Lidzbarku Warmińskim",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce pobytu dziecka",
+      "count": 1
+    },
+    {
+      "text": "III Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PCPR",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ograniczono władzę rodzicielską",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ograniczenie władzy rodzicielskiej",
+      "count": 1
+    },
+    {
+      "text": "procedurę Niebieskie Karty",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura wobec rodziny",
+      "count": 1
+    },
+    {
+      "text": "przemoc pod wpływem alkoholu",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "opis przemocy i nałogu sprawcy",
+      "count": 1
+    },
+    {
+      "text": "jak nie pije",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg w cytacie sołtysa",
+      "count": 1
+    },
+    {
+      "text": "interwencje policji",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "AUTO-SERWIS Grzegorz Pietras",
+      "type": "JDG_NAME",
+      "expect": "policy",
+      "note": "firma JDG z imieniem i nazwiskiem przyszłego pracodawcy",
+      "count": 1
+    },
+    {
+      "text": "ul. Kętrzyńska 51",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "adres warsztatu",
+      "count": 1
+    },
+    {
+      "text": "uzależnienie od alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg skazanego",
+      "count": 1
+    },
+    {
+      "text": "program krótkiej interwencji",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "oddziaływanie wobec osób nadużywających alkoholu",
+      "count": 1
+    },
+    {
+      "text": "podjęcia leczenia odwykowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "proponowany obowiązek probacyjny",
+      "count": 1
+    },
+    {
+      "text": "Poradni Terapii Uzależnień w Bartoszycach",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "miejsce leczenia",
+      "count": 1
+    },
+    {
+      "text": "zakazu nadużywania alkoholu",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "proponowany obowiązek probacyjny",
+      "count": 1
+    },
+    {
+      "text": "rozpoznano 1 917 wniosków o warunkowe przedterminowe zwolnienie",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "statystyka okręgu",
+      "count": 1
+    },
+    {
+      "text": "41%",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Tomasz Jaworek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kurator podpisujący wywiad; nazwisko podobne do nazwy ptaka",
+      "count": 1
+    },
+    {
+      "text": "kurator zawodowy",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

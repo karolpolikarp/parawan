@@ -1,0 +1,305 @@
+{
+  "id": "s5_mieszkania_04",
+  "template": "mieszkania",
+  "title": "Protokół komisyjnych oględzin lokalu komunalnego z listą obecnych i informacjami o najemcy",
+  "seed": null,
+  "traps": [
+    "nazwisko najemcy Grzyb obok opisu „grzyb na ścianach” (jawne zwykłe słowo, mała litera)",
+    "tabela składu komisji: urzędnicy i policjant w funkcji (policy) obok najemcy i kuratora (mask)",
+    "PESEL kuratora z O zamiast 0",
+    "ubezwłasnowolnienie częściowe i kurator, Niebieska Karta wobec brata w relacji dzielnicowego",
+    "urojenia najemcy w cudzysłowie",
+    "lek w formie dopełniacza (olanzapiny)",
+    "statystyka oględzin i nazwa ustawy o przeciwdziałaniu przemocy (jawne)",
+    "zasiłek stały i usługi opiekuńcze (pomoc społeczna, policy)"
+  ],
+  "entities": [
+    {
+      "text": "ZAKŁAD GOSPODARKI MIESZKANIOWEJ W ŚWIDNICY",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Bohaterów Getta 12",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "74 852 19 60",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "techniczny@zgm.swidnica.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "OPS w Świdnicy",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "KPP w Świdnicy",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sądu Okręgowego w Świdnicy",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PSG",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "dostawca gazu",
+      "count": 1
+    },
+    {
+      "text": "grzyb na ścianach",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo równe nazwisku najemcy",
+      "count": 1
+    },
+    {
+      "text": "o przeciwdziałaniu przemocy domowej",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "w tym 9 lokali z nagromadzeniem odpadów",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka",
+      "count": 1
+    },
+    {
+      "text": "DT.7111.152.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Świdnica",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "58-100",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod zarządcy i kuratora jest ten sam",
+      "count": 2
+    },
+    {
+      "text": "Bolesławcu",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce szpitala psychiatrycznego",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "rodzaj poradni ujawnia leczenie",
+      "count": 1
+    },
+    {
+      "text": "Andrzej Piątek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Monika Szewczyk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji",
+      "count": 2
+    },
+    {
+      "text": "Ewelina Jasińska-Kot",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik socjalny w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Kamil Wróblewski",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dzielnicowy w funkcji",
+      "count": 1
+    },
+    {
+      "text": "kierownik Działu Technicznego ZGM",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zasiłek stały",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "korzystanie z pomocy społecznej",
+      "count": 1
+    },
+    {
+      "text": "4 interwencje",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "interwencje Policji w lokalu",
+      "count": 1
+    },
+    {
+      "text": "ul. Długiej 5",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres lokalu najemcy",
+      "count": 1
+    },
+    {
+      "text": "Bogdan Grzyb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko to zwykłe słowo",
+      "count": 2
+    },
+    {
+      "text": "Weronika Grzyb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Zenona Grzyba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "16.08.1976",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "76081603892",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "87O42719400",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "OCR: O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "ul. Westerplatte 41 m. 9",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "501 377 862",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "schizofrenię paranoidalną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "trzykrotnie hospitalizowany w szpitalu psychiatrycznym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie przyjmuje leków",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "olanzapiny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "sąsiedzi wpuszczają mu gaz przez ścianę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "urojenia",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolniony częściowo",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "wszczęciem procedury Niebieskie Karty",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura wobec rodziny najemcy",
+      "count": 1
+    },
+    {
+      "text": "z powodu przemocy ze strony brata najemcy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zakaz zbliżania się do najemcy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "środek wobec sprawcy przemocy",
+      "count": 1
+    }
+  ]
+}

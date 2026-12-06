@@ -1,0 +1,417 @@
+{
+  "id": "s5_szkola-zdrowie_04",
+  "template": "szkola-zdrowie",
+  "title": "Polecenie do AI: półroczne sprawozdanie pielęgniarki szkolnej z notatek w punktach i wycinka arkusza przesiewów (CSV)",
+  "seed": null,
+  "traps": [
+    "polecenie dla asystenta AI pisane potocznie, notatki w punktach",
+    "wycinek arkusza CSV ze średnikami: imię i nazwisko, klasa, data urodzenia, wynik przesiewu",
+    "nazwiska pospolite (Wrona, Bober, Kowal) w CSV",
+    "nałóg matki opisany słowami dziecka („chora po imprezie”), Niebieska Karta, rodzina zastępcza",
+    "statystyka wojewódzka wad postawy i otyłości jako temat ogólny obok wyników konkretnych dzieci",
+    "wszawica w klasie bez nazwisk, program Ministerstwa Zdrowia",
+    "imię i nazwisko pedagoga w dopełniaczu (Ewy Cichoń)",
+    "ulica „Długa” jako zwykłe słowo w adresie rodziny zastępczej"
+  ],
+  "entities": [
+    {
+      "text": "Szkoła Podstawowa im. Ks. Jana Twardowskiego w Pruszczu Gdańskim",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szkoły",
+      "count": 1
+    },
+    {
+      "text": "ul. Wojska Polskiego 33",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "58 682 30 41",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sekretariat@sp-twardowski.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "83-000",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "wspólny kod szkoły, gabinetu i rodziny zastępczej",
+      "count": 2
+    },
+    {
+      "text": "Pruszcz Gdański",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Marek Olszewski",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor szkoły",
+      "count": 1
+    },
+    {
+      "text": "Profilaktyka próchnicy",
+      "type": "PROGRAM",
+      "expect": "keep",
+      "note": "nazwa programu",
+      "count": 1
+    },
+    {
+      "text": "Ministerstwa Zdrowia",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wszawica",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "przypadki w klasie bez wskazania dzieci",
+      "count": 1
+    },
+    {
+      "text": "Maja Rogalska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "uczennica",
+      "count": 1
+    },
+    {
+      "text": "bólem brzucha",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw",
+      "count": 1
+    },
+    {
+      "text": "mama znowu była chora po imprezie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg matki słowami dziecka; uzależnienie to dane o zdrowiu",
+      "count": 1
+    },
+    {
+      "text": "uzależniona od alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg matki; uzależnienie to dane o zdrowiu",
+      "count": 1
+    },
+    {
+      "text": "Niebieska Karta",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura Niebieskie Karty wobec rodziny",
+      "count": 1
+    },
+    {
+      "text": "Ewy Cichoń",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pedagog szkolny w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Oskar Janik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "uczeń",
+      "count": 1
+    },
+    {
+      "text": "w rodzinie zastępczej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza",
+      "count": 1
+    },
+    {
+      "text": "Państwo Zalewscy",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "rodzina zastępcza, nazwisko w liczbie mnogiej",
+      "count": 1
+    },
+    {
+      "text": "ul. Długa 9/3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "nazwa ulicy jako zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "502 774 106",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "alergia na orzeszki ziemne",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "adrenalina we wstrzykiwaczu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Lena Kołodziej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko jak zawód",
+      "count": 1
+    },
+    {
+      "text": "14102706218",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "omdlenia na apelu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niskim ciśnieniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "skierowanie do pediatry",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kacper Szulc",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wiersz CSV",
+      "count": 1
+    },
+    {
+      "text": "22.08.2016",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "skolioza – kąt 9°",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik przesiewu w CSV",
+      "count": 1
+    },
+    {
+      "text": "skierowanie do ortopedy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zuzanna Bober",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "14.09.2016",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "BMI > 97 centyla",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "otyłość I st.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Igor Pawlak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "03.01.2016",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "podejrzenie krótkowzroczności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "skierowanie do okulisty",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Amelia Wrona",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko pospolite (ptak)",
+      "count": 1
+    },
+    {
+      "text": "18.01.2013",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nadciśnienie tętnicze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "145/92",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik pomiaru ciśnienia",
+      "count": 1
+    },
+    {
+      "text": "skierowanie do lekarza POZ",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "skierowanie z przesiewu, jak skierowania do ortopedy i okulisty",
+      "count": 1
+    },
+    {
+      "text": "Filip Kowal",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko jak zawód",
+      "count": 1
+    },
+    {
+      "text": "28.05.2013",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Hanna Biernat",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "03.05.2013",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "koślawość kolan",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ćwiczenia korekcyjne",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wady postawy ma co czwarte dziecko",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka wojewódzka, temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "otyłość dotyczy ok. 12% uczniów",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka wojewódzka, temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "Grażyna Lewandowska-Pióro",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pielęgniarka, autorka sprawozdania",
+      "count": 1
+    },
+    {
+      "text": "pielęgniarka środowiska nauczania i wychowania",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gabinet Profilaktyki Zdrowotnej NZOZ „Medyk-Pruszcz”",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Raciborskiego 2",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres gabinetu",
+      "count": 1
+    }
+  ]
+}

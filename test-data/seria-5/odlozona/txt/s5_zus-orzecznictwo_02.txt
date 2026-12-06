@@ -1,0 +1,86 @@
+ZUS PR-4
+                                          Zakład Ubezpieczeń Społecznych
+                                          Inspektorat w Lubinie
+                                          ul. Odrodzenia 3, 59-300 Lubin
+
+WNIOSEK O PRZEPROWADZENIE REHABILITACJI LECZNICZEJ
+W RAMACH PREWENCJI RENTOWEJ
+(wystawia lekarz prowadzący leczenie)
+
+Rehabilitacja lecznicza w ramach prewencji rentowej jest prowadzona w systemie
+stacjonarnym lub ambulatoryjnym. Wniosek wraz z zaświadczeniem OL-9 należy
+złożyć w dowolnej jednostce ZUS. Choroby układu krążenia odpowiadają za ok. 2O%
+wniosków rozpatrywanych w Oddziale ZUS w Legnicy (dane za 2025 r.).
+
+1. Dane ubezpieczonego
+Nazwisko               Imię          PESEL              Data urodzenia
+MRÓZ                   TERESA        68090211861        02.09.1968
+Adres zamieszkania   ul. Stefana Żeromskiego 12/4,
+                     59-301 Lubin
+Telefon   724 516 O83        e-mail   t.mroz68@poczta.example.pl
+Seria i numer dowodu osobistego   DCK 4O7731
+
+2. Informacja o zatrudnieniu / innym tytule do ubezpieczenia
+Pracodawca        Zakłady Mięsne „Sudecka Wędlina” sp. z o.o., Chocianów
+Stanowisko        pakowaczka na linii konfekcjonowania
+Zwolnienie lekarskie nieprzerwanie od   14.08.2026 r.   (wykorzystano 1O3 dni
+okresu zasiłkowego)
+
+3. Rozpoznanie (wpisać w języku polskim i kod ICD-10)
+  choroba zasadnicza   stan po zawale mięśnia sercowego ściany dolnej
+                       (NSTEMI) 14.08.2026 r., leczony PCI
+                       z implantacją stentu do RCA                  I21.4
+  choroby współist.    nadciśnienie tętnicze II st.                 I10
+                       hipercholesterolemia                         E78.0
+                       otyłość I st. (BMI 32)                       E66
+                       zespół cieśni nadgarstka prawego             G56.0
+
+4. Przebieg leczenia (wypis, badania)
+Hospitalizacja w Oddziale Kardiologii Szpitala Powiatowego w Lubinie
+14-21.08.2026 r. Echo serca 02.10.2026: EF 45%, hipokineza ściany dolnej.
+Test wysiłkowy przerwany przy 5 METs z powodu duszności. Pacjentka paliła
+ok. 20 papierosów dziennie przez 30 lat, od zawału nie pali. Zgłasza lęk przed
+powrotem do pracy w chłodni, „serce kołacze, jak tylko pomyślę o zakładzie”.
+Leki   bisoprolol 5 mg, atorwastatyna 40 mg, tikagrelor 90 mg 2 x dz.,
+       kwas acetylosalicylowy 75 mg, ramipryl 5 mg
+
+5. Proponowany rodzaj rehabilitacji
+      [X] stacjonarna      [ ] ambulatoryjna
+w schorzeniach
+      [ ] narządu ruchu
+      [X] układu krążenia
+      [ ] układu oddechowego
+      [ ] psychosomatycznych
+      [ ] onkologicznych (po leczeniu raka piersi)
+
+6. Uzasadnienie wniosku
+Ubezpieczona rokuje odzyskanie zdolności do pracy po rehabilitacji kardiologicznej.
+Praca fizyczna w niskiej temperaturze, w systemie zmianowym. Bez rehabilitacji
+istnieje ryzyko trwałej niezdolności do pracy.
+
+Lubin, 23.10.2026 r.
+
+Przychodnia Specjalistyczna „Kardio-Lub” sp. z o.o.
+ul. Mikołaja Kopernika 4, 59-300 Lubin, tel. 76 844 21 90
+lek. Paweł Grabowski, specjalista kardiolog
+nr prawa wykonywania zawodu 3218874
+
+
+============================================================================
+ZUS - wypełnia lekarz orzecznik
+
+ORZECZENIE O POTRZEBIE REHABILITACJI LECZNICZEJ  nr R/0912/2026
+Po analizie dokumentacji (wniosek PR-4 z 23.10.2026 r., zaświadczenie OL-9 z
+21.10.2026 r., karta informacyjna leczenia szpitalnego) orzekam o potrzebie
+rehabilitacji leczniczej w warunkach stacjonarnych w schorzeniach układu krążenia,
+na okres 24 dni.
+
+Skierowano do   Ośrodek Rehabilitacyjny ZUS w Nałęczowie
+Termin turnusu  11.01.2027 - 03.02.2027
+
+Pani Teresa Mróz otrzyma wezwanie listem poleconym. Koszty przejazdu zwraca
+ZUS do wysokości ceny biletu II klasy (art. 69 ust. 4 ustawy o emeryturach
+i rentach z FUS).
+
+Legnica, 06.11.2026 r.                lekarz orzecznik ZUS
+                                      lek. Danuta Szczygieł

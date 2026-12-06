@@ -1,0 +1,354 @@
+{
+  "id": "s5_prawa-pacjenta_02",
+  "template": "prawa-pacjenta",
+  "title": "Wniosek rodziny zastępczej o udostępnienie dokumentacji medycznej dziecka z notatką rejestracji przychodni",
+  "seed": null,
+  "traps": [
+    "formularz z polami i kratkami, nazwisko pacjenta wersalikami",
+    "nazwisko Lipiec obok zwykłego słowa „lipiec” w dacie",
+    "piecza zastępcza i pozbawienie władzy rodzicielskiej w polu oświadczenia",
+    "karalność ojca jako pół zdania w formularzu",
+    "tabela osób upoważnionych z telefonami",
+    "rozpoznania z kodami ICD-10 w polu formularza",
+    "nazwa szpitala, sądu, PCPR i ustawy do zachowania",
+    "statystyka wniosków przychodni (jawna)"
+  ],
+  "entities": [
+    {
+      "text": "NZOZ „Medyk-Rodzina” s.c.",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Przychodnia Lekarzy Rodzinnych i Pediatrów",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Żeromskiego 51",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "26-600",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "48 362 18 40",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rejestracja@medykrodzina.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Radom",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba przychodni i miejsce zamieszkania",
+      "count": 3
+    },
+    {
+      "text": "OLIWIER MAZUREK",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wersalikami w polu formularza",
+      "count": 1
+    },
+    {
+      "text": "15250933130",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL z 2015 r. (miesiąc +20)",
+      "count": 1
+    },
+    {
+      "text": "09.05.2015",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Struga 14/22",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "nazwa ulicy będąca zwykłym słowem",
+      "count": 1
+    },
+    {
+      "text": "26-610",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Nowicka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pediatra, samo nazwisko z tytułem dr",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Lipiec",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wnioskodawczyni",
+      "count": 3
+    },
+    {
+      "text": "rodzina zastępcza zawodowa",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza nad dzieckiem",
+      "count": 1
+    },
+    {
+      "text": "rodzina zastępcza",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "relacja w tabeli; liczone też w polu formularza",
+      "count": 3
+    },
+    {
+      "text": "CGB370214",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "dowód osobisty z poprawną cyfrą kontrolną",
+      "count": 1
+    },
+    {
+      "text": "512 908 433",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "też w tabeli",
+      "count": 2
+    },
+    {
+      "text": "Sądu Rejonowego w Radomiu III Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III Nsm 211/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy rodzinnej",
+      "count": 1
+    },
+    {
+      "text": "umieszczeniu małoletniego w zawodowej rodzinie zastępczej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza",
+      "count": 1
+    },
+    {
+      "text": "poradni psychiatrycznej dla dzieci i młodzieży",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie psychiatryczne dziecka",
+      "count": 1
+    },
+    {
+      "text": "diagnoza FAS",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "płodowy zespół alkoholowy",
+      "count": 1
+    },
+    {
+      "text": "ADHD (F90.0)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "reaktywne zaburzenie przywiązania",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "astma oskrzelowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niedosłuch lewostronny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Klaudia Mazurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka biologiczna, też w tabeli",
+      "count": 2
+    },
+    {
+      "text": "pozbawiona władzy rodzicielskiej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "władza rodzicielska",
+      "count": 1
+    },
+    {
+      "text": "Rafał Mazurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec",
+      "count": 1
+    },
+    {
+      "text": "odbywa karę pozbawienia wolności",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "UDM/318/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer wniosku",
+      "count": 1
+    },
+    {
+      "text": "Tomasz Lipiec",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "513 227 061",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Halina Mazurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "babcia",
+      "count": 1
+    },
+    {
+      "text": "694 015 772",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wiktoria",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię rejestratorki w notatce",
+      "count": 1
+    },
+    {
+      "text": "art. 26 ust. 1 ustawy o prawach pacjenta i Rzeczniku Praw Pacjenta",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "postanowienie o pieczy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza nad konkretnym dzieckiem",
+      "count": 1
+    },
+    {
+      "text": "Wojewódzki Szpital Specjalistyczny w Radomiu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wynik audiogramu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "badanie słuchu dziecka",
+      "count": 1
+    },
+    {
+      "text": "lipiec",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "nazwa miesiąca, nie nazwisko Lipiec",
+      "count": 1
+    },
+    {
+      "text": "nie ma władzy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "potocznie: pozbawienie władzy rodzicielskiej",
+      "count": 1
+    },
+    {
+      "text": "była chyba pod wpływem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan po alkoholu lub środkach przypisany matce",
+      "count": 1
+    },
+    {
+      "text": "p. Lipiec",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko ze skrótem p.",
+      "count": 1
+    },
+    {
+      "text": "terapii SI",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "terapia integracji sensorycznej dzieci",
+      "count": 1
+    },
+    {
+      "text": "14. wniosek od rodziny zastępczej",
+      "type": "STAT",
+      "expect": "keep",
+      "note": "statystyka przychodni",
+      "count": 1
+    },
+    {
+      "text": "PCPR",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

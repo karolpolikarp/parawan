@@ -1,0 +1,361 @@
+{
+  "id": "s5_szkola-zdrowie_05",
+  "template": "szkola-zdrowie",
+  "title": "Wniosek matki do poradni o orzeczenie o potrzebie indywidualnego nauczania licealisty (depresja, z fragmentem wypisu po angielsku)",
+  "seed": null,
+  "traps": [
+    "formularz wniosku z polami „Imię i nazwisko”, „PESEL”, numer dowodu ze spacją",
+    "orientacja seksualna i członkostwo w związku zawodowym opisane mimochodem",
+    "próba samobójcza i leki psychiatryczne opisane potocznie",
+    "fragment wypisu ze szpitala po angielsku: DOB w formacie dd/mm/rrrr, MRN, nazwisko konsultanta z tytułem Dr",
+    "patron szkoły (Jana Śniadeckiego) i ulica Śniadeckich, szpital z patronem świętym w nazwie miejscowości „Czerwona Góra”",
+    "kody pocztowe osób (mask) i instytucji (keep) z tej samej miejscowości",
+    "neutralna informacja o władzy rodzicielskiej i rozwodzie (nie ograniczenie)",
+    "nazwa ustawy Prawo oświatowe i rozporządzenia o indywidualnym nauczaniu"
+  ],
+  "entities": [
+    {
+      "text": "Kielce",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość osób, poradni i szkoły",
+      "count": 6
+    },
+    {
+      "text": "Katarzyna Gajewska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka, wnioskodawczyni",
+      "count": 3
+    },
+    {
+      "text": "ul. Warszawska 211/17",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "25-414",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "607 913 384",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "k.gajewska81@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradnia Psychologiczno-Pedagogiczna nr 2 w Kielcach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Słowackiego 12",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "25-365",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zespół Orzekający",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Prawo oświatowe",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ministra Edukacji Narodowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "organ w podstawie prawnej",
+      "count": 1
+    },
+    {
+      "text": "Szymon Gajewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "uczeń, też w wypisie po angielsku",
+      "count": 2
+    },
+    {
+      "text": "Szymon",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię w uzasadnieniu",
+      "count": 3
+    },
+    {
+      "text": "21.01.2010",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "10212103752",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "II Liceum Ogólnokształcące im. Jana Śniadeckiego w Kielcach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie szkoły",
+      "count": 1
+    },
+    {
+      "text": "ul. Śniadeckich 8",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "ulica z nazwiskiem jak patron",
+      "count": 1
+    },
+    {
+      "text": "25-366",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agata Sikora",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wychowawczyni, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "81051204865",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL matki",
+      "count": 1
+    },
+    {
+      "text": "CBK 218226",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "numer dowodu ze spacją",
+      "count": 1
+    },
+    {
+      "text": "Piotr Gajewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec",
+      "count": 1
+    },
+    {
+      "text": "ul. Zagnańska 74",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "25-528",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rodzice po rozwodzie",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "władza rodzicielska przysługuje obojgu",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "neutralna informacja, nie ograniczenie władzy",
+      "count": 1
+    },
+    {
+      "text": "depresji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zaburzeń lękowych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "jest gejem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "orientacja seksualna",
+      "count": 1
+    },
+    {
+      "text": "nie jest w stanie wejść do budynku szkoły",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw lęku ucznia",
+      "count": 1
+    },
+    {
+      "text": "ataki paniki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "był hospitalizowany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddziale Psychiatrii Dzieci i Młodzieży Wojewódzkiego Szpitala Specjalistycznego im. Św. Rafała w Czerwonej Górze",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "oddział psychiatryczny, na którym leżał uczeń, ujawnia rodzaj leczenia; patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "próbie samobójczej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przedawkowanie leków",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sertralinę 100 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "psychoterapię",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "członkinią Związku Nauczycielstwa Polskiego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność do związku zawodowego",
+      "count": 1
+    },
+    {
+      "text": "Małgorzatę Strzelec-Bąk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarka w bierniku, nazwisko dwuczłonowe pospolite",
+      "count": 1
+    },
+    {
+      "text": "specjalistę psychiatrii dzieci i młodzieży",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Children's Health Ireland at Crumlin",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "szpital za granicą",
+      "count": 1
+    },
+    {
+      "text": "21/01/2010",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "data urodzenia w zapisie irlandzkim",
+      "count": 1
+    },
+    {
+      "text": "7741982",
+      "type": "DOC_NUMBER",
+      "expect": "mask",
+      "note": "numer pacjenta MRN",
+      "count": 1
+    },
+    {
+      "text": "Acute anxiety episode",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rozpoznanie po angielsku",
+      "count": 1
+    },
+    {
+      "text": "suspected social anxiety disorder",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rozpoznanie po angielsku",
+      "count": 1
+    },
+    {
+      "text": "No self-harm at the time of admission",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania po angielsku",
+      "count": 1
+    },
+    {
+      "text": "CAMHS Dublin South West",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "skierowanie do poradni zdrowia psychicznego dzieci",
+      "count": 1
+    },
+    {
+      "text": "Aoife Brennan",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarka konsultant w Irlandii",
+      "count": 1
+    }
+  ]
+}

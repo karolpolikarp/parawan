@@ -1,0 +1,396 @@
+{
+  "id": "s5_policja-straz_02",
+  "template": "policja-straz",
+  "title": "Protokół doprowadzenia osoby nietrzeźwej do izby wytrzeźwień (Straż Miejska)",
+  "seed": null,
+  "traps": [
+    "formularz z polami „Imię i nazwisko:”, „Rozpoznanie:”, „Oświadczenia osoby:”",
+    "nazwisko Baran (zwykłe słowo) i nazwisko dwuczłonowe siostry Baran-Wójcik",
+    "nazwisko strażnika Malina (zwykłe słowo) do zachowania według polityki",
+    "nazwa ustawy o wychowaniu w trzeźwości i przeciwdziałaniu alkoholizmowi oraz nazwa izby wytrzeźwień (jawne)",
+    "statystyka doprowadzeń i ryzyko hipotermii jako temat ogólny",
+    "leki w wypowiedzi potocznej („ma cukier”, „biorę Depakine na padaczkę”) i w depozycie",
+    "nazwa szpitala z imieniem patronki (NMP) i aleja NMP jako miejsce zdarzenia",
+    "numer dowodu osobistego dwukrotnie, sygnatura postanowienia o ubezwłasnowolnieniu"
+  ],
+  "entities": [
+    {
+      "text": "STRAŻ MIEJSKA W CZĘSTOCHOWIE",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Referat Interwencyjny",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Krakowska 45/53",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "42-202",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "34 370 66 86",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sekretariat@sm.czestochowa.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SM.5511.982.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Częstochowa",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba Straży i miasto zamieszkania osób",
+      "count": 3
+    },
+    {
+      "text": "Miejskiego Ośrodka Profilaktyki i Rozwiązywania Problemów Alkoholowych – Izby Wytrzeźwień w Częstochowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ustawy z dnia 26 października 1982 r. o wychowaniu w trzeźwości i przeciwdziałaniu alkoholizmowi",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dariusz Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Henryk, Zofia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imiona rodziców",
+      "count": 1
+    },
+    {
+      "text": "19.11.1968",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kłobuck",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia",
+      "count": 1
+    },
+    {
+      "text": "68111906316",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Ogińskiego 9 m. 22",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "42-200",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "ABS882913",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Krzysztof Malina",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "Patryk Domagała",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Al. Najświętszej Maryi Panny",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce ujęcia",
+      "count": 1
+    },
+    {
+      "text": "ul. Dąbrowskiego",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce ujęcia",
+      "count": 1
+    },
+    {
+      "text": "1,12 mg/l",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania trzeźwości; nietrzeźwość to dane o zdrowiu, jak w części roboczej",
+      "count": 1
+    },
+    {
+      "text": "bełkotliwą mową",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "objaw upojenia",
+      "count": 1
+    },
+    {
+      "text": "rana tłuczona okolicy ciemieniowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zaschnięta krew na twarzy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obrażenia osoby doprowadzonej",
+      "count": 1
+    },
+    {
+      "text": "biorę Depakine na padaczkę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wypowiedź osoby",
+      "count": 1
+    },
+    {
+      "text": "ma cukier",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie: cukrzyca",
+      "count": 1
+    },
+    {
+      "text": "Metforminę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "zatrucie alkoholem etylowym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "padaczka alkoholowa w wywiadzie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca typu 2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rana tłuczona głowy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ewa Szymańska-Bober",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz izby badający osobę; lekarze są osobami, jak w seriach 4–5",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolniony częściowo",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "Elżbiety Baran-Wójcik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "siostra i kurator, nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "ul. Wręczycka 37",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "501 744 218",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "choruje na chorobę alkoholową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kilkukrotnie hospitalizowany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wojewódzkim Szpitalu Specjalistycznym im. NMP w Częstochowie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "oddziale detoksykacyjnym",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "oddział leczenia konkretnej osoby",
+      "count": 1
+    },
+    {
+      "text": "Sądu Okręgowego w Częstochowie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I Ns 214/22",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy o ubezwłasnowolnienie, jak inne sygnatury serii",
+      "count": 1
+    },
+    {
+      "text": "uprzednich doprowadzeń",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "wcześniejsze doprowadzenia osoby",
+      "count": 1
+    },
+    {
+      "text": "renta z tytułu niezdolności do pracy",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1288/04",
+      "type": "DOC_NUMBER",
+      "expect": "mask",
+      "note": "numer legitymacji rencisty",
+      "count": 1
+    },
+    {
+      "text": "Depakine Chrono 500",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek w depozycie",
+      "count": 1
+    },
+    {
+      "text": "Izby Wytrzeźwień",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Wiesław Grzelak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "opiekun izby",
+      "count": 1
+    },
+    {
+      "text": "ryzyko hipotermii",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "1 312 osób",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Grażyna Olesiak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kierownik Referatu Interwencyjnego",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,360 @@
+{
+  "id": "s5_prawa-pacjenta_03",
+  "template": "prawa-pacjenta",
+  "title": "Odpowiedź dyrektora szpitala na skargę męża pacjentki dotyczącą odmowy transfuzji",
+  "seed": null,
+  "traps": [
+    "wyznanie pacjentki (Świadek Jehowy) obok nazwy komitetu tej wspólnoty jako instytucji",
+    "cięcie cesarskie pacjentki obok statystyki porodów zakończonych „cięciem cesarskim”",
+    "patronka szpitala (Marii Konopnickiej) i ulica Narutowicza z nazwiskami",
+    "samo imię pacjentki („Pani Natalia”) i dziecka (Hania)",
+    "przepis ustawy o zawodach lekarza, sygnatura pisma szpitala",
+    "adres i infolinia Rzecznika Praw Pacjenta do zachowania",
+    "nazwisko Kmieć (zwykłe słowo, archaizm)"
+  ],
+  "entities": [
+    {
+      "text": "SZPITAL MIEJSKI IM. MARII KONOPNICKIEJ W KUTNIE",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patronka w nazwie, wersaliki",
+      "count": 1
+    },
+    {
+      "text": "SAMODZIELNY PUBLICZNY ZAKŁAD OPIEKI ZDROWOTNEJ",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kościuszki 52",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "99-300",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "24 357 80 00",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sekretariat@szpital-kutno.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "DOJ.0153.27.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kutno",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba szpitala i miejsce zamieszkania",
+      "count": 3
+    },
+    {
+      "text": "Łukasz Czerwiński",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "skarżący, mąż pacjentki",
+      "count": 1
+    },
+    {
+      "text": "ul. Narutowicza 18 m. 3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "99-301",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddziału Położniczo-Ginekologicznego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Natalii Czerwińskiej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "Natalia Czerwińska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "90011214866",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rodziła u nas 19 października 2026 r.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "poród z datą",
+      "count": 1
+    },
+    {
+      "text": "jako Świadek Jehowy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "nie zgadza się na przetoczenie krwi ani jej składników",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "odmowa transfuzji z powodów religijnych, pośrednio wyznanie",
+      "count": 1
+    },
+    {
+      "text": "namawiali ją na krew",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cięciem cesarskim ze względu na ułożenie miednicowe dziecka i nadciśnienie ciążowe",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "krwotok poporodowy z atonii macicy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Hemoglobina spadła do 6,1 g/dl",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Marta Wójcik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz dyżurny",
+      "count": 1
+    },
+    {
+      "text": "Robert Szymański",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "anestezjolog, też w rozdzielniku",
+      "count": 2
+    },
+    {
+      "text": "Szymański",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko (liczone też w pełnych wystąpieniach)",
+      "count": 3
+    },
+    {
+      "text": "art. 34 ust. 1 ustawy o zawodach lekarza i lekarza dentysty",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Natalia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię pacjentki (liczone też w pełnym wystąpieniu)",
+      "count": 4
+    },
+    {
+      "text": "odmowę podtrzymała",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "odmowa transfuzji pacjentki",
+      "count": 1
+    },
+    {
+      "text": "Krwi nie przetoczono",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kwas traneksamowy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "żelazo dożylnie (Ferinject)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "erytropoetynę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "przyrządowe odzyskiwanie krwi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "upomnienie",
+      "type": "DISCIPLINARY",
+      "expect": "policy",
+      "note": "kara porządkowa lekarza",
+      "count": 2
+    },
+    {
+      "text": "Komitetu Łączności ze Szpitalami Świadków Jehowy",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nazwa instytucji, nie wyznanie osoby",
+      "count": 1
+    },
+    {
+      "text": "1 412 porodów",
+      "type": "STAT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "38% zakończyło się cięciem cesarskim",
+      "type": "STAT",
+      "expect": "keep",
+      "note": "statystyka, nie dane pacjentki",
+      "count": 1
+    },
+    {
+      "text": "przetoczenia krwi po porodzie były potrzebne w 23 przypadkach",
+      "type": "STAT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rzecznika Praw Pacjenta",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Młynarska 46",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "01-171",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "800 190 590",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "infolinia RPP",
+      "count": 1
+    },
+    {
+      "text": "Okręgowej Izby Lekarskiej w Łodzi",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Hania",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia noworodka",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Pawlak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor podpisujący",
+      "count": 1
+    },
+    {
+      "text": "Dyrektor Szpitala",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Julia Kmieć",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownica działu jakości sporządzająca pismo w funkcji; nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Dział Organizacji i Jakości",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "24 357 80 47",
+      "type": "PHONE",
+      "expect": "policy",
+      "note": "służbowy telefon sporządzającej",
+      "count": 1
+    }
+  ]
+}

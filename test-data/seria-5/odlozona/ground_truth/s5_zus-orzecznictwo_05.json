@@ -1,0 +1,410 @@
+{
+  "id": "s5_zus-orzecznictwo_05",
+  "template": "zus-orzecznictwo",
+  "title": "Korespondencja płatnika składek z ZUS w sprawie kontroli zwolnień lekarskich (wątek e-mail z zestawieniem e-ZLA)",
+  "seed": null,
+  "traps": [
+    "wątek e-mail: nagłówki z adresem prywatnej skrzynki kadrowej (mask) i skrzynek funkcyjnych ZUS i firmy (keep)",
+    "tabela tekstowa z kolumną uwag łamaną na kilka wierszy; kody literowe e-ZLA (B ciąża, C alkohol) w uwagach",
+    "numer e-ZLA i PESEL z O zamiast 0, znak sprawy w dwóch wersjach (z OCR i bez)",
+    "dane szczególne: przynależność związkowa (przewodniczący organizacji NSZZ „Solidarność”), orientacja (partner pracownika)",
+    "zdrowie z relacji osób trzecich w cudzysłowie („bez ketonalu nie wstanie z łóżka”, „ma problemy z sercem”)",
+    "statystyka kontroli ZUS i przepisy ustawy zasiłkowej (keep)",
+    "nazwiska zwykłe słowa: Pyrka, Dudek, Biela (w odmianie Bielę), Owczarek (naczelnik w funkcji, policy)",
+    "lekarz orzecznik jako funkcja ogólna, bez nazwiska"
+  ],
+  "entities": [
+    {
+      "text": "Iwona Pyrka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kadrowa płatnika; nazwisko to słowo gwarowe",
+      "count": 2
+    },
+    {
+      "text": "iwona.pyrka@pgk-bystrzyca.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "imienny adres pracownika",
+      "count": 1
+    },
+    {
+      "text": "kontrola.zwolnien.lublin@zus.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "kadry@pgk-bystrzyca.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "keep",
+      "note": "skrzynka funkcyjna płatnika",
+      "count": 1
+    },
+    {
+      "text": "990000/7O1/KZL/2026/0383",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak z O zamiast 0 w temacie",
+      "count": 1
+    },
+    {
+      "text": "990000/701/KZL/2026/0383",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "46 zaświadczeń",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Marek Kowalczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "87051916496",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZD 4512387",
+      "type": "DOC_NUMBER",
+      "expect": "mask",
+      "note": "seria i numer e-ZLA",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Dudek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko to nazwa ptaka",
+      "count": 1
+    },
+    {
+      "text": "90021195360",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZD 4519922",
+      "type": "DOC_NUMBER",
+      "expect": "mask",
+      "note": "seria i numer e-ZLA",
+      "count": 1
+    },
+    {
+      "text": "kod B (ciąża)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod literowy e-ZLA: ciąża",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Kaczmarek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "66100920756",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZD 4488170",
+      "type": "DOC_NUMBER",
+      "expect": "mask",
+      "note": "seria i numer e-ZLA",
+      "count": 1
+    },
+    {
+      "text": "kod C - nadużycie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod literowy e-ZLA: niezdolność wskutek nadużycia alkoholu, fraza przełamana w komórce",
+      "count": 1
+    },
+    {
+      "text": "zasiłek 0%",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pośrednio ujawnia kod C",
+      "count": 1
+    },
+    {
+      "text": "Paweł Szewczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "62O13041511",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "ZD 451O O03",
+      "type": "DOC_NUMBER",
+      "expect": "mask",
+      "note": "numer e-ZLA z OCR",
+      "count": 1
+    },
+    {
+      "text": "po zabiegu w szpitalu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przewodniczącym Zakładowej Organizacji",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność związkowa, fraza przełamana w wierszu",
+      "count": 1
+    },
+    {
+      "text": "NSZZ „Solidarność”",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "nazwa związku w zdaniu o funkcji pracownika",
+      "count": 1
+    },
+    {
+      "text": "z kręgosłupem po upadku z rusztowania",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "bez ketonalu nie wstanie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek i objaw w cytacie",
+      "count": 1
+    },
+    {
+      "text": "swojego partnera",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ujawnia orientację seksualną pracownika",
+      "count": 1
+    },
+    {
+      "text": "Łukasza Bielę",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "biernik; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "791 O44 265",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "Pan Biela",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko z grzecznościowym „Pan”",
+      "count": 1
+    },
+    {
+      "text": "Pan Szewczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko",
+      "count": 1
+    },
+    {
+      "text": "po operacji przepukliny pachwinowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ma problemy z sercem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "cytat z relacji partnera",
+      "count": 1
+    },
+    {
+      "text": "będzie miał wszczepiany rozrusznik",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "specjalista ds. kadr i płac",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Przedsiębiorstwo Gospodarki Komunalnej „Bystrzyca” sp. z o.o.",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "płatnik składek",
+      "count": 2
+    },
+    {
+      "text": "ul. Fabryczna 9",
+      "type": "COMPANY_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "20-301",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lublin",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "81 745 20 10",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon firmy",
+      "count": 1
+    },
+    {
+      "text": "ODDZIAŁ W LUBLINIE",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wydział Kontroli Orzecznictwa Lekarskiego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Lipowa 34",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "20-020",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "81 535 70 00",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "9462617285",
+      "type": "NIP_COMPANY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 68 ust. 1 i art. 59 ust. 6",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ustawy z dnia 25 czerwca 1999 r.",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "czasowej niezdolności",
+      "type": "LEGAL_TEXT",
+      "expect": "keep",
+      "note": "pojęcie ustawowe",
+      "count": 1
+    },
+    {
+      "text": "ponad 500 tys. kontroli zwolnień lekarskich",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "39 mln zł",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "§ 2 rozporządzenia Ministra Pracy i Polityki Socjalnej",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lekarzy orzeczników ZUS",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "funkcja ogólna",
+      "count": 1
+    },
+    {
+      "text": "Krzysztof Owczarek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "naczelnik wydziału ZUS w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Magdalena Rataj",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik ZUS prowadzący sprawę",
+      "count": 1
+    }
+  ]
+}

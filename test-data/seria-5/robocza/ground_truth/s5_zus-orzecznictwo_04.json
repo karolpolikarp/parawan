@@ -1,0 +1,465 @@
+{
+  "id": "s5_zus-orzecznictwo_04",
+  "template": "zus-orzecznictwo",
+  "title": "Wniosek płatnika składek o kontrolę zwolnień lekarskich z tabelą pracowników i odpowiedź ZUS",
+  "seed": null,
+  "traps": [
+    "tabela markdown z czterema pracownikami, PESEL-ami i numerami e-ZLA",
+    "nazwiska-słowa pracowników (Wilk, Kania) i podpisujących (Sroka, Pająk, Gołąb)",
+    "kod literowy zwolnienia „C” (nadużycie alkoholu) i „B” (ciąża) przypisany osobie obok ogólnej treści przepisu",
+    "przynależność do związku zawodowego (funkcja w NSZZ „Solidarność”) obok nazwy organizacji w rozdzielniku",
+    "dane płatnika (firma, NIP, telefon kadr) do zachowania",
+    "statystyka absencji i dane GUS (keep)",
+    "miejsce pobytu w czasie zwolnienia (adres osoby) i miejsce pracy dorywczej (ulica)"
+  ],
+  "entities": [
+    {
+      "text": "„BESKID-KOM” Sp. z o.o.",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "płatnik składek, autor pisma",
+      "count": 4
+    },
+    {
+      "text": "ul. Partyzantów 71",
+      "type": "COMPANY_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "43-316",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Bielsko-Biała",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 7
+    },
+    {
+      "text": "Bielsku-Białej",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "licznik obejmuje nazwę oddziału ZUS",
+      "count": 3
+    },
+    {
+      "text": "5472031861",
+      "type": "NIP_COMPANY",
+      "expect": "policy",
+      "note": "NIP płatnika (poprawna suma kontrolna)",
+      "count": 1
+    },
+    {
+      "text": "33 812 40 15",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "33 812 40 22",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon działu kadr",
+      "count": 1
+    },
+    {
+      "text": "33 813 22 00",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kadry@beskid-kom.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "KD/0412/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "270000/WKPS/2026/3316",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddział w Bielsku-Białej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Wydział Kontroli Płatników Składek",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Wyzwolenia 9",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "43-300",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod ZUS i adresu pracownika",
+      "count": 3
+    },
+    {
+      "text": "ustawy z dnia 25 czerwca 1999 r. o świadczeniach pieniężnych z ubezpieczenia społecznego w razie choroby i macierzyństwa",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 59",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 16",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 32 ustawy o związkach zawodowych",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Paweł Ostrowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Ostrowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko („Pan Ostrowski”); licznik obejmuje pełne imię i nazwisko",
+      "count": 3
+    },
+    {
+      "text": "90051407277",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kierowca śmieciarki",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZY 4418823",
+      "type": "DOC_NUMBER",
+      "expect": "mask",
+      "note": "seria i numer e-ZLA",
+      "count": 1
+    },
+    {
+      "text": "Marek Wilk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko to zwykłe słowo",
+      "count": 3
+    },
+    {
+      "text": "Wilk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko („Pan Wilk”); licznik obejmuje pełne imię i nazwisko",
+      "count": 4
+    },
+    {
+      "text": "72093018592",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ładowacz",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZX 0917342",
+      "type": "DOC_NUMBER",
+      "expect": "mask",
+      "note": "seria i numer e-ZLA",
+      "count": 1
+    },
+    {
+      "text": "kodem literowym „C”",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod C = niezdolność spowodowana nadużyciem alkoholu, w tabeli i w tekście",
+      "count": 2
+    },
+    {
+      "text": "Edyta Pawlak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pawlak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko („Pani Pawlak”); licznik obejmuje pełne imię i nazwisko",
+      "count": 2
+    },
+    {
+      "text": "83072905464",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "referent ds. rozliczeń",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZY 5520194",
+      "type": "DOC_NUMBER",
+      "expect": "mask",
+      "note": "seria i numer e-ZLA",
+      "count": 1
+    },
+    {
+      "text": "ciąża (kod B)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Halina Kania",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko to nazwa ptaka",
+      "count": 1
+    },
+    {
+      "text": "Kania",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko („Pani Kania”); licznik obejmuje pełne imię i nazwisko",
+      "count": 2
+    },
+    {
+      "text": "57120406348",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sprzątaczka",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZX 2280416",
+      "type": "DOC_NUMBER",
+      "expect": "mask",
+      "note": "seria i numer e-ZLA",
+      "count": 1
+    },
+    {
+      "text": "oddziale onkologicznym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "chory może chodzić",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "oznaczenie wskazań na zwolnieniu",
+      "count": 1
+    },
+    {
+      "text": "Wadowicach",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce praktyki lekarza",
+      "count": 1
+    },
+    {
+      "text": "ul. Lipnickiej",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce pracy w czasie zwolnienia",
+      "count": 1
+    },
+    {
+      "text": "ul. Cieszyńska 140/12",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres pobytu pracownika",
+      "count": 1
+    },
+    {
+      "text": "w stanie nietrzeźwości",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1,1 promila",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania trzeźwości",
+      "count": 1
+    },
+    {
+      "text": "Straż Miejską",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nadużyciem alkoholu",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "treść przepisu, ale w akapicie o konkretnym pracowniku",
+      "count": 1
+    },
+    {
+      "text": "Przewodniczącego Zakładowej Organizacji Związkowej NSZZ „Solidarność”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "funkcja w związku zawodowym",
+      "count": 1
+    },
+    {
+      "text": "Zakładowa Organizacja Związkowa NSZZ „Solidarność”",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "adresat w rozdzielniku",
+      "count": 1
+    },
+    {
+      "text": "zagrożonej ciąży",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "chemioterapii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ok. 6,8% nominalnego czasu pracy",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dostawa wody; gospodarowanie ściekami i odpadami",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "nazwa sekcji PKD",
+      "count": 1
+    },
+    {
+      "text": "GUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kierownik Działu Kadr i Płac",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lucyna Sroka",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kadrowa płatnika w funkcji; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Prezes Zarządu",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Pająk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "podpisujący w imieniu płatnika; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Stanisław Gołąb",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "naczelnik wydziału ZUS w funkcji; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Naczelnik Wydziału Kontroli Płatników Składek",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

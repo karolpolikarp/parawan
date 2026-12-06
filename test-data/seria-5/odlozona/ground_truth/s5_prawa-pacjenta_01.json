@@ -1,0 +1,369 @@
+{
+  "id": "s5_prawa-pacjenta_01",
+  "template": "prawa-pacjenta",
+  "title": "Skarga córki (kuratora) do dyrektora szpitala na opiekę nad matką z otępieniem w oddziale internistycznym",
+  "seed": null,
+  "traps": [
+    "skarga pisana przez rodzinę w pierwszej osobie, matka nazywana „mamą”",
+    "nazwisko pacjentki Malina (owoc) w dopełniaczu",
+    "nazwisko Wrona (ptak) innej pacjentki z sali",
+    "eponim „skala Norton” podobny do nazwiska",
+    "ubezwłasnowolnienie częściowe i kuratela opisane potocznie",
+    "statystyka braków kadrowych i dane NFZ jako temat ogólny",
+    "„osoba z demencją” jako przyszły, ogólny pacjent",
+    "nazwy przepisów i Karta Praw Pacjenta",
+    "nazwa oddziału z nazwą chorób"
+  ],
+  "entities": [
+    {
+      "text": "Bożena Rataj",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "skarżąca, córka i kurator",
+      "count": 2
+    },
+    {
+      "text": "ul. Okrzei 14 m. 3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "26-600",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Radom",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość skarżącej",
+      "count": 2
+    },
+    {
+      "text": "509 214 877",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Powiatowe Centrum Zdrowia w Kozienicach Sp. z o.o.",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "adresat skargi",
+      "count": 1
+    },
+    {
+      "text": "ul. Szpitalna 41",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "26-900",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kozienice",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba szpitala",
+      "count": 1
+    },
+    {
+      "text": "Rzecznik Praw Pacjenta",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Młynarska 46",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres urzędu RPP",
+      "count": 1
+    },
+    {
+      "text": "01-171",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddziale Chorób Wewnętrznych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nazwa oddziału",
+      "count": 1
+    },
+    {
+      "text": "Genowefy Maliny",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pacjentka; nazwisko to zwykłe słowo, dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "41031741243",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "17.03.1941",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jedlińsk",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość pacjentki i nazwa przychodni",
+      "count": 2
+    },
+    {
+      "text": "ul. Kościuszki 22",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres pacjentki",
+      "count": 1
+    },
+    {
+      "text": "Sądu Rejonowego w Radomiu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "I Ns 1187/24",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sprawa o ubezwłasnowolnienie pacjentki",
+      "count": 2
+    },
+    {
+      "text": "otępienie typu alzheimerowskiego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolniona częściowo",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "zapaleniem płuc",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Przychodnia Jedlińsk",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "przychodnia lekarza rodzinnego pacjentki",
+      "count": 1
+    },
+    {
+      "text": "Tomasz Pietrzyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz prowadzący",
+      "count": 1
+    },
+    {
+      "text": "przywiązana pasami do łóżka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "unieruchomienie pacjentki",
+      "count": 1
+    },
+    {
+      "text": "przymus bezpośredni",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "zastosowany wobec pacjentki",
+      "count": 1
+    },
+    {
+      "text": "odleżynę wielkości dłoni",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "w III stopniu, z martwicą",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "odleżyna okolicy krzyżowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wpis z wypisu",
+      "count": 1
+    },
+    {
+      "text": "cewnikowana",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pieluchomajtek",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nietrzymanie moczu",
+      "count": 1
+    },
+    {
+      "text": "dostała gorączki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw zakażenia pacjentki",
+      "count": 1
+    },
+    {
+      "text": "zakażenie układu moczowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "E. coli ESBL",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik posiewu",
+      "count": 1
+    },
+    {
+      "text": "Iwona Sadowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz leczący pacjentkę",
+      "count": 1
+    },
+    {
+      "text": "donepezil 10 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "donepezilu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "kwetiapinę 25 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "odwodniona",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "suche usta i spękane wargi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objawy odwodnienia pacjentki",
+      "count": 1
+    },
+    {
+      "text": "z demencją",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "ogólna, przyszła osoba, nie pacjentka",
+      "count": 1
+    },
+    {
+      "text": "NFZ",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 4 ustawy o prawach pacjenta i Rzeczniku Praw Pacjenta",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Karty Praw Pacjenta",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "skala Norton",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "eponim, nazwa skali",
+      "count": 1
+    },
+    {
+      "text": "Krystyna Wrona",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inna pacjentka; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "po udarze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "choroba innej pacjentki",
+      "count": 1
+    },
+    {
+      "text": "b.rataj71@example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "DAK128417",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

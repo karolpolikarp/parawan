@@ -1,0 +1,604 @@
+{
+  "id": "s5_mieszkania_01",
+  "template": "mieszkania",
+  "title": "Protokół z posiedzenia Społecznej Komisji Mieszkaniowej (ocena wniosków o lokal socjalny)",
+  "seed": null,
+  "traps": [
+    "tabela czterech wnioskodawców z PESEL, adresem i uwagami o zdrowiu i karalności skrótami („procedura NK”, „ZK Barczewo”)",
+    "nazwiska będące zwykłymi słowami (Szpak, Wierzba, Bocian, Rydz) w różnych formach",
+    "statystyka zasobu z osobami niepełnosprawnymi i choroby jako temat ogólny („po udarach”, „z chorobą Alzheimera”) do zachowania",
+    "przepis Kodeksu karnego przy opisie karalności (przepis jawny, karalność osoby do zakrycia)",
+    "zdrowie potocznie („oczy już nie te”, „nie pokona choćby się paliło”) i piecza zastępcza dziecka",
+    "ten sam kod pocztowy dla urzędu i mieszkańców, ulica z lokalami gminnymi (Pocztowa) jawna"
+  ],
+  "entities": [
+    {
+      "text": "BURMISTRZ MIASTA KĘTRZYN",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wydział Gospodarki Komunalnej i Mieszkaniowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Wojska Polskiego 11",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "11-400",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod dla urzędu i adresów osób",
+      "count": 4
+    },
+    {
+      "text": "Kętrzyn",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba urzędu i miejscowość z adresów osób",
+      "count": 7
+    },
+    {
+      "text": "89 752 05 31",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mieszkania@ketrzyn.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "GKM.7140.3.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "11/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer protokołu",
+      "count": 1
+    },
+    {
+      "text": "Społecznej Komisji Mieszkaniowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Stanisława Gąsiora",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "przewodniczący komisji w funkcji, dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "Stanisław Gąsior",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "przewodniczący komisji w podpisie",
+      "count": 1
+    },
+    {
+      "text": "Teresa Kaczmarczyk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "protokolant, urzędnik w funkcji",
+      "count": 2
+    },
+    {
+      "text": "Inspektor w Wydziale GKM",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "p. Rydz",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "członek komisji, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Gminy Miejskiej Kętrzyn",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "412 lokali socjalnych",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka zasobu",
+      "count": 1
+    },
+    {
+      "text": "17 z osobami niepełnosprawnymi",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka, nie dane osoby",
+      "count": 1
+    },
+    {
+      "text": "po udarach",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "choroba jako temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "z chorobą Alzheimera",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "choroba jako temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "ul. Pocztowej",
+      "type": "STREET",
+      "expect": "keep",
+      "note": "lokale gminne do adaptacji, nie adres osoby",
+      "count": 2
+    },
+    {
+      "text": "uchwale Nr XXIV/187/2020 Rady Miejskiej w Kętrzynie",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bożena Szpak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "58031441240",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Sikorskiego 7",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "liczone też wewnątrz „ul. Sikorskiego 7/3”",
+      "count": 2
+    },
+    {
+      "text": "wdowa",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "renta z tyt. niezdolności do pracy",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "świadczenie zdradzające stan zdrowia",
+      "count": 1
+    },
+    {
+      "text": "po udarze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "tabela",
+      "count": 1
+    },
+    {
+      "text": "chodzi przy balkoniku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "tabela, stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "MOPS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "opuścił ZK Barczewo",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "tabela, karalność skrótem",
+      "count": 1
+    },
+    {
+      "text": "14.09.2026",
+      "type": "DATE",
+      "expect": "policy",
+      "note": "data opuszczenia zakładu karnego",
+      "count": 1
+    },
+    {
+      "text": "Dariusz Kołodziej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "83110220755",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Monika Wierzba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "87062353127",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Daszyńskiego 21/8",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "procedura NK",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "tabela, Niebieska Karta skrótem",
+      "count": 1
+    },
+    {
+      "text": "w hostelu dla osób doznających przemocy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ujawnia przemoc w rodzinie",
+      "count": 1
+    },
+    {
+      "text": "Marian Bocian",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "49013066490",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Biedaszki 12",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "żona dializowana",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "tabela",
+      "count": 1
+    },
+    {
+      "text": "14 marca 1958",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Powiatowego Inspektora Nadzoru Budowlanego w Kętrzynie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "karty informacyjnej leczenia szpitalnego",
+      "type": "COMMON_WORD",
+      "expect": "policy",
+      "note": "rodzaj dokumentu medycznego",
+      "count": 1
+    },
+    {
+      "text": "udar niedokrwienny mózgu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niedowładem prawostronnym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nadciśnienie tętnicze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "migotanie przedsionków",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leki przeciwkrzepliwe",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wyłącznie przy balkoniku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie pokona choćby się paliło",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie, cytat",
+      "count": 1
+    },
+    {
+      "text": "2 listopada 1983",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zakład Karny w Barczewie",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "nazwa instytucji, ale ujawnia osadzenie",
+      "count": 1
+    },
+    {
+      "text": "odbywał karę czterech lat pozbawienia wolności",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "za rozbój",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyn, za który skazano",
+      "count": 1
+    },
+    {
+      "text": "art. 280 § 1 Kodeksu karnego",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kwalifikacja czynu skazanego, jak w pismach kuratorów",
+      "count": 1
+    },
+    {
+      "text": "pod dozorem kuratora sądowego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "ul. Mazowieckiej",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "dawny adres matki bez numeru",
+      "count": 1
+    },
+    {
+      "text": "od dwóch lat nie pije",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg",
+      "count": 1
+    },
+    {
+      "text": "uczęszcza na mityngi AA",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie uzależnienia",
+      "count": 1
+    },
+    {
+      "text": "Przedsiębiorstwie Gospodarki Komunalnej",
+      "type": "EMPLOYER",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "23 czerwca 1987",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Wierzba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "mąż, sprawca",
+      "count": 1
+    },
+    {
+      "text": "Ośrodek Interwencji Kryzysowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "procedura „Niebieskie Karty”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wobec konkretnej rodziny",
+      "count": 1
+    },
+    {
+      "text": "Sądu Rejonowego w Kętrzynie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nakazano opuszczenie wspólnie zajmowanego mieszkania",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "środek wobec sprawcy przemocy",
+      "count": 1
+    },
+    {
+      "text": "Kacper",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię syna",
+      "count": 1
+    },
+    {
+      "text": "w rodzinie zastępczej spokrewnionej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza",
+      "count": 1
+    },
+    {
+      "text": "Reszlu",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce pobytu dziecka",
+      "count": 1
+    },
+    {
+      "text": "Pani Wierzba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko z „Pani”",
+      "count": 1
+    },
+    {
+      "text": "choruje na depresję",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leczy się w Poradni Zdrowia Psychicznego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "30 stycznia 1949",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zofią Bocian",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "narzędnik",
+      "count": 1
+    },
+    {
+      "text": "Biedaszkach",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania osób",
+      "count": 1
+    },
+    {
+      "text": "przewlekłą niewydolność nerek",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "jest dializowana trzy razy w tygodniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Stacji Dializ w Kętrzynie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ma cukrzycę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie",
+      "count": 1
+    },
+    {
+      "text": "oczy już nie te",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie",
+      "count": 1
+    },
+    {
+      "text": "osoby dializowanej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "o konkretnej osobie",
+      "count": 1
+    }
+  ]
+}

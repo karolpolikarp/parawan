@@ -1,0 +1,509 @@
+{
+  "id": "s5_prawa-pacjenta_05",
+  "template": "prawa-pacjenta",
+  "title": "Polecenie do AI: zestawienie zdarzeń niepożądanych z rejestru CSV, opisu oddziałowej i wklejonej karty informacyjnej",
+  "seed": null,
+  "traps": [
+    "polecenie dla asystenta AI z rejestrem CSV (lista pięciu pacjentów z PESEL i zgłaszającymi)",
+    "nazwiska będące zwykłymi słowami: Grzyb, Wolny, Mróz, Biel, Kmita samo i z imieniem",
+    "wyznanie wynikające z odmowy przetoczenia krwi i wprost (Świadek Jehowy)",
+    "przynależność związkowa zgłaszającej pielęgniarki obok nazwy związku jako strony porozumienia (keep)",
+    "pacjent osadzony w areszcie pod konwojem Służby Więziennej",
+    "karta informacyjna z rozpoznaniami, kodem ICD-10, lekami i eponimem klasyfikacji Forresta",
+    "nazwa procedury szpitalnej o odmowie przetoczenia krwi i statystyka CMJ do zachowania",
+    "wspólny kod pocztowy szpitala i pacjentki (bez encji)",
+    "patron w adresie szpitala"
+  ],
+  "entities": [
+    {
+      "text": "Zespołu ds. Jakości i Bezpieczeństwa Pacjenta",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "CMJ",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "Centrum Monitorowania Jakości",
+      "count": 2
+    },
+    {
+      "text": "ZN/11/2026/01",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer zgłoszenia",
+      "count": 1
+    },
+    {
+      "text": "ZN/11/2026/02",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer zgłoszenia w rejestrze i w opisie",
+      "count": 2
+    },
+    {
+      "text": "Geriatria",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "oddział, na którym leży pacjent",
+      "count": 1
+    },
+    {
+      "text": "Stanisław Kubica",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "46052712999",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "złamanie szyjki kości udowej prawej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Irena Stach",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "zgłaszająca pielęgniarka",
+      "count": 2
+    },
+    {
+      "text": "Chirurgia Ogólna",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "oddział, na którym leży pacjentka, w rejestrze",
+      "count": 1
+    },
+    {
+      "text": "Halina Mazurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "w rejestrze i w karcie",
+      "count": 2
+    },
+    {
+      "text": "62040783985",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "w rejestrze i w karcie",
+      "count": 2
+    },
+    {
+      "text": "oświadczenia pacjentki o odmowie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "odmowa transfuzji ujawnia wyznanie",
+      "count": 1
+    },
+    {
+      "text": "Kmita",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko pielęgniarki z imieniem i samo",
+      "count": 2
+    },
+    {
+      "text": "Danuta",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Interna",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "oddział, na którym leży pacjent, w rejestrze",
+      "count": 2
+    },
+    {
+      "text": "Zdzisław Pękala",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "58090837750",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "osadzony w Areszcie Śledczym w Koszalinie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "pozbawienie wolności",
+      "count": 1
+    },
+    {
+      "text": "pod konwojem SW",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "konwój Służby Więziennej",
+      "count": 1
+    },
+    {
+      "text": "połknął żyletkę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "samouszkodzenie",
+      "count": 1
+    },
+    {
+      "text": "gastroskopia zabiegowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Konrad Biel",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz; nazwisko to zwykłe słowo",
+      "count": 2
+    },
+    {
+      "text": "Ewelina Grzyb",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "77013014502",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "insulinę krótko działającą 10 j.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "hipoglikemia 38 mg/dl",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pediatria",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "oddział, na którym leży dziecko, w rejestrze",
+      "count": 1
+    },
+    {
+      "text": "Szymon Wolny",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko; nazwisko to przymiotnik",
+      "count": 1
+    },
+    {
+      "text": "16220355253",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "Agata Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "położna; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "H. Mazurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inicjał imienia i nazwisko",
+      "count": 1
+    },
+    {
+      "text": "lat 64",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "krwawieniem z górnego odcinka przewodu pokarmowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Świadek Jehowy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie pacjentki",
+      "count": 1
+    },
+    {
+      "text": "Hb spadła do 6,1 g/dl",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "2 j. KKCz",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "zlecona, nieprzetoczona krew",
+      "count": 2
+    },
+    {
+      "text": "członkinią zarządu zakładowej organizacji OZZPiP",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność związkowa pielęgniarki",
+      "count": 1
+    },
+    {
+      "text": "Postępowanie z pacjentem odmawiającym przetoczenia krwi",
+      "type": "PROCEDURE",
+      "expect": "keep",
+      "note": "nazwa procedury szpitalnej",
+      "count": 1
+    },
+    {
+      "text": "SZPITAL POWIATOWY W SŁAWNIE SP. Z O.O.",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Jana Pawła II 26",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w adresie szpitala",
+      "count": 1
+    },
+    {
+      "text": "Sławno",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba szpitala i miejscowość pacjentki",
+      "count": 2
+    },
+    {
+      "text": "Oddział Chirurgii Ogólnej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "59 810 32 11",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "2026/CH/4418",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer karty informacyjnej",
+      "count": 1
+    },
+    {
+      "text": "Warszkowo 41",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "Krwawienie z wrzodu opuszki dwunastnicy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "K26.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "Niedokrwistość pokrwotoczna ciężka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Cukrzyca typu 2 leczona doustnie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Przewlekła choroba nerek G3a",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "fusowatych wymiotów",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "smolistych stolców",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wrzód opuszki z widocznym naczyniem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik gastroskopii",
+      "count": 1
+    },
+    {
+      "text": "Forrest IIa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "klasyfikacja krwawienia, eponim",
+      "count": 1
+    },
+    {
+      "text": "zaopatrzony endoskopowo klipsami",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie",
+      "count": 1
+    },
+    {
+      "text": "nie wyraża zgody na przetoczenie krwi i preparatów krwiopochodnych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "odmowa leczenia",
+      "count": 1
+    },
+    {
+      "text": "pantoprazol we wlewie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "karboksymaltoza żelaza 1000 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "erytropoetyna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Hb przy wypisie 8,4 g/dl",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pantoprazol 40 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "metformina 1000 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kontrolna gastroskopia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kontrola morfologii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecenie po wypisie",
+      "count": 1
+    },
+    {
+      "text": "Unikać NLPZ",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "zalecenie",
+      "count": 1
+    },
+    {
+      "text": "Tadeusz Sowiński",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ordynator w karcie informacyjnej",
+      "count": 1
+    },
+    {
+      "text": "ok. 18 tys. zdarzeń niepożądanych",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "upadki i błędy w podaniu leków",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "Ogólnopolskim Związkiem Zawodowym Pielęgniarek i Położnych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "strona porozumienia ze szpitalem",
+      "count": 1
+    }
+  ]
+}

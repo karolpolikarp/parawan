@@ -1,0 +1,79 @@
+Od: Iwona Pyrka <iwona.pyrka@pgk-bystrzyca.example.pl>
+Wysłano: czwartek, 22 października 2026 14:07
+Do: kontrola.zwolnien.lublin@zus.example.pl
+DW: kadry@pgk-bystrzyca.example.pl
+Temat: RE: wezwanie płatnika - zestawienie zwolnień lekarskich III kw. 2026, znak
+990000/7O1/KZL/2026/0383
+
+Dzień dobry,
+
+w odpowiedzi na pismo z 9 października br. przesyłam zestawienie zaświadczeń
+lekarskich e-ZLA pracowników, wobec których zgłaszaliśmy wątpliwości co do
+prawidłowości wykorzystywania zwolnień. Pełne zestawienie wszystkich 46 zaświadczeń
+z III kwartału jest w pliku xls w załączniku.
+
+Lp  Pracownik           PESEL         Seria i nr e-ZLA   Okres            Uwagi płatnika
+1   Marek Kowalczyk     87051916496   ZD 4512387         07.07-25.07.2026 15.07 kontrola w miejscu
+                                                                          pobytu - nieobecny, wg
+                                                                          sąsiadów pomaga przy
+                                                                          budowie u szwagra
+2   Agnieszka Dudek     90021195360   ZD 4519922         01.08-30.09.2026 kod B (ciąża), bez
+                                                                          zastrzeżeń
+3   Ryszard Kaczmarek   66100920756   ZD 4488170         12.08-21.08.2026 kod C - nadużycie
+                                                                          alkoholu, zasiłek 0%
+4   Paweł Szewczyk      62O13041511   ZD 451O O03        02.09-30.09.2026 po zabiegu w szpitalu,
+                                                                          kolejne zwolnienie
+                                                                          od 01.10.2026
+
+Do poz. 1 - Pan Marek Kowalczyk jest przewodniczącym Zakładowej Organizacji
+Związkowej NSZZ „Solidarność” przy naszym przedsiębiorstwie, dlatego prosimy
+o kontrolę przez ZUS, a nie przez pracodawcę, żeby nie było zarzutu, że
+zakład się na nim mści. Z tego co wiem od kierownika, ma od dawna problemy
+z kręgosłupem po upadku z rusztowania i sam mówił, że „bez ketonalu nie wstanie
+z łóżka”.
+
+Do poz. 4 - Pan Paweł Szewczyk wskazał w aktach jako osobę do kontaktu w razie
+wypadku swojego partnera, Pana Łukasza Bielę, tel. 791 O44 265. Pan Biela
+dzwonił 28.09, że Pan Szewczyk jest po operacji przepukliny pachwinowej
+i dodatkowo „ma problemy z sercem, będzie miał wszczepiany rozrusznik”. Prosimy
+o informację, czy w takiej sytuacji ZUS skieruje go na badanie przez lekarza
+orzecznika.
+
+Z poważaniem
+Iwona Pyrka
+specjalista ds. kadr i płac
+Przedsiębiorstwo Gospodarki Komunalnej „Bystrzyca” sp. z o.o.
+ul. Fabryczna 9, 20-301 Lublin
+tel. 81 745 20 10 wew. 34
+
+----- Wiadomość oryginalna -----
+Od: kontrola.zwolnien.lublin@zus.example.pl
+Wysłano: piątek, 9 października 2026 10:52
+Temat: wezwanie płatnika - zestawienie zwolnień lekarskich III kw. 2026
+
+ZAKŁAD UBEZPIECZEŃ SPOŁECZNYCH ODDZIAŁ W LUBLINIE
+Wydział Kontroli Orzecznictwa Lekarskiego
+ul. Lipowa 34, 20-020 Lublin, tel. 81 535 70 00
+
+Znak 990000/701/KZL/2026/0383
+
+Przedsiębiorstwo Gospodarki Komunalnej „Bystrzyca” sp. z o.o.
+NIP 9462617285
+
+Na podstawie art. 68 ust. 1 i art. 59 ust. 6 ustawy z dnia 25 czerwca 1999 r.
+o świadczeniach pieniężnych z ubezpieczenia społecznego w razie choroby
+i macierzyństwa ZUS kontroluje prawidłowość orzekania o czasowej niezdolności
+do pracy i wykorzystywania zwolnień lekarskich zgodnie z ich celem.
+
+W 2025 r. ZUS przeprowadził ponad 500 tys. kontroli zwolnień lekarskich,
+w wyniku których wstrzymano wypłatę zasiłków na kwotę ponad 39 mln zł.
+
+Prosimy o przekazanie w terminie 14 dni zestawienia zaświadczeń lekarskich
+pracowników, co do których płatnik ma wątpliwości. Informujemy, że płatnik
+zatrudniający powyżej 20 osób może sam kontrolować wykorzystywanie zwolnień
+(§ 2 rozporządzenia Ministra Pracy i Polityki Socjalnej z dnia 27 lipca 1999 r.).
+Kontrola prawidłowości orzekania należy wyłącznie do lekarzy orzeczników ZUS.
+
+Krzysztof Owczarek
+Naczelnik Wydziału Kontroli Orzecznictwa Lekarskiego
+sprawę prowadzi Magdalena Rataj, tel. 81 535 70 00 wew. 418

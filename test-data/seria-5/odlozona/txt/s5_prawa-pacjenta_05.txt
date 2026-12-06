@@ -1,0 +1,39 @@
+Zrób z tego zestawienie na posiedzenie Zespołu ds. Jakości i Bezpieczeństwa Pacjenta (9.12): tabela rodzaj zdarzenia / przyczyna źródłowa / działanie naprawcze / termin. Zdarzenie z transfuzją opisz szerzej, bo idzie też do raportu dla akredytacji CMJ. Nie przepisuj danych pacjentów, wystarczy numer zgłoszenia.
+
+1) Rejestr zgłoszeń zdarzeń niepożądanych, listopad 2026 (eksport z systemu, CSV):
+
+nr_zgl;data;oddzial;pacjent;pesel;kategoria;opis;zglaszajacy
+ZN/11/2026/01;03.11.2026;Geriatria;Stanisław Kubica;46052712999;upadek;upadek w nocy przy próbie samodzielnego wyjścia do toalety, złamanie szyjki kości udowej prawej, przeniesiony na ortopedię;piel. Irena Stach
+ZN/11/2026/02;08.11.2026;Chirurgia Ogólna;Halina Mazurek;62040783985;transfuzja – prawie zdarzenie;przygotowano do przetoczenia 2 j. KKCz mimo oświadczenia pacjentki o odmowie, zatrzymane przy łóżku;piel. Danuta Kmita
+ZN/11/2026/03;14.11.2026;Interna;Zdzisław Pękala;58090837750;samouszkodzenie;pacjent osadzony w Areszcie Śledczym w Koszalinie, pod konwojem SW, połknął żyletkę, gastroskopia zabiegowa;lek. Konrad Biel
+ZN/11/2026/04;21.11.2026;Interna;Ewelina Grzyb;77013014502;błąd leku;podano insulinę krótko działającą 10 j. zamiast długo działającej, hipoglikemia 38 mg/dl, opanowana;piel. Irena Stach
+ZN/11/2026/05;27.11.2026;Pediatria;Szymon Wolny;16220355253;identyfikacja;brak opaski identyfikacyjnej u dziecka po przeniesieniu z SOR;położna Agata Mróz
+
+2) Opis zdarzenia ZN/11/2026/02 (od oddziałowej chirurgii, wklejam jak dostałam):
+
+Pacjentka H. Mazurek, lat 64, przyjęta 11.11 z krwawieniem z górnego odcinka przewodu pokarmowego. Przy przyjęciu podpisała oświadczenie, że jako Świadek Jehowy nie zgadza się na przetoczenie krwi ani jej składników, oświadczenie jest w historii choroby i było wpisane na tablicy w dyżurce. 8.11 [powinno być 13.11 – do poprawy w rejestrze] w nocy Hb spadła do 6,1 g/dl, lekarz dyżurny (z innego oddziału, nie znał pacjentki) zlecił ustnie 2 j. KKCz. Krew przyszła z banku, pielęgniarka Kmita przy łóżku sprawdziła dokumentację i zatrzymała przetoczenie. Pacjentka nie wiedziała, że krew była przygotowana. Zgłaszająca jest członkinią zarządu zakładowej organizacji OZZPiP i prosi, żeby w protokole nie było jej nazwiska, bo „i tak wszyscy wiedzą, kto zgłasza”.
+Przyczyny wg oddziałowej: brak flagi o odmowie transfuzji w systemie, zlecenie ustne, dyżur na dwa oddziały. Zalecenia: flaga w HIS, zakaz zleceń ustnych na krew, szkolenie z procedury PR-12 „Postępowanie z pacjentem odmawiającym przetoczenia krwi”.
+
+3) Karta informacyjna (fragment, wklejony z HIS):
+
+SZPITAL POWIATOWY W SŁAWNIE SP. Z O.O.
+ul. Jana Pawła II 26, 76-100 Sławno
+Oddział Chirurgii Ogólnej, tel. 59 810 32 11
+
+KARTA INFORMACYJNA Z LECZENIA SZPITALNEGO nr 2026/CH/4418
+Pacjent: Halina Mazurek     PESEL: 62040783985
+Adres: Warszkowo 41, 76-100 Sławno
+Data przyjęcia: 11.11.2026     Data wypisu: 22.11.2026
+
+Rozpoznanie zasadnicze: Krwawienie z wrzodu opuszki dwunastnicy (K26.0)
+Rozpoznania współistniejące: Niedokrwistość pokrwotoczna ciężka. Cukrzyca typu 2 leczona doustnie. Przewlekła choroba nerek G3a.
+
+Epikryza: Pacjentka przyjęta z powodu fusowatych wymiotów i smolistych stolców. W gastroskopii wrzód opuszki z widocznym naczyniem (Forrest IIa), zaopatrzony endoskopowo klipsami. Pacjentka nie wyraża zgody na przetoczenie krwi i preparatów krwiopochodnych (oświadczenie z 11.11.2026 r. w dokumentacji). Leczona: pantoprazol we wlewie, karboksymaltoza żelaza 1000 mg i.v., erytropoetyna. Hb przy wypisie 8,4 g/dl.
+
+Zalecenia: pantoprazol 40 mg 2 x dziennie przez 8 tygodni, metformina 1000 mg 2 x dziennie, kontrolna gastroskopia za 8 tygodni, kontrola morfologii u lekarza POZ za 7 dni. Unikać NLPZ.
+
+Lekarz wypisujący: lek. Konrad Biel
+Ordynator: dr n. med. Tadeusz Sowiński
+
+---
+Dla kontekstu: wg danych CMJ w 2025 r. w polskich szpitalach zgłoszono ok. 18 tys. zdarzeń niepożądanych, z tego najwięcej to upadki i błędy w podaniu leków. W naszym szpitalu porozumienie z Ogólnopolskim Związkiem Zawodowym Pielęgniarek i Położnych o obsadach na nocnych dyżurach obowiązuje od 2024 r.

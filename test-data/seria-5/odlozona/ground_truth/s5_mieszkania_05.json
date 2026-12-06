@@ -1,0 +1,501 @@
+{
+  "id": "s5_mieszkania_05",
+  "template": "mieszkania",
+  "title": "Wniosek o zamianę lokalu ze względu na niepełnosprawność syna, pismo poparcia związku zawodowego i opinia komisji mieszkaniowej",
+  "seed": null,
+  "traps": [
+    "członkostwo w związku zawodowym w piśmie poparcia, nazwa związku jawna",
+    "wyznanie opisane pośrednio (parafia prawosławna, nabożeństwo)",
+    "tabela członków komisji z inicjałami w podpisach (policy) i inicjał wnioskodawczyni (mask)",
+    "tabela wolnych lokali gminy z adresami (policy, to nie dane osób)",
+    "ulica Kościuszki jako adres lokalu gminy i jako rejon parafii",
+    "Pełnomocnik ds. Osób z Niepełnosprawnościami, program „Mieszkanie bez barier” i statystyka lokali przystosowanych (jawne)",
+    "PESEL wnioskodawczyni z O zamiast 0",
+    "data urodzenia słownie z nazwą miesiąca"
+  ],
+  "entities": [
+    {
+      "text": "Burmistrz Miasta Szczecinek",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Urząd Miasta Szczecinek",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "powrotu ze szpitala",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "hospitalizacja syna po wypadku",
+      "count": 1
+    },
+    {
+      "text": "rehabilitację",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rehabilitacja syna",
+      "count": 1
+    },
+    {
+      "text": "URZĄD MIASTA SZCZECINEK",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Plac Wolności 13",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "94 714 05 18",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lokale@szczecinek.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wydział Spraw Lokalowych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Powiatowego Centrum Pomocy Rodzinie w Szczecinku",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Państwowego Funduszu Rehabilitacji",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpital Wojewódzki w Koszalinie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "NSZZ „Solidarność”",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nazwa związku jawna, członkostwo osoby osobno",
+      "count": 2
+    },
+    {
+      "text": "o związkach zawodowych",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "orzeczonym znacznym stopniem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stopień niepełnosprawności syna w opinii komisji; dalszy wyraz w następnym wierszu",
+      "count": 1
+    },
+    {
+      "text": "Pełnomocnik Burmistrza ds. Osób z Niepełnosprawnościami",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mieszkanie bez barier",
+      "type": "PROGRAM",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "38 lokali przystosowanych",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka zasobu",
+      "count": 1
+    },
+    {
+      "text": "WSL.7141.3.29.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "KZ/41/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "77/2001",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer umowy najmu",
+      "count": 1
+    },
+    {
+      "text": "Szczecinek",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 9
+    },
+    {
+      "text": "78-400",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod urzędu i wnioskodawczyni jest ten sam",
+      "count": 4
+    },
+    {
+      "text": "Bornego Sulinowa",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zakładach Mięsnych „Gwda”",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "ul. Pilska 30",
+      "type": "COMPANY_ADDRESS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ok. 4 600 zł netto",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Polna 4 m. 1",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "wolny lokal gminy",
+      "count": 1
+    },
+    {
+      "text": "ul. Kościuszki 50 m. 2",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "wolny lokal gminy",
+      "count": 1
+    },
+    {
+      "text": "ul. Koszalińska 88 m. 14",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "wolny lokal gminy proponowany wnioskodawczyni",
+      "count": 2
+    },
+    {
+      "text": "Oddział Neurochirurgii",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "oddział ujawnia rodzaj leczenia",
+      "count": 1
+    },
+    {
+      "text": "wypadkowi motocyklowemu",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "zdarzenie, przyczyna urazu",
+      "count": 1
+    },
+    {
+      "text": "Roman Gajda",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "przewodniczący komisji zakładowej w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Zbigniew Rataj",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "radny w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Beata Ostrowska-Kloc",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "członek komisji w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Pietrzak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Lidia Nowik",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Z. Rataj",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "B. Ostrowska-Kloc",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "G. Pietrzak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "L. Nowik",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Anna Duda",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Anny Dudy",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "A. Duda",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Paweł Duda",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jerzy",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "brat wnioskodawczyni",
+      "count": 1
+    },
+    {
+      "text": "ul. Bohaterów Warszawy 21",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "raz z numerem lokalu, raz bez",
+      "count": 3
+    },
+    {
+      "text": "512 640 087",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "anna.duda72@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "72O21705842",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "OCR: O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "99030944716",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "9 marca 1999 r.",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "złamania kręgosłupa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "uszkodzeniem rdzenia kręgowego na poziomie Th12",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "porażenie kończyn dolnych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pęcherz neurogenny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cewnikowania",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "turnus rehabilitacyjny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "znacznym stopniu niepełnosprawności (symbol 05-R)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "poradni urologicznej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "odleżynę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zapalenie dróg moczowych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przygnębiony",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leczyć u psychiatry",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "poruszający się na wózku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "w opinii komisji",
+      "count": 1
+    },
+    {
+      "text": "jest członkiem naszej organizacji",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "członkostwo w związku zawodowym",
+      "count": 1
+    },
+    {
+      "text": "społecznego inspektora",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "funkcja związkowa ujawnia członkostwo",
+      "count": 1
+    },
+    {
+      "text": "należymy do parafii prawosławnej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "na nabożeństwo",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "praktyki religijne",
+      "count": 1
+    }
+  ]
+}

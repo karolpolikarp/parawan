@@ -1,0 +1,474 @@
+{
+  "id": "s5_prawa-pacjenta_05",
+  "template": "prawa-pacjenta",
+  "title": "Mail pełnomocnika praw pacjenta z wklejonym wezwaniem Rzecznika Praw Pacjenta i kartą informacyjną z oddziału psychiatrycznego",
+  "seed": null,
+  "traps": [
+    "mail z polami Od/Do/DW, stopką i wklejonymi dokumentami w jednym tekście",
+    "orientacja seksualna opisana w piśmie urzędowym (związek jednopłciowy) i w mailu (partner, niezależnie od płci)",
+    "przynależność związkowa pracownicy (OZZPiP) obok nazwy działu kadr",
+    "wniosek o ubezwłasnowolnienie i fałszywe podawanie się za opiekuna prawnego",
+    "przyjęcie bez zgody i przymus bezpośredni z przepisem ustawy o ochronie zdrowia psychicznego",
+    "karta informacyjna: rozpoznania z kodami ICD-10, leki z dawkowaniem, litemia, numer PWZ z poprawną sumą",
+    "choroba afektywna dwubiegunowa pacjenta obok tej samej choroby jako statystyki w innej formie",
+    "adres Rzecznika Praw Pacjenta i poradni przy ulicy z nazwiskiem (Kostrzewskiego) do zachowania",
+    "podpis zastępcy dyrektora departamentu RPP w funkcji"
+  ],
+  "entities": [
+    {
+      "text": "Kubiaka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko w dopełniaczu (temat maila i treść)",
+      "count": 3
+    },
+    {
+      "text": "Oliwia Pietrzak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pełnomocnik dyrektora ds. praw pacjenta, w funkcji",
+      "count": 2
+    },
+    {
+      "text": "o.pietrzak@szpital-gniezno.example.pl",
+      "type": "EMAIL",
+      "expect": "policy",
+      "note": "imienny adres służbowy pełnomocnika w funkcji",
+      "count": 1
+    },
+    {
+      "text": "psychiatria@szpital-gniezno.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ordynator Oddziału Psychiatrycznego",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "adresat funkcyjny w polu Do",
+      "count": 1
+    },
+    {
+      "text": "kadry@szpital-gniezno.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "radca.prawny@szpital-gniezno.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rzecznika Praw Pacjenta",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "p. Bartosz Leśniak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "partner pacjenta",
+      "count": 1
+    },
+    {
+      "text": "partner pacjenta",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "pośrednio orientacja pacjenta",
+      "count": 1
+    },
+    {
+      "text": "pan Leśniak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "p. Leśniak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wniosek o ubezwłasnowolnienie syna",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "Teresa Głowacka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pielęgniarka",
+      "count": 1
+    },
+    {
+      "text": "przewodniczącą zakładowej organizacji OZZPiP",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność związkowa pracownicy",
+      "count": 1
+    },
+    {
+      "text": "partner, niezależnie od płci",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zasada ogólna w propozycji instrukcji",
+      "count": 1
+    },
+    {
+      "text": "art. 3 ust. 1 pkt 2 ustawy o prawach pacjenta",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pełnomocnik Dyrektora ds. Praw Pacjenta",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpital Wielospecjalistyczny w Gnieźnie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "ul. Św. Jana 9",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gniezno",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba szpitala i miejsce zamieszkania",
+      "count": 3
+    },
+    {
+      "text": "61 426 51 70 wew. 214",
+      "type": "PHONE_EXT",
+      "expect": "policy",
+      "note": "telefon szpitala z numerem wewnętrznym pełnomocnik",
+      "count": 1
+    },
+    {
+      "text": "RZECZNIK PRAW PACJENTA",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Młynarska 46",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "01-171",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "RPP-WPR.420.1834.2026.AK",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak sprawy z inicjałami",
+      "count": 1
+    },
+    {
+      "text": "art. 50 ust. 1 ustawy z dnia 6 listopada 2008 r. o prawach pacjenta i Rzeczniku Praw Pacjenta",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bartosza Leśniaka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "os. Jagiellońskie 31/40",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "wspólny adres pacjenta i partnera",
+      "count": 2
+    },
+    {
+      "text": "62-200",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod pocztowy wspólny dla szpitala i osób (Gniezno)",
+      "count": 3
+    },
+    {
+      "text": "Mateusza Kubiaka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "8 kwietnia 1988",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "data urodzenia słownie",
+      "count": 1
+    },
+    {
+      "text": "88040843751",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "w piśmie RPP i w karcie",
+      "count": 2
+    },
+    {
+      "text": "hospitalizowanego na Oddziale Psychiatrycznym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie psychiatryczne",
+      "count": 1
+    },
+    {
+      "text": "pozostaje w związku jednopłciowym z pacjentem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "orientacja seksualna",
+      "count": 1
+    },
+    {
+      "text": "partner to nie rodzina",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "cytat ujawniający związek",
+      "count": 1
+    },
+    {
+      "text": "Grażyna Kubiak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka pacjenta",
+      "count": 1
+    },
+    {
+      "text": "przedstawia się personelowi jako opiekun prawny syna",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "sugeruje ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "Anna Kaczmarek-Sobczak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "podpis z upoważnienia RPP",
+      "count": 1
+    },
+    {
+      "text": "Zastępca Dyrektora Departamentu Spraw Indywidualnych",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mateusz Kubiak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "08.04.1988",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "bez zgody",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "tryb przyjęcia w karcie: przymusowe przyjęcie do szpitala psychiatrycznego",
+      "count": 1
+    },
+    {
+      "text": "art. 23 ust. 1 ustawy o ochronie zdrowia psychicznego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "przepis, ale w karcie wskazuje tryb przyjęcia pacjenta",
+      "count": 1
+    },
+    {
+      "text": "F31.1 Choroba afektywna dwubiegunowa, obecnie epizod maniakalny bez objawów psychotycznych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "F12.1 Szkodliwe używanie kannabinoli",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg",
+      "count": 1
+    },
+    {
+      "text": "nadciśnienie tętnicze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "4 dobach bez snu, pobudzony, z gonitwą myśli",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dwie wcześniejsze hospitalizacje (2019, 2023)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "od roku odstawione leki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przymus bezpośredni (unieruchomienie 4 godz.)",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lithium carbonicum 250 mg 2-0-2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "olanzapina 10 mg wieczorem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "amlodypina 5 mg rano",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "litemia 0,74 mmol/l",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "TSH w normie",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wynik prawidłowy",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego przy ul. Kostrzewskiego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "poradnia z adresem z nazwiskiem w ulicy; samo skierowanie jest w zaleceniach",
+      "count": 1
+    },
+    {
+      "text": "litemia co 3 miesiące",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecenie kontroli leczenia litem",
+      "count": 1
+    },
+    {
+      "text": "abstynencja od marihuany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecenie ujawnia nałóg",
+      "count": 1
+    },
+    {
+      "text": "Bartosz Leśniak (partner)",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "w karcie, z relacją",
+      "count": 1
+    },
+    {
+      "text": "698 553 104",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Hanna Grochowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz prowadzący",
+      "count": 1
+    },
+    {
+      "text": "9847591",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "PWZ z poprawną cyfrą kontrolną",
+      "count": 1
+    },
+    {
+      "text": "ponad 1 600 skarg dotyczących psychiatrii",
+      "type": "STAT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Chorobę afektywną dwubiegunową ma ok. 1–2% dorosłych",
+      "type": "STAT",
+      "expect": "keep",
+      "note": "choroba jako temat ogólny",
+      "count": 1
+    }
+  ]
+}

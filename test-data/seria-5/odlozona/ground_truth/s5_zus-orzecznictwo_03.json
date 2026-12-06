@@ -1,0 +1,536 @@
+{
+  "id": "s5_zus-orzecznictwo_03",
+  "template": "zus-orzecznictwo",
+  "title": "Odwołanie ubezpieczonej do sądu pracy od decyzji ZUS odmawiającej renty (depresja, przemoc w rodzinie, rodzina zastępcza)",
+  "seed": null,
+  "traps": [
+    "pismo pisane przez osobę w pierwszej osobie, opisy zdrowia potocznie („nie śpię po nocach”, „ręce mi drętwieją”)",
+    "nazwiska zwykłe słowa: Baran (badana i były mąż), Wilk i Ryba (lekarze komisji ZUS w funkcji, policy), Nowak",
+    "dane szczególne opisane naturalnie: Niebieska Karta, skazanie byłego męża, córka w zakładzie karnym, rodzina zastępcza wnuczki",
+    "dane dziecka: imię, data urodzenia, PESEL i diagnoza w zdaniu o rodzinie zastępczej",
+    "definicja niezdolności do pracy z ustawy i statystyka o depresji (keep) obok rozpoznań osoby (mask)",
+    "cytaty z orzeczenia komisji w cudzysłowie",
+    "znak decyzji z przerwą OCR (0145 53) i rok „2O23” z O zamiast 0",
+    "nazwa sądu rejonowego z dzielnicą i adres ZUS (keep)"
+  ],
+  "entities": [
+    {
+      "text": "Łódź",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce pisma, adres osoby i adres ZUS",
+      "count": 3
+    },
+    {
+      "text": "Elżbieta Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko to zwykłe słowo",
+      "count": 3
+    },
+    {
+      "text": "ul. Rzgowska 140 m. 22",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "93-172",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "74082758009",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "509 337 214",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sąd Okręgowy w Łodzi",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "VIII Wydział Pracy i Ubezpieczeń Społecznych",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I Oddział w Łodzi",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "ul. Zamenhofa 2",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "90-431",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "RTA/26/0145 53/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak decyzji z przerwą OCR",
+      "count": 1
+    },
+    {
+      "text": "art. 477(9) § 1",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kodeksu postępowania cywilnego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "częściowej niezdolności do pracy",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "żądanie odwołania, nie stwierdzony stan",
+      "count": 1
+    },
+    {
+      "text": "psychiatry, reumatologa",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "specjalności biegłych wskazują schorzenia osoby",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "rodzaj poradni ujawnia leczenie psychiatryczne, jak w części roboczej",
+      "count": 1
+    },
+    {
+      "text": "Joanna Kęska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "psychiatra prowadząca",
+      "count": 1
+    },
+    {
+      "text": "nie utrzymam nożyczek",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ograniczenie sprawności rąk",
+      "count": 1
+    },
+    {
+      "text": "nie jestem w stanie dojechać nawet do przychodni",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny przy napadach paniki",
+      "count": 1
+    },
+    {
+      "text": "J. Kęska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inicjał w załącznikach",
+      "count": 1
+    },
+    {
+      "text": "oddziału dziennego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie na oddziale dziennym psychiatrycznym",
+      "count": 2
+    },
+    {
+      "text": "dr Wilk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "przewodniczący komisji lekarskiej ZUS w funkcji; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Adam Wilk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "lekarz komisji ZUS w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Grażyna Pawlak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "lekarz komisji ZUS w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Tomasz Ryba",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "lekarz komisji ZUS w funkcji; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "stan psychiczny wyrównany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "cytat z orzeczenia komisji",
+      "count": 1
+    },
+    {
+      "text": "leczę się psychiatrycznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "depresji nawracającej z epizodami",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zaburzeń lękowych z napadami paniki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "oddziale dziennym psychiatrycznym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przestałam wychodzić z domu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw opisany potocznie",
+      "count": 1
+    },
+    {
+      "text": "wenlafaksynę 150 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "kwetiapinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "hydroksyzynę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "jestem otępiała",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "działanie niepożądane leków, potocznie",
+      "count": 1
+    },
+    {
+      "text": "nie śpię po nocach",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "bezsenność potocznie",
+      "count": 1
+    },
+    {
+      "text": "fibromialgię",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "obustronny zespół cieśni nadgarstka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ręce mi drętwieją",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw potocznie",
+      "count": 1
+    },
+    {
+      "text": "operację prawego nadgarstka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "szwaczka",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "„Uniontex-Szycie”",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ataku paniki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "były mąż",
+      "count": 1
+    },
+    {
+      "text": "się nade mną znęcał",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przemoc w rodzinie",
+      "count": 1
+    },
+    {
+      "text": "była założona Niebieska Karta",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura Niebieskie Karty wobec rodziny",
+      "count": 1
+    },
+    {
+      "text": "byłam objęta procedurą",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura Niebieskie Karty",
+      "count": 1
+    },
+    {
+      "text": "skazany za znęcanie się nade mną",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność byłego męża",
+      "count": 1
+    },
+    {
+      "text": "Sądu Rejonowego dla",
+      "type": "COURT",
+      "expect": "policy",
+      "note": "sąd skazujący, nazwa przełamana w wierszu; ujawnia miejsce wyroku",
+      "count": 1
+    },
+    {
+      "text": "Karolina",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "córka",
+      "count": 1
+    },
+    {
+      "text": "karę pozbawienia wolności",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność córki, fraza po przełamaniu wiersza",
+      "count": 1
+    },
+    {
+      "text": "Zakładzie Karnym w Grudziądzu",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "nazwa zakładu karnego pośrednio ujawnia karalność",
+      "count": 1
+    },
+    {
+      "text": "rodziną zastępczą spokrewnioną",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza",
+      "count": 1
+    },
+    {
+      "text": "Natalii",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "wnuczka, małoletnia",
+      "count": 1
+    },
+    {
+      "text": "Natalia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "wnuczka, małoletnia",
+      "count": 1
+    },
+    {
+      "text": "06.03.2011",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "data urodzenia dziecka",
+      "count": 1
+    },
+    {
+      "text": "11230641246",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "orzeczenie o potrzebie kształcenia specjalnego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ujawnia niepełnosprawność dziecka",
+      "count": 1
+    },
+    {
+      "text": "zespół Aspergera",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "eponim",
+      "count": 1
+    },
+    {
+      "text": "świadczenia dla rodziny",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "świadczenie ujawnia pieczę zastępczą",
+      "count": 1
+    },
+    {
+      "text": "zasiłku dla opiekuna",
+      "type": "BENEFIT",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 12 ust. 1",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 13 ust. 1",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "utraciła zdolność do pracy zarobkowej",
+      "type": "LEGAL_TEXT",
+      "expect": "keep",
+      "note": "definicja ustawowa niezdolności do pracy",
+      "count": 1
+    },
+    {
+      "text": "depresja to choroba",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "choroba jako temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "ponad 1,5 mln",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Haliny Nowak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sąsiadka",
+      "count": 1
+    },
+    {
+      "text": "sali na parterze",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "pośrednio trudności w poruszaniu się",
+      "count": 1
+    },
+    {
+      "text": "28.05.2026",
+      "type": "DATE",
+      "expect": "keep",
+      "note": "data zaświadczenia",
+      "count": 1
+    },
+    {
+      "text": "Wynik EMG kończyn górnych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "obustronny ZCN",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "skrót zespołu cieśni nadgarstka",
+      "count": 1
+    },
+    {
+      "text": "w stopniu ciężkim",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Postanowienie sądu o ustanowieniu rodziny zastępczej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza w załącznikach",
+      "count": 1
+    }
+  ]
+}

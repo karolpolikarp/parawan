@@ -1,0 +1,71 @@
+Przedszkole Miejskie nr 7 „Pod Kasztanem” w Zamościu
+ul. Partyzantów 14, 22-400 Zamość
+tel. 84 639 22 17, przedszkole7@zamosc.example.pl
+
+INDYWIDUALNY PLAN OPIEKI (IPO)
+nad dzieckiem z cukrzycą typu 1
+rok szkolny 2026/2027, grupa „Biedronki” (6-latki, oddział przedszkolny)
+
+Plan opracowano wg wytycznych Polskiego Towarzystwa Diabetologicznego i materiałów z akcji „Cukrzyca w szkole”. Obowiązuje wszystkich pracowników, którzy mają kontakt z dzieckiem. Aktualizacja: przy każdej zmianie leczenia, nie rzadziej niż raz w roku.
+
+1. DANE DZIECKA
+
+Imię i nazwisko: Hanna Mróz
+Data urodzenia: 21.06.2019
+PESEL: 19262107426
+Adres pobytu: ul. Lwowska 48/3, 22-400 Zamość
+Choroba: cukrzyca typu 1 od 03.2024, dodatkowo celiakia (dieta ściśle bezglutenowa)
+Leczenie: pompa insulinowa + sensor CGM (Dexcom G7), odczyt w telefonie opiekunów i w telefonie przedszkolnym
+Poradnia: Poradnia Diabetologiczna Dziecięca Szpitala Wojewódzkiego im. Papieża Jana Pawła II w Zamościu
+
+Hania jest od 1.09.2025 w rodzinie zastępczej zawodowej (postanowienie Sądu Rejonowego w Zamościu, III Wydział Rodzinny i Nieletnich, sygn. III Nsm 211/25). Matce biologicznej ograniczono władzę rodzicielską. UWAGA: dziecka NIE wydajemy matce biologicznej (Patrycja Mróz), kontakty tylko w obecności asystenta rodziny z PCPR, poza przedszkolem.
+
+2. KONTAKT W NAGŁYCH SYTUACJACH
+
+| Kto                          | Rola                         | Telefon      |
+|------------------------------|------------------------------|--------------|
+| Jadwiga Bielska              | rodzic zastępczy             | 607 210 554  |
+| Tadeusz Bielski              | rodzic zastępczy             | 512 880 341  |
+| Poradnia Diabetologiczna     | konsultacja dyżurna          | 84 677 34 10 |
+| Pogotowie                    | ciężka hipoglikemia, drgawki | 112          |
+
+3. KTO W PRZEDSZKOLU JEST PRZESZKOLONY
+- Karolina Ptak – nauczycielka grupy Biedronki (szkolenie z obsługi pompy 28.08.2026)
+- Irena Sikora – pomoc nauczyciela
+- Wiesława Kuna – intendentka (liczenie wymienników, kuchnia bezglutenowa)
+Szkolenie prowadziła pielęgniarka edukacyjna z poradni, p. Ewa Lis.
+
+4. CO ROBIMY NA CO DZIEŃ
+- kontrola cukru w aplikacji: przed śniadaniem, przed obiadem, przed wyjściem na dwór i zawsze, gdy Hania jest „jakaś nie taka”
+- cel: 70–180 mg/dl
+- bolus do posiłku podaje nauczycielka z pompy wg karty posiłków (opiekunowie liczą WW na podstawie jadłospisu, który intendentka wysyła w piątek)
+- Hania nie może dostawać nic z glutenem (także plastelina, masa solna!) – produkty bezglutenowe przynoszą opiekunowie
+- przy ruchu (rytmika, plac zabaw) – wcześniej mała przekąska 1 WW
+
+5. NISKI CUKIER (HIPOGLIKEMIA) – poniżej 70 mg/dl
+Jak to wygląda u Hani: robi się blada, marudzi, płacze bez powodu, czasem poci się na czole i mówi, że „nóżki ma miękkie”.
+Co robimy:
+1) podajemy 10 g glukozy (2 tabletki Dextro albo pół szklanki soku z jej szuflady),
+2) po 15 min sprawdzamy w aplikacji, jak dalej poniżej 70 – powtarzamy,
+3) jak nie reaguje, traci przytomność albo ma drgawki – glukagon donosowo (Baqsimi, w apteczce w sali, opisany jej imieniem), dzwonimy 112, potem do opiekunów.
+
+6. WYSOKI CUKIER (HIPERGLIKEMIA) – powyżej 250 mg/dl dłużej niż 2 h
+- dzwonimy do opiekunów, oni decydują o korekcie
+- sprawdzamy, czy wkłucie się nie wyrwało (zdarza się przy zabawie)
+- jak wymiotuje albo jest bardzo senna – od razu telefon, możliwa kwasica
+
+7. WYCIECZKI I UROCZYSTOŚCI
+- na wycieczkę jedzie zawsze ktoś przeszkolony + plecak Hani (glukometr zapasowy, Dextro, Baqsimi, przekąska)
+- na urodzinach w grupie Hania je swoje bezglutenowe ciastko, nie częstujemy jej tortem
+
+14 listopada (Światowy Dzień Cukrzycy) w grupie Biedronki zajęcia o zdrowym jedzeniu i o tym, czym jest cukrzyca u dzieci. Hania sama zgodziła się pokazać kolegom sensor. Rodzice pozostałych dzieci dostaną ogólną informację bez danych.
+
+Proszę pamiętać: na mrozie telefon z aplikacją szybko się rozładowuje – na spacer zabieramy powerbank.
+
+Podpisy:
+
+Dyrektor przedszkola: Elżbieta Gajda
+Rodzice zastępczy: Jadwiga Bielska, Tadeusz Bielski
+Nauczycielka: Karolina Ptak
+
+Zamość, 1.09.2026 r.

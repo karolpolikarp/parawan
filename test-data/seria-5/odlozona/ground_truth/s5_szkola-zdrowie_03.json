@@ -1,0 +1,333 @@
+{
+  "id": "s5_szkola-zdrowie_03",
+  "template": "szkola-zdrowie",
+  "title": "Indywidualny plan opieki nad dzieckiem z cukrzycą typu 1 w przedszkolu (tabele markdown)",
+  "seed": null,
+  "traps": [
+    "dane dziecka i rodziców w tabeli markdown „Pole | Dane”",
+    "tabela postępowania z progami glikemii, nazwą handlową leku i numerem 112",
+    "tabela osób przeszkolonych z nazwiskami pospolitymi (Lis, Wilk-Nowacka, Brzoza, Gołąbek) i telefonem grupy",
+    "wyznanie rodziny wynikające z diety i ramadanu",
+    "zdrobnienie imienia (Adaś)",
+    "cukrzyca typu 1 jako temat ogólny w statystyce NFZ obok rozpoznania dziecka",
+    "nazwa grupy przedszkolnej „Biedronki”, Wigilia przedszkolna",
+    "szpital z patronem w nazwie poradni leczącej dziecko"
+  ],
+  "entities": [
+    {
+      "text": "Przedszkole Miejskie nr 9 „Pod Kasztanem” w Gnieźnie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Paczkowskiego 4",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "61 426 18 90",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon przedszkola",
+      "count": 1
+    },
+    {
+      "text": "pm9@przedszkola.gniezno.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "62-200",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "wspólny kod pocztowy przedszkola i dziecka",
+      "count": 2
+    },
+    {
+      "text": "Gniezno",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość dziecka i przedszkola",
+      "count": 2
+    },
+    {
+      "text": "CUKRZYCĄ TYPU 1",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "tytuł planu dotyczącego jednego dziecka, wersalikami",
+      "count": 1
+    },
+    {
+      "text": "Biedronki",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "nazwa grupy przedszkolnej",
+      "count": 3
+    },
+    {
+      "text": "Polskiego Towarzystwa Diabetologicznego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Adam Haddad",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko, nazwisko obcego pochodzenia",
+      "count": 1
+    },
+    {
+      "text": "4 czerwca 2021",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "21460403196",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "os. Jagiellońskie 23/41",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres na osiedlu",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Haddad",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka",
+      "count": 2
+    },
+    {
+      "text": "604 551 270",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Karim Haddad",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec",
+      "count": 2
+    },
+    {
+      "text": "731 088 462",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poznaniu",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce pracy ojca i leczenia",
+      "count": 2
+    },
+    {
+      "text": "Poradnia Diabetologiczna Szpitala Klinicznego im. Karola Jonschera w Poznaniu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "poradnia leczenia dziecka ujawnia chorobę, patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca typu 1",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rozpoznanie w liście punktowanej",
+      "count": 1
+    },
+    {
+      "text": "kwasicy ketonowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "osobista pompa insulinowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "insulina aspart",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "ciągłego monitorowania glikemii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "celiakia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "dieta bezglutenowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Adaś",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie",
+      "count": 1
+    },
+    {
+      "text": "objawów niedocukrzenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "glukagon donosowo 3 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek w komórce tabeli",
+      "count": 1
+    },
+    {
+      "text": "Baqsimi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nazwa handlowa leku",
+      "count": 1
+    },
+    {
+      "text": "bez wieprzowiny",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "dieta pośrednio wskazująca wyznanie, jak „żelatyny wieprzowej”",
+      "count": 1
+    },
+    {
+      "text": "wyznania muzułmańskiego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie rodziny",
+      "count": 1
+    },
+    {
+      "text": "ramadanu",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "pośrednio wyznanie",
+      "count": 1
+    },
+    {
+      "text": "żelatyny wieprzowej",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "dieta pośrednio wskazująca wyznanie",
+      "count": 1
+    },
+    {
+      "text": "Wigilii",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "uroczystość przedszkolna",
+      "count": 1
+    },
+    {
+      "text": "edukatorka diabetologiczna",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "bez nazwiska",
+      "count": 1
+    },
+    {
+      "text": "Marta Lis",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nauczycielka, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "Dorota Wilk-Nowacka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nauczycielka, człon pospolity",
+      "count": 1
+    },
+    {
+      "text": "Krystyna Brzoza",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pomoc nauczyciela, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "Teresa Gołąbek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "intendentka, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "61 426 18 92",
+      "type": "PHONE_INSTITUTION",
+      "expect": "policy",
+      "note": "telefon grupy w przedszkolu przy nazwiskach pracownic",
+      "count": 3
+    },
+    {
+      "text": "61 426 18 95",
+      "type": "PHONE_INSTITUTION",
+      "expect": "policy",
+      "note": "telefon intendentki w pracy",
+      "count": 1
+    },
+    {
+      "text": "cukrzycę typu 1",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "choroba jako temat ogólny w statystyce",
+      "count": 1
+    },
+    {
+      "text": "NFZ",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Halina Kasprzak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor przedszkola podpisująca plan",
+      "count": 1
+    }
+  ]
+}
