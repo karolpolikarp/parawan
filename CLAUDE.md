@@ -110,8 +110,13 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-11-30)
+## Stan (2026-12-06)
 
+- 2026-12-06, przegląd `/powrot` (`STATUS.md`): produkcja v0.50.0 działa (plik na domenie = Release),
+  przegląd zmian od v0.49.0 potwierdził 8 regresji rdzenia (Backlog 16–19), naprawione na lokalnej
+  gałęzi `fix/regresje-v0.50.0` (niezacommitowane, czeka na „push” i wydanie v0.50.1). Ta sama
+  gałąź, druga runda: Backlog 8 (inicjał, idempotencja, OCR), 10, 12 i 22; kontrola zielona,
+  odłożone bez spadku (s3 93,0%). Trzecia runda: seria 5 (`docs/EWALUACJA-SERIA-5.md`), s5 robocza 61,8% → 79,4%, odłożona 62,9% → 67,4%, nadmiarowe w odłożonych spadły wszędzie; wydanie jako v0.51.0.
 - v0.50.0 wydane 2026-11-30 (PR #41, Release i strona zgodne, suma e51844a0…; rdzeń 0.32.0 czeka na npm, Backlog 4). Gałąź `feat/wykrywanie-seria-4`: lepsze wykrywanie
   (numery i dokumenty, zdrowie, osoby, dane urzędu jawne, OCR) i nowy typ `DANE-SZCZEGOLNE`. Seria 4
   (`test-data/seria-4`, `docs/EWALUACJA-SERIA-4.md`). Odłożone v0.49.0 → gałąź: s2 78,1% → 82,9%,
@@ -189,9 +194,9 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 8. Trudniejsza seria testowa: tabele, OCR, tekst angielski, inne szablony niż 10 z generatora.
    Zrobione serie 2, 3 i 4 (`docs/EWALUACJA-SERIA-2.md`, `-3.md`, `-4.md`). Seria 4 (zdrowie, 2026-11-30):
    wycieki zdrowia −59% w roboczej, tylko −10% w odłożonej. Dalej: seria 5 pod zdrowie z nowymi autorami
-   i reguły oparte na strukturze pisma, nie na słowach z pism roboczych. Znane: przebieg OCR liniowy,
-   ale do 50× wolniejszy niż v0.49.0 przy setkach numerów z O/l; „Pan Jan K.” zostawia inicjał;
-   s3_budownictwo_01 nieidempotentne (sygnatura dopiero w 2. przebiegu).
+   i reguły oparte na strukturze pisma, nie na słowach z pism roboczych. Zrobione lokalnie 2026-12-06:
+   OCR z wieloma numerami w wierszu ×3–6 zamiast ×20–25 (rejestr w jednej linii dalej ×14–16),
+   „Pan Jan K.” bez inicjału, idempotencja (test `idempotencja.test.ts`, odłożone niesprawdzone). Seria 5 (2026-12-06, `docs/EWALUACJA-SERIA-5.md`): robocza 61,8% → 79,4%, odłożona 62,9% → 67,4%; wycieki zdrowia −46% w roboczej, −12% w odłożonej. Zostało (odrzucone w planie): objawy spoza słowników, stan funkcjonalny i sprzęt, pomiary i skale, pismo po angielsku, przemoc bez kwalifikacji, płeć partnera; to raczej zakres dodatku AI.
 9. Czas startu na słabym PC: v0.48.1 (2026-11-23) dało „gotowe” ×4 −15…−23% wobec v0.48.0.
    v0.48.2: rdzeń wczytywany dynamicznym importem po pokazaniu okna, okno/LCP ×4
    −13…−16%, „gotowe” bez zmian (praca przechodzi do rozgrzewki). Odrzucone pomiarem i przeglądem:
@@ -201,17 +206,20 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    CSP). Ctrl+P w pierwszej sekundzie po wklejeniu drukuje bez wyniku (beforeprint nie czeka na
    rdzeń). Kotwica `scripts/perf/kalibracja.json` = v0.48.2 (2026-11-23, przeliczona z par wobec
    v0.48.0); po ok. 10 przebiegach z CV ≤ 5% job `start` blokujący.
-10. 46 wzorców z dwoma kwantyfikatorami odstępu wokół opcjonalnego znaku (lista ze skryptu sondy
-    spacji, sesja 2026-11-15): sprawdzić resztę sondą długiego ciągu spacji, przepisać kwadratowe.
+10. ZROBIONE lokalnie 2026-12-06: ok. 80 wzorców „odstęp, opcjonalny znak, odstęp” przepisanych
+    na liniowe, wynik bez zmian. Sonda `scripts/perf/sonda-odstepow.mjs` (`--klasa` statycznie),
+    strażnik `odstepy.test.ts`.
 11. Niestabilny e2e „obcy plik z dysku zapisuje mask-disabled=pesel” (raz timeout na CI 2026-11-15,
     lokalnie zawsze zielony): znaleźć przyczynę, nie powtarzać przebiegu w ciemno.
 12. Typ danych szczególnych `DANE-SZCZEGOLNE` (`[DANE SZCZEGÓLNE]`, `passes/sensitive.ts`): zrobiony
     2026-11-30 na gałęzi `feat/wykrywanie-seria-4`. Karalność i sentencja wyroku, procedura
     „Niebieskie Karty”, ubezwłasnowolnienie i władza rodzicielska, wyznanie, orientacja, związek
     zawodowy, tylko jako fakt o osobie (kotwica zdarzenia z `health.ts`, `maskAnchoredEvents`).
-    Zostało: „jest jego opiekunem prawnym” (ujawnia ubezwłasnowolnienie pośrednio), piecza zastępcza,
-    opis przemocy bez kwalifikacji („wyzywa matkę”), procedura NK z nazwą przed czasownikiem
-    („Niebieska Karta została założona”).
+    2026-12-06 lokalnie: opieka prawna nad dorosłym (tylko ze znakiem dorosłości), piecza zastępcza
+    konkretnego dziecka, NK z nazwą przed czasownikiem (statystyka jawna). Zostało: opis przemocy bez
+    kwalifikacji („wyzywa matkę”), apozycja bez tytułu („– opiekun prawny brata –”), „Sąd może
+    umieścić dziecko Pani X w pieczy” zakryte mimo normy, gołe „NK została założona przez Policję”
+    zakryte (test tego wymaga); poprawki z doprawek bez kolejnej rundy audytu.
 13. PR #30 Dependabota: scalony 2026-11-28 (biome 2.6.9, nowe reguły tylko w nursery; axe-core
     4.14.1, playwright 1.65.1, vite 8.3.8). `$schema` w `biome.json` podbity na 2.6.9.
 14. Sprzątanie zdalnych gałęzi: stan 2026-11-29 to 16 scalonych (0 commitów poza `main`),
@@ -242,6 +250,24 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     ściennego i czasu procesora plus krok zegara. Bez korekt w dół i bez sufitu korekty.
     `LIMIT_TESTU_CZASU` 60 s (testy z trzema wywołaniami przy zagłodzonym procesie trwają do ok.
     45 s). Wyniki pomiarów: opis commita. Zostało: obserwować CI.
+16. ZROBIONE lokalnie 2026-12-06 (gałąź `fix/regresje-v0.50.0`, bez commita), razem z 17–19. Regresje nadmaskowania v0.50.0: „Lekarz Weterynarii zalecił ograniczenie…”
+    i „Dyrektor wyraził zgodę na leczenie…” jako `[DANE O ZDROWIU]` (`health.ts`), wizyta ministra
+    w zakładzie karnym jako `[DANE SZCZEGÓLNE]` (`sensitive.ts`), „mgr Ochrony Środowiska” jako osoba
+    (`person-triggers.ts`).
+17. Spowolnienie v0.50.0: `cardSignal` i `verticalCard` w `health.ts` liczone przy każdym wierszu
+    (8000 wierszy tabeli 24–45 s, v0.49.0 0,26 s), `RE_MD_RULE_ROW` kwadratowe na ciągu spacji.
+18. Maski częściowe: dwuwyrazowa miejscowość zakładu karnego („…Nowym Wiśniczu od…” zostawia
+    „Wiśniczu”), telefon zagraniczny z literą OCR na końcu („66O3”), „prawo jazdy kat. b nr …” jawne.
+19. `redact-golden.test.ts` „własne maski”: ok. 2,4 s przy domyślnym limicie 5 s, pod obciążeniem pada.
+20. Gałąź `docs/handoff-2026-11-30` (3 commity docs) bez PR.
+21. PR #42 Dependabota (vite 8.4.0), CI zielone, czeka na decyzję.
+22. Częściowo zrobione 2026-12-06 (warunkowe zwolnienie, „z wizytą, gdzie przedstawiono mu
+    zarzuty”). Reszta po 4. rundzie audytu poprawek, nie regresje: „mgr Łania” w kwalifikacjach jawne
+    (też v0.50.0); „z okazji świąt” u urzędnika = wizyta; „warunkowe przedterminowe zwolnienie” nie jest
+    sygnałem osadzenia; przyczyna zalecenia spoza słownika chorób („z powodu bólu pleców”) jawna za
+    maską; „Opiekun praktyk kierunku Prawo: mgr Bury” jawne (też v0.50.0); stary `RE_VISIT_AFTER`
+    z `main` przepuszcza „z wizytą, gdzie przedstawiono mu zarzuty”.
+23. Formatowanie Biome rozjechane w kilku plikach `apps/web/src` (`biome check`), CI go nie sprawdza.
 
 ## Znane problemy
 
