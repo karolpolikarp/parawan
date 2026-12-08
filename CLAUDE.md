@@ -258,6 +258,10 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     ściennego i czasu procesora plus krok zegara. Bez korekt w dół i bez sufitu korekty.
     `LIMIT_TESTU_CZASU` 60 s (testy z trzema wywołaniami przy zagłodzonym procesie trwają do ok.
     45 s). Wyniki pomiarów: opis commita. Zostało: obserwować CI.
+    2026-12-08: „podpis: formuła pożegnalna z długim odstępem” padł raz na CI (118 ms przy progu 100,
+    wszystkie 3 próby `fastestMs`), wzorzec bez zmian, lokalnie Node 20 i 24 ok. 0,4 ms, ponowny
+    przebieg zielony. Podejrzenie: `process.cpuUsage` liczy wszystkie wątki vitesta, więc przy
+    zagłodzeniu nie ratuje pomiaru. Jeśli wróci: czas procesora wątku zamiast procesu.
 16. ZROBIONE lokalnie 2026-12-06 (gałąź `fix/regresje-v0.50.0`, bez commita), razem z 17–19. Regresje nadmaskowania v0.50.0: „Lekarz Weterynarii zalecił ograniczenie…”
     i „Dyrektor wyraził zgodę na leczenie…” jako `[DANE O ZDROWIU]` (`health.ts`), wizyta ministra
     w zakładzie karnym jako `[DANE SZCZEGÓLNE]` (`sensitive.ts`), „mgr Ochrony Środowiska” jako osoba
