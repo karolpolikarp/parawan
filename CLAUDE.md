@@ -209,8 +209,10 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 10. ZROBIONE lokalnie 2026-12-06: ok. 80 wzorców „odstęp, opcjonalny znak, odstęp” przepisanych
     na liniowe, wynik bez zmian. Sonda `scripts/perf/sonda-odstepow.mjs` (`--klasa` statycznie),
     strażnik `odstepy.test.ts`.
-11. Niestabilny e2e „obcy plik z dysku zapisuje mask-disabled=pesel” (raz timeout na CI 2026-11-15,
-    lokalnie zawsze zielony): znaleźć przyczynę, nie powtarzać przebiegu w ciemno.
+11. ZROBIONE 2026-12-08: niestabilny e2e „obcy plik z dysku zapisuje mask-disabled=pesel”. Przyczyna
+    w Chromium: zapis localStorage skryptem w trakcie wczytywania obcej strony czasem trafia tylko
+    do lokalnej kopii (wyścig zatwierdzenia nawigacji z podłączeniem DOM Storage), Linux 2 rdzenie
+    ok. 3%. Test zapisuje teraz przez `evaluate` po `goto` (0 na 600).
 12. Typ danych szczególnych `DANE-SZCZEGOLNE` (`[DANE SZCZEGÓLNE]`, `passes/sensitive.ts`): zrobiony
     2026-11-30 na gałęzi `feat/wykrywanie-seria-4`. Karalność i sentencja wyroku, procedura
     „Niebieskie Karty”, ubezwłasnowolnienie i władza rodzicielska, wyznanie, orientacja, związek
@@ -267,7 +269,9 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     sygnałem osadzenia; przyczyna zalecenia spoza słownika chorób („z powodu bólu pleców”) jawna za
     maską; „Opiekun praktyk kierunku Prawo: mgr Bury” jawne (też v0.50.0); stary `RE_VISIT_AFTER`
     z `main` przepuszcza „z wizytą, gdzie przedstawiono mu zarzuty”.
-23. Formatowanie Biome rozjechane w kilku plikach `apps/web/src` (`biome check`), CI go nie sprawdza.
+23. Formatowanie Biome: 2026-12-08 sprawdzone, rozjazd to ok. 140 plików w całym repo (rdzeń, web,
+    skrypty), czyli formatter nigdy nie był stosowany. Jednorazowe `npm run format` tylko jako osobny
+    commit po scaleniu otwartych gałęzi (inaczej konflikty), potem `biome format` w CI. Decyzja właściciela.
 
 ## Znane problemy
 
@@ -284,5 +288,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
   Kartę”); nazwa procedury w przepisie, szkoleniu, statystyce i formularzu („NIEBIESKA KARTA – A”)
   zostaje jawna. Nie podpinać pod `[DANE O ZDROWIU]`.
 - Pełna lista ograniczeń po ewaluacji: `docs/EWALUACJA.md`, „Znane ograniczenia”.
+- Chromium rzadko gubi zapis localStorage zrobiony w trakcie wczytywania strony (Backlog 11). Gdyby
+  trafiło Parawan przy starcie, nie widzi zapamiętanych ustawień i zakrywa wszystko (bezpieczna strona).
 - Gołe inicjały po „odp.” („(odp. AS)”) są maskowane tylko, gdy w piśmie jest pełne imię i nazwisko
   tej osoby; notatka z samymi inicjałami albo z „Pani Sadowska” zostawia je jawne (świadomie, precyzja).
