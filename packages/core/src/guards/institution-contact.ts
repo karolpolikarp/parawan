@@ -5,7 +5,7 @@
 import { isDiminutiveName, isFirstNameGenitive, isFirstNameLike, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { foldAscii, isAsciiSurnameShaped, surnameBase } from '../surnames.js';
 import { MASK } from '../types.js';
-import { institutionNameLevel, institutionPostalAt, institutionStreetAt, type PersonProbe, STREET_SRC } from './institution-address.js';
+import { inPartyPrisonField, institutionNameLevel, institutionPostalAt, institutionStreetAt, type PersonProbe, STREET_SRC } from './institution-address.js';
 
 // Strefy numeracji stacjonarnej (pierwsze dwie cyfry numeru krajowego). Zakresy komórkowe (45, 50,
 // 51, 53, 57, 60, 66, 69, 72, 73, 78, 79, 88) się z nimi nie pokrywają, więc komórka nigdy nie
@@ -434,6 +434,8 @@ export function institutionEmailAt(t: string, offset: number, m: string, probe?:
   const local = m.slice(0, at);
   const domain = m.slice(at + 1).toLowerCase();
   const end = offset + m.length;
+  // Skrzynka zakładu karnego w polu adresu strony (miejsce pobytu osoby) nie jest kontaktem instytucji.
+  if (inPartyPrisonField(t, offset)) return false;
   if (!functionalLocal(local)) {
     // Skrzynka spoza listy działów („kuratorzy2@”, „zk_rawicz@”, „jakosc@”, „or.lublin@”): jawna
     // tylko w mocnej pozycji instytucji (domena urzędu, wiersz kontaktu siedziby, nazwa komórki

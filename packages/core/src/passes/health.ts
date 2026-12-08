@@ -3414,6 +3414,20 @@ function cellIsHealth(mode: Mode, header: string, v: string, rowMed: boolean): b
   const name = header.trim().replace(/\s+/g, ' ');
   return rowMed || mtest(RE_FIELD_STRONG, name) || hasMedVocab(v) || mtest(RE_CARE_STATE, v);
 }
+/** Krótki nagłówek kolumny stopnia niepełnosprawności („Stopień”, „Orzeczenie”, „Orzeczony stopień”). */
+const RE_DEGREE_HEAD = /^[ \t]*(?:orzeczony[ \t]+)?(?:stopień|orzeczenie)(?:[ \t]+(?:orzeczenia|o[ \t]+(?:stopniu[ \t]+)?niepełnosprawności))?[ \t]*$/i;
+/** Wartość stopnia niepełnosprawności („znaczny”, „umiarkowany stopień”, „lekki stopień niepełnosprawności”). */
+const RE_DEGREE_VALUE = /^(?:znaczny|umiarkowany|lekki)(?:[ \t]+stopień)?(?:[ \t]+niepełnosprawności)?$/i;
+/**
+ * Komórka do zakrycia w wierszu tabeli z osobą: kolumna medyczna z daną o zdrowiu (cellIsHealth) albo
+ * stopień niepełnosprawności pod krótkim nagłówkiem („Stopień”, „Orzeczenie”) w wierszu, w którym
+ * rozpoznanie jest daną o zdrowiu (rowMed). Sam nagłówek „Stopień” bez rozpoznania w wierszu to za mało
+ * (stopień służbowy, stopień zaawansowania prac).
+ */
+function healthCell(mode: Mode | null, header: string, v: string, rowMed: boolean): boolean {
+  if (!mode) return rowMed && RE_DEGREE_HEAD.test(header) && RE_DEGREE_VALUE.test(v);
+  return mode !== 'advice' && cellIsHealth(mode, header, v, rowMed);
+}
 /**
  * Kolumny tabeli Markdown z nagłówkiem medycznym („| Uczestnik | Rozpoznanie | Leki stałe |”):
  * komórka z daną o zdrowiu (cellIsHealth) w wierszu z osobą. Tabela statystyczna, cennik i wykaz
@@ -3449,10 +3463,130 @@ function maskTableColumns(ctx: RedactCtx, lines: string[], h: number, out: strin
     const next = cells.map((c, i) => {
       const mode = modes[i];
       const v = c.trim();
-      if (!mode || mode === 'advice' || !v || v.includes(ctx.M.ZDROWIE) || !cellIsHealth(mode, heads[i], v, rowMed)) return c;
+      if (!v || v.includes(ctx.M.ZDROWIE) || !healthCell(mode, heads[i], v, rowMed)) return c;
       return c.replace(v, ctx.hit('ZDROWIE'));
     });
     out.push(`${lead}${next.join('|')}${trail}`);
+  }
+  return r - 1;
+}
+
+/** Granica kolumn tabeli wyrównanej spacjami: co najmniej dwie spacje albo tabulator. */
+const RE_ALIGNED_GAP = / {2,}|\t/g;
+/** Liczba granic kolumn (tabulator albo co najmniej dwie spacje) w wierszu bez wcięcia i spacji końcowych. */
+function columnGaps(line: string): number {
+  const t = line.trim();
+  let n = 0;
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === '\t' || (t[i] === ' ' && t[i + 1] === ' ')) {
+      n++;
+      while (i + 1 < t.length && (t[i + 1] === ' ' || t[i + 1] === '\t')) i++;
+    }
+  }
+  return n;
+}
+/**
+ * Czy odstęp na pozycji `at` to granica kolumny tabeli? Sam tabulator albo dwie spacje to za mało (tekst
+ * z PDF-a i Worda ma podwójne spacje w prozie): wiersz musi mieć tyle samo takich granic co sąsiedni
+ * niepusty wiersz (nagłówek kolumn albo inny wiersz tej samej tabeli).
+ */
+function tableGapAt(text: string, at: number): boolean {
+  if (text[at] !== '\t' && !text.startsWith('  ', at) && !text.startsWith(' \t', at)) return false;
+  // okno wokół pozycji: wiersz tabeli i jego sąsiedzi są krótkie, a długi wiersz prozy nie jest tabelą
+  const from = Math.max(0, at - 1500);
+  const w = text.slice(from, at + 1500);
+  const p = at - from;
+  const s = w.lastIndexOf('\n', p - 1) + 1;
+  const e0 = w.indexOf('\n', p);
+  if ((s === 0 && from > 0) || (e0 < 0 && from + w.length < text.length)) return false;
+  const e = e0 < 0 ? w.length : e0;
+  const n = columnGaps(w.slice(s, e));
+  if (!n) return false;
+  const prev = s > 0 ? w.slice(w.lastIndexOf('\n', s - 2) + 1, s - 1) : '';
+  const n1 = e < w.length ? w.indexOf('\n', e + 1) : -1;
+  const next = e < w.length ? w.slice(e + 1, n1 < 0 ? w.length : n1) : '';
+  return (prev.trim() !== '' && columnGaps(prev) === n) || (next.trim() !== '' && columnGaps(next) === n);
+}
+/** Nazwa kolumny w nagłówku tabeli: litery, bez cyfr („Nazwisko i imię”, „Stopień niepełnosprawności”). */
+const RE_HEAD_NAME = /^[ \t]*\p{L}[\p{L} .()/-]{0,59}$/u;
+/** Separator kolumn nagłówka tabeli bez „|”: tabulator, średnik, przecinek albo wyrównanie spacjami. */
+function delimOf(line: string): string | RegExp | null {
+  if (line.includes('|')) return null;
+  if (line.includes('\t')) return '\t';
+  if (line.includes(';')) return ';';
+  if (line.includes(',')) return ',';
+  return / {2,}/.test(line.trim()) ? RE_ALIGNED_GAP : null;
+}
+/** Komórki wiersza z zakresami w wierszu (separator tekstowy albo wyrażenie granicy kolumn). */
+function delimCells(line: string, delim: string | RegExp): [number, number][] {
+  const spans: [number, number][] = [];
+  const lead = /^[ \t]*/.exec(line)?.[0].length ?? 0;
+  const end = trimEndLen(line, line.length);
+  let at = lead;
+  for (;;) {
+    let i: number;
+    let len: number;
+    if (typeof delim === 'string') {
+      i = line.indexOf(delim, at);
+      len = 1;
+    } else {
+      delim.lastIndex = at;
+      const g = delim.exec(line);
+      i = g ? g.index : -1;
+      len = g ? g[0].length : 0;
+    }
+    if (i < 0 || i >= end) {
+      spans.push([at, end]);
+      return spans;
+    }
+    spans.push([at, i]);
+    at = i + len;
+  }
+}
+/**
+ * Ta sama tabela z kolumną rozpoznania, leków albo stopnia niepełnosprawności wklejona z arkusza (TAB),
+ * z CSV (średnik, przecinek) albo z PDF-a (kolumny wyrównane spacjami). Nagłówek musi mieć też kolumnę
+ * osoby (RE_PERSON_CELL), a wiersz tyle komórek, ile nagłówek, i osobę: wtedy komórka z daną o zdrowiu
+ * (cellIsHealth) dostaje maskę jak w tabeli Markdown. Zwraca ostatni wiersz tabeli albo -1.
+ */
+function maskDelimitedColumns(ctx: RedactCtx, lines: string[], h: number, out: string[]): number {
+  const head = lines[h];
+  const delim = delimOf(head);
+  if (!delim || !lines[h + 1]?.trim()) return -1;
+  const hs = delimCells(head, delim);
+  if (hs.length < 2) return -1;
+  const heads = hs.map(([a, b]) => head.slice(a, b).trim().replace(/^"(.*)"$/, '$1'));
+  if (!heads.every((c) => RE_HEAD_NAME.test(c)) || !heads.some((c) => RE_PERSON_CELL.test(c))) return -1;
+  const modes = heads.map((c) => {
+    const m = RE_HEADER_CELL.exec(c);
+    return m ? modeOf(m[1].replace(/\s+/g, ' ')) : null;
+  });
+  if (!modes.some((m) => m && m !== 'advice')) return -1;
+  out.push(head);
+  const sameLines = tableRows?.lines === lines.length;
+  let r = h + 1;
+  // Tabela kończy się na pierwszym wierszu innego kształtu albo bez osoby: ten wiersz („Leki: …”,
+  // „Rozpoznanie:”) i dalsze wracają do zwykłej obsługi nagłówków i pól.
+  for (; r < lines.length && lines[r].trim(); r++) {
+    const line = lines[r];
+    const cs = delimCells(line, delim);
+    if (cs.length !== heads.length) break;
+    const cells = cs.map(([a, b]) => line.slice(a, b));
+    const person =
+      (sameLines && tableRows?.rows.has(r)) || line.includes(ctx.M.PESEL) || line.includes(ctx.M.IMIE) || cells.some((c) => namePairAt(c.trim()) === 0);
+    if (!person) break;
+    const rowMed = cells.some((c, i) => modes[i] === 'diag' && (c.includes(ctx.M.ZDROWIE) || cellIsHealth('diag', heads[i], c.trim(), false)));
+    let s = '';
+    let last = 0;
+    cs.forEach(([a, b], i) => {
+      const mode = modes[i];
+      const v = line.slice(a, b).trim().replace(/^"(.*)"$/, '$1');
+      if (!v || v.includes(ctx.M.ZDROWIE) || !healthCell(mode, heads[i], v, rowMed)) return;
+      const at = line.indexOf(v, a);
+      s += line.slice(last, at) + ctx.hit('ZDROWIE');
+      last = at + v.length;
+    });
+    out.push(last ? s + line.slice(last) : line);
   }
   return r - 1;
 }
@@ -3788,6 +3922,15 @@ function maskSections(ctx: RedactCtx): void {
       i = maskTableColumns(ctx, lines, i, out);
       mode = null;
       continue;
+    }
+    // To samo z TAB-em, średnikiem albo kolumnami wyrównanymi spacjami.
+    if (!prose && (i === 0 || !lines[i - 1].trim() || !delimOf(lines[i - 1]))) {
+      const end = maskDelimitedColumns(ctx, lines, i, out);
+      if (end >= i) {
+        i = end;
+        mode = null;
+        continue;
+      }
     }
     // Nagłówek bez dwukropka w osobnym wierszu („Rozpoznanie”, a pod nim akapit opinii): dalej tylko
     // wiersze z nazwą choroby, tak jak przy nagłówku „Diagnoza:”.
@@ -4254,6 +4397,8 @@ function mergeAfterMask(ctx: RedactCtx, mask: string): void {
   const M = escapeRe(mask);
   const reDesc = new RegExp(String.raw`${M}(${SP}(?:[-–]${SP})?[${UP}][${LO}]+(?:-[${LETTER}][${LO}]+)?(?:${SP}${DESC_WORD}){0,6})(?![${LETTER}\d])`, 'g');
   const reAdj = new RegExp(`${M}(?:${SP}${M})+`, 'g');
+  // W wierszu tabeli tabulator i kilka spacji to granica kolumn („F20.0⇥znaczny”): tam tylko pojedyncza spacja.
+  const reAdj1 = new RegExp(`${M}(?: ${M})+`, 'g');
   const reNext = new RegExp(`(${M}${ICD_SEP})(${ICD})${ICD_END}`, 'g');
   for (let round = 0; round < 4; round++) {
     const before = ctx.text;
@@ -4266,7 +4411,10 @@ function mergeAfterMask(ctx: RedactCtx, mask: string): void {
       if (known) return `${mask}${d.slice(known)}`;
       return /[ \t]/.test(d) ? mask : m;
     });
-    ctx.text = ctx.text.replace(reAdj, mask);
+    ctx.text = ctx.text.replace(reAdj, (m: string, offset: number, whole: string) => {
+      const g = /\t| {2}/.exec(m);
+      return g && tableGapAt(whole, offset + g.index) ? m.replace(reAdj1, mask) : mask;
+    });
     ctx.text = ctx.text.replace(reNext, (_m: string, pre: string) => `${pre}${ctx.hit('ZDROWIE')}`);
     if (ctx.text === before) break;
   }
@@ -5416,7 +5564,8 @@ function extendMasks(ctx: RedactCtx, mask: string): void {
     let pos = 0;
     for (let i = ctx.text.indexOf(mask, pos); i >= 0; i = ctx.text.indexOf(mask, pos)) {
       const after = i + mask.length;
-      const len = dxSpan(ctx.text.slice(after, after + 160), { cont: true });
+      // granica kolumny tabeli za maską („[ZDROWIE]⇥znaczny”) to nie dalszy ciąg nazwy
+      const len = tableGapAt(ctx.text, after) ? 0 : dxSpan(ctx.text.slice(after, after + 160), { cont: true });
       out += ctx.text.slice(pos, after);
       pos = after + len;
       // wyliczenie po przecinku („[ZDROWIE] wieloraką, obniżone napięcie mięśniowe”): kolejna nazwa choroby

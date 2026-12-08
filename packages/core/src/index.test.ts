@@ -15074,3 +15074,167 @@ test('pola bez dwukropka: kontrola poprawek przeglądu v0.50.0, runda naprawy 2 
   ];
   for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
 });
+
+// Klaster tabel (przegląd v0.50.0, 2026-12-08): kolumna miejsca zamieszkania, tabela samych adresów,
+// wiersz z PESEL-em i osobą spoza słowników, nagłówek tabeli wyrównanej spacjami i lista „Nazwisko Imię”.
+test('tabele: miejsce zamieszkania, adres bez „ul.”, osoba spoza słownika z PESEL-em', () => {
+  const cases: Array<[string, string]> = [
+    ['| Nazwisko i imię | Miejsce zamieszkania |\n|---|---|\n| Kowalska Ewa | Lublin |\n| Nowak Jan | Wola Mała 12 |', '| Nazwisko i imię | Miejsce zamieszkania |\n|---|---|\n| [IMIĘ I NAZWISKO] | [MIEJSCOWOŚĆ] |\n| [IMIĘ I NAZWISKO] | [ADRES] |'],
+    ['Nazwisko i imię;Miejsce zamieszkania\nKowalska Ewa;Lublin\nNowak Jan;Wola Mała', 'Nazwisko i imię;Miejsce zamieszkania\n[IMIĘ I NAZWISKO];[MIEJSCOWOŚĆ]\n[IMIĘ I NAZWISKO];[MIEJSCOWOŚĆ]'],
+    ['| Adres | Kod | Miejscowość |\n|---|---|---|\n| ul. Lipowa 5/3 | 20-400 | Lublin |\n| Wola Mała 12 | 21-100 | Lubartów |', '| Adres | Kod | Miejscowość |\n|---|---|---|\n| [ADRES] | [KOD-POCZTOWY] | Lublin |\n| [ADRES] | [KOD-POCZTOWY] | Lubartów |'],
+    // kolumna nazwy jednostki: wykaz siedzib, adres bez „ul.” zostaje
+    ['| Jednostka | Adres | Kod |\n|---|---|---|\n| Urząd Gminy | Rynek 1 | 32-433 |', '| Jednostka | Adres | Kod |\n|---|---|---|\n| Urząd Gminy | Rynek 1 | [KOD-POCZTOWY] |'],
+    ['| Lp. | Nazwisko | Imię | PESEL |\n|---|---|---|---|\n| 1 | Grzęda | Bożydar | 85010112345 |', '| Lp. | Nazwisko | Imię | PESEL |\n|---|---|---|---|\n| 1 | [IMIĘ I NAZWISKO] | [IMIĘ I NAZWISKO] | [PESEL] |'],
+    ['| Lp. | Nazwisko i imię | PESEL |\n|---|---|---|\n| 1 | Szczepaniuk Bożydar | 85010112345 |', '| Lp. | Nazwisko i imię | PESEL |\n|---|---|---|\n| 1 | [IMIĘ I NAZWISKO] | [PESEL] |'],
+    ['Nazwisko\tImię\tPESEL\nGrzęda\tBożydar\t85010112345', 'Nazwisko\tImię\tPESEL\n[IMIĘ I NAZWISKO]\t[IMIĘ I NAZWISKO]\t[PESEL]'],
+    // bez danej człowieka w wierszu kształt nazwy nie wystarcza („Eko Trans” to firma), telefon jak dotąd
+    ['Nazwisko i imię;Telefon\nEko Trans;600100200', 'Nazwisko i imię;Telefon\nEko Trans;[TELEFON]'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+test('tabele: nagłówek wyrównany spacjami za „Imię i nazwisko” zostaje jawny', () => {
+  const cases: Array<[string, string]> = [
+    ['Imię i nazwisko    Telefon', 'Imię i nazwisko    Telefon'],
+    ['Imię i nazwisko    Telefon\nJan Kowalski       600 100 200', 'Imię i nazwisko    Telefon\n[IMIĘ I NAZWISKO]       [TELEFON]'],
+    ['Imię i nazwisko   Telefon       Uwagi\nJan Nowak         601234567     brak', 'Imię i nazwisko   Telefon       Uwagi\n[IMIĘ I NAZWISKO]         [TELEFON]     brak'],
+    ['Imię i nazwisko   Stanowisko    Telefon\nJan Nowak         inspektor     601234567', 'Imię i nazwisko   Stanowisko    Telefon\n[IMIĘ I NAZWISKO]         inspektor     [TELEFON]'],
+    // wartość pola za etykietą dalej jest osobą
+    ['Imię i nazwisko    Grzegorz Brzęczyszczykiewicz', 'Imię i nazwisko    [IMIĘ I NAZWISKO]'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+test('lista osób za etykietą: szyk „Nazwisko Imię” i inicjał przy nazwisku spoza słownika', () => {
+  const cases: Array<[string, string]> = [
+    ['Uczestnicy postępowania: Szczepaniuk Jan, Grabarczyk Anna', 'Uczestnicy postępowania: [IMIĘ I NAZWISKO], [IMIĘ I NAZWISKO]'],
+    ['Uczestnicy postępowania: Lis Jan, Wilk Anna', 'Uczestnicy postępowania: [IMIĘ I NAZWISKO], [IMIĘ I NAZWISKO]'],
+    ['Strony: Kot Jan i Wróbel Anna', 'Strony: [IMIĘ I NAZWISKO] i [IMIĘ I NAZWISKO]'],
+    ['Wnioskodawca: B. Szczepaniuk\nSprawdził: Z. Wąs', 'Wnioskodawca: [IMIĘ I NAZWISKO]\nSprawdził: [IMIĘ I NAZWISKO]'],
+    // „Grzęda B.”: wyraz spoza słownika nazwisk zostaje jawny także obok innych osób (jak przed zmianą)
+    ['Obecni: J. Kowalski, Nowak A., Grzęda B., mgr Z. Pyrzanowska', 'Obecni: [IMIĘ I NAZWISKO], [IMIĘ I NAZWISKO], Grzęda B., mgr [IMIĘ I NAZWISKO]'],
+    // bez etykiety listy osób albo bez imienia para zostaje
+    ['Strony: Gmina Lubień i Kot Jan', 'Strony: Gmina Lubień i [IMIĘ I NAZWISKO]'],
+    ['Kierunek: Wola Anna', 'Kierunek: Wola Anna'],
+    ['Uwagi: patrz punkt B. Regulaminu', 'Uwagi: patrz punkt B. Regulaminu'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Kontrola klastra tabel, runda 2: pole z podwójną spacją w wartości, oznaczenia „Grupa A.” i nazwy
+// podmiotów na liście osób.
+test('lista osób i pole bez dwukropka: kontrola klastra tabel, runda 2', () => {
+  const cases: Array<[string, string]> = [
+    ['Imię i nazwisko  Bożydar  Grzęda\nImię i nazwisko  Ziemowit  Szczepaniuk\nImię i nazwisko   Bożydar   Grzęda   ', 'Imię i nazwisko  [IMIĘ I NAZWISKO]\nImię i nazwisko  [IMIĘ I NAZWISKO]\nImię i nazwisko   [IMIĘ I NAZWISKO]   '],
+    ['Imię i nazwisko  Stanowisko  Telefon\nJan Nowak  inspektor  601234567', 'Imię i nazwisko  Stanowisko  Telefon\n[IMIĘ I NAZWISKO]  inspektor  [TELEFON]'],
+    ['Uczestnicy zajęć: Grupa A, Grupa B, Grupa C.\nUczestnicy: Grupa A i Grupa B.\nCzłonkowie: Rada Rodziców, Samorząd Uczniowski, Klasa A.\nObecni: Blok A, Blok B, Budynek C.\nUczestnicy przetargu: Oferta A, Oferta B.\nSprawdził: Kontrola K.\nUczestnicy: Drużyna A., Drużyna B.', 'Uczestnicy zajęć: Grupa A, Grupa B, Grupa C.\nUczestnicy: Grupa A i Grupa B.\nCzłonkowie: Rada Rodziców, Samorząd Uczniowski, Klasa A.\nObecni: Blok A, Blok B, Budynek C.\nUczestnicy przetargu: Oferta A, Oferta B.\nSprawdził: Kontrola K.\nUczestnicy: Drużyna A., Drużyna B.'],
+    ['Wnioskodawca: Hotel Krystyna\nWnioskodawca: Pensjonat Barbara\nWierzyciele: Kawiarnia Maria, Willa Anna.\nUczestnicy konkursu: Przedszkole Tęcza, Szkoła Podstawowa Nr 3, Żłobek Maja.\nObecni: Protokolant Maria\nObecni: Radny Jan, Radna Anna', 'Wnioskodawca: Hotel Krystyna\nWnioskodawca: Pensjonat Barbara\nWierzyciele: Kawiarnia Maria, Willa Anna.\nUczestnicy konkursu: Przedszkole Tęcza, Szkoła Podstawowa Nr 3, Żłobek Maja.\nObecni: Protokolant Maria\nObecni: Radny Jan, Radna Anna'],
+    // nazwa podmiotu obok osoby na tej samej liście zostaje jawna
+    ['Wierzyciele: Kawiarnia Maria, Kowalski Jan.', 'Wierzyciele: Kawiarnia Maria, [IMIĘ I NAZWISKO].'],
+    // osoby: nazwisko ze słownika albo „-uk”; szyk „Nazwisko I.” tylko z nazwiskiem ze słownika
+    ['Obecni: Szczepaniuk Jan', 'Obecni: [IMIĘ I NAZWISKO]'],
+    ['Obecni: Grzęda B., Bąk C.', 'Obecni: Grzęda B., [IMIĘ I NAZWISKO].'],
+    ['Uczestnicy: Lis J., Wilk A.', 'Uczestnicy: [IMIĘ I NAZWISKO], [IMIĘ I NAZWISKO].'],
+    // oznaczenie „Wyraz X.” obok osoby na liście zostaje jawne
+    ['Uczestnicy: Grupa A., Kowalski J.', 'Uczestnicy: Grupa A., [IMIĘ I NAZWISKO].'],
+    ['Członkowie: Sala A., Kowalski Jan', 'Członkowie: Sala A., [IMIĘ I NAZWISKO]'],
+    ['Uczestnicy: Kowalski J., Etap B.', 'Uczestnicy: [IMIĘ I NAZWISKO], Etap B.'],
+    ['Obecni: Kowalski J., Nowak A., Gość C.', 'Obecni: [IMIĘ I NAZWISKO], [IMIĘ I NAZWISKO], Gość C.'],
+    ['Obecni: Jan Kowalski, Pokój B.', 'Obecni: [IMIĘ I NAZWISKO], Pokój B.'],
+    ['Kandydaci: Oferta A., Jan Kowalski', 'Kandydaci: Oferta A., [IMIĘ I NAZWISKO]'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+test('numery: dopisek i krewny w wyliczeniu telefonów, OCR daty urodzenia i PESEL-u, REGON za wtrąceniem, login w ścieżce URL', () => {
+  const cases: [string, string][] = [
+    // dopisek w nawiasie i rola krewnego nie przerywają wyliczenia po etykiecie telefonu
+    ['Telefon: 601 234 567 (dom), 22 555 12 34 (praca)', 'Telefon: [TELEFON] (dom), [TELEFON] (praca)'],
+    ['Telefon: 601 234 567 (prywatny), 22 555 12 34', 'Telefon: [TELEFON] (prywatny), [TELEFON]'],
+    ['tel. 22 555 12 34 (dom i praca), 12 444 55 66', 'tel. [TELEFON] (dom i praca), [TELEFON]'],
+    ['Telefony: matka 601 234 567, ojciec 502 111 222, babcia 22 555 12 34', 'Telefony: matka [TELEFON], ojciec [TELEFON], babcia [TELEFON]'],
+    ['Telefon: babcia 22 555 12 34', 'Telefon: babcia [TELEFON]'],
+    // kwota i inne pole za dopiskiem dalej poza wyliczeniem
+    ['tel. 601 234 567 (dom), 120 000 000 zł', 'tel. [TELEFON] (dom), 120 000 000 zł'],
+    // data urodzenia z literą ze skanu za etykietą; zły kształt po zamianie zostaje
+    ['Data urodzenia: l2.03.1980', 'Data urodzenia: [DATA-URODZENIA]'],
+    ['Data urodzenia: 12.O3.198O', 'Data urodzenia: [DATA-URODZENIA]'],
+    ['Kowalska Ewa, ur. 12.O3.198O r., PESEL 8O031212345', '[IMIĘ I NAZWISKO], ur. [DATA-URODZENIA] r., PESEL [PESEL]'],
+    ['Data urodzenia: 12.13.198O', 'Data urodzenia: 12.13.198O'],
+    // PESEL z literą B/S/Z/I za etykietą, w wierszu listy tylko z sumą po zamianie i literą w środku
+    ['PESEL: B5010112345', 'PESEL: [PESEL]'],
+    ['PESEL: 8501O1I2345', 'PESEL: [PESEL]'],
+    ['PESEL: 8501011234S', 'PESEL: [PESEL]'],
+    ['3. Nowak Jan 8B010112346', '3. [IMIĘ I NAZWISKO] [PESEL]'],
+    ['2. Kod S5010112345', '2. Kod S5010112345'],
+    ['3. Pozycja 8B010112345', '3. Pozycja 8B010112345'],
+    // REGON za dłuższym wtrąceniem po etykiecie: z poprawną sumą jako REGON, nie telefon
+    ['REGON (nadany przez Główny Urząd Statystyczny w dniu rejestracji): 123456785', 'REGON (nadany przez Główny Urząd Statystyczny w dniu rejestracji): [REGON]'],
+    ['REGON firmy, zgodnie z wpisem do rejestru: 123456785', 'REGON firmy, zgodnie z wpisem do rejestru: [REGON]'],
+    ['REGON firmy, tel: 601234567', 'REGON firmy, tel: [TELEFON]'],
+    // login w segmencie profilu ścieżki URL; akcje serwisu, API i inne ścieżki zostają
+    ['Profil: https://example.com/user/akowalski', 'Profil: https://example.com/user/[LOGIN]'],
+    ['https://forum.example.pl/users/jan.kowalski/posts', 'https://forum.example.pl/users/[LOGIN]/posts'],
+    ['https://portal.pl/profil/anowak?tab=1', 'https://portal.pl/profil/[LOGIN]?tab=1'],
+    ['https://example.com/~akowalski/index.html', 'https://example.com/~[LOGIN]/index.html'],
+    ['https://example.com/products/akowalski', 'https://example.com/products/akowalski'],
+    ['https://example.com/user/login?next=/', 'https://example.com/user/login?next=/'],
+    ['https://mail.google.com/mail/u/0/#inbox', 'https://mail.google.com/mail/u/0/#inbox'],
+    ['https://docs.firma.pl/api/v2/user/endpoints', 'https://docs.firma.pl/api/v2/user/endpoints'],
+    // kanał i strona instytucji oraz podstrona serwisu pod „/user/”, „/people/”, „/author/”: jawne
+    ['Kanał urzędu: https://www.youtube.com/user/MiastoKrakow', 'Kanał urzędu: https://www.youtube.com/user/MiastoKrakow'],
+    ['https://www.facebook.com/people/Urzad-Gminy-Kozy/100064512345678/', 'https://www.facebook.com/people/Urzad-Gminy-Kozy/100064512345678/'],
+    ['https://www.gov.pl/web/zdrowie/author/ministerstwo', 'https://www.gov.pl/web/zdrowie/author/ministerstwo'],
+    ['https://www.facebook.com/profile/GminaWieliczka', 'https://www.facebook.com/profile/GminaWieliczka'],
+    ['https://www.flickr.com/people/urzadmiasta/', 'https://www.flickr.com/people/urzadmiasta/'],
+    ['https://sklep.pl/profile/orders', 'https://sklep.pl/profile/orders'],
+    ['https://forum.example.pl/user/12345', 'https://forum.example.pl/user/12345'],
+    ['https://www.flickr.com/people/annanowak/', 'https://www.flickr.com/people/[LOGIN]/'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Miejscowość za kotwicą zamieszkania spoza słownika rozpoznana po budowie nazwy: przymiotnik z rzeczownikiem
+// w miejscowniku, łącznik, rzeka po „nad/pod/n.” i skrót regionu przed kropką. Kraj, związek i placówka zostają.
+test('miejscowość wieloczłonowa po „zam. w” po budowie nazwy, w całości', () => {
+  masked([
+    ['Pani Ewa Kowalska, zam. w Nowej Dębie, ul. Polna 3.', `Pani ${N}, zam. w ${C}, ${A}.`],
+    ['Pani Ewa Kowalska, zam. w Lądku-Zdroju przy ul. Polnej 3.', `Pani ${N}, zam. w ${C} przy ${A}.`],
+    ['Pani Ewa Kowalska, zam. w Nowym Mieście nad Pilicą.', `Pani ${N}, zam. w ${C}.`],
+    ['Jan Nowak zamieszkały w Nowym Mieście n. Pilicą, ul. Polna 3.', `${N} zamieszkały w ${C}, ${A}.`],
+    ['Pani Ewa Nowak zam. w Kostrzynie nad Odrą.', `Pani ${N} zam. w ${C}.`],
+    ['Pani Ewa Nowak zam. w Białej Podlaskiej, ul. Lipowa 3.', `Pani ${N} zam. w ${C}, ${A}.`],
+    ['Pani Ewa Nowak zamieszkała w Starym Sączu.', `Pani ${N} zamieszkała w ${C}.`],
+    ['Pan Jan Nowak, zam. w Gorzowie Wlkp., złożył wniosek.', `Pan ${N}, zam. w ${C}., złożył wniosek.`],
+    ['Pan Jan Nowak zam. w Mińsku Maz., ul. Polna 3.', `Pan ${N} zam. w ${C}., ${A}.`],
+    ['66-400 Gorzów Wlkp., ul. Polna 3', `${KOD} ${C}., ${A}`],
+    ['Pani Ewa Nowak zamieszkała w Wielkiej Brytanii od 2015 r.', `Pani ${N} zamieszkała w Wielkiej Brytanii od 2015 r.`],
+    ['Pani Ewa Nowak zam. w Republice Czeskiej.', `Pani ${N} zam. w Republice Czeskiej.`],
+    ['Pan Jan Nowak zamieszkały w Unii Europejskiej.', `Pan ${N} zamieszkały w Unii Europejskiej.`],
+    ['Pani Ewa Nowak zam. w Specjalnym Ośrodku Szkolno-Wychowawczym.', `Pani ${N} zam. w Specjalnym Ośrodku Szkolno-Wychowawczym.`],
+    ['Pan Jan Nowak, zam. w Domu Pomocy Społecznej w Kole.', `Pan ${N}, zam. w Domu Pomocy Społecznej w Kole.`],
+  ]);
+});
+// Kopia z PDF przenosi nazwę ulicy łącznikiem do następnego wiersza: cała ulica w jednej masce.
+test('ulica przeniesiona łącznikiem do następnego wiersza w całości', () => {
+  masked([
+    ['Adres: ul. Marii Curie-\nSkłodowskiej 12 m. 4, 20-029 Lublin', `Adres: ${A}, ${KOD} ${C}`],
+    ['Adres: ul. Kości-\nuszki 5, 20-029 Lublin', `Adres: ${A}, ${KOD} ${C}`],
+    ['zam. ul. Kości-\r\nuszki 5 w Lublinie', `zam. ${A} w ${C}`],
+  ]);
+});

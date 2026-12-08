@@ -97,3 +97,12 @@ wynik taki sam jak w HEAD. Do sprawdzenia osobno.
   nazwa placówki dostaje `[DANE SZCZEGÓLNE]` (HEAD: jawna). Brak znaku pracy („na stanowisko”, funkcja przy osobie).
 - „Pan Jan Nowak jest obecnie w tym areszcie kierownikiem działu ewidencji.”: przysłówek „obecnie/nadal”
   liczy się jako pobyt, orzecznik z funkcją w narzędniku nie jest sprawdzany.
+
+## Poprawki strukturalne (druga część dnia): znane luki bez regresji wobec HEAD
+
+- „Pacjent  Bożydar  Grzęda” i „Nazwisko    Grzęda    Imię    Bożydar”: nazwisko spoza słownika
+  w formularzu wyrównanym spacjami jawne. „Koza B.”, „Grzęda B.” na liście za etykietą jawne (wzorzec
+  „Nazwisko I.” tylko z nazwiskiem ze słownika, inaczej „Sala A.”, „Etap B.” dostawały znacznik).
+- Nagłówek „Imię i nazwisko⇥Diagnoza⇥Stopień”: „Diagnoza” dostaje `[IMIĘ I NAZWISKO]`.
+- „Areszt Śledczy w Białymstoku Oddział Zewnętrzny w Hajnówce” jako adres strony: maska obejmuje
+  tylko część nazwy, miejscowość oddziału jawna.

@@ -1107,6 +1107,107 @@ function textMemo(t: string, probe: PersonProbe | undefined): TextMemo | undefin
   } else memo.text = t;
   return memo;
 }
+/** Etykieta adresu strony w jej danych („Adres do korespondencji:”, „Adres do doręczeń:”, „Adres
+ *  zamieszkania:”, „Miejsce pobytu:”, „Aktualny adres:”). Sam „Adres:” nie, bo tak bywa podpisany też
+ *  adres urzędu w stopce. */
+export const PERSON_ADDR_LABEL_SRC =
+  String.raw`(?:(?:[Aa]ktualny|[Oo]becny)[ \t]+adres(?:[ \t]+(?:do[ \t]+)?(?:korespondencji|doręczeń))?|(?:[Aa]dres|ADRES)[ \t]+(?:(?:do|DO)[ \t]+)?(?:korespondencji|doręczeń|KORESPONDENCJI|DORĘCZEŃ)|[Aa]dres[ \t]+(?:korespondencyjny|zamieszkania|pobytu|zameldowania)|ADRES[ \t]+(?:ZAMIESZKANIA|POBYTU)|[Mm]iejsce[ \t]+(?:pobytu|zamieszkania))`;
+/** Zakład karny albo areszt śledczy w mianowniku na początku wartości pola. */
+export const PRISON_NOM_SRC = String.raw`(?:ZK|AŚ|(?:zakład|areszt)[ \t]+(?:karny|śledczy))(?!\p{L})`;
+/** Zakład karny albo areszt jako adres strony („Adres do korespondencji: Areszt Śledczy w Krakowie,
+ *  ul. …”, też z wartością w kolejnym wierszu): to miejsce pozbawienia wolności osoby, a nie siedziba
+ *  nadawcy pisma, więc ulica i kod nie są chronione. Etykieta na początku wiersza albo członu. */
+const RE_PERSON_PRISON_ADDR_BEFORE = new RegExp(
+  String.raw`(?:^|[\n,;(])[ \t]*(${PERSON_ADDR_LABEL_SRC})[ \t]*:[ \t]*(?:\r?\n[ \t]*)?${PRISON_NOM_SRC}[^\n:;]{0,80}?(?:,[ \t]*|[ \t]*\r?\n[ \t]*)$`,
+  'iu',
+);
+/** Etykieta strony postępowania albo jej danych na początku wiersza („Wnioskodawca:”, „Skazany:”,
+ *  „Dane wnioskodawcy:”). Samo „Imię i nazwisko:” albo „Dane osoby:” nie, bo tak bywa podpisany też
+ *  pracownik sprawy („Sprawę prowadzi:⏎Imię i nazwisko: …”). */
+const RE_PARTY_LABEL_LINE =
+  /(?:^|\n)[ \t]{0,8}(?:wnioskodaw|wnosząc|skazan|osadzon|skarżąc|uczestni|powód|powódk|pozwan|oskarżon|podejrzan|obwinion|dłużni|wierzyciel|petent|stron[ay]|dane[ \t]{1,4}(?:wnioskodaw|stron|skazan|osadzon|uczestni|powod|pozwan|dłużni))\p{L}{0,6}(?:[ \t]{1,4}[\p{L}()]{1,20}){0,2}[ \t]{0,4}:/iu;
+/** PESEL jako dana osoby: numer po słowie „PESEL” albo jego maska. Samo słowo w prozie („PESEL
+ *  osadzonego należy podać w tytule”) nie jest znakiem strony. */
+const RE_PARTY_PESEL = /\[PESEL\]|PESEL[ \t]{0,4}(?:nr\.?[ \t]{0,4})?:?[ \t]{0,4}\d{11}(?!\d)/u;
+/** Osoba tuż przed etykietą w tym samym wierszu („Jan Kowalski, adres do korespondencji: …”). */
+const RE_PARTY_NAME_BEFORE_LABEL = new RegExp(
+  String.raw`(?:^|[^\p{L}])(?:\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?[ \t]{1,4}\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?|${MASK.IMIE.replace(/[[\]]/g, '\\$&')}|\[OSOBA-[A-Z0-9]{1,4}\])[ \t]{0,4},[ \t]{0,4}$`,
+  'u',
+);
+const RE_BLANK_LINE = /\n[ \t]*\r?\n/g;
+const RE_PARTY_LABEL_LINE_G = new RegExp(RE_PARTY_LABEL_LINE.source, 'giu');
+/** Wartość etykiety strony, która jest instytucją, a nie osobą. */
+const RE_PARTY_INSTITUTION_VALUE =
+  /^[ \t]*(?:Skarb[ \t]+Państwa|Zakład|Areszt|Dyrektor|Sąd|Urząd|Gmina|Miasto|Powiat|Województwo|Prokurat|Komend|Minister|Służba|Spółdzielni|Przedsiębiorstw|Fundacj|Stowarzyszeni|Szpital|Ośrod|Zarząd|Agencj|Inspektor|Kierownik|Starost|Wójt|Burmistrz|Prezydent|ZK(?!\p{L})|AŚ(?!\p{L}))/iu;
+const RE_ADDR_LABEL_START = new RegExp(String.raw`^[ \t]*${PERSON_ADDR_LABEL_SRC}`, 'iu');
+/** Czy etykieta strony w kawałku bloku (ostatnia przed polem adresu albo pierwsza za nim) ma za wartość
+ *  osobę? */
+function partyLabelWithPerson(part: string, pick: 'last' | 'first'): boolean {
+  let last: RegExpExecArray | null = null;
+  RE_PARTY_LABEL_LINE_G.lastIndex = 0;
+  for (let m = RE_PARTY_LABEL_LINE_G.exec(part); m; m = RE_PARTY_LABEL_LINE_G.exec(part)) {
+    last = m;
+    if (pick === 'first') break;
+  }
+  if (!last) return false;
+  const rest = part.slice(last.index + last[0].length);
+  const nl = rest.indexOf('\n');
+  let value = nl < 0 ? rest : rest.slice(0, nl);
+  if (!value.trim()) {
+    // wartość w kolejnym wierszu; pole adresu zaraz pod etykietą to brak wartości
+    const next = nl < 0 ? '' : (rest.slice(nl + 1).split('\n')[0] ?? '');
+    if (!next.trim() || RE_ADDR_LABEL_START.test(next)) return false;
+    value = next;
+  }
+  return !RE_PARTY_INSTITUTION_VALUE.test(value);
+}
+/**
+ * Czy pole adresu z zakładem karnym albo aresztem zaczynające się etykietą na pozycji `labelAt` należy
+ * do strony? Same etykiety „Adres do korespondencji:” czy „Adres korespondencyjny:” podpisują też adres
+ * samego zakładu (stopka pisma zakładu, informacja dla odwiedzających), więc potrzebny jest ścisły
+ * znak strony w tym samym bloku (bez pustego wiersza): etykieta strony („Wnioskodawca:”, „Skazany:”,
+ * „Dane wnioskodawcy:”), PESEL jako dana albo imię i nazwisko tuż przed etykietą w tym samym wierszu.
+ * Zwrot „Pan/Pani” i „Imię i nazwisko:” nie wystarczają: tak bywa podpisany pracownik zakładu albo
+ * osoba z treści pisma zakładu. Znaki przeżywają maskowanie, więc decyzja jest ta sama w kolejnym
+ * przebiegu.
+ */
+export function prisonFieldOfParty(t: string, labelAt: number): boolean {
+  let before = t.slice(Math.max(0, labelAt - 400), labelAt);
+  let last = -1;
+  for (const m of before.matchAll(RE_BLANK_LINE)) last = m.index + m[0].length;
+  if (last >= 0) before = before.slice(last);
+  let after = t.slice(labelAt, labelAt + 300);
+  const blank = after.search(/\n[ \t]*\r?\n/);
+  if (blank >= 0) after = after.slice(0, blank);
+  const block = `${before}${after}`;
+  if (RE_PARTY_PESEL.test(block)) return true;
+  // etykieta strony liczy się tylko z osobą jako wartością: stroną bywa też instytucja („Pozwany: Skarb
+  // Państwa – Dyrektor Zakładu Karnego”, „Wierzyciel: Zakład Karny”), a nagłówek bez wartości przed
+  // samym polem adresu („Uczestnicy szkolenia:”) nie wskazuje nikogo
+  if (partyLabelWithPerson(before, 'last')) return true;
+  const afterNl = after.indexOf('\n');
+  if (afterNl >= 0 && partyLabelWithPerson(after.slice(afterNl), 'first')) return true;
+  const nl = before.lastIndexOf('\n');
+  const line = nl < 0 ? before : before.slice(nl + 1);
+  return RE_PARTY_NAME_BEFORE_LABEL.test(line) && !/(?:zakład|areszt|urząd|sąd|ZK|AŚ)/iu.test(line);
+}
+/** Pole adresu strony z zakładem albo aresztem od etykiety do bieżącej pozycji, w obrębie jednego pola
+ *  (bez pustego wiersza i bez innej etykiety poza kontaktem: tel., e-mail, faks). */
+const RE_PRISON_FIELD_SO_FAR = new RegExp(
+  String.raw`(?:^|[\n,;(])[ \t]*(${PERSON_ADDR_LABEL_SRC})[ \t]*:[ \t]*(?:\r?\n[ \t]*)?${PRISON_NOM_SRC}(?:[^\n:]|:(?![ \t]*\r?\n)|\n(?![ \t]*\r?\n)(?![ \t]*(?!(?:tel|telefon|fax|faks|e-?mail|adres[ \t]+e-?mail)[ \t.:])\p{L}[\p{L} \t]{0,40}:))*$`,
+  'iu',
+);
+/** Czy pozycja `offset` (np. skrzynka e-mail w dalszej części pola) leży w polu adresu strony z zakładem
+ *  karnym albo aresztem? Skrzynka zakładu z miejscowością („zk_wronki@sw.gov.pl”) zdradza wtedy zakryty
+ *  zakład, a w kolejnym przebiegu, pod zakrytą miejscowością, i tak przestaje być jawna. */
+export function inPartyPrisonField(t: string, offset: number): boolean {
+  // Tylko okno przed pozycją: przebieg e-maili pyta o każdy adres, więc test całego tekstu byłby kwadratowy.
+  const from = Math.max(0, offset - 240);
+  const win = t.slice(from, offset);
+  if (!/ZK|AŚ|karn|śledcz/iu.test(win)) return false;
+  const m = RE_PRISON_FIELD_SO_FAR.exec(win);
+  return m !== null && prisonFieldOfParty(t, from + m.index + m[0].indexOf(m[1]));
+}
 /** Czy ulica zaczynająca się na pozycji `offset` to adres siedziby instytucji? Sonda osób (z redact.ts)
  *  sprawdza, czy w nazwie albo nad nią nie stoi osoba, którą zamaskują dopiero przebiegi osób. */
 export function institutionStreetAt(t: string, offset: number, probe?: PersonProbe): boolean {
@@ -1121,6 +1222,11 @@ export function institutionStreetAt(t: string, offset: number, probe?: PersonPro
 function institutionStreetNow(t: string, offset: number, probe?: PersonProbe): boolean {
   const { from, lineStart } = windowBefore(t, offset);
   if (RE_RESIDENCE_LABEL.test(t.slice(Math.max(from, offset - 40), offset))) return false;
+  {
+    const from200 = Math.max(0, offset - 200);
+    const pm = RE_PERSON_PRISON_ADDR_BEFORE.exec(t.slice(from200, offset));
+    if (pm && prisonFieldOfParty(t, from200 + pm.index + pm[0].indexOf(pm[1]))) return false;
+  }
   // Numer mieszkania („m. 3”, „lok. 9”, „3/5”, także po przecinku: „3, m. 14”) wskazuje lokal
   // mieszkalny, nie siedzibę. Za przecinkiem liczy się tylko lokal tuż po nim, żeby sygnatura czy
   // data dalej w wierszu nie myliła.

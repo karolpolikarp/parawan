@@ -6,6 +6,19 @@ import { BIRTH_COMBO, birthVerbAboutPerson } from '../guards/birth.js';
 import { homographBase, surnameShaped } from '../surnames.js';
 
 const BIRTH_DATE_SRC = String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:[IVX]{1,4}|${MONTHS_GEN})\s+\d{4}|${DATE_EN_SRC}`;
+// Data numeryczna ze skanu: O/o w miejscu zera, l/I w miejscu jedynki („12.O3.198O”, „l2.03.1980”).
+// Tylko za etykietą RE_BIRTH_LABELED i tylko z pełną granicą po prawej; kształt daty i liczbę liter
+// sprawdza birthOcrDateOk na cieniu. Flaga „i” wpuszcza też „L/i”, które odrzuca ten sam strażnik.
+const BIRTH_DATE_OCR = String.raw`[\dOolI]{1,2}[.\-/][\dOolI]{1,2}[.\-/](?:[\dOolI]{4}|[\dOolI]{2})(?![\dA-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ])`;
+const RE_BIRTH_OCR_ONLY = /^[\dOolI.\-/]+$/;
+const RE_BIRTH_OCR_SHADOW = /^(?:0?[1-9]|[12]\d|3[01])[.\-/](?:0?[1-9]|1[0-2])[.\-/](?:(?:19|20)\d{2}|\d{2})$/;
+/** Czy data z literami ze skanu to data: tylko O/o/l/I, nie więcej liter niż cyfr, poprawny dzień i miesiąc. */
+function birthOcrDateOk(d: string): boolean {
+  if (!RE_BIRTH_OCR_ONLY.test(d)) return false;
+  const letters = d.replace(/[\d.\-/]/g, '').length;
+  if (letters > d.replace(/\D/g, '').length) return false;
+  return RE_BIRTH_OCR_SHADOW.test(d.replace(/[Oo]/g, '0').replace(/[lI]/g, '1'));
+}
 const BIRTH_DATA_LABEL = String.raw`data\s+(?:urodzenia|urodz\.|ur\.)`;
 // Angielskie odpowiedniki etykiety z pism dwujęzycznych. „DOB” tylko przed dwukropkiem, bo bez
 // niego to też skrót w innym znaczeniu.
@@ -26,7 +39,7 @@ const RE_BIRTH_LABELED = new RegExp(
     // druk z alternacją rodzaju („urodzonego/ej:”, „urodzony(a)”)
     String.raw`|ur\.|urodz\.|urodzon(?:ego|emu|ej|ym|y|a|ą)(?:\/(?:ego|ej|a|y|e|ą)|\((?:a|ej|y)\))?|urodzeni[ae]|${BIRTH_DATA_LABEL}|${BIRTH_LABEL_EN}|born(?:[ \t]+on)?)` +
     // Tabela pionowa „| Data urodzenia | 5.10.2014 |”: kreska między komórkami w tym samym wierszu.
-    String.raw`((?:[ \t]*${BIRTH_LABEL_PAREN})?(?:\s+(?:dnia|w\s+dniu))?(?:[ \t]*\|[ \t]*|[\s:.,\-–—]*))(${BIRTH_DATE_SRC})`,
+    String.raw`((?:[ \t]*${BIRTH_LABEL_PAREN})?(?:\s+(?:dnia|w\s+dniu))?(?:[ \t]*\|[ \t]*|[\s:.,\-–—]*))(${BIRTH_DATE_OCR}|${BIRTH_DATE_SRC})`,
   'gi',
 );
 // Etykieta łączona z miejscowością przed datą („Data i miejsce urodzenia: Kielce, 12.04.1985”).
@@ -188,6 +201,8 @@ export function passBirthDate(ctx: RedactCtx): void {
     const after = str.slice(offset + m.length, offset + m.length + 60);
     // Skrót „DOB” tylko wersalikami: „dob:” małymi to zwykle „dób” bez diakrytyku („Liczba dob: 3”).
     if (/^dob$/i.test(kw) && kw !== 'DOB') return m;
+    // Litera ze skanu w dacie liczbowej: tylko w kształcie daty po zamianie na cyfry.
+    if (/[A-Za-z]/.test(d) && /^[\dOolIiL.\-/]+$/.test(d) && !birthOcrDateOk(d)) return m;
     const oblique = RE_BIRTH_KW_OBLIQUE.test(kw);
     if (RE_BIRTH_THRESHOLD_AFTER.test(after) && (oblique || !RE_BIRTH_THRESHOLD_PAST.test(after))) return m;
     if (oblique && RE_BIRTH_THRESHOLD_AND_AFTER.test(after)) return m;

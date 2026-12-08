@@ -2,9 +2,9 @@
 import { surnameShaped } from '../surnames.js';
 import { PL_LO, PL_UP } from '../charset.js';
 import { JSON_ESC_PUA, JSON_ESC_TO_PUA, maskKeepPrefix, RE_JSON_ESC_PUA, protectSpan, type RedactCtx } from '../context.js';
-import { isPropagatableLogin } from '../dict/logins.js';
+import { isPersonalSegment, isPropagatableLogin } from '../dict/logins.js';
 import { POLISH_FIRST_NAMES } from '../dict/names.js';
-import { RE_EMAIL, RE_EMAIL_CHAIN, RE_EMAIL_URLENC, RE_EMAIL_URLENC_CHAIN, replaceEmails, URL_PARAM_RULES, URL_PROFILE_PATH_RULES } from './email.js';
+import { RE_EMAIL, RE_EMAIL_CHAIN, RE_EMAIL_URLENC, RE_EMAIL_URLENC_CHAIN, replaceEmails, RE_URL_USER_SEGMENT, URL_PARAM_RULES, URL_PROFILE_PATH_RULES, urlIsApiPath } from './email.js';
 import { maskKsefMatch, maskKwMatch, RE_KSEF_VALUE, RE_KW_VALUE } from './kw-ksef-case.js';
 import { JWT_SRC } from './network.js';
 
@@ -79,6 +79,13 @@ export function passProtectUrls(ctx: RedactCtx): void {
     if (ctx.on('LOGIN')) {
       for (const re of URL_PROFILE_PATH_RULES) {
         url = url.replace(re, maskKeepPrefix(ctx, 'LOGIN'));
+      }
+      // Tylko segment o kształcie konta osoby, z co najmniej jedną literą (sam numer konta
+      // nie mówi, czy to osoba, czy kanał instytucji).
+      if (!urlIsApiPath(url)) {
+        url = url.replace(RE_URL_USER_SEGMENT, (m: string, prefix: string, seg: string) =>
+          /[A-Za-z]/.test(seg) && isPersonalSegment(seg) ? prefix + ctx.hit('LOGIN') : m,
+        );
       }
     }
     for (const rule of URL_PARAM_RULES) {

@@ -1380,3 +1380,144 @@ test('dane szczególne: zwolnienie z kary z okolicznikiem, wymiarem i zakładem 
     expect(redactPII(want).redacted, t).toBe(want);
   }
 });
+
+// Zakład karny albo areszt jako adres strony w jej danych to pobyt osoby w zakładzie, tak jak w prozie.
+// Nazwa i adres zakładu bez etykiety adresu strony (nagłówek albo stopka pisma zakładu) zostają jawne.
+test('dane szczególne: zakład karny albo areszt pod etykietą adresu strony', () => {
+  const cases: Array<[string, string]> = [
+    [
+      'Wnioskodawca: Marek Lis\nAdres do korespondencji: Areszt Śledczy w Krakowie, ul. Montelupich 7, 31-155 Kraków',
+      `Wnioskodawca: ${N}\nAdres do korespondencji: ${S}, [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]`,
+    ],
+    [
+      'Adres do doręczeń: Zakład Karny nr 1 w Strzelcach Opolskich, ul. Kozielska 1, 47-100 Strzelce Opolskie\nWnioskodawca: Marek Lis',
+      `Adres do doręczeń: ${S}, [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]\nWnioskodawca: ${N}`,
+    ],
+    [
+      'Wnioskodawca: Marek Lis\nAdres do korespondencji:\nAreszt Śledczy w Krakowie\nul. Montelupich 7\n31-155 Kraków',
+      `Wnioskodawca: ${N}\nAdres do korespondencji:\n${S}\n[ADRES]\n[KOD-POCZTOWY] [MIEJSCOWOŚĆ]`,
+    ],
+    [
+      'Marek Lis\nPESEL: 85010112345\nAdres do doręczeń: ZK Wronki, ul. Kpt. Mieczysława Pawłowskiego 7, 64-510 Wronki',
+      `${N}\nPESEL: [PESEL]\nAdres do doręczeń: ${S}, [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]`,
+    ],
+    // sam zwrot „Pan/Pani” nad etykietą nie jest znakiem strony (tak bywa podpisany pracownik zakładu):
+    // nazwa skrótowa zostaje jak przed regułą
+    [
+      'Pan Marek Lis\nAdres do doręczeń: ZK Wronki, ul. Kpt. Mieczysława Pawłowskiego 7, 64-510 Wronki',
+      `Pan ${N}\nAdres do doręczeń: ZK Wronki, [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]`,
+    ],
+    // urzędowa nazwa w mianowniku bez przyimka: cała pod maską, razem z miejscowością
+    [
+      'Wnioskodawca: Jan Kowalski\nAdres do doręczeń: Areszt Śledczy Warszawa-Białołęka, ul. Ciupagi 1, 03-016 Warszawa',
+      `Wnioskodawca: ${N}\nAdres do doręczeń: ${S}, [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]`,
+    ],
+    [
+      'Skazany: Jan Kowalski\nAdres do doręczeń: Areszt Śledczy Kraków, ul. Montelupich 7, 31-155 Kraków',
+      `Skazany: ${N}\nAdres do doręczeń: ${S}, [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]`,
+    ],
+    // siedziba zakładu w nagłówku pisma i inna instytucja pod etykietą adresu zostają
+    [
+      'Zakład Karny nr 1 w Strzelcach Opolskich\nul. Kozielska 1\n47-100 Strzelce Opolskie\n\nSąd Rejonowy w Opolu',
+      'Zakład Karny nr 1 w Strzelcach Opolskich\nul. Kozielska 1\n47-100 Strzelce Opolskie\n\nSąd Rejonowy w Opolu',
+    ],
+    [
+      'Areszt Śledczy w Krakowie, ul. Montelupich 7, 31-155 Kraków\n\nSąd Rejonowy w Kole',
+      'Areszt Śledczy w Krakowie, ul. Montelupich 7, 31-155 Kraków\n\nSąd Rejonowy w Kole',
+    ],
+    [
+      'Adres do korespondencji: Urząd Gminy Mielnik, ul. Piaskowa 1, 17-307 Mielnik',
+      'Adres do korespondencji: Urząd Gminy Mielnik, ul. Piaskowa 1, 17-307 Mielnik',
+    ],
+    // skrzynka zakładu w polu strony zdradza zakład i miejscowość: zakryta od razu, nie dopiero
+    // w drugim przebiegu
+    [
+      'Wnioskodawca: Jan Kowalski\nAdres do doręczeń: Zakład Karny we Wronkach, ul. Kłodzka 1, 64-510 Wronki, e-mail: zk_wronki@sw.gov.pl',
+      `Wnioskodawca: ${N}\nAdres do doręczeń: ${S}, [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ], e-mail: [EMAIL]`,
+    ],
+    [
+      'Jan Kowalski, adres do korespondencji: Areszt Śledczy w Krakowie, ul. Montelupich 7, 31-155 Kraków',
+      `${N}, adres do korespondencji: ${S}, [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]`,
+    ],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Te same etykiety („Adres do korespondencji:”, „Adres korespondencyjny:”) podpisują też adres samego
+// zakładu: stopka pisma zakładu, informacja dla odwiedzających. Bez ścisłego znaku strony w bloku
+// (etykieta strony, PESEL jako dana, imię i nazwisko przed etykietą) pole, telefon i skrzynka zostają jawne.
+test('dane szczególne: adres korespondencyjny samego zakładu karnego zostaje jawny', () => {
+  const cases = [
+    'Adres do korespondencji: Zakład Karny we Wronkach, ul. Kłodzka 1, 64-510 Wronki, tel. 67 254 12 00, e-mail: zk_wronki@sw.gov.pl',
+    'Wronki, 12 marca 2026 r.\nSzanowny Panie,\nw odpowiedzi na wniosek z dnia 2 marca 2026 r. informuję, że widzenie zostało wyznaczone na 20 marca.\nDyrektor\n\nAdres do korespondencji: Zakład Karny we Wronkach, ul. Kłodzka 1, 64-510 Wronki, tel. 67 254 12 00, e-mail: zk_wronki@sw.gov.pl',
+    'Informacja dla odwiedzających\nAdres korespondencyjny: Areszt Śledczy w Krakowie, ul. Montelupich 7, 31-155 Kraków\nGodziny widzeń: wtorek 9-15',
+    'Zakład Karny we Wronkach\nul. Kłodzka 1, 64-510 Wronki\nAdres do korespondencji: Zakład Karny we Wronkach, ul. Kłodzka 1, 64-510 Wronki\ntel. 67 254 12 00',
+  ];
+  for (const t of cases) {
+    const once = redactPII(t).redacted;
+    expect(once, t).toBe(t);
+    expect(redactPII(once).redacted, t).toBe(once);
+  }
+});
+
+// Słowo „PESEL” w prozie, „Imię i nazwisko:” pracownika sprawy albo „Pan/Pani X” w treści pisma zakładu
+// nie są znakiem strony: adres, telefon i skrzynka zakładu zostają jawne (osoby i tak są zakryte).
+test('dane szczególne: osoba albo słowo PESEL w piśmie zakładu nie czynią z jego adresu adresu strony', () => {
+  const cases: Array<[string, string]> = [
+    [
+      'Uprzejmie informuję, że korespondencję należy kierować na adres:\nAdres do korespondencji: Zakład Karny we Wronkach, ul. Kłodzka 1, 64-510 Wronki.\nPESEL osadzonego należy podać w tytule.',
+      'Uprzejmie informuję, że korespondencję należy kierować na adres:\nAdres do korespondencji: Zakład Karny we Wronkach, ul. Kłodzka 1, 64-510 Wronki.\nPESEL osadzonego należy podać w tytule.',
+    ],
+    [
+      'Informacja dla odwiedzających\nPrzy wejściu należy okazać dowód osobisty, a cudzoziemcy także numer PESEL.\nAdres korespondencyjny: Areszt Śledczy w Krakowie, ul. Montelupich 7, 31-155 Kraków',
+      'Informacja dla odwiedzających\nPrzy wejściu należy okazać dowód osobisty, a cudzoziemcy także numer PESEL.\nAdres korespondencyjny: Areszt Śledczy w Krakowie, ul. Montelupich 7, 31-155 Kraków',
+    ],
+    [
+      'Sprawę prowadzi:\nImię i nazwisko: Anna Nowak, st. inspektor\nAdres do korespondencji: Zakład Karny we Wronkach, ul. Kłodzka 1, 64-510 Wronki',
+      `Sprawę prowadzi:\nImię i nazwisko: ${N}, st. inspektor\nAdres do korespondencji: Zakład Karny we Wronkach, ul. Kłodzka 1, 64-510 Wronki`,
+    ],
+    [
+      'Pan Jan Kowalski może otrzymywać paczki raz w miesiącu.\nAdres do korespondencji: Zakład Karny we Wronkach, ul. Kłodzka 1, 64-510 Wronki',
+      `Pan ${N} może otrzymywać paczki raz w miesiącu.\nAdres do korespondencji: Zakład Karny we Wronkach, ul. Kłodzka 1, 64-510 Wronki`,
+    ],
+    [
+      'Zakład Karny we Wronkach\nDyrektor\nPani Anna Nowak\nAdres do korespondencji: Zakład Karny we Wronkach, ul. Kłodzka 1, 64-510 Wronki, e-mail: zk_wronki@sw.gov.pl',
+      `Zakład Karny we Wronkach\nDyrektor\nPani ${N}\nAdres do korespondencji: Zakład Karny we Wronkach, ul. Kłodzka 1, 64-510 Wronki, e-mail: zk_wronki@sw.gov.pl`,
+    ],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Stroną bywa też instytucja („Pozwany: Skarb Państwa – Dyrektor Zakładu Karnego”, „Wierzyciel: Zakład
+// Karny”), a nagłówek bez wartości („Uczestnicy szkolenia:”) nie wskazuje nikogo: adres zakładu jawny.
+test('dane szczególne: etykieta strony z instytucją albo bez wartości nie czyni z adresu zakładu adresu strony', () => {
+  const zk = 'Zakład Karny w Rawiczu, ul. Kamienna 1, 63-900 Rawicz';
+  const keep = [
+    `Pozwany: Skarb Państwa – Dyrektor Zakładu Karnego w Rawiczu\nAdres do doręczeń: ${zk}, e-mail: zk_rawicz@sw.gov.pl`,
+    `Wierzyciel: Zakład Karny w Rawiczu\nAdres do korespondencji: ${zk}, e-mail: zk_rawicz@sw.gov.pl`,
+    `Strony: Skarb Państwa – Dyrektor Zakładu Karnego w Rawiczu\nAdres do korespondencji: ${zk}`,
+    'Uczestnicy szkolenia:\nAdres do korespondencji: Areszt Śledczy w Krakowie, ul. Montelupich 7, 31-155 Kraków',
+  ];
+  for (const t of keep) expect(redactPII(t).redacted, t).toBe(t);
+  const masked: Array<[string, string]> = [
+    [
+      `Powód: Jan Kowalski\nAdres do doręczeń: ${zk}\n\nPozwany: Skarb Państwa – Dyrektor Zakładu Karnego w Rawiczu\nAdres do doręczeń: ${zk}`,
+      `Powód: ${N}\nAdres do doręczeń: [DANE SZCZEGÓLNE], [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]\n\nPozwany: Skarb Państwa – Dyrektor Zakładu Karnego w Rawiczu\nAdres do doręczeń: ${zk}`,
+    ],
+    [
+      'Wnioskodawca:\nJan Kowalski\nAdres do korespondencji: Areszt Śledczy w Krakowie, ul. Montelupich 7, 31-155 Kraków',
+      `Wnioskodawca:\n${N}\nAdres do korespondencji: [DANE SZCZEGÓLNE], [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]`,
+    ],
+  ];
+  for (const [t, want] of masked) {
+    const r = redactPII(t).redacted;
+    expect(r, t).toBe(want);
+    expect(redactPII(r).redacted).toBe(r);
+  }
+});

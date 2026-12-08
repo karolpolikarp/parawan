@@ -149,6 +149,46 @@ export const RE_PERSON_MASK_BEFORE = new RegExp(`(?:${PERSON_MASK_SRC})(?:[ \\t]
 // po końcu zdania. Kotwica dla nazwiska z samej morfologii albo homografu w szyku odwróconym.
 const RE_PERSON_SLOT_BEFORE = /(?:^|\n|[.;!?](?=[ \t]))[ \t]*(?:\d{1,3}[.)][ \t]*|\p{L}{2,20}(?:[ \t]\p{L}{2,20})?[ \t]*:[ \t]*)$/u;
 export const personSlotBefore = (t: string, offset: number): boolean => RE_PERSON_SLOT_BEFORE.test(t.slice(Math.max(0, offset - 45), offset));
+// Etykieta listy osób na początku wiersza („Obecni:”, „Uczestnicy postępowania:”, „Strony:”, „Sprawdził:”,
+// „Wnioskodawca:”) i dotychczasowe pozycje listy za nią (bez dwukropka i końca wiersza).
+const RE_PERSON_LIST_LABEL = new RegExp(
+  String.raw`(?:^|\n)[ \t]*(?:(?:[-–•*]|\d{1,3}[.)])[ \t]+)?` +
+    String.raw`(?:[Oo]becn|[Nn]ieobecn|[Uu]czestni|[Ss]tron[ay]|[Śś]wiad|[Cc]złon|[Ss]kład|[Ww]nioskodaw|[Ss]prawdził|[Ss]porządził|[Zz]atwierdził|[Oo]pracował|[Pp]odpisa|[Pp]rotokołował|[Pp]rzewodnicząc|[Ww]spółwłaściciel|[Ww]łaściciel|[Ss]padkobierc|[Pp]ozwan|[Pp]owod|[Pp]owód|[Oo]skarżon|[Pp]ełnomocni|[Dd]łużni|[Ww]ierzyciel|[Nn]ajemc|[Kk]andyda)\p{Ll}*` +
+    String.raw`(?:[ \t]+\p{Ll}+){0,2}[ \t]*:([^\n:]{0,200})$`,
+  'u',
+);
+// Początek pozycji listy: zaraz za etykietą albo za separatorem pozycji, z tytułem przed osobą („mgr”).
+const RE_LIST_ITEM_START = /(?:^|[,;]|[ \t](?:i|oraz))[ \t]*(?:(?:dr|mgr|inż|prof|hab|lek|mec|adw)\.?[ \t]+)*$/u;
+// Koniec pozycji listy: separator, spójnik, kropka końcowa albo koniec wiersza.
+const RE_LIST_ITEM_END = /^[ \t]*(?:[,;]|\r?\n|$|\.(?:[ \t]*(?:\r?\n|$))|(?:i|oraz)[ \t])/u;
+/**
+ * Czy zakres [start, end) to cała pozycja listy osób za etykietą listy na początku wiersza („Uczestnicy
+ * postępowania: Szczepaniuk Jan, Wilk Anna”, „Sprawdził: Z. Wąs”)? Etykieta listy osób to kotwica jak
+ * „Nazwisko:”, więc pozycja w szyku „Nazwisko Imię” albo z inicjałem nie potrzebuje słownika nazwisk.
+ */
+export function personListItemAt(t: string, start: number, end: number): boolean {
+  if (!RE_LIST_ITEM_END.test(t.slice(end, end + 8))) return false;
+  const from = Math.max(0, start - 240);
+  // wycięte okno nie zaczyna wiersza: znak \0 blokuje „^”
+  const m = RE_PERSON_LIST_LABEL.exec((from > 0 ? '\0' : '') + t.slice(from, start));
+  return !!m && RE_LIST_ITEM_START.test(m[1]);
+}
+/**
+ * Wszystkie pozycje listy za etykietą listy osób, w której stoi pozycja `start` (od dwukropka do końca
+ * wiersza, rozdzielone przecinkiem, średnikiem, „i” albo „oraz”). Rozstrzygnięcie, czy pozycja to osoba,
+ * idzie po sąsiednich pozycjach tej samej listy: „Grupa A, Grupa B” to oznaczenia, a nie osoby.
+ */
+export function personListItems(t: string, start: number): string[] {
+  const from = Math.max(0, start - 240);
+  const m = RE_PERSON_LIST_LABEL.exec((from > 0 ? '\0' : '') + t.slice(from, start));
+  if (!m) return [];
+  const eol = t.indexOf('\n', start);
+  const tail = t.slice(start, Math.min(eol < 0 ? t.length : eol, start + 300));
+  return `${m[1]}${tail}`
+    .split(/[,;]|[ \t](?:i|oraz)[ \t]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 // Po tych głowach imię w mianowniku to tytuł władcy albo świętego („KRÓL JAN III SOBIESKI"), nie szyk odwrócony.
 export const CAPS_REVERSED_HEAD_EXCL = new Set<string>('król królowa książę księżna cesarz papież święty święta'.split(' '));
 // Rola procesowa albo strona umowy w przypadku zależnym („W OBECNOŚCI DŁUŻNIKA JANA NOWAKA"): za nią

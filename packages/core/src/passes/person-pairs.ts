@@ -19,13 +19,14 @@ import {
 import { firstNameLemmas } from './person-propagate.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { afterNonPersonContext, EPONYM_HEADS, eponymFits, precededByAdminLabel, precededByEponym, RE_STREET_WORD } from '../guards/eponyms.js';
-import { CAPS_REVERSED_HEAD_EXCL, CAPS_ROLE_OBLIQUE, capsOrgHead, cellEndsAt, cellStartsBefore, HOMOGRAPH_PAIR_EXCL, institutionLabelBefore, LIST_HEAD_NOT_SURNAME, MAIDEN_NOT_SURNAME, ORG_HEAD_WORDS, PATRON_GEN_HEADS, personSlotBefore, RE_PAST_VERB_AFTER, RE_ROLE_LABEL_BEFORE, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
+import { CAPS_REVERSED_HEAD_EXCL, CAPS_ROLE_OBLIQUE, capsOrgHead, cellEndsAt, cellStartsBefore, HOMOGRAPH_PAIR_EXCL, institutionLabelBefore, LIST_HEAD_NOT_SURNAME, MAIDEN_NOT_SURNAME, ORG_HEAD_WORDS, PATRON_GEN_HEADS, personListItemAt, personSlotBefore, RE_PAST_VERB_AFTER, RE_ROLE_LABEL_BEFORE, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
 import { columnGapBetween, headAgreesWithAdjective, LEGAL_ENTITY_WORDS, NON_NAME_LEADERS, NOUN_NAME_LEADERS, OWNER_FIRM_HEADS, PARTY_ROLE_WORDS, PROPER_NAME_HEADS, properNamePairIsPerson, RE_AFTER_PARTY_ADJ, RE_BLUE_CARD_NAME, blueCardAgrees, RE_FOLLOWED_BY_PARK, RE_NEXT_CAP_WORD_1SP, RE_VERB_1ST_PERSON, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { RE_PATRON_ROMAN_REF_BEFORE, rynekNoNotHouse } from '../guards/address-context.js';
 import { inBiblicalSentence, KIN_SRC, SOCIAL_SRC } from '../guards/kinship.js';
 import { isPersonRoleValue, NOUN_LIKE_NAMES_IN_TITLES } from '../guards/person-values.js';
 import { RE_DECLINED_NOM_SURNAME, RE_LOWER_RUN, RE_NEXT_CAP_WORD_SP, RE_NON_PL_LETTER, RE_PAIR, RE_SPOUSES, RE_SURNAME_OBLIQUE } from '../person-patterns.js';
 import { splitWords } from '../util.js';
+import { RE_FUNCTION_WORD_START } from './health.js';
 
 // Ostatni wyraz przed pozycją; grupa 2 to dwukropek etykiety („Świadek: ").
 const RE_PREV_TOKEN = /(\p{L}+)\.?[ \t]*(:?)[ \t]*$/u;
@@ -1013,6 +1014,24 @@ function nominativeSurnamePairMask(ctx: RedactCtx, m: string, w1: string, w2: st
   ctx.bump('IMIE');
   return pairCellMask(m, w2, ctx.personMask(w2)); // rzadkie imię i nazwisko w mianowniku: oba
 }
+/**
+ * Pozycja „Nazwisko Imię” na liście osób za etykietą listy („Uczestnicy postępowania: Szczepaniuk Jan,
+ * Wilk Anna”, „Strony: Kot Jan i Wróbel Anna”). Sama etykieta i imię nie wystarczają: „Hotel Krystyna”,
+ * „Kawiarnia Maria”, „Radny Jan” to nazwa podmiotu albo rola. Pozytywny sygnał to nazwisko ze słownika
+ * albo z homografów („Kot”, „Wilk”) albo końcówka nazwiska wschodniego „-uk” („Szczepaniuk”, „Kowalczuk”).
+ * Pierwszy wyraz nie może być imieniem, tytułem, zawodem, rolą, nazwą podmiotu ani miejscowością.
+ */
+function reversedListItem(t: string, offset: number, m: string, w1: string, w2: string): boolean {
+  const w1l = w1.toLowerCase();
+  const w2l = w2.toLowerCase();
+  if (!POLISH_FIRST_NAMES.has(w2l) || isFirstNameGenitive(w2l) || isFirstNameLike(w1)) return false;
+  // zawód albo funkcja przed imieniem („Sporządził: Technik Jan⏎Wiśniewski”) to nie nazwisko
+  if (RE_FUNCTION_WORD_START.test(w1) || ORG_HEAD_WORDS.has(w1l) || POLISH_CITIES.has(w1l) || LIST_HEAD_NOT_SURNAME.has(w1l) || FORM_LABEL_WORDS.has(w1l) || isGeoAdjective(w1l)) return false;
+  if (!isConfirmedSurname(w1) && !RE_UK_SURNAME.test(w1l)) return false;
+  return personListItemAt(t, offset, offset + m.length);
+}
+// Nazwisko z końcówką „-uk”, „-iuk”, „-czuk” (co najmniej 6 liter): rzeczowniki pospolite na „-uk” są krótkie („druk”, „łuk”).
+const RE_UK_SURNAME = /^\p{Ll}{4,}uk$/u;
 // Odwrócona kolejność „Nazwisko Imię", częsta w nagłówkach e-maili.
 function maskReversedPairs(ctx: RedactCtx): void {
   let lineStarts: number[] | undefined;
@@ -1028,7 +1047,8 @@ function maskReversedPairs(ctx: RedactCtx): void {
       !looksLikeSurname(w1) &&
       !inMailHeaderLine(t, offset, (lineStarts ??= lineStartsOf(t))) &&
       !stoplistedSurnameAnchored(t, offset, m, w1, w2) &&
-      !reversedHomographAnchored(t, offset, w1l, w2.toLowerCase())
+      !reversedHomographAnchored(t, offset, w1l, w2.toLowerCase()) &&
+      !reversedListItem(t, offset, m, w1, w2)
     )
       return m;
     ctx.bump('IMIE');

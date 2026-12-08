@@ -754,6 +754,7 @@ function maskStreetMatch(ctx: RedactCtx, m: string, prefix: string, offset: numb
   return maskStreetNumberOrCount(ctx, m, prefix, offset, str, before, rest, labeled, hasUnit);
 }
 // Adres ze skrótem albo typem ulicy, nazwą i numerem.
+const STREET_HYPHEN_BREAK = String.raw`(?:(?<=[${PL_LO}${PL_UP}]-)\r?\n[ \t]*[${PL_LO}${PL_UP}][${PL_LO}${PL_UP}.-]*)?`;
 const RE_STREET_ADDR = new RegExp(
   // skróty bez względu na wielkość liter, też ze skanów i OCR („UL. KWIATOWA 5"), oraz „Aleje/Alejach/Aleją"
   `\\b([Uu][lLI1]\\.|[Uu][Ll][Ii][Cc][AaIiYy]|[Aa][Ll]\\.|[Aa][Ll][Ee][IiJj](?:[Aa][Cc][Hh]|[AaIiĘęEeĄą])?|[Oo][Ss]\\.|[Oo][Ss][Ii][Ee][Dd][Ll][EeAaUu]|[Pp][Ll]\\.|[Pp][Ll][Aa][Cc][UuAa]?|` +
@@ -767,7 +768,10 @@ const RE_STREET_ADDR = new RegExp(
     // STREET_RANK bez „pułk”, tylko małymi literami
     `(?:(?:\\d+|${STREET_RANK_WORDS.filter((r) => r !== 'pułk').join('|')})\\.?\\s+|[A-ZĄĆĘŁŃÓŚŹŻ]\\.\\s+){0,4}` +
     // „r."/„roku" jako człon nazwy z datą („ul. Bitwy Warszawskiej 1920 r. 18"); numer domu stoi po nich
-    `[${PL_UP}][${PL_LO}${PL_UP}01.-]*(?:[ \\t]+(?:[${PL_UP}0-9][${PL_LO}${PL_UP}0-9.-]*|r\\.|roku)){0,3}` +
+    // Wyraz przeniesiony łącznikiem do następnego wiersza w kopii z PDF („ul. Kości-⏎uszki 5", „Marii
+    // Curie-⏎Skłodowskiej 12") to dalej ten sam człon: „\n" nie należy do klasy członu, więc ciąg
+    // wiersza zaczyna się tylko po łączniku i bez nawrotów.
+    `[${PL_UP}][${PL_LO}${PL_UP}01.-]*${STREET_HYPHEN_BREAK}(?:[ \\t]+(?:[${PL_UP}0-9][${PL_LO}${PL_UP}0-9.-]*${STREET_HYPHEN_BREAK}|r\\.|roku)){0,3}` +
     ADDR_CONNECTOR +
     // blok na osiedlu przed numerem („os. Tysiąclecia bl. 4 m. 3")
     `(?:[ \\t]+(?:bl\\.|blok))?` +

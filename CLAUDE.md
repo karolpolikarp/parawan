@@ -118,6 +118,12 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
   wizyty), wycofane do HEAD: `docs/KOMPROMISY-AUDYT-2026-12-08.md` (Backlog 24). Zostały poprawki
   domykające wycieki. Ewaluacja robocza i odłożona bez zmian. Backlog 11 zamknięty. Czeka na decyzję:
   scalenie PR #43 i wydanie v0.51.0.
+- 2026-12-08, druga część: poprawki strukturalne (3 klastry, naprawa i kontrola adwersarialna):
+  kolumny zdrowia i adresu w tabelach TAB/CSV/wyrównanych, osoba spoza słownika z PESEL-em w wierszu,
+  „Nazwisko I.” na liście (tylko nazwisko ze słownika), wyliczenie telefonów z „(dom)” i krewnym, data
+  urodzenia i PESEL ze skanu, REGON z wtrąceniem (był `[TELEFON]`, ROADMAP poz. 7), login w URL profilu
+  (ROADMAP poz. 15), „zam. w” z miejscowością spoza słownika, ulica złamana łącznikiem, zakład karny
+  jako adres strony (tylko z etykietą strony z osobą). Odłożone: s2 83,4%, s4 75,0%, reszta bez zmian.
 - 2026-12-06, przegląd `/powrot` (`STATUS.md`): produkcja v0.50.0 działa (plik na domenie = Release),
   przegląd zmian od v0.49.0 potwierdził 8 regresji rdzenia (Backlog 16–19), naprawione na lokalnej
   gałęzi `fix/regresje-v0.50.0` (niezacommitowane, czeka na „push” i wydanie v0.50.1). Ta sama
@@ -292,8 +298,6 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 - Klasy znanych regresji z v0.46.24: formularz z TAB-em z rolą jako etykietą, pierwsza osoba
   wyliczenia w celowniku, dwa imiona bez nazwiska, patron wersalikami (ROADMAP poz. 1, 2 i 13).
-- REGON z długim wtrąceniem po etykiecie dostaje znacznik `[TELEFON]` (ROADMAP poz. 7).
-- Login w ścieżce URL typu `/user/akowalski` przechodzi jawny (ROADMAP poz. 15).
 - Próg względny czasu startu nieblokujący do pomiaru CV na CI (job `start` z
   `continue-on-error`, `scripts/perf/README.md`).
 - „tarnowski” jest zawsze maskowany jako nazwisko także jako przymiotnik („Ziemia Tarnowska”),

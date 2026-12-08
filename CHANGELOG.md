@@ -148,9 +148,11 @@ Pilność: średnia
   i telefon z literą ze skanu w kolumnie tabeli („O3.1O.197O”, „512 O9O 376”) też są zakryte,
   podobnie tabela z linią „----+----” pod nagłówkiem.
 - **Pole formularza bez dwukropka zakryte.** „Imiona rodziców        Zenon, Jadwiga” i „Imię
-  ojca        Bogdan” w druku wyrównanym spacjami są zakrywane jak „Imiona rodziców: …”. Nagłówek
-  tabeli („Imię i nazwisko    Telefon”), dopisek („(wypełnia urząd)”) i pojedyncze imię spoza
-  słownika bez innego pola obok zostają bez zmian.
+  ojca        Bogdan” w druku wyrównanym spacjami są zakrywane jak „Imiona rodziców: …”. Dopisek
+  („(wypełnia urząd)”) i pojedyncze imię spoza słownika bez innego pola obok zostają bez zmian.
+  Nagłówek tabeli wyrównanej spacjami („Imię i nazwisko    Telefon       Uwagi”) zostaje jawny:
+  nazwy kolumn nie trafiają już pod znacznik osoby, a w wierszu danych zakryta jest tylko osoba
+  z pierwszej kolumny.
 - **Długie pisma bez spowolnień.** Tabela z kilkoma tysiącami wierszy pól zdrowia, długa lista
   „Stan zdrowia: …”, wiele zaleceń lekarza w jednym tekście, długi ciąg spacji pod wierszem tabeli
   i długi ciąg kategorii prawa jazdy były w v0.50.0 przetwarzane w czasie rosnącym z kwadratem
@@ -200,6 +202,61 @@ Pilność: średnia
 - **Twarda spacja i końce wierszy Windows nie zmieniają wyniku.** Tekst z NBSP (U+00A0, U+202F,
   U+2007, np. z Worda) i z CRLF jest anonimizowany tak samo jak ze zwykłą spacją, a te znaki zostają
   w wyniku na swoich miejscach, także przy własnych maskach.
+- **Kolumna zdrowia zakryta w każdej tabeli.** Rozpoznanie, leki i stopień niepełnosprawności
+  w wierszu z osobą dostają `[DANE O ZDROWIU]` także w tabeli wklejonej z arkusza (TAB), z pliku CSV
+  (średnik) i z PDF-a (kolumny wyrównane spacjami), nie tylko w tabeli Markdown. Stopień
+  niepełnosprawności pod krótkim nagłówkiem („Stopień”, „Orzeczenie”) obok rozpoznania w tym samym
+  wierszu ma osobny znacznik. Znacznik nie wchodzi w sąsiednią kolumnę, a treść spoza zdrowia pod tym
+  samym nagłówkiem („diagnoza potrzeb szkoleniowych”) i stopień bez rozpoznania w wierszu zostają jawne.
+- **Miejsce zamieszkania w tabeli zakryte.** Kolumna „Miejsce zamieszkania” (też „Adres
+  zameldowania”, „Zamieszkały”) w wierszu z osobą daje `[ADRES]` dla wartości z numerem domu („Wola
+  Mała 12”) i `[MIEJSCOWOŚĆ]` dla samej miejscowości, jak pole formularza o tej nazwie. W tabeli
+  samych adresów („Adres | Kod | Miejscowość”) adres wsi bez „ul.” obok kodu pocztowego dostaje
+  `[ADRES]`; wykaz z kolumną nazwy jednostki zostaje bez zmian.
+- **Osoba spoza słowników w tabeli z PESEL-em zakryta.** Wiersz z ważnym PESEL-em, datą urodzenia
+  albo numerem dowodu potwierdza osobę w kolumnach „Nazwisko”, „Imię” i „Nazwisko i imię”, także
+  gdy ani imienia, ani nazwiska nie ma w słowniku („Grzęda | Bożydar | 85010112345”).
+- **Lista osób za etykietą zakryta w szyku „Nazwisko Imię”.** Na liście po „Uczestnicy
+  postępowania:”, „Strony:”, „Obecni:”, „Sprawdził:” czy „Wnioskodawca:” pozycja „Nazwisko Imię”
+  dostaje znacznik osoby, gdy nazwisko jest w słowniku, także jako zwykły wyraz („Wilk Anna”, „Kot
+  Jan”), albo ma końcówkę „-uk” („Szczepaniuk Jan”). Nazwisko z inicjałem („B. Szczepaniuk”, „Z. Wąs”)
+  też jest zakryte, a szyk „Bąk C.” wtedy, gdy sam wyraz jest nazwiskiem ze słownika („Lis J., Wilk A.”).
+  Nazwy podmiotów i role („Hotel Krystyna”, „Kawiarnia Maria”, „Radny Jan”, „Technik Jan”) oraz
+  oznaczenia grup, klas, sal i etapów („Grupa A, Grupa B, Grupa C.”, „Drużyna A., Drużyna B.”, „Sala A.,
+  Kowalski Jan”, „Kowalski J., Etap B.”) zostają jawne.
+- **Telefony z dopiskiem albo krewnym zakryte w całym wyliczeniu.** „Telefon: 601 234 567 (dom),
+  22 555 12 34 (praca)” i „Telefony: matka 601 234 567, babcia 22 555 12 34” dają `[TELEFON]` przy
+  każdym numerze. Wcześniej dopisek w nawiasie albo słowo krewnego przerywały wyliczenie i numer
+  stacjonarny za nim zostawał jawny.
+- **Data urodzenia i PESEL ze skanu zakryte za etykietą.** Data z literą w miejscu cyfry
+  („Data urodzenia: 12.O3.198O”, „ur. l2.03.1980”) dostaje `[DATA-URODZENIA]`, gdy po zamianie liter
+  ma kształt daty. PESEL z literą B, S, Z albo I („PESEL: B5010112345”) za etykietą dostaje `[PESEL]`,
+  a w wierszu listy bez etykiety tylko z poprawną sumą kontrolną po zamianie liter.
+- **REGON za dłuższym wtrąceniem.** „REGON (nadany przez GUS w dniu rejestracji): 123456785” dostaje
+  `[REGON]` zamiast `[TELEFON]`, gdy numer ma poprawną sumę kontrolną REGON.
+- **Login w adresie profilu zakryty.** W linku „…/user/akowalski”, „…/users/jan.kowalski/posts”,
+  „…/profil/anowak” czy „…/~akowalski” segment loginu dostaje `[LOGIN]`, gdy ma kształt konta
+  osoby (imię, nazwisko, inicjał z nazwiskiem). Kanały i strony instytucji („/user/MiastoKrakow”,
+  „/author/ministerstwo”), podstrony serwisu („/user/login”, „/profile/orders”), sam numer konta,
+  adresy bez segmentu profilu i ścieżki API zostają bez zmian.
+- **Miejscowość po „zam. w” zakryta także spoza słownika.** Nazwa wieloczłonowa rozpoznana po
+  budowie („zam. w Nowej Dębie”, „zamieszkała w Lądku-Zdroju”, „w Białej Podlaskiej”) dostaje
+  `[MIEJSCOWOŚĆ]`, a rzeka po „nad”, „pod” albo „n.” i skrót regionu („w Nowym Mieście nad Pilicą”,
+  „w Kostrzynie nad Odrą”, „w Gorzowie Wlkp.”, „66-400 Gorzów Wlkp.”) trafiają pod ten sam znacznik.
+  Kraj, związek państw i placówka („w Wielkiej Brytanii”, „w Republice Czeskiej”, „w Unii
+  Europejskiej”, „w Specjalnym Ośrodku…”) zostają jawne.
+- **Ulica przeniesiona łącznikiem do następnego wiersza zakryta w całości.** W kopii z PDF-a
+  („ul. Kości-⏎uszki 5”, „ul. Marii Curie-⏎Skłodowskiej 12 m. 4”) obie części nazwy są pod `[ADRES]`.
+- **Zakład karny albo areszt jako adres strony zakryty.** Pod etykietą adresu osoby („Adres do
+  korespondencji:”, „Adres do doręczeń:”, „Adres zamieszkania:”, „Miejsce pobytu:”) nazwa zakładu
+  dostaje `[DANE SZCZEGÓLNE]`, a jego ulica, kod i miejscowość znaczniki adresu, jak przy pobycie
+  w zakładzie opisanym w zdaniu. Skrzynka zakładu w tym polu („zk_wronki@…”) też jest zakryta.
+  Urzędowa nazwa bez przyimka („Areszt Śledczy Warszawa-Białołęka”) jest zakryta w całości, razem
+  z miejscowością. Dzieje się tak tylko w danych strony: z etykietą strony („Wnioskodawca:”,
+  „Skazany:”, „Dane wnioskodawcy:”), numerem PESEL albo imieniem i nazwiskiem przed etykietą w tym
+  samym bloku. Adres korespondencyjny samego zakładu w stopce pisma czy w informacji dla
+  odwiedzających zostaje jawny razem z telefonem i skrzynką, także gdy w tym bloku stoi słowo
+  „PESEL” w zdaniu, „Imię i nazwisko:” pracownika albo „Pan/Pani” z nazwiskiem.
 
 ## v0.50.0 — 2026-11-30
 

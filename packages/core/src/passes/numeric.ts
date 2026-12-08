@@ -5,6 +5,7 @@ import { maskAfterLabel, protectSpan, type RedactCtx } from '../context.js';
 import { type PiiType } from '../types.js';
 import { institutionIdAt } from '../guards/institution-address.js';
 import { institutionAccountAt, institutionIdLineAt, institutionPhoneAt, landlineDigits } from '../guards/institution-contact.js';
+import { KIN_SRC } from '../guards/kinship.js';
 import { CURRENCY_CODES, precededByLegalRef, precededByNonPhoneLabel } from '../guards/numbers.js';
 import { isValidCard, isValidIban, isValidNip, isValidPesel, isValidRegon14, isValidRegon9 } from '../validators.js';
 import { countOf, ocrCounts, ocrDigits, RE_HAS_OCR_DIGIT, RE_OCR_DIGIT_CLUSTER, windowMemo } from '../util.js';
@@ -161,6 +162,34 @@ export function passAccount(ctx: RedactCtx): void {
 const RE_PESEL_LABELED = labeledRe('pesel', String.raw`\d{11}`);
 // Grupy mogą przejść przez jedno łamanie wiersza (zawinięta kolumna); warunki w maskSpacedAfterLabel.
 const RE_PESEL_SPACED = spacedLabeledRe('pesel', String.raw`\d(?:(?:[ \t|-]{0,3}|${NUM_BREAK_NL})\d){10}`);
+// PESEL ze skanu z literą w miejscu cyfry: poza O/o/l (cień OCR w passOcrDigits) także I→1, B→8,
+// S→5, Z→2. Za silną etykietą wystarcza 11 znaków z najwyżej trzema literami (jak przy literówce,
+// maska mimo złej sumy). Bez etykiety tylko w wierszu listy („1. Kowalska Ewa 85O1O1I2345”),
+// z literą w środku numeru (litera na brzegu to kształt kodu produktu „S5010112345”), najwyżej
+// trzema literami (jak cień OCR bez etykiety) i poprawną sumą po zamianie.
+const PESEL_OCR_CHARS = '[\\dOolIBSZ]';
+const RE_PESEL_OCR_LABELED = labeledRe('pesel', `${PESEL_OCR_CHARS}{11}(?![A-Za-z])`);
+const RE_PESEL_OCR_LIST_ROW = new RegExp(
+  `^([ \\t]*(?:\\d{1,3}[.)]|[-•*])[ \\t][^\\n]{0,160}?)(?<![\\dA-Za-z])(${PESEL_OCR_CHARS}{11})(?![\\dA-Za-z])`,
+  'gm',
+);
+const RE_PESEL_OCR_ONLY = /^[\dOolIBSZ]{11}$/;
+const peselOcrShadow = (v: string): string =>
+  v.replace(/[Oo]/g, '0').replace(/[lI]/g, '1').replace(/B/g, '8').replace(/S/g, '5').replace(/Z/g, '2');
+function maskPeselOcr(ctx: RedactCtx): void {
+  ctx.text = ctx.text.replace(RE_PESEL_OCR_LABELED, (m, kw: string, sep: string, val: string) => {
+    if (!RE_PESEL_OCR_ONLY.test(val)) return m;
+    const letters = val.replace(/\d/g, '').length;
+    if (letters === 0 || letters > 3) return m;
+    return `${kw}${sep}${ctx.hit('PESEL')}`;
+  });
+  ctx.text = ctx.text.replace(RE_PESEL_OCR_LIST_ROW, (m, head: string, val: string) => {
+    if (!RE_PESEL_OCR_ONLY.test(val) || /\D/.test(val[0] + val[10])) return m;
+    const letters = val.replace(/\d/g, '').length;
+    if (letters === 0 || letters > 3 || !isValidPesel(peselOcrShadow(val))) return m;
+    return `${head}${ctx.hit('PESEL')}`;
+  });
+}
 export function passPesel(ctx: RedactCtx): void {
   if (!ctx.on('PESEL')) return;
   ctx.text = ctx.text.replace(/(?<![\dA-Za-z])\d{11}(?![\d])/g, (m, offset: number) => {
@@ -172,6 +201,7 @@ export function passPesel(ctx: RedactCtx): void {
   });
   // Silna etykieta: maska mimo złej sumy, bo numer bywa z literówką.
   maskAfterLabel(ctx, RE_PESEL_LABELED, 'PESEL');
+  maskPeselOcr(ctx);
   maskPeselLengthTypo(ctx);
   maskSpacedAfterLabel(ctx, RE_PESEL_SPACED, 'PESEL', isValidPesel);
 }
@@ -322,6 +352,23 @@ export function passRegon(ctx: RedactCtx): void {
   // Silna etykieta: 9 lub 14 cyfr, maska mimo złej sumy.
   maskLabeledUnlessInstitution(ctx, RE_REGON_LABELED, 'REGON');
   maskSpacedAfterLabel(ctx, RE_REGON_SPACED, 'REGON', (d) => (d.length === 14 ? isValidRegon14(d) : isValidRegon9(d)), keep, true);
+  maskRegonAfterAside(ctx, keep);
+}
+// Etykieta REGON z dłuższym wtrąceniem przed dwukropkiem albo myślnikiem w tym samym wierszu
+// („REGON (nadany przez GUS w dniu rejestracji): 123456785”, „REGON firmy, zgodnie z wpisem do
+// rejestru: …”). Wtrącenie bez cyfr, kropki zdania i nawiasu kwadratowego (maski), bez słowa innego
+// pola („REGON brak, tel.: …”). Przy tak dalekiej etykiecie wartość musi mieć poprawną sumę REGON,
+// inaczej 9 cyfr bez kotwicy brał tryb telefonu.
+const RE_REGON_ASIDE =
+  /\b(regon)([^\d\n.;!?[\]]{2,80}?[:–—-][ \t]*)(\d(?:[ \t-]?\d){13}|\d(?:[ \t-]?\d){8})(?![ \t-]?\d)/gi;
+function maskRegonAfterAside(ctx: RedactCtx, keep: (off: number, str: string) => boolean): void {
+  ctx.text = ctx.text.replace(RE_REGON_ASIDE, (m, kw: string, gap: string, val: string, off: number, str: string) => {
+    if (gap.split(/[^\p{L}]+/u).some((w) => w && RE_FOREIGN_FIELD_WORD.test(w))) return m;
+    const d = val.replace(/\D/g, '');
+    if (!(d.length === 14 ? isValidRegon14(d) : isValidRegon9(d))) return m;
+    if (keep(off + kw.length + gap.length, str)) return m;
+    return `${kw}${gap}${ctx.hit('REGON')}`;
+  });
 }
 
 // Karta tylko z kontekstem karty: Luhn z prefiksem sieci przechodzi też dla IMEI, EAN, numerów
@@ -351,7 +398,11 @@ const PHONE_ENUM_SEP_STRICT = String.raw`(?:;|\/|\blub\b|\balbo\b|(?<![a-ząćę
 // inaczej okna 9 cyfr się rozjeżdżają i zostaje ogon numeru. Długość całości pilnuje phoneDigitsValid.
 const PHONE_CC = String.raw`(?:\(?(?:(?:\+|00)[ \t]?)?48\)?[\s.-]{0,3}(?:[ \t]?\(0\))?)?(?:\(?0(?![\s-]?0)[\s-]?)?`;
 const PHONE_KIND_WORD = String.raw`(?:kontaktow\w+|stacjonarn\w+|służbow\w+|komórkow\w+|domow\w+)`;
-const PHONE_ENUM_MEMBER = String.raw`\s*(?:(?:${PHONE_KIND_WORD}|kom\.?|tel\.?|nr\.?)\s+)?${PHONE_CC}(?:[\s\-().]{0,3}\d){9}`;
+// Dopisek w nawiasie za członem („601 234 567 (dom), 22 555 12 34 (praca)”): krótki, bez cyfr
+// i bez separatorów wyliczenia, więc nie wchłonie następnego numeru ani kwoty.
+const PHONE_ENUM_NOTE = String.raw`(?:[ \t]*\([^()\d\n,;/]{1,30}\))?`;
+// Krewny przed członem („matka 601 234 567, babcia 22 555 12 34”): rola osoby, do której należy numer.
+const PHONE_ENUM_MEMBER = String.raw`\s*(?:(?:${PHONE_KIND_WORD}|${KIN_SRC}(?:[ \t]*:)?|kom\.?|tel\.?|nr\.?)\s+)?${PHONE_CC}(?:[\s\-().]{0,3}\d){9}${PHONE_ENUM_NOTE}`;
 // Żaden człon łańcucha nie może być kwotą („tel. 601 222 333 lub 120 000 000 zł").
 const PHONE_NOT_AMOUNT = String.raw`(?![ \t]*(?:,\d{2}[ \t]*)?(?:zł|PLN|EUR|USD|gr\b))`;
 // Słowo przerwy w mocnej kotwicy. Skróty z wykazów sprzętu („Telefon nr inw. 012345678", „Fax nr
@@ -452,7 +503,7 @@ function rejectPhoneNrFiller(kw: string, sep: string, str: string, offset: numbe
 // numerem. Podział wypełniacza musi być jednoznaczny (dwukropek lub kropka tylko z odstępami przed
 // nimi, „nr" zawsze bierze kropkę), inaczej wiersz tabeli „Telefon  NA NA …" backtrackuje wykładniczo.
 const RE_PHONE_ANCHORED = new RegExp(
-  String.raw`\b(${PHONE_ANCHOR})((?:\s+(?:${PHONE_KIND_WORD}|telefoniczn\w+|pod|numer\w*)|(?:[ \t]*[:.])?[ \t]+(?:nr(?:\.|(?!\.))|na))*[\s:.=-]*)(${PHONE_CC}(?:[\s\-().]{0,3}\d){9}(?:\s*${PHONE_ENUM_SEP_LOOSE}${PHONE_ENUM_MEMBER}${PHONE_NOT_AMOUNT}|\s*${PHONE_ENUM_SEP_STRICT}${PHONE_ENUM_MEMBER}(?![ \t\-().]{0,3}\d)${PHONE_NOT_AMOUNT})*)(?![.:]?\d)`,
+  String.raw`\b(${PHONE_ANCHOR})((?:\s+(?:${PHONE_KIND_WORD}|telefoniczn\w+|pod|numer\w*)|(?:[ \t]*[:.])?[ \t]+(?:nr(?:\.|(?!\.))|na)|(?:[ \t]*:)?[ \t]+${KIN_SRC}(?=(?:[ \t]*:)?[ \t]+[(+\d]))*[\s:.=-]*)(${PHONE_CC}(?:[\s\-().]{0,3}\d){9}${PHONE_ENUM_NOTE}(?:\s*${PHONE_ENUM_SEP_LOOSE}${PHONE_ENUM_MEMBER}${PHONE_NOT_AMOUNT}|\s*${PHONE_ENUM_SEP_STRICT}${PHONE_ENUM_MEMBER}(?![ \t\-().]{0,3}\d)${PHONE_NOT_AMOUNT})*)(?![.:]?\d)`,
   'gi',
 );
 // Segment zaczyna się od kropki i odstępów wypełniacza („kom. 0 602 …"), inaczej okno 9 cyfr
@@ -467,6 +518,7 @@ function phoneDigitsValid(d: string): boolean {
   return national(d) || (d.startsWith('48') && national(d.slice(2))) || (d.startsWith('0048') && national(d.slice(4)));
 }
 const PHONE_ENUM_SEP = `(?:${PHONE_ENUM_SEP_LOOSE}|${PHONE_ENUM_SEP_STRICT})`;
+const RE_PHONE_ENUM_NOTE_ANY = /\([^()\d\n,;/]{1,30}\)/g;
 const RE_PHONE_ENUM_SPLIT = new RegExp(String.raw`\s*${PHONE_ENUM_SEP}\s*`, 'i');
 // Data na początku członu („Tel. 2026.10.14 9:05"): okno 9 cyfr przepuszcza kropki i myślniki, więc
 // data z cyfrą godziny wyglądałaby jak numer. Godzinę z minutami odcina prawa granica RE_PHONE_ANCHORED.
@@ -806,7 +858,8 @@ export function passPhone(ctx: RedactCtx): void {
     if (rejectPhoneNrFiller(kw, sep, str, offset)) return `${kw}${sep}${nums.replace(RE_PHONE_ANCHORED, anchored)}`;
     // „Pan/Pani" z wyrazem małą literą („Pani sprawa dostępna jest pod numerem …") to nie osoba.
     if (RE_PHONE_PERSON_HEAD_START.test(kw) && !RE_PHONE_PERSON_HEAD.test(kw)) return m;
-    const parts = nums.split(RE_PHONE_ENUM_SPLIT);
+    // Dopiski w nawiasach poza podziałem: „(dom i praca)” nie jest członem wyliczenia.
+    const parts = nums.replace(RE_PHONE_ENUM_NOTE_ANY, ' ').split(RE_PHONE_ENUM_SPLIT);
     if (!parts.every((p) => phoneDigitsValid(p.replace(/\D/g, '')))) return m;
     if (parts.some((p) => RE_PHONE_DATE_SHAPE.test(p))) return m;
     // Waluta za liczbą po „komórce" i „telefoniczne" to kwota (komórka arkusza, pozycja kosztów),

@@ -9,6 +9,7 @@ import { anchoredEvent as ev, type AnchoredEvent, maskAnchoredEvents, namedMembe
 import { escapeRe } from '../util.js';
 import { isFirstNameGenitive, isFirstNameLike } from '../dict/names.js';
 import { PERSON_MASK_SRC } from '../charset.js';
+import { PERSON_ADDR_LABEL_SRC, prisonFieldOfParty } from '../guards/institution-address.js';
 
 const LO = 'a-ząćęłńóśźż';
 const UP = 'A-ZĄĆĘŁŃÓŚŹŻ';
@@ -1815,6 +1816,28 @@ function maskRecordFields(text: string, mask: string): string {
   });
 }
 
+/**
+ * Zakład karny albo areszt jako adres strony w jej danych („Adres do korespondencji: Areszt Śledczy
+ * w Krakowie, ul. …”, „Adres do doręczeń:⏎Zakład Karny nr 1 w Strzelcach Opolskich”): pobyt osoby
+ * w zakładzie, tak jak w prozie („przebywa w Zakładzie Karnym…”). Nazwa zakładu w nagłówku albo stopce
+ * pisma (bez etykiety adresu strony) zostaje jawna. Miejscowość bywa już zakryta przebiegiem miejscowości.
+ * Urzędowa nazwa bywa też w mianowniku bez przyimka („Areszt Śledczy Warszawa-Białołęka”): miejscowość
+ * idzie wtedy pod maskę razem z nazwą, bo sama wskazuje zakład.
+ */
+const PRISON_FIELD_TOWN = `(?:${WS}(?:w|we)${WS}(?:\\[MIEJSCOWOŚĆ\\]|${TOWN_W}${TOWN_TAIL})|[ \\t]{1,4}\\[MIEJSCOWOŚĆ\\](?:-${TOWN_W})?${NLA}|${PRISON_ABBR_TOWN})?`;
+const RE_PRISON_ADDR_FIELD = new RegExp(
+  `((?:^|[\\n,;(])[ \\t]{0,8}${PERSON_ADDR_LABEL_SRC}[ \\t]{0,4}:[ \\t]{0,4}(?:\\r?\\n[ \\t]{0,8})?)(?:(?:(?:[Zz]akład|ZAKŁAD)${WS}(?:[Kk]arny|KARNY)|(?:[Aa]reszt|ARESZT)${WS}(?:[Śś]ledczy|ŚLEDCZY))${NLA}${PRISON_NO}${PRISON_FIELD_TOWN}|(?:ZK|AŚ)${NLA}${PRISON_NO}(?:${PRISON_ABBR_TOWN}|${PRISON_FIELD_TOWN}))`,
+  'gu',
+);
+function maskPrisonAddressFields(text: string, mask: string): string {
+  if (!/ZK|AŚ|karn|śledcz/iu.test(text)) return text;
+  // Tylko pole strony (prisonFieldOfParty): ta sama etykieta podpisuje też adres samego zakładu.
+  return text.replace(RE_PRISON_ADDR_FIELD, (all: string, label: string, ...rest: unknown[]) => {
+    const at = rest[rest.length - 2] as number;
+    return prisonFieldOfParty(text, at + label.search(/\p{L}/u)) ? `${label}${mask}` : all;
+  });
+}
+
 /** Dwie sąsiednie maski danych szczególnych („[…] [DANE SZCZEGÓLNE]”) to jedna wzmianka. */
 function mergeAdjacent(text: string, mask: string): string {
   const M = escapeRe(mask);
@@ -1838,6 +1861,6 @@ export function passSensitive(ctx: RedactCtx): void {
   } finally {
     currentMask = '';
   }
-  ctx.text = mergeAdjacent(maskTails(maskRecordFields(local.text, mask), mask), mask);
+  ctx.text = mergeAdjacent(maskTails(maskPrisonAddressFields(maskRecordFields(local.text, mask), mask), mask), mask);
   for (let n = countOf(ctx.text, mask) - before; n > 0; n--) ctx.bump('DANE-SZCZEGOLNE');
 }

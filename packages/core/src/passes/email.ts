@@ -51,6 +51,25 @@ export const URL_PROFILE_PATH_RULES: RegExp[] = [
   /(-my\.sharepoint\.com\/personal\/)([^/?#\s[\]]+)/gi,
   /(\bfacebook\.com\/profile\.php\?(?:[^#\s]*?&)?id=)(\d+)/gi,
 ];
+/**
+ * Segment profilu użytkownika w dowolnym serwisie („/user/akowalski”, „/users/jan.kowalski”,
+ * „/profil/anowak”, „/author/jkowalski”, „/~akowalski”): następny segment ścieżki bywa loginem.
+ * Sam segment nie wystarcza, bo pod „/user/”, „/people/” czy „/author/” stoją też kanały
+ * i strony instytucji („/user/MiastoKrakow”, „/author/ministerstwo”) i podstrony serwisu
+ * („/profile/orders”). Dlatego wywołujący maskuje tylko segment o kształcie konta osoby
+ * (isPersonalSegment: imię, nazwisko, inicjał z nazwiskiem albo uchwyt z nimi). Adresy bez
+ * takiego segmentu („/products/akowalski”) zostają. Ścieżki API i dokumentacji („/api/v2/user/
+ * endpoints”) sprawdza urlIsApiPath: tam segment za „user” to zasób, nie osoba.
+ */
+export const RE_URL_USER_SEGMENT = new RegExp(
+  String.raw`(\/(?:users?|u|profil[ea]?|profiles|uzytkownik|użytkownik|uzytkownicy|użytkownicy|members?|czlonek|członek|authors?|autor|people)\/|\/~)` +
+    String.raw`([A-Za-z0-9][A-Za-z0-9._%+-]{1,63})(?=[/?#&\s]|$)`,
+  'giu',
+);
+// Adres interfejsu programistycznego: host „api.”/„docs.”/„developer(s).” albo segment „api”, „rest”,
+// „graphql”, „swagger” czy wersji („v2”) w ścieżce.
+const RE_URL_API = /^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:api|docs|developers?|dev)\.|\/(?:api|rest|graphql|swagger|openapi|v\d{1,2})(?=[/?#]|$)/i;
+export const urlIsApiPath = (url: string): boolean => RE_URL_API.test(url);
 
 // Domena z samych cyfr przed rozszerzeniem („raport%402024.pdf") to nazwa pliku, nie adres.
 const RE_URLENC_FILE_NAME = /%40[\d.-]+\.[A-Za-z]{2,}$/;

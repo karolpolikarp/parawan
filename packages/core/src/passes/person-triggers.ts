@@ -4,15 +4,16 @@ import { COMMON_NOUN_LOOKALIKES, DIMINUTIVE_LOOKALIKES, homographBase, isCompoun
 import { CAP_WORD, NM_BOUND, NM_LO, NM_UP, PERSON_MASK_SRC, PL_LO, PL_UP, PRECEDED_BY_CAP } from '../charset.js';
 import { JSON_ESC_PUA_EOL, type RedactCtx, VI_GIVEN_SENTINEL } from '../context.js';
 import { FORM_LABEL_WORDS, isEmptyFormValue, RE_STATE_TREASURY_VALUE } from '../dict/forms.js';
-import { TABLE_HEADER_WORDS } from '../dict/headers.js';
+import { TAB_HEADER_WORDS, TABLE_GENERIC_HEADERS, TABLE_HEADER_WORDS } from '../dict/headers.js';
 import { COLLIDING_NAME_FORMS, FOREIGN_GIVEN_NAMES, isDiminutiveName, isFirstNameGenitive, isFirstNameLike, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { afterNonPersonContext, isObliqueSurnameForm, precededByAdminLabel, precededByEponym, RE_INSTITUTION_WORD, STREET_RANK } from '../guards/eponyms.js';
-import { DOT_CHAIN, dotChainKind, HOMOGRAPH_PAIR_EXCL, INITIAL_START, isHonorificP, RE_PAST_VERB_AFTER } from '../guards/person-context.js';
+import { DOT_CHAIN, dotChainKind, HOMOGRAPH_PAIR_EXCL, INITIAL_START, isHonorificP, personListItemAt, personListItems, RE_PAST_VERB_AFTER } from '../guards/person-context.js';
 import { isOfficeAdjOblique, LEGAL_ENTITY_WORDS, RE_FOLLOWED_BY_PARK, ROLE_COMPLEMENT_GEN, ROLE_HOMOGRAPH_OBLIQUE, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { RE_FOREIGN_BRAND_WORD, RE_FOREIGN_TAIL_START, RE_NON_PL_LETTER, RE_PL_OBLIQUE_ENDING, RE_SLAVIC_TAIL_START, RE_SOLO_DICT, RE_SOLO_MORPH } from '../person-patterns.js';
 import { splitWords } from '../util.js';
 import { firstNameLemmas } from './person-propagate.js';
+import { RE_FUNCTION_WORD_START } from './health.js';
 
 const isNonPersonWord = (l: string): boolean => LEGAL_ENTITY_WORDS.has(l) || NON_SURNAME_ADJ.has(l) || TITLE_WORDS.has(l) || ROLE_WORDS.has(l);
 
@@ -84,6 +85,11 @@ const RE_NAME_TRIGGER = new RegExp(
     `([ \\t:]+)(${CAP_WORD}(?:[ \\t]+${CAP_WORD})?)(?![${NM_BOUND}])`,
   'g',
 );
+/** Nazwa kolumny tabeli osobowej („Telefon”, „Stanowisko”, „Uwagi”). */
+const isColumnName = (w: string): boolean => {
+  const l = w.toLowerCase();
+  return TAB_HEADER_WORDS.has(l) || TABLE_HEADER_WORDS.has(l) || TABLE_GENERIC_HEADERS.has(l);
+};
 /** Wyzwalacze kontekstu („Pan”, „Nazwisko:”) łapią nazwiska spoza słownika („Pan Habdank-Wojewódzki”). */
 export function passPersonTrigger(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;
@@ -93,7 +99,16 @@ export function passPersonTrigger(ctx: RedactCtx): void {
       // Etykieta w wierszu tabeli TSV („Imię i nazwisko⇥Lokal⇥Telefon”): za nią stoi nagłówek sąsiedniej
       // kolumny albo wartość tylko w pierwszej komórce. Tabulator w kandydacie to granica kolumny.
       const w0 = name.split(/[ \t]/)[0].toLowerCase();
-      if (sep.includes('\t') && (FORM_LABEL_WORDS.has(w0) || TABLE_HEADER_WORDS.has(w0))) return m;
+      // Tak samo w tabeli wyrównanej spacjami („Imię i nazwisko    Telefon       Uwagi”): granicą kolumny są
+      // co najmniej dwie spacje bez dwukropka.
+      const column = sep.includes('\t') || (!sep.includes(':') && / {2}/.test(sep));
+      if (column && (FORM_LABEL_WORDS.has(w0) || TABLE_HEADER_WORDS.has(w0))) return m;
+      // Kandydat sięga przez granicę kolumny nagłówka („Stanowisko    Telefon”): tylko pierwsza komórka.
+      // Dwie spacje wewnątrz wartości pola („Bożydar  Grzęda”, wyrównanie z PDF-a) to nie granica kolumny,
+      // gdy za nimi nie stoi nazwa kolumny.
+      const gap = column ? / {2,}/.exec(name) : null;
+      if (gap && isColumnName(name.slice(gap.index + gap[0].length).split(/[ \t]/)[0]))
+        return onMatch(m.slice(0, m.length - name.length + gap.index), kw, sep, name.slice(0, gap.index), offset, str) + name.slice(gap.index);
       const tab = name.indexOf('\t');
       if (tab > 0) return onMatch(m.slice(0, m.length - name.length + tab), kw, sep, name.slice(0, tab), offset, str) + name.slice(tab);
       // wypełniacz wykazu albo szablonu („Nazwisko: Wakat”)
@@ -303,7 +318,7 @@ const RE_DOT_CHAIN_SURNAME = new RegExp(`${DOT_CHAIN}([ \\t]+)(${CAP_WORD})(?![$
 export function passPersonInitial(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;
   ctx.text = ctx.text.replace(RE_INITIAL_SURNAME, (m, w2: string, offset: number) => {
-    if (!initialAnchorsSurname(ctx, w2, offset)) return m;
+    if (!initialAnchorsSurname(ctx, w2, offset) && !(listSurnameWord(ctx, w2, offset) && personListItemAt(ctx.text, offset, offset + m.length))) return m;
     ctx.bump('IMIE');
     // „Szanowny P. Kowalski”: „P.” to „Pan”, kotwica jak inicjał, ale zostaje w tekście
     if (isHonorificP(ctx.text, offset)) return `${m.slice(0, m.length - w2.length)}${ctx.personMask(w2)}`;
@@ -319,6 +334,46 @@ export function passPersonInitial(ctx: RedactCtx): void {
     if (kind === 'keepTitle') return `${head}${mask}`;
     return `${head}${ini}.${sep}${mask}`;
   });
+  // Szyk „Nazwisko I.” jako cała pozycja listy osób („Obecni: …, Grzęda B., …”).
+  if (!/:/.test(ctx.text)) return;
+  ctx.text = ctx.text.replace(RE_SURNAME_INITIAL, (m, w1: string, offset: number) => {
+    if (!listSurnameWord(ctx, w1, offset) || !personListItemAt(ctx.text, offset, offset + m.length) || !surnameInitialListed(ctx.text, offset, w1)) return m;
+    ctx.bump('IMIE');
+    // ostatnia pozycja wiersza: kropka inicjału kończy też zdanie i zostaje, jak w innych przebiegach
+    const eol = /^[ \t]*(?:\r?\n|$)/.test(ctx.text.slice(offset + m.length, offset + m.length + 4));
+    return eol ? `${ctx.personMask(w1)}.` : ctx.personMask(w1);
+  });
+}
+// Pozycja listy „Wyraz X.” albo „Wyraz X” (oznaczenie grupy, klasy, budynku bez kropki).
+const RE_LETTER_ITEM = /^(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?)[ \t]+\p{Lu}(\.?)$/u;
+/**
+ * Pozytywny sygnał, że „Wyraz X.” na liście to nazwisko z inicjałem, a nie oznaczenie („Grupa A”,
+ * „Blok B”, „Oferta C.”): kropka po literze to za mało, bo kończy też zdanie. Lista nie może mieć pozycji
+ * z literą bez kropki ani dwa razy tego samego wyrazu („Drużyna A., Drużyna B.”), a sam wyraz musi być
+ * nazwiskiem z morfologii albo słownika. Osoba w innej pozycji tej listy nie jest sygnałem dla wyrazu
+ * („Grupa A., Kowalski J.”, „Sala A., Kowalski Jan”).
+ */
+function surnameInitialListed(t: string, offset: number, w1: string): boolean {
+  if (!isConfirmedSurname(w1)) return false;
+  const heads = new Set<string>();
+  for (const it of personListItems(t, offset)) {
+    const li = RE_LETTER_ITEM.exec(it);
+    if (!li) continue;
+    if (!li[2] || heads.has(li[1])) return false;
+    heads.add(li[1]);
+  }
+  return true;
+}
+const RE_SURNAME_INITIAL = new RegExp(`(?<![${NM_BOUND}.-])(${CAP_WORD})[ \\t]+[${PL_UP}]\\.(?![${NM_BOUND}])`, 'g');
+/**
+ * Wyraz na miejscu nazwiska w pozycji listy osób (inicjał przed nim albo po nim): wyraz z wielkiej litery,
+ * który nie jest imieniem, tytułem, zawodem, rolą, nazwą podmiotu, etykietą pola ani miejscowością.
+ */
+function listSurnameWord(ctx: RedactCtx, w: string, offset: number): boolean {
+  const l = w.toLowerCase();
+  if (!/^\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?$/u.test(w) || isFirstNameLike(w) || isNonPersonWord(l) || RE_FUNCTION_WORD_START.test(w)) return false;
+  if (TITLE_WORDS.has(l) || ROLE_WORDS.has(l) || LEGAL_ENTITY_WORDS.has(l) || FORM_LABEL_WORDS.has(l) || POLISH_CITIES.has(l) || isGeoAdjective(l)) return false;
+  return !precededByEponym(ctx.text, offset) && !afterNonPersonContext(ctx.text, offset, w);
 }
 
 // Tytuł, zawód prawniczy albo rola procesowa tuż przed nazwiskiem-homografem („dr Mróz”, „adw. Wilk

@@ -1814,3 +1814,49 @@ test('zdrowie: kontrola poprawek przeglądu v0.50.0, runda naprawy 3 (grupa bada
     expect(redactPII(want).redacted, t).toBe(want);
   }
 });
+
+// Klaster tabel (przegląd v0.50.0, 2026-12-08): kolumna rozpoznania i stopnia niepełnosprawności jak
+// w tabeli Markdown także z TAB-em, średnikiem i kolumnami wyrównanymi spacjami.
+test('zdrowie: kolumna rozpoznania i stopnia w tabeli z TAB-em, CSV i kolumnach wyrównanych', () => {
+  const cases: Array<[string, string]> = [
+    ['Nazwisko i imię\tDiagnoza\tStopień niepełnosprawności\nKowalska Ewa\tF20.0\tznaczny', 'Nazwisko i imię\tDiagnoza\tStopień niepełnosprawności\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\t[DANE O ZDROWIU]'],
+    ['Nazwisko i imię;Diagnoza;Stopień niepełnosprawności\nKowalska Ewa;F20.0;znaczny', 'Nazwisko i imię;Diagnoza;Stopień niepełnosprawności\n[IMIĘ I NAZWISKO];[DANE O ZDROWIU];[DANE O ZDROWIU]'],
+    ['Nazwisko i imię      Diagnoza     Stopień niepełnosprawności\nKowalska Ewa         F20.0        znaczny', 'Nazwisko i imię      Diagnoza     Stopień niepełnosprawności\n[IMIĘ I NAZWISKO]         [DANE O ZDROWIU]        [DANE O ZDROWIU]'],
+    ['Nazwisko i imię\tRozpoznanie\nKowalska Ewa\tschizofrenia paranoidalna', 'Nazwisko i imię\tRozpoznanie\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]'],
+    // krótki nagłówek „Stopień” albo „Orzeczenie” obok rozpoznania w wierszu: stopień też zakryty
+    ['Imię i nazwisko\tRozpoznanie\tStopień\nJan Kowalski\tschizofrenia\tznaczny\nAnna Nowak\tcukrzyca\tumiarkowany', 'Imię i nazwisko\tRozpoznanie\tStopień\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\t[DANE O ZDROWIU]\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\t[DANE O ZDROWIU]'],
+    ['Pacjent\tRozpoznanie\tOrzeczenie\nJan Kowalski\tschizofrenia\tznaczny stopień niepełnosprawności\nAnna Nowak\tdepresja\tumiarkowany stopień', 'Pacjent\tRozpoznanie\tOrzeczenie\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\t[DANE O ZDROWIU]\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\t[DANE O ZDROWIU]'],
+    ['Imię i nazwisko    Rozpoznanie         Stopień\nJan Kowalski       schizofrenia        znaczny', 'Imię i nazwisko    Rozpoznanie         Stopień\n[IMIĘ I NAZWISKO]       [DANE O ZDROWIU]        [DANE O ZDROWIU]'],
+    ['| Imię i nazwisko | Rozpoznanie | Stopień |\n|---|---|---|\n| Jan Kowalski | schizofrenia | znaczny |', '| Imię i nazwisko | Rozpoznanie | Stopień |\n|---|---|---|\n| [IMIĘ I NAZWISKO] | [DANE O ZDROWIU] | [DANE O ZDROWIU] |'],
+    // bez rozpoznania w wierszu „Stopień” to nie stopień niepełnosprawności
+    ['Imię i nazwisko\tStanowisko\tStopień\nJan Kowalski\tpolicjant\tznaczny', 'Imię i nazwisko\tStanowisko\tStopień\n[IMIĘ I NAZWISKO]\tpolicjant\tznaczny'],
+    ['Imię i nazwisko\tRozpoznanie\tStopień\nJan Kowalski\twniosek uwzględniony\tznaczny', 'Imię i nazwisko\tRozpoznanie\tStopień\n[IMIĘ I NAZWISKO]\twniosek uwzględniony\tznaczny'],
+    // maska w kolumnie nie wchodzi w sąsiednią kolumnę
+    ['Nazwisko i imię\tDiagnoza\tUwagi\nKowalska Ewa\tF20.0\tznaczny', 'Nazwisko i imię\tDiagnoza\tUwagi\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\tznaczny'],
+    // treść spoza zdrowia pod tym samym nagłówkiem zostaje
+    ['Nazwisko i imię\tDiagnoza\nKowalska Ewa\tdiagnoza potrzeb szkoleniowych', 'Nazwisko i imię\tDiagnoza\n[IMIĘ I NAZWISKO]\tdiagnoza potrzeb szkoleniowych'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Kontrola klastra tabel, runda 2: tabela kończy się na wierszu innego kształtu, a podwójna spacja
+// w prozie nie jest granicą kolumny.
+test('zdrowie: wiersz pod tabelą z TAB-em i CSV wraca do nagłówków pól; podwójna spacja w prozie', () => {
+  const cases: Array<[string, string]> = [
+    ['Imię i nazwisko\tRozpoznanie\nJan Kowalski\tcukrzyca\nLeki: sertralina 50 mg, kwetiapina 25 mg na noc', 'Imię i nazwisko\tRozpoznanie\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\nLeki: [DANE O ZDROWIU]'],
+    ['Uczestnik;Stopień niepełnosprawności;Przyczyna\nJan Kowalski;znaczny;05-R\nRozpoznanie:\nzaburzenia lękowe uogólnione, bezsenność przewlekła', 'Uczestnik;Stopień niepełnosprawności;Przyczyna\n[IMIĘ I NAZWISKO];[DANE O ZDROWIU];05-R\nRozpoznanie:\n[DANE O ZDROWIU]'],
+    ['Imię i nazwisko\tRozpoznanie\nJan Kowalski\tcukrzyca\nDiagnoza: schizofrenia paranoidalna, epizody dysocjacyjne', 'Imię i nazwisko\tRozpoznanie\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\nDiagnoza: [DANE O ZDROWIU]'],
+    ['Pan Jan Kowalski jest leczony z powodu udaru mózgu  niedokrwiennego z niedowładem prawostronnym.', 'Pan [IMIĘ I NAZWISKO] jest [DANE O ZDROWIU] z powodu [DANE O ZDROWIU].'],
+    ['Pan Jan Kowalski jest leczony z powodu astmy oskrzelowej  ciężkiej.', 'Pan [IMIĘ I NAZWISKO] jest [DANE O ZDROWIU] z powodu [DANE O ZDROWIU].'],
+    ['Pacjentka Anna Nowak leczona z powodu raka piersi  lewej, po mastektomii.', 'Pacjentka [IMIĘ I NAZWISKO] leczona z powodu [DANE O ZDROWIU], [DANE O ZDROWIU].'],
+    // w tabeli wyrównanej spacjami dalej granica kolumny
+    ['Nazwisko i imię  Diagnoza     Uwagi\nKowalska Ewa     F20.0        znaczny', 'Nazwisko i imię  Diagnoza     Uwagi\n[IMIĘ I NAZWISKO]     [DANE O ZDROWIU]        znaczny'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});

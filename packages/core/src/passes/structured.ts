@@ -490,6 +490,9 @@ const TABLE_PERSON_HEADERS = new Set<string>(
 );
 // „Imię i nazwisko ucznia", „Nazwisko i imiona kandydata": nagłówek osoby z dopełnieniem roli.
 const RE_TABLE_FULLNAME_HEAD = /^(?:imi[eę]i?nazwisko|nazwiskoi?imi(?:[eę]|ona))\p{Ll}{3,20}$/u;
+// Kolumna miejsca zamieszkania osoby („Miejsce zamieszkania”, „Adres zameldowania”, „Zamieszkały”), tak
+// jak pole formularza o tej nazwie: wartość z numerem domu to adres, bez numeru miejscowość.
+const RE_TABLE_RESIDENCE_HEAD = /^(?:(?:miejsce|adres)(?:zamieszkania|zameldowania|pobytu|zam\.?)|zamieszka(?:ły|ła|li|łe|nie)|zameldowan[aey])$/u;
 /** Rodzaj kolumny pod nagłówkiem tabeli: klucz strukturalny albo nagłówek osoby znany tylko tabeli. */
 function tableKindOf(name: string, value: string): StructKind | undefined {
   const k = structKindOf(name, value);
@@ -497,6 +500,7 @@ function tableKindOf(name: string, value: string): StructKind | undefined {
   const n = normStructKey(name);
   if (RE_TABLE_FULLNAME_HEAD.test(n)) return 'fullname';
   if (TABLE_PERSON_HEADERS.has(n)) return 'person';
+  if (RE_TABLE_RESIDENCE_HEAD.test(n)) return /\d/.test(value) ? 'addr' : 'city';
   // Nagłówek z wariantem po ukośniku („Imię i nazwisko / pseudonim”, „Data ur. / wiek”): rodzaj
   // pierwszej części, ale tylko osoby i jej identyfikatora („Adres / jednostka” bywa adresem urzędu).
   const slash = name.indexOf('/');
@@ -533,9 +537,10 @@ function tableRowPersonDatum(values: string[], kinds: (StructKind | undefined)[]
 }
 /**
  * Komórka o kształcie imienia i nazwiska spoza słowników. Wystarcza tylko w tabeli, w której inny
- * wiersz potwierdził osobę słownikiem. Inicjał z nazwiskiem przechodzi w każdej kolumnie osoby
- * (lista kandydatów z telefonem i e-mailem). Dwa albo trzy pełne wyrazy („Zych Natan”) tylko pod
- * nagłówkiem imienia i nazwiska i tylko w wierszu z daną człowieka (`personDatum`): sam kształt
+ * wiersz potwierdził osobę słownikiem, albo w wierszu z daną człowieka. Inicjał z nazwiskiem przechodzi
+ * w każdej kolumnie osoby (lista kandydatów z telefonem i e-mailem). Dwa albo trzy pełne wyrazy („Zych
+ * Natan”, w osobnej kolumnie nazwiska albo imienia też jeden) tylko pod nagłówkiem imienia
+ * i nazwiska i tylko w wierszu z daną człowieka (`personDatum`): sam kształt
  * „Wyraz Wyraz” mają też firmy („Eko Trans”), programy („Czyste Powietrze”), ulice („Armii
  * Krajowej”), wydarzenia („Dzień Otwarty”) i stanowiska („Starszy Referent”).
  */
@@ -560,7 +565,8 @@ function tableNameShapedCell(v: string, kind: StructKind | undefined, personDatu
     return plain(sur) && !POLISH_CITIES.has(sur.toLowerCase());
   }
   if (!personDatum || (kind !== 'fullname' && kind !== 'surname' && kind !== 'first')) return false;
-  if (ws.length < 2 || ws.length > 3 || POLISH_CITIES.has(t.toLowerCase())) return false;
+  // W osobnych kolumnach nazwiska i imienia („Nazwisko | Imię | PESEL”) komórka ma jeden wyraz.
+  if (ws.length < (kind === 'fullname' ? 2 : 1) || ws.length > 3 || POLISH_CITIES.has(t.toLowerCase())) return false;
   return ws.every((w) => {
     if (!RE_TABLE_NAME_WORD.test(w) || w.length < 3 || !plain(w)) return false;
     if (isFirstNameLike(w) || isConfirmedSurname(w) || functionDerivedSurname(w)) return true;
@@ -651,6 +657,60 @@ function unquoteCell(raw: string): string {
   return raw.slice(start, qb ? e - 1 : e);
 }
 
+// Tabela samych adresów: kolumny adresu, kodu pocztowego i miejscowości, bez kolumny osoby ani nazwy.
+const ADDRESS_ONLY_KINDS = new Set<StructKind>(['addr', 'postal', 'city']);
+const RE_POSTAL_CELL = /^\d{2}-\d{3}$/;
+/**
+ * Tabela samych adresów („Adres | Kod | Miejscowość”): wiersz z kodem pocztowym w kolumnie kodu to adres
+ * pocztowy, więc komórka adresu z numerem domu dostaje maskę także bez „ul.” („Wola Mała 12”), tak jak
+ * „ul. Lipowa 5/3” w wierszu obok. Kolumna nazwy („Jednostka”, „Nazwa”) wyłącza regułę, bo wtedy to
+ * wykaz siedzib. Zwraca ostatni wiersz tabeli albo `h`, gdy nic nie zmieniła.
+ */
+function maskAddressOnlyTable(
+  lines: string[],
+  h: number,
+  delim: string,
+  hc: TableCell[],
+  names: string[],
+  structMask: ReturnType<typeof structMasker>,
+): number {
+  // sam „Kod” obok adresu to kod pocztowy
+  const headKinds = names.map((n) => (normStructKey(n) === 'kod' ? 'postal' : tableKindOf(n, '')));
+  if (!headKinds.every((k) => k && ADDRESS_ONLY_KINDS.has(k)) || !headKinds.includes('addr') || !headKinds.includes('postal')) return h;
+  const aligned = delim === '  ';
+  let r = h + (delim === '|' && (RE_MD_RULE.test(lines[h + 1]) || isGridRule(lines[h + 1])) ? 2 : 1);
+  let changed = false;
+  for (; r < lines.length && lines[r].trim(); r++) {
+    const line = lines[r];
+    let cells: TableCell[] | null;
+    if (aligned) {
+      const row = alignedRowCells(line, hc);
+      if (!row) break;
+      if (row.skip) continue;
+      cells = row.cells;
+    } else cells = splitTableRow(line, delim);
+    if (!cells || cells.length !== hc.length) break;
+    const values = cells.map((c) => unquoteCell(line.slice(c.start, c.end)));
+    if (!values.some((v, i) => headKinds[i] === 'postal' && RE_POSTAL_CELL.test(v.trim()))) continue;
+    let out = '';
+    let last = 0;
+    cells.forEach((c, i) => {
+      const v = values[i];
+      if (headKinds[i] !== 'addr' || !/\d/.test(v) || RE_ADDR_WITH_POSTAL.test(v)) return;
+      const mask = structMask('addr', v);
+      if (mask === null) return;
+      const at = c.start + line.slice(c.start, c.end).indexOf(v);
+      out += line.slice(last, at) + mask;
+      last = at + v.length;
+    });
+    if (last) {
+      lines[r] = out + line.slice(last);
+      changed = true;
+    }
+  }
+  return changed ? r - 1 : h;
+}
+
 export function passDelimitedTable(ctx: RedactCtx): void {
   const t = ctx.text;
   if (!/[;,\t|]|\S {2,}\S/.test(t)) return;
@@ -670,7 +730,14 @@ export function passDelimitedTable(ctx: RedactCtx): void {
     if (!names.every((n) => RE_TABLE_HEADER_CELL.test(n) && n.split(' ').length <= 4)) continue;
     const headKinds = names.map((n) => tableKindOf(n, ''));
     const roleGateOnly = !headKinds.some((k) => TABLE_GATE_KINDS.has(k as StructKind));
-    if (roleGateOnly && !headKinds.some((k, i) => k === 'person' && TABLE_PERSON_HEADERS.has(normStructKey(names[i])))) continue;
+    if (roleGateOnly && !headKinds.some((k, i) => k === 'person' && TABLE_PERSON_HEADERS.has(normStructKey(names[i])))) {
+      const end = maskAddressOnlyTable(lines, h, delim, hc, names, structMask);
+      if (end > h) {
+        changed = true;
+        h = end;
+      }
+      continue;
+    }
     // Sama kolumna imienia bez innej danej osoby („Imię;Data imienin") to kalendarz albo statystyka
     // imion, w której przedmiotem jest nazwa.
     if (headKinds.every((k) => !k || k === 'first' || k === 'city')) continue;
@@ -729,12 +796,15 @@ export function passDelimitedTable(ctx: RedactCtx): void {
     }
     // Osoba spoza słowników („Zych Natan”) wystarcza w tabeli, w której inny wiersz ma osobę ze
     // słownika, jeśli każda jej komórka ma kształt imienia i nazwiska.
+    // Wiersz z daną, którą ma tylko człowiek (PESEL z sumą, data urodzenia, dowód z sumą), sam potwierdza
+    // osobę w kolumnach imienia i nazwiska, także gdy żaden wiersz tabeli nie ma imienia ze słownika
+    // („Grzęda | Bożydar | 85010112345”).
     const tableConfirmed = rows.some((row) => row.personOk);
     for (const { r: ri, cells, texts, values, kinds, personOk: dictOk, datum: rowDatum } of rows) {
       const line = lines[ri];
       const personCells = values.flatMap((v, i) => (tablePersonCell(kinds[i]) && v.trim() && !isEmptyFormValue(v.trim()) ? [i] : []));
-      const datum = tableConfirmed && !dictOk && rowDatum;
-      const personOk = dictOk || (tableConfirmed && personCells.length > 0 && personCells.every((i) => tableNameShapedCell(values[i], kinds[i], datum)));
+      const datum = !dictOk && rowDatum;
+      const personOk = dictOk || ((tableConfirmed || datum) && personCells.length > 0 && personCells.every((i) => tableNameShapedCell(values[i], kinds[i], datum)));
       // Tabela, którą otworzył tylko nagłówek roli („Najemca;Lokal;Telefon”): wiersz bez osoby to
       // podmiot, a jego telefon, NIP i adres należą do niego.
       if (roleGateOnly && !personOk) continue;
