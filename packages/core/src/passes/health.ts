@@ -22,6 +22,7 @@ import { type Edit, LiteralIndex, literalsPresent, NearMatcher, nearSearchable, 
 import { sentenceStartsOf, updateSentenceStarts } from '../sentence-starts.js';
 import { isConfirmedSurname, looksLikeSurname } from '../surnames.js';
 import { escapeRe } from '../util.js';
+import { PERSON_MASK_SRC } from '../charset.js';
 
 /*
  * Pamięć podręczna wyników czystych funkcji tekstu. Kotwice przy każdym trafieniu sprawdzają te same
@@ -418,6 +419,56 @@ const namePairAt = memo(function namePairAt(s: string): number {
   }
   return obliqueNamed(s)[0]?.[0] ?? -1;
 });
+/**
+ * Konkretna osoba wskazana w zdaniu ze statystyką („12 przypadków gruźlicy, w tym u Pana Nowaka”, „58 kart,
+ * jedną z nich dla rodziny Pani Lis”, „z 45 uczniów choruje tylko Kamil Nowak”): liczebnik nie czyni wtedy
+ * zdania statystyką bez osoby. Po znaku wyboru mogą stać przyimek, „rodziny” i jeden wyraz roli
+ * („w tym u sołtysa Jana Nowaka”), a dalej osoba z tytułem, maska osoby albo para „imię nazwisko”.
+ */
+const RE_MEMBER_MARK = nl(
+  `(?:[Ww]${SP}tym|[Jj]edn(?:a|ą|ego|ej|emu|o)${SP}z${SP}(?:nich|nas)|m\\.${SP0}in\\.|[Mm]iędzy${SP}innymi|[Ww]śród${SP}nich|[Tt]ylko|[Jj]edynie)${SP}(?:(?:u|wobec|dla|przy|od|do)${SP})?(?:(?:rodzin(?:y|ie|ą)|[${LO}]{4,})${SP}){0,2}(?:(?:u|wobec|dla|przy|od|do)${SP})?`,
+  'g',
+);
+/** Między przecinkiem a znakiem wyboru tylko spójnik („, a w tym”, „, oraz m.in.”). */
+const RE_MEMBER_JOIN = /^[ \t–-]*(?:(?:a|i|oraz|przy[ \t]+czym)[ \t]+)?$/iu;
+/** Sprawca po znaku wyboru („w tym zgłoszonych przez”, „w tym przez Pana X zgłoszono”). */
+const RE_MEMBER_BY = nb(`przez${NLA}`, 'i');
+/** Czasownik zgłoszenia, rejestracji albo opracowania w członie: osoba za nim to autor, nie chory. */
+const RE_MEMBER_AGENT_VERB = nb(
+  `(?:zgłasza|zgłosi|zgłoszon|zgłoszeni|rejestrowa|zarejestrowa|raportowa|zaraportowa|przygotowa|opracowa|sporządzi|sporządza|zebra|zbiera|zestawi|prowadzi(?:ł|ła|li)?${NLA}|leczy(?:ł|ła)?${NLA}(?!${SP}się))`,
+  'i',
+);
+/** Przyimek osoby, której dotyczy zdarzenie („w tym u”, „wobec”, „dla rodziny”). */
+const RE_MEMBER_PATIENT_PREP = nb(`(?:u|wobec|dla|przy)${NLA}`, 'i');
+const RE_MEMBER_PERSON = new RegExp(`^(?:(?:Pan(?:a|u|em|i|ią)?|Państw(?:a|u))${SP}[${UP}]|${PERSON_MASK_SRC})`);
+const RE_MEMBER_PAIR = new RegExp(`^([${UP}][${LO}]{2,})${SP}[${UP}][${LO}]{2,}`);
+export function namedMember(sentence: string): boolean {
+  RE_MEMBER_MARK.lastIndex = 0;
+  for (let m = RE_MEMBER_MARK.exec(sentence); m; m = RE_MEMBER_MARK.exec(sentence)) {
+    // znak wyboru w tym samym członie co fraza albo zaraz po przecinku („, w tym u X”); nowy człon z własnym
+    // orzeczeniem („, dane zebrał jedynie Pan X”, „, zestawienie przygotowała m.in. Pani Y”) mówi o autorze
+    const between = sentence.slice(0, m.index);
+    const cut = Math.max(between.lastIndexOf(','), between.lastIndexOf(';'), between.lastIndexOf(' – '), between.lastIndexOf(' - '));
+    if (cut >= 0 && !RE_MEMBER_JOIN.test(between.slice(cut + 1))) {
+      if (m[0].length === 0) RE_MEMBER_MARK.lastIndex++;
+      continue;
+    }
+    // sprawca czynności, a nie członek grupy: „przez” („w tym zgłoszonych przez Pana X”) albo czasownik
+    // zgłoszenia lub opracowania bez przyimka osoby chorej („przypadki zgłaszał tylko lekarz X”)
+    const clause = sentence.slice(cut + 1, m.index + m[0].length);
+    if (mtest(RE_MEMBER_BY, m[0]) || (mtest(RE_MEMBER_AGENT_VERB, clause) && !mtest(RE_MEMBER_PATIENT_PREP, m[0]))) {
+      if (m[0].length === 0) RE_MEMBER_MARK.lastIndex++;
+      continue;
+    }
+    const rest = sentence.slice(m.index + m[0].length, m.index + m[0].length + 60);
+    if (RE_MEMBER_PERSON.test(rest) || namePairAt(rest) === 0) return true;
+    // para w przypadku zależnym („u sołtysa Jana Nowaka”): imię ze słownika w dowolnym przypadku
+    const pair = RE_MEMBER_PAIR.exec(rest);
+    if (pair && (isFirstNameGenitive(pair[1]) || isFirstNameLike(pair[1]))) return true;
+    if (m[0].length === 0) RE_MEMBER_MARK.lastIndex++;
+  }
+  return false;
+}
 /**
  * Imię w przypadku zależnym jako przedziały [a, b): z nazwiskiem („Krystyny Pawlik”, „Grażynę Szczepaniak”),
  * po „u” („U Zosi stwierdzono”), w środku zdania („orzeczenie Kacpra”, „opiekuje się Jankiem”) i przed
@@ -2375,6 +2426,13 @@ const EVENTS: HealthEvent[] = [
     `(?:${capAlt('wyraził|wyraziła|wyraża')}|nie${WS}wyraża)${WS}zgod[yę]${WS}na${WS}(?:leczenie|terapię|hospitalizację)(?:${WS}(?:odwykowe|odwykową|psychiatryczne|szpitalne|w${WS}trybie${WS}dobrowolnym))?`,
     { self: true, subject: true, reject: organConsent },
   ),
+  // organ w podmiocie (podmiot nie jest człowiekiem) z osobą w dopełnieniu („Zarząd NFZ wyraził zgodę na
+  // leczenie za granicą Pani Ewy Lis”): zgoda dotyczy leczenia tej osoby
+  ev(`(?:${capAlt('wyraził|wyraziła|wyraża')}|nie${WS}wyraża)${WS}zgod[yę]${WS}na${WS}(?:leczenie|terapię|hospitalizację)(?:${WS}(?:odwykowe|odwykową|psychiatryczne|szpitalne|w${WS}trybie${WS}dobrowolnym))?`, {
+    self: true,
+    reject: (w, o, m) => !personLater(clauseRest(ahead(w, o + m.length, 200))),
+    accept: (_s, w, o, m) => personLater(clauseRest(ahead(w, o + m.length, 200))),
+  }),
   // zalecenie lekarza dla osoby („dr Kasprzak zalecił unikanie dźwigania, długiej jazdy samochodem i pracy
   // w pozycji wymuszonej”): ograniczenie czynności do końca członu, bez zdania dopowiedzenia („, co…”,
   // „, który…”) i przyczyny („z powodu sinic”); zalecenie kierownika zostaje. Adresat („mi”, „pacjentowi”,
@@ -2592,7 +2650,9 @@ function eventAnchor(text: string, starts: number[], from: number, to: number, m
   const s0 = Math.max(starts[sentenceIndex(starts, from)], from - SPAN);
   const f = from - s0;
   const t = to - s0;
-  if (isGenericRule(sentence) || populationSubject(text, starts, from) || populationAfter(text, to) || mtest(RE_QUESTION, sentence)) return false;
+  // osoba wskazana za frazą w statystyce („…, w tym wobec rodziny Pani Lis”): fakt o niej mimo liczebnika
+  const member = namedMember(sentence.slice(f));
+  if (isGenericRule(sentence) || (!member && (populationSubject(text, starts, from) || populationAfter(text, to))) || mtest(RE_QUESTION, sentence)) return false;
   if (mtest(RE_GENERIC_RULE, sentence) && !mtest(RE_PERSON_CS, sentence) && namePairAt(sentence) < 0 && !mtest(RE_POSSESSIVE, sentence)) return false;
   const after = sentence.slice(t);
   const named = namedAt(text, from, sentence);
@@ -2614,7 +2674,8 @@ function eventAnchor(text: string, starts: number[], from: number, to: number, m
   const concrete = named.length > 0 || (lead !== undefined && isLeadName(lead));
   const sentenceRule = concrete ? rule(ca, cb) : rule(0, sentence.length);
   if (!sentenceRule && (antecedentPerson(sentence, named, sa) || (sa > 0 && mainSubjectPerson(text, starts, from, to, sentence, sa)))) return true;
-  if (sentenceRule || mtest(RE_STATS, sentence) || mtest(RE_IF, sentenceHead(text, starts, from))) return false;
+  if (sentenceRule || (!member && mtest(RE_STATS, sentence)) || mtest(RE_IF, sentenceHead(text, starts, from))) return false;
+  if (member) return true;
   const { head, clause, tail } = clauseAt(sentence, f, t);
   if (mtest(RE_PLURAL_VERB, head) || mtest(RE_PLURAL_VERB, tail)) return false;
   // Słowo reguły w członie z frazą („może zostać skierowana na leczenie”) wygrywa nawet z czasownikiem osoby.
@@ -4752,7 +4813,10 @@ function diseaseAnchor(text: string, starts: number[], from: number, to: number,
   if (generalDx(text, starts, from, from, to)) return false;
   if (medicalAnchored(text, starts, from, to, mask)) return true;
   const sentence = sentenceAt(text, starts, from, to);
-  if (isGenericRule(sentence) || populationSubject(text, starts, from)) return false;
+  if (isGenericRule(sentence)) return false;
+  // statystyka z osobą wskazaną za chorobą („12 przypadków gruźlicy, w tym u Pana Nowaka”, „choruje tylko Kamil Nowak”)
+  if (namedMember(text.slice(from, Math.min(text.length, to + 120)).split(/[!?\n]|\.(?=[ \t]+[A-ZĄĆĘŁŃÓŚŹŻ])/)[0])) return true;
+  if (populationSubject(text, starts, from)) return false;
   // choroba jako temat („artykuł o nadciśnieniu”, „referat o chorobie Alzheimera”, „szczepienia na COVID-19”)
   const head = lookBack(text, from, 70);
   if ((topicBefore(text, from, text.slice(from, to)) || mtest(RE_DX_TOPIC, head)) && !mtest(RE_OWNER_AFTER, text.slice(to, to + 40))) return false;
@@ -5140,8 +5204,10 @@ function generalDx(text: string, starts: number[], at: number, a: number, b: num
   const s0 = Math.max(starts[si], at - SPAN);
   const sEnd = Math.min(si + 1 < starts.length ? starts[si + 1] : text.length, b + SPAN);
   const sentence = text.slice(s0, sEnd);
-  if (mtest(RE_STATS, sentence) || mtest(RE_DX_COUNT_BEFORE, lookBack(text, a, 40))) return true;
-  if (populationSubject(text, starts, at) || mtest(RE_DX_GROUP_BEFORE, text.slice(Math.max(s0, at - 60), at))) return true;
+  // osoba wskazana za frazą w statystyce („…, w tym u Pana Nowaka”) to fakt o niej mimo liczebnika
+  const member = namedMember(text.slice(a, sEnd));
+  if (!member && (mtest(RE_STATS, sentence) || mtest(RE_DX_COUNT_BEFORE, lookBack(text, a, 40)))) return true;
+  if ((!member && populationSubject(text, starts, at)) || mtest(RE_DX_GROUP_BEFORE, text.slice(Math.max(s0, at - 60), at))) return true;
   if (roleRule(text, s0, sEnd, a, b, sentence)) return true;
   // człon z kotwicą: od ostatniej granicy przed kotwicą; spójnik po przecinku („Uczeń, u którego”) należy do członu
   const { clause, cond, caseOf, rel } = dxClause(text.slice(s0, at));

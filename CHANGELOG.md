@@ -161,6 +161,45 @@ Pilność: średnia
   wzorców z odstępami wokół opcjonalnego znaku („PESEL :”, „gmina:”), z których dwa rosły
   z sześcianem długości (8000 spacji po „gmina”: ok. 60 s dla samego wzorca). Wynik anonimizacji bez
   zmian, a testy pilnują, żeby takie wzorce nie wróciły.
+- **Osoba wskazana w statystyce jest zakryta.** „W 2024 r. odnotowano 12 przypadków gruźlicy, w tym
+  u Pana Jana Nowaka”, „na cukrzycę choruje tylko Kamil Nowak”, „w 45 przypadkach założono Niebieską
+  Kartę, w tym wobec rodziny Pani Anny Nowak” i „Sąd ograniczył władzę rodzicielską w 12 sprawach,
+  w tym Pani Annie Nowak” dostają znacznik mimo liczby w zdaniu. Sama statystyka zostaje jawna, także
+  gdy osoba to autor albo zgłaszający („…, dane zebrał jedynie Pan X”, „w tym zgłoszonych przez Pana X”,
+  „przypadki zgłaszał tylko lekarz X”).
+- **Pobyt w zakładzie i placówce wskazany odwołaniem.** „Komisja odwiedziła Zakład Karny w Rawiczu,
+  w którym przebywa Pan X”, „w którym Pan X przebywa od marca”, „w którym osadzony jest Pan X”, „do
+  którego trafił Pan X”, „gdzie od marca przebywa”, „przebywa w tym domu dziecka”, „w którym sam
+  przebywał” (hostel dla osób doznających przemocy) zakrywają nazwę miejsca. Wizyta, kontrola i praca
+  w zdaniu względnym („w którym przebywał z wizytą wiceminister X”, „gdzie przebywał Pan X w ramach
+  kontroli NIK”, „do którego skierowano Pana X do pracy”, „w którym przebywała Komisja Sejmowa”)
+  zostawiają nazwę jawną. Samo „była w tym domu
+  dziecka” bez znaku pobytu („na wycieczce”, „z wizytą”) zostaje jawne. Tak samo „osadzony od
+  2022 r.” w apozycji, „jest tam osadzony”, „sam jest w nim tymczasowo aresztowany”, „odbywa tam
+  karę”, „był notowany przez Policję”, „został warunkowo przedterminowo zwolniony” (też przed „z dniem
+  5 maja”, „z końcem marca”, „z uwagi na…”), z wymiarem kary i zakładem pod
+  tą samą maską („z odbycia reszty kary 3 lat pozbawienia wolności”, „z Zakładu Karnego w Wołowie”,
+  „z aresztu śledczego”, „z jednostki penitencjarnej”); samo „warunkowo zwolniony” tylko z karą albo przy
+  zakładzie karnym; „warunkowo zwolniony z opłaty”, „z kary umownej”, „przedterminowo zwolniony ze służby
+  wojskowej” i „z pracy” zostają jawne), Niebieska Karta
+  w zdaniu przeciwstawnym („nie została założona wobec X, ale została założona wobec jego żony”),
+  formularz „Niebieska Karta – A” przed czasownikiem i funkcja w jednostce związku zawodowego
+  w apozycji („przewodniczący komisji zakładowej”, „zarządu oddziału związku”; „prezes zarządu spółki”
+  i „członek zarządu oddziału spółki” zostają jawne, tak samo „członek zarządu oddziału w Gdańsku” bez
+  związku po jednostce, bo związek wcześniej w zdaniu bywa tylko stroną rozmów).
+  Przepis („Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie”) zostaje jawny,
+  ale tylko bez osoby w zdaniu („Sąd przewiduje warunkowe przedterminowe zwolnienie Pana X” jest zakryte).
+- **Zgoda organu na leczenie wskazanej osoby zakryta.** „Zarząd NFZ wyraził zgodę na leczenie za
+  granicą Pani Ewy Lis” dostaje `[DANE O ZDROWIU]`; zgoda na leczenie grupy zostaje jawna.
+- **Rubryka z objaśnieniem nie jest imieniem.** „Imię ojca      Nieustalone”, „Imię ojca      Zgodnie
+  z dowodem” i tabela „Rubryka / Objaśnienie” nie dostają znacznika osoby; imiona („Zenon”, „Zenon
+  i Jadwiga”, „zenon”, „anna gzyl” małą literą, „Zenon s. Jana”) dalej są zakrywane.
+- **Skrzynka imienna w gov.pl zakryta.** „kuba@uw.gov.pl”, „wiesiek@sr.gov.pl” i „ak2@uw.gov.pl”
+  dostają `[EMAIL]`. Skrzynki komórek urzędu w gov.pl („media@”, „dziennik.podawczy@”, „wzp@”)
+  zostają jawne.
+- **Twarda spacja i końce wierszy Windows nie zmieniają wyniku.** Tekst z NBSP (U+00A0, U+202F,
+  U+2007, np. z Worda) i z CRLF jest anonimizowany tak samo jak ze zwykłą spacją, a te znaki zostają
+  w wyniku na swoich miejscach, także przy własnych maskach.
 
 ## v0.50.0 — 2026-11-30
 

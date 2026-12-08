@@ -2,7 +2,7 @@
 // i rachunek bankowy urzędu do wpłat. To dane podmiotu, które urzędnik przepisuje do odpowiedzi,
 // więc zostają jawne. Kotwice są wąskie: numer albo adres, który może należeć do osoby (komórka,
 // imienny e-mail, telefon tuż przy nazwisku, rachunek strony), dalej idzie pod maskę.
-import { isFirstNameGenitive, isFirstNameLike, POLISH_FIRST_NAMES } from '../dict/names.js';
+import { isDiminutiveName, isFirstNameGenitive, isFirstNameLike, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { foldAscii, isAsciiSurnameShaped, surnameBase } from '../surnames.js';
 import { MASK } from '../types.js';
 import { institutionNameLevel, institutionPostalAt, institutionStreetAt, type PersonProbe, STREET_SRC } from './institution-address.js';
@@ -345,7 +345,7 @@ const asciiFirstName = (p: string): boolean => {
   return asciiFirstNames.has(p);
 };
 const nameToken = (p: string): boolean =>
-  p.length >= 3 && (asciiFirstName(p) || isFirstNameGenitive(p) || isFirstNameLike(p) || !!surnameBase(p) || isAsciiSurnameShaped(p, true));
+  p.length >= 3 && (asciiFirstName(p) || isDiminutiveName(p) || isFirstNameGenitive(p) || isFirstNameLike(p) || !!surnameBase(p) || isAsciiSurnameShaped(p, true));
 /** Imię sklejone z nazwiskiem albo nazwisko z imieniem w jednym członie („annanowak”,
  *  „lukaszkaminski”, „nowakanna”). Nazwisko tylko ze słownika: sama końcówka po imieniu dawałaby
  *  nazwy miejscowości („janowski” to i tak nazwisko, ale „Janowiec” czy „Adamów” nie). */
@@ -447,7 +447,10 @@ export function institutionEmailAt(t: string, offset: number, m: string, probe?:
     if (FREE_MAIL_DOMAINS.has(domain)) return false;
     const unit = unitLocal(t, local) || functionTitleLocal(local);
     if ((!unit && personLikeLocal(t, offset, local)) || documentPersonLocal(t, local)) return false;
-    if (domain.endsWith('.gov.pl')) return true;
+    // Domena gov.pl wystarcza, chyba że część lokalna przypomina osobę: imię, zdrobnienie albo nazwisko
+    // ze słownika lub po kształcie (personLikeLocal wyżej, „kuba@”), inicjały z cyfrą („ak2@”). Skrzynki
+    // komórek spoza list („media@”, „paszporty@”, „wzp@”) zostają jawne jak dotąd.
+    if (domain.endsWith('.gov.pl') && (unit || functionWordLocal(local) || placeLocal(t, offset, local) || !initialsDigitLocal(local))) return true;
     const personal = personalDomainParts(domain);
     if (personal.length && !placeInContext(t, offset, personal)) return false;
     if (unit && documentAcronymDomain(t, domain)) return true;
@@ -500,6 +503,14 @@ function institutionDisplayName(name: string, probe?: PersonProbe): boolean {
     .some((w, i) => i > 0 && (POLISH_FIRST_NAMES.has(w.toLowerCase()) || !!surnameBase(w) || isAsciiSurnameShaped(foldAscii(w.toLowerCase()), true)));
 }
 
+/** Dwie litery inicjałów z numerem („ak2@”, „jn01@”): skrzynka pracownika, a nie komórki. */
+const initialsDigitLocal = (local: string): boolean => /^[a-z]{2}[._-]?\d{1,3}$/u.test(deburr(local.toLowerCase()));
+/** Czy człon części lokalnej to miejscowość urzędu z pisma („zk_rawicz” przy „63-900 Rawicz”)? */
+function placeLocal(t: string, offset: number, local: string): boolean {
+  return deburr(local.toLowerCase())
+    .split(/[._\-\d]+/u)
+    .some((w) => w.length >= 3 && (placeInContext(t, offset, [w]) || placeInContext(t, offset, [w], true)));
+}
 /** Czy część lokalna skrzynki może należeć do osoby: człon to imię albo nazwisko (ze słownika, po
  *  kształcie albo sklejone), inicjał przy członie („a.nowak”, „p.sek”), inicjał sklejony z nazwiskiem
  *  („jnowak”), krótki wyraz o budowie jednej sylaby jak nazwisko („kos”, „lis”) albo dwie litery bez

@@ -1219,3 +1219,164 @@ test('Audyt r2: nowe wzorce danych szczególnych mają czas liniowy', () => {
     expect(t4 / t1, shape(10).slice(0, 40)).toBeLessThan(6);
   }
 }, LIMIT_TESTU_CZASU);
+
+// Przegląd poprawek v0.50.0 (2026-12-08): pobyt w zakładzie lub placówce z odwołaniem „w którym”, „gdzie”, „w tym domu dziecka”,
+// osadzony w apozycji i po łączniku, odbywanie kary „tam”, notowany przez Policję, warunkowe przedterminowe zwolnienie,
+// Niebieska Karta w zdaniu przeciwstawnym i w formularzu przed czasownikiem, osoba wskazana w statystyce („w tym Pani X”)
+// oraz wizyty służbowe w zakładzie karnym spoza znaczników wizyty (zakryte jak w HEAD, kompromis na rzecz wycieku).
+test('dane szczególne: poprawki po przeglądzie v0.50.0 (pobyt, osadzony, NK, statystyka z osobą, wizyty służbowe)', () => {
+  const cases: Array<[string, string]> = [
+    ["W 2024 r. w 45 przypadkach założono Niebieską Kartę, w tym wobec rodziny Pani Anny Nowak.", "W 2024 r. w 45 przypadkach [DANE SZCZEGÓLNE], w tym wobec rodziny Pani [IMIĘ I NAZWISKO]."], // R1
+    ["Sąd ograniczył władzę rodzicielską w 12 sprawach, w tym Pani Annie Nowak.", "Sąd [DANE SZCZEGÓLNE] w 12 sprawach, w tym Pani [IMIĘ I NAZWISKO]."], // R1
+    ["W 2024 r. 14 osób było osadzonych w areszcie.", "W 2024 r. 14 osób było osadzonych w areszcie."], // R1
+    ["Komisja odwiedziła Zakład Karny w Rawiczu, w którym przebywa Pan Tomasz Wrona.", "Komisja odwiedziła [DANE SZCZEGÓLNE], w którym przebywa Pan [IMIĘ I NAZWISKO]."], // R3
+    ["Delegacja wójta była w Areszcie Śledczym w Poznaniu, gdzie od marca przebywa Pan Adam Lis.", "Delegacja wójta była w [DANE SZCZEGÓLNE], gdzie od marca przebywa Pan [IMIĘ I NAZWISKO]."], // R3
+    ["Zastępca Dyrektora Okręgowego Służby Więziennej był w Areszcie Śledczym w Poznaniu, gdzie przebywa jego syn.", "Zastępca Dyrektora Okręgowego Służby Więziennej był w [DANE SZCZEGÓLNE], gdzie przebywa jego syn."], // R3
+    ["Delegacja Rady Gminy odwiedziła Dom Dziecka w Kole, w którym przebywa wnuk radnej Ewy Lis.", "Delegacja Rady Gminy odwiedziła [DANE SZCZEGÓLNE], w którym przebywa wnuk radnej [IMIĘ I NAZWISKO]."], // R3
+    ["Ośrodek dla ofiar przemocy, w którym od stycznia przebywa Pani Anna Mazur, mieści się przy ul. Lipowej.", "[DANE SZCZEGÓLNE], w którym od stycznia przebywa Pani [IMIĘ I NAZWISKO], mieści się przy ul. Lipowej."], // R3
+    ["Poseł Jan Kowalski był w Zakładzie Karnym we Wronkach z wizytą u brata Adama Kowalskiego, który odbywa tam karę.", "Poseł [IMIĘ I NAZWISKO] był w Zakładzie Karnym we Wronkach z wizytą u brata [IMIĘ I NAZWISKO], który [DANE SZCZEGÓLNE]."], // R4
+    ["Kurator był w zakładzie karnym w sprawie podopiecznego Jana Nowaka, osadzonego od 2022 r.", "Kurator był w zakładzie karnym w sprawie podopiecznego [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] od 2022 r."], // R4
+    ["Kurator rozmawiał z podopiecznym Janem Nowakiem, osadzonym od 2022 r.", "Kurator rozmawiał z podopiecznym [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] od 2022 r."], // R4
+    ["Poseł Jan Nowak był w Zakładzie Karnym w Rawiczu w ramach kontroli; w latach 2010–2012 odbywał tam karę.", "Poseł [IMIĘ I NAZWISKO] był w Zakładzie Karnym w Rawiczu w ramach kontroli; w latach 2010–2012 [DANE SZCZEGÓLNE]."], // R5
+    ["Wójt Jan Nowak był w Areszcie Śledczym w Krakowie z okazji świąt, a od 3 maja sam jest w nim tymczasowo aresztowany.", "Wójt [IMIĘ I NAZWISKO] był [DANE SZCZEGÓLNE] z okazji świąt, a od 3 maja sam jest [DANE SZCZEGÓLNE]."], // R5
+    ["Pani Anna Nowak była w Zakładzie Karnym w Rawiczu w sprawie podopiecznego, a jej mąż Jan Nowak jest tam osadzony.", "Pani [IMIĘ I NAZWISKO] była [DANE SZCZEGÓLNE] w sprawie podopiecznego, a jej mąż [IMIĘ I NAZWISKO] jest [DANE SZCZEGÓLNE]."], // R5
+    ["Pan Jan Nowak jest tymczasowo aresztowany od 3 maja.", "Pan [IMIĘ I NAZWISKO] jest [DANE SZCZEGÓLNE] od 3 maja."], // R5
+    ["Pan Jan Nowak był w nim osadzony w latach 2010–2012.", "Pan [IMIĘ I NAZWISKO] był [DANE SZCZEGÓLNE] w latach 2010–2012."], // R5
+    ["Pan Adam Lis pracuje w hostelu dla osób doznających przemocy, w którym sam przebywał w 2023 r.", "Pan [IMIĘ I NAZWISKO] pracuje w [DANE SZCZEGÓLNE], w którym sam przebywał w 2023 r."], // R6
+    ["Pani Ewa Mazur pracuje w Domu Dziecka nr 2 jako wychowawczyni, a jej córka Zuzanna przebywa w tym domu dziecka od 2023 r.", "Pani [IMIĘ I NAZWISKO] pracuje w Domu Dziecka nr 2 jako wychowawczyni, a jej córka [IMIĘ I NAZWISKO] przebywa [DANE SZCZEGÓLNE] od 2023 r."], // R6
+    ["Pani Ewa Mazur pracuje jako psycholog w ośrodku dla ofiar przemocy, w którym od stycznia przebywa jej siostra Anna Mazur.", "Pani [IMIĘ I NAZWISKO] pracuje jako psycholog w [DANE SZCZEGÓLNE], w którym od stycznia przebywa jej siostra [IMIĘ I NAZWISKO]."], // R6
+    ["Jej córka Zuzanna Mazur przebywa w tym domu dziecka od 2023 r.", "Jej córka [IMIĘ I NAZWISKO] przebywa [DANE SZCZEGÓLNE] od 2023 r."], // R6
+    ["Niebieska Karta nie została założona wobec Pana Kowalskiego, ale została założona wobec jego żony Ewy Kowalskiej.", "Niebieska Karta nie została założona wobec Pana [IMIĘ I NAZWISKO], ale [DANE SZCZEGÓLNE] wobec jego żony [IMIĘ I NAZWISKO]."], // R7
+    ["Procedura „Niebieskie Karty” nie została wszczęta wobec Pani Ewy Lis, ale toczy się wobec jej córki Anny Lis.", "Procedura „Niebieskie Karty” nie została wszczęta wobec Pani [IMIĘ I NAZWISKO], ale [DANE SZCZEGÓLNE] wobec jej córki [IMIĘ I NAZWISKO]."], // R7
+    ["Formularz „Niebieska Karta – A” został wypełniony wobec Pana Jana Nowaka.", "[DANE SZCZEGÓLNE] został wypełniony wobec Pana [IMIĘ I NAZWISKO]."], // R8
+    ["Formularz „Niebieska Karta – A” wypełniono 12 marca wobec Pana Jana Nowaka.", "[DANE SZCZEGÓLNE] wypełniono 12 marca wobec Pana [IMIĘ I NAZWISKO]."], // R8
+    ["Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie; Pan Jan Nowak został warunkowo przedterminowo zwolniony w maju 2024 r.", "Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie; Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] w maju 2024 r."], // R9
+    ["Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbycia reszty kary w maju 2024 r.", "Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] w maju 2024 r."], // R9
+    ["Pan Jan Nowak jest notowany przez Policję.", "Pan [IMIĘ I NAZWISKO] jest [DANE SZCZEGÓLNE]."], // R9
+    ["Pan Jan Nowak był notowany przez Policję.", "Pan [IMIĘ I NAZWISKO] był [DANE SZCZEGÓLNE]."], // R9
+    ["Pan Jan Nowak 58 razy był notowany przez Policję.", "Pan [IMIĘ I NAZWISKO] 58 razy był [DANE SZCZEGÓLNE]."], // R9
+    ["Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie.", "Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie."], // R9
+    ["Art. 77 Kodeksu karnego przewiduje warunkowe przedterminowe zwolnienie.", "Art. 77 Kodeksu karnego przewiduje warunkowe przedterminowe zwolnienie."], // R9: przepis w podmiocie, bez osoby
+    ["Sąd Penitencjarny przewiduje warunkowe przedterminowe zwolnienie Pana Jana Nowaka z dniem 5 maja.", "Sąd Penitencjarny przewiduje [DANE SZCZEGÓLNE] Pana [IMIĘ I NAZWISKO] z dniem 5 maja."], // R9: sąd, nie przepis
+    ["Postanowienie Sądu przewiduje warunkowe przedterminowe zwolnienie skazanego Jana Nowaka.", "Postanowienie Sądu przewiduje [DANE SZCZEGÓLNE] skazanego [IMIĘ I NAZWISKO]."], // R9
+    ["Plan resocjalizacji przewiduje warunkowe przedterminowe zwolnienie Jana Nowaka po odbyciu połowy kary.", "Plan resocjalizacji przewiduje [DANE SZCZEGÓLNE] [IMIĘ I NAZWISKO] [DANE SZCZEGÓLNE]."], // R9
+    ["Poseł na Sejm RP był w Zakładzie Karnym w Sztumie w ramach interwencji poselskiej.", "Poseł na Sejm RP był [DANE SZCZEGÓLNE] w ramach interwencji poselskiej."], // R15: jak w HEAD (znaczniki wizyty bez poszerzeń)
+    ["Kierownik Referatu przebywał w Areszcie Śledczym w Elblągu, gdzie przeprowadził kontrolę.", "Kierownik Referatu przebywał [DANE SZCZEGÓLNE], gdzie przeprowadził kontrolę."], // R15: jak w HEAD
+    ["Starosta był w Zakładzie Karnym w Sztumie, gdzie przekazał sprzęt sportowy.", "Starosta był [DANE SZCZEGÓLNE], gdzie przekazał sprzęt sportowy."], // R15: jak w HEAD
+    ["Burmistrz był w Zakładzie Karnym w Sztumie, gdzie omówiono zatrudnianie więźniów przy pracach porządkowych.", "Burmistrz był [DANE SZCZEGÓLNE], gdzie omówiono zatrudnianie więźniów przy pracach porządkowych."], // R15: jak w HEAD
+    ["Wójt Gminy przebywał w Areszcie Śledczym w Elblągu podczas Dnia Otwartego.", "Wójt Gminy przebywał [DANE SZCZEGÓLNE] podczas Dnia Otwartego."], // R15: jak w HEAD
+    ["Sekretarz Gminy był w Areszcie Śledczym w Elblągu w sprawie zatrudnienia skazanych.", "Sekretarz Gminy był [DANE SZCZEGÓLNE] w sprawie zatrudnienia skazanych."], // R15: jak w HEAD
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Kontrola poprawek przeglądu v0.50.0 (2026-12-08, runda naprawy 1): funkcja związkowa tylko w jednostce związku,
+// znak wyboru w statystyce tylko w tym samym członie, „warunkowo zwolniony” tylko z karą albo zakładem karnym,
+// pobyt w zdaniu względnym w obu szykach i z „do którego trafił”, łącznik „była” przy miejscu tylko ze znakiem pobytu.
+test('dane szczególne: kontrola poprawek przeglądu v0.50.0 (związek, statystyka, zwolnienie, pobyt)', () => {
+  const cases: Array<[string, string]> = [
+    ['W negocjacjach z NSZZ „Solidarność” pracodawcę reprezentował Pan Jan Nowak, prezes zarządu spółki.', 'W negocjacjach z NSZZ „Solidarność” pracodawcę reprezentował Pan [IMIĘ I NAZWISKO], prezes zarządu spółki.'],
+    ['Na spotkaniu z ZNP gminę reprezentowała Pani Anna Lis, przewodnicząca komisji oświaty Rady Gminy.', 'Na spotkaniu z ZNP gminę reprezentowała Pani [IMIĘ I NAZWISKO], przewodnicząca komisji oświaty Rady Gminy.'],
+    ['W rozmowach z NSZZ „Solidarność” uczestniczył Pan Jan Nowak, przewodniczący zarządu oddziału związku.', 'W rozmowach z NSZZ „Solidarność” uczestniczył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] oddziału związku.'],
+    ['Pismo do NSZZ „Solidarność” złożył Pan Jan Nowak, przewodniczący komisji zakładowej w Hucie.', 'Pismo do NSZZ „Solidarność” złożył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] w Hucie.'],
+    ['Sąd ograniczył władzę rodzicielską w 12 sprawach, zestawienie przygotowała m.in. Pani Ewa Kot.', 'Sąd ograniczył władzę rodzicielską w 12 sprawach, zestawienie przygotowała m.in. Pani [IMIĘ I NAZWISKO].'],
+    ['Pan Jan Nowak został warunkowo zwolniony z opłaty skarbowej.', 'Pan [IMIĘ I NAZWISKO] został warunkowo zwolniony z opłaty skarbowej.'],
+    ['Przedsiębiorca Jan Nowak został warunkowo zwolniony z obowiązku zapłaty kary umownej.', 'Przedsiębiorca [IMIĘ I NAZWISKO] został warunkowo zwolniony z obowiązku zapłaty kary umownej.'],
+    ['Pan Jan Nowak został warunkowo zwolniony z odbycia reszty kary.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    ['Zakład Karny w Rawiczu, w którym Pan Jan Nowak przebywa od marca, odmówił widzenia.', '[DANE SZCZEGÓLNE], w którym Pan [IMIĘ I NAZWISKO] przebywa od marca, odmówił widzenia.'],
+    ['Zakład Karny w Rawiczu, w którym osadzony jest Pan Jan Nowak, przekazał opinię.', '[DANE SZCZEGÓLNE], w którym osadzony jest Pan [IMIĘ I NAZWISKO], przekazał opinię.'],
+    ['Zakład Karny w Rawiczu, do którego trafił Pan Jan Nowak, przekazał opinię.', '[DANE SZCZEGÓLNE], do którego trafił Pan [IMIĘ I NAZWISKO], przekazał opinię.'],
+    ['Zakład Karny w Rawiczu, w którym Pan Jan Nowak był z wizytą, przekazał podziękowania.', 'Zakład Karny w Rawiczu, w którym Pan [IMIĘ I NAZWISKO] był z wizytą, przekazał podziękowania.'],
+    ['Pani Anna Lis była w Domu Dziecka w Rawiczu z wizytą. Jej córka też była w tym domu dziecka na wycieczce.', 'Pani [IMIĘ I NAZWISKO] była w Domu Dziecka w Rawiczu z wizytą. Jej córka też była w tym domu dziecka na wycieczce.'],
+    ['Jej córka jest w tym domu dziecka od 2023 r.', 'Jej córka jest [DANE SZCZEGÓLNE] od 2023 r.'],
+    ['Jej córka nadal jest w tym domu dziecka.', 'Jej córka nadal jest [DANE SZCZEGÓLNE].'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Kontrola poprawek przeglądu v0.50.0 (2026-12-08, runda naprawy 2): pobyt w zdaniu względnym bez wizyty, kontroli
+// i pracy w tym zdaniu, para bez tytułu tylko z imieniem; „przedterminowo zwolniony” z czegoś innego niż kara jawne;
+// dalsza jednostka związku („oddziału”) tylko bez innego właściciela po niej.
+test('dane szczególne: kontrola poprawek przeglądu v0.50.0, runda naprawy 2 (pobyt, zwolnienie, związek)', () => {
+  const cases: Array<[string, string]> = [
+    ['Zakład Karny w Rawiczu, w którym przebywał z wizytą wiceminister Jan Nowak, otrzymał nowe wyposażenie.', 'Zakład Karny w Rawiczu, w którym przebywał z wizytą wiceminister [IMIĘ I NAZWISKO], otrzymał nowe wyposażenie.'],
+    ['Zakład Karny w Rawiczu, gdzie przebywał Pan Jan Nowak w ramach kontroli NIK, przekazał wyjaśnienia.', 'Zakład Karny w Rawiczu, gdzie przebywał Pan [IMIĘ I NAZWISKO] w ramach kontroli NIK, przekazał wyjaśnienia.'],
+    ['Zakład Karny w Rawiczu, w którym przebywała Komisja Sejmowa, otrzymał dofinansowanie.', 'Zakład Karny w Rawiczu, w którym przebywała Komisja Sejmowa, otrzymał dofinansowanie.'],
+    ['Areszt Śledczy w Poznaniu, do którego skierowano Pana Jana Nowaka do pracy w dziale ewidencji, ogłosił nabór.', 'Areszt Śledczy w Poznaniu, do którego skierowano Pana [IMIĘ I NAZWISKO] do pracy w dziale ewidencji, ogłosił nabór.'],
+    ['Zakład Karny w Rawiczu, w którym przebywa Tomasz Wrona, odmówił widzenia.', '[DANE SZCZEGÓLNE], w którym przebywa [IMIĘ I NAZWISKO], odmówił widzenia.'],
+    ['Zakład Karny w Rawiczu, w którym przebywa Pan Tomasz Wrona, odmówił widzenia.', '[DANE SZCZEGÓLNE], w którym przebywa Pan [IMIĘ I NAZWISKO], odmówił widzenia.'],
+    ['Pan Jan Nowak został przedterminowo zwolniony z zasadniczej służby wojskowej.', 'Pan [IMIĘ I NAZWISKO] został przedterminowo zwolniony z zasadniczej służby wojskowej.'],
+    ['Pan Jan Nowak został przedterminowo zwolniony ze stanowiska dyrektora szkoły.', 'Pan [IMIĘ I NAZWISKO] został przedterminowo zwolniony ze stanowiska dyrektora szkoły.'],
+    ['Pani Anna Lis została przedterminowo zwolniona z obowiązku spłaty pożyczki.', 'Pani [IMIĘ I NAZWISKO] została przedterminowo zwolniona z obowiązku spłaty pożyczki.'],
+    ['Pan Jan Nowak został przedterminowo zwolniony w maju 2024 r.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] w maju 2024 r.'],
+    ['Pan Jan Nowak został przedterminowo zwolniony z zakładu karnego w maju 2024 r.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] w maju 2024 r.'],
+    ['W rozmowach z NSZZ „Solidarność” uczestniczył Pan Jan Nowak, członek zarządu oddziału spółki.', 'W rozmowach z NSZZ „Solidarność” uczestniczył Pan [IMIĘ I NAZWISKO], członek zarządu oddziału spółki.'],
+    ['W spotkaniu z ZNP wziął udział Pan Jan Nowak, członek zarządu oddziału powiatowego PCK.', 'W spotkaniu z ZNP wziął udział Pan [IMIĘ I NAZWISKO], członek zarządu oddziału powiatowego PCK.'],
+    // runda naprawy 3: dalsza jednostka bez związku po niej i bez przymiotnika związkowego zostaje jawna (związek wcześniej w zdaniu bywa tylko stroną rozmów)
+    ['W rozmowach z NSZZ „Solidarność” uczestniczył Pan Jan Nowak, członek zarządu oddziału w Gdańsku.', 'W rozmowach z NSZZ „Solidarność” uczestniczył Pan [IMIĘ I NAZWISKO], członek zarządu oddziału w Gdańsku.'],
+    ['W spotkaniu z ZNP wziął udział Pan Jan Nowak, członek zarządu oddziału powiatowego związku.', 'W spotkaniu z ZNP wziął udział Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] oddziału powiatowego związku.'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Kontrola poprawek przeglądu v0.50.0 (2026-12-08, runda naprawy 3): zwolnienie z kary rozpoznawane po klasie
+// wyrazów odbywania i części kary przed „kary” („z odbywania kary”, „z dalszego odbywania kary”, „z odbycia
+// pozostałej części kary”) i po jednostce penitencjarnej; dalsza jednostka związku tylko z pozytywnym znakiem
+// (związek po niej albo przymiotnik związkowy), bo związek wcześniej w zdaniu bywa tylko stroną rozmów.
+test('dane szczególne: kontrola poprawek przeglądu v0.50.0, runda naprawy 3 (zwolnienie z kary, jednostka związku)', () => {
+  const cases: Array<[string, string]> = [
+    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbywania kary pozbawienia wolności.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbywania reszty kary.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z dalszego odbywania kary.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    ['Pan Jan Nowak został warunkowo zwolniony z odbycia pozostałej części kary.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    ['Pani Anna Lis została warunkowo zwolniona z odbywania kary w marcu 2024 r.', 'Pani [IMIĘ I NAZWISKO] została [DANE SZCZEGÓLNE] w marcu 2024 r.'],
+    ['Pan Jan Nowak został przedterminowo zwolniony z jednostki penitencjarnej w Rawiczu.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z jednostki penitencjarnej w Rawiczu.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    ['Pan Jan Nowak został warunkowo zwolniony z kary umownej.', 'Pan [IMIĘ I NAZWISKO] został warunkowo zwolniony z kary umownej.'],
+    ['Przedsiębiorca Jan Nowak został warunkowo zwolniony z obowiązku zapłaty kary umownej.', 'Przedsiębiorca [IMIĘ I NAZWISKO] został warunkowo zwolniony z obowiązku zapłaty kary umownej.'],
+    ['Pan Jan Nowak został przedterminowo zwolniony z odbywania służby wojskowej.', 'Pan [IMIĘ I NAZWISKO] został przedterminowo zwolniony z odbywania służby wojskowej.'],
+    ['W negocjacjach z NSZZ „Solidarność” stronę pracodawcy reprezentował Pan Jan Nowak, członek zarządu oddziału w Gdańsku.', 'W negocjacjach z NSZZ „Solidarność” stronę pracodawcy reprezentował Pan [IMIĘ I NAZWISKO], członek zarządu oddziału w Gdańsku.'],
+    ['W spotkaniu z ZNP wziął udział Pan Jan Nowak, członek zarządu oddziału.', 'W spotkaniu z ZNP wziął udział Pan [IMIĘ I NAZWISKO], członek zarządu oddziału.'],
+    ['W rozmowach z NSZZ „Solidarność” uczestniczył Pan Jan Nowak, członek zarządu oddziału powiatowego związku.', 'W rozmowach z NSZZ „Solidarność” uczestniczył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] oddziału powiatowego związku.'],
+    ['Pismo do NSZZ „Solidarność” złożył Pan Jan Nowak, przewodniczący komisji zakładowej.', 'Pismo do NSZZ „Solidarność” złożył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE].'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Kontrola rundy 3 (2026-12-08): „z dniem”, „z końcem”, „z uwagi na” po „przedterminowo zwolniony” to okolicznik, nie
+// przedmiot zwolnienia (jawne tylko z opłatą, obowiązkiem, służbą, pracą); wymiar kary i zakład po zwolnieniu pod tą
+// samą maską, bo „[DANE SZCZEGÓLNE] 3 lat pozbawienia wolności” i „[DANE SZCZEGÓLNE] z aresztu śledczego” zdradzają fakt.
+test('dane szczególne: zwolnienie z kary z okolicznikiem, wymiarem i zakładem pod jedną maską', () => {
+  const cases: Array<[string, string]> = [
+    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z dniem 5 maja 2024 r.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] z dniem 5 maja 2024 r.'],
+    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z końcem marca.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] z końcem marca.'],
+    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z uwagi na dobre sprawowanie.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] z uwagi na dobre sprawowanie.'],
+    ['Postanowieniem z dnia 3 marca 2024 r. Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbycia reszty kary 3 lat pozbawienia wolności orzeczonej wyrokiem Sądu Rejonowego w Lublinie.', 'Postanowieniem z dnia 3 marca 2024 r. Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] orzeczonej wyrokiem Sądu Rejonowego w Lublinie.'],
+    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbycia reszty kary pozbawienia wolności w wymiarze 2 lat i 6 miesięcy.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    ['Pan Jan Nowak został przedterminowo zwolniony z aresztu śledczego w Krakowie.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z Zakładu Karnego w Wołowie.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z ZK Wołów.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z więzienia w Rawiczu.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbycia reszty kary w Zakładzie Karnym w Wołowie.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    // przedmiot inny niż kara zostaje jawny
+    ['Pan Jan Nowak został przedterminowo zwolniony z pracy.', 'Pan [IMIĘ I NAZWISKO] został przedterminowo zwolniony z pracy.'],
+    ['Pan Jan Nowak został warunkowo zwolniony z opłaty skarbowej.', 'Pan [IMIĘ I NAZWISKO] został warunkowo zwolniony z opłaty skarbowej.'],
+    ['Skazany może zostać warunkowo przedterminowo zwolniony po odbyciu połowy kary.', 'Skazany może zostać warunkowo przedterminowo zwolniony po odbyciu połowy kary.'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});

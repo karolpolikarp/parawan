@@ -55,7 +55,97 @@ export function redactPII(input: string, options?: RedactOptions): RedactionResu
   return redactWith(input, options, true);
 }
 
+/** Twarde i wąskie spacje (Word wstawia je po „w”, „z”, „ul.”) i znak powrotu karetki przed „\n”. */
+const RE_ODD_SPACE = /[\u00A0\u2007\u202F]|\r(?=\n)/g;
+
+/**
+ * Wzorce przebiegów znają odstęp jako spację albo tabulator i koniec wiersza jako „\n”. Tekst z Worda
+ * (twarda spacja po krótkich wyrazach) i plik z Windows (CRLF) dawałyby inny wynik niż ten sam tekst
+ * ze zwykłymi znakami, więc redakcja biegnie na tekście znormalizowanym, a wynik dostaje z powrotem
+ * oryginalne znaki poza maskami (dopasowanie wyniku do tekstu znormalizowanego odcinkami między maskami).
+ */
 function redactWith(input: string, options: RedactOptions | undefined, withProbe: boolean): RedactionResult {
+  if (typeof input === 'string' && input && RE_ODD_SPACE.test(input)) {
+    RE_ODD_SPACE.lastIndex = 0;
+    // origAt[i] = indeks w oryginale znaku i tekstu znormalizowanego.
+    const origAt: number[] = [];
+    let norm = '';
+    for (let k = 0; k < input.length; k++) {
+      const c = input[k];
+      origAt.push(k); // „\n” z CRLF wskazuje na „\r”, więc wraca w całości także tuż za maską
+      if (c === '\r' && input[k + 1] === '\n') {
+        norm += '\n';
+        k++;
+        continue;
+      }
+      norm += c === '\u00A0' || c === '\u2007' || c === '\u202F' ? ' ' : c;
+    }
+    origAt.push(input.length);
+    // przywrócenie przed własnymi maskami: dopasowanie zna maski domyślne („[…]”)
+    return redactNormalized(norm, options, withProbe, (out) => restoreOddSpaces(out, norm, input, origAt));
+  }
+  return redactNormalized(input, options, withProbe);
+}
+
+/** Oryginalny fragment dla znaków norm[a..b). „\n” z CRLF wraca jako „\r\n”, spacja jako twarda spacja. */
+function origSlice(input: string, origAt: number[], a: number, b: number): string {
+  return input.slice(origAt[a], origAt[b]);
+}
+
+/**
+ * Wynik to tekst znormalizowany z odcinkami zastąpionymi maskami. Wspólne odcinki wracają z oryginału,
+ * maski i znaki dodane przez przebiegi (cudzysłów wokół maski w JSON) zostają. Wynik ma zawsze te same
+ * znaki co wynik na tekście znormalizowanym, różni się najwyżej rodzajem odstępu i końca wiersza: gdy
+ * dopasowanie się zgubi, reszta zostaje ze zwykłymi spacjami.
+ */
+function restoreOddSpaces(out: string, norm: string, input: string, origAt: number[]): string {
+  let i = 0;
+  let j = 0;
+  let res = '';
+  while (j < out.length) {
+    if (i < norm.length && out[j] === norm[i]) {
+      // Najdłuższy wspólny odcinek od tego miejsca.
+      let k = 0;
+      while (j + k < out.length && i + k < norm.length && out[j + k] === norm[i + k]) k++;
+      res += origSlice(input, origAt, i, i + k);
+      i += k;
+      j += k;
+      continue;
+    }
+    const close = out[j] === '[' ? out.indexOf(']', j) : -1;
+    if (close < 0) {
+      // znak dodany przez przebieg, a nie maska
+      res += out[j];
+      j++;
+      continue;
+    }
+    res += out.slice(j, close + 1);
+    j = close + 1;
+    if (j >= out.length) {
+      i = norm.length;
+      break;
+    }
+    // Następny odcinek wyniku (do kolejnej maski) musi wystąpić w tekście dalej.
+    let end = out.indexOf('[', j);
+    if (end < 0) end = out.length;
+    const chunk = out.slice(j, Math.min(end, j + 40));
+    if (!chunk) continue;
+    // Znaki dopisane tuż za maską (cudzysłów JSON) nie występują w tekście: przepisz je i szukaj reszty.
+    let s = 0;
+    let at = norm.indexOf(chunk, i);
+    while (at < 0 && s < 2 && s + 1 < chunk.length) {
+      s++;
+      at = norm.indexOf(chunk.slice(s), i);
+    }
+    if (at < 0) return res + out.slice(j);
+    res += out.slice(j, j + s);
+    j += s;
+    i = at;
+  }
+  return res;
+}
+
+function redactNormalized(input: string, options: RedactOptions | undefined, withProbe: boolean, restore?: (out: string) => string): RedactionResult {
   if (!input || typeof input !== 'string') {
     return { redacted: input ?? '', found: [] };
   }
@@ -228,6 +318,7 @@ function redactWith(input: string, options: RedactOptions | undefined, withProbe
   passRestoreUrls(ctx);
   passRestoreJsonEscapes(ctx);
   passJsonRequote(ctx); // po ucieczkach: widzi tekst z przywróconymi ucieczkami
+  if (restore) ctx.text = restore(ctx.text); // twarde spacje i CRLF z wejścia, przed własnymi maskami
   if (own) passApplyOwnMasks(ctx, own); // na samym końcu: kotwice i cytowanie widzą maski domyślne
 
   const found: PiiFinding[] = [...counts.entries()].map(([type, count]) => ({ type, count }));

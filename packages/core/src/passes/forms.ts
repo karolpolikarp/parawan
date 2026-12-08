@@ -470,6 +470,19 @@ const isFieldNameCell = (c: string): boolean => {
   const l = t.toLowerCase();
   return isFormLabelLine(t) || isTabLabelCell(t) || STRUCT_KEYS.has(normStructKey(t)) || TABLE_GENERIC_HEADERS.has(l) || TAB_HEADER_WORDS.has(l);
 };
+/** Wartość zastępcza w rubryce osoby: brak danych zamiast imienia. */
+const RE_PLACEHOLDER_VALUE = /^(?:nieustalon\p{L}*|nieznan\p{L}*|brak(?:[ \t]+danych)?|nie[ \t]+dotyczy|nie[ \t]+podano|n\/d|nd\.?|[-–—_.]+|odmowa\p{L}*)$/iu;
+/** Wyraz imienia albo nazwiska: z wielkiej litery (także wersalikami), z łącznikiem; wyraz z małej litery nie. */
+const RE_NAME_WORD = /^\p{Lu}[\p{L}'’]*(?:-\p{Lu}[\p{L}'’]*)?\.?$/u;
+/**
+ * Wyraz objaśnienia rubryki, a nie imienia ani nazwiska („zgodnie z dowodem”, „pole obowiązkowe”, „pierwsze imię
+ * ojca”, „nadane przy urodzeniu”, „wpisać drukowanymi literami”). Kopie e-formularzy mają wartości małą literą
+ * („anna gzyl”), więc o objaśnieniu przesądza słowo, a nie wielkość liter.
+ */
+const RE_FIELD_HINT_WORD =
+  /^(?:z|ze|w|we|na|do|od|dla|przy|jeśli|jeżeli|zgodnie|według|wg|patrz|nie|brak|dowod\p{L}*|dokument\p{L}*|osobist\p{L}*|pole|pola|obowiązkow\p{L}*|opcjonaln\p{L}*|wymagan\p{L}*|wpis\p{L}*|wypełni\p{L}*|uzupełni\p{L}*|poda[ćj]|należy|imi[eęo]\p{L}*|nazwisk\p{L}*|pierwsz\p{L}*|drugi\p{L}*|wnioskodawc\p{L}*|nadan\p{L}*|urodzeni\p{L}*|drukowan\p{L}*|liter\p{L}*|rubryk\p{L}*|objaśnieni\p{L}*|ojca|matki|rodzic\p{L}*|pesel)$/iu;
+/** Spójnik między imionami w jednej rubryce („Zenon i Jadwiga”, „Anna oraz Jan”). */
+const RE_NAME_CONJ = /^(?:i|oraz|lub|albo|&)$/iu;
 const bareFieldOf = (cell: string): FormField | undefined => FORM_FIELDS.find((f) => f.re.test(cell.trim()));
 /**
  * Pole formularza bez dwukropka w wierszu wyrównanym spacjami albo TAB-em („Imiona rodziców        Zenon,
@@ -495,8 +508,21 @@ function bareFieldValueAt(srcLines: string[], li: number): number {
     if (bc.length === cells.length && !bareFieldOf(below.slice(bc[0].start, bc[0].end))) return 0;
   }
   if (field.kind === 'name') {
-    const words = values.join(' ').split(/[ \t,]+/).filter(Boolean);
-    const known = words.some((w) => isFirstNameLike(w) || w.split('-').some((p) => isConfirmedSurname(p)));
+    // wartość zastępcza („Nieustalone”, „Brak”, „Nie dotyczy”) to nie imię
+    if (RE_PLACEHOLDER_VALUE.test(values.join(' ').trim())) return 0;
+    // spójnik między imionami („Zenon i Jadwiga”) nie jest wyrazem wartości
+    const words = values.join(' ').split(/[ \t,;/]+/).filter((w) => w && !RE_NAME_CONJ.test(w));
+    const nameWord = (w: string): boolean => isFirstNameLike(w) || w.split('-').some((p) => isConfirmedSurname(p));
+    const known = words.some(nameWord);
+    // objaśnienie rubryki zamiast wartości („Pierwsze imię ojca wnioskodawcy”, „Zgodnie z dowodem”,
+    // „Pole obowiązkowe”, „Nazwisko nadane przy urodzeniu”): wyraz objaśnienia małą literą w wartości.
+    // Wyraz z wielkiej litery i imię albo nazwisko ze słownika nie jest objaśnieniem („Pola”, „Imiołek”,
+    // „Pierwszak”): każde objaśnienie ma wyraz pisany małą literą.
+    const hint = (w: string): boolean => /^\p{Ll}/u.test(w) && RE_FIELD_HINT_WORD.test(w) && !nameWord(w);
+    if (!words.length || words.length > 4 || words.some(hint)) return 0;
+    // wyrazy małą literą spoza słownika („anna gzyl”, „gzyl”, „Zenon s. Jana”) zostają wartością; trzy
+    // i więcej takich wyrazów bez imienia ze słownika to raczej zdanie niż imię i nazwisko
+    if (!known && words.length > 2 && !words.every((w) => RE_NAME_WORD.test(w))) return 0;
     const neighbour = (j: number): boolean => {
       const s = srcLines[j];
       if (!s?.trim()) return false;

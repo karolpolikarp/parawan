@@ -14991,3 +14991,86 @@ test('Audyt r2 poz. 11, 12, 21 i 32: skrzynka działu, nazwa po łączniku i num
     expect(out, t).toContain(t.includes('pok.') ? 'pok. 2O1' : t.includes('sala') ? 'sala 2O1' : '@krakow.sr.gov.pl');
   }
 });
+
+// Przegląd poprawek v0.50.0 (2026-12-08): rubryka bez dwukropka z objaśnieniem albo wartością zastępczą to nie imię;
+// skrzynka w gov.pl jawna tylko z wyrazem komórki, stanowiska albo miejscowością urzędu w części lokalnej.
+test('pola bez dwukropka i skrzynki gov.pl: poprawki po przeglądzie v0.50.0', () => {
+  const cases: Array<[string, string]> = [
+    ["Rubryka             Objaśnienie\nImię ojca           Pierwsze imię ojca wnioskodawcy\nNazwisko rodowe     Nazwisko nadane przy urodzeniu", "Rubryka             Objaśnienie\nImię ojca           Pierwsze imię ojca wnioskodawcy\nNazwisko rodowe     Nazwisko nadane przy urodzeniu"], // R12
+    ["Imię ojca           Nieustalone\nImię matki          Nieustalone", "Imię ojca           Nieustalone\nImię matki          Nieustalone"], // R12
+    ["Imię ojca           Zgodnie z dowodem\nImię matki          Zgodnie z dowodem", "Imię ojca           Zgodnie z dowodem\nImię matki          Zgodnie z dowodem"], // R12
+    ["Sprawę prowadzi Jakub Wrzos, e-mail: kuba@uw.gov.pl", "Sprawę prowadzi [IMIĘ I NAZWISKO], e-mail: [EMAIL]"], // R20
+    ["Pani Ewa Wrzos prosi o kontakt: wiesiek@sr.gov.pl", "Pani [IMIĘ I NAZWISKO] prosi o kontakt: [EMAIL]"], // R20
+    ["Proszę o kontakt z inspektorem: kuba@uw.gov.pl", "Proszę o kontakt z inspektorem: [EMAIL]"], // R20
+    ["Pani Ewa Wrzos prosi o kontakt: ak2@uw.gov.pl", "Pani [IMIĘ I NAZWISKO] prosi o kontakt: [EMAIL]"], // R20
+    ['Imię ojca           Zenon\nImię matki          Jadwiga', 'Imię ojca           [IMIĘ I NAZWISKO]\nImię matki          [IMIĘ I NAZWISKO]'],
+    ['Kontakt: sekretariat@uw.gov.pl', 'Kontakt: sekretariat@uw.gov.pl'],
+    ['Kontakt: kancelaria.ogolna@sr.gov.pl', 'Kontakt: kancelaria.ogolna@sr.gov.pl'],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+});
+
+// Twarda spacja (NBSP, U+202F, U+2007) i CRLF nie zmieniają wykrywania; w wyniku zostają na swoich miejscach,
+// także przy własnych maskach i przy cudzysłowach JSON dopisanych za maską.
+test('NBSP i CRLF: ten sam wynik co ze zwykłą spacją, znaki wejścia zachowane', () => {
+  const texts = [
+    'Pani Halina Sowa jest w ciąży i była karana wyrokiem nakazowym za kradzież sklepową.',
+    'Pan Jan Nowak od 2020 r. leczy się w poradni zdrowia psychicznego z powodu depresji.',
+    'Wobec rodziny Państwa Kaczmarków wszczęto procedurę „Niebieskie Karty”, a Pani Ewa Kaczmarek jest osobą doznającą przemocy w rodzinie.',
+    'Pan Jan Nowak ma orzeczony zakaz kontaktowania się z pokrzywdzoną.',
+  ];
+  for (const t of texts) {
+    const plain = redactPII(t).redacted;
+    for (const sp of [' ', ' ', ' ']) {
+      const odd = t.replace(/ (?=\p{Ll})/gu, sp);
+      const r = redactPII(odd).redacted;
+      expect(r.replaceAll(sp, ' '), odd).toBe(plain);
+      expect(redactPII(r).redacted, odd).toBe(r);
+    }
+    const crlf = `${t}\r\n${t}\r\n`;
+    expect(redactPII(crlf).redacted, 'CRLF').toBe(`${plain}\r\n${plain}\r\n`);
+  }
+  expect(redactPII('Pan Jan Nowak, tel. 601 234 567', { masks: { TELEFON: '<tel>' } }).redacted).toBe('Pan [IMIĘ I NAZWISKO], tel. <tel>');
+  expect(redactPII('{\r\n  "telefon": 512345678\r\n}').redacted).toBe('{\r\n  "telefon": "[TELEFON]"\r\n}');
+});
+
+// Kontrola poprawek przeglądu v0.50.0 (2026-12-08, runda naprawy 1): rubryka bez dwukropka z imionami ze spójnikiem
+// albo małą literą dalej zakryta; skrzynki komórek w gov.pl jawne, inicjały z numerem i zdrobnienie zakryte.
+test('pola bez dwukropka i skrzynki gov.pl: kontrola poprawek przeglądu v0.50.0', () => {
+  const office = 'Urząd Wojewódzki w Poznaniu, ul. Kościuszki 93, 61-716 Poznań.';
+  const cases: Array<[string, string]> = [
+    ['Imiona rodziców        Zenon i Jadwiga\nData urodzenia         12.03.1980', 'Imiona rodziców        [IMIĘ I NAZWISKO] i [IMIĘ I NAZWISKO]\nData urodzenia         [DATA-URODZENIA]'],
+    ['Imiona rodziców        Anna oraz Jan\nData urodzenia         12.03.1980', 'Imiona rodziców        [IMIĘ I NAZWISKO] oraz [IMIĘ I NAZWISKO]\nData urodzenia         [DATA-URODZENIA]'],
+    ['Imię ojca              zenon\nImię matki             jadwiga', 'Imię ojca              [IMIĘ I NAZWISKO]\nImię matki             [IMIĘ I NAZWISKO]'],
+    ['Imię ojca\tBożydar i Wiesława', 'Imię ojca\t[IMIĘ I NAZWISKO]'],
+    ['Imiona rodziców        pole obowiązkowe\nData urodzenia         12.03.1980', 'Imiona rodziców        pole obowiązkowe\nData urodzenia         [DATA-URODZENIA]'],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  // sprawdzana tylko skrzynka: adres siedziby za nią ma osobne reguły
+  for (const local of ['media', 'prasa', 'ochrona.danych', 'dziennik.podawczy', 'paszporty', 'cudzoziemcy', 'nabor', 'ezd', 'wzp', 'wgk']) {
+    const t = `Odpowiedź proszę przesłać na adres ${local}@uw.gov.pl. ${office}`;
+    expect(redactPII(t).redacted, t).toContain(`adres ${local}@uw.gov.pl.`);
+  }
+  for (const local of ['kuba', 'ak2']) {
+    const t = `Odpowiedź proszę przesłać na adres ${local}@uw.gov.pl. ${office}`;
+    expect(redactPII(t).redacted, t).toContain('adres [EMAIL].');
+  }
+});
+
+// Kontrola poprawek przeglądu v0.50.0 (2026-12-08, runda naprawy 2): rubryka bez dwukropka z wartością małą literą
+// spoza słownika („anna gzyl”, „gzyl”) i ze skrótem („Zenon s. Jana”) dalej zakryta; objaśnienie rubryki jawne.
+test('pola bez dwukropka: kontrola poprawek przeglądu v0.50.0, runda naprawy 2 (małe litery, skrót)', () => {
+  const cases: Array<[string, string]> = [
+    ['Imię i nazwisko        anna gzyl\nData urodzenia         12.03.1980', 'Imię i nazwisko        [IMIĘ I NAZWISKO]\nData urodzenia         [DATA-URODZENIA]'],
+    ['Nazwisko               gzyl\nImię                   anna', 'Nazwisko               [IMIĘ I NAZWISKO]\nImię                   [IMIĘ I NAZWISKO]'],
+    ['Imię i nazwisko\tkrzysztof gzyl\nData urodzenia\t12.03.1980', 'Imię i nazwisko\t[IMIĘ I NAZWISKO]\nData urodzenia\t[DATA-URODZENIA]'],
+    ['Imię ojca              Zenon s. Jana', 'Imię ojca              [IMIĘ I NAZWISKO]'],
+    ['Imię ojca              wpisać drukowanymi literami\nImię matki             wpisać drukowanymi literami', 'Imię ojca              wpisać drukowanymi literami\nImię matki             wpisać drukowanymi literami'],
+    // imię albo nazwisko z wielkiej litery, które wygląda jak wyraz objaśnienia („Pola”, „Imiołek”, „Pierwszak”)
+    ['Imię        Pola\nNazwisko        Gzyl', 'Imię        [IMIĘ I NAZWISKO]\nNazwisko        [IMIĘ I NAZWISKO]'],
+    ['Nazwisko        Imiołek\nImię        Ngozi', 'Nazwisko        [IMIĘ I NAZWISKO]\nImię        [IMIĘ I NAZWISKO]'],
+    ['Nazwisko        Pierwszak\nImię        Ngozi', 'Nazwisko        [IMIĘ I NAZWISKO]\nImię        [IMIĘ I NAZWISKO]'],
+    ['Imię ojca              Pierwsze imię ojca wnioskodawcy', 'Imię ojca              Pierwsze imię ojca wnioskodawcy'],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+});

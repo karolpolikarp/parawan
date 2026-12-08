@@ -5,8 +5,9 @@
 // pouczenia, warunku, statystyki i pytania). Nazwa procedury w szkoleniu, cytat przepisu, wymiar
 // kary w kodeksie, nazwa zakładu karnego i parafii zostają jawne.
 import type { RedactCtx } from '../context.js';
-import { anchoredEvent as ev, type AnchoredEvent, maskAnchoredEvents } from './health.js';
+import { anchoredEvent as ev, type AnchoredEvent, maskAnchoredEvents, namedMember } from './health.js';
 import { escapeRe } from '../util.js';
+import { isFirstNameGenitive, isFirstNameLike } from '../dict/names.js';
 import { PERSON_MASK_SRC } from '../charset.js';
 
 const LO = 'a-ząćęłńóśźż';
@@ -227,12 +228,35 @@ const COUNT = `\\d{1,3}|kilk${L}|wiel${L}|pół|półtor${L}|dw${L}|trz${L}|czte
 const PAROLE = `(?:warunkow(?:e|ego|emu|ym)${WS})?przedterminow(?:e|ego|emu|ym)${WS}zwolnieni(?:e|a|u|em)`;
 /** Osoba zaraz po frazie w dopełniaczu („… zwolnienia Pana Adama Wróbla”, „… jego syna”). */
 const RE_OWNER_AFTER_PAROLE = new RegExp(`^${WS}(?:[Pp]an(?:a|i)${WS}[${UP}]|(?:jego|jej|mojego|mojej|syna|męża|brata|ojca)${NLA}|[${UP}][${LO}]+${WS}[${UP}])`);
+/** Czasownik przepisu tuż przed instytucją prawa („Kodeks … przewiduje”, „ustawa reguluje”). */
+const RE_LAW_PROVIDES = new RegExp(`${NLB}(?:przewiduje|przewidują|przewidywał|przewidywała|reguluje|regulują|określa|określają|dopuszcza|dopuszczają|wprowadza|wprowadził|zna)${SP8}(?:(?:też|także|również|instytucję)${SP8}){0,2}$`);
+/** Przepis jako podmiot przed czasownikiem („Kodeks karny”, „ustawa”, „art. 77”, „regulamin”). */
+const RE_LAW_SUBJECT = new RegExp(`${NLB}(?:ustaw${L}|kodeks${L}|k\\.${SP0}k\\.|kkw|art\\.|artykuł${L}|przepis${L}|regulamin${L}|rozporządzeni${L})`, 'i');
+/** Osoba w zdaniu z instytucją prawa: tytuł z nazwą, maska osoby, „skazanego X”, zaimek osoby albo dzierżawczy. */
+const RE_LAW_PERSON = new RegExp(
+  `(?:${NLB}(?:[Pp]an(?:a|u|em|i|ią)?|[Pp]aństw(?:a|u)|skazan(?:y|a|ego|ej|emu|ym|ą)|osadzon(?:y|a|ego|ej|emu|ym|ą))${WS}[${UP}]|${PERSON_MASK_SRC}|${NLB}(?:jego|jej|ich|mu|go|niego|niej|nim|nią|nich|on|ona|mój|moja|mojego|mojej|mojemu|swoj${L}|mi|mnie|ja)${NLA})`,
+);
+const RE_LAW_PAIR = new RegExp(`${NLB}([${UP}][${LO}]+)${SP8}[${UP}][${LO}]+`, 'g');
+/**
+ * Instytucja prawa jako dopełnienie przepisu („Art. 77 Kodeksu karnego przewiduje warunkowe…”): tylko z przepisem
+ * w podmiocie i bez osoby w zdaniu. „Sąd/Postanowienie/Plan przewiduje … zwolnienie Pana X” zostaje zakryte.
+ */
+function lawProvides(w: string, o: number, m: string): boolean {
+  const before = sentenceBefore(w, o).slice(-60);
+  if (!RE_LAW_PROVIDES.test(before)) return false;
+  const verb = before.search(new RegExp(`${NLB}(?:przewid|regul|określa|dopuszcza|wprowadz|zna)[${LO}]*${SP8}(?:(?:też|także|również|instytucję)${SP8}){0,2}$`));
+  if (verb < 0 || !RE_LAW_SUBJECT.test(before.slice(0, verb))) return false;
+  const sentence = `${before}${m}${restOfSentence(w, o + m.length)}`;
+  if (RE_LAW_PERSON.test(sentence)) return false;
+  for (const p of sentence.matchAll(RE_LAW_PAIR)) if (isFirstNameLike(p[1]) || isFirstNameGenitive(p[1])) return false;
+  return true;
+}
 const PAROLE_FULL =`${cap('warunkow')}(?:e|ego|emu|ym)${WS}przedterminow(?:e|ego|emu|ym)${WS}zwolnieni(?:e|a|u|em)`;
 /** Odbywanie kary jako cel pobytu („w celu odbycia kary”, „w ramach odbywania kary”, „wykonania kary zastępczej”). */
 const SERVE_NOUN = `(?:odbywani|odbyci|wykonani)(?:a|e|u)${WS}(?:(?:całej|reszty|połowy|zastępczej)${WS})?kar${L}`;
 const SERVE_VERB = alt('odbywa', 'odbywał', 'odbywała', 'odbywam', 'odbywałem', 'odbywałam', 'odsiaduje', 'odsiadywał', 'odsiadywała', 'odsiedział', 'odsiedziała', 'odbył', 'odbyła');
 const RE_DETENTION_SIGNAL = new RegExp(
-  `${NLB}(?:(?:${SERVE_VERB})${WS}(?:(?:już|obecnie|teraz|tam)${WS})?(?:kar|wyrok)${L}|zatrzyman(?:y|a|ie|ia|iu|iem)|zarzut${L}|oskarżon(?:y|a)|akt${L}${WS}oskarżenia|podejrzan(?:y|a)|wyrok${L}|skazan(?:y|a)|tymczasow${L}|poręczeni${L}|kaucj${L}|(?:czeka|oczekuje)${L}${WS}na${WS}(?:proces|rozpraw|wyrok|ekstradycj)${L}|konfrontacj${L}|przesłuchani${L}|(?:od|przez)${WS}(?:(?:${COUNT})${WS})?(?:dni|dób|doby|tydzień|tygodni${L}|miesiąc${L}|miesięcy|rok${L}|lat${L})|zwolnion${L}|${PAROLE}|po${WS}(?:wyjściu|zwolnieniu|odbyciu)|na${WS}wolność)${NLA}`,
+  `${NLB}(?:(?:${SERVE_VERB})${WS}(?:(?:już|obecnie|teraz|tam)${WS})?(?:kar|wyrok)${L}|(?:tam|w${WS}(?:nim|niej))${WS}osadzon${L}|zatrzyman(?:y|a|ie|ia|iu|iem)|zarzut${L}|oskarżon(?:y|a)|akt${L}${WS}oskarżenia|podejrzan(?:y|a)|wyrok${L}|skazan(?:y|a)|tymczasow${L}|poręczeni${L}|kaucj${L}|(?:czeka|oczekuje)${L}${WS}na${WS}(?:proces|rozpraw|wyrok|ekstradycj)${L}|konfrontacj${L}|przesłuchani${L}|(?:od|przez)${WS}(?:(?:${COUNT})${WS})?(?:dni|dób|doby|tydzień|tygodni${L}|miesiąc${L}|miesięcy|rok${L}|lat${L})|zwolnion${L}|${PAROLE}|po${WS}(?:wyjściu|zwolnieniu|odbyciu)|na${WS}wolność)${NLA}`,
   'i',
 );
 /**
@@ -242,7 +266,7 @@ const RE_DETENTION_SIGNAL = new RegExp(
  * wizyty urzędu (prisonVisit), a nie podany cel pobytu („na stażu przez 3 miesiące”).
  */
 const RE_STRONG_DETENTION = new RegExp(
-  `${NLB}(?:(?:${SERVE_VERB})${WS}(?:(?:już|obecnie|teraz|tam)${WS})?(?:kar|wyrok)${L}|zatrzyman(?:y|a|ie|ia|iu|iem)|zarzut${L}|oskarżon(?:y|a)|akt${L}${WS}oskarżenia|podejrzan(?:y|a)|wyrok${L}|skazan(?:y|a)|tymczasow(?:y|ym|ego|e)|poręczeni${L}|kaucj${L}|(?:czeka|oczekuje)${L}${WS}na${WS}(?:proces|rozpraw|wyrok|ekstradycj)${L}|${PAROLE}|${SERVE_NOUN})${NLA}`,
+  `${NLB}(?:(?:${SERVE_VERB})${WS}(?:(?:już|obecnie|teraz|tam)${WS})?(?:kar|wyrok)${L}|(?:tam|w${WS}(?:nim|niej))${WS}osadzon${L}|zatrzyman(?:y|a|ie|ia|iu|iem)|zarzut${L}|oskarżon(?:y|a)|akt${L}${WS}oskarżenia|podejrzan(?:y|a)|wyrok${L}|skazan(?:y|a)|tymczasow(?:y|ym|ego|e)|poręczeni${L}|kaucj${L}|(?:czeka|oczekuje)${L}${WS}na${WS}(?:proces|rozpraw|wyrok|ekstradycj)${L}|${PAROLE}|${SERVE_NOUN})${NLA}`,
   'i',
 );
 /**
@@ -345,8 +369,11 @@ function docPerson(w: string): boolean {
 }
 /** Liczebnik przy sprawach, osobach albo wyrokach („W 214 sprawach orzeczono zakaz…”): statystyka sądu. */
 const RE_PENAL_COUNT = /\d[\d \t]*(?:spraw|przypadk|osób|osobom|skazan|wyrok|dozor|orzecze|razy)/i;
+/** Osoba wskazana za frazą w zdaniu ze statystyką („…, w tym Pan Nowak”): liczebnik nie odsłania faktu o niej. */
+const memberAfter = (w: string, o: number): boolean => namedMember(restOfSentence(w, o));
 const penalCount = (w: string, o: number, m: string): boolean =>
-  RE_PENAL_COUNT.test(sentenceBefore(w, o).slice(-80)) || RE_PENAL_COUNT.test(w.slice(o + m.length, o + m.length + 40).split(/[.;\n]/)[0]);
+  !memberAfter(w, o) &&
+  (RE_PENAL_COUNT.test(sentenceBefore(w, o).slice(-80)) || RE_PENAL_COUNT.test(w.slice(o + m.length, o + m.length + 40).split(/[.;\n]/)[0]));
 /** Środek tuż po czasowniku posiadania osoby („ma zakaz zbliżania się”, „ma orzeczony zakaz kontaktowania się”). */
 const RE_HAS_MEASURE = new RegExp(`${NLB}(?:ma|miał|miała)(?:${SP8}(?:orzeczon(?:y|ą)|sądowy|sądową|prawomocny|nałożony|aktualny|obecnie|nadal|też|także))?${SP8}$`);
 function penalImposed(w: string, o: number, m: string): boolean {
@@ -437,6 +464,7 @@ const RE_NK_GROUP_AFTER = new RegExp(`^[^.;!?\\n]{0,12}?${RE_NK_GROUP_REST.sourc
 /** Krotność zamiast liczby („została założona dwukrotnie”, „tylko raz”, „trzy razy”): sprawozdanie bez osoby. */
 const RE_NK_TIMES = /(?<![\p{L}])(?:(?:dwu|trzy|cztero|pięcio|kilku|kilka|wielo|jedno)krotnie|(?:dwa|trzy|cztery|pięć|kilka|kilkanaście|wiele)[ \t]+razy|(?:tylko|jedynie|jeden)[ \t]+raz)(?![\p{L}])/iu;
 const nkCount = (w: string, o: number, m: string): boolean => {
+  if (memberAfter(w, o)) return false;
   if (RE_NK_COUNT.test(m) || RE_NK_COUNT.test(lookBack(w, o, 40)) || RE_NK_COUNT_AFTER.test(w.slice(o + m.length, o + m.length + 60))) return true;
   if (RE_NK_GROUP_AFTER.test(w.slice(o + m.length, o + m.length + 80))) return true;
   const before = sentenceBefore(w, o);
@@ -458,9 +486,10 @@ const PARENT_PERSON_LB = `(?:Pan(?:u|a)|Pani|Panią)${SP8}[${UP}][${LO}]{1,20}(?
 const RE_PARENT_COUNT = /\d[\d \t]*(?:rodzic|osób|osobom|przypadk|rodzin|matk|ojc|spraw)/i;
 /** Liczebnik obok frazy albo licznik przed nią bez osoby w zdaniu („Liczba rodzin, w których sąd ograniczył…: 12”). */
 const parentalCount = (w: string, o: number, m: string): boolean =>
-  RE_PARENT_COUNT.test(lookBack(w, o, 60)) ||
-  RE_PARENT_COUNT.test(w.slice(o + m.length, o + m.length + 40)) ||
-  (RE_NK_COUNT_HEAD.test(sentenceBefore(w, o)) && !RE_NK_PERSON.test(`${sentenceBefore(w, o)} ${restOfSentence(w, o + m.length)}`));
+  !memberAfter(w, o) &&
+  (RE_PARENT_COUNT.test(lookBack(w, o, 60)) ||
+    RE_PARENT_COUNT.test(w.slice(o + m.length, o + m.length + 40)) ||
+    (RE_NK_COUNT_HEAD.test(sentenceBefore(w, o)) && !RE_NK_PERSON.test(`${sentenceBefore(w, o)} ${restOfSentence(w, o + m.length)}`)));
 /** Orzeczenie normy po frazie („… ojca następuje, gdy”, „polega na”, „może nastąpić”): zasada, nie sprawa. */
 const RE_RULE_VERB_AFTER = new RegExp(`^[^.;\\n]{0,50}?${NLB}(?:następuje|następują|polega|polegają|oznacza|wymaga|stanowi|może${WS}(?:nastąpić|być|zostać)|mogą|jest${WS}(?:możliwe|dopuszczalne|środkiem))${NLA}`);
 /**
@@ -696,6 +725,36 @@ const UNION_UNIT_ADJ = `(?:${cap('zakładow')}|${cap('związkow')}|${cap('międz
 const UNION_UNIT = `(?:${UNION_UNIT_ADJ}${WS})?${UNION_UNIT_W}(?:${WS}${UNION_UNIT_ADJ}){0,2}`;
 const UNION_X = `(?:${UNION_ACR}|${cap('związk')}(?:u|owi|iem)${WS}${cap('zawodow')}(?:ego|emu|ym))(?:${WS}${UNION_NAME})?`;
 const UNION_ROLE = `${UNION_FUNC}(?:${WS}${UNION_UNIT})?${WS}${UNION_X}`;
+/** Nazwa związku wcześniej w zdaniu: jednostka w dopowiedzeniu po osobie należy do niego. */
+const RE_UNION_IN_SENTENCE = new RegExp(`${NLB}(?:${UNION_X})`);
+/** Przymiotnik jednostki związkowej w samej frazie („komisji zakładowej”, „organizacji związkowej”). */
+const RE_UNION_OWN_ADJ = /(?:^|[^\p{L}])(?:zakładow|związkow|międzyzakładow)\p{L}{1,3}(?![\p{L}])/iu;
+/** Po jednostce sam związek („komisji NSZZ”, „zarządu związku”). */
+const RE_UNION_SELF_NEXT = new RegExp(`^${WS}(?:${cap('związk')}|${UNION_ACR})`);
+/**
+ * Po jednostce dalsza jednostka z przymiotnikami („zarządu oddziału powiatowego”); właściciela tej jednostki
+ * sprawdza się dalej („oddziału związku” tak, „oddziału spółki”, „oddziału powiatowego PCK” nie).
+ */
+const RE_UNION_SUBUNIT_NEXT = new RegExp(`^${WS}(?:${cap('oddział')}|${cap('okręg')}|${cap('region')}|${cap('koł')}|${cap('ognisk')})${L}(?:${WS}[${LO}]+(?:owego|nego|skiego|ckiego|kiego|wego)${NLA}){0,2}`);
+/** Dopełnienie innego właściciela po jednostce („zarządu spółki”, „komisji oświaty Rady Gminy”); przyimek i spójnik nie. */
+const RE_OTHER_OWNER_NEXT = new RegExp(`^${WS}(?!(?:w|we|przy|od|do|i|oraz|z|ze|na|a|po|nr)${NLA})[${LETTER}]`, 'i');
+/**
+ * Jednostka należy do związku tylko z pozytywnym znakiem: związek tuż po jednostce albo po dalszej jednostce
+ * („zarządu związku”, „zarządu oddziału powiatowego związku”) albo przymiotnik związkowy we frazie bez
+ * dopełnienia innego właściciela po niej („komisji zakładowej”). Związek wcześniej w zdaniu bywa tylko stroną
+ * rozmów, więc sama dalsza jednostka bez właściciela („członek zarządu oddziału w Gdańsku”) zostaje jawna.
+ * „prezes zarządu spółki”, „przewodnicząca komisji oświaty Rady Gminy”, „członek zarządu oddziału spółki” nie.
+ */
+function unionOwnUnit(w: string, o: number, m: string): boolean {
+  const after = w.slice(o + m.length, o + m.length + 80);
+  if (RE_UNION_SELF_NEXT.test(after)) return true;
+  const sub = RE_UNION_SUBUNIT_NEXT.exec(after);
+  if (sub) {
+    const rest = after.slice(sub[0].length);
+    return RE_UNION_SELF_NEXT.test(rest) || (RE_UNION_OWN_ADJ.test(m + sub[0]) && !RE_OTHER_OWNER_NEXT.test(rest));
+  }
+  return RE_UNION_OWN_ADJ.test(m) && !RE_OTHER_OWNER_NEXT.test(after);
+}
 /** Podpis albo pismo w imieniu związku („w imieniu Komisji Zakładowej”): funkcja jawna. */
 const RE_ON_BEHALF = /(?:^|[^\p{L}])w[ \t\n]{1,4}imieniu(?![\p{L}])/iu;
 /**
@@ -918,6 +977,95 @@ function staffSubject(w: string, o: number, m: string): boolean {
   return RE_STAFF_APPOS.test(before) && !RE_STRONG_DETENTION.test(`${before}${m}${restOfSentence(w, o + m.length)}`);
 }
 
+/** Zakład karny, areszt albo więzienie przed frazą (pobyt, z którego osoba wyszła). */
+const RE_PRISON_BEFORE = new RegExp(`${NLB}(?:${cap('zakład')}${L}${WS}${cap('karn')}${L}|${cap('areszt')}${L}${WS}${cap('śledcz')}${L}|więzie${L}|ZK|AŚ)${NLA}`);
+/**
+ * Kara po „z”: do trzech wyrazów odbywania albo części kary przed nią („z odbycia reszty kary”, „z odbywania kary”,
+ * „z dalszego odbywania kary”, „z odbycia pozostałej części kary”); kara umowna, pieniężna i porządkowa to nie kara
+ * pozbawienia wolności („z obowiązku zapłaty kary umownej” nie, bo „obowiązku” nie należy do tej klasy).
+ */
+const KARA_AFTER_Z = `(?:z|ze)${WS}(?:(?:odbycia|odbywania|dalszego|wykonania|reszty|części|pozostałej|pozostałego|okresu)${WS}){0,3}kary(?!${WS}(?:umown|pieniężn|porządkow))${NLA}`;
+/** Wymiar kary po „kary” („3 lat”, „w wymiarze 2 lat i 6 miesięcy”): pod tą samą maską co zwolnienie. */
+const PAROLE_TERM = `${NUM_W}${WS}${TERM_U}(?:${WS}i${WS}${NUM_W}${WS}${MONTH_U})?`;
+/** Kara z wymiarem, rodzajem i zakładem po „z odbycia reszty kary” (całość pod maską, bez wymiaru jawnego za nią). */
+const PAROLE_KARA = `${KARA_AFTER_Z}(?:${WS}${PAROLE_TERM})?(?:${WS}(?:dożywotniego${WS})?(?:pozbawienia${WS}wolności|ograniczenia${WS}wolności|aresztu))?(?:${WS}(?:w${WS}wymiarze|wymiaru|w${WS}rozmiarze)${WS}${PAROLE_TERM})?(?:${WS}${PRISON})?`;
+/** Po imiesłowie zakład albo kara jako miejsce lub przedmiot zwolnienia (pozytywny znak zwolnienia z kary). */
+const RE_RELEASE_FROM_PRISON = new RegExp(`^${WS}(?:${KARA_AFTER_Z}|(?:z|ze)${WS}(?:[Zz]akładu${WS}[Kk]arnego|[Aa]resztu(?:${WS}[Śś]ledczego)?|więzienia|[Jj]ednostki${WS}[Pp]enitencjarnej|ZK|AŚ)${NLA})`);
+/**
+ * Po imiesłowie zwolnienie z czegoś innego niż kara („z opłaty”, „z obowiązku”, „ze służby wojskowej”): jawne tylko
+ * z takim przedmiotem. „z dniem”, „z końcem marca”, „z uwagi na…” to okolicznik, a nie przedmiot zwolnienia.
+ */
+const RE_RELEASE_OTHER = new RegExp(
+  `^${WS}(?:z|ze)${WS}(?:(?:całości|części|obowiązku|obowiązkowej|zasadniczej|czynnej|odbywania|odbycia|pełnienia|dalszego|dalszej|wykonywania|świadczenia)${WS}){0,2}(?:opłat|obowiązk|służb|stanowisk|funkcj|prac(?:y|ę)|podatk|składk|egzamin|zajęć|kosztów|czynsz|wpis|abonament|ćwiczeń|lekcj)${L}`,
+);
+/** „warunkowo zwolniony” to zwolnienie z kary: z karą albo zakładem po „z”, z „przedterminowo” bez „z czegoś”, albo po zakładzie karnym. */
+function paroleRelease(w: string, o: number, m: string): boolean {
+  // kara albo zakład pod maską („z odbycia reszty kary”, „z Zakładu Karnego w Wołowie”) albo zaraz po niej
+  const after = m.slice(m.search(/zwolnion/) + 'zwolnion'.length + 1) + w.slice(o + m.length, o + m.length + 80);
+  if (RE_RELEASE_FROM_PRISON.test(after)) return true;
+  if (RE_RELEASE_OTHER.test(after)) return false;
+  if (/przedterminowo/.test(m)) return true;
+  return RE_PRISON_BEFORE.test(lookBack(w, o, 300));
+}
+/** Nazwa procedury albo karty wcześniej w zdaniu (podmiot drugiego członu po „ale”). */
+const RE_NK_IN_SENTENCE = new RegExp(`${NLB}(?:${cap('niebiesk')}${L}${WS}${cap('kart')}${L}|NK)${NLA}`);
+
+/* ── Pobyt z odwołaniem do miejsca (zdanie względne, „w tym domu dziecka”) ── */
+
+/** Zakład karny, areszt, miejsce pieczy albo schronienia w dowolnym przypadku, bez przyimka, z miejscowością. */
+const FACILITY_ANY = `(?:(?:[Zz]akład(?:zie|u|em)?${WS}[Kk]arn(?:y|ym|ego)|(?:[Aa]reszt(?:u|em)?|[Aa]reszcie)${WS}[Śś]ledcz(?:y|ym|ego)|ZK|AŚ)${NLA}${PRISON_NO}${PRISON_TOWN}|${FOSTER_PLACE.slice(`(?:w|we|do)${WS}`.length)}${PRISON_TOWN}|(?:[Ss]pecjalistyczn${L}${WS})?(?:[Hh]ostel${L}|[Oo]środ(?:ek|ku|ka|kiem)|[Ss]chronisk${L}|[Mm]ieszkani${L}${WS}[Cc]hronion${L})${WS}(?:(?:[Ii]nterwencji${WS}[Kk]ryzysowej|[Ww]sparcia)${WS})?dla${WS}(?:[Oo]sób|[Oo]fiar|[Kk]obiet)${WS}(?:[Dd]oznających${WS})?[Pp]rzemocy(?:${WS}(?:[Dd]omowej|w${WS}[Rr]odzinie))?${PRISON_TOWN})`;
+/** Zdanie względne z pobytem albo osadzeniem w tym miejscu („, w którym od marca przebywa”, „, gdzie jest osadzony”). */
+const REL_INTRO = `${SP0},${SP0}(?:w${WS}(?:którym|której)|gdzie|do${WS}(?:którego|której))${WS}`;
+/** Pobyt, osadzenie albo przyjęcie w tym miejscu, w obu szykach („jest osadzony”, „osadzony jest”, „trafił”, „przyjęto”). */
+const REL_STAY_VERB = `(?:przebywa|przebywał|przebywała|mieszka|mieszkał|mieszkała|odbywa|odbywał|odbywała|trafił|trafiła|przyjęto|skierowano|osadzono|umieszczono|(?:jest|był|była|został|została)${WS}(?:(?:obecnie|nadal|tymczasowo)${WS})?(?:osadzon|umieszczon|aresztowan|przyjęt|skierowan)(?:y|a)|(?:osadzon|umieszczon|aresztowan|przyjęt|skierowan)(?:y|a)${WS}(?:jest|był|była|został|została))${NLA}`;
+const REL_STAY = `${REL_INTRO}(?:(?:sam|sama|obecnie|nadal|wciąż|już|teraz|${SINCE})${WS}){0,3}${REL_STAY_VERB}`;
+/** Osoba: z tytułem, maska osoby, krewny albo „sam”; para imię–nazwisko osobno, tylko z imieniem ze słownika. */
+const REL_PERSON = `${NLB}(?:(?:Pan|Pani|Pana)${WS}[${UP}]|${PERSON_MASK_SRC}|(?:(?:jego|jej|ich|mój|moja|mojego|mojej)${WS}[${LO}]{3,}|syn|córka|wnuk|wnuczka|brat|siostra|mąż|żona|ojciec|matka|partner|partnerka|konkubent|konkubina|sam|sama)${NLA})`;
+/** Osoba w zdaniu względnym po czasowniku („, w którym przebywa Pan X”). */
+const RE_REL_STAY_PERSON = new RegExp(`^${REL_STAY}[^,.;!?\\n]{0,60}?${REL_PERSON}`);
+/** Osoba przed czasownikiem („, w którym Pan X przebywa od marca”). */
+const RE_REL_STAY_PF = new RegExp(`^${REL_INTRO}[^,.;!?\\n]{0,10}?${REL_PERSON}[^,.;!?\\n]{0,60}?${NLB}${REL_STAY_VERB}`);
+/** „, w którym sam przebywał”: podmiot zdania głównego był tam sam. */
+const RE_REL_STAY_SELF = new RegExp(`^${SP0},${SP0}(?:w${WS}(?:którym|której)|gdzie)${WS}(?:[${LO}]+${WS}){0,2}?(?:sam|sama)${NLA}`);
+/** Czasownik pobytu gdziekolwiek w zdaniu względnym (dla pary imię–nazwisko bez tytułu). */
+const RE_REL_STAY_ANY = new RegExp(`^${REL_INTRO}[^,.;!?\\n]{0,80}?${NLB}${REL_STAY_VERB}`);
+const RE_REL_PAIR = new RegExp(`${NLB}([${UP}][${LO}]+)${SP8}[${UP}][${LO}]+`, 'g');
+/** Praca albo czynność służbowa w zdaniu względnym („skierowano Pana X do pracy w dziale ewidencji”). */
+const RE_REL_WORK = new RegExp(`${NLB}(?:do${WS}pracy|zatrudnion${L}|służbow${L}|delegacj${L}|komisj${L}|wizyt${L}|kontrol${L}|inspekcj${L}|lustracj${L})${NLA}`, 'i');
+/**
+ * Pobyt osoby w zdaniu względnym po nazwie miejsca. Wizyta, kontrola i praca w tym zdaniu („w którym przebywał
+ * z wizytą wiceminister X”, „gdzie przebywał Pan X w ramach kontroli NIK”) to obecność służbowa, jak przy innych
+ * zdarzeniach pobytu (officialStay, RE_VISIT_MARK).
+ */
+const relStayPerson = (w: string, o: number, m: string): boolean => {
+  const after = w.slice(o + m.length, o + m.length + 200);
+  const rel = /^[ \t]*,[^,.;!?\n]*/.exec(after)?.[0] ?? '';
+  if (RE_STAY_VISIT_AFTER.test(rel) || RE_VISIT_MARK.test(rel) || RE_REL_WORK.test(rel)) return false;
+  if (RE_REL_STAY_PERSON.test(after) || RE_REL_STAY_SELF.test(after) || RE_REL_STAY_PF.test(after)) return true;
+  if (!RE_REL_STAY_ANY.test(after)) return false;
+  // para bez tytułu tylko z imieniem ze słownika („Komisja Sejmowa” nie)
+  for (const p of rel.matchAll(RE_REL_PAIR)) if (isFirstNameLike(p[1]) || isFirstNameGenitive(p[1])) return true;
+  return false;
+};
+/** Odwołanie do miejsca nazwanego wcześniej („w tym domu dziecka”, „w tej placówce”, „w tym zakładzie”). */
+const REF_PLACE = `w${WS}(?:tym|tej|tamtym|tamtej)${WS}(?:domu${WS}dziecka|zakładzie${WS}karnym|areszcie(?:${WS}śledczym)?|więzieniu|rodzinie${WS}zastępczej|pieczy(?:${WS}zastępczej)?|zakładzie${WS}poprawczym|ośrodku|placówce|hostelu|schronisku|mieszkaniu${WS}chronionym|zakładzie)${NLA}`;
+const RE_REF_PLACE_SENSITIVE = new RegExp(`^w${WS}(?:tym|tej|tamtym|tamtej)${WS}(?:domu${WS}dziecka|zakładzie${WS}karnym|areszcie|więzieniu|rodzinie${WS}zastępczej|pieczy|zakładzie${WS}poprawczym)`);
+/** Miejsce wrażliwe nazwane wcześniej w zdaniu albo tuż przed nim (zakład karny, areszt, piecza, schronienie). */
+const RE_SENSITIVE_PLACE_BEFORE = new RegExp(`${NLB}(?:${cap('zakład')}${L}${WS}${cap('karn')}${L}|${cap('zakład')}${L}${WS}${cap('poprawcz')}${L}|${cap('areszt')}${L}|więzie${L}|${cap('dom')}${L}${WS}${cap('dzieck')}${L}|${cap('piecz')}${L}|${cap('rodzin')}${L}${WS}${cap('zastępcz')}${L}|${cap('placówk')}${L}${WS}${cap('opiekuńczo')}|przemoc${L}|MOW|ZK|AŚ)${NLA}`);
+/** Zwykłe „jest/był/była” przed odwołaniem do miejsca (bez czasownika pobytu). */
+const RE_COPULA_BEFORE = new RegExp(`${NLB}(?:jest|był|była)${SPN}(?:[${LO}]{1,12}${SP8}){0,2}$`);
+/** Znak pobytu przy łączniku: okres po miejscu albo przysłówek trwania przed nim („od 2023 r.”, „nadal”, „obecnie”). */
+const RE_STAY_SPAN_AFTER = new RegExp(`^${WS}(?:od|przez|do${WS}(?:dziś|teraz|chwili)|w${WS}latach|już|nadal|obecnie|wciąż|${SINCE})${NLA}`);
+const RE_STAY_ADV_BEFORE = new RegExp(`${NLB}(?:obecnie|nadal|wciąż|już|tymczasowo|czasowo|ponownie)${SP8}(?:(?:jest|był|była)${SP8})?(?:[${LO}]{1,12}${SP8})?$`);
+/** „była w tym domu dziecka” to pobyt tylko ze znakiem trwania; wycieczka i wizyta („na wycieczce”, „z wizytą”) nie. */
+function copulaStay(w: string, o: number, m: string): boolean {
+  const before = lookBack(w, o, 40);
+  if (!RE_COPULA_BEFORE.test(before)) return true;
+  return RE_STAY_ADV_BEFORE.test(before) || RE_STAY_SPAN_AFTER.test(w.slice(o + m.length, o + m.length + 40));
+}
+const refPlaceSensitive = (w: string, o: number, m: string): boolean =>
+  RE_REF_PLACE_SENSITIVE.test(m) || RE_SENSITIVE_PLACE_BEFORE.test(lookBack(w, o, 300));
+
 const EVENTS_SRC: AnchoredEvent[] = [
   // procedura „Niebieskie Karty” wszczęta albo prowadzona wobec konkretnej rodziny („w związku z czym
   // wszczęto procedurę Niebieskiej Karty”, „wobec którego od lutego prowadzona jest procedura”, „jest
@@ -941,6 +1089,21 @@ const EVENTS_SRC: AnchoredEvent[] = [
     { proper: true, noTopic: true, reject: nkCount },
   ),
   ev(`${cap('formularz')}(?:a|em)?${WS}${NK_FORM}(?=${WS}dotycząc${L}${WS}(?:rodziny|[Pp]an|[Pp]aństw|[${UP}]))`, { self: true, proper: true, noTopic: true, reject: nkCount }),
+  // formularz przed czasownikiem wypełnienia z osobą po nim („Formularz „Niebieska Karta – A” został
+  // wypełniony wobec Pana X”, „… wypełniono 12 marca wobec Pana X”), lustrzanie do szyku odwrotnego
+  ev(`${cap('formularz')}${WS}${NK_FORM}(?=${WS}(?:(?:został|zostało|była|było|jest)${WS})?(?:${alt('wypełniony', 'wypełniono', 'sporządzony', 'sporządzono', 'przekazany', 'przekazano', 'założony', 'założono')})(?:${WS}[^\\s.,;:!?]{1,20}){0,3}?${WS}(?:wobec|w${WS}stosunku${WS}do|dla)${WS}(?:[Pp]an|[Pp]aństw|${PERSON_MASK_SRC}|niego|niej|nich|rodziny|jego|jej|[${UP}][${LO}]+${WS}[${UP}]))`, {
+    self: true,
+    proper: true,
+    noTopic: true,
+    reject: nkCount,
+  }),
+  // drugi człon po przeczeniu („NK nie została założona wobec Pana X, ale została założona wobec jego żony”):
+  // przeczenie kończy się na spójniku przeciwstawnym, a dalej jest zdarzenie wobec innej osoby
+  ev(`(?<=${NLB}(?:ale|lecz|natomiast|jednak)${SP8}(?:(?:już|obecnie|nadal|za${SP8}to)${SP8})?)(?:(?:została|zostało|został|była|było|jest)${WS}(?:${NK_DONE}|prowadzon(?:a|e|y))|toczy${WS}się|toczyła${WS}się)(?=${WS}(?:wobec|w${WS}stosunku${WS}do|dla|u)${NLA})`, {
+    self: true,
+    noTopic: true,
+    reject: (w, o, m) => !RE_NK_IN_SENTENCE.test(sentenceBefore(w, o)) || nkCount(w, o, m),
+  }),
   // osoba albo rodzina w procedurze („Rodzina Lisów jest w procedurze Niebieskiej Karty od 2024 r.”)
   ev(`(?<=${NLB}(?:${COPULA}|są|byli|były|pozostają)${SPN}(?:(?:obecnie|nadal|wciąż|już|ponownie)${SP8}){0,2})w${WS}procedurze${WS}${NK_NAME}`, {
     self: true,
@@ -1009,6 +1172,24 @@ const EVENTS_SRC: AnchoredEvent[] = [
   // komórka „obecnie w hostelu…” w wierszu z osobą): tylko z czasownikiem pobytu albo w wierszu z osobą.
   // Praca, skierowanie do pracy, wywiad i wizyta w takim miejscu („pracuje w hostelu…”, „była w ośrodku…
   // z wizytą”, „Kurator przebywała w ośrodku…”) to obecność służbowa, a nie pobyt osoby
+  // pobyt osoby w zdaniu względnym po nazwie zakładu, placówki pieczy albo schronienia („Zakład Karny
+  // w Rawiczu, w którym przebywa Pan X”, „Ośrodek dla ofiar przemocy, w którym od stycznia przebywa Pani X”):
+  // zakryta nazwa miejsca, bo zdanie względne mówi, że osoba tam jest; wizyta w miejscu zostaje jawna
+  ev(`${FACILITY_ANY}(?=${REL_INTRO})`, {
+    self: true,
+    proper: true,
+    noTopic: true,
+    accept: (_s, w, o, m) => relStayPerson(w, o, m),
+    reject: (w, o, m) => !relStayPerson(w, o, m),
+  }),
+  // pobyt z odwołaniem do miejsca nazwanego wcześniej („Jej córka przebywa w tym domu dziecka od 2023 r.”);
+  // ogólne „w tym ośrodku” tylko przy miejscu pieczy, schronienia albo zakładzie karnym w zdaniu lub tuż przed nim
+  ev(`(?<=${NLB}(?:${alt('przebywa', 'przebywał', 'przebywała', 'mieszka', 'mieszkał', 'mieszkała', 'jest', 'był', 'była', 'pozostaje', 'pozostawał', 'pozostawała')})${SPN}(?:${STAY_GAP}${SP8}){0,2})${REF_PLACE}`, {
+    self: true,
+    proper: true,
+    noTopic: true,
+    reject: (w, o, m) => !refPlaceSensitive(w, o, m) || !copulaStay(w, o, m) || thingHead(w, o) || negatedNear(w, o) || fosterCount(w, o, m) || officialStay(w, o, m),
+  }),
   ev(`${SHELTER}`, {
     proper: true,
     noTopic: true,
@@ -1291,6 +1472,23 @@ const EVENTS_SRC: AnchoredEvent[] = [
     noTopic: true,
     reject: (w, o, m) => RE_NEG_COPULA.test(lookBack(w, o, 40)) || /(?:^|[^\p{L}])nie[ \t]+$/iu.test(lookBack(w, o, 12)) || thingHead(w, o) || notCriminal(w, o, m),
   }),
+  // notowanie po łączniku bez czynu („Pan X jest notowany przez Policję”, „58 razy był notowany w KSIP”)
+  ev(`(?<=${NLB}(?:${COPULA})${SPN}(?:(?:${KAR_ADV})${SP8}){0,2})${cap('notowan')}(?:y|a)${WS}(?:przez${WS}(?:[Pp]olicję|KMP|KPP|KWP|dzielnicowego)|w${WS}(?:KSIP|[Pp]olicji|kartotece${WS}[Pp]olicji))`, {
+    self: true,
+    noTopic: true,
+    reject: (w, o, m) => RE_NEG_COPULA.test(lookBack(w, o, 40)) || thingHead(w, o) || notCriminal(w, o, m) || condAfter(w, o, m),
+  }),
+  // warunkowe przedterminowe zwolnienie w imiesłowie przy osobie („został warunkowo przedterminowo
+  // zwolniony z odbycia reszty kary”); przepis („…może zostać warunkowo zwolniony”) zostaje. Samo „warunkowo
+  // zwolniony” bez „przedterminowo” tylko z karą po nim albo z zakładem karnym lub aresztem przed nim
+  // („warunkowo zwolniony z opłaty skarbowej”, „z obowiązku zapłaty kary umownej” zostają)
+  ev(`(?<=${NLB}(?:${alt('został', 'została', 'zostałem', 'zostałam')})${SP8}(?:(?:już|ponownie|wcześniej)${SP8})?)(?:warunkowo${WS}(?:przedterminowo${WS})?|przedterminowo${WS})zwolnion(?:y|a)(?:${WS}${PAROLE_KARA}|${WS}(?=(?:z|ze)${WS})${PRISON}${PRISON_TOWN}|${WS}(?:z|ze)${WS}[Jj]ednostki${WS}[Pp]enitencjarnej${NLA}${PRISON_TOWN})?`, {
+    self: true,
+    noTopic: true,
+    citations: true,
+    reject: (w, o, m) =>
+      !paroleRelease(w, o, m) || thingHead(w, o) || condAfter(w, o, m) || RE_RULE_VERB_AFTER.test(w.slice(o + m.length, o + m.length + 70)) || negatedNear(w, o),
+  }),
   // kara z konkretnym wymiarem w każdym przypadku i szyku („kara 1 roku pozbawienia wolności
   // z warunkowym zawieszeniem”, „kara pozbawienia wolności 10 miesięcy”) i sam wymiar z zawieszeniem
   // („10 mies. pozbawienia wolności w zawieszeniu na 2 lata”): w postanowieniu albo wyroku w konkretnej
@@ -1299,7 +1497,7 @@ const EVENTS_SRC: AnchoredEvent[] = [
   // zakładu po frazie zostaje, a „osób odbywających karę” to grupa
   ev(
     // „odbywa wyrok”, „odsiaduje wyrok 3 lat”: wyrok w tej roli to kara, z wymiarem pod tą samą maską
-    `(?:${SERVE_VERB})${WS}(?:(?:już|obecnie|teraz)${WS})?(?:${KARA_ANY}|(?:karę|wyrok)(?:${WS}(?:dożywotniego${WS})?(?:pozbawienia${WS}wolności|ograniczenia${WS}wolności|aresztu|więzienia|\\d{1,2}${WS}(?:lat|lata|roku|miesięcy|miesiące)(?:${WS}i${WS}\\d{1,2}${WS}(?:miesięcy|miesiące))?(?:${WS}pozbawienia${WS}wolności)?))?)(?:${WS}${CZYN})?`,
+    `(?:${SERVE_VERB})${WS}(?:(?:już|obecnie|teraz|tam|nadal|wciąż)${WS}){0,2}(?:${KARA_ANY}|(?:karę|wyrok)(?:${WS}(?:dożywotniego${WS})?(?:pozbawienia${WS}wolności|ograniczenia${WS}wolności|aresztu|więzienia|\\d{1,2}${WS}(?:lat|lata|roku|miesięcy|miesiące)(?:${WS}i${WS}\\d{1,2}${WS}(?:miesięcy|miesiące))?(?:${WS}pozbawienia${WS}wolności)?))?)(?:${WS}${CZYN})?`,
     // cytat przepisu przy wymiarze („za rozbój, tj. za przestępstwo z art. 280 § 1 Kodeksu karnego”) nie
     // czyni zdania przepisem, także w członie „gdzie odbywał karę” po nazwie zakładu
     { self: true, proper: true, citations: true, reject: thingHead, accept: (_s, w, o) => personRow(w, o) },
@@ -1331,8 +1529,10 @@ const EVENTS_SRC: AnchoredEvent[] = [
   ev(PAROLE_FULL, {
     citations: true,
     noTopic: true,
-    // „w sprawie warunkowego przedterminowego zwolnienia” bez osoby po frazie to temat rozmowy, nie wniosek osoby
+    // „w sprawie warunkowego przedterminowego zwolnienia” bez osoby po frazie to temat rozmowy, nie wniosek osoby;
+    // dopełnienie czasownika przepisu („Kodeks karny wykonawczy przewiduje warunkowe…”) to instytucja prawa
     reject: (w, o, m) =>
+      lawProvides(w, o, m) ||
       RE_RULE_VERB_AFTER.test(w.slice(o + m.length, o + m.length + 70)) ||
       condAfter(w, o, m) ||
       reportedRule(w, o, m) ||
@@ -1370,13 +1570,18 @@ const EVENTS_SRC: AnchoredEvent[] = [
   ),
   // areszt tymczasowy i osadzenie w polu „Uwagi” druku z osobą albo w dopowiedzeniu przy osobie
   // („Uwagi: przywieziony z aresztu, tymczasowo aresztowany”, „Jan Kowal, osadzony w …”)
-  ev(`${cap('tymczasowo')}${WS}aresztowan(?:y|a)|${cap('osadzon')}(?:y|a)`, {
+  // dopowiedzenie w przypadku zależnym też („z podopiecznym Janem Nowakiem, osadzonym od 2022 r.”)
+  ev(`${cap('tymczasowo')}${WS}aresztowan(?:y|a|ego|ej|ym|ą)|${cap('osadzon')}(?:y|a|ego|ej|ym|ą)`, {
     self: true,
     noTopic: true,
     reject: (w, o) => !(RE_REMARKS_FIELD.test(lineAt(w, o).slice(0, 200)) || RE_APPOSITION_BEFORE.test(lookBack(w, o, 40))) || notInmate(w, o, ''),
   }),
-  // osadzenie bez nazwy zakładu („Dariusz Kowalczyk jest osadzony od lipca 2024”)
-  ev(`(?<=${NLB}(?:${COPULA})${SPN}(?:(?:obecnie|nadal|wciąż|już|ponownie|tymczasowo)${SP8})?)osadzon(?:y|a)`, { self: true, noTopic: true, reject: notInmate }),
+  // osadzenie i areszt bez nazwy zakładu, też z odwołaniem do zakładu nazwanego wcześniej („Dariusz Kowalczyk
+  // jest osadzony od lipca 2024”, „jej mąż jest tam osadzony”, „był w nim osadzony”, „jest tymczasowo aresztowany”)
+  ev(
+    `(?<=${NLB}(?:${COPULA})${SPN}(?:(?:obecnie|nadal|wciąż|już|ponownie|tymczasowo|od${SP8}\\d{1,2}${SP8}[${LO}]{3,12}|sam|sama)${SP8}){0,2})(?:(?:tam|w${SP8}(?:nim|niej))${SP8})?(?:osadzon(?:y|a)|(?:tymczasowo${WS})?aresztowan(?:y|a))`,
+    { self: true, noTopic: true, reject: notInmate },
+  ),
   // wyrok za czyn przy osobie („(wyrok za kradzież z włamaniem)”, „dozór kuratora po wyroku za jazdę po alkoholu”)
   ev(`(?:${cap('dozór')}${WS}kuratora(?:${WS}sądowego)?${WS})?(?:po${WS})?${cap('wyrok')}(?:u|iem)?${WS}${CZYN}`, { citations: true, accept: (_s, w, o) => personRow(w, o) }),
   // sentencja wyroku karnego: uznanie winy, wymiar kary i środek karny wobec oskarżonego
@@ -1480,6 +1685,14 @@ const EVENTS_SRC: AnchoredEvent[] = [
     self: true,
     proper: true,
     reject: (w, o, m) => memberNot(w, o, m) || onBehalf(w, o, m) || !(RE_APPOSITION_BEFORE.test(lookBack(w, o, 40)) || personLine(w, o, m)),
+  }),
+  // funkcja w jednostce związku w dopowiedzeniu po osobie, gdy nazwa związku stoi wcześniej w zdaniu („Pismo do
+  // NSZZ „Solidarność” złożył Pan X, przewodniczący komisji zakładowej”)
+  ev(`${UNION_FUNC}${WS}${UNION_UNIT}`, {
+    self: true,
+    proper: true,
+    reject: (w, o, m) =>
+      !unionOwnUnit(w, o, m) || memberNot(w, o, m) || onBehalf(w, o, m) || !RE_APPOSITION_BEFORE.test(lookBack(w, o, 40)) || !RE_UNION_IN_SENTENCE.test(sentenceBefore(w, o)),
   }),
   // członkostwo przez zdanie względne („zapomoga z zakładowej organizacji związkowej, której jest członkiem”)
   ev(

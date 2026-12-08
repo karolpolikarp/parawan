@@ -158,3 +158,21 @@ na v0.50.0 (Backlog 9).
 Napisz „push” albo „commit push”: gałąź `fix/regresje-v0.50.0` trafi do PR (CI sprawdzi Node 20),
 a po zielonym CI „wydaj v0.51.0”. Gałąź zawiera już nie tylko poprawki regresji, ale też lepsze
 wykrywanie (seria 5), więc według SemVer to wersja MINOR, a nie 0.50.1.
+
+## Czwarta runda: audyt serii 5 (2026-12-08, praca autonomiczna)
+
+- Runda 3 audytu adwersarialnego (4 soczewki: wycieki zdrowia i danych szczególnych, nadmaskowanie,
+  struktura, wydajność i idempotencja): 32 potwierdzone zgłoszenia.
+- Naprawione wycieki: osoba wskazana w statystyce („w tym u Pana X”), pobyt w zakładzie lub placówce
+  wskazany zdaniem względnym, „osadzony/aresztowany/odbywa tam karę”, warunkowe zwolnienie z wymiarem
+  kary i zakładem pod jedną maską, Niebieska Karta w zdaniu przeciwstawnym, zgoda NFZ na leczenie osoby,
+  skrzynki imienne w gov.pl, twarda spacja i CRLF (wcześniej wyłączały część reguł).
+- 5 rund kontroli naprawy. Wyjątki odsłaniające (trzeźwość grupy, kolumna Uwagi, zdanie-reguła,
+  podmiot ilościowy, poszerzone znaczniki wizyty) za każdym razem dawały nowy wyciek, więc wróciły do
+  stanu sprzed sesji. Lista: `docs/KOMPROMISY-AUDYT-2026-12-08.md` (Backlog 24). Ostatnia kontrola:
+  0 regresji wycieku wobec HEAD po poprawce rubryk („Imię  Pola”), 2 drobne nadmaskowania opisane.
+- Kontrola (sam): rdzeń 1225 testów zielonych, web 347, typecheck, build 2,87 MB, bramka benchmarku,
+  lint 15 ostrzeżeń jak dotąd. Ewaluacja robocza i odłożona bez zmian (s5 79,4% / 67,4%).
+- Backlog 11 (niestabilny e2e) zamknięty: wyścig w Chromium przy zapisie localStorage w trakcie
+  wczytywania strony; test zapisuje po wczytaniu.
+- Backlog 23 (format Biome): rozjazd to ok. 140 plików, odłożone do osobnego commita po scaleniu.

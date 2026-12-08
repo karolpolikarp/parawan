@@ -110,8 +110,14 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-12-06)
+## Stan (2026-12-08)
 
+- 2026-12-08, praca autonomiczna na `fix/regresje-v0.50.0` (PR #43): runda 3 audytu adwersarialnego
+  serii 5 (32 potwierdzone), naprawy, 5 rund kontroli. Wyjątki odsłaniające, przy których kontrola
+  nie wysychała (trzeźwość grupy, kolumna Uwagi, zdanie-reguła, podmiot ilościowy, poszerzone znaczniki
+  wizyty), wycofane do HEAD: `docs/KOMPROMISY-AUDYT-2026-12-08.md` (Backlog 24). Zostały poprawki
+  domykające wycieki. Ewaluacja robocza i odłożona bez zmian. Backlog 11 zamknięty. Czeka na decyzję:
+  scalenie PR #43 i wydanie v0.51.0.
 - 2026-12-06, przegląd `/powrot` (`STATUS.md`): produkcja v0.50.0 działa (plik na domenie = Release),
   przegląd zmian od v0.49.0 potwierdził 8 regresji rdzenia (Backlog 16–19), naprawione na lokalnej
   gałęzi `fix/regresje-v0.50.0` (niezacommitowane, czeka na „push” i wydanie v0.50.1). Ta sama
@@ -272,6 +278,11 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 23. Formatowanie Biome: 2026-12-08 sprawdzone, rozjazd to ok. 140 plików w całym repo (rdzeń, web,
     skrypty), czyli formatter nigdy nie był stosowany. Jednorazowe `npm run format` tylko jako osobny
     commit po scaleniu otwartych gałęzi (inaczej konflikty), potem `biome format` w CI. Decyzja właściciela.
+24. Nadmaskowanie po wycofaniu wyjątków (2026-12-08), lista z wejściami w
+    `docs/KOMPROMISY-AUDYT-2026-12-08.md`: statystyka trzeźwości grupy, uwagi w wykazie prowadzących,
+    zdanie-reguła („Pacjent, który…, traci…”), „9 pije nadal”, wizyta służbowa spoza znaczników HEAD,
+    pracownik placówki w zdaniu względnym. Wracać tylko z regułą opartą na strukturze (np. nagłówek
+    tabeli statystyki, podmiot-przepis), nie przez listy słów: każda z 5 rund kontroli łamała listy.
 
 ## Znane problemy
 
