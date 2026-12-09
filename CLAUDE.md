@@ -110,8 +110,13 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-12-08)
+## Stan (2026-12-09)
 
+- 2026-12-09, ta sama gałąź: klasy znanych regresji z v0.46.24 (ROADMAP poz. 1, 2 i część 13)
+  i Backlog 22 („mgr Łania”, „mgr Bury”): naprawa, 3 rundy kontroli adwersarialnej, 6 regresji
+  z kontroli poprawione ręcznie. Ewaluacja wszystkich serii bez zmian. Nie zrobione: patron
+  WERSALIKAMI („GABINET JÓZEFA PIŁSUDSKIEGO”), „Janusz KORCZAK” świadomie zakryty (zapis osób
+  prywatnych). Warianty spoza naprawy: Backlog 25.
 - 2026-12-08, praca autonomiczna na `fix/regresje-v0.50.0` (PR #43): runda 3 audytu adwersarialnego
   serii 5 (32 potwierdzone), naprawy, 5 rund kontroli. Wyjątki odsłaniające, przy których kontrola
   nie wysychała (trzeźwość grupy, kolumna Uwagi, zdanie-reguła, podmiot ilościowy, poszerzone znaczniki
@@ -293,11 +298,19 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     zdanie-reguła („Pacjent, który…, traci…”), „9 pije nadal”, wizyta służbowa spoza znaczników HEAD,
     pracownik placówki w zdaniu względnym. Wracać tylko z regułą opartą na strukturze (np. nagłówek
     tabeli statystyki, podmiot-przepis), nie przez listy słów: każda z 5 rund kontroli łamała listy.
+25. Warianty klas z 2026-12-09 nieobjęte naprawą (stan jak w HEAD, bez pogorszenia): rola spoza listy
+    bez komórki „Nazwisko” zaraz po imieniu („Kupujący⇥Jan⇥Telefon⇥…”), układ `Pozwany⇥Nowak⇥Imię⇥Jan`,
+    wiersz z rolą przed wierszem z kwotą, miejscownik „Piotrze”, wyliczenie po etykiecie bez dwukropka
+    („Świadkowie Jan, Anna i Piotr Nowakowie”), łamanie wiersza przed „i”, nazwisko WERSALIKAMI po
+    imionach („Annie NOWAK”), „ani …, ani …”, określenie między spójnikiem a osobą („i jego żonie
+    Annie Nowak”), tytuł bez kotwicy („lek. wet. Bury”, „i mgr. Sową”, „mgr Wichura”, „mgr Prawa Kowal”),
+    „mgr Zdrowia Publicznego” jako osoba, patroni-błogosławieni („bł. Józefa i Wiktorii Ulmów”).
 
 ## Znane problemy
 
-- Klasy znanych regresji z v0.46.24: formularz z TAB-em z rolą jako etykietą, pierwsza osoba
-  wyliczenia w celowniku, dwa imiona bez nazwiska, patron wersalikami (ROADMAP poz. 1, 2 i 13).
+- Klasa znanych regresji z v0.46.24, która została: patron WERSALIKAMI przy nazwie obiektu
+  (ROADMAP poz. 13). Formularz z TAB-em z rolą, pierwsza osoba wyliczenia i dwa imiona bez nazwiska
+  naprawione 2026-12-09; warianty nieobjęte naprawą w Backlog 25.
 - Próg względny czasu startu nieblokujący do pomiaru CV na CI (job `start` z
   `continue-on-error`, `scripts/perf/README.md`).
 - „tarnowski” jest zawsze maskowany jako nazwisko także jako przymiotnik („Ziemia Tarnowska”),

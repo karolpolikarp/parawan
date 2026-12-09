@@ -414,8 +414,34 @@ export function passPersonHomographAnchor(ctx: RedactCtx): void {
 // („dr hab. n. med.”). Tylko małą literą: „Dr Oetker” to marka, a wersalikowy „Dr” obsługują przebiegi obce.
 // „p.” nie po liczbie i nie jako „p.o.” (jak w RE_HOMOGRAPH_ANCHOR).
 const TITLE_DEGREE_TAIL = String.raw`(?:[ \t]+(?:hab\.|inż\.|n\.[ \t]?(?:med|hum|praw|społ|ekon|biol|farm|o[ \t]?zdr|techn)\.|med\.|dent\.))*`;
+// „dr.”, „mgr.” z kropką to zapis tytułu w przypadku zależnym („z dr. Lipą”, „u mgr. Kłosa”). Tylko po
+// przyimku z dopełniaczem, biernikiem albo narzędnikiem: kropka po „dr”/„mgr” na końcu zdania („tytuł
+// mgr. Następnie…”) nie stoi po przyimku. Wyraz po tytule musi mieć końcówkę przypadka, którego wymaga
+// przyimek (OBLIQUE_CASE_END), więc „u dr. Następnie”, „do mgr. Pokój 12”, „od dr. Wtorek” zostają jawne.
+const OBLIQUE_DOT_TITLE = String.raw`(?<=(?<!\p{L})(?:[Zz]e?|[Uu]|[Dd]la|[Dd]o|[Oo]d|[Pp]rzez|[Pp]rzed|[Nn]ad|[Pp]od)[ \t]{1,8})(?:dr|mgr)\.`;
+const RE_OBLIQUE_PREP_BEFORE = /(?<!\p{L})(\p{L}{1,5})[ \t]{1,8}$/u;
+const INSTR_END = /(?:ą|em|im|ym)$/u;
+const GEN_END = /(?:a|y|i|ego|ej)$/u;
+const OBLIQUE_CASE_END = new Map<string, RegExp>([
+  ['z', INSTR_END],
+  ['ze', INSTR_END],
+  ['przed', INSTR_END],
+  ['nad', INSTR_END],
+  ['pod', INSTR_END],
+  ['u', GEN_END],
+  ['do', GEN_END],
+  ['od', GEN_END],
+  ['dla', GEN_END],
+  ['przez', /(?:ę|a|ego)$/u],
+]);
+/** Czy wyraz po „dr.”/„mgr.” ma końcówkę przypadka, którego wymaga przyimek przed tytułem. */
+function obliqueCaseAgrees(t: string, offset: number, wl: string): boolean {
+  const prep = RE_OBLIQUE_PREP_BEFORE.exec(t.slice(Math.max(0, offset - 14), offset))?.[1]?.toLowerCase();
+  const re = prep ? OBLIQUE_CASE_END.get(prep) : undefined;
+  return !!re && re.test(wl);
+}
 const RE_TITLE_ANCHOR = new RegExp(
-  String.raw`(?<![\p{L}\p{N}.])((?:dr|prof\.|mgr|inż\.|lek\.[ \t]+(?:med|dent)\.|mec\.|adw\.|(?<![IVXLC\d][ \t]?)p\.(?!o\.))${TITLE_DEGREE_TAIL}[ \t]+)` +
+  String.raw`(?<![\p{L}\p{N}.])((?:dr|prof\.|mgr|${OBLIQUE_DOT_TITLE}|inż\.|lek\.[ \t]+(?:med|dent)\.|mec\.|adw\.|(?<![IVXLC\d][ \t]?)p\.(?!o\.))${TITLE_DEGREE_TAIL}[ \t]+)` +
     String.raw`(?:([${PL_UP}])\.[ \t]*)?(${CAP_WORD})(?![${NM_BOUND}\d-])`,
   'gu',
 );
@@ -434,8 +460,13 @@ const RE_TITLE_NON_PERSON = new RegExp(
 // zawodu albo funkcji („dr Inżynier”, „mgr Farmaceuta”, „lek. med. Rezydent”, „mgr Fizjoterapeutką”,
 // „inż. Mechanik”), przymiotnik („prof. Nadzwyczajny”) i łacińskie „honoris causa”. Nazwisko spoza
 // słownika po tytule ma zwykle krótki temat rzeczownikowy („dr Lipa”, „mgr Kłos”), a nie te przyrostki.
+// Imiesłowów („-ący”, „-owany”) tu nie ma: to też nazwiska („dr Gorący”, „dr Malowany”).
+// „-ania/-enia” i „-ura/-ury” są przyrostkiem tylko po temacie z co najmniej czterema literami
+// („Zarządzania”, „Żywienia”, „Kultury”, „Architektury”), jak w RE_FIELD_NAME_SHAPE. Krótszy wyraz to
+// rdzeń z końcówką, czyli nazwisko-rzeczownik albo nazwisko-przymiotnik („mgr Łania”, „mgr Bury”,
+// „dr Chmura”, „inż. Kania”).
 const RE_TITLE_COMMON_SHAPE = new RegExp(
-  '(?:[csz]ji|[^aeiouyąęó]ii|[iy]k[aiię]|[cs]tw[aoie]|[ae]ni[ae]|ości|ur[yaę]|yn[yaę]|' +
+  '(?:[csz]ji|[^aeiouyąęó]ii|[iy]k[aiię]|[cs]tw[aoie]|\\p{L}{4}[ae]ni[ae]|ości|\\p{L}{4}ur[yaę]|iur[yaę]|yn[yaę]|' +
     '[iy]st(?:a|ka|ki|ę|ką|kę|y)|aczk[aiię]|[aeo]rk[aiię]|eut(?:a|ka|ki|ką|kę|ę|y)?|ent(?:ka|ki|ką|kę)?|ier(?:ka|ki|ką)?|cha?nik|' +
     '(?:yjn|aln|iczn|ajn|ywn|eczn|ow)(?:y|a|e|ego|ej|ą|ym|ych))$|^honoris$',
   'u',
@@ -480,6 +511,13 @@ const RE_FIELD_NAME_SHAPE =
   /^(?:\p{Lu}\p{L}*(?:ii|ji|[yi]ki|ści|ów|u|ctwa|stwa)|\p{Lu}\p{L}{3,}[ae]nia|Ochrony|Kultury|Architektury|Medycyny|Pracy|Prawa|Nauk)$/u;
 const RE_FIELD_NAME_SHAPE_MULTI = /^\p{Lu}\p{L}*(?:ki|gi|cia|ego|ej|ych)$/u;
 const RE_NEXT_CAP_WORD = /^[ \t]{1,8}\p{Lu}\p{Ll}/u;
+// Tylko spacja: tabulator zaczyna następną komórkę tabeli („mgr Ciobanu⇥Kierownik”).
+const RE_NEXT_WORD_AFTER = /^ {1,8}(\p{Lu}\p{Ll}+)(?!\p{L})/u;
+// Obce nazwisko na samogłoskę z „u” albo „-escu” („mgr Ciobanu”, „dr Liu Wei”, „dr Popescu”) nie jest
+// dopełniaczem nazwy kierunku (polski dopełniacz na „-u” ma przed nim spółgłoskę: „Transportu”, „Handlu”).
+const RE_FOREIGN_U_END = /(?:[aeiouy]u|scu)$/u;
+const RE_VERBAL_NOUN_GEN = /^\p{Lu}\p{Ll}+[ae]nia$/u;
+const RE_GEN_ADJ_WORD = /^\p{Lu}\p{Ll}+(?:ego|ej|ych)$/u;
 function inFieldOfStudyContext(t: string, offset: number, end: number, w: string): boolean {
   if (!RE_FIELD_AFTER.test(t.slice(end, end + 12))) return false;
   const before = t.slice(Math.max(0, offset - 160), offset);
@@ -520,10 +558,16 @@ export function passPersonTitleAnchor(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;
   ctx.text = ctx.text.replace(RE_TITLE_ANCHOR, (m, head: string, ini: string | undefined, w: string, offset: number, t: string) => {
     const wl = w.toLowerCase();
+    // „p.” i „prof.”: po nich osobą jest tylko wyraz o kształcie nazwiska albo imię. Po „prof.” stoi też
+    // rodzaj profesury i stanowisko („prof. Wizytujący”, „prof. Tytularny”, „prof. Senior”) albo patron
+    // („Patronem szkoły jest prof. Religa”), więc samo „prof.” nie wystarcza na nazwisko spoza słownika.
+    const pLike = head.startsWith('p');
     if (isNonPersonWord(wl) || RE_TITLE_NON_PERSON.test(wl) || RE_INSTITUTION_WORD.test(wl) || LEGAL_ENTITY_WORDS.has(wl)) return m;
+    const dotOblique = /^(?:dr|mgr)\./u.test(head);
+    if (dotOblique && !obliqueCaseAgrees(t, offset, wl)) return m;
     // samo imię po „p.” bierze passPersonPDotName (z drugim wyrazem); tu zostaje imię za tytułem
     // naukowym, które też jest osobą („dr Ewa”), ale bez inicjału imię to nie nazwisko z pisma
-    if (!ini && isFirstNameLike(w) && !head.startsWith('p')) return m;
+    if (!ini && isFirstNameLike(w) && !pLike) return m;
     // Kształt nazwiska: słownik, homograf, nazwisko zakryte już w piśmie, forma żony albo nazwisko
     // dwuczłonowe. Bez niego wyraz o kształcie pospolitym (dziedzina, zawód) zostaje jawny.
     const shaped =
@@ -533,20 +577,39 @@ export function passPersonTitleAnchor(ctx: RedactCtx): void {
       RE_TITLE_WIFE_FORM.test(w) ||
       /^\p{Lu}\p{Ll}+-\p{Lu}\p{Ll}+$/u.test(w);
     if (!shaped && RE_TITLE_COMMON_SHAPE.test(wl)) return m;
+    // „dr.”/„mgr.” po przyimku: w tej samej pozycji stoi specjalizacja albo funkcja w przypadku zależnym
+    // („z dr. Kardiologiem”, „do dr. Ortopedy”, „u mgr. Logopedy”, „z dr. Naczelnym Lekarzem”), która odmienia
+    // się jak nazwisko. Osobą jest tylko wyraz o kształcie nazwiska (słownik, homograf, nazwisko z pisma) albo
+    // wyraz z inicjałem; nazwisko spoza słownika po tej kotwicy zostaje jawne (precyzja przed wyciekiem).
+    if (dotOblique && !shaped && !ini) return m;
     // kierunek studiów w ogłoszeniu albo wymaganiach („mgr Finansów i Rachunkowości”); nazwisko
     // o kształcie nazwiska, z inicjałem albo imię dalej są osobą także w takim zdaniu
-    if (!shaped && !ini && !head.startsWith('p') && !isFirstNameLike(w) && inFieldOfStudyContext(t, offset, offset + m.length, w)) return m;
+    if (!shaped && !ini && !pLike && !isFirstNameLike(w) && inFieldOfStudyContext(t, offset, offset + m.length, w)) return m;
+    // Wyraz w dopełniaczu nazwy kierunku albo jednostki, po którym stoi dalsza część nazwy wielką literą
+    // („mgr Ochrony Środowiska”, „mgr Stosunków Międzynarodowych”, „dr Oddziału Chirurgii”), także bez
+    // zdania o kwalifikacjach. Nazwisko stoi samo albo z imieniem („mgr Bury Jan”), więc imię dalej przerywa.
+    if (!shaped && !ini && !pLike && !isFirstNameLike(w) && RE_FIELD_NAME_SHAPE.test(w) && !RE_FOREIGN_U_END.test(w)) {
+      const next = RE_NEXT_WORD_AFTER.exec(t.slice(offset + m.length, offset + m.length + 40))?.[1];
+      if (next && !isFirstNameLike(next)) return m;
+    }
+    // Rzeczownik odczasownikowy w dopełniaczu z przymiotnikiem w dopełniaczu to nazwa kierunku („mgr Uczenia
+    // Maszynowego”, „mgr Pisania Kreatywnego”): nazwisko w mianowniku nie łączy się z takim przymiotnikiem.
+    // Przymiotnik o kształcie nazwiska („dr Łania Kowalskiego”) dalej daje osobę.
+    if (!shaped && !ini && !pLike && RE_VERBAL_NOUN_GEN.test(w)) {
+      const next = RE_NEXT_WORD_AFTER.exec(t.slice(offset + m.length, offset + m.length + 40))?.[1];
+      if (next && RE_GEN_ADJ_WORD.test(next) && !surnameShaped(next) && !isFirstNameLike(next)) return m;
+    }
     // Gołe „p.” bez inicjału bywa punktem dokumentu („zgodnie z p. Harmonogram realizacji”, „p. Uwagi
     // końcowe”) albo grzecznościowym zawodem („p. Sprzątaczka”): osobą jest tylko wyraz o kształcie
     // nazwiska albo imię („p. Iza”).
-    if (!ini && head.startsWith('p') && !shaped && !isFirstNameLike(w) && !isDiminutiveName(wl)) return m;
+    if (!ini && pLike && !shaped && !isFirstNameLike(w) && !isDiminutiveName(wl)) return m;
     if (RE_HOMOGRAPH_FIRM_AFTER.test(t.slice(offset + m.length, offset + m.length + 80))) return m;
     if (RE_PATRON_BEFORE_TITLE.test(t.slice(Math.max(0, offset - 40), offset))) return m;
     if (precededByEponym(t, offset)) return m;
-    if (head.startsWith('p') && RE_POINT_P_BEFORE.test(t.slice(Math.max(0, offset - 12), offset))) return m;
+    if (pLike && RE_POINT_P_BEFORE.test(t.slice(Math.max(0, offset - 12), offset))) return m;
     // po gołym „p.” (bez inicjału) ten sam wyraz małą literą w piśmie to rzeczownik pospolity, a „p.”
     // to punkt („p. Uwagi” i „uwagi”); tytuł naukowy i inicjał są mocniejsze („dr Lipa” obok „to lipa”)
-    if (!ini && head.startsWith('p') && !homographBase(w) && lowerInRaw(ctx, wl)) return m;
+    if (!ini && pLike && !homographBase(w) && lowerInRaw(ctx, wl)) return m;
     ctx.bump('IMIE');
     // forma żony od nazwiska z pisma („Irena Kowalczyk” … „p. Kowalczykowa”) dostaje pseudonim tej rodziny
     const wife = RE_TITLE_WIFE_FORM.exec(w);

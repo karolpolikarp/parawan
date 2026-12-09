@@ -18,7 +18,7 @@ import {
 } from '../dict/names.js';
 import { firstNameLemmas } from './person-propagate.js';
 import { POLISH_CITIES } from '../dict/places.js';
-import { afterNonPersonContext, EPONYM_HEADS, eponymFits, precededByAdminLabel, precededByEponym, RE_STREET_WORD } from '../guards/eponyms.js';
+import { afterNonPersonContext, EPONYM_HEADS, eponymFits, precededByAdminLabel, precededByEponym, RE_INSTITUTION_WORD, RE_STREET_WORD, saintWithContext } from '../guards/eponyms.js';
 import { CAPS_REVERSED_HEAD_EXCL, CAPS_ROLE_OBLIQUE, capsOrgHead, cellEndsAt, cellStartsBefore, HOMOGRAPH_PAIR_EXCL, institutionLabelBefore, LIST_HEAD_NOT_SURNAME, MAIDEN_NOT_SURNAME, ORG_HEAD_WORDS, PATRON_GEN_HEADS, personListItemAt, personSlotBefore, RE_PAST_VERB_AFTER, RE_ROLE_LABEL_BEFORE, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
 import { columnGapBetween, headAgreesWithAdjective, LEGAL_ENTITY_WORDS, NON_NAME_LEADERS, NOUN_NAME_LEADERS, OWNER_FIRM_HEADS, PARTY_ROLE_WORDS, PROPER_NAME_HEADS, properNamePairIsPerson, RE_AFTER_PARTY_ADJ, RE_BLUE_CARD_NAME, blueCardAgrees, RE_FOLLOWED_BY_PARK, RE_NEXT_CAP_WORD_1SP, RE_VERB_1ST_PERSON, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { RE_PATRON_ROMAN_REF_BEFORE, rynekNoNotHouse } from '../guards/address-context.js';
@@ -500,28 +500,225 @@ const RE_MAIDEN_NAME = new RegExp(
     `(?![${NM_BOUND}])`,
   'g',
 );
+/**
+ * Przypadki, w których może stać forma imienia: mianownik ze słownika, dopełniacz („Jana”, „Anny”,
+ * „Marka”), biernik („Annę”, męski jak dopełniacz), celownik („Janowi”, „Annie”, „Barbarze”),
+ * narzędnik („Janem”, „Anną”) i miejscownik. Służy do uzgodnienia członów jednego wyliczenia osób.
+ */
+function givenNameCases(w: string): Set<string> {
+  const l = w.toLowerCase();
+  const out = new Set<string>();
+  if (!isFirstNameLike(l) && !COLLIDING_NAME_FORMS.has(l)) return out;
+  if (POLISH_FIRST_NAMES.has(l)) out.add('mian');
+  const maleGen = isMaleFirstNameGenitive(l) || /ego$/.test(l) || /^(?:marka|arka|witka)$/.test(l);
+  if (maleGen) out.add('dop').add('bier');
+  else if (isFirstNameGenitive(l)) out.add('dop');
+  if (/(?:owi|emu)$/.test(l)) out.add('cel');
+  if (/ę$/.test(l)) out.add('bier');
+  if (/(?:em|ą|im|ym)$/.test(l)) out.add('narz');
+  // celownik i miejscownik żeński („Annie”, „Barbarze”, „Marii”), miejscownik męski („Janie”)
+  if (!out.has('mian') && /(?:e|i)$/.test(l) && !/emu$/.test(l)) out.add('cel').add('msc');
+  return out;
+}
+/** Czy wszystkie formy imion mogą stać w tym samym przypadku (człony jednego wyliczenia)? */
+function givenNamesAgree(...ws: string[]): boolean {
+  let common: Set<string> | null = null;
+  for (const w of ws) {
+    const cs = givenNameCases(w);
+    common = common ? new Set<string>([...common].filter((x: string) => cs.has(x))) : cs;
+    if (!common.size) return false;
+  }
+  return !!common?.size;
+}
+/** Czy wszystkie formy imion mogą stać w podanym przypadku? */
+const givenNamesAgreeIn = (kase: string, ...ws: string[]): boolean => ws.every((w: string) => givenNameCases(w).has(kase));
+/**
+ * Czy przed całym wyliczeniem, które kończy się na `pos`, stoi znak świętych („pw. Świętych …”,
+ * „pw. Wszystkich Świętych, …”)? Cofa się po wyrazach z wielkiej litery (przez odstęp albo przecinek,
+ * najwyżej 6 kroków) i sprawdza saintsBefore przed każdym z nich.
+ */
+function saintsBeforeList(src: string, pos: number, floor: number): boolean {
+  let p = pos;
+  for (let i = 0; i < 6; i++) {
+    if (saintsBefore(src, p, floor)) return true;
+    const w = capWordBefore(src, p, floor, RE_CAP_BEFORE_SPACE) ?? capWordBefore(src, p, floor, RE_CAP_BEFORE_COMMA);
+    if (!w) return false;
+    if (/^[śs]wi[eę]t(?:ych|ego|ej|ym|ymi|y|a|i|e)$/iu.test(w.word)) return true;
+    p = w.at;
+  }
+  return false;
+}
+// Skrót albo wyraz „błogosławiony”, „święty”, „pod wezwaniem” przed imionami: święci, nie strony pisma.
+// Samo „św.” bywa w protokole skrótem „świadek” („Przesłuchano św. Jana i Annę Nowaków”), więc
+// świętym jest tylko w kontekście sakralnym (saintWithContext: „Parafia pw. św. …”, „kościół św. …”).
+const RE_SAINTS_BEFORE =
+  /(?<!\p{L})(?:bł|bl|pw|pod[ \t]+wezwaniem|świę?t\p{L}*|swie?t\p{L}*|błogosławion\p{L}*|blogoslawion\p{L}*)\.?[ \t]+$/iu;
+const RE_SAINT_ABBR_BEFORE = /(?<!\p{L})[sś]w\.?[ \t]+$/iu;
+function saintsBefore(src: string, pos: number, floor: number): boolean {
+  const near = src.slice(Math.max(floor, pos - 40), pos);
+  if (RE_SAINTS_BEFORE.test(near)) return true;
+  return RE_SAINT_ABBR_BEFORE.test(near) && saintWithContext(src, pos, near);
+}
+// Tytuł duchownego tuż przed imionami („ks. Jana Pawła i Marka Nowaków”): osoba w piśmie, nie patron,
+// chyba że sam stoi w nazwie z patronem albo ulicy („im. ks. Jerzego …”, „ul. ks. …”).
+const RE_CLERGY_BEFORE = /(?<!\p{L})(?:ks|abp|bp)\.?[ \t]*$/iu;
+/** Patron, ulica albo święty tuż przed pozycją (patrz RE_GEN_PAIR_PATRON_BEFORE). */
+function patronBefore(src: string, at: number): boolean {
+  const win = src.slice(Math.max(0, at - 40), at);
+  const clergy = RE_CLERGY_BEFORE.exec(win);
+  return RE_GEN_PAIR_PATRON_BEFORE.test(clergy ? win.slice(0, clergy.index) : win);
+}
+// Wyraz z wielkiej litery tuż przed pozycją: przez odstęp (drugie imię tej samej osoby) albo przez
+// przecinek (wcześniejszy człon wyliczenia).
+const RE_CAP_BEFORE_SPACE = /(\p{Lu}\p{Ll}+)[ \t]+$/u;
+const RE_CAP_BEFORE_COMMA = /(\p{Lu}\p{Ll}+)[ \t]*,[ \t]*$/u;
+function capWordBefore(src: string, pos: number, floor: number, re: RegExp): { word: string; at: number } | null {
+  const win = src.slice(Math.max(floor, pos - 40), pos);
+  const mm = re.exec(win);
+  if (!mm) return null;
+  const at = pos - win.length + mm.index;
+  // wyraz musi zaczynać się na granicy (okno mogło uciąć dłuższy wyraz albo nazwisko z łącznikiem)
+  if (at > 0 && /[\p{L}\p{N}-]/u.test(src[at - 1])) return null;
+  return { word: mm[1], at };
+}
 // Małżonkowie albo rodzeństwo o wspólnym nazwisku („Anna i Jan Kowalscy").
 function maskSpouses(ctx: RedactCtx): void {
-  ctx.text = ctx.text.replace(RE_SPOUSES, (m, a: string, mid: string, b: string, c: string, offset: number, t: string) => {
-    if (!isFirstNameLike(a) || !isFirstNameLike(b)) return m;
-    if (LEGAL_ENTITY_WORDS.has(c.toLowerCase())) return m;
-    // Nazwisko w liczbie mnogiej („Annę Marię i Jana Kowalskich") to wspólne nazwisko: pierwszy człon
-    // jest wtedy drugim imieniem pierwszej osoby. „-skim" to liczba mnoga przy celowniku, a przy
-    // narzędniku tylko za żeńskim drugim imieniem, bo „Tomaszem Markiem i Janem Kowalskim" to dwie osoby.
-    const cl = c.toLowerCase();
-    const al = a.toLowerCase();
-    const pluralSurname =
-      /(?:[sc]kich|dzkich|[sc]kimi|dzkimi|ów|owie)$/.test(cl) || (/(?:[sc]kim|dzkim)$/.test(cl) && (/(?:owi|u|ie)$/.test(b.toLowerCase()) || /ą$/.test(al)));
-    // Przy imieniu przed parą to dwie osoby: trzeci wyraz jest drugim imieniem drugiej („córka Piotra
-    // Pawła i Anny Marii") albo pierwszy człon nazwiskiem poprzedniej („Piotra Pawła i Annę Nowak").
-    if (!pluralSurname && ((isFirstNameLike(c) && !surnameBase(c)) || !POLISH_FIRST_NAMES.has(al) || isFirstNameGenitive(al))) {
-      const prev = /(\p{Lu}\p{Ll}+)[ \t]+$/u.exec(t.slice(Math.max(0, offset - 30), offset))?.[1];
-      if (prev && isFirstNameLike(prev)) return m;
+  const src = ctx.text;
+  let out = '';
+  let last = 0;
+  for (const mm of src.matchAll(RE_SPOUSES)) {
+    const [m, a, mid, b, c] = mm as unknown as [string, string, string, string, string];
+    const offset = mm.index ?? 0;
+    // dopasowanie zaczęte w nazwisku pochłoniętym przez poprzednie wyliczenie
+    if (offset < last) continue;
+    const r = spousesReplacement(ctx, src, offset, offset + m.length, last, a, mid, b, c);
+    if (!r) continue;
+    out += src.slice(last, r.from) + r.text;
+    last = r.to;
+  }
+  if (last) ctx.text = out + src.slice(last);
+}
+/**
+ * Nazwisko w liczbie mnogiej („Annę Marię i Jana Kowalskich") to wspólne nazwisko. „-skim" to liczba
+ * mnoga przy celowniku, a przy narzędniku tylko za żeńskim imieniem, bo „Tomaszem Markiem i Janem
+ * Kowalskim" to dwie osoby. Celownik „-om” i narzędnik „-ami” po spółgłosce („Pawlakom”, „Nowakami”)
+ * mają tylko liczbę mnogą. `before` to imię tuż przed nazwiskiem, `first` pierwsze imię wyliczenia.
+ */
+function isPluralSurname(cl: string, before: string, first: string): boolean {
+  return (
+    /(?:[sc]kich|dzkich|[sc]kimi|dzkimi|[sc]cy|dzcy|ów|owie)$/.test(cl) ||
+    /[^aeiouyąęó](?:om|ami)$/.test(cl) ||
+    (/(?:[sc]kim|dzkim)$/.test(cl) && (/(?:owi|u|ie)$/.test(before) || /ą$/.test(first)))
+  );
+}
+// Wyraz z wielkiej litery tuż za dopasowaniem pary (nazwisko po drugim imieniu drugiej osoby).
+const RE_SPOUSES_TAIL = /^[ \t]+(\p{Lu}\p{Ll}+)(?![\p{L}\p{N}-])/u;
+function spousesReplacement(
+  ctx: RedactCtx,
+  src: string,
+  offset: number,
+  end: number,
+  floor: number,
+  a: string,
+  mid: string,
+  b: string,
+  c0: string,
+): { from: number; to: number; text: string } | null {
+  let c = c0;
+  let to = end;
+  const al = a.toLowerCase();
+  const bl = b.toLowerCase();
+  // imiona wyliczenia (bez nazwiska), które muszą stać w jednym przypadku
+  const names = [a, b];
+  const prev = capWordBefore(src, offset, floor, RE_CAP_BEFORE_SPACE);
+  const prevName = prev && isFirstNameLike(prev.word) ? prev : null;
+  const start = prevName?.at ?? offset;
+  // Druga osoba z dwoma imionami przed nazwiskiem („Piotra Pawła i Marię Magdalenę Kowalskich”,
+  // „Edyty Anny i Tomasza Michała Nowak”): trzeci wyraz to drugie imię w tym samym przypadku co
+  // pierwsze, a nazwisko stoi dalej. Przy nazwisku w liczbie pojedynczej tylko wtedy, gdy pierwsza
+  // osoba też ma dwa imiona w tym samym przypadku (inaczej „Jan i Anna Maria Nowak” bywa jedną osobą
+  // z imieniem obok). Nie po patronie i ulicy („im. Jana Pawła i …”): tam zostaje dotychczasowy podział.
+  const tail = RE_SPOUSES_TAIL.exec(src.slice(end, end + 40));
+  if (tail && isFirstNameLike(b) && isFirstNameLike(c0) && givenNamesAgree(b, c0) && !patronBefore(src, start)) {
+    const d = tail[1];
+    const dl = d.toLowerCase();
+    if (!isFirstNameLike(d) && !LEGAL_ENTITY_WORDS.has(dl)) {
+      if (isPluralSurname(dl, c0.toLowerCase(), al)) {
+        names.push(c0);
+        c = d;
+        to = end + tail[0].length;
+      } else if (
+        surnameBase(d) &&
+        prevName &&
+        isFirstNameLike(a) &&
+        givenNamesAgree(prevName.word, a, b, c0) &&
+        !patronBefore(src, prevName.at) &&
+        !saintsBefore(src, start, 0)
+      ) {
+        ctx.bump('IMIE');
+        return { from: prevName.at, to: end + tail[0].length, text: `${ctx.personMask(a)}${mid}${ctx.personMask(d)}` };
+      }
     }
-    ctx.bump('IMIE');
-    // wspólne nazwisko to ten sam klucz osoby; spójnik i odstępy zostają z tekstu
-    return `${ctx.personMask(c)}${mid}${ctx.personMask(c)}`;
-  });
+  }
+  const cl = c.toLowerCase();
+  if (LEGAL_ENTITY_WORDS.has(cl)) return null;
+  const pluralSurname = isPluralSurname(cl, names[names.length - 1].toLowerCase(), al);
+  // Forma imienia, która jest też słowem („Marka”, „Ani”), tylko przed wspólnym nazwiskiem i tylko
+  // w tym samym przypadku co drugi człon („dla Marka i Anny Nowaków”, „Ani i Janowi Nowakom”).
+  const aName = isFirstNameLike(a);
+  const bName = isFirstNameLike(b);
+  if (!aName && !(pluralSurname && bName && COLLIDING_NAME_FORMS.has(al) && givenNamesAgree(...names))) return null;
+  if (!bName && !(pluralSurname && aName && COLLIDING_NAME_FORMS.has(bl))) return null;
+  // „Marka” jako imię tylko poza nazwą z patronem („im. Jana Pawła i Marka …”)
+  if ((!aName || !bName) && patronBefore(src, start)) return null;
+  // święci przed wyliczeniem („św. Piotra i Pawła Apostołów”, „pw. Świętych Piotra i Pawła”)
+  if (saintsBefore(src, start, 0)) return null;
+  // Drugie imię pierwszej osoby w tym samym przypadku co druga osoba („Barbarze Annie i Zbigniewowi
+  // Pawlakom”, „Piotrowi Janowi i Annie Nowak”): człon tego samego wyliczenia. Nie po patronie
+  // („im. Jana Pawła i …”, „ul. …”): tam zostaje dotychczasowy podział.
+  const prevAgrees = !!prevName && givenNamesAgree(prevName.word, ...names) && !patronBefore(src, prevName.at);
+  if (!pluralSurname && ((isFirstNameLike(c) && !surnameBase(c)) || !POLISH_FIRST_NAMES.has(al) || isFirstNameGenitive(al))) {
+    if (prevName) {
+      // Przy imieniu przed parą to dwie osoby: trzeci wyraz jest drugim imieniem drugiej („córka Piotra
+      // Pawła i Anny Marii") albo pierwszy człon nazwiskiem poprzedniej („Piotra Pawła i Annę Nowak").
+      // Przy formach w jednym przypadku i nazwisku za drugą osobą pierwsza para też jest osobą, ale
+      // z własnym kluczem: nazwisko w liczbie pojedynczej nie jest wspólne.
+      if (!prevAgrees || (isFirstNameLike(c) && !surnameBase(c))) return null;
+      ctx.bump('IMIE');
+      return { from: prevName.at, to, text: `${ctx.personMask(a)}${mid}${ctx.personMask(c)}` };
+    }
+  }
+  ctx.bump('IMIE');
+  // wspólne nazwisko to ten sam klucz osoby; spójnik i odstępy zostają z tekstu
+  const mask = ctx.personMask(c);
+  // imię przed parą w innym przypadku zostaje do domknięcia przy masce (finalizePersons)
+  if (!pluralSurname || (prevName && !prevAgrees)) return { from: offset, to, text: `${mask}${mid}${mask}` };
+  // Wcześniejsze człony wyliczenia przed wspólnym nazwiskiem („Annę, Piotra i Marka Kowalskich”):
+  // pojedyncze imiona w tym samym przypadku, oddzielone przecinkiem.
+  let from = start;
+  let head = '';
+  // święci na początku całego wyliczenia („pw. Świętych Wojciecha, Stanisława, Piotra i Pawła …”)
+  if (saintsBeforeList(src, from, floor)) return { from, to, text: `${mask}${mid}${mask}` };
+  for (let i = 0; i < 3; i++) {
+    const item = capWordBefore(src, from, floor, RE_CAP_BEFORE_COMMA);
+    if (!item || !givenNamesAgree(item.word, ...names)) break;
+    // człon z dwóch imion („Annę Marię, Piotra i …”): oba w tym samym przypadku
+    const pre = capWordBefore(src, item.at, floor, RE_CAP_BEFORE_SPACE);
+    const twoNames = !!pre && isFirstNameLike(pre.word);
+    if (pre && twoNames && !givenNamesAgree(pre.word, ...names)) break;
+    const at = pre && twoNames ? pre.at : item.at;
+    if (patronBefore(src, at)) break;
+    // Człon w mianowniku tuż za wyrazem z wielkiej litery, który nie jest imieniem („Hotel Wiktoria,”,
+    // „Pensjonat Róża,”): część wielowyrazowej nazwy, nie osobny człon wyliczenia. Formy zależne
+    // („Zaprosili Annę, …”) uzgodnienie przypadka odróżnia od nazwy same.
+    const lead = capWordBefore(src, at, floor, RE_CAP_BEFORE_SPACE);
+    if (lead && !isFirstNameLike(lead.word) && givenNamesAgreeIn('mian', item.word, ...names)) break;
+    // Nazwa placówki przed imieniem w każdym przypadku („Fundacji Wiktorii, Anny i …”, „Hospicjum Anny,”).
+    if (lead && RE_INSTITUTION_WORD.test(lead.word)) break;
+    head = `${mask}${src.slice(item.at + item.word.length, from)}${head}`;
+    from = at;
+  }
+  return { from, to, text: `${head}${mask}${mid}${mask}` };
 }
 /**
  * Maska wyrazów od `from` do `to` w podziale ciągu z separatorami; tekst przed i za nimi zostaje
@@ -656,6 +853,43 @@ function cannotBeTwoGivenNames(f: string, g: string): boolean {
   }
   return false;
 }
+/**
+ * Czy osoba z pary „imię w przypadku zależnym + nazwisko-homograf imienia” występuje w piśmie jako
+ * osoba: nazwisko już zakryte albo to samo imię (w innej formie) obok tego nazwiska w innym miejscu
+ * pisma, także dalej, wersalikami i w szyku odwróconym („Anna Paweł”, „Wniosek Ewy Marek”, „MAREK Ewa”,
+ * „PAWEŁ, Anna”), albo inicjał tego imienia przed nazwiskiem („A. Paweł”). Szuka w oryginalnym
+ * wejściu, bo osobę z pola formularza („Imię i nazwisko: Anna Paweł”) wcześniejszy przebieg już zakrył.
+ * Bieżące wystąpienie pary (ta sama forma imienia `f`) nie jest dowodem.
+ */
+function pairNamedElsewhere(ctx: RedactCtx, f: string, surname: string): boolean {
+  if (ctx.maskedSurnames.has(normalizeSurnameKey(surname))) return true;
+  const lf = new Set(firstNameLemmas(f));
+  if (!lf.size) return false;
+  // nazwisko bez względu na wielkość liter, a imię obok z wielkiej litery (także wersalikami)
+  const g = [...surname]
+    .map((ch: string) => {
+      const lo = ch.toLowerCase();
+      const up = ch.toUpperCase();
+      const e = (c: string): string => c.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
+      return lo === up ? e(ch) : `[${e(lo)}${e(up)}]`;
+    })
+    .join('');
+  const re = new RegExp(
+    `(?<![\\p{L}.])(?:(\\p{Lu}\\p{L}+)[ \\t]+${g}|${g}[ \\t]*,?[ \\t]+(\\p{Lu}\\p{L}+)|(\\p{Lu})\\.[ \\t]*${g})(?!\\p{L})`,
+    'gu',
+  );
+  const initials = new Set([...lf].map((l: string) => l.charAt(0)));
+  for (const mm of ctx.raw.matchAll(re)) {
+    if (mm[3]) {
+      if (initials.has(mm[3].toLowerCase())) return true;
+      continue;
+    }
+    const w = (mm[1] ?? mm[2]).toLowerCase();
+    if (w === f) continue;
+    if (isFirstNameLike(w) && firstNameLemmas(w).some((l: string) => lf.has(l))) return true;
+  }
+  return false;
+}
 function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, words: string[], parts: string[], start: number, k: number, at: number): string | null {
   const f = words[start].toLowerCase();
   const g = words[k - 1].toLowerCase();
@@ -680,7 +914,24 @@ function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, wor
   const obliqueHomo = obliqueF && EXTRA_NAME_FORMS.has(g) && /(?:owi|em|le)$/.test(g) && isFirstNameLike(g);
   // Żeńskie imię w przypadku zależnym i męskie imię w mianowniku („z Anną Marek i Tomaszem Pawłem"):
   // żeńskie nazwisko-homograf się nie odmienia. Tylko w wyliczeniu osób albo z kotwicą, bo „Z Anną
-  // Marek pojechał" to dwie osoby bez nazwisk.
+  // Marek pojechał" to dwie osoby bez nazwisk. Wyliczenie uzgadnia przypadek: imię w mianowniku za
+  // spójnikiem („Annie Paweł i Ola kupili”) pokazuje, że wyliczeniem są „Paweł i Ola”, a imię
+  // w przypadku zależnym należy do innej części zdania.
+  // Dowodem jest dopiero czasownik w liczbie mnogiej tuż za tym imieniem („… i Ola kupili”, „… i Jan
+  // mieszkają”): uzgodnienie liczby wiąże oba imiona w mianowniku w jeden podmiot. Bez niego („i Ola
+  // Nowak”, „i Kasia też była”, „i Ola, PESEL …”) mianownik bywa zwykłą niedbałością pisma.
+  const enumNext = /^[ \t]+(?:i|oraz)[ \t]+(\p{Lu}\p{L}*)(?:[ \t]+(\p{Ll}+))?/u.exec(ctx.text.slice(offset + m.length, offset + m.length + 60));
+  const enumNextFirst = enumNext?.[1]?.toLowerCase();
+  const enumNextNom =
+    !!enumNextFirst &&
+    ((POLISH_FIRST_NAMES.has(enumNextFirst) && !isFirstNameGenitive(enumNextFirst)) || isDiminutiveName(enumNextFirst)) &&
+    !!enumNext?.[2] &&
+    // męskie imię w podmiocie wymaga formy męskoosobowej („Paweł i Ola kupili”); „Marek i Kasia przyszły”
+    // nie uzgadnia rodzaju, więc „Marek” jest tam nazwiskiem kobiety
+    (/a$/.test(g) ? /(?:li|ły|ją)(?:śmy|ście)?$/ : /(?:li|ją)(?:śmy|ście)?$/).test(enumNext[2]) &&
+    // „z Anną Marek i Olą…”: imię po przyimku to część wyrażenia przyimkowego, nie osobny podmiot
+    prevTok !== 'z' &&
+    prevTok !== 'ze';
   const femOblNom =
     obliqueF &&
     /(?:ą|ę|ie)$/.test(f) &&
@@ -688,7 +939,8 @@ function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, wor
     !isFirstNameGenitive(g) &&
     !/a$/.test(g) &&
     !NOUN_LIKE_FIRST_NAMES.has(g) &&
-    (anchored || /^[ \t]+(?:i|oraz)[ \t]+\p{Lu}/u.test(ctx.text.slice(offset + m.length, offset + m.length + 12)));
+    // nazwisko osoby rozpoznanej już w piśmie („Anna Paweł … Annie Paweł i Ola”) wygrywa z niezgodnością
+    (anchored || (!!enumNextFirst && (!enumNextNom || pairNamedElsewhere(ctx, f, words[k - 1]))));
   const genSurname =
     (nomF || obliqueF || (genF && (anchored || roleGen || genFree))) && isMaleFirstNameGenitive(g) && !POLISH_FIRST_NAMES.has(g);
   const romanAfter = /^[ \t]+[IVX]{1,4}(?!\p{L})/u.test(ctx.text.slice(offset + m.length, offset + m.length + 8));

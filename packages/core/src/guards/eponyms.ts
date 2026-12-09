@@ -201,7 +201,9 @@ function saintEpithetAhead(t: string, offset: number): boolean {
   const [given, epithet] = m[0].split(/[ \t]+/);
   return !(/a$/.test(given) && !/^(?:Kuba|Barnaba|Bonawentura|Kosma|Jarema)$/.test(given) && RE_SAINT_EPITHET_MASC.test(epithet));
 }
-const RE_SAINT_INITIAL = /(?<!\p{L})[sś]w\.[ \t]+[A-ZĄĆĘŁŃÓŚŹŻ]\.[ \t]*$/iu;
+const RE_SAINT_ENUM_BEFORE =
+  /(?<!\p{L})(?:[SsŚś]w\.|pw\.|bł\.|pod[ \t]+wezwaniem|[Śś]wi[eę]tych)[ \t]+\p{Lu}\p{Ll}+[ \t]+(?:i|oraz)[ \t]+$/u;
+const RE_SAINT_INITIAL =/(?<!\p{L})[sś]w\.[ \t]+[A-ZĄĆĘŁŃÓŚŹŻ]\.[ \t]*$/iu;
 /** Czy „św." tuż przed pozycją ma kontekst sakralny (najwyżej trzy wyrazy wstecz, ta sama linia)?
  *  Skan po wyrazach zamiast regexu z oknem, który próbowałby dopasowania od każdej pozycji. */
 export function saintWithContext(t: string, offset: number, near: string): boolean {
@@ -231,6 +233,9 @@ export const precededByPatron = (t: string, offset: number): boolean => {
   if (RE_PATRON_ABBR.test(near)) return true;
   // imię z przydomkiem świętego („św. Michał Archanioł"); świadek („Sw. Kowalski zeznal") go nie ma
   if (/(?<!\p{L})[SsŚś]w\.[ \t]*$/u.test(near) && saintEpithetAhead(t, offset)) return true;
+  // ostatni święty wyliczenia pod jednym skrótem albo wezwaniem („pw. św. Piotra i Pawła Apostołów”,
+  // „pod wezwaniem Piotra i Pawła Apostołów”): przydomek za nim, skrót przed pierwszym imieniem
+  if (saintEpithetAhead(t, offset) && RE_SAINT_ENUM_BEFORE.test(t.slice(Math.max(0, offset - 48), offset))) return true;
   // „bł." nie jest skrótem świadka, więc kontekst sakralny nie jest potrzebny („Kościół bł. Jana
   // Nowaka"); osoba w mianowniku za nim tak
   const bl = RE_BLESSED_GIVEN_BEFORE.exec(t.slice(Math.max(0, offset - 30), offset));

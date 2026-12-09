@@ -240,11 +240,15 @@ const isNameWord = (w: string): boolean => isFirstNameLike(w) || FOREIGN_GIVEN_N
 const isSurnameish = (w: string): boolean => surnameShaped(w) || !!homographBase(w);
 // Kotwica pojedynczego wyrazu pod maską: „Pan/Pani”, „p.”, rola z wyzwalaczy, etykieta pola.
 const RE_SOLO_ANCHOR_BEFORE =
-  /(?:(?<!\p{L})(?:[Pp]an(?:i|a|u|em|ią|ie|o)?|[Pp]\.|[Pp]aństw[oau]|[Rr]adn\p{Ll}*|[Ss]zanown\p{Ll}*)[ \t]+|(?<!\p{L})(?:[Nn]azwisk\p{Ll}*|NAZWISK\p{Lu}*|[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)(?:[ \t]+\p{L}+){0,3}[ \t]*:[ \t]*(?:\r?\n[ \t]*)?)$/u;
-const RE_FIRST_NAME_LABEL_BEFORE = /(?<!\p{L})(?:[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)(?:[ \t]+\p{L}+){0,2}[ \t]*:[ \t]*(?:\r?\n[ \t]*)?$/u;
+  /(?:(?<!\p{L})(?:[Pp]an(?:i|a|u|em|ią|ie|o)?|[Pp]\.|[Pp]aństw[oau]|[Rr]adn\p{Ll}*|[Ss]zanown\p{Ll}*)[ \t]+|(?<!\p{L})(?:[Nn]azwisk\p{Ll}*|NAZWISK\p{Lu}*|[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)(?:[ \t]+\p{L}+){0,3}(?:[ \t]*:[ \t]*(?:\r?\n[ \t]*)?|[ ]*\t+))$/u;
+// Etykieta imienia z dwukropkiem albo w osobnej komórce wiersza z TAB-em („Imię⇥Jan⇥Nazwisko⇥Nowak").
+const RE_FIRST_NAME_LABEL_BEFORE = /(?<!\p{L})(?:[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)(?:[ \t]+\p{L}+){0,2}(?:[ \t]*:[ \t]*(?:\r?\n[ \t]*)?|[ ]*\t+)$/u;
+// Komórka imienia tuż przed komórką nazwiska w wierszu z TAB-em („Powód⇥Jan⇥Nazwisko⇥Nowak"): ten sam
+// układ, który formularz uznał za osobę, więc samo imię jest imieniem tej osoby.
+const RE_SURNAME_CELL_AFTER = /^[ ]*\t+(?:[Nn]azwisko|NAZWISKO)[ ]*(?::[ ]*)?\t*\p{Lu}/u;
 const RE_MALE_ANCHOR_BEFORE = /(?<!\p{L})[Pp]an(?:a|u|em|ie)?[ \t]+$/u;
 const RE_FEMALE_ANCHOR_BEFORE = /(?<!\p{L})[Pp]ani(?:ą)?[ \t]+$/u;
-const RE_PARENT_LABEL_BEFORE = /(?<!\p{L})(?:[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)[ \t]+(?:ojca|matki|OJCA|MATKI)[ \t]*:[ \t]*$/u;
+const RE_PARENT_LABEL_BEFORE = /(?<!\p{L})(?:[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)[ \t]+(?:ojca|matki|OJCA|MATKI)(?:[ \t]*:[ \t]*|[ ]*\t+)$/u;
 
 function buildSeeds(ctx: RedactCtx): Seed[] {
   const seeds: Seed[] = [];
@@ -283,9 +287,11 @@ function buildSeeds(ctx: RedactCtx): Seed[] {
       } else continue;
     } else {
       const w = norm[0];
+      const nameCell = isNameWord(w) && RE_SURNAME_CELL_AFTER.test(ctx.raw.slice(sp.start + sp.raw.length, sp.start + sp.raw.length + 30));
       // Kotwica: „Pan/Pani”, etykieta, obcy tytuł, powitanie, formuła pożegnalna albo sam wołacz imienia
       // („Kasiu,” na początku wiersza), który stoi tylko przy osobie.
       if (
+        !nameCell &&
         !RE_SOLO_ANCHOR_BEFORE.test(before) &&
         !RE_ADDRESS_ANCHOR_BEFORE.test(before) &&
         !RE_KIN_ANCHOR_BEFORE.test(before) &&
@@ -299,7 +305,7 @@ function buildSeeds(ctx: RedactCtx): Seed[] {
       // „Pani Dyrektor”, „Pan Prezes”: rola, nie osoba
       if (ROLE_WORDS.has(w.toLowerCase()) || TITLE_WORDS.has(w.toLowerCase()) || isNameOfThingHead(w)) continue;
       const nameForm = isNameWord(w) || nameIndex().has(w.toLowerCase());
-      if (RE_FIRST_NAME_LABEL_BEFORE.test(before) || (nameForm && (initials.length > 0 || !isSurnameish(w)))) first = nameForm ? [w] : [];
+      if (nameCell || RE_FIRST_NAME_LABEL_BEFORE.test(before) || (nameForm && (initials.length > 0 || !isSurnameish(w)))) first = nameForm ? [w] : [];
       else {
         surname = w;
         // „p. Marek”: mianownik imienia ze słownika, który bywa też nazwiskiem, rozlewa się w obu rolach

@@ -16,6 +16,17 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 Pilność: średnia
 
+- **Formularz z TAB-em z rolą strony jako etykietą.** `Powód:⇥Jan⇥Nazwisko:⇥Nowak`,
+  `Kupujący⇥Jan⇥Nazwisko⇥Kowal` i `Rola⇥Poszkodowany⇥Imię⇥Ewa⇥Nazwisko⇥Lis` zakrywają teraz imię
+  i nazwisko (wcześniej imię albo cała osoba zostawały jawne). Rola jako wartość kolumny
+  („Rola⇥Poszkodowany”) zostaje jawna.
+- **Pierwsza osoba w wyliczeniu.** „Przyznano Piotrowi Janowi i Annie Nowak dodatek.” i „Doręczono
+  Barbarze Annie i Zbigniewowi Pawlakom.” zakrywają obie osoby, gdy imiona stoją w tym samym
+  przypadku co dalsza osoba z nazwiskiem (także wspólnym, w liczbie mnogiej). Święci, patroni
+  i nazwy placówek przed wyliczeniem zostają jak dotąd.
+- **Nazwisko-rzeczownik po tytule.** „mgr Łania”, „mgr Bury”, „dr Chmura” są zakrywane; kierunki
+  studiów po tytule („mgr Ochrony Środowiska”, „mgr Prawa”) i „dr Biura Rzecznika” zostają jawne.
+- **Dwa imiona bez nazwiska.** „Annie Paweł i Ola kupili kwiaty” nie dostaje już znacznika osoby.
 - **Zalecenia sanepidu i weterynarii zostają jawne.** „Powiatowy Lekarz Weterynarii zalecił
   ograniczenie przemieszczania drobiu…” i zalecenia lekarza powiatowego albo sanepidu dla
   mieszkańców nie dostają już znacznika `[DANE O ZDROWIU]`. Zalecenie lekarza dla pacjenta jest
