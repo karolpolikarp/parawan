@@ -112,6 +112,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 ## Stan (2026-12-09)
 
+- 2026-12-09: wydanie v0.51.0 (rdzeń i `parawan` 0.33.0, PR #43). npm czeka (Backlog 4: publikować od razu 0.33.0).
+
 - 2026-12-09, druga część: imię w przypadku zależnym + nazwisko WERSALIKAMI (pełny wyciek osoby,
   np. „Przyznano Annie NOWAK”) i warianty tytułów (Backlog 25). 3 rundy kontroli; pozostałe różnice
   wobec HEAD to zapis wersalikami zachowujący się jak zwykły zapis (patron i ulica bez „ul.”
@@ -205,7 +207,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    bywa nadmaskowana. Organ terytorialny („Starosta Tarnowski”) jest jawny dzięki ogólnej regule
    z `main`. Nie wracać do reguły pod jeden wyraz (pamięć `systemowo-nie-pojedyncze-przypadki`).
 4. Publikacja npm z komputera autora (2FA): `npm login`, potem `npm publish -w anonimizator`
-   i `npm publish -w parawan`. 0.29.14 i 0.30.0 nie wyszły; publikować od razu 0.32.0 (v0.50.0).
+   i `npm publish -w parawan`. 0.29.14–0.32.0 nie wyszły; publikować od razu 0.33.0 (v0.51.0).
    Powrót: `npm view anonimizator version`.
 5. Część „Właściciel” z `docs/WYDANIE.md` dla v0.47.0 (czytnik ekranu, Word, wydruk PDF).
 6. Opcje polityki z `docs/EWALUACJA.md` (dane firm, miejscowość, numery spraw, profile „Do pracy”

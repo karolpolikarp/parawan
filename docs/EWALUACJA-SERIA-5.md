@@ -192,6 +192,19 @@ Nadmaskowanie:
 - telefon przy imiennie wskazanym urzędniku (5) oraz NZOZ i spółki cywilne (4): decyzja
   polityki właściciela, kod celowo je zakrywa.
 
+## Stan przy wydaniu v0.51.0 (2026-12-09)
+
+Po rundzie 3 audytu, poprawkach strukturalnych (tabele, numery, adresy) i poprawkach osób
+(formularz z rolą, wyliczenia, nazwisko wersalikami) z tej samej gałęzi. Części robocze bez zmian
+wobec tabeli wyżej. Te liczby podaje strona produktu.
+
+| zestaw | wycieki | nadmiarowe | recall |
+|---|---:|---:|---:|
+| seria 2, odłożona | 227 / 1368 | 30 / 320 | **83,4%** |
+| seria 3, odłożona | 82 / 1180 | 33 / 340 | **93,1%** |
+| seria 4, odłożona | 281 / 1124 | 34 / 303 | **75,0%** |
+| seria 5, odłożona | 325 / 998 | 32 / 455 | **67,4%** |
+
 ## Czego nie sprawdzono
 
 - Testów z progiem czasu nie uruchomiono na Node 20 (CI), tylko na Node 24.

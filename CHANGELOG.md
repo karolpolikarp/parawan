@@ -12,9 +12,11 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
-**Poprawki regresji z v0.50.0 i lepsze wykrywanie na nowej serii pism: mniej zakrytych zdań urzędowych, więcej zakrytych danych o zdrowiu i danych szczególnych, szybsze długie pisma.**
+## v0.51.0 — 2026-12-09
 
-Pilność: średnia
+**Poprawki regresji z v0.50.0 i lepsze wykrywanie na nowej serii pism: mniej zakrytych zdań urzędowych, więcej zakrytych danych o zdrowiu i danych szczególnych, osoby w formularzach z tabulatorem, w wyliczeniach i z nazwiskiem wersalikami, szybsze długie pisma.**
+
+Pilność: pilna
 
 - **Imię w odmianie i nazwisko WERSALIKAMI.** „Przyznano Annie NOWAK zasiłek”, „Decyzja dla Jana
   NOWAKA”, „Rozmowa z Janem NOWAKIEM”, „Doręczono Piotrowi i Annie NOWAKOM” zostawiały całą osobę
@@ -3299,7 +3301,8 @@ Przegląd stabilizacyjny:
 - Opcjonalny lokalny NER (spaCy PL): usługa `services/ner` (Docker) + klient
   `anonimizator/ner` (fail-safe, circuit breaker).
 
-[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.50.0...HEAD
+[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.51.0...HEAD
+[v0.51.0]: https://github.com/karolpolikarp/parawan/compare/v0.50.0...v0.51.0
 [v0.50.0]: https://github.com/karolpolikarp/parawan/compare/v0.49.0...v0.50.0
 [v0.49.0]: https://github.com/karolpolikarp/parawan/compare/v0.48.2...v0.49.0
 [v0.48.2]: https://github.com/karolpolikarp/parawan/compare/v0.48.1...v0.48.2

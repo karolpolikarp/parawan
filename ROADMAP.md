@@ -10,6 +10,10 @@ Zasady, które tu obowiązują: precyzja ważniejsza niż nadmaskowanie, jeden s
 
 ## Teraz
 
+v0.51.0 (2026-12-09, rdzeń 0.33.0): poprawki regresji z v0.50.0 (nadmaskowanie zaleceń sanepidu,
+wizyt i kierunków studiów, spowolnienie długich tabel), piąta seria pism (`docs/EWALUACJA-SERIA-5.md`),
+więcej zakrytych danych o zdrowiu i danych szczególnych, tabele z tabulatorem i CSV, REGON z wtrąceniem,
+login w adresie profilu, osoby w formularzach z rolą, w wyliczeniach i z nazwiskiem wersalikami.
 v0.50.0 (2026-11-30, rdzeń 0.32.0): nowy typ danych szczególnych (karalność, „Niebieskie Karty”,
 ubezwłasnowolnienie, wyznanie) i więcej zakrytych danych o zdrowiu, osób, numerów i tekstu ze skanu;
 czwarta seria 60 pism (`docs/EWALUACJA-SERIA-4.md`). Reguły zdrowia słabo przenoszą się na pisma spoza
@@ -30,14 +34,14 @@ silnik podzielony na moduły z tym samym wynikiem.
 
 ### Z repozytorium
 
-1. **Formularz z TAB-em, w którym rola stoi jako etykieta**
+1. **Formularz z TAB-em, w którym rola stoi jako etykieta (wydane w v0.51.0, 2026-12-09)**
    v0.46.28 / rdzeń 0.29.15 · M
    Klasa regresji oznaczona jako wysoka: `Powód:⇥Jan⇥Nazwisko:⇥Nowak` zostawia jawne imię,
    a `Rola⇥Poszkodowany⇥Imię⇥Ewa⇥Nazwisko⇥Lis` całą osobę. Sprawdzone dziś na `src`: wynik
    `Powód:⇥Jan⇥Nazwisko:⇥[IMIĘ I NAZWISKO]`. Źródło: CHANGELOG.md, v0.46.24, „Znane regresje”
    (pierwsza klasa).
 
-2. **Pierwsza osoba w wyliczeniu w celowniku**
+2. **Pierwsza osoba w wyliczeniu w celowniku (wydane w v0.51.0, 2026-12-09)**
    v0.46.28 / rdzeń 0.29.15 · M
    `Przyznano Piotrowi Janowi i Annie Nowak dodatek.` daje `Przyznano Piotrowi Janowi
    i [IMIĘ I NAZWISKO] dodatek.` (odtworzone dziś). To druga klasa wysoka z listy znanych
@@ -73,7 +77,7 @@ silnik podzielony na moduły z tym samym wynikiem.
    gdy E2E przechodziło na Node 22 (komentarz w ci.yml przy jobie `e2e`); tę decyzję trzeba
    teraz rozważyć od nowa i uczciwie zapisać, co jest testowane. Źródło: `.github/workflows/ci.yml`.
 
-7. **REGON z długim wtrąceniem dostaje znacznik telefonu**
+7. **REGON z długim wtrąceniem dostaje znacznik telefonu (wydane w v0.51.0, 2026-12-09)**
    rdzeń 0.29.15 · S
    `REGON jednostki lokalnej przy oddziale w Gdańsku to 123456785` daje dziś `… to [TELEFON]`.
    Numer jest zasłonięty, ale z błędnym typem, a ten typ trafia do liczników i protokołu do akt.
@@ -137,7 +141,7 @@ v0.46.25. Dlatego następna fala (A10, A11 i L02) przesuwa się z v0.47.1 na v0.
     w połowie. Część tych tematów poprawiały później v0.46.17–19, ale audytu według scenariusza nikt nie
     zamknął. Źródło: docs/SCENARIUSZ-TESTOW-v0.45.md:77–90.
 
-15. **Loginy w ścieżkach adresów URL**
+15. **Loginy w ścieżkach adresów URL (wydane w v0.51.0, 2026-12-09)**
     v0.47.x / rdzeń 0.30.x · M
     Profil LinkedIn, osobisty OneDrive (`firma-my.sharepoint.com/personal/…`) i numeryczny profil
     Facebooka (`profile.php?id=…`) są już zasłaniane (`URL_PROFILE_PATH_RULES` w packages/core/src/passes/email.ts), ale
