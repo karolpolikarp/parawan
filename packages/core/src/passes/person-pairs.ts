@@ -9,6 +9,7 @@ import {
   COLLIDING_NAME_FORMS,
   EXTRA_NAME_FORMS,
   FOREIGN_GIVEN_NAMES,
+  givenNameCases,
   isDiminutiveName,
   isFirstNameGenitive,
   isFirstNameLike,
@@ -500,26 +501,6 @@ const RE_MAIDEN_NAME = new RegExp(
     `(?![${NM_BOUND}])`,
   'g',
 );
-/**
- * Przypadki, w których może stać forma imienia: mianownik ze słownika, dopełniacz („Jana”, „Anny”,
- * „Marka”), biernik („Annę”, męski jak dopełniacz), celownik („Janowi”, „Annie”, „Barbarze”),
- * narzędnik („Janem”, „Anną”) i miejscownik. Służy do uzgodnienia członów jednego wyliczenia osób.
- */
-function givenNameCases(w: string): Set<string> {
-  const l = w.toLowerCase();
-  const out = new Set<string>();
-  if (!isFirstNameLike(l) && !COLLIDING_NAME_FORMS.has(l)) return out;
-  if (POLISH_FIRST_NAMES.has(l)) out.add('mian');
-  const maleGen = isMaleFirstNameGenitive(l) || /ego$/.test(l) || /^(?:marka|arka|witka)$/.test(l);
-  if (maleGen) out.add('dop').add('bier');
-  else if (isFirstNameGenitive(l)) out.add('dop');
-  if (/(?:owi|emu)$/.test(l)) out.add('cel');
-  if (/ę$/.test(l)) out.add('bier');
-  if (/(?:em|ą|im|ym)$/.test(l)) out.add('narz');
-  // celownik i miejscownik żeński („Annie”, „Barbarze”, „Marii”), miejscownik męski („Janie”)
-  if (!out.has('mian') && /(?:e|i)$/.test(l) && !/emu$/.test(l)) out.add('cel').add('msc');
-  return out;
-}
 /** Czy wszystkie formy imion mogą stać w tym samym przypadku (człony jednego wyliczenia)? */
 function givenNamesAgree(...ws: string[]): boolean {
   let common: Set<string> | null = null;

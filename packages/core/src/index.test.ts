@@ -14891,6 +14891,126 @@ test('Kontrola: po „dr.”/„mgr.” z przyimkiem specjalizacja, funkcja i pr
   ]);
   masked([['Rozmowa z dr. J. Lipą o wynikach.', `Rozmowa z dr. ${N} o wynikach.`]]);
 });
+test('Regresja v0.46.24: tytuł bez kotwicy (lek. wet., drugi człon wyliczenia, nazwisko z danymi kontaktowymi, kierunek przed nazwiskiem)', () => {
+  masked([
+    // „lek.” z dziedziną weterynaryjną albo stomatologiczną to tytuł jak „lek. med.”
+    ['Lekarz weterynarii lek. wet. Kowal zalecił kwarantannę.', `Lekarz weterynarii lek. wet. ${N} zalecił kwarantannę.`],
+    ['Badanie: lek.wet. Wilk', `Badanie: lek.wet. ${N}`],
+    ['Ząb usunął lek. stom. Wilk.', `Ząb usunął lek. stom. ${N}.`],
+    ['Opinię wydał dr n. wet. Bury.', `Opinię wydał dr n. wet. ${N}.`],
+    // drugi i dalszy człon wyliczenia dziedziczy przyimek pierwszego
+    ['Prowadzący zajęcia z dr. Wilkiem i mgr. Sową.', `Prowadzący zajęcia z dr. ${N} i mgr. ${N}.`],
+    ['Spotkanie z dr. Wilkiem oraz mgr. Sową i mgr. Wronem.', `Spotkanie z dr. ${N} oraz mgr. ${N} i mgr. ${N}.`],
+    ['Spotkanie u dr. A. Lipy, mgr. Sowy.', `Spotkanie u dr. ${N}, mgr. ${N}.`],
+    // wyraz o kształcie pospolitym z danymi kontaktowymi albo funkcją przy etykiecie roli to nazwisko
+    ['Opiekun stażu: mgr Wichura, tel. 12 345 67 89.', `Opiekun stażu: mgr ${N}, tel. [TELEFON].`],
+    ['Sprawę prowadzi mgr Wichura, e-mail: a.w@x.pl.', `Sprawę prowadzi mgr ${N}, e-mail: [EMAIL].`],
+    ['Opiekun stażu: mgr Wichura, kierownik działu.', `Opiekun stażu: mgr ${N}, kierownik działu.`],
+    // nazwa kierunku między tytułem a nazwiskiem
+    ['Pracownik merytoryczny: mgr Prawa Kowal.', `Pracownik merytoryczny: mgr Prawa ${N}.`],
+    ['Pracownik: dr Prawa Wilk.', `Pracownik: dr Prawa ${N}.`],
+    ['Kierownik: mgr Zdrowia Publicznego Kowal.', `Kierownik: mgr Zdrowia Publicznego ${N}.`],
+  ]);
+  keep([
+    // rzeczownik w dopełniaczu z uzgodnionym przymiotnikiem to nazwa kierunku
+    'Wykształcenie: mgr Zdrowia Publicznego.',
+    'Posiada tytuł dr Polityki Społecznej oraz mgr Nauk Politycznych.',
+    'Zatrudniono mgr Pedagogiki Specjalnej.',
+    'Absolwent: mgr Ochrony Środowiska.',
+    'Wykształcenie: mgr Prawa.',
+    'Pismo z dr Biura Rzecznika.',
+    // specjalizacja w drugim członie i kropka końca zdania bez przyimka zostają jawne
+    'Uzgodniono z dr. Kardiologiem i mgr. Logopedą.',
+    'Zajęcia z dr. Kardiologiem i mgr. Następnie',
+    // dziedzina studiów z telefonem w zdaniu o kwalifikacjach i funkcja bez etykiety roli
+    'Wymagania: mgr Architektury, kierownik budowy.',
+    'Ukończył mgr Architektury, kierownik budowy go zatrudnił.',
+  ]);
+  masked([
+    ['Konsultacja z dr Kardiologiem.', `Konsultacja z dr ${N}.`],
+    ['Opiekun: mgr Łania.', `Opiekun: mgr ${N}.`],
+    ['Opiekun\tmgr Ciobanu\tKierownik', `Opiekun\tmgr ${N}\tKierownik`],
+    ['Kwalifikacje: mgr Architektury, tel. 600 100 200', 'Kwalifikacje: mgr Architektury, tel. [TELEFON]'],
+    ['Kontakt: mgr Kultury, tel. 22 123 45 67', 'Kontakt: mgr Kultury, tel. [TELEFON]'],
+    ['Kontakt: mgr Informatyki, e-mail: it@x.pl', 'Kontakt: mgr Informatyki, e-mail: [EMAIL]'],
+  ]);
+});
+test('Kontrola tytułu bez kotwicy: instytucja po nazwisku, przymiotnik kierunku, data, kropka końca zdania po „lek. wet.”', () => {
+  masked([
+    // przymiotnik otwierający nazwę instytucji nie robi z nazwiska nazwy kierunku
+    ['Opinię sporządziła mgr Kostrzewa Miejskiego Ośrodka Pomocy Społecznej.', `Opinię sporządziła mgr ${N} Miejskiego Ośrodka Pomocy Społecznej.`],
+    ['Opinię sporządził dr Rogala Powiatowego Centrum Pomocy Rodzinie.', `Opinię sporządził dr ${N} Powiatowego Centrum Pomocy Rodzinie.`],
+    ['Pismo przygotowała mgr Czapla Miejskiego Zarządu Dróg.', `Pismo przygotowała mgr ${N} Miejskiego Zarządu Dróg.`],
+    ['Opinię sporządziła mgr Kłoda Gminnego Ośrodka Pomocy Społecznej.', `Opinię sporządziła mgr ${N} Gminnego Ośrodka Pomocy Społecznej.`],
+    // przymiotnik kierunku o kształcie nazwiska nie jest drugą osobą
+    ['Prowadzący: dr Prawa Rzymskiego Kowalski.', `Prowadzący: dr Prawa Rzymskiego ${N}.`],
+    ['Absolwent: mgr Filologii Germańskiej Nowak.', `Absolwent: mgr Filologii Germańskiej ${N}.`],
+    // poprzedni człon wyliczenia z „lek. wet.” i inny rozdzielnik danych kontaktowych
+    ['Rozmowa z lek. wet. Kowalem i mgr. Sową.', `Rozmowa z lek. wet. ${N} i mgr. ${N}.`],
+    ['Opiekun stażu: mgr Wichura (tel. 501 222 333)', `Opiekun stażu: mgr ${N} (tel. [TELEFON])`],
+    ['Opiekun stażu: mgr Wichura – tel. 501 222 333', `Opiekun stażu: mgr ${N} – tel. [TELEFON]`],
+  ]);
+  keep([
+    'Wykształcenie: mgr Filologii Germańskiej.',
+    'Wykształcenie: mgr Filologii Romańskiej.',
+    'mgr Prawa Rzymskiego, studia podyplomowe',
+    'Wykształcenie: dr Kultury Śródziemnomorskiej.',
+    'Nauczyciel języka niemieckiego, mgr Filologii Germańskiej, staż 10 lat',
+    // rok po wyrazie to wiersz życiorysu, nie nazwisko
+    'Wykształcenie: mgr Prawa Maj 2005',
+    'Wykształcenie: mgr Prawa Grudzień 2005',
+    // kropka „lek. wet.”/„lek. stom.” bywa końcem zdania; dalej osoba tylko o kształcie nazwiska
+    'Zaświadczenie podpisał lek. wet. Dnia 5 maja wydano decyzję.',
+    'Wizyta u lek. wet. Zalecono szczepienie.',
+    'Badanie: lek. wet. Następnie stwierdzono zmiany.',
+    'Przyjmuje lek. stom. Poniedziałek–piątek 8–16',
+    'Gabinet weterynaryjny lek. wet. Zdrowie Zwierząt',
+    'Podpis lek. wet. Pieczątka',
+    'Podpisał lek. wet. Uwagi: brak.',
+    'Gabinet lek. wet. Godziny przyjęć: 8–16',
+    'Wizyta u lek. wet. Pierwszy objaw to kaszel.',
+  ]);
+  masked([['Wymagane wykształcenie: mgr Informatyki (tel. 501 222 333)', 'Wymagane wykształcenie: mgr Informatyki (tel. [TELEFON])']]);
+});
+test('Kontrola tytułu bez kotwicy, runda 2: zawód i kierunek w dopełniaczu z telefonem jawne, inicjał i wyliczenie osób zakryte', () => {
+  // dane kontaktowe po zawodzie albo kierunku w dopełniaczu nie robią z nich nazwiska (wykaz gabinetów, kontakt do działu)
+  masked([
+    ['Kontakt: mgr Fizjoterapeuta, tel. 600 100 200.', 'Kontakt: mgr Fizjoterapeuta, tel. [TELEFON].'],
+    ['Recepcja: mgr Farmaceuta, tel. 22 111 22 33.', 'Recepcja: mgr Farmaceuta, tel. [TELEFON].'],
+    ['Gabinet: mgr Psychoterapeuta, tel. 600 100 200.', 'Gabinet: mgr Psychoterapeuta, tel. [TELEFON].'],
+    ['Zastępstwo: mgr Polonistka, tel. 600 100 200.', 'Zastępstwo: mgr Polonistka, tel. [TELEFON].'],
+    ['Zastępstwo: mgr Anglistka, tel. 600 100 200.', 'Zastępstwo: mgr Anglistka, tel. [TELEFON].'],
+    ['Informacja: inż. Mechanik, tel. 600 100 200.', 'Informacja: inż. Mechanik, tel. [TELEFON].'],
+    ['Kontakt: dr Stażysta, tel. 600 100 200.', 'Kontakt: dr Stażysta, tel. [TELEFON].'],
+    ['Kontakt: mgr Lektorka, tel. 600 100 200.', 'Kontakt: mgr Lektorka, tel. [TELEFON].'],
+    ['Nauczyciel: mgr Literatury, tel. 22 111 22 33.', 'Nauczyciel: mgr Literatury, tel. [TELEFON].'],
+    ['Kontakt: mgr Agrokultury, tel. 22 111 22 33.', 'Kontakt: mgr Agrokultury, tel. [TELEFON].'],
+    ['Kontakt: mgr Infrastruktury, tel. 22 111 22 33.', 'Kontakt: mgr Infrastruktury, tel. [TELEFON].'],
+  ]);
+  keep([
+    'Dyżur nocny: lek. med. Internista, tel. wewn. 123.',
+    'Kierownik: mgr Literatury, kierownik działu.',
+    'Opiekun: dr Agrokultury, kierownik zakładu.',
+  ]);
+  masked([
+    // inicjał przed rzeczownikiem na -ura to osoba, także w przypadku zależnym
+    ['Psa zbadał lek. wet. A. Wichura.', `Psa zbadał lek. wet. ${N}.`],
+    ['Opiekun stażu: mgr J. Wichura.', `Opiekun stażu: mgr ${N}.`],
+    ['Wizyta u lek. wet. A. Wichury.', `Wizyta u lek. wet. ${N}.`],
+    // nazwisko po nazwie kierunku, gdy dalej stoi wyraz wielką literą (uczelnia w życiorysie)
+    ['Wykształcenie: mgr Ekonomii Sowa Uniwersytet Gdański.', `Wykształcenie: mgr Ekonomii ${N} Uniwersytet Gdański.`],
+    // „mgr.” bez przyimka w wyliczeniu po zakrytej osobie
+    ['Zespół: dr Nowak i mgr. Sowa.', `Zespół: dr ${N} i mgr. ${N}.`],
+    ['Uwagi: dr. Nowak, mgr. Sowa.', `Uwagi: dr. ${N}, mgr. ${N}.`],
+    ['Ocena dr. Nowaka i mgr. Sowy jest pozytywna.', `Ocena dr. ${N} i mgr. ${N} jest pozytywna.`],
+  ]);
+  keep(['Kierunek: mgr Filologii Polskiej Uniwersytet Gdański.']);
+  masked([
+    ['Zespół: dr Nowak i mgr. Logopeda.', `Zespół: dr ${N} i mgr. Logopeda.`],
+    ['Uwagi: dr. Nowak, mgr. Następnie.', `Uwagi: dr. ${N}, mgr. Następnie.`],
+  ]);
+  keep(['Dyrektor: mgr Literatury, e-mail sekretariat@urzad.pl.']);
+});
 test('Seria 4 (poprawki): spłaszczony druk bez wartości osoby zostaje jawny, nazwisko na końcu wiersza zakryte', () => {
   keep([
     'Nazwisko WIELKIMI LITERAMI Imię WIELKIMI LITERAMI PESEL',
@@ -15624,4 +15744,155 @@ test('poprawki wyliczeń i tytułów nie odsłaniają osób ani nie zakrywają n
     ['Tłumaczenie poświadczył dr Liu.', `Tłumaczenie poświadczył dr ${N}.`],
   ]);
   keep(['W piśmie z dr Biura Rzecznika ustalono termin.', 'Annie Paweł i Ola kupili kwiaty.']);
+});
+// Klasa regresji z v0.46.24: imię w przypadku zależnym i nazwisko WERSALIKAMI („Przyznano Annie NOWAK”).
+// Mianownik („Jan NOWAK złożył”) działał, forma zależna zostawiała całą osobę jawną.
+test('imię w przypadku zależnym i nazwisko wersalikami to osoba', () => {
+  masked([
+    ['Przyznano Janowi NOWAKOWI zasiłek.', `Przyznano ${N} zasiłek.`],
+    ['Przyznano Janowi KOWALSKIEMU zasiłek.', `Przyznano ${N} zasiłek.`],
+    ['Przyznano Annie KOWALSKIEJ zasiłek.', `Przyznano ${N} zasiłek.`],
+    ['Przyznano Annie NOWAK zasiłek.', `Przyznano ${N} zasiłek.`],
+    ['Wezwano Annę NOWAK.', `Wezwano ${N}.`],
+    ['Wezwano Annę KOWALSKĄ.', `Wezwano ${N}.`],
+    ['Decyzja dla Anny NOWAK.', `Decyzja dla ${N}.`],
+    ['Decyzja dla Jana NOWAKA.', `Decyzja dla ${N}.`],
+    ['Rozmowa z Anną NOWAK.', `Rozmowa z ${N}.`],
+    ['Rozmowa z Janem NOWAKIEM.', `Rozmowa z ${N}.`],
+    ['Informacja o Annie NOWAK.', `Informacja o ${N}.`],
+    ['Przyznano Annie NOWAK-LIS zasiłek.', `Przyznano ${N} zasiłek.`],
+    // odmieniony homograf nazwiska zgodny z przypadkiem imienia
+    ['Rozmowa z Janem MAZUREM.', `Rozmowa z ${N}.`],
+    ['Pismo do Jana WRONY.', `Pismo do ${N}.`],
+    // wyliczenie: wcześniejsze imiona w tym samym przypadku też są osobami
+    ['Przyznano Piotrowi Janowi i Annie NOWAK dodatek.', `Przyznano ${N} i ${N} dodatek.`],
+    ['Doręczono Piotrowi i Annie NOWAKOM.', `Doręczono ${N} i ${N}.`],
+    ['Przyznano Piotrowi, Janowi i Annie NOWAKOM.', `Przyznano ${N}, ${N} i ${N}.`],
+    ['Wezwano Annę NOWAK oraz Jana NOWAKA.', `Wezwano ${N} oraz ${N}.`],
+    ['Dotacja dla Fundacji Wiktorii, Anny i Jana NOWAKÓW.', `Dotacja dla Fundacji Wiktorii, ${N} i ${N}.`],
+    // drugi człon nazwiska ze spacją, zgodny z przypadkiem imienia
+    ['Przyznano Annie NOWAK KOWALSKIEJ zasiłek.', `Przyznano ${N} zasiłek.`],
+    ['Wręczono Janowi NOWAKOWI KOWALSKIEMU nagrodę.', `Wręczono ${N} nagrodę.`],
+    // nazwa placówki przed parą bez patrona kończy się na wyrazie małą literą
+    ['Decyzja Dyrektora Szkoły Podstawowej nr 5 w sprawie Jana NOWAKA.', `Decyzja Dyrektora Szkoły Podstawowej nr 5 w sprawie ${N}.`],
+    ['Dyrektor Szkoły Podstawowej nr 5 przyznał Janowi NOWAKOWI nagrodę.', `Dyrektor Szkoły Podstawowej nr 5 przyznał ${N} nagrodę.`],
+    ['Wniosek Jana NOWAKA o zasiłek.', `Wniosek ${N} o zasiłek.`],
+  ]);
+  keep([
+    // skrótowce i dokumenty po imieniu
+    'Zwrócono Janowi ZUS.',
+    'Przekazano Annie PIT-37.',
+    'Annie NFZ zwrócił koszty.',
+    // wyrazy pospolite, czasowniki i przysłówki wersalikami
+    'Annie ROZPATRZONO wniosek.',
+    'Janowi ODMÓWIONO.',
+    'Pismo do Jana WYDZIAŁU.',
+    'Decyzja dla Anny ZOSTAŁA wydana.',
+    'Przekazano Annie KARTĘ.',
+    'Przekazano Annie DECYZJI ODMOWNEJ.',
+    'Doręczyć Annie OSOBIŚCIE.',
+    'Przyznano Annie ZGODNIE z wnioskiem.',
+    'Przyznano Annie WIĘCEJ.',
+    'z Janem RAZEM',
+    // miejscowość, dzień tygodnia, rola i przymiotnik odmiejscowy
+    'Doręczono Marii WARSZAWIE',
+    'Annie ŚRODZIE',
+    'Janowi WOJEWODZIE',
+    'Janowi KIEROWNIKOWI',
+    'Annie MAZOWIECKIEJ',
+    // patroni, święci i postacie historyczne
+    'Szkoła im. Jana PAWŁA II.',
+    'Szkoła im. Marii KONOPNICKIEJ',
+    'Pomnik Marii KONOPNICKIEJ',
+    'Kościół św. Anny WARSZAWA',
+    'dla Jana III SOBIESKIEGO',
+    // patron na końcu wielowyrazowej nazwy placówki (głowa dalej niż tuż przed parą)
+    'Wojewódzki Szpital Specjalistyczny Stefana WYSZYŃSKIEGO.',
+    'Skierowanie do Szpitala Uniwersyteckiego Karola MARCINKOWSKIEGO',
+    'Teatr Dramatyczny Jerzego SZANIAWSKIEGO',
+    'Klub Seniora Heleny WOLSKIEJ',
+    'Państwowa Szkoła Muzyczna Mieczysława KARŁOWICZA.',
+    'Studentka Uniwersytetu Medycznego Karola MARCINKOWSKIEGO',
+    'Uniwersytet Technologiczno-Humanistyczny Kazimierza PUŁASKIEGO',
+    'Kierunek: pedagogika, Akademia Pedagogiki Specjalnej Marii GRZEGORZEWSKIEJ',
+    'Opinia Poradni Psychologiczno-Pedagogicznej Marii GRZEGORZEWSKIEJ',
+    'Specjalny Ośrodek Szkolno-Wychowawczy Janusza KORCZAKA.',
+    'SZKOŁA PODSTAWOWA NR 5 Janusza KORCZAKA',
+    'Wniosek o przyjęcie dziecka do Przedszkola Miejskiego nr 3 Janusza KORCZAKA',
+    'Dom Dziecka Janusza KORCZAKA',
+    // tytuł w dopełniaczu przed patronem
+    'Szkoła Podstawowa Rotmistrza Witolda PILECKIEGO.',
+    'Pacjent Hospicjum Księdza Eugeniusza DUTKIEWICZA',
+    'Studentka UKSW – Uniwersytetu Kardynała Stefana WYSZYŃSKIEGO',
+  ]);
+  // przymiotnik odmiejscowy za nazwiskiem nie jest drugim członem nazwiska
+  masked([['Przyznano Annie NOWAK WARSZAWSKIEJ zasiłek.', `Przyznano ${N} WARSZAWSKIEJ zasiłek.`]]);
+});
+// Kontrola adwersarialna reguły formy zależnej: końcówka przypadka bez słownika nazwisk nie wskazuje
+// osoby (instytucje, role, miasta, przydomki świętych), odmienione nazwisko z samej morfologii to
+// najczęściej postać historyczna, a wyraz wielką literą przed parą bywa nazwą z patronem.
+test('forma zależna imienia z wersalikami: instytucje, postacie historyczne i nazwy z patronem zostają jawne', () => {
+  keep([
+    // postacie historyczne w celowniku, narzędniku i miejscowniku
+    'Hołd Józefowi PIŁSUDSKIEMU.',
+    'Koncert poświęcony Fryderykowi CHOPINOWI.',
+    'Lekcja o Janie KOCHANOWSKIM.',
+    'Nagroda Nobla przyznana Władysławowi REYMONTOWI.',
+    'Pomnik Mikołajowi KOPERNIKOWI.',
+    'Rozmowa z Wojciechem JARUZELSKIM.',
+    'Esej o Zbigniewie HERBERCIE.',
+    'Hołd Witoldowi PILECKIEMU.',
+    'Hołd Ignacemu ŁUKASIEWICZOWI.',
+    'Hołd Tadeuszowi REJTANOWI.',
+    'Hołd Krzysztofowi Kamilowi BACZYŃSKIEMU.',
+    'Hołd Janowi Henrykowi DĄBROWSKIEMU.',
+    // przydomki świętych i papieży
+    'Chwała Janowi CHRZCICIELOWI.',
+    'Figura poświęcona Janowi NEPOMUCENOWI.',
+    'Modlitwa ku czci Józefowi OBLUBIEŃCOWI.',
+    'Przekazano Franciszkowi PAPIEŻOWI list.',
+    // instytucje, role, krewni, miasta i dni w celowniku albo miejscowniku
+    'Przekazano Annie KOMENDZIE Policji.',
+    'Przekazano Annie PROKURATURZE.',
+    'Przekazano Annie POCZCIE.',
+    'Przekazano Annie RADZIE.',
+    'Przekazano Janowi SZPITALOWI.',
+    'Przekazano Janowi BANKOWI.',
+    'Przekazano Janowi SĄDOWI.',
+    'Przekazano Janowi URZĘDOWI.',
+    'Przekazano Janowi LEKARZOWI.',
+    'Przekazano Janowi SYNOWI.',
+    'Przekazano Janowi KRAKOWOWI.',
+    'Przekazano Janowi PONIEDZIAŁKOWI.',
+    'Przekazano Janowi OBYWATELOWI.',
+    'Przekazano Janowi NIEMCOWI.',
+    'Przekazano Annie i Piotrowi SYNOWI.',
+    // nazwy wydarzeń i nagród z patronem
+    'Memoriał Kamili SKOLIMOWSKIEJ.',
+    'Memoriał Janusza KUSOCIŃSKIEGO.',
+    'Memoriał Jana NOWAKA.',
+    'Rajd Kazimierza GÓRSKIEGO.',
+    'Turniej o Puchar Jana NOWAKA.',
+    'Bieg Memoriałowy Jana NOWAKA.',
+    'Laureat Nagrody Jana NOWAKA.',
+    'Memoriał Anny i Jana NOWAKÓW.',
+  ]);
+  masked([
+    // dopowiedzenie osoby uzgadnia przypadek, więc nie jest nazwą z patronem
+    ['Skarga Wnioskodawcy Jana NOWAKA.', `Skarga Wnioskodawcy ${N}.`],
+    ['Zgodnie z Wnioskiem Jana NOWAKA o zasiłek.', `Zgodnie z Wnioskiem ${N} o zasiłek.`],
+    ['Doręczyć Janowi NOWAKOWI.', `Doręczyć ${N}.`],
+    ['Przyznał Janowi NOWAKOWI zasiłek.', `Przyznał ${N} zasiłek.`],
+    // nazwisko z samej morfologii: na miejscu osoby albo nieodmienne przy imieniu żeńskim
+    ['Wnioskodawca: Janowi BRZĘCZYSZCZYKIEWICZOWI', `Wnioskodawca: ${N}`],
+    ['Przyznano Annie BRZĘCZYSZCZYKIEWICZ zasiłek.', `Przyznano ${N} zasiłek.`],
+    // drugi człon po półpauzie, nieodmienny drugi człon kobiety, nazwisko panieńskie w dopełniaczu
+    ['Pełnomocnictwo dla Anny NOWAK – KOWALSKIEJ.', `Pełnomocnictwo dla ${N}.`],
+    ['Pełnomocnictwo dla Anny NOWAK - KOWALSKIEJ.', `Pełnomocnictwo dla ${N}.`],
+    ['Przekazano Annie KOWALSKIEJ NOWAK.', `Przekazano ${N}.`],
+    ['Przyznano Annie NOWAK z domu KOWALSKIEJ zasiłek.', `Przyznano ${N} z domu ${N} zasiłek.`],
+    // dwa imiona członów wyliczenia
+    ['Przyznano Annie Marii i Janowi Piotrowi NOWAKOM dodatek.', `Przyznano ${N} i ${N} dodatek.`],
+    ['Przyznano Janowi Piotrowi NOWAKOWI zasiłek.', `Przyznano ${N} zasiłek.`],
+  ]);
 });
