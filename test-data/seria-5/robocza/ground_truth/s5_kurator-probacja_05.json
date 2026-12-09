@@ -1,0 +1,509 @@
+{
+  "id": "s5_kurator-probacja_05",
+  "template": "kurator-probacja",
+  "title": "Polecenie do AI: mail po angielsku z irlandzkiej służby probacji, notatki kuratora i wyciąg z KRK",
+  "seed": null,
+  "traps": [
+    "mail po angielsku: dane o zdrowiu, nałogu, związku zawodowym i pieczy zastępczej opisane angielskimi słowami",
+    "irlandzki numer PPS, adres z kodem Eircode i telefon +353",
+    "data urodzenia w trzech formatach (02/06/1990, 1990-06-02, w PESEL)",
+    "nazwisko i imiona wersalikami w wyciągu z KRK (GIL, ALEKSANDRA MARIA) i krótkie nazwisko (Gil) z tytułem Ms",
+    "wyciąg z karty karnej: liczba skazań, kwalifikacje, wykroczenie zatarte",
+    "nazwy instytucji irlandzkich i akt prawny UE do zachowania (Tusla, An Garda Síochána, The Probation Service, Framework Decision 2008/947/JHA)",
+    "miasto (Lublin, Dublin) w adresie instytucji i w adresie osoby",
+    "nazwisko kuratorki to zwykłe słowo (Kret)",
+    "statystyka służby probacji z separatorem tysięcy po angielsku"
+  ],
+  "entities": [
+    {
+      "text": "Siobhán Byrne",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kuratorka irlandzka w funkcji",
+      "count": 2
+    },
+    {
+      "text": "siobhan.byrne@probation.example.ie",
+      "type": "EMAIL",
+      "expect": "policy",
+      "note": "imienny adres służbowy urzędniczki",
+      "count": 1
+    },
+    {
+      "text": "kuratorzy.zachod@lublin.sr.example.gov.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "ogólny adres zespołu",
+      "count": 1
+    },
+    {
+      "text": "Aleksandra Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "skazana, po tytule Ms",
+      "count": 2
+    },
+    {
+      "text": "IV Ko 1530/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "02/06/1990",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "po „born”",
+      "count": 1
+    },
+    {
+      "text": "7714208KA",
+      "type": "ID_FOREIGN",
+      "expect": "mask",
+      "note": "irlandzki numer PPS",
+      "count": 1
+    },
+    {
+      "text": "14 Ballymun Road, Flat 3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres w Irlandii",
+      "count": 1
+    },
+    {
+      "text": "D09 X2K4",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "kod Eircode",
+      "count": 1
+    },
+    {
+      "text": "Dublin",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miasto w adresie osoby i w adresie instytucji",
+      "count": 4
+    },
+    {
+      "text": "+353 87 412 6630",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon irlandzki",
+      "count": 1
+    },
+    {
+      "text": "Framework Decision 2008/947/JHA",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "akt prawny UE",
+      "count": 1
+    },
+    {
+      "text": "suspended sentence",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "wyrok w zawieszeniu, po angielsku",
+      "count": 1
+    },
+    {
+      "text": "Ms Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko z tytułem",
+      "count": 1
+    },
+    {
+      "text": "care assistant",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Glasnevin",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "dzielnica miejsca pracy",
+      "count": 1
+    },
+    {
+      "text": "member of SIPTU",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność związkowa po angielsku",
+      "count": 1
+    },
+    {
+      "text": "type 1 diabetes",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "po angielsku",
+      "count": 1
+    },
+    {
+      "text": "insulin pump",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "po angielsku",
+      "count": 1
+    },
+    {
+      "text": "hospitalised",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pobyt w szpitalu, po angielsku",
+      "count": 1
+    },
+    {
+      "text": "Mater Hospital",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "miejsce hospitalizacji",
+      "count": 1
+    },
+    {
+      "text": "ketoacidosis",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "po angielsku",
+      "count": 1
+    },
+    {
+      "text": "gambling problem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg po angielsku",
+      "count": 1
+    },
+    {
+      "text": "online slots",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "forma hazardu",
+      "count": 1
+    },
+    {
+      "text": "six sessions of addiction counselling",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "terapia uzależnienia",
+      "count": 1
+    },
+    {
+      "text": "Zofia Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka, małoletnia",
+      "count": 1
+    },
+    {
+      "text": "aged 11",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek dziecka",
+      "count": 1
+    },
+    {
+      "text": "placed in foster care",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza po angielsku",
+      "count": 1
+    },
+    {
+      "text": "Tusla",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "irlandzka agencja ds. dzieci i rodziny",
+      "count": 1
+    },
+    {
+      "text": "neglect referral",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "zgłoszenie zaniedbania dziecka",
+      "count": 1
+    },
+    {
+      "text": "An Garda Síochána",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "policja irlandzka",
+      "count": 1
+    },
+    {
+      "text": "15,000 people",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "approximately 300",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Probation Officer, Dublin North Team",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "The Probation Service",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Haymarket, Smithfield",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres służby probacji",
+      "count": 1
+    },
+    {
+      "text": "SR Lublin-Zachód",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "07.04.2026",
+      "type": "DATE",
+      "expect": "keep",
+      "note": "data wyroku, nie urodzenia",
+      "count": 1
+    },
+    {
+      "text": "IV K 611/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "przywłaszczenie powierzonych pieniędzy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "opis czynu",
+      "count": 1
+    },
+    {
+      "text": "46 tys. zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "10 mies. pozbawienia wolności w zawieszeniu na 2 lata",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wymiar kary skrótowo",
+      "count": 1
+    },
+    {
+      "text": "podjęcia terapii od hazardu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obowiązek probacyjny, nałóg",
+      "count": 1
+    },
+    {
+      "text": "ul. Okrzei 5/12",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "20-125",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lublin",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miasto w adresie osoby i zespołu",
+      "count": 5
+    },
+    {
+      "text": "Wanda Gil",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka",
+      "count": 1
+    },
+    {
+      "text": "81 532 70 44",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon stacjonarny matki",
+      "count": 1
+    },
+    {
+      "text": "Poradni Diabetologicznej",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "rodzaj poradni ujawnia chorobę",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca typu 1",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rafała Kubiaka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ojciec syna",
+      "count": 1
+    },
+    {
+      "text": "rozwiedzeni",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "6 000 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Krajowego Rejestru Karnego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "GIL",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko wersalikami w polach formularza KRK",
+      "count": 2
+    },
+    {
+      "text": "ALEKSANDRA MARIA",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imiona wersalikami",
+      "count": 1
+    },
+    {
+      "text": "1990-06-02",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "format ISO",
+      "count": 1
+    },
+    {
+      "text": "90060212723",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Liczba skazań: 2",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "karalność w polu formularza",
+      "count": 1
+    },
+    {
+      "text": "art. 284 § 2 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kwalifikacja czynu skazanej",
+      "count": 1
+    },
+    {
+      "text": "kara pozbawienia wolności 10 miesięcy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wymiar kary w karcie karnej",
+      "count": 1
+    },
+    {
+      "text": "dozór kuratora",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "środek probacyjny w karcie karnej",
+      "count": 1
+    },
+    {
+      "text": "SR w Świdniku",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "II W 88/19",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wykroczenie z art. 119 § 1 kw",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "wykroczenie zatarte",
+      "count": 1
+    },
+    {
+      "text": "grzywna 500 zł",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kara za wykroczenie",
+      "count": 1
+    },
+    {
+      "text": "Ewelina Kret",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kuratorka; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Zespół Kuratorskiej Służby Sądowej przy Sądzie Rejonowym Lublin-Zachód w Lublinie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Boczna Lubomelskiej 13",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "20-070",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

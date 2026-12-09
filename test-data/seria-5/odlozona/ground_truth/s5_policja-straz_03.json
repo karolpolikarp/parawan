@@ -1,0 +1,424 @@
+{
+  "id": "s5_policja-straz_03",
+  "template": "policja-straz",
+  "title": "Wniosek Straży Miejskiej o ukaranie za zakłócanie spokoju i obelżywy napis",
+  "seed": null,
+  "traps": [
+    "nazwiska-słowa Gołąb i Orzeł w przypadkach zależnych („Rafała Gołębia”, „Panem Michałem Orłem”)",
+    "adres e-mail osoby z nazwiskiem",
+    "orientacja seksualna świadka podana wprost i pośrednio („w związku z drugim mężczyzną”)",
+    "orientacja seksualna jako temat ogólny w uzasadnieniu (jawna)",
+    "karalność obwinionego: wykroczenia i przestępstwo, przepisy jako zwykłe odwołania",
+    "choroba psychiczna i lek w wyjaśnieniach obwinionego",
+    "nazwy kodeksów i sądu do zachowania",
+    "adres budynku jako miejsce czynu i adres zamieszkania"
+  ],
+  "entities": [
+    {
+      "text": "STRAŻ MIEJSKA W BIELSKU-BIAŁEJ",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Wzgórze 1",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "33 497 15 00",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "oskarzyciel@sm.bielsko.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SM.WO.5130.311.2026.KP",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bielsko-Biała",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba i miasto zamieszkania osób",
+      "count": 5
+    },
+    {
+      "text": "Sąd Rejonowy w Bielsku-Białej",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "IX Wydział Karny",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Mickiewicza 22",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ustawy z dnia 24 sierpnia 2001 r. Kodeks postępowania w sprawach o wykroczenia",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Komendant Straży Miejskiej w Bielsku-Białej",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rafała Gołębia",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Stanisława i Krystyny z d. Pawlik",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imiona rodziców i nazwisko rodowe matki",
+      "count": 1
+    },
+    {
+      "text": "3 lutego 1990",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Żywcu",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia",
+      "count": 1
+    },
+    {
+      "text": "90020309157",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Partyzantów 51/3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "CDK440517",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kawalera",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "2 500 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód obwinionego",
+      "count": 1
+    },
+    {
+      "text": "uprzednio dwukrotnie karanego za wykroczenia",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "karanego sądownie za przestępstwo z art. 278 § 1 k.k.",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność za kradzież",
+      "count": 1
+    },
+    {
+      "text": "art. 51 § 1 k.w.",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Łukasza Szczygła",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo w dopełniaczu",
+      "count": 2
+    },
+    {
+      "text": "art. 141 k.w.",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "728 315 604",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Kamil Pietrzyk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "strażnik",
+      "count": 2
+    },
+    {
+      "text": "Dorota Hałas",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "strażniczka, nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "pod wyraźnym wpływem alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nietrzeźwość obwinionego; dane o zdrowiu, jak w części roboczej",
+      "count": 1
+    },
+    {
+      "text": "odnoszącej się do orientacji seksualnej zgłaszającego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "pośrednio orientacja konkretnej osoby",
+      "count": 1
+    },
+    {
+      "text": "Łukasz Szczygieł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "pozostaje w związku z drugim mężczyzną",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "orientacja",
+      "count": 1
+    },
+    {
+      "text": "Michałem Orłem",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo w narzędniku",
+      "count": 1
+    },
+    {
+      "text": "„pedałami”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "obelga ujawniająca orientację",
+      "count": 1
+    },
+    {
+      "text": "jest osobą homoseksualną",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "orientacja",
+      "count": 1
+    },
+    {
+      "text": "Michał Orzeł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "korzysta z pomocy psychologa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przyjmuje leki uspokajające",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leczy się psychiatrycznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "schizofrenii paranoidalnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego przy ul. Olszówka w Bielsku-Białej",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "poradnia leczenia konkretnej osoby",
+      "count": 1
+    },
+    {
+      "text": "Rispoleptu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "dotychczasową karalność obwinionego",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1 500 zł",
+      "type": "FINANCIAL",
+      "expect": "keep",
+      "note": "wnioskowana grzywna",
+      "count": 1
+    },
+    {
+      "text": "opinii biegłego lekarza psychiatry",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "pośrednio stan psychiczny obwinionego",
+      "count": 1
+    },
+    {
+      "text": "art. 41 § 2 k.p.w.",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ze względu na ich orientację seksualną",
+      "type": "SENSITIVE",
+      "expect": "keep",
+      "note": "temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "Kodeks wykroczeń",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kodeks karny",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "25.07.1993",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "93072508116",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Partyzantów 51/4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "693 007 451",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "m.orzel@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Straż Miejska w Bielsku-Białej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Krajowego Rejestru Karnego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zastępca Komendanta Straży Miejskiej",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jerzy Kołodziej",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

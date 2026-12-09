@@ -1,0 +1,431 @@
+{
+  "id": "s5_policja-straz_05",
+  "template": "policja-straz",
+  "title": "Informacja straży miejskiej dla MOPS o osobach bezdomnych w miejscach niemieszkalnych",
+  "seed": null,
+  "traps": [
+    "tabela osób z kolumnami łamanymi na kilka wierszy, daty i wiek z literówkami OCR",
+    "nazwisko Bieda i zwykłe słowo „bieda” w tym samym piśmie",
+    "adres straży i pustostan na tej samej ulicy (ul. Kolejowa 3O i ul. Kolejowa 13)",
+    "wyznanie opisane przez nawyki żywieniowe, piecza zastępcza dzieci, uzależnienie i leczenie substytucyjne",
+    "karalność opisana potocznie („po wyroku”) i przez dozór kuratora",
+    "osoba bez danych z pseudonimem",
+    "nazwy instytucji z patronem i słowami religijnymi (Brata Alberta, Caritas Archidiecezji)",
+    "ogólne ryzyko wychłodzenia i statystyka kontroli do zachowania"
+  ],
+  "entities": [
+    {
+      "text": "STRAŻ MIEJSKA OLSZTYN",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Referat Prewencji i Patroli Ekologicznych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kolejowa 3O",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "literówka OCR w numerze",
+      "count": 1
+    },
+    {
+      "text": "10-l25",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "Olsztyn",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 4
+    },
+    {
+      "text": "89 527 O1 15",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "prewencja@sm.olsztyn.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SM-PR.0l2.47.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Miejski Ośrodek Pomocy Społecznej w Olsztynie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dział Pomocy Osobom Bezdomnym",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Westerplatte 20",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "10-445",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wychłodzenia organizmu",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "ogólne ryzyko zdrowotne, nie dane osoby",
+      "count": 1
+    },
+    {
+      "text": "Czesław Bieda",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "O2.06.1949",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "ROD „Kolejarz”",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "miejsce stałego przebywania osoby bezdomnej",
+      "count": 1
+    },
+    {
+      "text": "odmrożenia palców",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kaszel",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "o lasce",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "Rustam Nazarow",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "ok. 47 lat",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "obywatel Uzbekistanu",
+      "type": "ETHNICITY",
+      "expect": "policy",
+      "note": "obywatelstwo",
+      "count": 1
+    },
+    {
+      "text": "FA 2219O47",
+      "type": "PASSPORT",
+      "expect": "mask",
+      "note": "numer paszportu, literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "Wiesława Mączka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "19.07.1993",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kolejowa 13",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "pustostan, w którym mieszka osoba",
+      "count": 1
+    },
+    {
+      "text": "w ciąży, ok. 6. m-c",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ciąża w tabeli",
+      "count": 1
+    },
+    {
+      "text": "ok. 5O lat",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ps. „Profesor”",
+      "type": "PERSON",
+      "expect": "policy",
+      "note": "pseudonim osoby bez danych",
+      "count": 1
+    },
+    {
+      "text": "Jarosław Moczydłowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "3O.04.1979",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "po wyroku",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność potocznie",
+      "count": 1
+    },
+    {
+      "text": "49060235874",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Choruje na POChP",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie ma siły dojść do przychodni",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Schronisku dla Osób Bezdomnych im. św. Brata",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "patron w nazwie (dalej „Alberta” w następnym wierszu)",
+      "count": 1
+    },
+    {
+      "text": "bieda",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo równe nazwisku Bieda",
+      "count": 1
+    },
+    {
+      "text": "ZUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jest muzułmaninem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "Caritas Archidiecezji Warmińskiej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "93071962865",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "jest uzależniona od heroiny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "programie leczenia substytucyjnego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "metadon",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zespole Lecznictwa Psychiatrycznego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "ośrodek leczenia uzależnień osoby",
+      "count": 1
+    },
+    {
+      "text": "Jest w ciąży, nie była u ginekologa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przebywa w pieczy zastępczej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza dzieci",
+      "count": 1
+    },
+    {
+      "text": "79043015517",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "opuścił Zakład Karny w Barczewie po odbyciu kary",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "jest objęty dozorem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "dozór kuratora (dalej w następnym wierszu)",
+      "count": 1
+    },
+    {
+      "text": "ma schizofrenię paranoidalną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leków nie bierze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dorota Moczydłowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "siostra",
+      "count": 1
+    },
+    {
+      "text": "5O1 236 884",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "143 kontrole",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "starszy strażnik",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Michał Kania",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "strażnik w funkcji, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Zastępca Komendanta Straży Miejskiej",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Krzysztof Wrzosek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "zastępca komendanta podpisujący, nazwisko-słowo",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,410 @@
+{
+  "id": "s5_policja-straz_04",
+  "template": "policja-straz",
+  "title": "Wniosek policji o ukaranie za zakłócanie spokoju z metryką obwinionego i tabelą świadków",
+  "seed": null,
+  "traps": [
+    "metryka obwinionego jako pola formularza bez dwukropków, z PESEL i dowodem z literówkami OCR",
+    "tabela świadków z wierszem łamanym (stopień i imię w jednym, nazwisko w drugim)",
+    "karalność w polu formularza i sygnatura wyroku obwinionego",
+    "orientacja seksualna pokrzywdzonego z zeznania",
+    "przynależność do związku zawodowego z oświadczenia obwinionego",
+    "adres zdarzenia w miejscowniku (ul. Górnośląskiej 41) i numer lokalu",
+    "nazwiska-słowa (Szpak, Lis, Bober, Kurek, Szczygieł)",
+    "nazwy przepisów i statystyka wniosków do zachowania"
+  ],
+  "entities": [
+    {
+      "text": "KOMENDA MIEJSKA POLICJI W KALISZU",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wydział Prewencji – Zespół ds. Wykroczeń",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Łódzka 7",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "62-800",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod dla urzędów i obwinionego",
+      "count": 3
+    },
+    {
+      "text": "Kalisz",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 6
+    },
+    {
+      "text": "47 775 15 30",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "W-Pr-II-5310/2214/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy w Kaliszu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kaliszu",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce zdarzenia i zamieszkania obwinionego; licznik obejmuje nazwy instytucji",
+      "count": 7
+    },
+    {
+      "text": "II Wydział Karny",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Al. Wolności 13",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 57 § 2 pkt 1",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mirosław Szpak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "obwiniony, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Zenon, Jadwiga",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imiona rodziców",
+      "count": 1
+    },
+    {
+      "text": "24.02.1966",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ostrów Wielkopolski",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce urodzenia",
+      "count": 1
+    },
+    {
+      "text": "66O22459374",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "AYK 44O318",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "seria ze spacją, literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "ul. Górnośląska 41 m. 6",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zawodowe, ślusarz",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kaliskie Linie Autobusowe sp. z o.o.",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rozwiedziony",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "karany sądownie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność w polu formularza",
+      "count": 1
+    },
+    {
+      "text": "II K 418/23",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura wyroku skazującego obwinionego",
+      "count": 1
+    },
+    {
+      "text": "za groźby karalne (art. 190 § 1 kk)",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyn, za który skazano",
+      "count": 1
+    },
+    {
+      "text": "ul. Górnośląskiej 41",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres zdarzenia = adres obwinionego",
+      "count": 1
+    },
+    {
+      "text": "lokalu nr 8",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "numer mieszkania pokrzywdzonych",
+      "count": 3
+    },
+    {
+      "text": "art. 51 § 1 kw",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 141 kw",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Paweł Lis",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pokrzywdzony, nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "ul. Górnośląska 41 m. 8",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "512 O9O 376",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "literówki OCR",
+      "count": 1
+    },
+    {
+      "text": "Tomasz Kraśko",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bożena Szulc",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "ul. Górnośląska 41 m. 5",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "6O4 7l8 225",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "literówki OCR",
+      "count": 1
+    },
+    {
+      "text": "Bober",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "policjant-świadek w funkcji, nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "KMP w Kaliszu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Bożeny Szulc",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Adrian Kurek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "policjant sporządzający, nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "Mirosława Szpaka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "gejem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "orientacja seksualna",
+      "count": 1
+    },
+    {
+      "text": "mieszka z partnerem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "związek jednopłciowy",
+      "count": 1
+    },
+    {
+      "text": "Tomaszem Kraśko",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "po spożyciu alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nadużywanie alkoholu przez obwinionego",
+      "count": 1
+    },
+    {
+      "text": "od dawna ma problem z alkoholem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nietrzeźwy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "O,41 mg/l",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania, literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "leczy się na cukrzycę i serce",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "po rozwodzie",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przewodniczącym komisji zakładowej NSZZ",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność do związku zawodowego",
+      "count": 1
+    },
+    {
+      "text": "Kaliskich Liniach Autobusowych",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 51 kw",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1 284 wnioski o ukaranie",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Naczelnik Wydziału Prewencji",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ewa Szczygieł",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "naczelnik podpisująca z upoważnienia, nazwisko-słowo",
+      "count": 1
+    }
+  ]
+}

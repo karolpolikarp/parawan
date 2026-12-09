@@ -1,0 +1,556 @@
+{
+  "id": "s5_policja-straz_01",
+  "template": "policja-straz",
+  "title": "Notatka urzędowa policji z interwencji domowej z wszczęciem procedury Niebieskie Karty",
+  "seed": null,
+  "traps": [
+    "notatka wklejona z PDF-u: łamane wiersze, godziny i numery z literówkami OCR (22.4O, 0,7l mg/l, CBN 3l2756, PESEL z O)",
+    "te same kod pocztowy i miejscowość dla komendy i dla adresu wiejskiego rodziny",
+    "nazwisko w kilku formach (Wróblewskich, Pani Wróblewska, Agnieszki Wróblewskiej, Łukasza Wróblewskiego) i same imiona rodziców w dopełniaczu",
+    "karalność opisana potocznie („wrócił z zakładu karnego”) i piecza zastępcza starszej córki",
+    "leki i choroba psychiczna w cytacie sprawcy („psychotropy”, „wariatka”)",
+    "statystyka procedur Niebieskie Karty w powiecie do zachowania",
+    "patron w adresie PCPR (ul. Traugutta) i nazwisko-słowo dzielnicowego (Sikora)"
+  ],
+  "entities": [
+    {
+      "text": "KOMENDA POWIATOWA POLICJI",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wydział Prewencji",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Śląska 31",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "98-300",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod dla komendy i rodziny",
+      "count": 2
+    },
+    {
+      "text": "Wieluń",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba komendy i miejscowość adresu rodziny",
+      "count": 5
+    },
+    {
+      "text": "47 845 12 00",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "47 845 12 09",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "fax",
+      "count": 1
+    },
+    {
+      "text": "Pr-OPI-0l35/1187/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "Dawid Kmieć",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "policjant w funkcji",
+      "count": 2
+    },
+    {
+      "text": "Natalia Grzelak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "policjantka w funkcji",
+      "count": 2
+    },
+    {
+      "text": "st. post.",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "stopień policyjny",
+      "count": 2
+    },
+    {
+      "text": "KPP w Wieluniu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wieluniu",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia sprawcy; licznik obejmuje nazwy instytucji",
+      "count": 5
+    },
+    {
+      "text": "Gaszyn 17A",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 2
+    },
+    {
+      "text": "Teresa Machnik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sąsiadka zgłaszająca",
+      "count": 1
+    },
+    {
+      "text": "5O7 334 18l",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "literówki OCR",
+      "count": 1
+    },
+    {
+      "text": "Wróblewskich",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko rodziny w dopełniaczu l.mn.",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Wróblewska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pokrzywdzona",
+      "count": 1
+    },
+    {
+      "text": "05.09.1987",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "8709O526366",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "691 448 207",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "widoczne zaczerwienienie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obrażenia",
+      "count": 1
+    },
+    {
+      "text": "rozcięta dolna warga",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obrażenia",
+      "count": 1
+    },
+    {
+      "text": "był wypity",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nietrzeźwość potocznie",
+      "count": 1
+    },
+    {
+      "text": "uderzył ją otwartą ręką w twarz",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "opis przemocy wobec żony",
+      "count": 1
+    },
+    {
+      "text": "CBN 3l2756",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "seria ze spacją, l zamiast 1",
+      "count": 1
+    },
+    {
+      "text": "Łukasz Wróblewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sprawca",
+      "count": 1
+    },
+    {
+      "text": "22.03.1984",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "84032241756",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mariana",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię ojca",
+      "count": 1
+    },
+    {
+      "text": "Haliny",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię matki",
+      "count": 1
+    },
+    {
+      "text": "woń alkoholu z ust",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nietrzeźwość",
+      "count": 1
+    },
+    {
+      "text": "chwiejny chód",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw nietrzeźwości",
+      "count": 1
+    },
+    {
+      "text": "0,74 mg/l",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania na zawartość alkoholu",
+      "count": 1
+    },
+    {
+      "text": "0,7l mg/l",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania, literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "Wróblewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko (liczone też w pełnych wystąpieniach)",
+      "count": 3
+    },
+    {
+      "text": "bierze te swoje psychotropy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leki psychiatryczne w cytacie",
+      "count": 1
+    },
+    {
+      "text": "Pani Wróblewska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "od trzech lat leczy się",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie w poradni zdrowia psychicznego",
+      "count": 1
+    },
+    {
+      "text": "depresji nawracającej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sertralinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "mama jest wariatka",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "obelga sugerująca chorobę psychiczną",
+      "count": 1
+    },
+    {
+      "text": "wrócił z zakładu karnego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność potocznie",
+      "count": 1
+    },
+    {
+      "text": "odbywał karę 1 roku pozbawienia wolności",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "za prowadzenie samochodu w stanie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyn, za który skazano (dalej w następnym wierszu)",
+      "count": 1
+    },
+    {
+      "text": "Szymon Wróblewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "17261438134",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "SP w Gaszynie",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "szkoła dziecka",
+      "count": 1
+    },
+    {
+      "text": "Zuzanna Wróblewska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "22220850988",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "Szymon",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię dziecka (liczone też w pełnym wystąpieniu)",
+      "count": 2
+    },
+    {
+      "text": "orzeczenie o potrzebie kształcenia specjalnego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "niepełnosprawność dziecka",
+      "count": 1
+    },
+    {
+      "text": "autyzm",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "moczy się w nocy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw u dziecka",
+      "count": 1
+    },
+    {
+      "text": "Agnieszki Wróblewskiej",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wiktoria K.",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "imię z inicjałem nazwiska",
+      "count": 1
+    },
+    {
+      "text": "przebywa w rodzinie zastępczej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza",
+      "count": 1
+    },
+    {
+      "text": "Praszce",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce pobytu dziecka",
+      "count": 1
+    },
+    {
+      "text": "wszczęto procedurę „Niebieskie Karty”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura wobec rodziny",
+      "count": 1
+    },
+    {
+      "text": "61/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer Niebieskiej Karty",
+      "count": 1
+    },
+    {
+      "text": "Łukasza Wróblewskiego",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 244 § 1 kpk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przestępstwa z art. 207 § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "podejrzenie czynu zabronionego (art. 10 RODO)",
+      "count": 1
+    },
+    {
+      "text": "Szpitala Powiatowego w Wieluniu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nadciśnienie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leków na serce",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PDOZ KPP Wieluń",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nakaz natychmiastowego opuszczenia wspólnie",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "środek wobec osoby stosującej przemoc",
+      "count": 1
+    },
+    {
+      "text": "zakaz zbliżania się",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "środek policyjny wobec osoby stosującej przemoc",
+      "count": 1
+    },
+    {
+      "text": "art. 15a ust. 1 ustawy o Policji",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Punkcie Interwencji Kryzysowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PCPR w Wieluniu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Traugutta 13",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "43 843 59 10",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dzielnicowemu rejonu nr 4",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Robertowi Sikorze",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dzielnicowy w funkcji, nazwisko-słowo w celowniku",
+      "count": 1
+    },
+    {
+      "text": "112 procedur „Niebieskie Karty”",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "statystyka powiatu, nie dane osoby",
+      "count": 1
+    }
+  ]
+}

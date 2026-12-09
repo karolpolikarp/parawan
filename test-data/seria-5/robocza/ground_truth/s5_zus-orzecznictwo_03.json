@@ -1,0 +1,495 @@
+{
+  "id": "s5_zus-orzecznictwo_03",
+  "template": "zus-orzecznictwo",
+  "title": "Odpowiedź ZUS na odwołanie od decyzji odmawiającej renty, odwołujący się ubezwłasnowolniony częściowo",
+  "seed": null,
+  "traps": [
+    "odwołujący się działający przez kuratora (ubezwłasnowolnienie pośrednio) i wprost w uzasadnieniu",
+    "nazwisko-słowo w kilku formach (Rogal, Rogalowi, Rogal-Nowak)",
+    "skład Komisji Lekarskiej ZUS z nazwiskami-słowami (Ziarno, Bober) w funkcji",
+    "eponim w nazwie szpitala psychiatrycznego (im. dr. Józefa Babińskiego)",
+    "karalność wspomniana mimochodem",
+    "choroba psychiczna i schizofrenia jako temat ogólny i statystyka (keep)",
+    "sygnatury: sprawy sądowej (policy), cytowanego wyroku SN (keep) i sprawy o ubezwłasnowolnienie (policy)",
+    "cytat z wypowiedzi kuratora o stanie zdrowia brata",
+    "znaki pism ZUS z długimi numerami"
+  ],
+  "entities": [
+    {
+      "text": "ZAKŁAD UBEZPIECZEŃ SPOŁECZNYCH",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I Oddział w Łodzi",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "ul. Zamenhofa 2",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "90-431",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Łódź",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba urzędu, sądu i adresy osób",
+      "count": 5
+    },
+    {
+      "text": "Łodzi",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "licznik obejmuje nazwy instytucji",
+      "count": 5
+    },
+    {
+      "text": "42 638 31 00",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rentę z tytułu częściowej niezdolności do pracy",
+      "type": "BENEFIT",
+      "expect": "policy",
+      "note": "świadczenie wynikające ze stanu zdrowia",
+      "count": 1
+    },
+    {
+      "text": "ostatniej hospitalizacji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "hospitalizacja psychiatryczna",
+      "count": 1
+    },
+    {
+      "text": "42 638 34 57",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kancelaria.lodz1@zus.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "230000/WPR/U/2026/882",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "230000/RN/2026/41187",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak decyzji",
+      "count": 1
+    },
+    {
+      "text": "Sąd Okręgowy w Łodzi",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "VIII Wydział Pracy i Ubezpieczeń Społecznych",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pl. Dąbrowskiego 5",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "90-921",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "VIII U 1417/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mariusz Rogal",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Mariuszowi Rogalowi",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "61010822136",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Pomorska 212 m. 17",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "91-402",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "działający przez kuratora",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "pośrednio ujawnia ubezwłasnowolnienie częściowe",
+      "count": 1
+    },
+    {
+      "text": "Rogal-Nowak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "kurator (siostra); licznik obejmuje formy z imieniem i z „Pani”",
+      "count": 3
+    },
+    {
+      "text": "ul. Wólczańska 88/4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "90-516",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 477⁹ § 1 Kodeksu postępowania cywilnego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Komisja Lekarska ZUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Komisji Lekarskiej ZUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 12 ustawy o emeryturach i rentach z Funduszu Ubezpieczeń Społecznych",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "schizofrenii paranoidalnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "z licznymi zaostrzeniami",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leczonej w warunkach szpitalnych łącznie sześciokrotnie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitalu im. dr. Józefa Babińskiego w Łodzi",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "eponim w nazwie szpitala psychiatrycznego, w zdaniu o leczeniu osoby",
+      "count": 1
+    },
+    {
+      "text": "Sądu Okręgowego w Łodzi",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I Ns 233/19",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy o ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolniony częściowo z powodu choroby psychicznej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "kuratorem ustanowiono jego siostrę",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ujawnia ubezwłasnowolnienie, jak opiekun prawny w serii 4",
+      "count": 1
+    },
+    {
+      "text": "Jerzy Ziarno",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "przewodniczący Komisji Lekarskiej ZUS w funkcji; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Alicja Bober",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "członek Komisji w funkcji; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Waldemar Pyrek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "członek Komisji w funkcji",
+      "count": 1
+    },
+    {
+      "text": "specjalista psychiatra",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "specjalista neurolog",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "specjalista medycyny pracy",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "dokumentacja leczenia osoby",
+      "count": 1
+    },
+    {
+      "text": "remisja objawów psychotycznych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "iniekcji o przedłużonym działaniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "paliperydon raz w miesiącu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "uczestniczy w zajęciach Środowiskowego Domu Samopomocy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "korzystanie z placówki dla osób z zaburzeniami psychicznymi",
+      "count": 1
+    },
+    {
+      "text": "pracownik porządkowy",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Spółdzielni Socjalnej „Pod Wiatę”",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zespół zależności alkoholowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "uzależnienie",
+      "count": 1
+    },
+    {
+      "text": "utrzymywanej abstynencji od 2021 r.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "poradni terapii uzależnień",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie uzależnienia osoby",
+      "count": 1
+    },
+    {
+      "text": "karany za kradzieże sklepowe",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "samo rozpoznanie choroby psychicznej",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "wywód prawny, temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "fakt ubezwłasnowolnienia",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "w wywodzie prawnym, ale odnosi się do odwołującego się",
+      "count": 1
+    },
+    {
+      "text": "Sąd Najwyższy",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "II UK 302/07",
+      "type": "CITED_RULING",
+      "expect": "keep",
+      "note": "cytowany wyrok SN",
+      "count": 1
+    },
+    {
+      "text": "schizofrenia jako jednostka chorobowa",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "choroba jako temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "ok. 1%",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "bez leków i bez pilnowania nie da sobie rady",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "cytat kuratora o stanie brata",
+      "count": 1
+    },
+    {
+      "text": "nawrót bezsenności i podejrzliwości wobec sąsiadów",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "stan psychiczny wyrównany",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Prezesa Zakładu Ubezpieczeń Społecznych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Tadeusz Wiórek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "radca prawny organu w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Główny Specjalista w Wydziale Prawnym",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

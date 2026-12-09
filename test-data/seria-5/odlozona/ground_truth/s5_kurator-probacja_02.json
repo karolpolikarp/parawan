@@ -1,0 +1,361 @@
+{
+  "id": "s5_kurator-probacja_02",
+  "template": "kurator-probacja",
+  "title": "Sprawozdanie okresowe kuratora z dozoru skazanego za niealimentację (tabela kontaktów)",
+  "seed": null,
+  "traps": [
+    "tabela kontaktów z danymi o zdrowiu w kolumnie uwag (bóle kręgosłupa, L4, alkohol)",
+    "nazwisko będące zwykłym słowem (Kozioł) i zwrot „kozła ofiarnego”",
+    "to samo nazwisko w trzech osobach i w narzędniku",
+    "kwalifikacja czynu przy danych skazanego",
+    "statystyka zespołu o alkoholu w dozorach",
+    "przepisy kk w ocenie przebiegu próby",
+    "skrót sądu (SR w Tomaszowie Maz.)",
+    "procedura Niebieskie Karty wobec rodziny"
+  ],
+  "entities": [
+    {
+      "text": "Sąd Rejonowy w Tomaszowie Mazowieckim",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "II Wydział Karny",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zespół Kuratorskiej Służby Sądowej nr 2",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Słowackiego 17",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "97-200",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Tomaszów Mazowiecki",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "44 724 31 50",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zksd2@tomaszow-sr.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "II K 77/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dkow 312/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer ewidencyjny kuratora",
+      "count": 1
+    },
+    {
+      "text": "Kamil Kozioł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "skazany; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "9 sierpnia 1995",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Opocznie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia",
+      "count": 1
+    },
+    {
+      "text": "95080921875",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Leśna 8",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "97-213",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Smardzewice",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresu skazanego",
+      "count": 1
+    },
+    {
+      "text": "694 220 517",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SR w Tomaszowie Maz.",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "skrót nazwy sądu",
+      "count": 1
+    },
+    {
+      "text": "art. 209 § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kwalifikacja czynu skazanego",
+      "count": 1
+    },
+    {
+      "text": "uchylanie się od alimentów",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyn, za który skazano",
+      "count": 1
+    },
+    {
+      "text": "8 miesięcy pozbawienia wolności z warunkowym zawieszeniem wykonania",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wymiar kary",
+      "count": 1
+    },
+    {
+      "text": "bóle kręgosłupa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "w tabeli",
+      "count": 1
+    },
+    {
+      "text": "L4",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "fakt zwolnienia lekarskiego",
+      "count": 1
+    },
+    {
+      "text": "czuć od niego alkohol",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "w tabeli",
+      "count": 1
+    },
+    {
+      "text": "Jadwigą Kozioł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka skazanego",
+      "count": 1
+    },
+    {
+      "text": "Pauliną Kozioł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "była żona",
+      "count": 1
+    },
+    {
+      "text": "87110312582",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL byłej żony",
+      "count": 1
+    },
+    {
+      "text": "Zuzanną",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "córka, samo imię w narzędniku",
+      "count": 1
+    },
+    {
+      "text": "2019",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "rok urodzenia córki",
+      "count": 1
+    },
+    {
+      "text": "Łodzi",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresu byłej żony",
+      "count": 1
+    },
+    {
+      "text": "ul. Piotrkowska 210 m. 41",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "procedura „Niebieskie Karty”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura wobec rodziny",
+      "count": 1
+    },
+    {
+      "text": "kozła ofiarnego",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "związek frazeologiczny, nie nazwisko",
+      "count": 1
+    },
+    {
+      "text": "tartaku w Inowłodzu",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "600 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "alimenty",
+      "count": 2
+    },
+    {
+      "text": "14 300 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "zaległość",
+      "count": 1
+    },
+    {
+      "text": "dyskopatię odcinka lędźwiowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "skierowanie na rezonans",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "popija w weekendy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie, picie alkoholu",
+      "count": 1
+    },
+    {
+      "text": "był wyraźnie po alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leczył się w poradni zdrowia psychicznego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "depresja po rozwodzie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sertralinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "ok. 38% dozorów",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka zespołu",
+      "count": 1
+    },
+    {
+      "text": "art. 75 § 2 kk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 72 § 1 pkt 4 kk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jakub Malinowski",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kurator podpisujący",
+      "count": 1
+    },
+    {
+      "text": "Kurator zawodowy",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

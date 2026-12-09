@@ -1,0 +1,69 @@
+NZOZ „Medyk-Rodzina” s.c.
+Przychodnia Lekarzy Rodzinnych i Pediatrów
+ul. Żeromskiego 51, 26-600 Radom
+tel. 48 362 18 40, rejestracja@medykrodzina.example.pl
+
+WNIOSEK O UDOSTĘPNIENIE DOKUMENTACJI MEDYCZNEJ
+(wypełnić drukowanymi literami, pola oznaczone * są obowiązkowe)
+
+1. DANE PACJENTA
+Imię i nazwisko*: OLIWIER MAZUREK
+PESEL*: 15250933130
+Data urodzenia: 09.05.2015
+Adres: ul. Struga 14/22, 26-610 Radom
+Lekarz prowadzący: dr Nowicka (pediatra)
+
+2. DANE WNIOSKODAWCY
+Imię i nazwisko*: Agnieszka Lipiec
+Stosunek do pacjenta*: [ ] pacjent  [ ] rodzic  [ ] opiekun prawny  [X] inny: rodzina zastępcza zawodowa
+Dokument tożsamości*: dowód osobisty CGB370214
+Telefon: 512 908 433
+Adres do korespondencji: jak pacjenta
+
+Podstawa uprawnienia (jeśli wnioskodawca nie jest pacjentem ani rodzicem):
+postanowienie Sądu Rejonowego w Radomiu III Wydział Rodzinny i Nieletnich z dnia 4 marca 2026 r., sygn. akt III Nsm 211/26, o umieszczeniu małoletniego w zawodowej rodzinie zastępczej
+
+3. ZAKRES DOKUMENTACJI
+[X] cała dokumentacja z przychodni
+[ ] wybrane dokumenty: ..........................
+Okres: od urodzenia do dziś (2015–2026)
+Cel (nieobowiązkowo): kontynuacja leczenia w poradni psychiatrycznej dla dzieci i młodzieży, diagnoza FAS
+Znane rozpoznania (nieobowiązkowo): ADHD (F90.0), reaktywne zaburzenie przywiązania, astma oskrzelowa, niedosłuch lewostronny
+
+4. SPOSÓB UDOSTĘPNIENIA
+[X] kopia papierowa – odbiór osobiście
+[ ] skan na nośniku elektronicznym
+[ ] wgląd w przychodni
+
+5. OŚWIADCZENIE
+Oświadczam, że rodzice biologiczni małoletniego to: matka – Klaudia Mazurek, pozbawiona władzy rodzicielskiej; ojciec – Rafał Mazurek, odbywa karę pozbawienia wolności. Żadne z nich nie ma prawa do informacji o dziecku.
+
+Radom, 18.11.2026                                   Agnieszka Lipiec
+                                                    (podpis wnioskodawcy)
+
+------------------------------------------------------------
+WYPEŁNIA PRZYCHODNIA
+
+Data wpływu: 18.11.2026   Nr wniosku: UDM/318/2026
+Tożsamość sprawdzona: TAK (dowód zgodny)
+Termin realizacji: do 25.11.2026
+Opłata: pierwsza kopia bezpłatnie
+
+Osoby upoważnione do informacji o stanie zdrowia (z karty pacjenta):
+
+| Imię i nazwisko   | Relacja                 | Telefon     | Od / do                     |
+|-------------------|-------------------------|-------------|-----------------------------|
+| Agnieszka Lipiec  | rodzina zastępcza       | 512 908 433 | od 04.03.2026               |
+| Tomasz Lipiec     | rodzina zastępcza       | 513 227 061 | od 04.03.2026               |
+| Klaudia Mazurek   | matka biologiczna       | –           | UNIEWAŻNIONE 04.03.2026     |
+| Halina Mazurek    | babcia                  | 694 015 772 | UNIEWAŻNIONE 04.03.2026     |
+
+Notatka rejestracji (Wiktoria, 18.11):
+- wniosek złożony osobiście, kopię postanowienia sądu wpięłam do dokumentacji
+- podstawa wydania: art. 26 ust. 1 ustawy o prawach pacjenta i Rzeczniku Praw Pacjenta + postanowienie o pieczy, konsultowałam z panią kierownik
+- karty z poradni psychiatrycznej NIE mamy, to inna placówka (Wojewódzki Szpital Specjalistyczny w Radomiu), trzeba tam osobny wniosek
+- w kartotece jest jeszcze wynik audiogramu i karta szczepień (ostatni wpis lipiec 2025), wszystko kopiujemy
+- UWAGA: matka biologiczna była u nas w październiku i chciała kartę synka. Odmówiłam, bo nie ma władzy. Zrobiła awanturę w poczekalni, była chyba pod wpływem, pani doktor wezwała ochronę. Jakby przyszła znowu, to od razu do kierownik.
+- p. Lipiec prosi o telefon, jak będzie gotowe (najlepiej po 15, wcześniej jest z dziećmi na terapii SI)
+
+Na marginesie: w tym roku to już nasz 14. wniosek od rodziny zastępczej, większość z PCPR. Może warto zrobić osobny wzór pisma, bo każda pani przynosi co innego.

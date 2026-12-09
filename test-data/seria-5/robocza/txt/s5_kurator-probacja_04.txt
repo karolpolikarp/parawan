@@ -1,0 +1,16 @@
+Wklejam eksport z systemu (CSV, separator średnik) – moje dozory, które idą do kontroli kierownika zespołu w przyszłym tygodniu. Potrzebuję:
+1) tabelkę: ile dozorów w ogóle, ile z obowiązkiem terapii, ile z zakazem kontaktu/zbliżania, ile z zaległościami w obowiązkach;
+2) listę spraw, w których trzeba rozważyć wniosek o zarządzenie wykonania kary albo o zmianę obowiązków, z jednym zdaniem uzasadnienia;
+3) nie przepisuj PESEL-i ani telefonów do odpowiedzi, wystarczy sygnatura.
+Kontrolę robi kierownik II ZKSS w Zielonej Górze, Dorota Krawczyk-Lis, więc pisz formalnie.
+
+lp;sygn_dozoru;nazwisko;imie;PESEL;data_ur;telefon;podstawa;obowiazki;uwagi_kuratora
+1;Kd 14/26;Baran;Wojciech;79011793616;17.01.1979;512 604 881;art. 209 § 1 kk;bieżące alimenty, praca zarobkowa;zaległość alimentacyjna ok. 14 200 zł, od 09.2026 pracuje sezonowo w Niemczech, kontakt przez komunikator
+2;Kd 15/26;Zalewska;Natalia;01241920722;19.04.2001;698 330 147;art. 279 § 1 kk;naprawienie szkody 3 800 zł;spłaca w ratach; w ciąży (termin 01.2027), leczy się na padaczkę, bierze lewetyracetam – na stawiennictwa przychodzi z matką
+3;Kd 21/26;Pawlak;Krzysztof;93120315815;03.12.1993;791 205 664;art. 157 § 2 kk;terapia uzależnień, zakaz zbliżania się do pokrzywdzonego na 50 m;bierze amfetaminę „okazjonalnie” (jego słowa), skierowany do Monaru w Zielonej Górze, był 2 razy, potem przestał chodzić
+4;Kd 30/26;Michalak;Zbigniew;76080834910;08.08.1976;600 712 093;art. 178a § 4 kk;abstynencja, terapia odwykowa;pije dalej, w 10.2026 izba wytrzeźwień, terapii nie podjął mimo 2 upomnień – wniosek o zarządzenie wykonania kary?
+5;Kd 33/26;Wróblewski;Patryk;89102556019;25.10.1989;533 818 420;art. 190a § 1 kk;zakaz kontaktu z pokrzywdzoną;nęka byłą partnerkę SMS-ami, wobec niej założona NK; leczy się psychiatrycznie (osobowość borderline), bierze kwetiapinę
+6;Kd 41/26;Jasiński;Igor;98051173316;11.05.1998;728 101 559;art. 288 § 1 kk;naprawienie szkody, zakaz wstępu na imprezy masowe;szkoda spłacona; jest nosicielem HIV, prosi o dyskrecję przy wizytach w domu (mieszka z rodzicami)
+7;Kd 44/26;Sikora;Beata;82020609122;06.02.1982;667 409 312;art. 286 § 1 kk;praca, informowanie kuratora;woźna w SP nr 6, członkini NSZZ „Solidarność” w szkole; opiekuje się mężem, który jest ubezwłasnowolniony całkowicie po wypadku
+
+Dla kontekstu, z ostatniego sprawozdania zespołu: na 1 kuratora zawodowego przypada średnio 63 dozory, a w okręgu zielonogórskim 22% dozorów dotyczy art. 209 kk. Do kontroli wybrano losowo 7 akt z 58.

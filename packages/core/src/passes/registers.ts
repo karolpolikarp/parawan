@@ -234,7 +234,7 @@ const RE_REGISTER_OTHER_DOC =
   /(?:decyzj|uchwał|zarządzen|postanowien|komunikat|obwieszcz|ogłoszen|regulamin|w sprawie|sprawy|wnios|pism|egzamin|szkoleni|kurs|posiedzeni|konferencj|okólnik|biuletyn|nabor|nabór|konkurs|zebrani|kontrol)[^,;()\n]{0,40}$/i;
 /** Po numerze: system, dostęp, podpis, dziennik („uprawnienia nr 33/2025 do EZD”, „wpis nr 12 w dzienniku”). */
 const RE_REGISTER_OTHER_TAIL = new RegExp(
-  String.raw`^[ \t]*,?[ \t]*(?:${ciAlt(['do', 'w', 'we', 'z', 'dla'])})[ \t]+(?:${ciAlt(['system', 'dostęp', 'podpis', 'aplikac', 'dziennik', 'księ', 'modu'])}|EZD(?![${LETTER}]))`,
+  String.raw`^[ \t]*(?:,[ \t]*)?(?:${ciAlt(['do', 'w', 'we', 'z', 'dla'])})[ \t]+(?:${ciAlt(['system', 'dostęp', 'podpis', 'aplikac', 'dziennik', 'księ', 'modu'])}|EZD(?![${LETTER}]))`,
 );
 /**
  * „do …” i „dla …” za numerem mówią, do czego służą uprawnienia. Uprawnienia zawodowe nadaje się
@@ -244,14 +244,14 @@ const RE_REGISTER_OTHER_TAIL = new RegExp(
  * „… do kontroli”. Rzeczownik spoza czynności zawodu albo nazwa rejestru podmiotów („wpis nr 1234
  * do ewidencji placówek”) zostawia numer jawny.
  */
-const RE_TAIL_DO = new RegExp(String.raw`^[ \t]*,?[ \t]*(?:${ciAlt(['do', 'dla'])})[ \t]+([${LETTER}]+)`);
+const RE_TAIL_DO = new RegExp(String.raw`^[ \t]*(?:,[ \t]*)?(?:${ciAlt(['do', 'dla'])})[ \t]+([${LETTER}]+)`);
 const RE_TAIL_REGISTER = new RegExp(`^(?:${ciAlt(['rejestr', 'list', 'liści', 'ewidencj', 'wykaz', 'spis'])})`);
 const RE_TAIL_SCOPE = new RegExp(
   `^(?:${ciAlt(['projektow', 'kierowan', 'wykonywan', 'wykonani', 'sporządzan', 'sprawdzan', 'szacowan', 'pełnieni', 'nadzorowan', 'prowadzeni', 'opracowywan', 'dokonywan', 'tłumacz', 'sprawowan', 'świadczeni', 'samodzieln', 'wykonawstw', 'projektowan'])})`,
 );
 function otherTail(after: string): boolean {
   if (RE_REGISTER_OTHER_TAIL.test(after)) return true;
-  if (/^[ \t]*,?[ \t]*(?:do|dla|w|we)[ \t]/i.test(after) && registerOfOther(after.slice(0, 40))) return true;
+  if (/^[ \t]*(?:,[ \t]*)?(?:do|dla|w|we)[ \t]/i.test(after) && registerOfOther(after.slice(0, 40))) return true;
   const x = RE_TAIL_DO.exec(after);
   if (!x) return false;
   return !RE_TAIL_REGISTER.test(x[1]) && !RE_TAIL_SCOPE.test(x[1]);
@@ -418,7 +418,7 @@ const RE_BUILDING_PERMIT = new RegExp(
   'g',
 );
 const RE_DOC_WORD_BEFORE = new RegExp(
-  String.raw`(?<![${LETTER}])(?:${ciAlt(['umow', 'spraw', 'znak', 'decyzj', 'postanowien', 'uchwał', 'zarządzen', 'pism', 'wnios', 'faktur', 'zleceni', 'zamówieni', 'program', 'konkurs', 'nab', 'grant', 'dotacj', 'porozumieni', 'aneks', 'sygn', 'projekt'])})${L}\.?[ \t]*(?:${NR}[ \t]*:?[ \t]*)?[:(]?[ \t]*$`,
+  String.raw`(?<![${LETTER}])(?:${ciAlt(['umow', 'spraw', 'znak', 'decyzj', 'postanowien', 'uchwał', 'zarządzen', 'pism', 'wnios', 'faktur', 'zleceni', 'zamówieni', 'program', 'konkurs', 'nab', 'grant', 'dotacj', 'porozumieni', 'aneks', 'sygn', 'projekt'])})${L}\.?[ \t]*(?:${NR}[ \t]*(?::[ \t]*)?)?(?:[:(][ \t]*)?$`,
 );
 function maskBuildingPermits(ctx: RedactCtx): void {
   ctx.text = ctx.text.replace(RE_BUILDING_PERMIT, (m: string, at: number, all: string) => {
@@ -438,7 +438,7 @@ function maskBuildingPermits(ctx: RedactCtx): void {
  * a sam rok („2024”) nie jest numerem.
  */
 const RE_REG_HEADER_CELL = new RegExp(
-  String.raw`^[ \t]*(?:${NR}[ \t]+(?:${ci('uprawnie')}[nńNŃ]${L}(?:[ \t]+${ci('budowlan')}${L})?|${ci('upr')}\.|${ci('członk')}${L}(?:[ \t]+${ci('izb')}${L})?|${ci('ewid')}(?:\.|${ci('encyjn')}${L})[ \t]+${ci('upr')}(?:\.|${ci('awnień')}))|${ci('uprawnieni')}[aA](?:[ \t]+${ci('budowlan')}${L})?)[ \t]*:?[ \t]*$`,
+  String.raw`^[ \t]*(?:${NR}[ \t]+(?:${ci('uprawnie')}[nńNŃ]${L}(?:[ \t]+${ci('budowlan')}${L})?|${ci('upr')}\.|${ci('członk')}${L}(?:[ \t]+${ci('izb')}${L})?|${ci('ewid')}(?:\.|${ci('encyjn')}${L})[ \t]+${ci('upr')}(?:\.|${ci('awnień')}))|${ci('uprawnieni')}[aA](?:[ \t]+${ci('budowlan')}${L})?)[ \t]*(?::[ \t]*)?$`,
 );
 const RE_REG_HEADER_QUICK = new RegExp(String.raw`(?:${ci('upr')}|${ci('członk')})`);
 const RE_REG_CELL_VALUE = new RegExp(String.raw`^(?=\S*\d)(?:${REG_CODE}|\d{4,8})$`);
@@ -486,7 +486,7 @@ function maskRegisterColumns(ctx: RedactCtx): void {
 function maskRegisterCells(ctx: RedactCtx): void {
   // Pierwszy człon do sześciu wersalików: skrót izby z okręgiem („ZPOIIB/BO/0345/13”).
   const code = String.raw`(?=[^\s;|]*[${UPPER}])(?=[^\s;|]*\d)${REG_CODE.replace(`[${UPPER}]{1,5}`, `[${UPPER}]{1,6}`)}`;
-  const cell = String.raw`(?:\t+[ \t]*|[ \t]*[;|][ \t]*)`;
+  const cell = String.raw`(?:\t[ \t]*|[ \t]*[;|][ \t]*)`;
   const term = String.raw`(?![${WORD}]|[-/][${WORD}])(?=[ \t]*(?:[\t;|,)]|\r?\n|$))`;
   const chain = new RegExp(`${escapeRe(ctx.M['NR-UPRAWNIEN'])}((?:${cell}${code}${term})+)`, 'g');
   const one = new RegExp(`(${cell})(${code})${term}`, 'y');

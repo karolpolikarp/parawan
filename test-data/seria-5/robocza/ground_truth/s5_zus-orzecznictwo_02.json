@@ -1,0 +1,410 @@
+{
+  "id": "s5_zus-orzecznictwo_02",
+  "template": "zus-orzecznictwo",
+  "title": "Wezwanie ZUS do uzupełnienia dokumentacji z kserokopią zaświadczenia OL-9 (psychiatria)",
+  "seed": null,
+  "traps": [
+    "pola formularza OL-9 z danymi o zdrowiu (kody ICD-10, leki, przebieg leczenia)",
+    "nazwisko-słowo z oboczną odmianą (Szczygieł, Szczygła)",
+    "nazwisko-słowo urzędniczki ZUS (Łata) do zachowania w funkcji",
+    "przynależność do związku zawodowego (ZNP) w uwagach lekarza",
+    "procedura „Niebieskiej Karty” wobec byłego męża",
+    "prywatny e-mail i telefon w polu formularza obok telefonu urzędu",
+    "niezaznaczone i zaznaczone pola tak/nie formularza",
+    "rozporządzenie o orzekaniu i nazwa druku OL-9 (keep)"
+  ],
+  "entities": [
+    {
+      "text": "ZAKŁAD UBEZPIECZEŃ SPOŁECZNYCH",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddział w Toruniu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Wydział Orzecznictwa Lekarskiego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Mickiewicza 33",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "87-100",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod urzędu, poradni i adresu osoby",
+      "count": 4
+    },
+    {
+      "text": "Toruń",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 5
+    },
+    {
+      "text": "Toruniu",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "licznik obejmuje nazwę oddziału ZUS i ZNP",
+      "count": 3
+    },
+    {
+      "text": "56 611 72 00",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "renty z tytułu niezdolności do pracy",
+      "type": "BENEFIT",
+      "expect": "policy",
+      "note": "świadczenie wynikające ze stanu zdrowia",
+      "count": 1
+    },
+    {
+      "text": "56 611 72 41",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon stanowiska w urzędzie",
+      "count": 1
+    },
+    {
+      "text": "sekretariat.torun@zus.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "380000/OL-R/2026/1478",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Grażyna Szczygieł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "adresatka i pole 1 formularza",
+      "count": 2
+    },
+    {
+      "text": "ul. Rybaki 41/3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "nazwa ulicy to zwykłe słowo",
+      "count": 2
+    },
+    {
+      "text": "rozporządzenia Ministra Pracy i Polityki Społecznej z dnia 14 grudnia 2004 r. w sprawie orzekania o niezdolności do pracy",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "OL-9",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "nazwa druku",
+      "count": 3
+    },
+    {
+      "text": "Platformę Usług Elektronicznych ZUS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Krystyna Łata",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik ZUS w funkcji; nazwisko to zwykłe słowo",
+      "count": 2
+    },
+    {
+      "text": "starszy inspektor",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "75110213828",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "724 310 958",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "g.szczygiel75@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "F33.2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "zaburzenia depresyjne nawracające",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "epizod depresji ciężkiej bez objawów psychotycznych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "E03.9",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "niedoczynność tarczycy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "J45.0",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "astma oskrzelowa alergiczna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Hospitalizowana dwukrotnie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddziale Dziennym Psychiatrycznym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "miejsce hospitalizacji osoby",
+      "count": 1
+    },
+    {
+      "text": "Oddziale Psychiatrycznym Wojewódzkiego Szpitala Zespolonego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "nazwa oddziału w zdaniu o hospitalizacji osoby",
+      "count": 1
+    },
+    {
+      "text": "próbie samobójczej przez zatrucie lekami",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Psychoterapia indywidualna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wenlafaksyna 225 mg/d",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "kwetiapina 50 mg na noc",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Euthyrox 75 µg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "budezonid z formoterolem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Nastrój wyraźnie obniżony",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "napęd psychoruchowy spowolniały",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "anhedonia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zaburzenia snu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "myśli rezygnacyjne",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zaburzenia koncentracji uwagi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wynik TSH w normie na leczeniu",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wynik prawidłowy, ale „na leczeniu”",
+      "count": 1
+    },
+    {
+      "text": "nauczycielka matematyki w szkole podstawowej",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "świadczeniu rehabilitacyjnym",
+      "type": "BENEFIT",
+      "expect": "policy",
+      "note": "świadczenie wynikające z choroby",
+      "count": 1
+    },
+    {
+      "text": "rencie okresowej",
+      "type": "BENEFIT",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "członkinią Zarządu Oddziału ZNP w Toruniu",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność do związku zawodowego",
+      "count": 1
+    },
+    {
+      "text": "Romana Szczygła",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "były mąż; oboczność Szczygieł/Szczygła",
+      "count": 1
+    },
+    {
+      "text": "prowadzona była procedura „Niebieskiej Karty”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura przemocy domowej wobec konkretnej osoby",
+      "count": 1
+    },
+    {
+      "text": "Małgorzata Rydz-Jaworska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz wystawiający zaświadczenie",
+      "count": 1
+    },
+    {
+      "text": "specjalista psychiatra",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "4127592",
+      "type": "PROF_ID",
+      "expect": "mask",
+      "note": "numer prawa wykonywania zawodu lekarza (poprawna cyfra kontrolna)",
+      "count": 1
+    },
+    {
+      "text": "Poradnia Zdrowia Psychicznego „Vita” NZOZ",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Szosa Chełmińska 49",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres poradni",
+      "count": 1
+    }
+  ]
+}

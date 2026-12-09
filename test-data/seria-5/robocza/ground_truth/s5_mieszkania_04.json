@@ -1,0 +1,275 @@
+{
+  "id": "s5_mieszkania_04",
+  "template": "mieszkania",
+  "title": "Odpowiedź na wniosek o zamianę lokalu ze względu na niepełnosprawność dziecka",
+  "seed": null,
+  "traps": [
+    "krótkie pismo w formie listu, adresat w bloku adresowym (osiedle zamiast ulicy)",
+    "niepełnosprawność dziecka opisana urzędowo i z punktu orzeczenia („pkt 7 orzeczenia”)",
+    "PFRON i przystosowanie lokalu „do potrzeb osób poruszających się na wózkach” jako temat ogólny",
+    "nazwisko urzędniczki będące zwykłym słowem (Wiosna)",
+    "dwa telefony urzędu i NIP urzędu obok telefonu i e-maila wnioskodawczyni",
+    "adres lokalu oferowanego w zamian (przyszłe miejsce zamieszkania, polityka)"
+  ],
+  "entities": [
+    {
+      "text": "ZAKŁAD GOSPODARKI LOKALOWEJ W STARACHOWICACH",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kościelna 94",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "27-200",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod urzędu i wnioskodawczyni",
+      "count": 2
+    },
+    {
+      "text": "Starachowice",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba urzędu i miejscowość wnioskodawczyni",
+      "count": 3
+    },
+    {
+      "text": "41 274 63 08",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zgl@starachowice.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "664-000-71-26",
+      "type": "NIP_COMPANY",
+      "expect": "keep",
+      "note": "NIP zakładu (poprawna suma kontrolna)",
+      "count": 1
+    },
+    {
+      "text": "ZGL.L.7143.29.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Justyna Malinowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "os. Południe 7 m. 41",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres na osiedlu",
+      "count": 1
+    },
+    {
+      "text": "Biurze Obsługi Najemców",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Komisja ds. Zamian Lokali",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Wojska Polskiego 25",
+      "type": "ADDRESS",
+      "expect": "policy",
+      "note": "lokal oferowany w zamian",
+      "count": 2
+    },
+    {
+      "text": "IV piętrze budynku bez dźwigu",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "opis lokalu, nie dana o zdrowiu",
+      "count": 1
+    },
+    {
+      "text": "Lena Malinowska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "15222773362",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mózgowe porażenie dziecięce w postaci czterokończynowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "porusza się wyłącznie na wózku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie mówi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wymaga stałej opieki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "padaczkę lekooporną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "z napadami kilka razy w tygodniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "orzeczeniu o niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "orzeczenie o niepełnosprawności dziecka",
+      "count": 1
+    },
+    {
+      "text": "konieczności stałej opieki lub pomocy innej osoby",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wskazanie w orzeczeniu",
+      "count": 1
+    },
+    {
+      "text": "znacznie ograniczoną możliwością samodzielnej egzystencji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "28 lutego 2031",
+      "type": "DATE",
+      "expect": "policy",
+      "note": "data ważności orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "642,18 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "zaległość najemcy",
+      "count": 1
+    },
+    {
+      "text": "Działem Lokalowym",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "41 274 63 15",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Państwowego Funduszu Rehabilitacji Osób Niepełnosprawnych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "do potrzeb osób poruszających się na wózkach",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "Krystyna Wiosna",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kierownik w funkcji, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Kierownik Działu Lokalowego",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Miejski Ośrodek Pomocy Społecznej w Starachowicach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "asystent rodziny",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "rodzina objęta wsparciem asystenta",
+      "count": 1
+    },
+    {
+      "text": "507 330 146",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "j.malinowska84@poczta.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

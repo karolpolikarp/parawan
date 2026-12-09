@@ -1,0 +1,458 @@
+{
+  "id": "s5_policja-straz_02",
+  "template": "policja-straz",
+  "title": "Zestawienie doprowadzeń do izby wytrzeźwień przekazane przez straż miejską komisji alkoholowej",
+  "seed": null,
+  "traps": [
+    "rozjechana tabela z kolumnami łamanymi na kilka wierszy",
+    "nazwiska wersalikami przed imieniem (KOZIOŁ Grzegorz) i nazwiska-słowa (Kozioł, Węgiel, Kapusta, Lach, Gil)",
+    "daty i wyniki z literówkami OCR (O3.1O.197O, O,96)",
+    "stan zdrowia w kolumnie uwag (cukrzyca, padaczka, owrzodzenie)",
+    "notowania w KSIP i opinia ochrony sklepu jako dane o czynach",
+    "statystyka doprowadzeń i choroba alkoholowa jako temat ogólny do zachowania",
+    "patron w adresie osoby (ul. Św. Barbary)"
+  ],
+  "entities": [
+    {
+      "text": "STRAŻ MIEJSKA W CZĘSTOCHOWIE",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Referat Patrolowo-Interwencyjny",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Rejtana 9",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "42-200",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Częstochowa",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "34 370 66 06",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sekretariat@sm.czestochowa.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SM.RP.5512.3O8.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "ul. Waszyngtona 5",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Izby Wytrzeźwień",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "12.O1.2024",
+      "type": "DATE",
+      "expect": "policy",
+      "note": "data porozumienia, literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "KOZIOŁ Grzegorz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wersaliki, nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "11.01.1958",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "ul. Krakowska 74 m.3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1,38",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania na zawartość alkoholu",
+      "count": 1
+    },
+    {
+      "text": "wychłodzony",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "WĘGIEL Arkadiusz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "O3.1O.197O",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "literówki OCR",
+      "count": 1
+    },
+    {
+      "text": "70100388498",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1,12",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania",
+      "count": 1
+    },
+    {
+      "text": "bezdomny",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "sytuacja życiowa",
+      "count": 1
+    },
+    {
+      "text": "owrzodzenie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "KAPUSTA Edyta",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "16.08.1975",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Okulickiego 12/40",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron w nazwie ulicy osoby",
+      "count": 1
+    },
+    {
+      "text": "O,96",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania, literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca insulinozależna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "glukoza 54 mg/dl",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "podał glukozę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1,51",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania",
+      "count": 1
+    },
+    {
+      "text": "napad drgawek",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "padaczka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PIETRZYK Damian",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "27.05.2001",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Św. Barbary 3l/2",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron, literówka OCR w numerze",
+      "count": 1
+    },
+    {
+      "text": "O,22",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania",
+      "count": 1
+    },
+    {
+      "text": "zażył dopalacze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "używanie substancji",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Kozioł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SOR Miejskiego Szpitala Zespolonego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ireny Kozioł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "siostra",
+      "count": 1
+    },
+    {
+      "text": "6O2 911 437",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "literówka OCR",
+      "count": 1
+    },
+    {
+      "text": "od czasu śmierci żony",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pije w ciągach",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przerywał leczenie odwykowe",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Parzymiechach",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "miejscowość ośrodka terapii uzależnień",
+      "count": 1
+    },
+    {
+      "text": "Arkadiusz Węgiel",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ROD „Hutnik”",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce nocowania osoby bezdomnej",
+      "count": 1
+    },
+    {
+      "text": "ul. Kilińskiego",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce nocowania, patron",
+      "count": 1
+    },
+    {
+      "text": "MOPS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Edyta Kapusta",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Galerii Jurajskiej",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "znana z kradzieży sklepowych",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyny zabronione przypisane osobie",
+      "count": 1
+    },
+    {
+      "text": "notowana za wykroczenia z art. 119 kw",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "notowania w KSIP",
+      "count": 1
+    },
+    {
+      "text": "popija do leków",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Damian Pietrzyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "po wytrzeźwieniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "naruszeniem nietykalności strażnika",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "podejrzenie czynu",
+      "count": 1
+    },
+    {
+      "text": "418 osób",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "statystyka kwartalna",
+      "count": 1
+    },
+    {
+      "text": "Choroba alkoholowa",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "choroba jako temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "Bartosz Lach",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "strażnik w funkcji, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "34 370 66 21",
+      "type": "PHONE_INSTITUTION",
+      "expect": "policy",
+      "note": "telefon służbowy strażnika",
+      "count": 1
+    },
+    {
+      "text": "mł. insp.",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "stopień straży miejskiej",
+      "count": 1
+    },
+    {
+      "text": "Waldemar Gil",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "komendant podpisujący, nazwisko-słowo",
+      "count": 1
+    }
+  ]
+}

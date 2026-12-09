@@ -6,6 +6,19 @@ import { BIRTH_COMBO, birthVerbAboutPerson } from '../guards/birth.js';
 import { homographBase, surnameShaped } from '../surnames.js';
 
 const BIRTH_DATE_SRC = String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:[IVX]{1,4}|${MONTHS_GEN})\s+\d{4}|${DATE_EN_SRC}`;
+// Data numeryczna ze skanu: O/o w miejscu zera, l/I w miejscu jedynki („12.O3.198O”, „l2.03.1980”).
+// Tylko za etykietą RE_BIRTH_LABELED i tylko z pełną granicą po prawej; kształt daty i liczbę liter
+// sprawdza birthOcrDateOk na cieniu. Flaga „i” wpuszcza też „L/i”, które odrzuca ten sam strażnik.
+const BIRTH_DATE_OCR = String.raw`[\dOolI]{1,2}[.\-/][\dOolI]{1,2}[.\-/](?:[\dOolI]{4}|[\dOolI]{2})(?![\dA-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ])`;
+const RE_BIRTH_OCR_ONLY = /^[\dOolI.\-/]+$/;
+const RE_BIRTH_OCR_SHADOW = /^(?:0?[1-9]|[12]\d|3[01])[.\-/](?:0?[1-9]|1[0-2])[.\-/](?:(?:19|20)\d{2}|\d{2})$/;
+/** Czy data z literami ze skanu to data: tylko O/o/l/I, nie więcej liter niż cyfr, poprawny dzień i miesiąc. */
+function birthOcrDateOk(d: string): boolean {
+  if (!RE_BIRTH_OCR_ONLY.test(d)) return false;
+  const letters = d.replace(/[\d.\-/]/g, '').length;
+  if (letters > d.replace(/\D/g, '').length) return false;
+  return RE_BIRTH_OCR_SHADOW.test(d.replace(/[Oo]/g, '0').replace(/[lI]/g, '1'));
+}
 const BIRTH_DATA_LABEL = String.raw`data\s+(?:urodzenia|urodz\.|ur\.)`;
 // Angielskie odpowiedniki etykiety z pism dwujęzycznych. „DOB” tylko przed dwukropkiem, bo bez
 // niego to też skrót w innym znaczeniu.
@@ -26,13 +39,13 @@ const RE_BIRTH_LABELED = new RegExp(
     // druk z alternacją rodzaju („urodzonego/ej:”, „urodzony(a)”)
     String.raw`|ur\.|urodz\.|urodzon(?:ego|emu|ej|ym|y|a|ą)(?:\/(?:ego|ej|a|y|e|ą)|\((?:a|ej|y)\))?|urodzeni[ae]|${BIRTH_DATA_LABEL}|${BIRTH_LABEL_EN}|born(?:[ \t]+on)?)` +
     // Tabela pionowa „| Data urodzenia | 5.10.2014 |”: kreska między komórkami w tym samym wierszu.
-    String.raw`((?:[ \t]*${BIRTH_LABEL_PAREN})?(?:\s+(?:dnia|w\s+dniu))?(?:[ \t]*\|[ \t]*|[\s:.,\-–—]*))(${BIRTH_DATE_SRC})`,
+    String.raw`((?:[ \t]*${BIRTH_LABEL_PAREN})?(?:\s+(?:dnia|w\s+dniu))?(?:[ \t]*\|[ \t]*|[\s:.,\-–—]*))(${BIRTH_DATE_OCR}|${BIRTH_DATE_SRC})`,
   'gi',
 );
 // Etykieta łączona z miejscowością przed datą („Data i miejsce urodzenia: Kielce, 12.04.1985”).
 // Przy zwykłej kolejności datę bierze RE_BIRTH_LABELED, a miejscowość maskuje passCity.
 const RE_BIRTH_COMBO_CITY_FIRST = new RegExp(
-  String.raw`\b(${BIRTH_COMBO}[ \t]*:?\s*${CITY_RUN}[ \t]*,?[ \t]*)()(${BIRTH_DATE_SRC})`,
+  String.raw`\b(${BIRTH_COMBO}(?:[ \t]*:)?\s*${CITY_RUN}[ \t]*(?:,[ \t]*)?)()(${BIRTH_DATE_SRC})`,
   'g',
 );
 // Data w kratkach druku tuż za etykietą („Data urodzenia 19 07 1955”): dzień i miesiąc w zakresie.
@@ -51,7 +64,7 @@ const RE_BIRTH_SHORT = new RegExp(
   'gu',
 );
 const RE_BIRTH_SHORT_ITEM = /(?:19|20)\d{2}(?:[ \t]*r\.)?|\d{1,2}[ \t]+\p{L}+[ \t]+\d{2}/gu;
-const RE_NAME_BEFORE_UR = /(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?)(?:[ \t]+(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?))?[ \t]*(?:\(|,)?[ \t]*$/u;
+const RE_NAME_BEFORE_UR = /(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?)(?:[ \t]+(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?))?[ \t]*(?:(?:\(|,)[ \t]*)?$/u;
 const RE_BIRTH_SHORT_RANGE_AFTER = /^[ \t]*(?:[-–—][ \t]*\d|(?:i|lub|albo|bądź|oraz)[ \t]+(?:później|wcześniej|starsz|młodsz))/u;
 // Para wyrazów to osoba, gdy jest w niej imię albo oba mają kształt nazwiska; pojedynczy wyraz, gdy to imię
 // albo nazwisko ze słownika czy z morfologii. Sam homograf („Kategoria Żak (ur. 2014)”) nie wystarcza.
@@ -68,16 +81,16 @@ const RE_BIRTH_UR_NODOT = new RegExp(String.raw`\b([Uu]r)([ \t]+)(${BIRTH_DATE_S
 // Próg w przepisie, nie data osoby („Kobiecie urodzonej 1 stycznia 1953 r. lub później”); maska
 // zniszczyłaby treść przepisu. Alternatywa „lub/albo/bądź” wystarcza zawsze.
 const RE_BIRTH_THRESHOLD_AFTER =
-  /^[ \t]*(?:r\.|roku)?[ \t,]*(?:lub|albo|bądź)[ \t]+(?:później|wcześniej)(?!\p{L})/iu;
+  /^[ \t]*(?:(?:r\.|roku)[ \t,]*|,[ \t,]*)?(?:lub|albo|bądź)[ \t]+(?:później|wcześniej)(?!\p{L})/iu;
 // „i później/wcześniej” to próg tylko w kształcie przepisu: przy formie zależnej imiesłowu, na końcu
 // zdania albo przed orzeczeniem w czasie teraźniejszym. Mianownik, „ur.” i czas przeszły to życiorys
 // („urodzona 12.03.1953 r. i później zamieszkała w Krakowie”).
 const RE_BIRTH_THRESHOLD_AND_AFTER =
-  /^[ \t]*(?:r\.|roku)?[ \t,]*i[ \t]+(?:później|wcześniej)(?:[ \t]*(?:[.,;:)!?\n]|$)|[ \t]+(?:przysługuj|stosuj|obowiązuj|należ|nabyw|otrzymuj|podlega|wypłac|przyzna|dotycz|ma[ \t]|mają[ \t])(?!\p{L}*ł))/iu;
+  /^[ \t]*(?:(?:r\.|roku)[ \t,]*|,[ \t,]*)?i[ \t]+(?:później|wcześniej)(?:[ \t]*(?:[.,;:)!?\n]|$)|[ \t]+(?:przysługuj|stosuj|obowiązuj|należ|nabyw|otrzymuj|podlega|wypłac|przyzna|dotycz|ma[ \t]|mają[ \t])(?!\p{L}*ł))/iu;
 // Alternatywa z mianownikiem i czasem przeszłym za progiem to też życiorys
 // („Jan Kowalski urodzony 14.03.1958 r. lub później podlegał …”).
 const RE_BIRTH_THRESHOLD_PAST =
-  /^[ \t]*(?:r\.|roku)?[ \t,]*(?:lub|albo|bądź)[ \t]+(?:później|wcześniej)[ \t]+(?:się[ \t]+)?\p{Ll}{2,}(?:ł[aoy]?|li)(?!\p{L})/iu;
+  /^[ \t]*(?:(?:r\.|roku)[ \t,]*|,[ \t,]*)?(?:lub|albo|bądź)[ \t]+(?:później|wcześniej)[ \t]+(?:się[ \t]+)?\p{Ll}{2,}(?:ł[aoy]?|li)(?!\p{L})/iu;
 // Rzeczownik „urodzenie” z dopełniaczem dziecka i datą w tej samej frazie („w związku
 // z urodzeniem syna, Marka Nowaka (PESEL …), w dniu 17 czerwca 2026 r.”). Między nimi wolno stać
 // tylko temu, co opisuje dziecko albo samo urodzenie (lista dozwolonych, nie zakazanych): imię
@@ -121,15 +134,15 @@ const RE_BIRTH_NOUN_BEFORE_BLOCK = new RegExp(
 );
 // Próg w przepisie po dacie, także „i później” i „albo po tej dacie”.
 const RE_BIRTH_NOUN_THRESHOLD_AFTER =
-  /^[ \t]*(?:r\.|roku)?[ \t,]*(?:i|lub|albo|bądź|oraz)[ \t]+(?:później|wcześniej|po[ \t]+tej[ \t]+dacie|przed[ \t]+tą[ \t]+datą|po[ \t]+tym[ \t]+dniu|przed[ \t]+tym[ \t]+dniem)(?!\p{L})/iu;
+  /^[ \t]*(?:(?:r\.|roku)[ \t,]*|,[ \t,]*)?(?:i|lub|albo|bądź|oraz)[ \t]+(?:później|wcześniej|po[ \t]+tej[ \t]+dacie|przed[ \t]+tą[ \t]+datą|po[ \t]+tym[ \t]+dniu|przed[ \t]+tym[ \t]+dniem)(?!\p{L})/iu;
 // Czasownik w czasie przeszłym tuż za datą („w dniu 10.08.2026 r. wypłacił zasiłek”): data opisuje
 // czynność podmiotu, nie urodzenie, nawet gdy podmiot stoi przed datą („ZUS”, „Anna Nowak”).
-const RE_BIRTH_NOUN_PAST_VERB_AFTER = /^[ \t]*(?:r\.|roku)?[ \t,]*(?:się[ \t]+)?\p{Ll}{2,}(?:ł|ła|ło|ły|li|no|to)(?!\p{L})/u;
+const RE_BIRTH_NOUN_PAST_VERB_AFTER = /^[ \t]*(?:(?:r\.|roku)[ \t,]*|,[ \t,]*)?(?:się[ \t]+)?\p{Ll}{2,}(?:ł|ła|ło|ły|li|no|to)(?!\p{L})/u;
 // Orzeczenie w czasie teraźniejszym albo przyszłym tuż za datą („dnia 15 stycznia 2027 r. upływa
 // termin”, „w dniu 1 września 2026 r. wejdą w życie przepisy”): data to termin albo zdarzenie
 // prawne liczone od porodu, nie dzień urodzenia.
 const RE_BIRTH_NOUN_PRESENT_VERB_AFTER =
-  /^[ \t]*(?:r\.|roku)?[ \t,]*(?:się[ \t]+)?(?:upływa|upływają|upłynie|upłyną|wchodzi|wchodzą|wejdzie|wejdą|obowiązuje|obowiązują|przysługuje|przysługują|przysługiwać|należy|rozpoczyna|rozpoczynają|rozpocznie|rozpoczną|zaczyna|zaczynają|zacznie|zaczną|kończy|kończą|skończy|zakończy|mija|mijają|minie|miną|wygasa|wygasają|wygaśnie|wygasną|będzie|będą)(?!\p{L})/u;
+  /^[ \t]*(?:(?:r\.|roku)[ \t,]*|,[ \t,]*)?(?:się[ \t]+)?(?:upływa|upływają|upłynie|upłyną|wchodzi|wchodzą|wejdzie|wejdą|obowiązuje|obowiązują|przysługuje|przysługują|przysługiwać|należy|rozpoczyna|rozpoczynają|rozpocznie|rozpoczną|zaczyna|zaczynają|zacznie|zaczną|kończy|kończą|skończy|zakończy|mija|mijają|minie|miną|wygasa|wygasają|wygaśnie|wygasną|będzie|będą)(?!\p{L})/u;
 // Przecinek tuż po „urodzeniu dziecka” i sama data w osobnym wtrąceniu, po którym zdanie
 // biegnie dalej („Po urodzeniu dziecka, w dniu 1 września 2026 r., wejdą …”): wtrącenie należy do
 // orzeczenia za nim, a nie do urodzenia.
@@ -137,7 +150,7 @@ const RE_BIRTH_NOUN_COMMA_ONLY_MID = /^,[ \t]*(?:w[ \t]+dniu|dnia|w[ \t]+dn\.|dn
 // Miejsce, godzina albo spójnik tuż za datą opisują dalej samo urodzenie („…, w dniu … r.,
 // w Szpitalu Miejskim”, „o godz. 14:30”), więc wtedy wtrącenie nie jest osobne.
 const RE_BIRTH_NOUN_SENTENCE_GOES_ON =
-  /^[ \t]*(?:(?:r\.|roku)(?!\p{L}))?[ \t]*,?[ \t]*(?!(?:r|ok|godz)\.|(?:roku|w|we|o|około|przez|jako|i|oraz|godzinie)(?!\p{L}))\p{Ll}/u;
+  /^[ \t]*(?:(?:r\.|roku)(?!\p{L}))?[ \t]*(?:,[ \t]*)?(?!(?:r|ok|godz)\.|(?:roku|w|we|o|około|przez|jako|i|oraz|godzinie)(?!\p{L}))\p{Ll}/u;
 // Wyrażenie przyczyny przed rzeczownikiem („z tytułu”, „w związku z”) wiąże datę z samym urodzeniem:
 // „w związku z urodzeniem dziecka w dniu … r. przysługuje mi zasiłek” to dzień porodu, nie termin.
 const RE_BIRTH_NOUN_CAUSAL_BEFORE =
@@ -188,6 +201,8 @@ export function passBirthDate(ctx: RedactCtx): void {
     const after = str.slice(offset + m.length, offset + m.length + 60);
     // Skrót „DOB” tylko wersalikami: „dob:” małymi to zwykle „dób” bez diakrytyku („Liczba dob: 3”).
     if (/^dob$/i.test(kw) && kw !== 'DOB') return m;
+    // Litera ze skanu w dacie liczbowej: tylko w kształcie daty po zamianie na cyfry.
+    if (/[A-Za-z]/.test(d) && /^[\dOolIiL.\-/]+$/.test(d) && !birthOcrDateOk(d)) return m;
     const oblique = RE_BIRTH_KW_OBLIQUE.test(kw);
     if (RE_BIRTH_THRESHOLD_AFTER.test(after) && (oblique || !RE_BIRTH_THRESHOLD_PAST.test(after))) return m;
     if (oblique && RE_BIRTH_THRESHOLD_AND_AFTER.test(after)) return m;

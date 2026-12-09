@@ -1189,6 +1189,44 @@ test('Seria 4: zalecenie, zabieg i przeciwwskazanie tylko od lekarza, picie i le
   for (const [t, want] of onlyName) expect(redactPII(t).redacted, t).toBe(want);
 });
 
+test('Regresje v0.50.0: zalecenie lekarza tylko dla osoby, zgoda organu na leczenie grupy zostaje jawna', () => {
+  const cases: [string, string][] = [
+    // adresat albo osoba w kontekście: zalecenie zakryte, ale bez dopowiedzenia i przyczyny
+    ['Lekarz zalecił mu unikanie dźwigania, co utrudnia pracę.', `Lekarz zalecił mu ${Z}, co utrudnia pracę.`],
+    ['Lekarz zalecił mi unikanie dźwigania, które pogarsza ból.', `Lekarz zalecił mi ${Z}, które pogarsza ból.`],
+    ['Lekarz zalecił pacjentowi unikanie wysiłku z powodu nadciśnienia.', `Lekarz zalecił pacjentowi ${Z} z powodu ${Z}.`],
+    ['Pan Nowak przyszedł z zaświadczeniem. Lekarz zalecił unikanie dźwigania przez 3 miesiące.', `Pan ${N} przyszedł z zaświadczeniem. Lekarz zalecił ${Z}.`],
+    [
+      'Jestem po operacji kręgosłupa. Lekarz zalecił unikanie dźwigania, co uniemożliwia mi pracę na magazynie.',
+      `Jestem ${Z}. Lekarz zalecił ${Z}, co uniemożliwia mi pracę na magazynie.`,
+    ],
+    // zgoda osoby na własne leczenie albo leczenie dziecka
+    ['Pacjent wyraził zgodę na leczenie.', `Pacjent ${Z}.`],
+    ['Matka wyraziła zgodę na hospitalizację syna.', `Matka ${Z} syna.`],
+    ['Matka wyraziła zgodę na leczenie dzieci w poradni.', `Matka ${Z} dzieci w poradni.`],
+    ['Opiekun prawny wyraził zgodę na leczenie psychiatryczne.', `Opiekun prawny ${Z}.`],
+    ['Dyrektor szpitala wyraził zgodę na leczenie Pana Nowaka w trybie pilnym.', `Dyrektor szpitala ${Z} Pana ${N} w trybie pilnym.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  const same = [
+    // weterynaria, organ sanitarny i komunikat publiczny
+    'Powiatowy Lekarz Weterynarii zalecił ograniczenie przemieszczania drobiu w strefie zagrożenia ptasią grypą.',
+    'Główny Lekarz Weterynarii zalecił unikanie wypuszczania drobiu na wybiegi, co obowiązuje do odwołania.',
+    'Lekarz weterynarii zalecił unikanie kontaktu psa z innymi zwierzętami.',
+    'Lekarz weterynarii zalecił mi ograniczenie spacerów z psem.',
+    'Lekarz powiatowy zalecił unikanie kąpieli w jeziorze z powodu sinic.',
+    'Lekarz zalecił unikanie słońca, co przypomina sanepid w komunikacie dla mieszkańców.',
+    // organ albo instytucja zgadza się na leczenie grupy
+    'Dyrektor szpitala wyraził zgodę na leczenie pacjentów z sąsiedniej gminy.',
+    'Rada Nadzorcza szpitala wyraziła zgodę na hospitalizację pacjentów z COVID-19 na oddziale wewnętrznym.',
+    'Wójt gminy wyraził zgodę na leczenie dzieci z gminy w ośrodku w Zakopanem.',
+    'Zarząd powiatu wyraził zgodę na leczenie mieszkańców w szpitalu powiatowym.',
+    'NFZ wyraził zgodę na leczenie pacjentów za granicą.',
+    'Ordynator wyraził zgodę na hospitalizację pacjentów z sąsiedniego powiatu.',
+  ];
+  for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
+});
+
 test('Seria 4: nowe wzorce zdrowia z długim ciągiem odstępów mają czas liniowy', () => {
   const shapes = [
     (n: number) => `Jestem${' '.repeat(n)}po kilku`,
@@ -1271,7 +1309,7 @@ test('Audyt: nietrzeźwość i uzależnienie w regulaminie bez osoby zostają ja
   expect(redactPII('Klient przyszedł wczoraj w stanie nietrzeźwości i awanturował się.').redacted).toBe(`Klient przyszedł wczoraj ${Z} i awanturował się.`);
   expect(redactPII('Pan Józef Lis jest osobą uzależnioną od alkoholu i nie podejmuje leczenia.').redacted).toBe(`Pan [IMIĘ I NAZWISKO] jest ${Z} i nie podejmuje leczenia.`);
   expect(redactPII('Osoba uzależniona od alkoholu może skorzystać z pomocy.').redacted).not.toContain(Z);
-  expect(redactPII('Pan Michał Nowak został zatrzymany przez Policję w stanie nietrzeźwości (1,2 promila).').redacted).toBe(`Pan [IMIĘ I NAZWISKO] został zatrzymany przez Policję ${Z} (1,2 promila).`);
+  expect(redactPII('Pan Michał Nowak został zatrzymany przez Policję w stanie nietrzeźwości (1,2 promila).').redacted).toBe(`Pan [IMIĘ I NAZWISKO] został zatrzymany przez Policję ${Z} (${Z}).`);
   expect(redactPII('Policja zatrzymała w nocy dwóch nietrzeźwych kierowców.').redacted).not.toContain(Z);
 });
 
@@ -1304,4 +1342,521 @@ test('Audyt: maska osoby z przebiegu osób nie jest kotwicą zdrowia przy ponown
   const k = redactPII(karta).redacted;
   expect(k).toBe(`Imię i nazwisko: [IMIĘ I NAZWISKO]\nStan zdrowia: ${Z}`);
   expect(redactPII(k).redacted).toBe(k);
+});
+
+test('Tabela Markdown: wiersz „---” z dwukropkami, tabulatorami i bez skrajnych kresek otwiera kolumny tabeli', () => {
+  const cases: [string, string][] = [
+    ['| Uczestnik | Rozpoznanie |\n| :--- | ---: |\n| Jan Nowak | schizofrenia |', `| Uczestnik | Rozpoznanie |\n| :--- | ---: |\n| Jan Nowak | ${Z} |`],
+    ['| Uczestnik | Rozpoznanie |\n\t|\t:---:\t|\t---\t|\t\n| Jan Nowak | schizofrenia |', `| Uczestnik | Rozpoznanie |\n\t|\t:---:\t|\t---\t|\t\n| Jan Nowak | ${Z} |`],
+    ['| Uczestnik | Rozpoznanie |\n--- | ---\n| Jan Nowak | schizofrenia |', `| Uczestnik | Rozpoznanie |\n--- | ---\n| Jan Nowak | ${Z} |`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(want);
+});
+
+test('Tabela pionowa: osoba w dowolnym wierszu tej samej tabeli, a nie w sąsiedniej tabeli', () => {
+  // osoba niżej w tej samej tabeli: stopień jest daną o zdrowiu
+  expect(
+    redactPII('| Pole | Wartość |\n|---|---|\n| Stopień niepełnosprawności | znaczny |\n| Data | 2026 |\n| Imię i nazwisko | Marek Wiśniewski |', { types: ['ZDROWIE'] }).redacted,
+  ).toBe(`| Pole | Wartość |\n|---|---|\n| Stopień niepełnosprawności | ${Z} |\n| Data | 2026 |\n| Imię i nazwisko | Marek Wiśniewski |`);
+  // osoba w innej tabeli (po pustym wierszu) albo pole osoby bez wartości: stopień zostaje jawny
+  const same = [
+    '| Pole | Wartość |\n|---|---|\n| Stopień niepełnosprawności | znaczny |\n\n| Pole | Wartość |\n|---|---|\n| Imię i nazwisko | Marek Wiśniewski |',
+    '| Pole | Wartość |\n|---|---|\n| Imię i nazwisko | Marek Wiśniewski |\n\n| Pole | Wartość |\n|---|---|\n| Stopień niepełnosprawności | znaczny |',
+    '| Pole | Wartość |\n|---|---|\n| Imię i nazwisko | wymagane |\n| Stopień niepełnosprawności | znaczny |',
+  ];
+  for (const t of same) expect(redactPII(t, { types: ['ZDROWIE'] }).redacted, t).toBe(t);
+});
+
+test('Karta i tabela z wieloma wierszami pól zdrowia oraz długi ciąg spacji pod tabelą mają czas liniowy', () => {
+  const shapes = [
+    (n: number) => `| Pole | Wartość |\n${'| Rozpoznanie | cukrzyca typu 2 |\n'.repeat(n / 8)}`,
+    (n: number) => `| Pole | Wartość |\n${'| Stopień niepełnosprawności | znaczny |\n'.repeat(n / 8)}`,
+    (n: number) => 'Stan zdrowia: choruje na cukrzycę\n'.repeat(n / 8),
+    (n: number) => `| a |\n${' '.repeat(n * 4)}x\n`,
+    (n: number) => `| a |\n|${'\t'.repeat(n * 4)}---${' '.repeat(n * 4)}x\n`,
+  ];
+  const time = (s: string): number => {
+    const t0 = performance.now();
+    redactPII(s, { types: ['ZDROWIE'] });
+    return performance.now() - t0;
+  };
+  for (const shape of shapes) {
+    redactPII(shape(200), { types: ['ZDROWIE'] });
+    const [t1, t4] = bestTimes(time, shape(4000), shape(16000), 6);
+    expect(t4 / t1, shape(10).slice(0, 40)).toBeLessThan(6);
+  }
+}, LIMIT_TESTU_CZASU);
+
+test('Regresje v0.50.0: weterynaria i komunikat liczą się tylko w podmiocie zalecenia, osoba przed zaleceniem przeważa', () => {
+  const cases: [string, string][] = [
+    // zawód osoby w zdaniu nie jest podmiotem zalecenia
+    [
+      'Pan Jerzy Bury, technik weterynarii, przedstawił zaświadczenie: lekarz zalecił mu unikanie pracy fizycznej.',
+      `Pan ${N}, technik weterynarii, przedstawił zaświadczenie: lekarz zalecił mu ${Z}.`,
+    ],
+    // lekarz weterynarii w innym członie zdania
+    [
+      'Pies sąsiada pogryzł dziecko; lekarz weterynarii zalecił obserwację psa, a lekarz zalecił unikanie wysiłku przez dziecko.',
+      `Pies sąsiada pogryzł dziecko; lekarz weterynarii zalecił obserwację psa, a lekarz zalecił ${Z}.`,
+    ],
+    // zwierzę i współmieszkańcy w zaleceniu dla osoby nazwanej wcześniej
+    ['Pani Danuta Mazur mieszka sama z psem. Lekarz zalecił unikanie wysiłku fizycznego i spacerów z psem.', `Pani ${N} mieszka sama z psem. Lekarz zalecił ${Z}.`],
+    ['Pani Halina Pawlak przebywa w DPS. Lekarz zalecił unikanie kontaktu z innymi mieszkańcami z powodu infekcji.', `Pani ${N} przebywa w DPS. Lekarz zalecił ${Z}.`],
+    ['Pan Jan Nowak choruje na astmę oskrzelową. Lekarz zalecił unikanie kontaktu z kotem i psem.', `Pan ${N} choruje na ${Z}. Lekarz zalecił ${Z}.`],
+    // komunikat albo sanepid w innym członie po zaleceniu dla chorego
+    [
+      'Pan Jan Nowak ma cukrzycę. Lekarz zalecił unikanie słodyczy, a komunikat o tym przekazano rodzinie.',
+      `Pan ${N} ma ${Z}. Lekarz zalecił ${Z}, a komunikat o tym przekazano rodzinie.`,
+    ],
+    // osoba nazwana w tym samym zdaniu przed „który zalecił”
+    ['Pan Jan Nowak był u lekarza, który zalecił unikanie stresu.', `Pan ${N} był u lekarza, który zalecił ${Z}.`],
+    // przyczyna spoza słownika chorób idzie pod maskę zalecenia
+    ['Pani Ewa Mazur, lat 67. Lekarz zalecił ograniczenie kontaktu z ludźmi ze względu na obniżoną odporność.', `Pani ${N}, lat 67. Lekarz zalecił ${Z}.`],
+    // zgoda organu na leczenie grupy z konkretną osobą wskazaną dalej
+    [
+      'Kierownik ośrodka wyraził zgodę na leczenie podopiecznych w poradni zdrowia psychicznego, w tym Pani Anny Mróz.',
+      `Kierownik ośrodka ${Z} podopiecznych w poradni zdrowia psychicznego, w tym Pani ${N}.`,
+    ],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  const same = [
+    'Powiatowy Lekarz Weterynarii zalecił unikanie kontaktu z drobiem.',
+    'Lekarz weterynarii zalecił ograniczenie wybiegu psa.',
+    'Lekarz powiatowy zalecił unikanie kąpieli w jeziorze ze względu na zakwit sinic.',
+    'Dyrektor szpitala wyraził zgodę na leczenie pacjentów z sąsiedniej gminy, w tym dzieci z sąsiednich wsi.',
+  ];
+  for (const t of same) expect(redactPII(t).redacted, t).toBe(t);
+});
+
+test('Regresje: zalecenie lekarza z rozpoznaniem jako przyczyną, przy stronie albo autorze pisma i z adresatem organu sanitarnego', () => {
+  const cases: [string, string][] = [
+    // rozpoznanie albo stan jako przyczyna zalecenia bez osoby w zdaniu
+    ['Lekarz zalecił ograniczenie wysiłku z powodu nadciśnienia tętniczego i cukrzycy.', `Lekarz zalecił ${Z} z powodu ${Z}.`],
+    ['Lekarz zalecił unikanie wysiłku w związku z ciążą.', `Lekarz zalecił ${Z}.`],
+    ['Lekarz zalecił unikanie kontaktu z ludźmi w związku z leczeniem onkologicznym.', `Lekarz zalecił ${Z}.`],
+    ['Dr Kowalska zalecił unikanie słońca, co jest konieczne po chemioterapii.', `Dr ${N} zalecił ${Z}, co jest konieczne ${Z}.`],
+    [
+      'Uzasadnienie wniosku o zmianę stanowiska pracy. Lekarz zalecił unikanie dźwigania z powodu przepukliny kręgosłupa.',
+      `Uzasadnienie wniosku o zmianę stanowiska pracy. Lekarz zalecił ${Z} z powodu ${Z}.`,
+    ],
+    // strona i autor pisma, krewny jako wykonawca, osoba w podpisie
+    ['Wnioskodawczyni wskazuje, że lekarz zalecił unikanie stresu i pracy w nocy.', `Wnioskodawczyni wskazuje, że lekarz zalecił ${Z}.`],
+    [
+      'Proszę o przeniesienie na stanowisko biurowe. Lekarz medycyny pracy zalecił unikanie dźwigania powyżej 5 kg.',
+      `Proszę o przeniesienie na stanowisko biurowe. Lekarz medycyny pracy zalecił ${Z}.`,
+    ],
+    ['Lekarz rodzinny zalecił unikanie dźwigania, co uniemożliwia mi pracę w magazynie.', `Lekarz rodzinny zalecił ${Z}, co uniemożliwia mi pracę w magazynie.`],
+    ['Lekarz zalecił unikanie wysiłku przez moją mamę.', `Lekarz zalecił ${Z}.`],
+    ['Lekarz zalecił unikanie dźwigania.\nZ poważaniem\nAnna Nowak', `Lekarz zalecił ${Z}.\nZ poważaniem\n${N}`],
+    // adresat zalecenia organu sanitarnego albo lekarza z urzędu
+    ['Lekarz z sanepidu zalecił mi unikanie kontaktu z innymi osobami.', `Lekarz z sanepidu zalecił mi ${Z}.`],
+    ['Lekarz powiatowy zalecił Panu Nowakowi unikanie dźwigania.', `Lekarz powiatowy zalecił Panu ${N} ${Z}.`],
+    // zgoda organu na leczenie wyliczonych osób
+    ['Kierownik ośrodka wyraził zgodę na leczenie podopiecznych: Jana Nowaka i Ewy Lis.', `Kierownik ośrodka ${Z} podopiecznych: ${N} i ${N}.`],
+    ['Dyrektor domu pomocy społecznej wyraził zgodę na leczenie pensjonariuszy Jana Nowaka i Anny Lis.', `Dyrektor domu pomocy społecznej ${Z} pensjonariuszy ${N} i ${N}.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  // organ sanitarny bez adresata dalej jawny
+  for (const t of ['Lekarz powiatowy zalecił unikanie kąpieli w jeziorze z powodu sinic.']) {
+    expect(redactPII(t).redacted, t).toBe(t);
+  }
+  // zalecenie zwykłego lekarza bez znaku zalecenia publicznego zostaje daną o zdrowiu (jak w v0.50.0),
+  // a przyczyna spoza zdrowia zostaje poza maską
+  expect(redactPII('Lekarz zalecił unikanie kąpieli z powodu sinic.').redacted).toBe(`Lekarz zalecił ${Z} z powodu sinic.`);
+});
+
+test('Regresja: zalecenie lekarza bez osoby w zdaniu, pismo do adresata i pracownik jako wykonawca to dana o zdrowiu', () => {
+  const cases: [string, string][] = [
+    [
+      'Szanowna Pani, w odpowiedzi na wniosek z dnia 5 maja informuję, że lekarz medycyny pracy zalecił unikanie dźwigania powyżej 10 kg, dlatego zostanie Pani przeniesiona.',
+      `Szanowna Pani, w odpowiedzi na wniosek z dnia 5 maja informuję, że lekarz medycyny pracy zalecił ${Z}, dlatego zostanie Pani przeniesiona.`,
+    ],
+    [
+      'W odpowiedzi na Pani wniosek uprzejmie informuję, że lekarz medycyny pracy zalecił unikanie pracy na wysokości oraz dźwigania.',
+      `W odpowiedzi na Pani wniosek uprzejmie informuję, że lekarz medycyny pracy zalecił ${Z}.`,
+    ],
+    ['Notatka służbowa. Lekarz zalecił unikanie kontaktu z chemikaliami przez pracownika magazynu.', `Notatka służbowa. Lekarz zalecił ${Z}.`],
+    ['W związku z orzeczeniem lekarz zalecił ograniczenie pracy przy komputerze do 4 godzin dziennie.', `W związku z orzeczeniem lekarz zalecił ${Z}.`],
+    [
+      'Pracodawca informuje, że lekarz orzecznik zalecił unikanie pracy zmianowej, co uwzględniono w harmonogramie.',
+      `Pracodawca informuje, że lekarz orzecznik zalecił ${Z}, co uwzględniono w harmonogramie.`,
+    ],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+});
+
+test('Regresja: przyczyna zalecenia w masce tylko jako dana o zdrowiu, dalszy człon wyliczenia przyczyny pod maską', () => {
+  const cases: [string, string][] = [
+    ['Lekarz zalecił mi unikanie dźwigania z powodu nadciśnienia tętniczego i otyłości.', `Lekarz zalecił mi ${Z} z powodu ${Z}.`],
+    [
+      'Lekarz zalecił mi unikanie stresu z powodu sytuacji w pracy (mobbing ze strony kierownika Jana Lisa).',
+      `Lekarz zalecił mi ${Z} z powodu sytuacji w pracy (mobbing ze strony kierownika ${N}).`,
+    ],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+});
+
+test('Regresja: zgoda organu na leczenie grupy z osobą wskazaną dalej w zdaniu („tj.”, dwukropek, rodzina, państwo) to dana o zdrowiu', () => {
+  const cases: [string, string][] = [
+    ['Kierownik MOPS wyraził zgodę na terapię dzieci państwa Nowaków.', `Kierownik MOPS ${Z} dzieci państwa ${N}.`],
+    ['Dyrektor MOPS wyraził zgodę na leczenie dzieci z rodziny Kowalskich w ośrodku terapii uzależnień.', `Dyrektor MOPS ${Z} dzieci z rodziny ${N} w ośrodku terapii uzależnień.`],
+    ['Kierownik PCPR wyraził zgodę na terapię dzieci z rodziny zastępczej Państwa Nowaków.', `Kierownik PCPR ${Z} dzieci z rodziny zastępczej Państwa ${N}.`],
+    ['Kierownik MOPS wyraził zgodę na leczenie odwykowe pacjentów z rodziny Kowalskich.', `Kierownik MOPS ${Z} pacjentów z rodziny ${N}.`],
+    ['Dyrektor szpitala wyraził zgodę na hospitalizację pacjentów oddziału, tj. Pana Adama Lisa.', `Dyrektor szpitala ${Z} pacjentów oddziału, tj. Pana ${N}.`],
+    ['Ośrodek wyraził zgodę na leczenie podopiecznych, tj. Adama Lisa.', `Ośrodek ${Z} podopiecznych, tj. ${N}.`],
+    ['Wojewoda wyraził zgodę na leczenie cudzoziemców: obywatela Ukrainy Petra Kovala.', `Wojewoda ${Z} cudzoziemców: obywatela Ukrainy ${N}.`],
+    [
+      'Dyrektor placówki wyraził zgodę na leczenie dzieci, o których mowa w piśmie, tj. Jana i Ewy Nowak.',
+      `Dyrektor placówki ${Z} dzieci, o których mowa w piśmie, tj. ${N} i ${N}.`,
+    ],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  // grupa bez osoby, także z nazwą miejsca albo instytucji dalej w zdaniu
+  for (const t of [
+    'Wójt gminy wyraził zgodę na leczenie dzieci z gminy w Ośrodku Rehabilitacji w Zakopanem.',
+    'Dyrektor szpitala wyraził zgodę na leczenie pacjentów z sąsiedniej gminy, tj. z Gminy Nowa Wieś.',
+  ]) {
+    expect(redactPII(t).redacted, t).toBe(t);
+  }
+});
+
+test('Regresja v0.50.0: zgoda organu na leczenie wskazanych osób z grupy jest daną o zdrowiu', () => {
+  const cases: [string, string][] = [
+    ['Kierownik MOPS wyraził zgodę na leczenie dzieci wnioskodawczyni.', `Kierownik MOPS ${Z} dzieci wnioskodawczyni.`],
+    ['Kierownik MOPS wyraził zgodę na leczenie dzieci pani Nowak.', `Kierownik MOPS ${Z} dzieci pani ${N}.`],
+    ['Dyrektor DPS wyraził zgodę na leczenie podopiecznych, w tym pani Anny Mróz.', `Dyrektor DPS ${Z} podopiecznych, w tym pani ${N}.`],
+    ['Dyrektor DPS wyraził zgodę na leczenie podopiecznych, w tym małoletniego Kacpra.', `Dyrektor DPS ${Z} podopiecznych, w tym małoletniego Kacpra.`],
+    ['Dyrektor domu dziecka wyraził zgodę na leczenie dzieci Zuzanny i Kacpra.', `Dyrektor domu dziecka ${Z} dzieci ${N} i ${N}.`],
+    ['Dyrektor DPS wyraził zgodę na leczenie podopiecznych z oddziału B, wśród nich Jana Nowaka.', `Dyrektor DPS ${Z} podopiecznych z oddziału B, wśród nich ${N}.`],
+    ['Dyrektor DPS wyraził zgodę na leczenie podopiecznych, w tym Kacpra M.', `Dyrektor DPS ${Z} podopiecznych, w tym ${N}.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  // grupa bez wskazanej osoby, także z nazwą narodowości albo „z gminy”
+  for (const t of [
+    'Dyrektor DPS wyraził zgodę na leczenie podopiecznych.',
+    'Kierownik MOPS wyraził zgodę na leczenie dzieci.',
+    'Dyrektor DPS wyraził zgodę na leczenie podopiecznych, w tym Ukraińców.',
+    'Dyrektor wyraził zgodę na leczenie pacjentów, w tym obcokrajowców.',
+  ]) {
+    expect(redactPII(t).redacted, t).toBe(t);
+  }
+});
+
+test('Regresja v0.50.0: spójnik skutku po zaleceniu („w związku z czym/tym”) zostaje poza maską', () => {
+  const cases: [string, string][] = [
+    [
+      'Kierownik OPS poinformował, że lekarz zalecił Pani Annie Nowak ograniczenie wysiłku w związku z czym ośrodek przyznał usługi opiekuńcze w wymiarze 4 godzin dziennie.',
+      `Kierownik OPS poinformował, że lekarz zalecił Pani ${N} ${Z} w związku z czym ośrodek przyznał usługi opiekuńcze w wymiarze 4 godzin dziennie.`,
+    ],
+    ['Lekarz zalecił mi unikanie dźwigania w związku z tym proszę o zmianę stanowiska.', `Lekarz zalecił mi ${Z} w związku z tym proszę o zmianę stanowiska.`],
+    ['Lekarz zalecił mi oszczędzanie nogi w związku z czym proszę o urlop od 3 do 10 maja.', `Lekarz zalecił mi ${Z} w związku z czym proszę o urlop od 3 do 10 maja.`],
+    // przyczyna zalecenia dalej w masce
+    ['Lekarz zalecił mi unikanie dźwigania w związku z cukrzycą.', `Lekarz zalecił mi ${Z}.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+});
+
+test('Regresja v0.50.0: zalecenie lekarza bez adresata w długim tekście bez końca wiersza ma czas liniowy', () => {
+  const time = (s: string): number => {
+    const t0 = performance.now();
+    redactPII(s, { types: ['ZDROWIE'] });
+    return performance.now() - t0;
+  };
+  const unit = 'Lekarz zalecił unikanie dźwigania. ';
+  redactPII(unit.repeat(200), { types: ['ZDROWIE'] });
+  const [t1, t4] = bestTimes(time, unit.repeat(3000), unit.repeat(12000), 6);
+  expect(t4 / t1).toBeLessThan(6);
+}, LIMIT_TESTU_CZASU);
+
+test('Seria 5: sekcje karty, leki, picie, nietrzeźwość, zabiegi, ciąża i leczenie uzależnień przy osobie', () => {
+  const N = '[IMIĘ I NAZWISKO]';
+  const cases: [string, string][] = [
+    [
+      'Imię i nazwisko: Adam Wrzos\nII. Badanie przedmiotowe\nOsłabienie siły mięśni prawej ręki, drżenie spoczynkowe.',
+      `Imię i nazwisko: ${N}\nII. Badanie przedmiotowe\n${Z}, ${Z}.`,
+    ],
+    ['Pacjent: Ewa Laskowska\nAktualny stan zdrowia: duszność wysiłkowa, obrzęki kostek.', `Pacjent: ${N}\nAktualny stan zdrowia: ${Z}`],
+    [
+      'Imię i nazwisko: Jan Kowalski\nRozpoznanie (wg ICD-10):\n- I25.2 – stan po przebytym zawale mięśnia sercowego ściany dolnej, leczonym angioplastyką z implantacją stentu do prawej tętnicy wieńcowej w marcu,\n- J45 – astma oskrzelowa',
+      `Imię i nazwisko: ${N}\nRozpoznanie (wg ICD-10):\n- ${Z}\n- ${Z}`,
+    ],
+    ['Pan Olek Rak przyjmuje m.in. Tritace 5 mg.', `Pan ${N} przyjmuje m.in. ${Z}.`],
+    ['Pani Nina Lis od marca leków nie bierze.', `Pani ${N} od marca ${Z}.`],
+    ['Podano lek przeciwdrgawkowy (Epilan).', `Podano ${Z}.`],
+    ['Pan Marek Kruk pije nadal, mimo terapii.', `Pan ${N} ${Z}, mimo terapii.`],
+    ['Badanie Alcosensorem: O,62 mg/l, kierujący Adam Wilk.', `Badanie Alcosensorem: ${Z}, kierujący ${N}.`],
+    ['Od Pani Ewy Dąb wyczuwalna woń alkoholu z ust.', `Od Pani ${N} wyczuwalna ${Z}.`],
+    ['Pani Edycie Wilk wykonano koronarografię.', `Pani ${N} wykonano ${Z}.`],
+    ['Załączono wynik TK głowy Pana Romana Ula.', `Załączono ${Z} Pana ${N}.`],
+    ['Najemczyni jest kobietą w ciąży.', `Najemczyni jest kobietą ${Z}.`],
+    ['Pan Kamil Szot uczestniczy w programie leczenia substytucyjnego.', `Pan ${N} uczestniczy w ${Z}.`],
+    ['Skazana Ewa Pyrka terapii nie podjęła.', `Skazana ${N} ${Z}.`],
+    ['| Uczeń | Co wyszło |\n|---|---|\n| Anna Lis | skrzywienie kręgosłupa |', `| Uczeń | Co wyszło |\n|---|---|\n| ${N} | ${Z} |`],
+    ['Lp. Nazwisko  Data ur.  Uwagi\n1   NOWAK Jan  01.02.1970  odwodniony, gorączka', `Lp. Nazwisko  Data ur.  Uwagi\n1   ${N}  [DATA-URODZENIA]  ${Z}, ${Z}`],
+    ['Stan w chwili interwencji: nietrzeźwy (badanie alkomatem 0,82 mg/l).', `Stan w chwili interwencji: ${Z} (${Z}).`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  // zdrobnienie imienia jako podmiot zdania („Ola ma cukrzycę”) wskazuje osobę
+  expect(redactPII('Ola ma cukrzycę, więc nie powinna długo biegać.').redacted).toContain(`ma ${Z}, więc`);
+  // ponowna redakcja nie dokłada maski: lek substytucyjny w nawiasie, nie maska, wskazuje leczenie osoby
+  const once = redactPII('Oświadczyła, że jest uzależniona od heroiny i od czerwca\nuczestniczy w programie leczenia substytucyjnego (metadon) w Zespole.').redacted;
+  expect(once).not.toContain('programie leczenia');
+  expect(redactPII(once).redacted).toBe(once);
+});
+
+test('Seria 5: regulamin, protokół, cennik, ulotka, przepis, statystyka i tabela bez osoby zostają jawne', () => {
+  for (const t of [
+    'Regulamin poradni\nII. Badanie przedmiotowe\nBadanie przedmiotowe wykonuje lekarz w gabinecie nr 3.',
+    'Protokół kontroli\nPrzebieg: kontrolę rozpoczęto o 9:00 w siedzibie spółki.',
+    'Apteka oferuje Witaminę D 2000 IU w cenie 19,99 zł.',
+    'Leki należy przechowywać w temperaturze pokojowej.',
+    'W 2025 r. średni wynik kontroli wyniósł 0,4 mg/l.',
+    'Osoba z cukrzycą powinna mieć dostęp do insuliny.',
+    'Art. 72 kk przewiduje obowiązek poddania się terapii uzależnień.',
+    'Pracownia wykonuje badania MR i TK od poniedziałku do piątku.',
+    'Cennik: USG jamy brzusznej 150 zł.',
+    'Gmina finansuje program leczenia substytucyjnego dla mieszkańców.',
+    'Gmina finansuje program leczenia substytucyjnego (metadon) dla mieszkańców.',
+    'Spotkania grupy AA odbywają się w piątki w świetlicy.',
+    'Apteka nie przyjmuje leków przeterminowanych.',
+    'Punkt nie przyjmuje leków na zlecenie innych osób.',
+    'Program leczenia substytucyjnego realizuje 12 placówek w województwie.',
+    'Każda pracownica w ciąży może złożyć wniosek o zmianę grafiku.',
+    'Średni wynik badania alkomatem w akcji Trzeźwy Poranek wyniósł 0,15 mg/l.',
+    '| Lokal | Stan |\n|---|---|\n| 12/4 | zawilgocenie, grzyb na ścianie |',
+    '| Sala | Uwagi |\n|---|---|\n| 12 | brak rzutnika |',
+    '| Produkt | Uwagi |\n|---|---|\n| Krem do rąk | nie dla dzieci, chroni skórę dłoni |',
+    'Szkolenie dla pielęgniarek z rozpoznawania alkoholowego zespołu abstynencyjnego.',
+    'Chorobę afektywną dwubiegunową ma ok. 1–2% dorosłych.',
+  ]) {
+    expect(redactPII(t).redacted, t).toBe(t);
+  }
+  expect(redactPII('Pan Marek Kruk pije dalej kawę bez cukru.').redacted).toBe('Pan [IMIĘ I NAZWISKO] pije dalej kawę bez cukru.');
+  expect(redactPII('Dyrektor MOPS wyraził zgodę na leczenie dzieci z rodziny Kowalskich w ośrodku terapii uzależnień.').redacted).toContain('w ośrodku terapii uzależnień');
+});
+
+// ── Audyt poprawek seria 5, runda 1 (2026-12-06) ──
+test('Audyt r1 poz. 22: „w każdym przypadku”, „każdorazowo” i „w każdej sytuacji” przy krewnym to fakt o osobie, nie reguła', () => {
+  const cases: Array<[string, string]> = [
+    ['Syn w każdym przypadku przyjmuje leki przeciwpadaczkowe w obecności matki.', `Syn w każdym przypadku przyjmuje ${Z} w obecności matki.`],
+    ['Syn każdorazowo przyjmuje leki przeciwpadaczkowe w obecności matki.', `Syn każdorazowo przyjmuje ${Z} w obecności matki.`],
+    ['Syn w każdej sytuacji przyjmuje leki przeciwpadaczkowe w obecności matki.', `Syn w każdej sytuacji przyjmuje ${Z} w obecności matki.`],
+    ['Ojciec w każdym przypadku po spożyciu alkoholu staje się agresywny i był leczony odwykowo.', `Ojciec w każdym przypadku po spożyciu alkoholu staje się agresywny i był ${Z}.`],
+    ['Mąż wnioskodawczyni w każdym przypadku odmawia podjęcia leczenia odwykowego.', `Mąż wnioskodawczyni w każdym przypadku odmawia ${Z}.`],
+    ['Córka w każdym przypadku po napadzie padaczki trafia na SOR.', `Córka w każdym przypadku po napadzie ${Z} trafia na SOR.`],
+  ];
+  for (const [t, want] of cases) expect(redactPII(t).redacted, t).toBe(want);
+  // „w każdym przypadku, gdy …” i „każdy pacjent” dalej są regułą
+  for (const t of [
+    'W każdym przypadku, gdy pacjent przyjmuje leki przeciwpadaczkowe, należy poinformować lekarza.',
+    'Każdy pacjent przyjmujący leki przeciwpadaczkowe powinien mieć kontrolę poziomu leku.',
+  ])
+    expect(redactPII(t).redacted, t).not.toContain(Z);
+});
+
+test('Audyt r2 poz. 33–36: długa komórka tabeli i pole stanu zdrowia z wyliczeniem mają czas liniowy', () => {
+  const cell = (n: number): string =>
+    Array.from({ length: n }, (_, i) => ['Pęknięta Szyba', 'Zużyte Opony', 'Brak Gaśnicy', 'Nowe Krzesła', 'Uszkodzone Gniazdko'][i % 5]).join('; ');
+  const dis = (n: number): string =>
+    Array.from({ length: n }, (_, i) => ['Nadciśnienie tętnicze', 'Cukrzyca typu 2', 'Zwyrodnienie kręgosłupa', 'Nastrój obniżony', 'Bóle głowy'][i % 5]).join('; ');
+  const shapes = [
+    (n: number) => `Lp.   Pojazd        Stan\n1     Autobus MAN   ${cell(n)}`,
+    (n: number) => `| Lp. | Sala | Uwagi |\n| --- | --- | --- |\n| 1 | Sala nr 12 | ${cell(n)} |`,
+    (n: number) => `Imię i nazwisko: Jan Kowal\nAktualny stan zdrowia: ${dis(n)}`,
+    (n: number) => `9. Stan zdrowia\n\n${dis(n)}`,
+  ];
+  const time = (s: string): number => {
+    const t0 = performance.now();
+    redactPII(s);
+    return performance.now() - t0;
+  };
+  for (const shape of shapes) {
+    redactPII(shape(50));
+    const [t1, t4] = bestTimes(time, shape(400), shape(1600), 6);
+    expect(t4 / t1, shape(2).slice(0, 40)).toBeLessThan(6);
+  }
+}, LIMIT_TESTU_CZASU);
+
+// Wyjątki odsłaniające z tej rundy wycofane 2026-12-08 (statystyka trzeźwości grupy, rola w kolumnie uwag, zdanie-reguła
+// „Pacjent, który…, traci…”, podmiot ilościowy „9 pije nadal”): audyt nie zbiegał, każda poprawka dawała nowy wyciek.
+// Oczekiwania tych przypadków to znowu zachowanie sprzed rundy (łagodne nadmaskowanie, w Backlogu).
+// Przegląd poprawek v0.50.0 (2026-12-08): osoba wskazana w statystyce („w tym u Pana X”, „tylko Kamil Nowak”), zgoda
+// organu na leczenie wskazanej osoby, rola i temat w kolumnie uwag wykazu prowadzących, statystyka i parametr
+// urządzenia w wynikach badania trzeźwości, podmiot ilościowy z czasownikiem w liczbie pojedynczej („9 pije nadal”,
+// „Połowa uczestników przerwała”) i zdanie-reguła z rolą rodzajową („Pacjent, który…, traci miejsce”).
+test('zdrowie: poprawki po przeglądzie v0.50.0 (statystyka z osobą, uwagi prowadzących, trzeźwość, grupa, reguła)', () => {
+  const cases: Array<[string, string]> = [
+    ["W 2024 r. w gminie odnotowano 12 przypadków gruźlicy, w tym u Pana Jana Nowaka z ul. Lipowej.", "W 2024 r. w gminie odnotowano 12 przypadków [DANE O ZDROWIU], w tym u Pana [IMIĘ I NAZWISKO] z ul. Lipowej."], // R2
+    ["W 2024 r. odnotowano 3 przypadki boreliozy, w tym u sołtysa Jana Nowaka.", "W 2024 r. odnotowano 3 przypadki [DANE O ZDROWIU], w tym u sołtysa [IMIĘ I NAZWISKO]."], // R2
+    ["Z 45 uczniów szkoły na cukrzycę choruje tylko Kamil Nowak z klasy 3b.", "Z 45 uczniów szkoły na [DANE O ZDROWIU] choruje tylko [IMIĘ I NAZWISKO] z klasy 3b."], // R2
+    ["Zarząd NFZ wyraził zgodę na leczenie za granicą Pani Ewy Lis.", "Zarząd NFZ [DANE O ZDROWIU] za granicą Pani [IMIĘ I NAZWISKO]."], // R10
+    ["Pismo do NSZZ „Solidarność” złożył Pan Jan Nowak, przewodniczący komisji zakładowej.", "Pismo do NSZZ „Solidarność” złożył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE]."], // R10
+    ["Lp.  Nazwisko i imię        Uwagi\n1    Kowalski Jan           wykładowca: profilaktyka cukrzycy\n2    Nowak Anna             wykładowca: depresja u seniorów", "Lp.  Nazwisko i imię        Uwagi\n1    [IMIĘ I NAZWISKO]           [DANE O ZDROWIU]\n2    [IMIĘ I NAZWISKO]             [DANE O ZDROWIU]"], // R11
+    ["Lp.  Nazwisko i imię      Funkcja            Uwagi\n1    Kowalski Jan         lekarz             specjalista chorób zakaźnych\n2    Nowak Anna           pielęgniarka       szczepienia przeciw grypie i COVID-19\n3    Lis Ewa              terapeuta          terapia uzależnienia od alkoholu, grupy AA", "Lp.  Nazwisko i imię      Funkcja            Uwagi\n1    [IMIĘ I NAZWISKO]         lekarz             [DANE O ZDROWIU]\n2    [IMIĘ I NAZWISKO]           pielęgniarka       [DANE O ZDROWIU]\n3    [IMIĘ I NAZWISKO]              terapeuta          [DANE O ZDROWIU], [DANE O ZDROWIU]"], // R11 (kolumna funkcji nie wyłącza uwag: „terapia…” bez wyrazu roli na początku zakryta w całości)
+    ["Lp.  Nazwisko i imię      Funkcja            Uwagi\n1    Nowak Anna           psycholog          prowadzi grupę wsparcia dla osób z depresją", "Lp.  Nazwisko i imię      Funkcja            Uwagi\n1    [IMIĘ I NAZWISKO]           psycholog          [DANE O ZDROWIU]"], // R11
+    ["Komenda Powiatowa Policji: w 2024 r. zatrzymano 214 nietrzeźwych kierujących, najwyższy wynik to 3,1 promila.", "Komenda Powiatowa Policji: w 2024 r. zatrzymano 214 nietrzeźwych kierujących, najwyższy wynik to [DANE O ZDROWIU]."], // R13
+    ["Urządzenie Alcosensor IV ma błąd pomiaru 0,02 mg/l.", "Urządzenie Alcosensor IV ma błąd pomiaru [DANE O ZDROWIU]."], // R13
+    ["Kontrola trzeźwości pracowników: badanie alkomatem wykazało 0,00 mg/l u wszystkich badanych.", "Kontrola trzeźwości pracowników: badanie alkomatem wykazało [DANE O ZDROWIU] u wszystkich badanych."], // R13
+    ["W trakcie akcji „Trzeźwy poranek” policjanci przebadali 340 kierowców. Badanie Alcosensorem wykazało u dwóch z nich ponad 0,5 mg/l.", "W trakcie akcji „Trzeźwy poranek” policjanci przebadali 340 kierowców. Badanie Alcosensorem wykazało u dwóch z nich ponad [DANE O ZDROWIU]."], // R13
+    ["Spośród 23 osób skierowanych na leczenie 9 pije nadal, a 14 utrzymuje abstynencję.", "Spośród 23 osób skierowanych na leczenie 9 [DANE O ZDROWIU], a 14 utrzymuje abstynencję."], // R14
+    ["Problem: część klientów OPS terapii nie podjęła mimo skierowania (35 osób).", "Problem: część klientów OPS [DANE O ZDROWIU] mimo skierowania (35 osób)."], // R14
+    ["Połowa uczestników przerwała terapię w pierwszym miesiącu.", "Połowa uczestników [DANE O ZDROWIU] w pierwszym miesiącu."], // R14
+    ["Z 40 uczestników programu 6 przerwało leczenie przed czasem.", "Z 40 uczestników programu 6 przerwało [DANE O ZDROWIU] przed czasem."], // R14
+    ["Obecnie 12 nauczycieli przebywa na zwolnieniu lekarskim.", "Obecnie 12 nauczycieli przebywa na [DANE O ZDROWIU]."], // R14
+    ["Żaden z uczestników nie przerwał terapii.", "Żaden z uczestników nie [DANE O ZDROWIU]."], // R14
+    ["Pacjent, który przerwał leczenie, traci miejsce w kolejce.", "Pacjent, który [DANE O ZDROWIU], traci miejsce w kolejce."], // R14b
+    ["Kierowca, który pije alkohol w czasie pracy, podlega karze dyscyplinarnej.", "Kierowca, który [DANE O ZDROWIU] w czasie pracy, podlega karze dyscyplinarnej."], // R14b
+    ["Dziecko, które ukończyło 16 lat i ma orzeczenie o umiarkowanym stopniu niepełnosprawności, otrzymuje zasiłek pielęgnacyjny.", "Dziecko, które ukończyło 16 lat i ma [DANE O ZDROWIU], otrzymuje zasiłek pielęgnacyjny."], // R14b
+    // kontrola: konkretna osoba dalej zakryta
+    ['Pan Jan Nowak, który przerwał leczenie odwykowe, stracił miejsce w kolejce.', 'Pan [IMIĘ I NAZWISKO], który przerwał [DANE O ZDROWIU], stracił miejsce w kolejce.'],
+    ['Badanie alkomatem Pana Jana Nowaka wykazało 0,74 mg/l.', 'Badanie alkomatem Pana [IMIĘ I NAZWISKO] wykazało [DANE O ZDROWIU].'],
+    ['Lp.  Nazwisko i imię      Uwagi\n1    Kowalski Jan         cukrzyca typu 1', 'Lp.  Nazwisko i imię      Uwagi\n1    [IMIĘ I NAZWISKO]         [DANE O ZDROWIU]'],
+    // numer, godzina i data przed czasownikiem to nie podmiot ilościowy
+    ['Uczestniczka nr 1 uskarżała się na ból karku.', 'Uczestniczka nr 1 uskarżała się na [DANE O ZDROWIU].'],
+    ['Mąż około godz. 21:00 pod wpływem alkoholu wszczął awanturę.', 'Mąż około godz. 21:00 [DANE O ZDROWIU] wszczął awanturę.'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Kontrola poprawek przeglądu v0.50.0 (2026-12-08, runda naprawy 1): wyjątki tylko z pozytywnym sygnałem.
+// Kolumna funkcji nie wyłącza uwag całej tabeli, dzień miesiąca i numer lokalu to nie podmiot ilościowy, rola klienta
+// i orzeczenie opisowe bez znaku ogólności to nie zdanie-reguła, zbiorczość wyniku trzeźwości tylko bez osoby,
+// znak wyboru w statystyce tylko w tym samym członie.
+test('zdrowie: kontrola poprawek przeglądu v0.50.0 (wykaz pracowników, podmiot ilościowy, reguła, trzeźwość, statystyka)', () => {
+  const cases: Array<[string, string]> = [
+    // wykaz pracowników: zwolnienie i stan zdrowia zakryte mimo kolumny stanowiska albo funkcji
+    ['Lp.\tImię i nazwisko\tStanowisko\tUwagi\n1.\tJan Nowak\tksięgowy\tL4 do 30.06, depresja\n2.\tAnna Lis\treferent\tciąża zagrożona', 'Lp.\tImię i nazwisko\tStanowisko\tUwagi\n1.\t[IMIĘ I NAZWISKO]\tksięgowy\t[DANE O ZDROWIU], [DANE O ZDROWIU]\n2.\t[IMIĘ I NAZWISKO]\treferent\t[DANE O ZDROWIU]'],
+    ['| Lp. | Imię i nazwisko | Stanowisko | Uwagi |\n|---|---|---|---|\n| 1 | Jan Nowak | księgowy | L4 do 30.06 |', '| Lp. | Imię i nazwisko | Stanowisko | Uwagi |\n|---|---|---|---|\n| 1 | [IMIĘ I NAZWISKO] | księgowy | [DANE O ZDROWIU] |'],
+    ['Lp.\tImię i nazwisko\tFunkcja\tUwagi\n1.\tJan Nowak\tsołtys\tprzebywa w szpitalu', 'Lp.\tImię i nazwisko\tFunkcja\tUwagi\n1.\t[IMIĘ I NAZWISKO]\tsołtys\t[DANE O ZDROWIU]'],
+    ['Lp.\tImię i nazwisko\tFunkcja\tUwagi\n1.\tJan Nowak\twykładowca\ttemat: profilaktyka cukrzycy', 'Lp.\tImię i nazwisko\tFunkcja\tUwagi\n1.\t[IMIĘ I NAZWISKO]\twykładowca\t[DANE O ZDROWIU]'],
+    // dzień miesiąca, numer lokalu i mieszkania przed czasownikiem: osoba, nie grupa
+    ['Dotyczy Pani Anny Lis. W dniu 5 maja przerwała leczenie odwykowe.', 'Dotyczy Pani [IMIĘ I NAZWISKO]. W dniu 5 maja przerwała [DANE O ZDROWIU].'],
+    ['Dnia 12 marca przerwał terapię odwykową.', 'Dnia 12 marca przerwał [DANE O ZDROWIU].'],
+    ['Mieszkanka lokalu 12 nadal pije alkohol.', 'Mieszkanka lokalu 12 nadal [DANE O ZDROWIU].'],
+    ['Lokator mieszkania 14 przerwał terapię odwykową w marcu.', 'Lokator mieszkania 14 przerwał [DANE O ZDROWIU] w marcu.'],
+    // liczba po rzeczowniku grupy w dopełniaczu („uczestników 9”): statystyka jawna
+    ['Spośród 20 uczestników 9 pije nadal.', 'Spośród 20 uczestników 9 [DANE O ZDROWIU].'],
+    ['Z 40 pacjentów 6 przerwało leczenie przed czasem.', 'Z 40 pacjentów 6 przerwało [DANE O ZDROWIU] przed czasem.'],
+    // rola klienta sprawy i orzeczenie opisowe bez znaku ogólności: konkretna osoba
+    ['Pan Jan Nowak jest naszym podopiecznym. Podopieczny, który przebywa w szpitalu psychiatrycznym, otrzymuje pomoc rzeczową.', 'Pan [IMIĘ I NAZWISKO] jest naszym podopiecznym. Podopieczny, który przebywa [DANE O ZDROWIU], otrzymuje pomoc rzeczową.'],
+    ['Podopieczna, która leczy się psychiatrycznie, otrzymuje wsparcie asystenta.', 'Podopieczna, która [DANE O ZDROWIU], otrzymuje wsparcie asystenta.'],
+    ['Wnioskodawczyni, która od marca przebywa na zwolnieniu lekarskim, otrzymuje zasiłek chorobowy.', 'Wnioskodawczyni, która od marca przebywa na [DANE O ZDROWIU], otrzymuje [DANE O ZDROWIU].'],
+    ['Pracownik, który przebywa na zwolnieniu lekarskim, otrzymuje wynagrodzenie chorobowe.', 'Pracownik, który przebywa na [DANE O ZDROWIU], otrzymuje wynagrodzenie chorobowe.'],
+    ['Każdy pracownik, który przebywa na zwolnieniu lekarskim, otrzymuje 80% wynagrodzenia.', 'Każdy pracownik, który przebywa na [DANE O ZDROWIU], otrzymuje 80% wynagrodzenia.'],
+    // zbiorczość wyniku trzeźwości tylko bez osoby w zdaniu
+    ['Kontrolowany kierowca Jan Nowak miał łącznie 0,8 promila alkoholu w wydychanym powietrzu.', 'Kontrolowany kierowca [IMIĘ I NAZWISKO] miał łącznie [DANE O ZDROWIU] alkoholu w wydychanym powietrzu.'],
+    ['Badanie alkomatem wykazało u Pana Jana Nowaka 1,2 promila, najwyższy wynik podczas akcji.', 'Badanie alkomatem wykazało u Pana [IMIĘ I NAZWISKO] [DANE O ZDROWIU], najwyższy wynik podczas akcji.'],
+    ['Podczas akcji przebadano 300 kierowców, najwyższy wynik to 1,2 promila alkoholu w wydychanym powietrzu.', 'Podczas akcji przebadano 300 kierowców, najwyższy wynik to [DANE O ZDROWIU] alkoholu w wydychanym powietrzu.'],
+    // znak wyboru w nowym członie z własnym orzeczeniem dotyczy autora zestawienia
+    ['W gminie odnotowano 3 przypadki boreliozy, dane zebrał jedynie Pan Adam Wróbel z sanepidu.', 'W gminie odnotowano 3 przypadki boreliozy, dane zebrał jedynie Pan [IMIĘ I NAZWISKO] z sanepidu.'],
+    ['W gminie odnotowano 3 przypadki boreliozy, w tym jeden u Pana Adama Wróbla.', 'W gminie odnotowano 3 przypadki [DANE O ZDROWIU], w tym jeden u Pana [IMIĘ I NAZWISKO].'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Kontrola poprawek przeglądu v0.50.0 (2026-12-08, runda naprawy 2): zbiorczość wyniku trzeźwości tylko ze znakiem
+// grupy badanych (bez „najwyższy wynik”, „łącznie”), parametr urządzenia tylko tuż przed wartością; rola w kolumnie
+// uwag bez kolumny funkcji tylko jako etykieta z dwukropkiem; zdanie-reguła bez osoby, daty i wartości pomiaru;
+// sprawca zgłoszenia („przez”, „zgłaszał tylko lekarz X”) to nie członek statystyki.
+test('zdrowie: kontrola poprawek przeglądu v0.50.0, runda naprawy 2 (trzeźwość, uwagi, reguła, statystyka)', () => {
+  const cases: Array<[string, string]> = [
+    ['Notatka służbowa. Kierujący pojazdem marki Opel, Jan Nowak, został zatrzymany do kontroli.\nBadanie alkomatem: pierwszy pomiar 0,41 mg/l, drugi pomiar 0,45 mg/l, najwyższy wynik 0,45 mg/l.', 'Notatka służbowa. Kierujący pojazdem marki Opel, [IMIĘ I NAZWISKO], został zatrzymany do kontroli.\nBadanie alkomatem: pierwszy pomiar [DANE O ZDROWIU], drugi pomiar [DANE O ZDROWIU], najwyższy wynik [DANE O ZDROWIU].'],
+    ['Pan Jan Nowak został poddany badaniu alkomatem. Najwyższy wynik wyniósł 0,52 mg/l.', 'Pan [IMIĘ I NAZWISKO] został poddany badaniu alkomatem. Najwyższy wynik wyniósł [DANE O ZDROWIU].'],
+    ['Badanie alkomatem Alcoblow wykazało u niego 0,6 promila (dokładność urządzenia ±0,02).', 'Badanie alkomatem Alcoblow wykazało u niego [DANE O ZDROWIU] (dokładność urządzenia ±0,02).'],
+    ['Zatrzymany. Badanie alkomatem wykazało łącznie 0,7 promila.', 'Zatrzymany. Badanie alkomatem wykazało łącznie [DANE O ZDROWIU].'],
+    ['Alkomat Alcoblow ma dokładność 0,01 mg/l.', 'Alkomat Alcoblow ma dokładność [DANE O ZDROWIU].'],
+    ['Lp.\tImię i nazwisko\tAdres\tUwagi\n1.\tJan Nowak\tul. Polna 5\tspecjalistyczne usługi opiekuńcze dla osób z zaburzeniami psychicznymi\n2.\tAnna Lis\tul. Leśna 3\tspecjalistyczne leczenie onkologiczne', 'Lp.\tImię i nazwisko\tAdres\tUwagi\n1.\t[IMIĘ I NAZWISKO]\t[ADRES]\t[DANE O ZDROWIU]\n2.\t[IMIĘ I NAZWISKO]\t[ADRES]\t[DANE O ZDROWIU]'],
+    ['| Lp. | Pacjent | Uwagi |\n|---|---|---|\n| 1 | Jan Nowak | specjalistyczne leczenie onkologiczne |', '| Lp. | Pacjent | Uwagi |\n|---|---|---|\n| 1 | [IMIĘ I NAZWISKO] | [DANE O ZDROWIU] |'],
+    ['Lp.\tImię i nazwisko\tUwagi\n1.\tJan Nowak\tzajęcia terapeutyczne dla osób z depresją', 'Lp.\tImię i nazwisko\tUwagi\n1.\t[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]'],
+    ['Lp.\tImię i nazwisko\tFunkcja\tUwagi\n1.\tJan Nowak\tradny\trealizuje leczenie odwykowe\n2.\tAnna Lis\tsołtys\tbrak', 'Lp.\tImię i nazwisko\tFunkcja\tUwagi\n1.\t[IMIĘ I NAZWISKO]\tradny\t[DANE O ZDROWIU]\n2.\t[IMIĘ I NAZWISKO]\tsołtys\tbrak'],
+    ['W dniu 3 marca zatrzymano Pana Jana Nowaka. Kierowca, który miał 1,2 promila alkoholu w wydychanym powietrzu, traci prawo jazdy na 3 lata.', 'W dniu 3 marca zatrzymano Pana [IMIĘ I NAZWISKO]. Kierowca, który miał [DANE O ZDROWIU] alkoholu w wydychanym powietrzu, traci prawo jazdy na 3 lata.'],
+    ['Pacjent, który przerwał leczenie odwykowe, traci miejsce w kolejce – dotyczy to Pana Jana Nowaka.', 'Pacjent, który przerwał [DANE O ZDROWIU], traci miejsce w kolejce – dotyczy to Pana [IMIĘ I NAZWISKO].'],
+    ['Pacjent, który przerwał leczenie odwykowe (Pan Jan Nowak), traci miejsce w kolejce.', 'Pacjent, który przerwał [DANE O ZDROWIU] (Pan [IMIĘ I NAZWISKO]), traci miejsce w kolejce.'],
+    ['Pracownik, który w dniu 5 maja był w stanie nietrzeźwości, zostaje odsunięty od pracy.', 'Pracownik, który w dniu 5 maja był [DANE O ZDROWIU], zostaje odsunięty od pracy.'],
+    ['Pracownik, który 12.03.2024 był w stanie nietrzeźwości, zostaje odsunięty od pracy.', 'Pracownik, który 12.03.2024 był [DANE O ZDROWIU], zostaje odsunięty od pracy.'],
+    ['Pracownik, który był w stanie nietrzeźwości, zostaje odsunięty od pracy.', 'Pracownik, który był w stanie nietrzeźwości, zostaje odsunięty od pracy.'],
+    ['W 2024 r. przypadki boreliozy zgłaszał tylko lekarz Jan Nowak z przychodni w Lipnie.', 'W 2024 r. przypadki boreliozy zgłaszał tylko lekarz [IMIĘ I NAZWISKO] z przychodni w Lipnie.'],
+    ['W 2024 r. odnotowano 12 przypadków boreliozy, w tym zgłoszonych przez Pana Jana Nowaka z sanepidu 5.', 'W 2024 r. odnotowano 12 przypadków boreliozy, w tym zgłoszonych przez Pana [IMIĘ I NAZWISKO] z sanepidu 5.'],
+    ['W 2024 r. odnotowano 12 przypadków gruźlicy, w tym przez Pana Jana Nowaka zgłoszono 5.', 'W 2024 r. odnotowano 12 przypadków gruźlicy, w tym przez Pana [IMIĘ I NAZWISKO] zgłoszono 5.'],
+    ['W 2024 r. odnotowano 12 przypadków gruźlicy, w tym zgłoszonych u Pana Jana Nowaka.', 'W 2024 r. odnotowano 12 przypadków [DANE O ZDROWIU], w tym zgłoszonych u Pana [IMIĘ I NAZWISKO].'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Kontrola poprawek przeglądu v0.50.0 (2026-12-08, runda naprawy 3): znak grupy badanych trzeźwości tylko
+// z liczebnikiem i rzeczownikiem grupy (gołe „przebadano” i „wobec wszystkich kierujących” nie) i bez osoby
+// także w zdaniu obok; wyraz roli w uwagach odsłania człon tylko bez zwrotu o stanie osoby („mimo”, „w trakcie”,
+// myślnik, drugi dwukropek); „prowadzący:” i „koordynator:” tylko w wykazie z kolumną funkcji.
+test('zdrowie: kontrola poprawek przeglądu v0.50.0, runda naprawy 3 (grupa badanych, rola w uwagach)', () => {
+  const cases: Array<[string, string]> = [
+    ['Kierujący Jan Nowak został zatrzymany do kontroli. Przebadano alkomatem kierującego i pasażera, kierujący miał 0,61 mg/l.', 'Kierujący [IMIĘ I NAZWISKO] został zatrzymany do kontroli. Przebadano alkomatem kierującego i pasażera, kierujący miał [DANE O ZDROWIU].'],
+    ['Kierujący Jan Nowak został zatrzymany. Badanie alkomatem wykazało 0,61 mg/l, przebadano również pasażera.', 'Kierujący [IMIĘ I NAZWISKO] został zatrzymany. Badanie alkomatem wykazało [DANE O ZDROWIU], przebadano również pasażera.'],
+    ['Pan Jan Nowak został zatrzymany. Kontrolę przeprowadzono wobec wszystkich kierujących, badanie alkomatem wykazało 0,61 mg/l.', 'Pan [IMIĘ I NAZWISKO] został zatrzymany. Kontrolę przeprowadzono wobec wszystkich kierujących, badanie alkomatem wykazało [DANE O ZDROWIU].'],
+    ['Kierujący Jan Nowak został zatrzymany. Badanie alkomatem wykazało 0,61 mg/l, u dwóch z nich wynik był ujemny.', 'Kierujący [IMIĘ I NAZWISKO] został zatrzymany. Badanie alkomatem wykazało [DANE O ZDROWIU], u dwóch z nich wynik był ujemny.'],
+    ['Kontrolę przeprowadzono wobec wszystkich kierujących, badanie alkomatem wykazało 0,61 mg/l.', 'Kontrolę przeprowadzono wobec wszystkich kierujących, badanie alkomatem wykazało [DANE O ZDROWIU].'],
+    ['Podczas akcji przebadano 300 kierowców, najwyższy wynik to 1,2 promila alkoholu w wydychanym powietrzu.', 'Podczas akcji przebadano 300 kierowców, najwyższy wynik to [DANE O ZDROWIU] alkoholu w wydychanym powietrzu.'],
+    ['Lp.\tImię i nazwisko\tFunkcja\tUwagi\n1.\tJan Nowak\tnauczyciel\twarsztaty prowadzi mimo leczenia psychiatrycznego\n2.\tEwa Kot\tpedagog\tprowadzi zajęcia mimo depresji\n3.\tAnna Lis\tsprzątaczka\ttemat do wyjaśnienia: alkoholizm\n4.\tJan Kot\topiekun\tspecjalista w trakcie leczenia onkologicznego', 'Lp.\tImię i nazwisko\tFunkcja\tUwagi\n1.\t[IMIĘ I NAZWISKO]\tnauczyciel\t[DANE O ZDROWIU]\n2.\t[IMIĘ I NAZWISKO]\tpedagog\t[DANE O ZDROWIU]\n3.\t[IMIĘ I NAZWISKO]\tsprzątaczka\t[DANE O ZDROWIU]\n4.\t[IMIĘ I NAZWISKO]\topiekun\t[DANE O ZDROWIU]'],
+    ['Lp.\tImię i nazwisko\tAdres\tUwagi\n1.\tJan Nowak\tul. Polna 5\tprowadzący: dr Lis – leczenie odwykowe\n2.\tAnna Lis\tul. Leśna 3\tkoordynator: leczenie w poradni zdrowia psychicznego', 'Lp.\tImię i nazwisko\tAdres\tUwagi\n1.\t[IMIĘ I NAZWISKO]\t[ADRES]\t[DANE O ZDROWIU]\n2.\t[IMIĘ I NAZWISKO]\t[ADRES]\t[DANE O ZDROWIU]'],
+    ['Lp.\tImię i nazwisko\tFunkcja\tUwagi\n1.\tJan Nowak\tpsycholog\tprowadzący: dr Lis – leczenie odwykowe', 'Lp.\tImię i nazwisko\tFunkcja\tUwagi\n1.\t[IMIĘ I NAZWISKO]\tpsycholog\t[DANE O ZDROWIU]'],
+    ['Lp.\tImię i nazwisko\tFunkcja\tUwagi\n1.\tJan Nowak\twykładowca\ttemat: profilaktyka cukrzycy\n2.\tAnna Lis\tterapeuta\tprowadząca: warsztaty o depresji', 'Lp.\tImię i nazwisko\tFunkcja\tUwagi\n1.\t[IMIĘ I NAZWISKO]\twykładowca\t[DANE O ZDROWIU]\n2.\t[IMIĘ I NAZWISKO]\tterapeuta\t[DANE O ZDROWIU]'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Klaster tabel (przegląd v0.50.0, 2026-12-08): kolumna rozpoznania i stopnia niepełnosprawności jak
+// w tabeli Markdown także z TAB-em, średnikiem i kolumnami wyrównanymi spacjami.
+test('zdrowie: kolumna rozpoznania i stopnia w tabeli z TAB-em, CSV i kolumnach wyrównanych', () => {
+  const cases: Array<[string, string]> = [
+    ['Nazwisko i imię\tDiagnoza\tStopień niepełnosprawności\nKowalska Ewa\tF20.0\tznaczny', 'Nazwisko i imię\tDiagnoza\tStopień niepełnosprawności\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\t[DANE O ZDROWIU]'],
+    ['Nazwisko i imię;Diagnoza;Stopień niepełnosprawności\nKowalska Ewa;F20.0;znaczny', 'Nazwisko i imię;Diagnoza;Stopień niepełnosprawności\n[IMIĘ I NAZWISKO];[DANE O ZDROWIU];[DANE O ZDROWIU]'],
+    ['Nazwisko i imię      Diagnoza     Stopień niepełnosprawności\nKowalska Ewa         F20.0        znaczny', 'Nazwisko i imię      Diagnoza     Stopień niepełnosprawności\n[IMIĘ I NAZWISKO]         [DANE O ZDROWIU]        [DANE O ZDROWIU]'],
+    ['Nazwisko i imię\tRozpoznanie\nKowalska Ewa\tschizofrenia paranoidalna', 'Nazwisko i imię\tRozpoznanie\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]'],
+    // krótki nagłówek „Stopień” albo „Orzeczenie” obok rozpoznania w wierszu: stopień też zakryty
+    ['Imię i nazwisko\tRozpoznanie\tStopień\nJan Kowalski\tschizofrenia\tznaczny\nAnna Nowak\tcukrzyca\tumiarkowany', 'Imię i nazwisko\tRozpoznanie\tStopień\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\t[DANE O ZDROWIU]\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\t[DANE O ZDROWIU]'],
+    ['Pacjent\tRozpoznanie\tOrzeczenie\nJan Kowalski\tschizofrenia\tznaczny stopień niepełnosprawności\nAnna Nowak\tdepresja\tumiarkowany stopień', 'Pacjent\tRozpoznanie\tOrzeczenie\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\t[DANE O ZDROWIU]\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\t[DANE O ZDROWIU]'],
+    ['Imię i nazwisko    Rozpoznanie         Stopień\nJan Kowalski       schizofrenia        znaczny', 'Imię i nazwisko    Rozpoznanie         Stopień\n[IMIĘ I NAZWISKO]       [DANE O ZDROWIU]        [DANE O ZDROWIU]'],
+    ['| Imię i nazwisko | Rozpoznanie | Stopień |\n|---|---|---|\n| Jan Kowalski | schizofrenia | znaczny |', '| Imię i nazwisko | Rozpoznanie | Stopień |\n|---|---|---|\n| [IMIĘ I NAZWISKO] | [DANE O ZDROWIU] | [DANE O ZDROWIU] |'],
+    // bez rozpoznania w wierszu „Stopień” to nie stopień niepełnosprawności
+    ['Imię i nazwisko\tStanowisko\tStopień\nJan Kowalski\tpolicjant\tznaczny', 'Imię i nazwisko\tStanowisko\tStopień\n[IMIĘ I NAZWISKO]\tpolicjant\tznaczny'],
+    ['Imię i nazwisko\tRozpoznanie\tStopień\nJan Kowalski\twniosek uwzględniony\tznaczny', 'Imię i nazwisko\tRozpoznanie\tStopień\n[IMIĘ I NAZWISKO]\twniosek uwzględniony\tznaczny'],
+    // maska w kolumnie nie wchodzi w sąsiednią kolumnę
+    ['Nazwisko i imię\tDiagnoza\tUwagi\nKowalska Ewa\tF20.0\tznaczny', 'Nazwisko i imię\tDiagnoza\tUwagi\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\tznaczny'],
+    // treść spoza zdrowia pod tym samym nagłówkiem zostaje
+    ['Nazwisko i imię\tDiagnoza\nKowalska Ewa\tdiagnoza potrzeb szkoleniowych', 'Nazwisko i imię\tDiagnoza\n[IMIĘ I NAZWISKO]\tdiagnoza potrzeb szkoleniowych'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+// Kontrola klastra tabel, runda 2: tabela kończy się na wierszu innego kształtu, a podwójna spacja
+// w prozie nie jest granicą kolumny.
+test('zdrowie: wiersz pod tabelą z TAB-em i CSV wraca do nagłówków pól; podwójna spacja w prozie', () => {
+  const cases: Array<[string, string]> = [
+    ['Imię i nazwisko\tRozpoznanie\nJan Kowalski\tcukrzyca\nLeki: sertralina 50 mg, kwetiapina 25 mg na noc', 'Imię i nazwisko\tRozpoznanie\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\nLeki: [DANE O ZDROWIU]'],
+    ['Uczestnik;Stopień niepełnosprawności;Przyczyna\nJan Kowalski;znaczny;05-R\nRozpoznanie:\nzaburzenia lękowe uogólnione, bezsenność przewlekła', 'Uczestnik;Stopień niepełnosprawności;Przyczyna\n[IMIĘ I NAZWISKO];[DANE O ZDROWIU];05-R\nRozpoznanie:\n[DANE O ZDROWIU]'],
+    ['Imię i nazwisko\tRozpoznanie\nJan Kowalski\tcukrzyca\nDiagnoza: schizofrenia paranoidalna, epizody dysocjacyjne', 'Imię i nazwisko\tRozpoznanie\n[IMIĘ I NAZWISKO]\t[DANE O ZDROWIU]\nDiagnoza: [DANE O ZDROWIU]'],
+    ['Pan Jan Kowalski jest leczony z powodu udaru mózgu  niedokrwiennego z niedowładem prawostronnym.', 'Pan [IMIĘ I NAZWISKO] jest [DANE O ZDROWIU] z powodu [DANE O ZDROWIU].'],
+    ['Pan Jan Kowalski jest leczony z powodu astmy oskrzelowej  ciężkiej.', 'Pan [IMIĘ I NAZWISKO] jest [DANE O ZDROWIU] z powodu [DANE O ZDROWIU].'],
+    ['Pacjentka Anna Nowak leczona z powodu raka piersi  lewej, po mastektomii.', 'Pacjentka [IMIĘ I NAZWISKO] leczona z powodu [DANE O ZDROWIU], [DANE O ZDROWIU].'],
+    // w tabeli wyrównanej spacjami dalej granica kolumny
+    ['Nazwisko i imię  Diagnoza     Uwagi\nKowalska Ewa     F20.0        znaczny', 'Nazwisko i imię  Diagnoza     Uwagi\n[IMIĘ I NAZWISKO]     [DANE O ZDROWIU]        znaczny'],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
 });

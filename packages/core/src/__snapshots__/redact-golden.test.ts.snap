@@ -1200,7 +1200,7 @@ Zwroty prosimy kierować na rachunek GOPS nr 17 1020 2892 8050 3175 6638 3860.
 Wnioskodawca: Jan Kowalski, zam. Gołcza 12, 32-075 Gołcza",
   "str-337": "- zgł. do PPP w Pruszkowie (ul. Działkowa 41) wniosek o diagnozę
 - spotkanie u Pani Nowak (ul. Probostwo 15)
-Sprawę prowadzi: Referat Oświaty, Krystyna Gibas, tel. 33 863 92 10 wew. 24, [EMAIL]",
+Sprawę prowadzi: Referat Oświaty, Krystyna Gibas, tel. 33 863 92 10 wew. 24, oswiata@jelesnia.example.pl",
   "str-338": "PORADNIA PSYCHOLOGICZNO-PEDAGOGICZNA NR 2 W LUBLINIE
 ul. Magnoliowa 8, 20-143 Lublin
 tel. 81 466 21 30, e-mail: sekretariat@ppp2.lublin.example.pl
@@ -6145,7 +6145,7 @@ exports[`golden: lista found — pseudonimizacja 1`] = `
   "str-348": "PESEL:1 ADRES:2 KOD-POCZTOWY:1 MIEJSCOWOSC:1 IMIE:2",
   "str-349": "KOD-POCZTOWY:2 TELEFON:3 DOWOD:1 ADRES:2 MIEJSCOWOSC:2",
   "str-35": "DATA-UR:1 MIEJSCOWOSC:1",
-  "str-350": "PASZPORT:1 NIP:1 PESEL:1 DOWOD:1",
+  "str-350": "PESEL:1 PASZPORT:1 NIP:1 DOWOD:1",
   "str-351": "ZDROWIE:2 IMIE:1",
   "str-36": "DOWOD:1",
   "str-37": "DOWOD:1",
@@ -7108,7 +7108,7 @@ exports[`golden: lista found — wariant domyślny 1`] = `
   "str-348": "PESEL:1 ADRES:2 KOD-POCZTOWY:1 MIEJSCOWOSC:1 IMIE:2",
   "str-349": "KOD-POCZTOWY:2 TELEFON:3 DOWOD:1 ADRES:2 MIEJSCOWOSC:2",
   "str-35": "DATA-UR:1 MIEJSCOWOSC:1",
-  "str-350": "PASZPORT:1 NIP:1 PESEL:1 DOWOD:1",
+  "str-350": "PESEL:1 PASZPORT:1 NIP:1 DOWOD:1",
   "str-351": "ZDROWIE:2 IMIE:1",
   "str-36": "DOWOD:1",
   "str-37": "DOWOD:1",

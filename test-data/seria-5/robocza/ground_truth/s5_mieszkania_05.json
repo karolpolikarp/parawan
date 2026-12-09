@@ -1,0 +1,388 @@
+{
+  "id": "s5_mieszkania_05",
+  "template": "mieszkania",
+  "title": "Protokół oględzin lokalu mieszkalnego (zbieractwo, zaległości czynszowe, sytuacja zdrowotna najemczyni)",
+  "seed": null,
+  "traps": [
+    "tabela składu komisji z pracownikami zarządcy (polityka) obok członków rodziny i sąsiadki (do zakrycia)",
+    "tabela zaległości czynszowych z kwotami miesięcznymi",
+    "zaburzenie zbieractwa i stan zdrowia w cytatach potocznych („nogi nie dają”, „była w szpitalu z nogą”)",
+    "wyznanie opisane przez praktykę („nabożeństwa do zboru Kościoła Zielonoświątkowego”, „bez księdza”, „pastor zboru”)",
+    "karalność i nałóg syna w relacji sąsiadki",
+    "przepis ustawy o ochronie zdrowia psychicznego i statystyka zbieractwa w zasobie jawne",
+    "nazwiska-słowa (Kos, Sroka, Kulik) i zwykłe słowo „grzyba” w opisie technicznym"
+  ],
+  "entities": [
+    {
+      "text": "MIEJSKIE PRZEDSIĘBIORSTWO GOSPODARKI MIESZKANIOWEJ SP. Z O.O. W CHEŁMIE",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Administracja Osiedla nr 3 „Śródmieście”",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Lwowska 12A",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "22-100",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod zarządcy i najemcy",
+      "count": 2
+    },
+    {
+      "text": "Chełm",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba zarządcy i miejscowość najemcy",
+      "count": 2
+    },
+    {
+      "text": "82 565 21 40",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "adm3@mpgm-chelm.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "AD3.7151.118.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Hrubieszowska 51 m. 9",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres lokalu najemcy",
+      "count": 1
+    },
+    {
+      "text": "Helena Kos",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "krótkie nazwisko-słowo",
+      "count": 3
+    },
+    {
+      "text": "9 października 1955",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "55100914508",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "CAW971502",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Kulik",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kierownik administracji w funkcji, nazwisko-słowo",
+      "count": 2
+    },
+    {
+      "text": "Kierownik Administracji Osiedla nr 3",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Brzózka",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "inspektor w funkcji",
+      "count": 2
+    },
+    {
+      "text": "Inspektor ds. technicznych",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Iwona Kos-Zielińska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko dwuczłonowe",
+      "count": 2
+    },
+    {
+      "text": "Gdańsk",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania córki",
+      "count": 1
+    },
+    {
+      "text": "ul. Chlebnicka 3/5",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "692 410 877",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jadwiga Sroka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sąsiadka, nazwisko-słowo",
+      "count": 3
+    },
+    {
+      "text": "grzyba",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo w opisie technicznym",
+      "count": 1
+    },
+    {
+      "text": "cztery koty",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie są śmieciami, tylko są jeszcze potrzebne",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "cytat najemczyni ujawniający zbieractwo",
+      "count": 1
+    },
+    {
+      "text": "nogi nie dają",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie",
+      "count": 1
+    },
+    {
+      "text": "cierpi na depresję",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zaczęła gromadzić przedmioty",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zbieractwo opisowo",
+      "count": 1
+    },
+    {
+      "text": "skierował ją do psychiatry",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zaburzenie zbieractwa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "na wizyty kontrolne nie chodzi i leków nie bierze",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ma cukrzycę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "owrzodzenie podudzi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "porusza się z trudem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "na zmianę opatrunków dwa razy w tygodniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "uczęszcza w miarę możliwości na nabożeństwa",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "praktyki religijne osoby",
+      "count": 1
+    },
+    {
+      "text": "zboru Kościoła Zielonoświątkowego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "ul. Szpitalnej",
+      "type": "STREET",
+      "expect": "policy",
+      "note": "ulica zboru",
+      "count": 1
+    },
+    {
+      "text": "z pastorem zboru",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "pośrednio wyznanie",
+      "count": 1
+    },
+    {
+      "text": "Marek Kos",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "syn",
+      "count": 1
+    },
+    {
+      "text": "przepija każdy grosz matki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg potocznie",
+      "count": 1
+    },
+    {
+      "text": "stracił prawo jazdy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "skutek skazania",
+      "count": 1
+    },
+    {
+      "text": "był skazany za jazdę po pijanemu",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "2 613,50 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "saldo zaległości",
+      "count": 1
+    },
+    {
+      "text": "była w szpitalu z nogą",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie",
+      "count": 1
+    },
+    {
+      "text": "renta po mężu",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Miejskiego Ośrodka Pomocy Społecznej w Chełmie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "usług opiekuńczych",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "pomoc społeczna dla osoby",
+      "count": 1
+    },
+    {
+      "text": "art. 29 ustawy o ochronie zdrowia psychicznego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "11 lokali",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka",
+      "count": 1
+    },
+    {
+      "text": "nagromadzenie przedmiotów zagrażające bezpieczeństwu pożarowemu",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "temat ogólny, statystyka",
+      "count": 1
+    },
+    {
+      "text": "nic nie podpisze bez księdza",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "cytat związany z wyznaniem",
+      "count": 1
+    },
+    {
+      "text": "chodzi o pastora zboru",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "pośrednio wyznanie",
+      "count": 1
+    }
+  ]
+}

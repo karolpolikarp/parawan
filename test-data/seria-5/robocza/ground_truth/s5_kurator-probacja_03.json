@@ -1,0 +1,552 @@
+{
+  "id": "s5_kurator-probacja_03",
+  "template": "kurator-probacja",
+  "title": "Opinia zakładu karnego o skazanym do sprawy o warunkowe przedterminowe zwolnienie",
+  "seed": null,
+  "traps": [
+    "nazwisko skazanego to zwykłe słowo („Damian Ryba” i „ryba lub nabiał” w opisie diety)",
+    "imiona rodziców w dopełniaczu po „s.” i nazwisko rodowe po „z d.”",
+    "lista wcześniejszych wyroków z kwalifikacjami prawnymi (karalność) obok przepisów jawnych (art. 123a kkw, art. 64 § 1 kk jako podstawa recydywy)",
+    "zakażenie HCV skazanego obok jawnej informacji o programie profilaktyki WZW typu C i badaniach na gruźlicę dla wszystkich osadzonych",
+    "leczenie substytucyjne metadonem z dawką",
+    "orientacja seksualna opisana pośrednio („pozostaje w związku z mężczyzną”) i wyznanie opisane przez dietę i sobotę",
+    "nazwa wyznania w nazwie własnej (Kościół Adwentystów Dnia Siódmego)",
+    "nazwa programu readaptacyjnego w cudzysłowie i nazwa restauracji",
+    "funkcjonariusze ze stopniami (por., płk) podpisujący opinię",
+    "statystyka wniosków w jednostce"
+  ],
+  "entities": [
+    {
+      "text": "ZAKŁAD KARNY W RAWICZU",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nagłówek wersalikami",
+      "count": 1
+    },
+    {
+      "text": "ul. 3 Maja 1",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "ulica z liczbą w nazwie",
+      "count": 1
+    },
+    {
+      "text": "63-900",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rawicz",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "siedziba zakładu karnego",
+      "count": 2
+    },
+    {
+      "text": "65 546 22 00",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "65 546 22 05",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "faks",
+      "count": 1
+    },
+    {
+      "text": "zk_rawicz@sw.example.gov.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "DPP.0911.4417.2026.MW",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak pisma z inicjałami wychowawcy",
+      "count": 1
+    },
+    {
+      "text": "Sąd Okręgowy w Lesznie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lesznie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba sądu i poradni, miejsce zamieszkania partnera",
+      "count": 4
+    },
+    {
+      "text": "IV Kow 702/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Damian Ryba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "skazany; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Mirosława",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię ojca w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Bożeny",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię matki w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "Kaczmarek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko rodowe matki",
+      "count": 1
+    },
+    {
+      "text": "30.09.1984",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "po „urodzony”",
+      "count": 1
+    },
+    {
+      "text": "Gostyniu",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia i zamieszkania skazanego oraz siedziba sądu",
+      "count": 4
+    },
+    {
+      "text": "84093025113",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "os. Tysiąclecia 7/22",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres na osiedlu",
+      "count": 1
+    },
+    {
+      "text": "63-800",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Gostyń",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresu skazanego",
+      "count": 1
+    },
+    {
+      "text": "Sądu Okręgowego w Poznaniu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III K 98/21",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kara łączna 5 lat i 6 miesięcy pozbawienia wolności",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wymiar kary",
+      "count": 1
+    },
+    {
+      "text": "udział w obrocie znaczną ilością środków odurzających",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "opis czynu",
+      "count": 1
+    },
+    {
+      "text": "art. 56 ust. 3 ustawy o przeciwdziałaniu narkomanii",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kwalifikacja czynu skazanego",
+      "count": 1
+    },
+    {
+      "text": "rozbój",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyn, za który skazano",
+      "count": 1
+    },
+    {
+      "text": "art. 280 § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kwalifikacja czynu skazanego",
+      "count": 1
+    },
+    {
+      "text": "SR w Gostyniu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "za kradzież",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wcześniejsza karalność",
+      "count": 1
+    },
+    {
+      "text": "SR w Lesznie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "za posiadanie narkotyków",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wcześniejsza karalność",
+      "count": 1
+    },
+    {
+      "text": "za kierowanie pojazdem pod wpływem środka odurzającego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wcześniejsza karalność",
+      "count": 1
+    },
+    {
+      "text": "Recydywa",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "powrót do przestępstwa",
+      "count": 1
+    },
+    {
+      "text": "art. 64 § 1 kk",
+      "type": "LEGAL_REF",
+      "expect": "policy",
+      "note": "podstawa recydywy wobec skazanego",
+      "count": 1
+    },
+    {
+      "text": "w systemie terapeutycznym",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "system odbywania kary dla uzależnionych",
+      "count": 2
+    },
+    {
+      "text": "w oddziale dla skazanych uzależnionych od środków odurzających lub psychotropowych",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "oddział ujawnia uzależnienie",
+      "count": 1
+    },
+    {
+      "text": "jedną karę dyscyplinarną",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zakażony HCV",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "choroba zakaźna skazanego",
+      "count": 1
+    },
+    {
+      "text": "12-tygodniową kurację lekami przeciwwirusowymi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie",
+      "count": 1
+    },
+    {
+      "text": "wiremia niewykrywalna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania",
+      "count": 1
+    },
+    {
+      "text": "programie leczenia substytucyjnego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie uzależnienia",
+      "count": 1
+    },
+    {
+      "text": "metadon",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "60 mg/dobę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "dawka leku",
+      "count": 1
+    },
+    {
+      "text": "Uzależnienie od opioidów w remisji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rozpoznanie",
+      "count": 1
+    },
+    {
+      "text": "bóle kręgosłupa lędźwiowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw",
+      "count": 1
+    },
+    {
+      "text": "konsultowany ortopedycznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie",
+      "count": 1
+    },
+    {
+      "text": "program profilaktyki WZW typu C",
+      "type": "HEALTH_TOPIC",
+      "expect": "keep",
+      "note": "program dla wszystkich osadzonych, nie dana osoby",
+      "count": 1
+    },
+    {
+      "text": "badania przesiewowe w kierunku gruźlicy dla wszystkich nowo przyjętych",
+      "type": "HEALTH_TOPIC",
+      "expect": "keep",
+      "note": "choroba jako temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "Dyrektora Generalnego Służby Więziennej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bożena Ryba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka",
+      "count": 1
+    },
+    {
+      "text": "pozostaje w związku z mężczyzną",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "orientacja seksualna opisana pośrednio",
+      "count": 1
+    },
+    {
+      "text": "Kamilem Strzeleckim",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "partner, narzędnik",
+      "count": 1
+    },
+    {
+      "text": "Leszno",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresu partnera",
+      "count": 1
+    },
+    {
+      "text": "ul. Słowiańska 33",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "informacja o charakterze związku",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "nawiązanie do orientacji",
+      "count": 1
+    },
+    {
+      "text": "Kościoła Adwentystów Dnia Siódmego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie skazanego",
+      "count": 1
+    },
+    {
+      "text": "dietę wyznaniową",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "pośrednio wyznanie",
+      "count": 1
+    },
+    {
+      "text": "bez wieprzowiny",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "pośrednio wyznanie",
+      "count": 1
+    },
+    {
+      "text": "nie pracuje w soboty",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "pośrednio wyznanie (szabat)",
+      "count": 1
+    },
+    {
+      "text": "ryba",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo, nie nazwisko Ryba",
+      "count": 1
+    },
+    {
+      "text": "art. 123a kkw",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kucharza",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wyjść na prostą",
+      "type": "PROGRAM",
+      "expect": "keep",
+      "note": "nazwa programu readaptacyjnego",
+      "count": 1
+    },
+    {
+      "text": "terapię uzależnień",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ukończona terapia; „w systemie terapeutycznym” osobno jako polityka",
+      "count": 1
+    },
+    {
+      "text": "grupie AA/NA",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wspólnoty anonimowych alkoholików i narkomanów",
+      "count": 1
+    },
+    {
+      "text": "Pod Ratuszem",
+      "type": "COMPANY",
+      "expect": "policy",
+      "note": "nazwa restauracji",
+      "count": 1
+    },
+    {
+      "text": "kontynuację leczenia substytucyjnego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Leczenia Uzależnień w Lesznie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "miejsce leczenia",
+      "count": 1
+    },
+    {
+      "text": "obowiązku kontynuowania leczenia substytucyjnego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "proponowany obowiązek probacyjny",
+      "count": 1
+    },
+    {
+      "text": "ubiegało się 312 skazanych",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "statystyka jednostki",
+      "count": 1
+    },
+    {
+      "text": "104 wnioski",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wychowawca ds. penitencjarnych",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Marek Wawrzyniak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "funkcjonariusz sporządzający opinię",
+      "count": 1
+    },
+    {
+      "text": "Dyrektor Zakładu Karnego w Rawiczu",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Andrzej Sośnicki",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor zatwierdzający",
+      "count": 1
+    }
+  ]
+}

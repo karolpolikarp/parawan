@@ -1,0 +1,440 @@
+{
+  "id": "s5_mieszkania_01",
+  "template": "mieszkania",
+  "title": "Wniosek o przydział lokalu socjalnego po wyroku eksmisyjnym z tabelą gospodarstwa domowego i adnotacjami urzędu",
+  "seed": null,
+  "traps": [
+    "nazwisko wersalikami przed imieniem w formularzu (KUREK Elżbieta)",
+    "PESEL z literą O zamiast zera (OCR) obok poprawnego zapisu tego samego numeru",
+    "tabela gospodarstwa domowego z rozjechaną kolumną uwag: stopień niepełnosprawności i choroba złamane na kilka wierszy",
+    "potoczny opis karalności męża („siedzi w Wołowie za znęcanie się”) i Niebieskiej Karty w odręcznym uzasadnieniu",
+    "orientacja syna podana potocznie („jest gejem”) jako powód wyboru osiedla",
+    "piecza zastępcza córki skrótem w tabeli i potocznie w uzasadnieniu",
+    "sygnatura wyroku raz z literą l zamiast 1",
+    "jawna statystyka listy oczekujących z niepełnosprawnością i eksmisją",
+    "formuła o odpowiedzialności karnej za fałszywe oświadczenie (jawna, nie karalność)",
+    "punktacja urzędu z kryteriami przemocy i niepełnosprawności przypisanymi do rodziny (policy)"
+  ],
+  "entities": [
+    {
+      "text": "URZĄD MIEJSKI W GŁOGOWIE",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wydział Gospodarki Lokalowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rynek 10",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "76 726 54 30",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lokale@um.glogow.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "76 726 54 37",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon stanowiska w urzędzie",
+      "count": 1
+    },
+    {
+      "text": "Rady Miejskiej w Głogowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sądu Rejonowego w Głogowie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Powiatowego Zespołu do Spraw Orzekania o Niepełnosprawności",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 14 ust. 6",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "o ochronie praw lokatorów",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 233 § 1 Kodeksu karnego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "odpowiedzialności karnej",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "formuła oświadczenia, nie karalność osoby",
+      "count": 1
+    },
+    {
+      "text": "w tym 41 z wyrokiem eksmisyjnym i 23 z osobą z niepełnosprawnością",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka listy oczekujących",
+      "count": 1
+    },
+    {
+      "text": "WGL.7140.2.388.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I C 812/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura wyroku eksmisyjnego",
+      "count": 1
+    },
+    {
+      "text": "I C 8l2/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "ta sama sygnatura z l zamiast 1 (OCR)",
+      "count": 1
+    },
+    {
+      "text": "Głogów",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 4
+    },
+    {
+      "text": "67-200",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod urzędu i wnioskodawczyni jest ten sam",
+      "count": 2
+    },
+    {
+      "text": "Hutniku",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "osiedle",
+      "count": 1
+    },
+    {
+      "text": "Joanna Szpak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji",
+      "count": 1
+    },
+    {
+      "text": "mężatka (separacja faktyczna od 2023 r.)",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1 4l2,60 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "kwota renty z l zamiast 1",
+      "count": 1
+    },
+    {
+      "text": "4 212,60 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "renta z tyt. niezdoln.",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "źródło dochodu wynikające z niezdolności do pracy",
+      "count": 1
+    },
+    {
+      "text": "osoba z orzeczoną niepełnosprawnością w gospodarstwie",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "kryterium punktowe przypisane do rodziny",
+      "count": 1
+    },
+    {
+      "text": "przemoc domowa potwierdzona dokumentami",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kryterium punktowe przypisane do rodziny",
+      "count": 1
+    },
+    {
+      "text": "KUREK Elżbieta",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko wersalikami przed imieniem",
+      "count": 1
+    },
+    {
+      "text": "Elżbieta Kurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "E. Kurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "podpis z inicjałem",
+      "count": 1
+    },
+    {
+      "text": "Kamil Kurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Natalia Kurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "małoletnia",
+      "count": 1
+    },
+    {
+      "text": "Ryszard",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię męża w uzasadnieniu",
+      "count": 1
+    },
+    {
+      "text": "7111O215280",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "OCR: O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "71110215280",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "96O623O8174",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "OCR: O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "09290504120",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "02.11.1971",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "23.06.1996",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "05.09.2009",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "CBX 418273",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kopernika 18 m. 4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "604 218 773",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "orzecz. o st. umiark.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "umiarkowany stopień niepełnosprawności skrótem w tabeli",
+      "count": 1
+    },
+    {
+      "text": "symbol 05-R",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny niepełnosprawności",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "w tabeli, złamane na dwa wiersze",
+      "count": 1
+    },
+    {
+      "text": "insulinozależna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mam cukrzycę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "chodzę o kulach",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "operacji biodra",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "endoproteza",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "diabetolog, ortopeda",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "specjaliści w opisie załącznika",
+      "count": 1
+    },
+    {
+      "text": "siedzi w Wołowie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "pobyt męża w zakładzie karnym, potocznie",
+      "count": 1
+    },
+    {
+      "text": "za znęcanie się nade mną i dziećmi",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyn, za który mąż odbywa karę",
+      "count": 1
+    },
+    {
+      "text": "założona Niebieska Karta",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura Niebieskie Karty wobec rodziny",
+      "count": 1
+    },
+    {
+      "text": "ma zakaz zbliżania się do nas",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "środek wobec sprawcy przemocy",
+      "count": 1
+    },
+    {
+      "text": "jest gejem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "orientacja seksualna syna",
+      "count": 1
+    },
+    {
+      "text": "w pieczy zast.",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza skrótem w tabeli",
+      "count": 1
+    },
+    {
+      "text": "do pieczy zastępczej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza",
+      "count": 1
+    },
+    {
+      "text": "postanowienia o umieszczeniu małoletniej w pieczy",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza w liście załączników",
+      "count": 1
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import {
   COLLIDING_NAME_FORMS,
   EXTRA_NAME_FORMS,
   FOREIGN_GIVEN_NAMES,
+  givenNameCases,
   isDiminutiveName,
   isFirstNameGenitive,
   isFirstNameLike,
@@ -18,14 +19,15 @@ import {
 } from '../dict/names.js';
 import { firstNameLemmas } from './person-propagate.js';
 import { POLISH_CITIES } from '../dict/places.js';
-import { afterNonPersonContext, EPONYM_HEADS, eponymFits, precededByAdminLabel, precededByEponym, RE_STREET_WORD } from '../guards/eponyms.js';
-import { CAPS_REVERSED_HEAD_EXCL, CAPS_ROLE_OBLIQUE, capsOrgHead, cellEndsAt, cellStartsBefore, HOMOGRAPH_PAIR_EXCL, institutionLabelBefore, LIST_HEAD_NOT_SURNAME, MAIDEN_NOT_SURNAME, ORG_HEAD_WORDS, PATRON_GEN_HEADS, personSlotBefore, RE_PAST_VERB_AFTER, RE_ROLE_LABEL_BEFORE, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
+import { afterNonPersonContext, EPONYM_HEADS, eponymFits, precededByAdminLabel, precededByEponym, RE_INSTITUTION_WORD, RE_STREET_WORD, saintWithContext } from '../guards/eponyms.js';
+import { CAPS_REVERSED_HEAD_EXCL, CAPS_ROLE_OBLIQUE, capsOrgHead, cellEndsAt, cellStartsBefore, HOMOGRAPH_PAIR_EXCL, institutionLabelBefore, LIST_HEAD_NOT_SURNAME, MAIDEN_NOT_SURNAME, ORG_HEAD_WORDS, PATRON_GEN_HEADS, personListItemAt, personSlotBefore, RE_PAST_VERB_AFTER, RE_ROLE_LABEL_BEFORE, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
 import { columnGapBetween, headAgreesWithAdjective, LEGAL_ENTITY_WORDS, NON_NAME_LEADERS, NOUN_NAME_LEADERS, OWNER_FIRM_HEADS, PARTY_ROLE_WORDS, PROPER_NAME_HEADS, properNamePairIsPerson, RE_AFTER_PARTY_ADJ, RE_BLUE_CARD_NAME, blueCardAgrees, RE_FOLLOWED_BY_PARK, RE_NEXT_CAP_WORD_1SP, RE_VERB_1ST_PERSON, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { RE_PATRON_ROMAN_REF_BEFORE, rynekNoNotHouse } from '../guards/address-context.js';
-import { inBiblicalSentence } from '../guards/kinship.js';
+import { inBiblicalSentence, KIN_SRC, SOCIAL_SRC } from '../guards/kinship.js';
 import { isPersonRoleValue, NOUN_LIKE_NAMES_IN_TITLES } from '../guards/person-values.js';
 import { RE_DECLINED_NOM_SURNAME, RE_LOWER_RUN, RE_NEXT_CAP_WORD_SP, RE_NON_PL_LETTER, RE_PAIR, RE_SPOUSES, RE_SURNAME_OBLIQUE } from '../person-patterns.js';
 import { splitWords } from '../util.js';
+import { RE_FUNCTION_WORD_START } from './health.js';
 
 // Ostatni wyraz przed pozycją; grupa 2 to dwukropek etykiety („Świadek: ").
 const RE_PREV_TOKEN = /(\p{L}+)\.?[ \t]*(:?)[ \t]*$/u;
@@ -35,7 +37,7 @@ const RE_PREV_TOKEN = /(\p{L}+)\.?[ \t]*(:?)[ \t]*$/u;
 const RE_TOPONYM_PERSON_ROLE =
   /^(?:pracodawc\p{L}*|dzierżawc\p{L}*|wydzierżawiając\p{L}*|uczestnik\p{L}*|pozwan\p{L}*|powod\p{L}*|wnioskodawc\p{L}*|oskarżon\p{L}*|świadk\p{L}*|pełnomocnik\p{L}*|najemc\p{L}*|wynajmując\p{L}*|zleceniobiorc\p{L}*|zleceniodawc\p{L}*|dłużnik\p{L}*|wierzyciel\p{L}*|właściciel\p{L}*|pracownik\p{L}*|sprzedawc\p{L}*|nabywc\p{L}*|kupując\p{L}*|obywatel\p{L}*|lokator\p{L}*)$/u;
 // Dane osoby tuż za ciągiem („Kazimierz Dolny (PESEL …)", „…, ur. 03.03.1950").
-const RE_PERSON_DATA_AHEAD = /^[ \t]*[,(]?[ \t]*(?:PESEL|ur\.|urodzon|zam\.|zamieszka|syn |córka )/iu;
+const RE_PERSON_DATA_AHEAD = /^[ \t]*(?:[,(][ \t]*)?(?:PESEL|ur\.|urodzon|zam\.|zamieszka|syn |córka )/iu;
 // Początek wiersza albo punkt listy („1. ", „- ") przed wpisem.
 const RE_LINE_HEAD_ONLY = new RegExp(`(?:^|\\n)[ \\t]*${LIST_BULLET}$`);
 /**
@@ -160,8 +162,8 @@ const PEOPLE_GROUP_HEADS = new Set<string>('zespół drużyna chór orkiestra ko
 // czy „Hufiec” wielką literą to częściej nazwa własna z patronem, więc ich tu nie ma.
 const WORK_GROUP_HEADS = new Set<string>('zespół drużyna komitet'.split(' '));
 // Początek zdania, wiersza albo punktu listy tuż przed głową nazwy (z początkiem tekstu i bez niego).
-const RE_LEAD_START_TEXT = /(?:^|[.!?:;][ \t]+|\n)[ \t]*(?:(?:[-–•*]|\d{1,3}[.)])[ \t]+)?$/u;
-const RE_LEAD_START = /(?:[.!?:;][ \t]+|\n)[ \t]*(?:(?:[-–•*]|\d{1,3}[.)])[ \t]+)?$/u;
+const RE_LEAD_START_TEXT = /(?:^|[.!?:;](?=[ \t])|\n)[ \t]*(?:(?:[-–•*]|\d{1,3}[.)])[ \t]+)?$/u;
+const RE_LEAD_START = /(?:[.!?:;](?=[ \t])|\n)[ \t]*(?:(?:[-–•*]|\d{1,3}[.)])[ \t]+)?$/u;
 // Nazwiska postaci, od których zespoły, drużyny i komitety biorą nazwę (dopełniacz, małe litery):
 // „zespół Marii Skłodowskiej-Curie”, „drużyna Lecha Wałęsy” to patroni, nie kierownicy grupy.
 const GROUP_PATRON_SURNAMES_GEN = new Set<string>(
@@ -340,7 +342,84 @@ const RE_FICTIONAL_PAIR = new RegExp(`(?<![\\p{L}\\p{N}])(?:${FICTIONAL_PAIRS_SR
 // Starosta i wojewoda (też wice-) w dowolnym przypadku, potem przymiotnik w rodzaju męskim (nazwa
 // urzędu nie zmienia rodzaju: „Pani Starosta Kłodzki”). Wersaliki też, bo tak bywa w nagłówku.
 const RE_TERRITORIAL_ORGAN_ADJ =
-  /(?<![\p{L}\p{N}])(?:[Ww]ice)?(?:[Ss]tarost(?:a|y|ie|ę|ą|o)|[Ww]ojewod(?:a|y|zie|ę|ą|o)|(?:WICE)?(?:STAROST|WOJEWOD)(?:A|Y|IE|ZIE|Ę|Ą))[ \t]+(\p{Lu}\p{L}*(?:sk|ck|dzk|SK|CK|DZK)(?:i|iego|iemu|im|I|IEGO|IEMU|IM))(?![\p{L}\p{N}-])/gu;
+  /(?<![\p{L}\p{N}])(?:[Ww]ice)?(?:[Ss]tarost(?:a|y|ie|ę|ą|o)|[Ss]taroście|[Ww]ojewod(?:a|y|zie|ę|ą|o)|(?:WICE)?STAROŚCIE|(?:WICE)?(?:STAROST|WOJEWOD)(?:A|Y|IE|ZIE|Ę|Ą))[ \t]+(\p{Lu}\p{L}*(?:sk|ck|dzk|SK|CK|DZK)(?:i|iego|iemu|im|I|IEGO|IEMU|IM))(?![\p{L}\p{N}-])/gu;
+// Przymiotniki powiatów, które są też częstym nazwiskiem, więc nie ma ich w stopliście odmiejscowej
+// („Starosta Nowodworski”, „Starosta Ostrowski”, „Starostę Bielskiego”). Po „Starosta” to nazwa urzędu:
+// organem jest starosta powiatu, a osobę z tym nazwiskiem pismo nazywa imieniem albo „Panem”.
+// Po „Wojewoda” nie, bo te przymiotniki nie są nazwami województw.
+// Pełna lista jednowyrazowych przymiotników powiatów ziemskich (wg województw), a nie tylko tych
+// zauważonych w pismach: przymiotnik spoza stoplisty odmiejscowej, którego tu brakowało („Starosta
+// Brzozowski”, „Starosty Strzeleckiego”), zakrywał nazwę organu jako nazwisko.
+const COUNTY_HOMOGRAPH_ADJ = new Set(
+  (
+    // dolnośląskie
+    'bolesławiecki dzierżoniowski głogowski górowski jaworski jeleniogórski kamiennogórski kłodzki legnicki lubański ' +
+    'lubiński lwówecki milicki oleśnicki oławski polkowicki strzeliński średzki świdnicki trzebnicki wałbrzyski wołowski ' +
+    'wrocławski ząbkowicki zgorzelecki złotoryjski ' +
+    // kujawsko-pomorskie
+    'aleksandrowski brodnicki bydgoski chełmiński grudziądzki inowrocławski lipnowski mogileński nakielski radziejowski ' +
+    'rypiński sępoleński świecki toruński tucholski wąbrzeski włocławski żniński ' +
+    // lubelskie
+    'bialski biłgorajski chełmski hrubieszowski janowski krasnostawski kraśnicki lubartowski lubelski łęczyński łukowski ' +
+    'opolski parczewski puławski radzyński rycki tomaszowski włodawski zamojski ' +
+    // lubuskie
+    'gorzowski krośnieński międzyrzecki nowosolski słubicki sulęciński świebodziński wschowski zielonogórski żagański żarski ' +
+    // łódzkie
+    'bełchatowski brzeziński kutnowski łaski łęczycki łowicki łódzki opoczyński pabianicki pajęczański piotrkowski ' +
+    'poddębicki radomszczański rawski sieradzki skierniewicki wieluński wieruszowski zduńskowolski zgierski ' +
+    // małopolskie
+    'bocheński brzeski chrzanowski dąbrowski gorlicki krakowski limanowski miechowski myślenicki nowosądecki nowotarski ' +
+    'olkuski oświęcimski proszowicki suski tarnowski tatrzański wadowicki wielicki ' +
+    // mazowieckie
+    'białobrzeski ciechanowski garwoliński gostyniński grodziski grójecki kozienicki legionowski lipski łosicki makowski ' +
+    'miński mławski nowodworski ostrołęcki ostrowski otwocki piaseczyński płocki płoński pruszkowski przasnyski przysuski ' +
+    'pułtuski radomski siedlecki sierpecki sochaczewski sokołowski szydłowiecki warszawski węgrowski wołomiński wyszkowski ' +
+    'zwoleński żuromiński żyrardowski ' +
+    // opolskie
+    'głubczycki kluczborski krapkowicki namysłowski nyski oleski prudnicki strzelecki ' +
+    // podkarpackie
+    'bieszczadzki brzozowski dębicki jarosławski jasielski kolbuszowski leski leżajski lubaczowski łańcucki mielecki ' +
+    'niżański przemyski przeworski rzeszowski sanocki stalowowolski strzyżowski tarnobrzeski ' +
+    // podlaskie
+    'augustowski białostocki bielski grajewski hajnowski kolneński łomżyński moniecki sejneński siemiatycki sokólski ' +
+    'suwalski wysokomazowiecki zambrowski ' +
+    // pomorskie
+    'bytowski chojnicki człuchowski gdański kartuski kościerski kościerzyński kwidzyński lęborski malborski pucki słupski ' +
+    'starogardzki sztumski tczewski wejherowski ' +
+    // śląskie
+    'będziński cieszyński częstochowski gliwicki kłobucki lubliniecki mikołowski myszkowski pszczyński raciborski rybnicki ' +
+    'tarnogórski wodzisławski zawierciański żywiecki ' +
+    // świętokrzyskie
+    'buski jędrzejowski kazimierski kielecki konecki opatowski ostrowiecki pińczowski sandomierski skarżyski starachowicki ' +
+    'staszowski włoszczowski ' +
+    // warmińsko-mazurskie
+    'bartoszycki braniewski działdowski elbląski ełcki giżycki gołdapski iławski kętrzyński lidzbarski mrągowski nidzicki ' +
+    'nowomiejski olecki olsztyński ostródzki piski szczycieński węgorzewski ' +
+    // wielkopolskie
+    'chodzieski gnieźnieński gostyński jarociński kaliski kępiński kolski koniński kościański krotoszyński leszczyński ' +
+    'międzychodzki nowotomyski obornicki ostrzeszowski pilski pleszewski poznański rawicki słupecki szamotulski śremski ' +
+    'turecki wągrowiecki wolsztyński wrzesiński złotowski ' +
+    // zachodniopomorskie
+    'białogardzki choszczeński drawski goleniowski gryficki gryfiński kamieński kołobrzeski koszaliński łobeski ' +
+    'myśliborski policki pyrzycki sławieński stargardzki szczecinecki świdwiński wałecki'
+  ).split(' '),
+);
+const RE_STAROSTA = /^(?:wice)?staro(?:st|ś)/i;
+// Samo imię tuż za przymiotnikiem („Starosta Makowski Jan przyjął”) to szyk nazwisko i imię z podpisu
+// albo listy: przymiotnik jest wtedy nazwiskiem. Imię z nazwiskiem dalej („Starosta Lipski Andrzej
+// Nowak”) to organ i osoba.
+// Ten sam szyk z imieniem w przypadku zależnym („Starosty Makowskiego Jana”, „ze Starostą Ostrowskim
+// Adamem”), po przecinku albo w nawiasie („Starosta Dąbrowski, Tomasz,”, „(Tomasz)”) i z inicjałem
+// imienia („Starosta Makowski T.”).
+const RE_LONE_NAME_AFTER = /^(?:[ \t]{1,4}|[ \t]{0,4},[ \t]{0,4}|[ \t]{0,4}\([ \t]{0,4})(\p{Lu}\p{Ll}+)(?![\p{L}\p{N}-])(?![ \t]{1,4}\p{Lu})/u;
+const RE_INITIAL_AFTER = /^[ \t]{1,4}\p{Lu}\.(?![\p{L}\p{N}])/u;
+function starostaOfHomographCounty(organ: string, adj: string, after: string): boolean {
+  if (!RE_STAROSTA.test(organ)) return false;
+  if (!COUNTY_HOMOGRAPH_ADJ.has(adj.toLowerCase().replace(/(sk|ck|dzk)(?:iego|iemu|im|i)$/u, '$1i'))) return false;
+  if (RE_INITIAL_AFTER.test(after)) return false;
+  const next = RE_LONE_NAME_AFTER.exec(after)?.[1];
+  return !(next && (isFirstNameLike(next) || FOREIGN_GIVEN_NAMES.has(next.toLowerCase())));
+}
 export function passProtectFictional(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;
   ctx.text = ctx.text.replace(RE_FICTIONAL_PAIR, (m, offset: number, t: string) => {
@@ -360,7 +439,9 @@ export function passProtectFictional(ctx: RedactCtx): void {
   // „do Wojewody Mazowieckiego”, „przez Starostę Kłodzkiego”, „STAROSTA TARNOWSKI”): nazwa urzędu,
   // także gdy strona pisma nosi to samo nazwisko („Pan Roman Słupski … oceni Starosta Słupski”).
   // Tylko przymiotniki ze stoplisty odmiejscowej; „Sędzia Tarnowski” czy „Dyrektor Krakowski” to osoby.
-  ctx.text = ctx.text.replace(RE_TERRITORIAL_ORGAN_ADJ, (m, adj: string) => (isGeoAdjective(adj) ? protectSpan(ctx, m) : m));
+  ctx.text = ctx.text.replace(RE_TERRITORIAL_ORGAN_ADJ, (m, adj: string, offset: number, t: string) =>
+    isGeoAdjective(adj) || starostaOfHomographCounty(m, adj, t.slice(offset + m.length, offset + m.length + 40)) ? protectSpan(ctx, m) : m,
+  );
   // „Niebieska Karta” to nazwa procedury: chroniona przed wszystkimi przebiegami osobowymi naraz
   // (para „Założono Niebieską”, samodzielny przymiotnik „w Niebieskiej Karcie”).
   // Nie po tytule grzecznościowym ani imieniu („Pani Niebieska karta klienta”, „Joanna Niebieska karta”):
@@ -420,28 +501,205 @@ const RE_MAIDEN_NAME = new RegExp(
     `(?![${NM_BOUND}])`,
   'g',
 );
+/** Czy wszystkie formy imion mogą stać w tym samym przypadku (człony jednego wyliczenia)? */
+function givenNamesAgree(...ws: string[]): boolean {
+  let common: Set<string> | null = null;
+  for (const w of ws) {
+    const cs = givenNameCases(w);
+    common = common ? new Set<string>([...common].filter((x: string) => cs.has(x))) : cs;
+    if (!common.size) return false;
+  }
+  return !!common?.size;
+}
+/** Czy wszystkie formy imion mogą stać w podanym przypadku? */
+const givenNamesAgreeIn = (kase: string, ...ws: string[]): boolean => ws.every((w: string) => givenNameCases(w).has(kase));
+/**
+ * Czy przed całym wyliczeniem, które kończy się na `pos`, stoi znak świętych („pw. Świętych …”,
+ * „pw. Wszystkich Świętych, …”)? Cofa się po wyrazach z wielkiej litery (przez odstęp albo przecinek,
+ * najwyżej 6 kroków) i sprawdza saintsBefore przed każdym z nich.
+ */
+function saintsBeforeList(src: string, pos: number, floor: number): boolean {
+  let p = pos;
+  for (let i = 0; i < 6; i++) {
+    if (saintsBefore(src, p, floor)) return true;
+    const w = capWordBefore(src, p, floor, RE_CAP_BEFORE_SPACE) ?? capWordBefore(src, p, floor, RE_CAP_BEFORE_COMMA);
+    if (!w) return false;
+    if (/^[śs]wi[eę]t(?:ych|ego|ej|ym|ymi|y|a|i|e)$/iu.test(w.word)) return true;
+    p = w.at;
+  }
+  return false;
+}
+// Skrót albo wyraz „błogosławiony”, „święty”, „pod wezwaniem” przed imionami: święci, nie strony pisma.
+// Samo „św.” bywa w protokole skrótem „świadek” („Przesłuchano św. Jana i Annę Nowaków”), więc
+// świętym jest tylko w kontekście sakralnym (saintWithContext: „Parafia pw. św. …”, „kościół św. …”).
+const RE_SAINTS_BEFORE =
+  /(?<!\p{L})(?:bł|bl|pw|pod[ \t]+wezwaniem|świę?t\p{L}*|swie?t\p{L}*|błogosławion\p{L}*|blogoslawion\p{L}*)\.?[ \t]+$/iu;
+const RE_SAINT_ABBR_BEFORE = /(?<!\p{L})[sś]w\.?[ \t]+$/iu;
+function saintsBefore(src: string, pos: number, floor: number): boolean {
+  const near = src.slice(Math.max(floor, pos - 40), pos);
+  if (RE_SAINTS_BEFORE.test(near)) return true;
+  return RE_SAINT_ABBR_BEFORE.test(near) && saintWithContext(src, pos, near);
+}
+// Tytuł duchownego tuż przed imionami („ks. Jana Pawła i Marka Nowaków”): osoba w piśmie, nie patron,
+// chyba że sam stoi w nazwie z patronem albo ulicy („im. ks. Jerzego …”, „ul. ks. …”).
+const RE_CLERGY_BEFORE = /(?<!\p{L})(?:ks|abp|bp)\.?[ \t]*$/iu;
+/** Patron, ulica albo święty tuż przed pozycją (patrz RE_GEN_PAIR_PATRON_BEFORE). */
+function patronBefore(src: string, at: number): boolean {
+  const win = src.slice(Math.max(0, at - 40), at);
+  const clergy = RE_CLERGY_BEFORE.exec(win);
+  return RE_GEN_PAIR_PATRON_BEFORE.test(clergy ? win.slice(0, clergy.index) : win);
+}
+// Wyraz z wielkiej litery tuż przed pozycją: przez odstęp (drugie imię tej samej osoby) albo przez
+// przecinek (wcześniejszy człon wyliczenia).
+const RE_CAP_BEFORE_SPACE = /(\p{Lu}\p{Ll}+)[ \t]+$/u;
+const RE_CAP_BEFORE_COMMA = /(\p{Lu}\p{Ll}+)[ \t]*,[ \t]*$/u;
+function capWordBefore(src: string, pos: number, floor: number, re: RegExp): { word: string; at: number } | null {
+  const win = src.slice(Math.max(floor, pos - 40), pos);
+  const mm = re.exec(win);
+  if (!mm) return null;
+  const at = pos - win.length + mm.index;
+  // wyraz musi zaczynać się na granicy (okno mogło uciąć dłuższy wyraz albo nazwisko z łącznikiem)
+  if (at > 0 && /[\p{L}\p{N}-]/u.test(src[at - 1])) return null;
+  return { word: mm[1], at };
+}
 // Małżonkowie albo rodzeństwo o wspólnym nazwisku („Anna i Jan Kowalscy").
 function maskSpouses(ctx: RedactCtx): void {
-  ctx.text = ctx.text.replace(RE_SPOUSES, (m, a: string, mid: string, b: string, c: string, offset: number, t: string) => {
-    if (!isFirstNameLike(a) || !isFirstNameLike(b)) return m;
-    if (LEGAL_ENTITY_WORDS.has(c.toLowerCase())) return m;
-    // Nazwisko w liczbie mnogiej („Annę Marię i Jana Kowalskich") to wspólne nazwisko: pierwszy człon
-    // jest wtedy drugim imieniem pierwszej osoby. „-skim" to liczba mnoga przy celowniku, a przy
-    // narzędniku tylko za żeńskim drugim imieniem, bo „Tomaszem Markiem i Janem Kowalskim" to dwie osoby.
-    const cl = c.toLowerCase();
-    const al = a.toLowerCase();
-    const pluralSurname =
-      /(?:[sc]kich|dzkich|[sc]kimi|dzkimi|ów|owie)$/.test(cl) || (/(?:[sc]kim|dzkim)$/.test(cl) && (/(?:owi|u|ie)$/.test(b.toLowerCase()) || /ą$/.test(al)));
-    // Przy imieniu przed parą to dwie osoby: trzeci wyraz jest drugim imieniem drugiej („córka Piotra
-    // Pawła i Anny Marii") albo pierwszy człon nazwiskiem poprzedniej („Piotra Pawła i Annę Nowak").
-    if (!pluralSurname && ((isFirstNameLike(c) && !surnameBase(c)) || !POLISH_FIRST_NAMES.has(al) || isFirstNameGenitive(al))) {
-      const prev = /(\p{Lu}\p{Ll}+)[ \t]+$/u.exec(t.slice(Math.max(0, offset - 30), offset))?.[1];
-      if (prev && isFirstNameLike(prev)) return m;
+  const src = ctx.text;
+  let out = '';
+  let last = 0;
+  for (const mm of src.matchAll(RE_SPOUSES)) {
+    const [m, a, mid, b, c] = mm as unknown as [string, string, string, string, string];
+    const offset = mm.index ?? 0;
+    // dopasowanie zaczęte w nazwisku pochłoniętym przez poprzednie wyliczenie
+    if (offset < last) continue;
+    const r = spousesReplacement(ctx, src, offset, offset + m.length, last, a, mid, b, c);
+    if (!r) continue;
+    out += src.slice(last, r.from) + r.text;
+    last = r.to;
+  }
+  if (last) ctx.text = out + src.slice(last);
+}
+/**
+ * Nazwisko w liczbie mnogiej („Annę Marię i Jana Kowalskich") to wspólne nazwisko. „-skim" to liczba
+ * mnoga przy celowniku, a przy narzędniku tylko za żeńskim imieniem, bo „Tomaszem Markiem i Janem
+ * Kowalskim" to dwie osoby. Celownik „-om” i narzędnik „-ami” po spółgłosce („Pawlakom”, „Nowakami”)
+ * mają tylko liczbę mnogą. `before` to imię tuż przed nazwiskiem, `first` pierwsze imię wyliczenia.
+ */
+function isPluralSurname(cl: string, before: string, first: string): boolean {
+  return (
+    /(?:[sc]kich|dzkich|[sc]kimi|dzkimi|[sc]cy|dzcy|ów|owie)$/.test(cl) ||
+    /[^aeiouyąęó](?:om|ami)$/.test(cl) ||
+    (/(?:[sc]kim|dzkim)$/.test(cl) && (/(?:owi|u|ie)$/.test(before) || /ą$/.test(first)))
+  );
+}
+// Wyraz z wielkiej litery tuż za dopasowaniem pary (nazwisko po drugim imieniu drugiej osoby).
+const RE_SPOUSES_TAIL = /^[ \t]+(\p{Lu}\p{Ll}+)(?![\p{L}\p{N}-])/u;
+function spousesReplacement(
+  ctx: RedactCtx,
+  src: string,
+  offset: number,
+  end: number,
+  floor: number,
+  a: string,
+  mid: string,
+  b: string,
+  c0: string,
+): { from: number; to: number; text: string } | null {
+  let c = c0;
+  let to = end;
+  const al = a.toLowerCase();
+  const bl = b.toLowerCase();
+  // imiona wyliczenia (bez nazwiska), które muszą stać w jednym przypadku
+  const names = [a, b];
+  const prev = capWordBefore(src, offset, floor, RE_CAP_BEFORE_SPACE);
+  const prevName = prev && isFirstNameLike(prev.word) ? prev : null;
+  const start = prevName?.at ?? offset;
+  // Druga osoba z dwoma imionami przed nazwiskiem („Piotra Pawła i Marię Magdalenę Kowalskich”,
+  // „Edyty Anny i Tomasza Michała Nowak”): trzeci wyraz to drugie imię w tym samym przypadku co
+  // pierwsze, a nazwisko stoi dalej. Przy nazwisku w liczbie pojedynczej tylko wtedy, gdy pierwsza
+  // osoba też ma dwa imiona w tym samym przypadku (inaczej „Jan i Anna Maria Nowak” bywa jedną osobą
+  // z imieniem obok). Nie po patronie i ulicy („im. Jana Pawła i …”): tam zostaje dotychczasowy podział.
+  const tail = RE_SPOUSES_TAIL.exec(src.slice(end, end + 40));
+  if (tail && isFirstNameLike(b) && isFirstNameLike(c0) && givenNamesAgree(b, c0) && !patronBefore(src, start)) {
+    const d = tail[1];
+    const dl = d.toLowerCase();
+    if (!isFirstNameLike(d) && !LEGAL_ENTITY_WORDS.has(dl)) {
+      if (isPluralSurname(dl, c0.toLowerCase(), al)) {
+        names.push(c0);
+        c = d;
+        to = end + tail[0].length;
+      } else if (
+        surnameBase(d) &&
+        prevName &&
+        isFirstNameLike(a) &&
+        givenNamesAgree(prevName.word, a, b, c0) &&
+        !patronBefore(src, prevName.at) &&
+        !saintsBefore(src, start, 0)
+      ) {
+        ctx.bump('IMIE');
+        return { from: prevName.at, to: end + tail[0].length, text: `${ctx.personMask(a)}${mid}${ctx.personMask(d)}` };
+      }
     }
-    ctx.bump('IMIE');
-    // wspólne nazwisko to ten sam klucz osoby; spójnik i odstępy zostają z tekstu
-    return `${ctx.personMask(c)}${mid}${ctx.personMask(c)}`;
-  });
+  }
+  const cl = c.toLowerCase();
+  if (LEGAL_ENTITY_WORDS.has(cl)) return null;
+  const pluralSurname = isPluralSurname(cl, names[names.length - 1].toLowerCase(), al);
+  // Forma imienia, która jest też słowem („Marka”, „Ani”), tylko przed wspólnym nazwiskiem i tylko
+  // w tym samym przypadku co drugi człon („dla Marka i Anny Nowaków”, „Ani i Janowi Nowakom”).
+  const aName = isFirstNameLike(a);
+  const bName = isFirstNameLike(b);
+  if (!aName && !(pluralSurname && bName && COLLIDING_NAME_FORMS.has(al) && givenNamesAgree(...names))) return null;
+  if (!bName && !(pluralSurname && aName && COLLIDING_NAME_FORMS.has(bl))) return null;
+  // „Marka” jako imię tylko poza nazwą z patronem („im. Jana Pawła i Marka …”)
+  if ((!aName || !bName) && patronBefore(src, start)) return null;
+  // święci przed wyliczeniem („św. Piotra i Pawła Apostołów”, „pw. Świętych Piotra i Pawła”)
+  if (saintsBefore(src, start, 0)) return null;
+  // Drugie imię pierwszej osoby w tym samym przypadku co druga osoba („Barbarze Annie i Zbigniewowi
+  // Pawlakom”, „Piotrowi Janowi i Annie Nowak”): człon tego samego wyliczenia. Nie po patronie
+  // („im. Jana Pawła i …”, „ul. …”): tam zostaje dotychczasowy podział.
+  const prevAgrees = !!prevName && givenNamesAgree(prevName.word, ...names) && !patronBefore(src, prevName.at);
+  if (!pluralSurname && ((isFirstNameLike(c) && !surnameBase(c)) || !POLISH_FIRST_NAMES.has(al) || isFirstNameGenitive(al))) {
+    if (prevName) {
+      // Przy imieniu przed parą to dwie osoby: trzeci wyraz jest drugim imieniem drugiej („córka Piotra
+      // Pawła i Anny Marii") albo pierwszy człon nazwiskiem poprzedniej („Piotra Pawła i Annę Nowak").
+      // Przy formach w jednym przypadku i nazwisku za drugą osobą pierwsza para też jest osobą, ale
+      // z własnym kluczem: nazwisko w liczbie pojedynczej nie jest wspólne.
+      if (!prevAgrees || (isFirstNameLike(c) && !surnameBase(c))) return null;
+      ctx.bump('IMIE');
+      return { from: prevName.at, to, text: `${ctx.personMask(a)}${mid}${ctx.personMask(c)}` };
+    }
+  }
+  ctx.bump('IMIE');
+  // wspólne nazwisko to ten sam klucz osoby; spójnik i odstępy zostają z tekstu
+  const mask = ctx.personMask(c);
+  // imię przed parą w innym przypadku zostaje do domknięcia przy masce (finalizePersons)
+  if (!pluralSurname || (prevName && !prevAgrees)) return { from: offset, to, text: `${mask}${mid}${mask}` };
+  // Wcześniejsze człony wyliczenia przed wspólnym nazwiskiem („Annę, Piotra i Marka Kowalskich”):
+  // pojedyncze imiona w tym samym przypadku, oddzielone przecinkiem.
+  let from = start;
+  let head = '';
+  // święci na początku całego wyliczenia („pw. Świętych Wojciecha, Stanisława, Piotra i Pawła …”)
+  if (saintsBeforeList(src, from, floor)) return { from, to, text: `${mask}${mid}${mask}` };
+  for (let i = 0; i < 3; i++) {
+    const item = capWordBefore(src, from, floor, RE_CAP_BEFORE_COMMA);
+    if (!item || !givenNamesAgree(item.word, ...names)) break;
+    // człon z dwóch imion („Annę Marię, Piotra i …”): oba w tym samym przypadku
+    const pre = capWordBefore(src, item.at, floor, RE_CAP_BEFORE_SPACE);
+    const twoNames = !!pre && isFirstNameLike(pre.word);
+    if (pre && twoNames && !givenNamesAgree(pre.word, ...names)) break;
+    const at = pre && twoNames ? pre.at : item.at;
+    if (patronBefore(src, at)) break;
+    // Człon w mianowniku tuż za wyrazem z wielkiej litery, który nie jest imieniem („Hotel Wiktoria,”,
+    // „Pensjonat Róża,”): część wielowyrazowej nazwy, nie osobny człon wyliczenia. Formy zależne
+    // („Zaprosili Annę, …”) uzgodnienie przypadka odróżnia od nazwy same.
+    const lead = capWordBefore(src, at, floor, RE_CAP_BEFORE_SPACE);
+    if (lead && !isFirstNameLike(lead.word) && givenNamesAgreeIn('mian', item.word, ...names)) break;
+    // Nazwa placówki przed imieniem w każdym przypadku („Fundacji Wiktorii, Anny i …”, „Hospicjum Anny,”).
+    if (lead && RE_INSTITUTION_WORD.test(lead.word)) break;
+    head = `${mask}${src.slice(item.at + item.word.length, from)}${head}`;
+    from = at;
+  }
+  return { from, to, text: `${head}${mask}${mid}${mask}` };
 }
 /**
  * Maska wyrazów od `from` do `to` w podziale ciągu z separatorami; tekst przed i za nimi zostaje
@@ -576,6 +834,43 @@ function cannotBeTwoGivenNames(f: string, g: string): boolean {
   }
   return false;
 }
+/**
+ * Czy osoba z pary „imię w przypadku zależnym + nazwisko-homograf imienia” występuje w piśmie jako
+ * osoba: nazwisko już zakryte albo to samo imię (w innej formie) obok tego nazwiska w innym miejscu
+ * pisma, także dalej, wersalikami i w szyku odwróconym („Anna Paweł”, „Wniosek Ewy Marek”, „MAREK Ewa”,
+ * „PAWEŁ, Anna”), albo inicjał tego imienia przed nazwiskiem („A. Paweł”). Szuka w oryginalnym
+ * wejściu, bo osobę z pola formularza („Imię i nazwisko: Anna Paweł”) wcześniejszy przebieg już zakrył.
+ * Bieżące wystąpienie pary (ta sama forma imienia `f`) nie jest dowodem.
+ */
+function pairNamedElsewhere(ctx: RedactCtx, f: string, surname: string): boolean {
+  if (ctx.maskedSurnames.has(normalizeSurnameKey(surname))) return true;
+  const lf = new Set(firstNameLemmas(f));
+  if (!lf.size) return false;
+  // nazwisko bez względu na wielkość liter, a imię obok z wielkiej litery (także wersalikami)
+  const g = [...surname]
+    .map((ch: string) => {
+      const lo = ch.toLowerCase();
+      const up = ch.toUpperCase();
+      const e = (c: string): string => c.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
+      return lo === up ? e(ch) : `[${e(lo)}${e(up)}]`;
+    })
+    .join('');
+  const re = new RegExp(
+    `(?<![\\p{L}.])(?:(\\p{Lu}\\p{L}+)[ \\t]+${g}|${g}[ \\t]*,?[ \\t]+(\\p{Lu}\\p{L}+)|(\\p{Lu})\\.[ \\t]*${g})(?!\\p{L})`,
+    'gu',
+  );
+  const initials = new Set([...lf].map((l: string) => l.charAt(0)));
+  for (const mm of ctx.raw.matchAll(re)) {
+    if (mm[3]) {
+      if (initials.has(mm[3].toLowerCase())) return true;
+      continue;
+    }
+    const w = (mm[1] ?? mm[2]).toLowerCase();
+    if (w === f) continue;
+    if (isFirstNameLike(w) && firstNameLemmas(w).some((l: string) => lf.has(l))) return true;
+  }
+  return false;
+}
 function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, words: string[], parts: string[], start: number, k: number, at: number): string | null {
   const f = words[start].toLowerCase();
   const g = words[k - 1].toLowerCase();
@@ -600,7 +895,24 @@ function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, wor
   const obliqueHomo = obliqueF && EXTRA_NAME_FORMS.has(g) && /(?:owi|em|le)$/.test(g) && isFirstNameLike(g);
   // Żeńskie imię w przypadku zależnym i męskie imię w mianowniku („z Anną Marek i Tomaszem Pawłem"):
   // żeńskie nazwisko-homograf się nie odmienia. Tylko w wyliczeniu osób albo z kotwicą, bo „Z Anną
-  // Marek pojechał" to dwie osoby bez nazwisk.
+  // Marek pojechał" to dwie osoby bez nazwisk. Wyliczenie uzgadnia przypadek: imię w mianowniku za
+  // spójnikiem („Annie Paweł i Ola kupili”) pokazuje, że wyliczeniem są „Paweł i Ola”, a imię
+  // w przypadku zależnym należy do innej części zdania.
+  // Dowodem jest dopiero czasownik w liczbie mnogiej tuż za tym imieniem („… i Ola kupili”, „… i Jan
+  // mieszkają”): uzgodnienie liczby wiąże oba imiona w mianowniku w jeden podmiot. Bez niego („i Ola
+  // Nowak”, „i Kasia też była”, „i Ola, PESEL …”) mianownik bywa zwykłą niedbałością pisma.
+  const enumNext = /^[ \t]+(?:i|oraz)[ \t]+(\p{Lu}\p{L}*)(?:[ \t]+(\p{Ll}+))?/u.exec(ctx.text.slice(offset + m.length, offset + m.length + 60));
+  const enumNextFirst = enumNext?.[1]?.toLowerCase();
+  const enumNextNom =
+    !!enumNextFirst &&
+    ((POLISH_FIRST_NAMES.has(enumNextFirst) && !isFirstNameGenitive(enumNextFirst)) || isDiminutiveName(enumNextFirst)) &&
+    !!enumNext?.[2] &&
+    // męskie imię w podmiocie wymaga formy męskoosobowej („Paweł i Ola kupili”); „Marek i Kasia przyszły”
+    // nie uzgadnia rodzaju, więc „Marek” jest tam nazwiskiem kobiety
+    (/a$/.test(g) ? /(?:li|ły|ją)(?:śmy|ście)?$/ : /(?:li|ją)(?:śmy|ście)?$/).test(enumNext[2]) &&
+    // „z Anną Marek i Olą…”: imię po przyimku to część wyrażenia przyimkowego, nie osobny podmiot
+    prevTok !== 'z' &&
+    prevTok !== 'ze';
   const femOblNom =
     obliqueF &&
     /(?:ą|ę|ie)$/.test(f) &&
@@ -608,7 +920,8 @@ function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, wor
     !isFirstNameGenitive(g) &&
     !/a$/.test(g) &&
     !NOUN_LIKE_FIRST_NAMES.has(g) &&
-    (anchored || /^[ \t]+(?:i|oraz)[ \t]+\p{Lu}/u.test(ctx.text.slice(offset + m.length, offset + m.length + 12)));
+    // nazwisko osoby rozpoznanej już w piśmie („Anna Paweł … Annie Paweł i Ola”) wygrywa z niezgodnością
+    (anchored || (!!enumNextFirst && (!enumNextNom || pairNamedElsewhere(ctx, f, words[k - 1]))));
   const genSurname =
     (nomF || obliqueF || (genF && (anchored || roleGen || genFree))) && isMaleFirstNameGenitive(g) && !POLISH_FIRST_NAMES.has(g);
   const romanAfter = /^[ \t]+[IVX]{1,4}(?!\p{L})/u.test(ctx.text.slice(offset + m.length, offset + m.length + 8));
@@ -783,6 +1096,70 @@ function maskNicknamePairs(ctx: RedactCtx): void {
 // głowy: żeński po ziemi i krainie, męski po powiecie i regionie.
 const REGION_HEADS_OBLIQUE = new Set<string>('ziemi ziemię ziemią krainy krainie krainę powiatu powiecie powiatem regionu regionie regionem'.split(' '));
 const RE_REGION_ADJ_OBLIQUE = /(?:sk|ck|dzk)(?:iej|ą|iego|im|iemu)$/u;
+// Przymiotnik na -ski w przypadku zależnym (grupa 1 to końcówka przypadka).
+const RE_ADJ_OBLIQUE = /(?:sk|ck|dzk)(iego|iej|iemu|imi|im|ich|ą)$/u;
+// Końcówki rzeczownika uzgodnionego w przypadku z końcówką przymiotnika: „-skiej Służby/Galerii/Komisji/
+// Radzie”, „-skiego Sądu/Okręgu”, „-skiemu Sądowi”, „-skim Sądem/Sądzie”, „-ską Galerię/Galerią”,
+// „-skich Zakładów/Zakładach”, „-skimi Zakładami”.
+const OBLIQUE_NOUN_ENDINGS: Record<string, RegExp> = {
+  iej: /[yie]$/u,
+  iego: /[au]$/u,
+  iemu: /(?:owi|u)$/u,
+  im: /(?:em|e|u|om)$/u,
+  ich: /(?:ów|ach|[iy])$/u,
+  imi: /(?:ami|mi)$/u,
+  ą: /[ęą]$/u,
+};
+// Rzeczownik osobowy przed nazwiskiem w dowolnym przypadku: pokrewieństwo i bliska osoba
+// („Teściową Sosnowską”, „Sąsiadką”), z innych przebiegów.
+const RE_KIN_OR_SOCIAL_WORD = new RegExp(`^(?:${KIN_SRC}|${SOCIAL_SRC})$`, 'u');
+const PERSON_NOUN_STEMS = [...ROLE_WORDS, ...TITLE_WORDS, ...PARTY_ROLE_WORDS, ...NOUN_NAME_LEADERS]
+  .filter((w) => w.length >= 4)
+  .map((w) => w.slice(0, Math.max(4, w.length - 2)));
+/** Czy wyraz to rzeczownik osobowy (rola, tytuł, strona, pokrewieństwo) w dowolnym przypadku? */
+function personNoun(w: string): boolean {
+  const wl = w.toLowerCase();
+  if (TITLE_WORDS.has(wl) || ROLE_WORDS.has(wl) || PARTY_ROLE_WORDS.has(wl) || RE_KIN_OR_SOCIAL_WORD.test(w)) return true;
+  return PERSON_NOUN_STEMS.some((s) => wl.startsWith(s));
+}
+/** Czy rzeczownik zgadza się w przypadku z końcówką przymiotnika na -ski? Imię, nazwisko i rzeczownik
+ *  osobowy nie są członem nazwy. */
+function obliqueNameNoun(noun: string, ending: string): boolean {
+  const nl = noun.toLowerCase();
+  if (!OBLIQUE_NOUN_ENDINGS[ending].test(nl)) return false;
+  if (isFirstNameLike(nl) || isFirstNameGenitive(nl) || surnameBase(nl) || HOMOGRAPH_SURNAMES.has(nl) || looksLikeSurname(nl)) return false;
+  return !personNoun(noun);
+}
+// Wyraz z wielkiej litery tuż za przymiotnikiem (jedna spacja albo tabulator, bez końca wiersza).
+const RE_NEXT_CAP_AFTER_ADJ = new RegExp(`^[ \\t](${CAP_WORD})(?![${NM_BOUND}])`, 'u');
+// Środek zdania przed głową: poprzedni wyraz kończy się małą literą (przyimek, czasownik).
+const RE_MID_SENTENCE_BEFORE = /\p{Ll}[ \t]+$/u;
+/**
+ * Czy przymiotnik na -ski w przypadku zależnym to człon nazwy własnej, a nie nazwisko? Tylko przymiotnik
+ * spoza słownika nazwisk i nazwisk już zamaskowanych w piśmie. (a) Za nim stoi wyraz z wielkiej litery
+ * uzgodniony w przypadku („Zespół Kuratorskiej Służby Sądowej”, „Sądu Okręgowego”), który nie jest
+ * imieniem ani nazwiskiem. (b) Przed nim w środku zdania stoi uzgodniona głowa z wielkiej litery,
+ * która nie jest imieniem ani rzeczownikiem osobowym („w Galerii Jurajskiej”). Głowa na początku
+ * zdania („Sąsiadki Nowickiej nie było”) i wersaliki nie wystarczają.
+ */
+function obliqueAdjectiveInName(ctx: RedactCtx, t: string, offset: number, m: string, w1: string, w2: string): boolean {
+  const w2l = w2.toLowerCase();
+  const adj = RE_ADJ_OBLIQUE.exec(w2l);
+  if (!adj || surnameBase(w2l) || HOMOGRAPH_SURNAMES.has(w2l) || ctx.maskedSurnames.has(normalizeSurnameKey(w2))) return false;
+  const ending = adj[1];
+  const after = t.slice(offset + m.length, offset + m.length + 60);
+  const nextM = RE_NEXT_CAP_AFTER_ADJ.exec(after);
+  const midSentence = !/^\p{Lu}+$/u.test(w1) && RE_MID_SENTENCE_BEFORE.test(t.slice(Math.max(0, offset - 30), offset));
+  // (a) Wyraz uzgodniony za przymiotnikiem wystarcza, gdy nazwa ciągnie się dalej wyrazem z wielkiej
+  // litery („Kuratorskiej Służby Sądowej”) albo głowa stoi w środku zdania; po czasowniku na początku
+  // zdania („Wezwano Sosnowską Pocztą do …”) nie.
+  // Zwrot, pokrewieństwo albo imię przed przymiotnikiem („Pani Sosnowskiej”, „Ciotki Sosnowskiej”,
+  // „Marii Sosnowskiej”) wskazują osobę; funkcja („Dyrektor Lipskiego Szpitala”) nie.
+  const w1l = w1.toLowerCase();
+  if (TITLE_WORDS.has(w1l) || /^(?:pan(?:a|u|em|ie|i|ią)?|państw(?:o|a|u|em))$/u.test(w1l) || RE_KIN_OR_SOCIAL_WORD.test(w1) || isFirstNameLike(w1l) || isFirstNameGenitive(w1l)) return false;
+  if (nextM && obliqueNameNoun(nextM[1], ending) && (midSentence || RE_NEXT_CAP_AFTER_ADJ.test(after.slice(nextM[0].length)))) return true;
+  return midSentence && obliqueNameNoun(w1, ending);
+}
 // Para „Wyraz Nazwisko" z nazwiskiem rozpoznanym po końcówce (-ski/-cki/-icz/-czyk) spoza słownika.
 function maskSuffixSurnamePairs(ctx: RedactCtx): void {
   ctx.text = ctx.text.replace(RE_PAIR, (m, w1: string, w2: string, offset: number, t: string) => {
@@ -820,6 +1197,8 @@ function maskSuffixSurnamePairs(ctx: RedactCtx): void {
       // osoby rozpoznanej już w piśmie wygrywa z patronem mostu (patrz afterNonPersonContext).
       const knownOnBridge = w1l === 'moście' && ctx.maskedSurnames.has(normalizeSurnameKey(w2));
       if ((EPONYM_HEADS.has(w1l) && (eponymFits(w1l, w2) || w2s !== w2)) || (w1l === 'moście' && !knownOnBridge)) return m;
+      // przymiotnik w nazwie własnej („Zespół Kuratorskiej Służby Sądowej”, „w Galerii Jurajskiej”)
+      if (w2s === w2 && obliqueAdjectiveInName(ctx, t, offset, m, w1, w2)) return m;
       ctx.bump('IMIE');
       return `${kept}${ctx.personMask(w2)}`;
     }
@@ -868,6 +1247,24 @@ function nominativeSurnamePairMask(ctx: RedactCtx, m: string, w1: string, w2: st
   ctx.bump('IMIE');
   return pairCellMask(m, w2, ctx.personMask(w2)); // rzadkie imię i nazwisko w mianowniku: oba
 }
+/**
+ * Pozycja „Nazwisko Imię” na liście osób za etykietą listy („Uczestnicy postępowania: Szczepaniuk Jan,
+ * Wilk Anna”, „Strony: Kot Jan i Wróbel Anna”). Sama etykieta i imię nie wystarczają: „Hotel Krystyna”,
+ * „Kawiarnia Maria”, „Radny Jan” to nazwa podmiotu albo rola. Pozytywny sygnał to nazwisko ze słownika
+ * albo z homografów („Kot”, „Wilk”) albo końcówka nazwiska wschodniego „-uk” („Szczepaniuk”, „Kowalczuk”).
+ * Pierwszy wyraz nie może być imieniem, tytułem, zawodem, rolą, nazwą podmiotu ani miejscowością.
+ */
+function reversedListItem(t: string, offset: number, m: string, w1: string, w2: string): boolean {
+  const w1l = w1.toLowerCase();
+  const w2l = w2.toLowerCase();
+  if (!POLISH_FIRST_NAMES.has(w2l) || isFirstNameGenitive(w2l) || isFirstNameLike(w1)) return false;
+  // zawód albo funkcja przed imieniem („Sporządził: Technik Jan⏎Wiśniewski”) to nie nazwisko
+  if (RE_FUNCTION_WORD_START.test(w1) || ORG_HEAD_WORDS.has(w1l) || POLISH_CITIES.has(w1l) || LIST_HEAD_NOT_SURNAME.has(w1l) || FORM_LABEL_WORDS.has(w1l) || isGeoAdjective(w1l)) return false;
+  if (!isConfirmedSurname(w1) && !RE_UK_SURNAME.test(w1l)) return false;
+  return personListItemAt(t, offset, offset + m.length);
+}
+// Nazwisko z końcówką „-uk”, „-iuk”, „-czuk” (co najmniej 6 liter): rzeczowniki pospolite na „-uk” są krótkie („druk”, „łuk”).
+const RE_UK_SURNAME = /^\p{Ll}{4,}uk$/u;
 // Odwrócona kolejność „Nazwisko Imię", częsta w nagłówkach e-maili.
 function maskReversedPairs(ctx: RedactCtx): void {
   let lineStarts: number[] | undefined;
@@ -883,7 +1280,8 @@ function maskReversedPairs(ctx: RedactCtx): void {
       !looksLikeSurname(w1) &&
       !inMailHeaderLine(t, offset, (lineStarts ??= lineStartsOf(t))) &&
       !stoplistedSurnameAnchored(t, offset, m, w1, w2) &&
-      !reversedHomographAnchored(t, offset, w1l, w2.toLowerCase())
+      !reversedHomographAnchored(t, offset, w1l, w2.toLowerCase()) &&
+      !reversedListItem(t, offset, m, w1, w2)
     )
       return m;
     ctx.bump('IMIE');

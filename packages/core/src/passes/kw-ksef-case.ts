@@ -1,6 +1,6 @@
 // Przebiegi numeru KSeF, numeru księgi wieczystej i znaku sprawy. Biegną przed NIP-em
 // i krótszymi detektorami, żeby maskować całe numery, a nie ich fragmenty.
-import { PL_LO, PL_UP } from '../charset.js';
+import { PERSON_MASK_SRC, PL_LO, PL_UP } from '../charset.js';
 import type { RedactCtx } from '../context.js';
 import { isFirstNameLike } from '../dict/names.js';
 import { isValidKw, isValidNip } from '../validators.js';
@@ -100,7 +100,7 @@ const RE_KW_ANCHOR_G = new RegExp(RE_KW_ANCHOR.source, 'gu');
 const ZNAK_LABEL = String.raw`znak sprawy|znak pisma|nasz znak|wasz znak|sygn\.?[ \t]*akt|sygnatura akt|sygn\.|znak(?=[ \t]*:)`;
 /** Numer KW wklejony w znak sprawy („Znak sprawy: GN.KR1P/…/4") zostawiamy passZnakSprawy, który
  *  maskuje cały znak; sam numer odsłoniłby symbol komórki. */
-const RE_KW_ZNAK_BEFORE = new RegExp(String.raw`(?:${ZNAK_LABEL})[ \t]*:?[ \t]*(?:[\p{L}\d]+[.-])*$`, 'iu');
+const RE_KW_ZNAK_BEFORE = new RegExp(String.raw`(?:${ZNAK_LABEL})[ \t]*(?::[ \t]*)?(?:[\p{L}\d]+[.-])*$`, 'iu');
 
 /** Opcjonalne „nr"/„numer" przed etykietą KW w wierszu albo komórce. */
 const KW_NR_PREFIX = String.raw`(?:(?:[Nn]r|NR|[Nn]umer|NUMER)\.?[ \t]*)?`;
@@ -179,7 +179,7 @@ function kwColumnAnchored(text: string, offset: number): boolean {
  *  maskuje. „umowy", „zamówienia" i „zlecenia" liczą się tylko po „nr", bo „Przedmiot umowy:
  *  KR1P/…" w akcie notarialnym to nadal księga. */
 const RE_KW_OTHER_LABEL =
-  /(?<!\p{L})(?:(?:faktur\p{L}*|FV|f-ry|rachun\p{L}*|seryjn\p{L}*|fabr\.|s\/n|SN|próbk\p{L}*|ref\.?|ewidencyjn\p{L}*(?:[ \t]+pracownik\p{L}*)?|parti\p{L}*|seri[aiąę]|przesył\p{L}*|paczk\p{L}*|katalogow\p{L}*|produkt\p{L}*|indeks\p{L}*|licznik\p{L}*)[ \t]*(?:(?:nr|numer)\.?[ \t]*)?|(?:nr|numer)\.?[ \t]*(?:umow\p{L}*|zamówie\p{L}*|zlece\p{L}*)[ \t]*)[:#]?[ \t]*$/iu;
+  /(?<!\p{L})(?:(?:faktur\p{L}*|FV|f-ry|rachun\p{L}*|seryjn\p{L}*|fabr\.|s\/n|SN|próbk\p{L}*|ref\.?|ewidencyjn\p{L}*(?:[ \t]+pracownik\p{L}*)?|parti\p{L}*|seri[aiąę]|przesył\p{L}*|paczk\p{L}*|katalogow\p{L}*|produkt\p{L}*|indeks\p{L}*|licznik\p{L}*)[ \t]*(?:(?:nr|numer)\.?[ \t]*)?|(?:nr|numer)\.?[ \t]*(?:umow\p{L}*|zamówie\p{L}*|zlece\p{L}*)[ \t]*)(?:[:#][ \t]*)?$/iu;
 
 /** Callback dla RE_KW_VALUE. Przy `inUrl` kotwicą jest tylko parametr numeru księgi tuż przed
  *  wartością. */
@@ -249,7 +249,7 @@ const RE_ZNAK_JRWA = new RegExp(
 const ZNAK_VALUE =
   `(?:[IVXLCDM]{1,4}[ \\t]+)?[${PL_UP}][A-Za-z${PL_LO}]{0,4}(?:/[${PL_UP}][A-Za-z${PL_LO}]{0,3})?[ \\t]+\\d+[ \\t]*/[ \\t]*\\d{2,4}` +
   `|[A-Za-z0-9${PL_UP}${PL_LO}]+(?:[.\\-/][A-Za-z0-9${PL_UP}${PL_LO}]+)+`;
-const RE_ZNAK_LABELED = new RegExp(`\\b(${ZNAK_LABEL})([ \\t]*:?[ \\t]*)(${ZNAK_VALUE})`, 'gi');
+const RE_ZNAK_LABELED = new RegExp(`\\b(${ZNAK_LABEL})([ \\t]*(?::[ \\t]*)?)(${ZNAK_VALUE})`, 'gi');
 
 /**
  * Repertoria sądów, których orzeczenia cytuje się jako linię orzeczniczą: NSA i WSA (OSK, FSK, GSK,
@@ -425,10 +425,19 @@ const RE_OWN_CASE = new RegExp(
 /** „w sprawie Jana Kowalskiego”, „skarga Janiny Pawlak”: nazwa własna po „w sprawie” i „skarga”. */
 const RE_CASE_OF_NAME =
   /(?<!\p{L})(?:[Ww] sprawie|[Ss]karg\p{L}*)[ \t]+(?:\p{Lu}\p{Ll}|[Pp]an|[Ss]tron|[Ww]nios|[Ss]karżąc)/u;
+// Maska osoby z wcześniejszej redakcji („Pana [IMIĘ I NAZWISKO]”) stoi tam, gdzie pierwszy przebieg
+// widział nazwisko, więc zwrot przed nią to „Pan Kozieł”, a nie zwrot do adresata. Bez tego ponowny
+// przebieg na wyniku zakrywał sygnaturę cytowanego orzeczenia, którą pierwszy zostawił (idempotencja).
 /** Zwrot do adresata: „pan”, „pani”, „państwo” bez nazwiska po nim („informuję Panią”, „Szanowna Pani,”). */
-const RE_ADDRESSEE = /(?<!\p{L})(?:[Pp]an(?:a|i|ie|u|em|ią|owie)?|[Pp]aństw\p{L}*|[Ss]zanown\p{L}*)(?!\p{L})(?![ \t]+\p{Lu})/u;
+const RE_ADDRESSEE = new RegExp(
+  String.raw`(?<!\p{L})(?:[Pp]an(?:a|i|ie|u|em|ią|owie)?|[Pp]aństw\p{L}*|[Ss]zanown\p{L}*)(?!\p{L})(?![ \t]+(?:\p{Lu}|${PERSON_MASK_SRC}))`,
+  'u',
+);
 /** „Pan Kozieł”, „Pani Ewy Wróbel”: osoba nazwana z grzecznościowym zwrotem. */
-const RE_PAN_NAME = /(?<!\p{L})[Pp]an(?:a|i|ie|u|em|ią)?[ \t]+\p{Lu}\p{Ll}/u;
+const RE_PAN_NAME = new RegExp(
+  String.raw`(?<!\p{L})[Pp]an(?:a|i|ie|u|em|ią)?[ \t]+(?:\p{Lu}\p{Ll}|${PERSON_MASK_SRC})`,
+  'u',
+);
 /** Słowa wiążące zdanie obok z orzeczeniem albo sprawą sądową („Wyrok zapadł…”, „złożyła skargę”). */
 const RE_CASE_LINK =
   /(?<!\p{L})(?:wyrok|wyrocz|spraw|skarg|sąd|sądz|orzecz|postanowi|uchwał|apelac|kasac|odwoła|wnios|powództw|pozew|pozwu|pozwem)/iu;

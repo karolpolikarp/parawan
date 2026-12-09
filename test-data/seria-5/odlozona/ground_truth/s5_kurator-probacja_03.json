@@ -1,0 +1,453 @@
+{
+  "id": "s5_kurator-probacja_03",
+  "template": "kurator-probacja",
+  "title": "Wywiad środowiskowy kuratora przed warunkowym przedterminowym zwolnieniem (tabela domowników)",
+  "seed": null,
+  "traps": [
+    "tabela domowników z chorobą i pieczą zastępczą w kolumnie uwag",
+    "to samo nazwisko u pięciu osób, imię zdrobniałe (Zbyszek)",
+    "nazwisko będące zwykłym słowem (Wilk)",
+    "wyznanie i członkostwo w związku zawodowym osób z rodziny",
+    "Niebieska Karta i ograniczenie władzy rodzicielskiej opisane zwykłymi słowami",
+    "nazwa zakładu karnego jako miejsce pobytu",
+    "nazwa instytucji prawnej warunkowego przedterminowego zwolnienia",
+    "firma ze zwykłym nazwiskiem w nazwie i sieć sklepów jako pracodawca",
+    "przepisy kkw i kk w wnioskach"
+  ],
+  "entities": [
+    {
+      "text": "Zespół Kuratorskiej Służby Sądowej nr 2 przy Sądzie Rejonowym w Tomaszowie Mazowieckim",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Słowackiego 17",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "97-200",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Tomaszów Mazowiecki",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "44 724 31 50",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sąd Okręgowy w Piotrkowie Trybunalskim",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "IV Wydział Penitencjarny i Nadzoru nad Wykonywaniem Orzeczeń Karnych",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "IV Kow 1873/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "warunkowe przedterminowe zwolnienie",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "nazwa instytucji prawnej w tytule",
+      "count": 1
+    },
+    {
+      "text": "Zbigniew Ratajczak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "skazany",
+      "count": 1
+    },
+    {
+      "text": "05.10.1972",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "72100533113",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zakład Karny w Sieradzu",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "miejsce osadzenia ujawnia karalność",
+      "count": 1
+    },
+    {
+      "text": "4 lata pozbawienia wolności",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wymiar kary",
+      "count": 1
+    },
+    {
+      "text": "rozbój",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyn, za który skazano",
+      "count": 1
+    },
+    {
+      "text": "art. 280 § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kwalifikacja czynu skazanego",
+      "count": 1
+    },
+    {
+      "text": "ul. Spacerowa 3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "97-217",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lubochnia",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresu rodziny",
+      "count": 1
+    },
+    {
+      "text": "Grażyna Ratajczak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "żona, w tabeli",
+      "count": 1
+    },
+    {
+      "text": "1979",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "rok urodzenia żony w tabeli",
+      "count": 1
+    },
+    {
+      "text": "Patryk Ratajczak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "syn, w tabeli",
+      "count": 1
+    },
+    {
+      "text": "2005",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "rok urodzenia syna w tabeli",
+      "count": 1
+    },
+    {
+      "text": "Wiktoria Ratajczak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka, w tabeli bez spacji przed kreską",
+      "count": 1
+    },
+    {
+      "text": "Biedronce",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "pracodawca żony",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca typu 2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "w tabeli",
+      "count": 1
+    },
+    {
+      "text": "na insulinie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "w tabeli",
+      "count": 1
+    },
+    {
+      "text": "2014",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "rok urodzenia córki w tabeli",
+      "count": 1
+    },
+    {
+      "text": "w rodzinie zastępczej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza, w tabeli",
+      "count": 1
+    },
+    {
+      "text": "79022603360",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL żony",
+      "count": 1
+    },
+    {
+      "text": "601 774 239",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon żony",
+      "count": 1
+    },
+    {
+      "text": "zacznie pić",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nawrót picia skazanego w cytacie żony",
+      "count": 1
+    },
+    {
+      "text": "nadużywał alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "założyła rodzinie Niebieską Kartę",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura wobec rodziny",
+      "count": 1
+    },
+    {
+      "text": "trafiła do rodziny zastępczej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza",
+      "count": 1
+    },
+    {
+      "text": "Kamili Szewczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "siostra żony, rodzina zastępcza",
+      "count": 1
+    },
+    {
+      "text": "Rokicinach",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość rodziny zastępczej",
+      "count": 1
+    },
+    {
+      "text": "w szpitalu psychiatrycznym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pobyt żony",
+      "count": 1
+    },
+    {
+      "text": "ciężki epizod depresji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ograniczył obojgu rodzicom władzę rodzicielską",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "postępowanie rodzinne",
+      "count": 1
+    },
+    {
+      "text": "III Wydziale Rodzinnym i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III Nsm 211/24",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Henryk Wilk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sąsiad; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "ul. Spacerowa 5",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres sąsiada",
+      "count": 1
+    },
+    {
+      "text": "Zbyszek",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia skazanego w cytacie",
+      "count": 1
+    },
+    {
+      "text": "pił na umór",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie",
+      "count": 1
+    },
+    {
+      "text": "należy do zboru Kościoła Zielonoświątkowego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie rodziny",
+      "count": 1
+    },
+    {
+      "text": "Auto-Serwis Majewski",
+      "type": "COMPANY",
+      "expect": "policy",
+      "note": "przyszły pracodawca",
+      "count": 1
+    },
+    {
+      "text": "Lubochni",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Leszek Ratajczak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "brat skazanego",
+      "count": 1
+    },
+    {
+      "text": "zakładach mięsnych w Tomaszowie",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przewodniczącym zakładowej organizacji NSZZ „Solidarność”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "członkostwo w związku zawodowym",
+      "count": 1
+    },
+    {
+      "text": "przeszedł zawał",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leki na serce",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "te na rozrzedzenie krwi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potoczny opis leku",
+      "count": 1
+    },
+    {
+      "text": "oddziale terapeutycznym dla osób uzależnionych od alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "terapia uzależnienia w ZK",
+      "count": 1
+    },
+    {
+      "text": "powrotu do picia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ryzyko nawrotu picia skazanego",
+      "count": 1
+    },
+    {
+      "text": "sama choruje",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "choroba żony bez nazwy choroby",
+      "count": 1
+    },
+    {
+      "text": "art. 159 kkw",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 72 § 1 kk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oskar Bielecki",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kurator społeczny w funkcji",
+      "count": 1
+    },
+    {
+      "text": "kurator społeczny",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

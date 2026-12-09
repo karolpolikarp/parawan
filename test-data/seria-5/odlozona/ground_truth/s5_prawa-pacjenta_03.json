@@ -1,0 +1,326 @@
+{
+  "id": "s5_prawa-pacjenta_03",
+  "template": "prawa-pacjenta",
+  "title": "Wniosek rodziny zastępczej o udostępnienie dokumentacji medycznej dziecka z adnotacjami szpitala",
+  "seed": null,
+  "traps": [
+    "formularz z polami i polami wyboru: zaznaczone opcje (mask/policy) obok niezaznaczonych (keep)",
+    "nazwisko i imię wersalikami w odwrotnej kolejności (NOWICKA OLIWIA, Kos Magdalena)",
+    "nazwisko Kos (ptak), też z inicjałem imienia",
+    "wspólny adres dziecka i wnioskodawczyni; wspólny kod pocztowy szpitala i pacjentki (bez encji)",
+    "piecza zastępcza i ograniczenie władzy rodzicielskiej w polu „stosunek do pacjenta”",
+    "nazwa zespołu orzekającego o niepełnosprawności i poradni psychologiczno-pedagogicznej jako instytucje",
+    "statystyka wniosków z frazą „rodziny zastępcze” do zachowania",
+    "przepisy ustawy o prawach pacjenta"
+  ],
+  "entities": [
+    {
+      "text": "SPZOZ Szpital Powiatowy w Zgierzu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Parzęczewska 35",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zgierz",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba szpitala i miejscowość pacjentki",
+      "count": 3
+    },
+    {
+      "text": "Dział Dokumentacji Medycznej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "42 714 45 61",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dokumentacja@szpital-zgierz.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 26 i art. 27 ustawy z dnia 6 listopada 2008 r. o prawach pacjenta i Rzeczniku Praw Pacjenta",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "NOWICKA OLIWIA",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "wersaliki, nazwisko przed imieniem",
+      "count": 1
+    },
+    {
+      "text": "14283030489",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL dziecka",
+      "count": 1
+    },
+    {
+      "text": "30.08.2014",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Polna 3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "wspólny adres dziecka i rodziny zastępczej",
+      "count": 2
+    },
+    {
+      "text": "Szczawin",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "wieś w adresie",
+      "count": 2
+    },
+    {
+      "text": "Kos Magdalena",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko przed imieniem; zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "84061241743",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "CBW360392",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "693 027 514",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "magda.kos.rz@example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rodzina zastępcza zawodowa",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza",
+      "count": 1
+    },
+    {
+      "text": "SR w Zgierzu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III Nsm 402/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sprawa opiekuńcza dziecka",
+      "count": 1
+    },
+    {
+      "text": "w pieczy zastępczej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "w postanowieniu i w uwadze rejestracji",
+      "count": 2
+    },
+    {
+      "text": "ograniczono władzę rodzicielską",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "władza rodzicielska matki",
+      "count": 1
+    },
+    {
+      "text": "Oddziale Pediatrycznym",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nazwa oddziału",
+      "count": 1
+    },
+    {
+      "text": "napady padaczkowe, pierwszy epizod",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Neurologicznej dla Dzieci",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "poradnia, pod której opieką jest dziecko",
+      "count": 1
+    },
+    {
+      "text": "wyniki EEG i rezonansu magnetycznego głowy",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "zaznaczony zakres dokumentacji",
+      "count": 1
+    },
+    {
+      "text": "dokumentacja z Izby Przyjęć",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "niezaznaczona opcja",
+      "count": 1
+    },
+    {
+      "text": "wgląd na miejscu",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "niezaznaczona opcja",
+      "count": 1
+    },
+    {
+      "text": "orzeczenie o niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "cel wniosku",
+      "count": 1
+    },
+    {
+      "text": "Powiatowym Zespole do Spraw Orzekania o Niepełnosprawności w Zgierzu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Psychologiczno-Pedagogicznej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oliwia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię w polu celu",
+      "count": 1
+    },
+    {
+      "text": "FASD",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "spektrum płodowych zaburzeń alkoholowych",
+      "count": 1
+    },
+    {
+      "text": "ADHD",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Depakine Chrono 300 mg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "zakaz kontaktu",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "środek sądowy wobec matki",
+      "count": 1
+    },
+    {
+      "text": "M. Kos",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inicjał imienia i nazwisko w podpisie",
+      "count": 2
+    },
+    {
+      "text": "DM/2026/1873",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer wniosku",
+      "count": 1
+    },
+    {
+      "text": "art. 28 ust. 2a ustawy",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Renata Pyka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "rejestratorka",
+      "count": 1
+    },
+    {
+      "text": "starszy rejestrator medyczny",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Joanna Nowicka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka biologiczna",
+      "count": 1
+    },
+    {
+      "text": "6 214 wniosków",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "312 złożonych przez opiekunów prawnych i rodziny zastępcze",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "statystyka, nie fakt o osobie",
+      "count": 1
+    }
+  ]
+}

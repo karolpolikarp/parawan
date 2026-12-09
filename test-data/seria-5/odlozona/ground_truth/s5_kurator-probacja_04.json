@@ -1,0 +1,333 @@
+{
+  "id": "s5_kurator-probacja_04",
+  "template": "kurator-probacja",
+  "title": "Notatka służbowa kuratora o przejęciu dozoru z informacją z KRK (tabela skazań)",
+  "seed": null,
+  "traps": [
+    "tabela skazań z KRK: kwalifikacja, opis czynu i kara w osobnych kolumnach",
+    "skróty sądów obok miejscowości urodzenia z tego samego powiatu",
+    "orientacja opisana zwykłym zdaniem (związek jednopłciowy)",
+    "symbol przyczyny niepełnosprawności (02-P) i lek bez dawki",
+    "imię urzędniczki w dopełniaczu (Pani Ireny)",
+    "statystyka zespołu z tymi samymi przepisami co w tabeli",
+    "nazwa Krajowego Rejestru Karnego",
+    "nazwisko-zwykłe słowo w innych pismach serii, tu e-mail z imieniem zdrobniałym"
+  ],
+  "entities": [
+    {
+      "text": "Tomaszów Mazowiecki",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Beata Ziółkowska",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kierownik zespołu, adresat w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Kierownik Zespołu Kuratorskiej Służby Sądowej nr 2",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jakub Malinowski",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "autor notatki",
+      "count": 2
+    },
+    {
+      "text": "kurator zawodowy",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Magdalena Żurek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "podopieczna",
+      "count": 2
+    },
+    {
+      "text": "SR w Skierniewicach",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "II K 902/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "21.06.1983",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Białej Rawskiej",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia",
+      "count": 1
+    },
+    {
+      "text": "83062109423",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "CAX818273",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Ogrodowa 22",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "97-221",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rokiciny",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresu podopiecznej",
+      "count": 1
+    },
+    {
+      "text": "788 040 216",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "madzia.zurek83@example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Krajowego Rejestru Karnego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SR w Rawie Mazowieckiej",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "II K 310/17",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "II K 1104/21",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 286 § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kwalifikacja czynu w tabeli skazań",
+      "count": 1
+    },
+    {
+      "text": "oszustwo",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyn, za który skazano",
+      "count": 1
+    },
+    {
+      "text": "1 rok pozbawienia wolności w zawieszeniu na 3 lata",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "kara",
+      "count": 1
+    },
+    {
+      "text": "art. 178a § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kwalifikacja czynu w tabeli skazań",
+      "count": 1
+    },
+    {
+      "text": "jazda w stanie nietrzeźwości",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyn, za który skazano",
+      "count": 1
+    },
+    {
+      "text": "0,9 promila",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "stężenie alkoholu",
+      "count": 1
+    },
+    {
+      "text": "grzywna 100 stawek",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "kara",
+      "count": 1
+    },
+    {
+      "text": "zakaz prowadzenia pojazdów na 3 lata",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "środek karny",
+      "count": 1
+    },
+    {
+      "text": "złamanie zakazu prowadzenia",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "czyn, za który skazano",
+      "count": 1
+    },
+    {
+      "text": "10 miesięcy pozbawienia wolności w zawieszeniu na 3 lata",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "kara",
+      "count": 1
+    },
+    {
+      "text": "nie uległ jeszcze zatarciu",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "stan skazania",
+      "count": 1
+    },
+    {
+      "text": "Problem z alkoholem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "od 2 lat nie pije",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "abstynencja podopiecznej, jak w kurator-probacja_05",
+      "count": 1
+    },
+    {
+      "text": "chodzi na mityngi AA",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "umiarkowanym stopniu niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "02-P",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny niepełnosprawności",
+      "count": 1
+    },
+    {
+      "text": "chorobę dwubiegunową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "węglan litu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "szpitalu w Kocierzewie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "szpital psychiatryczny, miejsce leczenia",
+      "count": 1
+    },
+    {
+      "text": "w związku jednopłciowym",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "orientacja seksualna",
+      "count": 1
+    },
+    {
+      "text": "Ewą Szulc",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "partnerka podopiecznej",
+      "count": 1
+    },
+    {
+      "text": "Ireny",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "imię kuratorki społecznej w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "art. 178a kk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "statystyka zespołu",
+      "count": 1
+    },
+    {
+      "text": "41 dozorów",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka zespołu",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+Przedszkole Miejskie nr 9 „Pod Kasztanem” w Gnieźnie
+ul. Paczkowskiego 4, 62-200 Gniezno
+tel. 61 426 18 90 | e-mail: pm9@przedszkola.gniezno.example.pl
+
+INDYWIDUALNY PLAN OPIEKI NAD DZIECKIEM Z CUKRZYCĄ TYPU 1
+rok szkolny 2026/2027, grupa „Biedronki” (4-latki)
+
+Plan uzgodniony z rodzicami na spotkaniu 4 września 2026 r., zgodnie z zaleceniami lekarza prowadzącego i wytycznymi Polskiego Towarzystwa Diabetologicznego. Zmiana planu wymaga pisemnej informacji od rodziców.
+
+## 1. Dane dziecka i rodziców
+
+| Pole | Dane |
+|---|---|
+| Dziecko | Adam Haddad |
+| Data urodzenia | 4 czerwca 2021 r. |
+| PESEL | 21460403196 |
+| Adres | os. Jagiellońskie 23/41, 62-200 Gniezno |
+| Matka | Agnieszka Haddad, tel. 604 551 270 |
+| Ojciec | Karim Haddad, tel. 731 088 462 (pracuje w Poznaniu, osiągalny po 15.00) |
+| Lekarz prowadzący | Poradnia Diabetologiczna Szpitala Klinicznego im. Karola Jonschera w Poznaniu |
+
+## 2. Informacje o chorobie
+
+- cukrzyca typu 1 rozpoznana w marcu 2025 r., dziecko po kwasicy ketonowej przy rozpoznaniu
+- leczenie: osobista pompa insulinowa (insulina aspart), system ciągłego monitorowania glikemii (sensor na ramieniu, odczyt w telefonie rodziców i w telefonie grupowym przedszkola)
+- celiakia (dieta bezglutenowa od 2025 r.)
+- Adaś nie zgłasza sam objawów niedocukrzenia, robi się marudny albo „śpiący”
+
+## 3. Postępowanie
+
+| Odczyt glikemii | Co robić | Kto |
+|---|---|---|
+| poniżej 70 mg/dl | podać 1 kartonik soku (100 ml), sprawdzić po 15 min, powiadomić matkę | nauczyciel w grupie |
+| poniżej 55 mg/dl lub dziecko nieprzytomne | glukagon donosowo 3 mg (Baqsimi), wezwać 112, ułożyć w pozycji bocznej | osoba przeszkolona, druga dzwoni |
+| 70–250 mg/dl | nic, normalna aktywność | – |
+| powyżej 250 mg/dl przez ponad godzinę | zadzwonić do matki, sprawdzić wkłucie pompy, podać wodę | osoba przeszkolona |
+
+Bolus do posiłków podaje pompa na podstawie wymienników węglowodanowych (WW) z jadłospisu. Intendentka przekazuje rano rozpiskę WW. Przy zajęciach rytmiki i wyjściach do parku dziecko je dodatkowo 1 WW przed wysiłkiem.
+
+## 4. Dieta
+
+Bez glutenu (celiakia) i bez wieprzowiny oraz żelatyny wieprzowej. Rodzina jest wyznania muzułmańskiego, w okresie ramadanu dziecko je normalnie (rodzice potwierdzają, że małe dzieci nie poszczą). Przy Wigilii przedszkolnej i jasełkach dziecko uczestniczy, rodzice prosili tylko o osobny talerz.
+
+## 5. Osoby przeszkolone (szkolenie z obsługi pompy i podania glukagonu przeprowadziła 2 września 2026 r. edukatorka diabetologiczna)
+
+| Imię i nazwisko | Funkcja | Telefon w pracy |
+|---|---|---|
+| Marta Lis | nauczycielka grupy „Biedronki” | 61 426 18 92 |
+| Dorota Wilk-Nowacka | nauczycielka grupy „Biedronki” (popołudnia) | 61 426 18 92 |
+| Krystyna Brzoza | pomoc nauczyciela | 61 426 18 92 |
+| Teresa Gołąbek | intendentka | 61 426 18 95 |
+
+W razie nieobecności obu nauczycielek przeszkolona osoba z innej grupy (lista w pokoju nauczycielskim).
+
+## 6. Uwagi
+
+Ogólna informacja dla wszystkich rodziców grupy (bez nazwiska dziecka): w grupie jest dziecko z chorobą przewlekłą, prosimy o niedawanie dzieciom słodyczy bez uzgodnienia z nauczycielką. W Polsce na cukrzycę typu 1 choruje kilkanaście tysięcy dzieci, a według danych NFZ liczba zachorowań rośnie z roku na rok.
+
+Podpisy:
+Dyrektor przedszkola: mgr Halina Kasprzak
+Rodzice: Agnieszka Haddad, Karim Haddad

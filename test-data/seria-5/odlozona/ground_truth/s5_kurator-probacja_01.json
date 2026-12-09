@@ -1,0 +1,355 @@
+{
+  "id": "s5_kurator-probacja_01",
+  "template": "kurator-probacja",
+  "title": "Wątek maili kuratora z poradnią terapii uzależnień o obowiązku terapii skazanego",
+  "seed": null,
+  "traps": [
+    "wątek maili z nagłówkami Od/Do/DW i adresami w nawiasach ostrych, stopki z danymi urzędu i poradni",
+    "imiona urzędników w zdrobnieniu i wołaczu (Kasiu, Kubo)",
+    "nazwisko terapeutki będące zwykłym słowem (Rosół)",
+    "potoczne opisy picia (lekko wczorajszy, trochę zapił, detoks, wszywka)",
+    "kod ICD-10 obok diagnozy",
+    "statystyka poradni z liczbą 112 i ten sam numer w adresie poradni",
+    "ogólna informacja, że poradnia nie robi wszywek, i nazwa ośrodka wojewódzkiego",
+    "przepis o obowiązku probacyjnym przy danych konkretnej osoby",
+    "imię z inicjałem nazwiska (Dawid F.)"
+  ],
+  "entities": [
+    {
+      "text": "Jakub Malinowski",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kurator zawodowy w funkcji",
+      "count": 3
+    },
+    {
+      "text": "j.malinowski@tomaszow-sr.example.pl",
+      "type": "EMAIL_INSTITUTION",
+      "expect": "policy",
+      "note": "imienny adres służbowy kuratora",
+      "count": 1
+    },
+    {
+      "text": "Poradnia Terapii Uzależnień „Krokus”",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "adresat i stopka",
+      "count": 2
+    },
+    {
+      "text": "rejestracja@krokus-tm.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "ogólny adres poradni",
+      "count": 1
+    },
+    {
+      "text": "Zespół Kuratorskiej Służby Sądowej nr 2",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "zksd2@tomaszow-sr.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "ogólny adres zespołu",
+      "count": 1
+    },
+    {
+      "text": "Dawid Furman",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "skazany, także w tematach maili",
+      "count": 5
+    },
+    {
+      "text": "II K 418/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy karnej",
+      "count": 2
+    },
+    {
+      "text": "Kasiu",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia terapeutki w wołaczu",
+      "count": 1
+    },
+    {
+      "text": "17.04.1991",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "91041704738",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ma w wyroku obowiązek",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ujawnia skazanie konkretnej osoby",
+      "count": 1
+    },
+    {
+      "text": "uzależnienia od alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "uzależnienie skazanego",
+      "count": 1
+    },
+    {
+      "text": "art. 72 § 1 pkt 6 kk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "podstawa obowiązku",
+      "count": 1
+    },
+    {
+      "text": "lekko wczorajszy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie: na kacu",
+      "count": 1
+    },
+    {
+      "text": "trochę zapił",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie: nawrót picia",
+      "count": 1
+    },
+    {
+      "text": "detoksie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie odwykowe",
+      "count": 1
+    },
+    {
+      "text": "szpitalu w Bełchatowie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "miejsce leczenia skazanego",
+      "count": 1
+    },
+    {
+      "text": "wszywkę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie: implant disulfiramu",
+      "count": 1
+    },
+    {
+      "text": "Esperal",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "512 604 381",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Polna 14 m. 3",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "97-225",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ujazd",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresu skazanego",
+      "count": 1
+    },
+    {
+      "text": "Oliwia Stępień",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "partnerka skazanego",
+      "count": 1
+    },
+    {
+      "text": "jest w ciąży",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ciąża partnerki",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy w Tomaszowie Mazowieckim",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Słowackiego 17",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "97-200",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "sądu i poradni",
+      "count": 2
+    },
+    {
+      "text": "Tomaszów Mazowiecki",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "44 724 31 50",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "607 311 820",
+      "type": "PHONE_INSTITUTION",
+      "expect": "policy",
+      "note": "komórka służbowa kuratora",
+      "count": 1
+    },
+    {
+      "text": "kurator zawodowy",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Katarzyna Rosół",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "terapeutka poradni, osoba spoza urzędu (jak terapeuci w seriach 2–5); nazwisko to zwykłe słowo",
+      "count": 2
+    },
+    {
+      "text": "k.rosol@krokus-tm.example.pl",
+      "type": "EMAIL",
+      "expect": "mask",
+      "note": "imienny adres terapeutki, osoby spoza urzędu",
+      "count": 1
+    },
+    {
+      "text": "Kubo",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "zdrobnienie imienia kuratora w wołaczu",
+      "count": 1
+    },
+    {
+      "text": "Dawid F.",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "imię i inicjał nazwiska",
+      "count": 1
+    },
+    {
+      "text": "zespół zależności alkoholowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "diagnoza",
+      "count": 1
+    },
+    {
+      "text": "F10.2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "epizodu depresyjnego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "skierowałam go do psychiatry",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "skierowanie skazanego do psychiatry, jak skierowania w innych pismach serii",
+      "count": 1
+    },
+    {
+      "text": "112 osób",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka poradni",
+      "count": 1
+    },
+    {
+      "text": "Wszywek nie robimy",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "ogólna informacja o ofercie poradni",
+      "count": 1
+    },
+    {
+      "text": "Wojewódzkim Ośrodku Terapii Uzależnień i Współuzależnienia w Łodzi",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "przykład placówki, nie miejsce leczenia osoby",
+      "count": 1
+    },
+    {
+      "text": "specjalistka psychoterapii uzależnień",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Zawadzka 112",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres poradni",
+      "count": 1
+    },
+    {
+      "text": "44 723 18 90",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon poradni",
+      "count": 1
+    },
+    {
+      "text": "JM",
+      "type": "PERSON_INITIALS",
+      "expect": "policy",
+      "note": "inicjały kuratora w podpisie maila, w funkcji",
+      "count": 1
+    }
+  ]
+}

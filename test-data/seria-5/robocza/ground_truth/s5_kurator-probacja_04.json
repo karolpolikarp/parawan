@@ -1,0 +1,592 @@
+{
+  "id": "s5_kurator-probacja_04",
+  "template": "kurator-probacja",
+  "title": "Polecenie do AI: eksport CSV dozorów kuratora do kontroli kierownika zespołu",
+  "seed": null,
+  "traps": [
+    "CSV ze średnikiem, nazwisko i imię w osobnych kolumnach (gołe nazwiska i gołe imiona)",
+    "PESEL osoby urodzonej w 2001 r. (miesiąc +20)",
+    "dane o zdrowiu i dane szczególne w wolnym polu uwag, pisane skrótowo i potocznie („pije dalej”, „bierze amfetaminę okazjonalnie”, „założona NK”)",
+    "kwalifikacja czynu w kolumnie „podstawa” obok tej samej ustawy w statystyce okręgu (art. 209 § 1 kk i art. 209 kk)",
+    "nazwa związku zawodowego w cudzysłowie jako fakt o osobie",
+    "ubezwłasnowolnienie osoby trzeciej (męża skazanej) w polu uwag",
+    "kierowniczka zespołu z nazwiskiem dwuczłonowym, którego druga część to zwykłe słowo (Krawczyk-Lis)",
+    "statystyka zespołu i okręgu jako zdania jawne"
+  ],
+  "entities": [
+    {
+      "text": "II ZKSS w Zielonej Górze",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "skrót nazwy zespołu kuratorskiej służby sądowej",
+      "count": 1
+    },
+    {
+      "text": "Dorota Krawczyk-Lis",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kierowniczka zespołu w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Kd 14/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "gołe nazwisko w kolumnie CSV; zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Wojciech",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "gołe imię w kolumnie CSV",
+      "count": 1
+    },
+    {
+      "text": "79011793616",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "17.01.1979",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "kolumna data_ur",
+      "count": 1
+    },
+    {
+      "text": "512 604 881",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 209 § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "niealimentacja, kwalifikacja czynu skazanego",
+      "count": 1
+    },
+    {
+      "text": "14 200 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "zaległość alimentacyjna",
+      "count": 1
+    },
+    {
+      "text": "Niemczech",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce pracy za granicą",
+      "count": 1
+    },
+    {
+      "text": "Kd 15/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zalewska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "gołe nazwisko",
+      "count": 1
+    },
+    {
+      "text": "Natalia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "gołe imię",
+      "count": 1
+    },
+    {
+      "text": "01241920722",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "urodzona w 2001 r., zero wiodące",
+      "count": 1
+    },
+    {
+      "text": "19.04.2001",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "698 330 147",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 279 § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kradzież z włamaniem, kwalifikacja czynu",
+      "count": 1
+    },
+    {
+      "text": "3 800 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "w ciąży",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ciąża",
+      "count": 1
+    },
+    {
+      "text": "padaczkę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lewetyracetam",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Kd 21/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pawlak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "gołe nazwisko",
+      "count": 1
+    },
+    {
+      "text": "Krzysztof",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "gołe imię",
+      "count": 1
+    },
+    {
+      "text": "93120315815",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "03.12.1993",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "791 205 664",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 157 § 2 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kwalifikacja czynu",
+      "count": 1
+    },
+    {
+      "text": "terapia uzależnień",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obowiązek probacyjny w kolumnie",
+      "count": 1
+    },
+    {
+      "text": "zakaz zbliżania się do pokrzywdzonego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "środek wobec skazanego w kolumnie obowiązków",
+      "count": 1
+    },
+    {
+      "text": "bierze amfetaminę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg, potocznie",
+      "count": 1
+    },
+    {
+      "text": "Monaru w Zielonej Górze",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "ośrodek leczenia uzależnień",
+      "count": 1
+    },
+    {
+      "text": "Kd 30/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Michalak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "gołe nazwisko",
+      "count": 1
+    },
+    {
+      "text": "Zbigniew",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "gołe imię",
+      "count": 1
+    },
+    {
+      "text": "76080834910",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "08.08.1976",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "600 712 093",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 178a § 4 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "jazda po alkoholu w recydywie",
+      "count": 1
+    },
+    {
+      "text": "abstynencja",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "obowiązek probacyjny dotyczący alkoholu, jak w kurator-probacja_01",
+      "count": 1
+    },
+    {
+      "text": "terapia odwykowa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obowiązek probacyjny",
+      "count": 1
+    },
+    {
+      "text": "pije dalej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg, potocznie",
+      "count": 1
+    },
+    {
+      "text": "izba wytrzeźwień",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pobyt w izbie wytrzeźwień",
+      "count": 1
+    },
+    {
+      "text": "terapii nie podjął",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kd 33/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wróblewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "gołe nazwisko",
+      "count": 1
+    },
+    {
+      "text": "Patryk",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "gołe imię",
+      "count": 1
+    },
+    {
+      "text": "89102556019",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "25.10.1989",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "533 818 420",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 190a § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "uporczywe nękanie, kwalifikacja czynu",
+      "count": 1
+    },
+    {
+      "text": "zakaz kontaktu z pokrzywdzoną",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "środek wobec skazanego w kolumnie obowiązków",
+      "count": 1
+    },
+    {
+      "text": "nęka byłą partnerkę SMS-ami",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "opis zachowania skazanego",
+      "count": 1
+    },
+    {
+      "text": "założona NK",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "Niebieska Karta, skrót",
+      "count": 1
+    },
+    {
+      "text": "leczy się psychiatrycznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "osobowość borderline",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rozpoznanie potocznie",
+      "count": 1
+    },
+    {
+      "text": "kwetiapinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek w bierniku",
+      "count": 1
+    },
+    {
+      "text": "Kd 41/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jasiński",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "gołe nazwisko",
+      "count": 1
+    },
+    {
+      "text": "Igor",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "gołe imię",
+      "count": 1
+    },
+    {
+      "text": "98051173316",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "11.05.1998",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "728 101 559",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 288 § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "zniszczenie mienia, kwalifikacja czynu",
+      "count": 1
+    },
+    {
+      "text": "zakaz wstępu na imprezy masowe",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "środek karny",
+      "count": 1
+    },
+    {
+      "text": "nosicielem HIV",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kd 44/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sikora",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "gołe nazwisko; podobne do nazwy ptaka",
+      "count": 1
+    },
+    {
+      "text": "Beata",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "gołe imię",
+      "count": 1
+    },
+    {
+      "text": "82020609122",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "06.02.1982",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "667 409 312",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 286 § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "oszustwo, kwalifikacja czynu",
+      "count": 1
+    },
+    {
+      "text": "woźna",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SP nr 6",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "miejsce pracy skazanej",
+      "count": 1
+    },
+    {
+      "text": "członkini NSZZ „Solidarność”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność związkowa",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolniony całkowicie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie męża skazanej",
+      "count": 1
+    },
+    {
+      "text": "art. 209 kk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "statystyka okręgu",
+      "count": 1
+    },
+    {
+      "text": "63 dozory",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "22%",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "7 akt z 58",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

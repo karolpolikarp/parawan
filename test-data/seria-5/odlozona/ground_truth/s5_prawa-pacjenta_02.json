@@ -1,0 +1,383 @@
+{
+  "id": "s5_prawa-pacjenta_02",
+  "template": "prawa-pacjenta",
+  "title": "Polecenie do AI: projekt odpowiedzi zastępcy dyrektora szpitala na skargę pacjenta SOR, z notatkami działu jakości i tabelą obsady dyżuru",
+  "seed": null,
+  "traps": [
+    "polecenie dla asystenta AI z wklejoną skargą i notatkami w punktach",
+    "tabela markdown z obsadą dyżuru (lista osób z funkcjami)",
+    "zdrobnienie imienia w wołaczu (Darku) i nazwisko z inicjałem (pana G.)",
+    "nazwisko pielęgniarki Zając (zwierzę) samo i z imieniem",
+    "nazwisko Brzoza (drzewo)",
+    "alkohol, odwyk, Niebieska Karta i karalność w notatkach personelu",
+    "statystyka SOR (liczba pacjentów, czas oczekiwania) do zachowania",
+    "wspólny kod pocztowy szpitala i pacjenta (bez encji)",
+    "patron w adresie szpitala, nazwy przepisów, infolinia RPP"
+  ],
+  "entities": [
+    {
+      "text": "KS-412/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer skargi w dzienniku",
+      "count": 1
+    },
+    {
+      "text": "Szpital Miejski nr 2 w Gnieźnie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "ul. Świętego Józefa 9",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w adresie szpitala",
+      "count": 1
+    },
+    {
+      "text": "Gniezno",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba szpitala i miejscowość pacjenta",
+      "count": 2
+    },
+    {
+      "text": "rozbitą głową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "krew mi leciała z łuku brwiowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "uraz skarżącego",
+      "count": 1
+    },
+    {
+      "text": "wymiotowałem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zawroty",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie szkoda panu wątroby",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "aluzja do picia w cytacie wypowiedzi ratownika",
+      "count": 1
+    },
+    {
+      "text": "Darku",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia w wołaczu",
+      "count": 1
+    },
+    {
+      "text": "Zszyli mi łuk",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zaopatrzenie rany skarżącego",
+      "count": 1
+    },
+    {
+      "text": "Dariusz Gajewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "skarżący pacjent",
+      "count": 1
+    },
+    {
+      "text": "os. Grunwaldzkie 17/42",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "604 118 093",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "68110522755",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "pracownica działu jakości, samo imię",
+      "count": 1
+    },
+    {
+      "text": "uraz głowy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rana łuku brwiowego lewego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "stan po spożyciu alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "2,1 promila",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik alkomatu",
+      "count": 1
+    },
+    {
+      "text": "GCS 14",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "skala śpiączki",
+      "count": 1
+    },
+    {
+      "text": "z upojenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "obserwacja neurologiczna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "w notatce i w tabeli",
+      "count": 2
+    },
+    {
+      "text": "wymioty 1 raz",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "szycie 4 szwy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "po wytrzeźwieniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ujawnia nietrzeźwość pacjenta",
+      "count": 1
+    },
+    {
+      "text": "6 razy przywożony nietrzeźwy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "uzależniony od alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "odwyku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ośrodku Terapii Uzależnień w Gnieźnie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "miejsce leczenia pacjenta",
+      "count": 1
+    },
+    {
+      "text": "przerwał terapię",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pana G.",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko inicjałem",
+      "count": 1
+    },
+    {
+      "text": "Niebieska Karta",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura wobec rodziny pacjenta",
+      "count": 1
+    },
+    {
+      "text": "już siedział za znęcanie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "izby wytrzeźwień",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zając",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko pielęgniarki samo i z imieniem; zwykłe słowo",
+      "count": 2
+    },
+    {
+      "text": "Teresa",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię pielęgniarki w tabeli",
+      "count": 1
+    },
+    {
+      "text": "47 pacjentów",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "statystyka dyżuru",
+      "count": 1
+    },
+    {
+      "text": "ok. 120 osób na dobę",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "statystyka SOR",
+      "count": 1
+    },
+    {
+      "text": "Paweł Dudziak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz dyżurny w tabeli",
+      "count": 1
+    },
+    {
+      "text": "Natalia Szulc-Bogucka",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarka w tabeli",
+      "count": 1
+    },
+    {
+      "text": "Rafał Kmiecik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "ratownik w tabeli",
+      "count": 1
+    },
+    {
+      "text": "Łukasz Brzoza",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pielęgniarz; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "rozporządzenie Ministra Zdrowia z dnia 27 czerwca 2019 r. w sprawie szpitalnego oddziału ratunkowego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 9 ust. 1 ustawy o prawach pacjenta",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rzecznika Praw Pacjenta",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "800 190 590",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "infolinia RPP",
+      "count": 1
+    },
+    {
+      "text": "Elżbieta Grabowska",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "zastępca dyrektora podpisujący odpowiedź",
+      "count": 1
+    },
+    {
+      "text": "Zastępca Dyrektora ds. Medycznych",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "61 424 37 00",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sekretariat@szpital2-gniezno.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SOR",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nazwa oddziału",
+      "count": 6
+    }
+  ]
+}

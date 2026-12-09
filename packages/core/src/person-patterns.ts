@@ -9,8 +9,13 @@ export const RE_FOREIGN_BRAND_WORD = /^(?:škod|citroën|löwenbräu|nestlé|her
 export const RE_PL_OBLIQUE_ENDING = /(?:owi|ę|ą|em|iem|ów|ach|ami|om)$/u;
 // Separator członów to [ \t]+ bez \n, żeby nazwisko na końcu wiersza nie skleiło się z następną linią.
 // Prawa granica na końcu każdego wzorca nie pozwala dopasować połowy tokenu (OCR „KowaIski”).
-// W RE_SPOUSES grupa 2 („ i ”/„ oraz ”) wraca do wyniku w oryginalnym zapisie.
-export const RE_SPOUSES = new RegExp(`(?<![${NM_BOUND}-])(${CAP_WORD})([ \\t]+(?:i|oraz)[ \\t]+)(${CAP_WORD})[ \\t]+(${CAP_WORD})(?![${NM_BOUND}])`, 'g');
+// W RE_SPOUSES grupa 2 („ i ”/„ oraz ”) wraca do wyniku w oryginalnym zapisie. Spójnik na początku
+// następnego wiersza („Piotrowi Janowi⏎i Annie Nowak”, łamanie tekstu i OCR) dalej łączy wyliczenie:
+// wiersz zaczęty małym „i”/„oraz” jest ciągiem zdania, a nie nową pozycją.
+export const RE_SPOUSES = new RegExp(
+  `(?<![${NM_BOUND}-])(${CAP_WORD})((?:[ \\t]+|[ \\t]*\\r?\\n[ \\t]*)(?:i|oraz)[ \\t]+)(${CAP_WORD})[ \\t]+(${CAP_WORD})(?![${NM_BOUND}])`,
+  'g',
+);
 // Współdzielony przez kilka przebiegów; bezpieczne, bo .replace zeruje lastIndex.
 export const RE_PAIR = new RegExp(`(?<![${NM_BOUND}-])(${CAP_WORD})[ \\t]+(${CAP_WORD})(?![${NM_BOUND}])`, 'g');
 // Prawy kontekst pary tylko przez spacje: tabulator zaczyna następną komórkę.

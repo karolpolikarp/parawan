@@ -1,0 +1,347 @@
+{
+  "id": "s5_prawa-pacjenta_04",
+  "template": "prawa-pacjenta",
+  "title": "Zgłoszenie zdarzenia niepożądanego (upadek pacjenta z aresztu) z analizą działu jakości",
+  "seed": null,
+  "traps": [
+    "formularz z kratkami i tabela personelu obecnego przy zdarzeniu",
+    "pobyt w areszcie śledczym jako fakt o pacjencie (tymczasowe aresztowanie)",
+    "nałóg opisany cytatem z wywiadu i potocznie („po ścianie chodzą robaki”)",
+    "alkoholowy zespół abstynencyjny pacjenta obok szkolenia z „rozpoznawania alkoholowego zespołu abstynencyjnego” (temat ogólny)",
+    "statystyka upadków i majaczeń w szpitalu (jawna)",
+    "patron w nazwie ulicy szpitala (Doktora Adama Dowgirda)",
+    "nazwisko funkcjonariusza Mróz i pielęgniarki Zięba (zwykłe słowa), zdrobnienia imion (Eli, Pauliny)",
+    "przepis ustawy o prawach pacjenta"
+  ],
+  "entities": [
+    {
+      "text": "SZPITAL POWIATOWY W HAJNÓWCE",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Doktora Adama Dowgirda 9",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron z imieniem i nazwiskiem w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "17-200",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Hajnówka",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba szpitala",
+      "count": 1
+    },
+    {
+      "text": "Dział Jakości i Bezpieczeństwa Pacjenta",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "85 682 90 15",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "jakosc@szpital-hajnowka.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZN/2026/117",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddział: Chirurgii Ogólnej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "pole formularza z nazwą oddziału",
+      "count": 1
+    },
+    {
+      "text": "Sebastian Wróblewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pacjent",
+      "count": 1
+    },
+    {
+      "text": "17.06.1999",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "27 lat",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek pacjenta",
+      "count": 1
+    },
+    {
+      "text": "99061750997",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "2026/04812",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "numer księgi głównej",
+      "count": 1
+    },
+    {
+      "text": "ul. Mickiewicza 40 m. 6",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "17-100",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bielsk Podlaski",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce zamieszkania pacjenta",
+      "count": 1
+    },
+    {
+      "text": "przywieziony z Aresztu Śledczego w Białymstoku pod konwojem Służby Więziennej",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "pozbawienie wolności pacjenta",
+      "count": 1
+    },
+    {
+      "text": "tymczasowo aresztowany",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "postępowanie karne wobec pacjenta",
+      "count": 1
+    },
+    {
+      "text": "laparotomii z powodu rany kłutej brzucha z uszkodzeniem jelita cienkiego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "drżenia rąk, poty",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objawy odstawienia",
+      "count": 1
+    },
+    {
+      "text": "po ścianie chodzą robaki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "omamy, cytat potoczny",
+      "count": 1
+    },
+    {
+      "text": "zerwał wenflon",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rana łuku brwiowego lewego ok. 3 cm",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "TK głowy bez zmian urazowych",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wynik badania prawidłowy",
+      "count": 1
+    },
+    {
+      "text": "alkoholowy zespół abstynencyjny z majaczeniem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "relanium i.v.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "OAiIT",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "przeniesienie na intensywną terapię",
+      "count": 1
+    },
+    {
+      "text": "Krzysztof Malinowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz dyżurny",
+      "count": 1
+    },
+    {
+      "text": "Paulina Rogalska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pielęgniarka zgłaszająca, też w podpisie",
+      "count": 2
+    },
+    {
+      "text": "Elżbieta Zięba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Daniel Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "funkcjonariusz SW, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Michał",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię autora analizy (liczone też w podpisie)",
+      "count": 2
+    },
+    {
+      "text": "pije ok. 0,5 l wódki dziennie od kilku lat",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg",
+      "count": 1
+    },
+    {
+      "text": "okazjonalnie amfetamina",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "używanie narkotyków",
+      "count": 1
+    },
+    {
+      "text": "skala Morse",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "nazwa skali (nazwisko autora), temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "areszt = brak alkoholu od kilku dni",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "pobyt w areszcie i abstynencja wymuszona",
+      "count": 1
+    },
+    {
+      "text": "Pauliny",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię pielęgniarki",
+      "count": 1
+    },
+    {
+      "text": "Eli",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "zdrobnienie imienia Elżbieta",
+      "count": 1
+    },
+    {
+      "text": "4. upadek na chirurgii w 2026 r., w całym szpitalu 31",
+      "type": "STAT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "6 przypadków majaczenia alkoholowego na oddziałach zabiegowych",
+      "type": "STAT",
+      "expect": "keep",
+      "note": "statystyka, nie dane pacjenta",
+      "count": 1
+    },
+    {
+      "text": "rozpoznawania alkoholowego zespołu abstynencyjnego",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "temat szkolenia",
+      "count": 1
+    },
+    {
+      "text": "dr Malinowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko lekarza z tytułem",
+      "count": 1
+    },
+    {
+      "text": "lek. Malinowskiego",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "art. 9 ust. 3 ustawy o prawach pacjenta i Rzeczniku Praw Pacjenta",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Michał Kozłowski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "pracownik działu jakości (nie podpisuje w imieniu szpitala)",
+      "count": 1
+    },
+    {
+      "text": "specjalista ds. jakości",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

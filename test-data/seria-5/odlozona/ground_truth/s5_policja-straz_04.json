@@ -1,0 +1,578 @@
+{
+  "id": "s5_policja-straz_04",
+  "template": "policja-straz",
+  "title": "Informacja Komendy Miejskiej Policji dla MOPS o osobach bezdomnych odmawiających pomocy",
+  "seed": null,
+  "traps": [
+    "tabela z kolumnami rozdzielonymi „|”: nazwisko i imię, data ur. z PESEL, miejsce przebywania, stan zdrowia",
+    "nazwiska-słowa Mróz i Kruk; „przy silnym mrozie” jako zwykłe słowo",
+    "statystyka kontroli i ujawnionych osób (jawna)",
+    "wychłodzenie i odmrożenia jako temat ogólny obok odmrożeń konkretnej osoby",
+    "wyznanie podane w uwagach tabeli razem z wypowiedzią potoczną",
+    "choroba psychiczna opisana potocznie („mówi do siebie”, „nie całkiem w porządku z głową”)",
+    "nazwy szpitali, Caritas, stowarzyszenia i parafii do zachowania",
+    "miejsca przebywania osób bezdomnych (altana, pustostan, dworzec) jako adresy faktyczne"
+  ],
+  "entities": [
+    {
+      "text": "KOMENDA MIEJSKA POLICJI W RADOMIU",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. 11 Listopada 37/59",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "47 701 22 00",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "prewencja@radom.policja.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "P-0211/1874/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Radom",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba",
+      "count": 4
+    },
+    {
+      "text": "Radomiu",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba i miejsce pobytu osób",
+      "count": 7
+    },
+    {
+      "text": "Miejskiego Ośrodka Pomocy Społecznej w Radomiu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Ks. Łukasika 3",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "DPB.4011.27.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Akcji Zima",
+      "type": "PROGRAM",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Strażą Miejską w Radomiu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "146 kontroli",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "37 osób, w tym 9 kobiet",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Mróz Henryk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "szyk nazwisko imię w tabeli, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "12.01.1958",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "58011204573",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ROD „Relaks”, al. Grzecznarowskiego (dz. nr 87)",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "faktyczne miejsce przebywania",
+      "count": 1
+    },
+    {
+      "text": "odmrożenia stóp II st.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "porusza się o kuli",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nadużywa alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "odmawia leczenia",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kaczmarczyk Ryszard",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "30.08.1966",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "66083011739",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kozienickiej 118",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "pustostan, faktyczne miejsce przebywania",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca insulinozależna",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie przyjmuje insuliny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "opuścił Zakład Karny w Radomiu po odbyciu kary",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "Wiśniewska Jadwiga",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "17.04.1962",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "62041706068",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Struga 21",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "klatka schodowa, faktyczne miejsce przebywania",
+      "count": 1
+    },
+    {
+      "text": "„mówi do siebie”",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie o zaburzeniach psychicznych",
+      "count": 1
+    },
+    {
+      "text": "„nie całkiem w porządku z głową”",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie o zaburzeniach psychicznych",
+      "count": 1
+    },
+    {
+      "text": "leczona w szpitalu psychiatrycznym w Krychnowicach",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kruk Stefan",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "09.10.1975",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "75100902396",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dworzec PKP Radom Główny",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce przebywania osoby, nazwa obiektu publicznego",
+      "count": 1
+    },
+    {
+      "text": "ul. Traugutta",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce nocowania osoby, ulica bez numeru",
+      "count": 1
+    },
+    {
+      "text": "po amputacji palców prawej stopy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nosiciel HCV",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "jest członkiem zboru Kościoła Zielonoświątkowego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "„nie będzie spał u katolików”",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wypowiedź ujawniająca wyznanie",
+      "count": 1
+    },
+    {
+      "text": "Henryk Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dwukrotnie doprowadzany",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "doprowadzenia do izby wytrzeźwień, jak „uprzednich doprowadzeń” w policja-straz_02",
+      "count": 1
+    },
+    {
+      "text": "Izby Wytrzeźwień",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mrozie",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "zwykłe słowo, nie nazwisko Mróz",
+      "count": 1
+    },
+    {
+      "text": "stanie znacznego wychłodzenia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitala Specjalistycznego im. dr. Tytusa Chałubińskiego w Radomiu",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "na własne żądanie wypisał się",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wypis ze szpitala",
+      "count": 1
+    },
+    {
+      "text": "Monikę Mróz-Zielińską",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka, nazwisko dwuczłonowe",
+      "count": 1
+    },
+    {
+      "text": "Pionkach",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce zamieszkania córki",
+      "count": 1
+    },
+    {
+      "text": "507 339 120",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dopóki pije",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie o nałogu",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Kaczmarczyk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Pawłem Sikorą",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dzielnicowy",
+      "count": 1
+    },
+    {
+      "text": "przed osadzeniem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "pobyt w zakładzie karnym",
+      "count": 1
+    },
+    {
+      "text": "ul. Słowackiego 54/12",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PUP",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "uprzednio karany za kradzieże, w tym z włamaniem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "Jadwiga Wiśniewska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nie nawiązuje logicznego kontaktu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan psychiczny osoby",
+      "count": 1
+    },
+    {
+      "text": "jest wdową",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Wiśniewski",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "syn",
+      "count": 1
+    },
+    {
+      "text": "art. 39 ustawy o ochronie zdrowia psychicznego",
+      "type": "LEGAL_REF",
+      "expect": "policy",
+      "note": "przepis o przyjęciu do DPS bez zgody, pośrednio stan zdrowia osoby",
+      "count": 1
+    },
+    {
+      "text": "Stefan Kruk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "789 640 213",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Stowarzyszenia „Przytulisko”",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rany po amputacji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Caritas Diecezji Radomskiej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Komendanta Głównego Policji",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ryzyko wychłodzenia organizmu i odmrożeń",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "Głównego Inspektoratu Sanitarnego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Koordynator ds. Akcji Zima",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Wróbel",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "47 701 23 45",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "telefon służbowy koordynatora",
+      "count": 1
+    },
+    {
+      "text": "Naczelnik Wydziału Prewencji",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Leszek Kowalczyk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

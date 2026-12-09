@@ -1,0 +1,354 @@
+{
+  "id": "s5_kurator-probacja_05",
+  "template": "kurator-probacja",
+  "title": "Opinia kuratora o skazanym po warunkowym przedterminowym zwolnieniu z wnioskiem o zwolnienie z obowiązku terapii",
+  "seed": null,
+  "traps": [
+    "nazwisko będące zwykłym słowem (Mróz) i zwykłe słowo „mróz” w tym samym piśmie",
+    "imiona rodziców po „s.” w dopełniaczu i to samo imię w narzędniku z nazwiskiem",
+    "adres wiejski bez ulicy, miejscowość w adresie i w nazwie pracodawcy",
+    "ubezwłasnowolnienie i opieka prawna nad matką",
+    "nazwa poradni uzależnień jako miejsce leczenia osoby (inaczej niż w piśmie 01)",
+    "wynik badań alkomatem 0,00 mg/l",
+    "nazwa ustawy o wychowaniu w trzeźwości jako zdanie prawne",
+    "nazwisko lekarza w mianowniku i dopełniaczu"
+  ],
+  "entities": [
+    {
+      "text": "Sąd Rejonowy w Tomaszowie Mazowieckim",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zespół Kuratorskiej Służby Sądowej nr 2",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Słowackiego 17",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "97-200",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Tomaszów Mazowiecki",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "44 724 31 50",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zksd2@tomaszow-sr.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sąd Okręgowy w Piotrkowie Trybunalskim",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "IV Wydział Penitencjarny i Nadzoru nad Wykonywaniem Orzeczeń Karnych",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "IV Kow 640/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Marek Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "skazany; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Józefa",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię ojca",
+      "count": 1
+    },
+    {
+      "text": "Haliny",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię matki",
+      "count": 1
+    },
+    {
+      "text": "12.12.1988",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "88121207157",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Czerniewice 41",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "97-216",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Czerniewice",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość z adresu skazanego",
+      "count": 2
+    },
+    {
+      "text": "Jakub Malinowski",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kurator w funkcji",
+      "count": 2
+    },
+    {
+      "text": "kurator zawodowy",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Zakładzie Gospodarki Komunalnej w Czerniewicach",
+      "type": "EMPLOYER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kierowca śmieciarki",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "zawód skazanego",
+      "count": 1
+    },
+    {
+      "text": "Haliną Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka skazanego",
+      "count": 1
+    },
+    {
+      "text": "58013017641",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL matki",
+      "count": 1
+    },
+    {
+      "text": "mróz",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "pogoda, nie nazwisko",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolniona całkowicie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie matki",
+      "count": 1
+    },
+    {
+      "text": "SO w Piotrkowie Tryb.",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "skrót nazwy sądu",
+      "count": 1
+    },
+    {
+      "text": "I Ns 77/21",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "schizofrenię paranoidalną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego w Tomaszowie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "miejsce leczenia matki",
+      "count": 1
+    },
+    {
+      "text": "zastrzyk z olanzapiny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "jest jej opiekunem prawnym",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ujawnia ubezwłasnowolnienie matki",
+      "count": 1
+    },
+    {
+      "text": "Anna Kłos",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "zmarła siostra matki; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "zm. w 2024 r.",
+      "type": "DATE_DEATH",
+      "expect": "policy",
+      "note": "sam rok zgonu siostry matki",
+      "count": 1
+    },
+    {
+      "text": "terapii odwykowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obowiązek leczenia uzależnienia skazanego",
+      "count": 2
+    },
+    {
+      "text": "art. 72 § 1 pkt 6 kk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Terapii Uzależnień „Krokus”",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "miejsce leczenia uzależnienia skazanego",
+      "count": 2
+    },
+    {
+      "text": "0,00 mg/l",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wynik badania trzeźwości",
+      "count": 1
+    },
+    {
+      "text": "leczy się psychiatrycznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "PTSD",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pobiciu przez współosadzonego",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "zdarzenie w zakładzie karnym ujawnia osadzenie",
+      "count": 1
+    },
+    {
+      "text": "sertralinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "pregabalinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "Tomasz Wierzbicki",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz prowadzący",
+      "count": 1
+    },
+    {
+      "text": "Tomasza Wierzbickiego",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "lekarz prowadzący w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "art. 74 § 2 kk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "od półtora roku nie pije",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "abstynencja",
+      "count": 1
+    },
+    {
+      "text": "ustawy o wychowaniu w trzeźwości i przeciwdziałaniu alkoholizmowi",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

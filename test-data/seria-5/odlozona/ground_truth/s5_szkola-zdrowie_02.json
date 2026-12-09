@@ -1,0 +1,347 @@
+{
+  "id": "s5_szkola-zdrowie_02",
+  "template": "szkola-zdrowie",
+  "title": "Protokół ustalenia okoliczności i przyczyn wypadku uczennicy w szkole (upadek na schodach, padaczka)",
+  "seed": null,
+  "traps": [
+    "tabela markdown ze składem zespołu powypadkowego i lista świadków",
+    "nazwiska pospolite (Ptak, Wierzba, Wąs) i dwuczłonowe z członem podobnym do nazwiska poszkodowanej (Kos-Wierzbicka)",
+    "nazwisko rodziców w liczbie mnogiej z dwoma imionami („Monika i Łukasz Wierzbowie”)",
+    "adres we wsi bez ulicy z tym samym kodem i pocztą co szkoła",
+    "szpital z patronem świętym i nazwa poradni ujawniająca leczenie",
+    "eponim „szyną Kramera” w opisie pierwszej pomocy",
+    "choroby przewlekłe dzieci jako temat ogólny w zaleceniach, nazwa rozporządzenia bhp",
+    "polisa grupowa szkoły (numer jawny) obok danych osobowych"
+  ],
+  "entities": [
+    {
+      "text": "Zespół Szkolno-Przedszkolny w Wierzchosławicach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "na wypadek napadu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecenie ujawnia padaczkę uczennicy",
+      "count": 1
+    },
+    {
+      "text": "Zespołu Szkolno-Przedszkolnego w Wierzchosławicach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wierzchosławice 412",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres szkoły we wsi bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "14 679 20 15",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zsp@wierzchoslawice.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "33-122",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "wspólny kod pocztowy szkoły i poszkodowanej",
+      "count": 2
+    },
+    {
+      "text": "Wierzchosławice",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "poczta szkoły i poszkodowanej",
+      "count": 3
+    },
+    {
+      "text": "3/2026/2027",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer protokołu",
+      "count": 1
+    },
+    {
+      "text": "Ministra Edukacji Narodowej i Sportu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "organ w podstawie prawnej",
+      "count": 1
+    },
+    {
+      "text": "Grzegorz Ptak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "przewodniczący zespołu z umowy zlecenia, nazwisko pospolite",
+      "count": 2
+    },
+    {
+      "text": "specjalista ds. bhp",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Iwona Bielawska",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nauczycielka, członek zespołu i świadek",
+      "count": 4
+    },
+    {
+      "text": "społeczny inspektor pracy",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Anna Kos-Wierzbicka",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "wicedyrektor podpisująca protokół",
+      "count": 2
+    },
+    {
+      "text": "Natalia Wierzba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "poszkodowana, nazwisko pospolite (drzewo)",
+      "count": 1
+    },
+    {
+      "text": "17.10.2015",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "15301705822",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Bistuszowa 77",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres we wsi bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "Monika i Łukasz Wierzbowie",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dwoje rodziców, nazwisko w liczbie mnogiej",
+      "count": 1
+    },
+    {
+      "text": "515 640 293",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Natalia",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "samo imię w opisie okoliczności",
+      "count": 2
+    },
+    {
+      "text": "Złamanie dalszej nasady kości promieniowej lewej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rodzaj urazu",
+      "count": 1
+    },
+    {
+      "text": "stłuczenie łuku brwiowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "raną ciętą",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "3 szwy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "bez cech wstrząśnienia mózgu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik badania na SOR",
+      "count": 1
+    },
+    {
+      "text": "opatrunku gipsowym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie",
+      "count": 1
+    },
+    {
+      "text": "szyną Kramera",
+      "type": "COMMON_WORD",
+      "expect": "policy",
+      "note": "eponim, sprzęt z apteczki użyty w pierwszej pomocy",
+      "count": 1
+    },
+    {
+      "text": "Szpitalnego Oddziału Ratunkowego Szpitala Wojewódzkiego im. św. Łukasza w Tarnowie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "patron w nazwie szpitala",
+      "count": 1
+    },
+    {
+      "text": "padaczkę z napadami nieświadomości",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "choroba przewlekła ujawniona przez matkę",
+      "count": 1
+    },
+    {
+      "text": "walproinianem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "zmieniono jej dawkę leku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie",
+      "count": 1
+    },
+    {
+      "text": "nie pamięta momentu upadku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw",
+      "count": 1
+    },
+    {
+      "text": "Poradni Neurologicznej dla Dzieci",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "poradnia bez nazwy własnej, ujawnia leczenie",
+      "count": 1
+    },
+    {
+      "text": "podejrzewa napad",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oliwia Szczepanik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "świadek, uczennica",
+      "count": 1
+    },
+    {
+      "text": "Henryk Wąs",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "świadek, nazwisko pospolite",
+      "count": 1
+    },
+    {
+      "text": "konserwator",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nagłą utratę świadomości w przebiegu choroby przewlekłej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "przyczyna wypadku",
+      "count": 1
+    },
+    {
+      "text": "indywidualny plan postępowania w razie napadu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zalecenie ujawnia chorobę",
+      "count": 1
+    },
+    {
+      "text": "chorobach przewlekłych dzieci",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "temat ogólny w zaleceniu dla wszystkich rodziców",
+      "count": 1
+    },
+    {
+      "text": "RODO",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Compensa TU S.A.",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "ubezpieczyciel",
+      "count": 1
+    },
+    {
+      "text": "NNW/0712/2026",
+      "type": "DOC_NUMBER",
+      "expect": "keep",
+      "note": "numer grupowej polisy szkoły",
+      "count": 1
+    },
+    {
+      "text": "Jolanta Mazur-Gąsior",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor zatwierdzająca protokół",
+      "count": 1
+    },
+    {
+      "text": "Monika Wierzba",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka, potwierdzenie odbioru",
+      "count": 1
+    }
+  ]
+}

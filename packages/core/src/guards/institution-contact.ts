@@ -2,16 +2,18 @@
 // i rachunek bankowy urzędu do wpłat. To dane podmiotu, które urzędnik przepisuje do odpowiedzi,
 // więc zostają jawne. Kotwice są wąskie: numer albo adres, który może należeć do osoby (komórka,
 // imienny e-mail, telefon tuż przy nazwisku, rachunek strony), dalej idzie pod maskę.
-import { isFirstNameGenitive, isFirstNameLike, POLISH_FIRST_NAMES } from '../dict/names.js';
+import { isDiminutiveName, isFirstNameGenitive, isFirstNameLike, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { foldAscii, isAsciiSurnameShaped, surnameBase } from '../surnames.js';
 import { MASK } from '../types.js';
-import { institutionNameLevel, institutionPostalAt, institutionStreetAt, type PersonProbe, STREET_SRC } from './institution-address.js';
+import { inPartyPrisonField, institutionNameLevel, institutionPostalAt, institutionStreetAt, type PersonProbe, STREET_SRC } from './institution-address.js';
 
 // Strefy numeracji stacjonarnej (pierwsze dwie cyfry numeru krajowego). Zakresy komórkowe (45, 50,
 // 51, 53, 57, 60, 66, 69, 72, 73, 78, 79, 88) się z nimi nie pokrywają, więc komórka nigdy nie
-// zostaje jawna jako numer urzędu: komórką posługuje się zwykle osoba.
+// zostaje jawna jako numer urzędu: komórką posługuje się zwykle osoba. Zakres 47 to w planie
+// numeracji sieć resortu spraw wewnętrznych (komendy Policji, Straży Granicznej, PSP): numery
+// jednostek, nie osób, ale jak każdy stacjonarny jawne tylko przy kotwicy pozycji.
 const LANDLINE_ZONES = new Set<string>(
-  '12 13 14 15 16 17 18 22 23 24 25 29 32 33 34 41 42 43 44 46 48 52 54 55 56 58 59 61 62 63 65 67 68 71 74 75 76 77 81 82 83 84 85 86 87 89 91 94 95'.split(
+  '12 13 14 15 16 17 18 22 23 24 25 29 32 33 34 41 42 43 44 46 47 48 52 54 55 56 58 59 61 62 63 65 67 68 71 74 75 76 77 81 82 83 84 85 86 87 89 91 94 95'.split(
     ' ',
   ),
 );
@@ -51,18 +53,37 @@ const RE_CONTACT_EMAIL = /[\p{L}\d._%+-]+@[\p{L}\d.-]+\.[A-Za-z]{2,}/gu;
 // Ochronione wcześniej adresy e-mail i URL-e (sentinel z literami) liczą się jak maska.
 const RE_ANY_MASK = /\[[A-ZĄĆĘŁŃÓŚŹŻ-]+\]|[A-Z]+|[-]/gu;
 const RE_WWW = /(?:https?:\/\/)?www\.[\p{L}\d.-]+\.[a-z]{2,}\S*/giu;
-/** Czy odcinek wiersza zawiera same etykiety i wartości kontaktu (numery, adresy, maski)? */
+// Numer podmiotu z etykietą w wierszu kontaktu („NIP 547-203-18-61, tel. …”, „REGON [REGON]”).
+// Wartość zaczyna się od cyfry, maski albo sentinela, więc sama etykieta bez numeru nie przechodzi.
+const RE_ID_SEGMENT =
+  /(?<!\p{L})(?:NIP|REGON|KRS|BDO)[ \t]*(?::[ \t]*)?(?:PL[ \t-]?)?(?:\d[\d \t-]{6,19}|\[[A-ZĄĆĘŁŃÓŚŹŻ-]+\]|[A-Z]+)/giu;
+// Błędy OCR w numerze: „O” albo „o” zamiast zera, „l”, „I” albo „|” zamiast jedynki, między cyframi
+// numeru (także przez jedną spację grupy: „63 26l 00 O0”). Poprawka tylko do oceny wiersza.
+const RE_OCR_DIGIT_ZERO = /(?<=\d[ \t]?)[Oo](?=[ \t]?\d)/gu;
+const RE_OCR_DIGIT_ONE = /(?<=\d[ \t]?)[lI|](?=[ \t]?\d)/gu;
+/** Czy odcinek wiersza zawiera same etykiety i wartości kontaktu (numery, adresy, maski)? Numery
+ *  podmiotu z etykietą (NIP, REGON, KRS, BDO) też się liczą jako wartości: w stopce firmy czy
+ *  zakładu stoją w jednym wierszu z telefonem. */
 function contactOnly(s: string): boolean {
   if (s.length > 200) return false;
-  const rest = s.replace(RE_WWW, '').replace(RE_CONTACT_EMAIL, '').replace(RE_ANY_MASK, '').replace(RE_CONTACT_LABEL, '');
+  const rest = s
+    .replace(RE_OCR_DIGIT_ZERO, '0')
+    .replace(RE_OCR_DIGIT_ONE, '1')
+    .replace(RE_ID_SEGMENT, '')
+    .replace(RE_WWW, '')
+    .replace(RE_CONTACT_EMAIL, '')
+    .replace(RE_ANY_MASK, '')
+    .replace(RE_CONTACT_LABEL, '');
   return !/\p{L}/u.test(rest);
 }
 // Wiersz numerów podmiotu w nagłówku między adresem a kontaktem („NIP 123…, REGON 456…”).
-const RE_ID_LINE = /^[ \t]*(?:(?:NIP|REGON|KRS|BDO)[ \t]*:?[ \t]*(?:PL[ \t-]?)?(?:[\d \t-]{7,20}|\[[A-ZĄĆĘŁŃÓŚŹŻ-]+\])[ \t,;|]*)+$/iu;
+// Wartość zaczyna się i kończy cyfrą: z samych odstępów dzieliła ciąg spacji po etykiecie bez wartości
+// („REGON” i 250 spacji wyrównania) z odstępami przed i po niej, co dawało czas kwadratowy.
+const RE_ID_LINE = /^[ \t]*(?:(?:NIP|REGON|KRS|BDO)[ \t]*(?::[ \t]*)?(?:PL[ \t-]?)?(?:\d(?:[ \t-]{0,2}\d){6,19}|\[[A-ZĄĆĘŁŃÓŚŹŻ-]+\])[ \t,;|]*)+$/iu;
 const RE_STREET = new RegExp(STREET_SRC, 'gu');
 const RE_POSTAL_START = /^[ \t]*\d{2}-\d{3}(?!\d)/u;
 // Kod z miejscowością za ulicą w tym samym wierszu („ul. Szkolna 2, 21-136 Firlej, tel. …”).
-const RE_POSTAL_LOCALITY_HEAD = /^[ \t]*,?[ \t]*(?:\d{2}-\d{3}[ \t]+\p{Lu}[\p{L}-]*(?:[ \t]+(?:nad|pod|\p{Lu}[\p{L}-]*)){0,3})?/u;
+const RE_POSTAL_LOCALITY_HEAD = /^[ \t]*(?:,[ \t]*)?(?:\d{2}-\d{3}[ \t]+\p{Lu}[\p{L}-]*(?:[ \t]+(?:nad|pod|\p{Lu}[\p{L}-]*)){0,3})?/u;
 
 /** Czy wiersz `line` (od `start`) to adres siedziby instytucji: ulica albo kod pod ulicą, które
  *  strażnik siedziby uznał za adres instytucji, albo sama nazwa instytucji stopnia 2? Podpis osoby
@@ -113,7 +134,7 @@ function lastPostalCode(s: string): number {
   return at;
 }
 // Numer wewnętrzny za numerem („61 817 04 11 wew. 34”): to centrala urzędu, nie telefon osoby.
-const RE_EXTENSION_AFTER = /^[ \t]*,?[ \t]*(?:wew|wewn)\.?[ \t]*\d/iu;
+const RE_EXTENSION_AFTER = /^[ \t]*(?:,[ \t]*)?(?:wew|wewn)\.?[ \t]*\d/iu;
 const extensionAfter = (t: string, end: number): boolean => RE_EXTENSION_AFTER.test(t.slice(end, end + 12));
 
 /** Do `max` niepustych wierszy bloku nad wierszem zaczynającym się na `start` (do pustego wiersza). */
@@ -179,7 +200,7 @@ export function institutionBlockContactAt(t: string, offset: number, contactEnd:
 
 // Początek wiersza numerów podmiotu aż do etykiety tuż przed numerem („REGON ”, „NIP 123…, REGON ”).
 const RE_ID_LINE_PREFIX =
-  /^[ \t]*(?:(?:NIP|REGON|KRS|BDO)[ \t]*:?[ \t]*(?:PL[ \t-]?)?(?:[\d \t-]{7,20}|\[[A-ZĄĆĘŁŃÓŚŹŻ-]+\])[ \t]*[,;|][ \t]*)*(?:NIP|REGON|KRS)(?:[ \t]*nr)?[ \t]*[:.]?[ \t]*(?:PL[ \t-]?)?$/iu;
+  /^[ \t]*(?:(?:NIP|REGON|KRS|BDO)[ \t]*(?::[ \t]*)?(?:PL[ \t-]?)?(?:\d(?:[ \t-]{0,2}\d){6,19}|\[[A-ZĄĆĘŁŃÓŚŹŻ-]+\])[ \t]*[,;|][ \t]*)*(?:NIP|REGON|KRS)(?:[ \t]*nr)?[ \t]*(?:[:.][ \t]*)?(?:PL[ \t-]?)?$/iu;
 /** Czy NIP, REGON albo KRS na pozycji `offset` stoi w osobnym wierszu numerów pod blokiem siedziby
  *  („PORADNIA … NR 2 W LUBLINIE⏎ul. Magnoliowa 8, 20-143 Lublin⏎tel. …⏎REGON 617603130”)? Nad nim,
  *  za wierszami kontaktu i numerów, stoi ulica, kod albo nazwa, które strażnik siedziby uznał za
@@ -211,10 +232,10 @@ const OFFICE_GENITIVE = String.raw`(?:urzęd|szkoł|ośrod|sąd|sekretariat|cent
 const LABEL_GENITIVES = String.raw`(?:[ \t]+(?!pod(?!\p{L})|numer|nr(?!\p{L})|na(?!\p{L}))\p{Ll}+){0,2}`;
 const RE_OFFICE_PHONE_LABEL = new RegExp(
   // Bez flagi „i”: dopowiedzenie ma być małą literą, więc „Sekretariat Anna Nowak: …” nie przejdzie.
-  String.raw`(?<!\p{L})(?:[Cc]entral[ai]|CENTRAL[AI]|(?:[Ss]ekretariat|SEKRETARIAT)\p{L}*${LABEL_GENITIVES}|(?:[Ii]nfolini|INFOLINI)\p{L}*|(?:[Bb]iur|BIUR|[Pp]unkt|PUNKT)\p{L}*[ \t]+(?:[Oo]bsługi|OBSŁUGI|[Ii]nformacji|INFORMACJI|[Pp]odawcz|PODAWCZ)\p{L}*${LABEL_GENITIVES}|(?:[Tt]el(?:efon)?\.?|TEL(?:EFON)?\.?|[Nn]umer\p{L}*)[ \t]+(?:do[ \t]+)?${OFFICE_GENITIVE})[ \t]*[:.,–-]?[ \t]*(?:(?:[Tt]el(?:efon)?|TEL|[Nn]r|[Nn]umer)\.?[ \t:.-]*)?$`,
+  String.raw`(?<!\p{L})(?:[Cc]entral[ai]|CENTRAL[AI]|(?:[Ss]ekretariat|SEKRETARIAT)\p{L}*${LABEL_GENITIVES}|(?:[Ii]nfolini|INFOLINI)\p{L}*|(?:[Bb]iur|BIUR|[Pp]unkt|PUNKT)\p{L}*[ \t]+(?:[Oo]bsługi|OBSŁUGI|[Ii]nformacji|INFORMACJI|[Pp]odawcz|PODAWCZ)\p{L}*${LABEL_GENITIVES}|(?:[Tt]el(?:efon)?\.?|TEL(?:EFON)?\.?|[Nn]umer\p{L}*)[ \t]+(?:do[ \t]+)?${OFFICE_GENITIVE})[ \t]*(?:[:.,–-][ \t]*)?(?:(?:[Tt]el(?:efon)?|TEL|[Nn]r|[Nn]umer)\.?[ \t:.-]*)?$`,
   'u',
 );
-const RE_LABEL_TAIL = /(?:[ \t]*[:.,–-]?[ \t]*(?:tel(?:efon)?|nr|numer|e-?mail|mail)\.?[ \t:.-]*)+$/iu;
+const RE_LABEL_TAIL = /(?:[ \t]*(?:[:.,–-][ \t]*)?(?:tel(?:efon)?|nr|numer|e-?mail|mail)\.?[ \t:.-]*)+$/iu;
 
 /** Czy tuż przed kontaktem stoi w tym samym wierszu nazwa instytucji stopnia 2 („Referat
  *  Organizacyjny, tel. …”, „Wydział Komunikacji, e-mail: …”)? Gdy w wierszu stoi osoba („Umowę
@@ -324,7 +345,7 @@ const asciiFirstName = (p: string): boolean => {
   return asciiFirstNames.has(p);
 };
 const nameToken = (p: string): boolean =>
-  p.length >= 3 && (asciiFirstName(p) || isFirstNameGenitive(p) || isFirstNameLike(p) || !!surnameBase(p) || isAsciiSurnameShaped(p, true));
+  p.length >= 3 && (asciiFirstName(p) || isDiminutiveName(p) || isFirstNameGenitive(p) || isFirstNameLike(p) || !!surnameBase(p) || isAsciiSurnameShaped(p, true));
 /** Imię sklejone z nazwiskiem albo nazwisko z imieniem w jednym członie („annanowak”,
  *  „lukaszkaminski”, „nowakanna”). Nazwisko tylko ze słownika: sama końcówka po imieniu dawałaby
  *  nazwy miejscowości („janowski” to i tak nazwisko, ale „Janowiec” czy „Adamów” nie). */
@@ -370,10 +391,10 @@ function placesIn(ctx: string): string[] {
  *  liczba adresów. Pamięć zeruje się przy zmianie tekstu (ten sam tekst w kolejnym przebiegu
  *  przychodzi jako inny obiekt: po porównaniu treści pamięć trzyma nowy, więc dalej wystarcza
  *  porównanie tożsamości). */
-type DocMemo = { text: string; places: string[] | null; unitWords: string[] | null; acronyms: Map<string, boolean> };
-let docMemoCur: DocMemo = { text: '', places: null, unitWords: null, acronyms: new Map() };
+type DocMemo = { text: string; places: string[] | null; unitWords: string[] | null; people: DocPeople | null; acronyms: Map<string, boolean>; acronymIndex: Map<string, number[]> | null; probe?: PersonProbe; pieces: Map<string, number> };
+let docMemoCur: DocMemo = { text: '', places: null, unitWords: null, people: null, acronyms: new Map(), acronymIndex: null, pieces: new Map() };
 function docMemo(t: string): DocMemo {
-  if (docMemoCur.text !== t) docMemoCur = { text: t, places: null, unitWords: null, acronyms: new Map() };
+  if (docMemoCur.text !== t) docMemoCur = { text: t, places: null, unitWords: null, people: null, acronyms: new Map(), acronymIndex: null, pieces: new Map() };
   else docMemoCur.text = t;
   return docMemoCur;
 }
@@ -396,7 +417,7 @@ function placeInContext(t: string, offset: number, parts: string[], wholeText = 
 
 // Zwrot przed skrzynką urzędu w zdaniu („na ogólny adres”, „adres e-mail urzędu”, „skrzynka podawcza”).
 const RE_OFFICE_MAIL_PHRASE = new RegExp(
-  String.raw`(?<!\p{L})(?:[Oo]góln\p{L}*[ \t]+(?:adres\p{L}*|skrzynk\p{L}*)(?:[ \t]+e-?mail\p{L}*)?|(?:[Aa]dres\p{L}*|[Ee]-?mail\p{L}*|[Pp]oczt\p{L}*)[ \t]+(?:e-?mail[ \t]+)?(?:do[ \t]+)?${OFFICE_GENITIVE}|[Ss]krzynk\p{L}*[ \t]+(?:podawcz|funkcyjn|urzęd|ogóln)\p{L}*)(?:[ \t]+\p{Ll}+){0,2}[ \t]*:?[ \t]*$`,
+  String.raw`(?<!\p{L})(?:[Oo]góln\p{L}*[ \t]+(?:adres\p{L}*|skrzynk\p{L}*)(?:[ \t]+e-?mail\p{L}*)?|(?:[Aa]dres\p{L}*|[Ee]-?mail\p{L}*|[Pp]oczt\p{L}*)[ \t]+(?:e-?mail[ \t]+)?(?:do[ \t]+)?${OFFICE_GENITIVE}|[Ss]krzynk\p{L}*[ \t]+(?:podawcz|funkcyjn|urzęd|ogóln)\p{L}*)(?:[ \t]+\p{Ll}+){0,2}[ \t]*(?::[ \t]*)?$`,
   'u',
 );
 // Nazwa wyświetlana przed adresem w nagłówku wiadomości („Wydział Finansowy <finanse@…>”).
@@ -412,16 +433,34 @@ export function institutionEmailAt(t: string, offset: number, m: string, probe?:
   if (at <= 0) return false;
   const local = m.slice(0, at);
   const domain = m.slice(at + 1).toLowerCase();
+  const end = offset + m.length;
+  // Skrzynka zakładu karnego w polu adresu strony (miejsce pobytu osoby) nie jest kontaktem instytucji.
+  if (inPartyPrisonField(t, offset)) return false;
   if (!functionalLocal(local)) {
-    // Skrzynka komórki urzędu spoza listy („bariery@pcpr-…”, „zespol.interdyscyplinarny@mops-…”,
-    // „sds.przystan@…” pod adresem siedziby): część lokalna tylko z wyrazów nazwy komórki (lista
-    // dozwolonych albo nazwa instytucji z pisma), nigdy u prywatnego dostawcy poczty, i tylko
-    // w domenie urzędu albo w bloku adresowym siedziby.
-    if (FREE_MAIL_DOMAINS.has(domain) || !unitLocal(t, local)) return false;
+    // Skrzynka spoza listy działów („kuratorzy2@”, „zk_rawicz@”, „jakosc@”, „or.lublin@”): jawna
+    // tylko w mocnej pozycji instytucji (domena urzędu, wiersz kontaktu siedziby, nazwa komórki
+    // przed adresem w wierszu, nazwa instytucji albo funkcji jako nazwa wyświetlana) i tylko wtedy,
+    // gdy część lokalna nie wygląda na osobę. Skrzynka z wyrazów nazwy komórki („bariery@pcpr-…”,
+    // „sds.przystan@…”) przechodzi też przez skrót nazwy instytucji z pisma w domenie. Nigdy
+    // u prywatnego dostawcy poczty.
+    // Sama domena urzędu poza gov.pl wystarcza tylko skrzynce z wyrazów nazwy komórki albo z nazwy
+    // stanowiska („dyrektor@sp9…”): zdrobnienie czy nazwisko spoza słownika („zbychu@ug-…”,
+    // „ogorek@ug-…”) pod samą domeną urzędu zostaje zakryte.
+    if (FREE_MAIL_DOMAINS.has(domain)) return false;
+    const unit = unitLocal(t, local) || functionTitleLocal(local);
+    if ((!unit && personLikeLocal(t, offset, local)) || documentPersonLocal(t, local)) return false;
+    // Domena gov.pl wystarcza, chyba że część lokalna przypomina osobę: imię, zdrobnienie albo nazwisko
+    // ze słownika lub po kształcie (personLikeLocal wyżej, „kuba@”), inicjały z cyfrą („ak2@”). Skrzynki
+    // komórek spoza list („media@”, „paszporty@”, „wzp@”) zostają jawne jak dotąd.
+    if (domain.endsWith('.gov.pl') && (unit || functionWordLocal(local) || placeLocal(t, offset, local) || !initialsDigitLocal(local))) return true;
     const personal = personalDomainParts(domain);
     if (personal.length && !placeInContext(t, offset, personal)) return false;
-    if (RE_OFFICE_DOMAIN.test(domain) || documentAcronymDomain(t, domain)) return true;
-    return institutionBlockContactAt(t, offset, offset + m.length, probe);
+    if (unit && documentAcronymDomain(t, domain)) return true;
+    if ((unit || functionWordLocal(local)) && RE_OFFICE_DOMAIN.test(domain)) return true;
+    if (institutionBlockContactAt(t, offset, end, probe)) return true;
+    const display = RE_DISPLAY_NAME.exec(t.slice(windowStart(t, offset, 100), offset));
+    if (display) return institutionDisplayName(display[1], probe);
+    return institutionSegmentBefore(t, offset, end, probe, false) || unitBeforeContacts(t, offset, probe);
   }
   if (domain.endsWith('.gov.pl')) return true;
   // Nazwisko albo imię w domenie (poza gov.pl, także w edu.pl i przy członie „przedszkole”) to
@@ -432,15 +471,155 @@ export function institutionEmailAt(t: string, offset: number, m: string, probe?:
     return officeLocal(local) && placeInContext(t, offset, personal, true);
   }
   if (RE_OFFICE_DOMAIN.test(domain) || documentAcronymDomain(t, domain)) return true;
+  // Sama funkcja urzędowa w części lokalnej („sekretariat@”, „skargi@”, „kadry@”; bez ogólnych
+  // „biuro” i „info”) w domenie bez imienia i nazwiska to skrzynka jednostki w każdej pozycji
+  // („DW: sekretariat@zoz-kolo…”). Przy prywatnym dostawcy poczty bywa skrzynką osoby albo
+  // jednoosobowej działalności, więc tam nie.
+  // Osoba jako nazwa wyświetlana („Do: Michał Dudek <sekretariat@…>”) robi z adresu jej skrzynkę.
   const before = t.slice(windowStart(t, offset, 100), offset);
-  if (RE_OFFICE_MAIL_PHRASE.test(before)) return true;
   const display = RE_DISPLAY_NAME.exec(before);
-  if (display) return institutionNameLevel(display[1]) === 2 && !probeHasPerson(probe, display[1]);
+  if (personal.length === 0 && officeLocal(local) && !FREE_MAIL_DOMAINS.has(domain) && !(display && probeHasPerson(probe, display[1]))) return true;
+  if (RE_OFFICE_MAIL_PHRASE.test(before)) return true;
+  if (display) return institutionDisplayName(display[1], probe);
   return (
-    institutionSegmentBefore(t, offset, offset + m.length, probe, false) ||
-    institutionBlockContactAt(t, offset, offset + m.length, probe) ||
+    institutionSegmentBefore(t, offset, end, probe, false) ||
+    institutionBlockContactAt(t, offset, end, probe) ||
     unitBeforeContacts(t, offset, probe)
   );
+}
+
+// Nazwa funkcji w urzędzie, sądzie czy zakładzie jako nazwa wyświetlana („Kierownik Działu Kadr
+// <kadry.szpital@…>”, „Dyrektor Szkoły <…>”). Zamknięty zbiór stanowisk kierowniczych i organów.
+const RE_OFFICE_FUNCTION =
+  /^(?:Kierownik|Dyrektor|Wicedyrektor|Zastępc|Naczelnik|Prezes|Wiceprezes|Sekretarz|Skarbnik|Wójt|Burmistrz|Prezydent|Starost|Wicestarost|Marszałek|Wojewod|Komendant|Pełnomocnik|Rzecznik|Inspektor|Koordynator|Kurator|Prokurator|Przewodnicząc|Radc|Kanclerz|Ordynator|Kierowniczk|Dyrektork|Administrator)\p{L}*(?:[ \t]+[\p{L}./]+){0,8}$/u;
+/** Czy nazwa wyświetlana przed adresem to instytucja stopnia 2 albo nazwa funkcji bez osoby? */
+function institutionDisplayName(name: string, probe?: PersonProbe): boolean {
+  const n = name.trim();
+  if (probeHasPerson(probe, n)) return false;
+  if (institutionNameLevel(n) === 2) return true;
+  if (!RE_OFFICE_FUNCTION.test(n)) return false;
+  // Imię albo nazwisko w nazwie („Dyrektor Anna Nowak”, „Kierownik Kowalski”) to osoba, nawet gdy
+  // sonda jej nie zakryła.
+  return !n
+    .split(/[ \t]+/u)
+    .some((w, i) => i > 0 && (POLISH_FIRST_NAMES.has(w.toLowerCase()) || !!surnameBase(w) || isAsciiSurnameShaped(foldAscii(w.toLowerCase()), true)));
+}
+
+/** Dwie litery inicjałów z numerem („ak2@”, „jn01@”): skrzynka pracownika, a nie komórki. */
+const initialsDigitLocal = (local: string): boolean => /^[a-z]{2}[._-]?\d{1,3}$/u.test(deburr(local.toLowerCase()));
+/** Czy człon części lokalnej to miejscowość urzędu z pisma („zk_rawicz” przy „63-900 Rawicz”)? */
+function placeLocal(t: string, offset: number, local: string): boolean {
+  return deburr(local.toLowerCase())
+    .split(/[._\-\d]+/u)
+    .some((w) => w.length >= 3 && (placeInContext(t, offset, [w]) || placeInContext(t, offset, [w], true)));
+}
+/** Czy część lokalna skrzynki może należeć do osoby: człon to imię albo nazwisko (ze słownika, po
+ *  kształcie albo sklejone), inicjał przy członie („a.nowak”, „p.sek”), inicjał sklejony z nazwiskiem
+ *  („jnowak”), krótki wyraz o budowie jednej sylaby jak nazwisko („kos”, „lis”) albo dwie litery bez
+ *  cyfry i bez miejscowości obok („an”)? Człon będący miejscowością urzędu z pisma („zk_rawicz” przy
+ *  „63-900 Rawicz”, „or.lublin” przy „w Lublinie”) się nie liczy. */
+function personLikeLocal(t: string, offset: number, local: string): boolean {
+  const raw = deburr(local.toLowerCase());
+  if (raw.split(/[._-]/u).length > 3 || /[^a-z\d._-]/u.test(raw)) return true;
+  const words = raw.split(/[._\-\d]+/u).filter((w) => w !== '');
+  if (words.length === 0) return true;
+  if (words.length > 1 && words.some((w) => w.length === 1)) return true;
+  const place = (w: string): boolean => w.length >= 3 && (placeInContext(t, offset, [w]) || placeInContext(t, offset, [w], true));
+  const digit = /\d/u.test(raw);
+  return words.some((w) => {
+    if (OFFICE_LOCALS.has(w) || GENERIC_LOCALS.has(w) || UNIT_LOCAL_WORDS.has(w)) return false;
+    if (w.length <= 2) return !digit && !words.some((o) => o !== w && place(o));
+    const nameLike = nameToken(w) || (w.length >= 6 && joinedName(w)) || initialJoined(w) || (w.length <= 5 && RE_SYLLABLE_WORD.test(w));
+    return nameLike && !place(w);
+  });
+}
+// Nazwa stanowiska w części lokalnej („dyrektor@”, „kierownik.oswiaty@”, „sekretarz1@”). Zamknięty
+// zbiór stanowisk kierowniczych i organów, ten sam co w nazwie wyświetlanej.
+const RE_FUNCTION_LOCAL =
+  /^(?:kierowni|dyrektor|wicedyrektor|zastepc|naczelni|prezes|wiceprezes|sekretarz|skarbni|wojt|burmistrz|prezydent|starost|wicestarost|marszal|wojewod|komendan|pelnomocni|rzeczni|inspektor|koordynator|kurator|prokurator|przewodniczac|radc|kanclerz|ordynator|administrator)[a-z]*$/u;
+/** Czy któryś człon części lokalnej to dział, skrzynka ogólna, wyraz nazwy komórki albo stanowisko
+ *  („kancelaria.krakow”: dział z dopiskiem miejscowości)? */
+function functionWordLocal(local: string): boolean {
+  return deburr(local.toLowerCase())
+    .split(/[._\-\d]+/u)
+    .some((w) => OFFICE_LOCALS.has(w) || GENERIC_LOCALS.has(w) || UNIT_LOCAL_WORDS.has(w) || RE_FUNCTION_LOCAL.test(w));
+}
+/** Czy część lokalna to nazwa stanowiska, z numerem albo dopiskiem jak w skrzynce działu? */
+function functionTitleLocal(local: string): boolean {
+  const parts = deburr(local.toLowerCase()).split(/[._-]/u);
+  if (parts.length > 2 || !RE_FUNCTION_LOCAL.test(parts[0].replace(/\d{1,3}$/u, ''))) return false;
+  return parts.slice(1).every((p) => /^\d+$/u.test(p) || OFFICE_LOCALS.has(p) || UNIT_LOCAL_WORDS.has(p));
+}
+
+/** Osoby nazwane w piśmie: nazwiska przy imieniu (bez polskich znaków, małymi literami) i inicjały
+ *  („Anna Kowalczyk-Wiśniewska” daje „kowalczyk”, „wisniewska” i „akw”). Liczone raz na tekst. */
+type DocPeople = { names: string[]; initials: Set<string>; glued: Set<string> };
+const RE_NAME_PAIR = /(?<!\p{L})(\p{Lu}\p{Ll}+)[ \t]+(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?)(?!\p{L})/gu;
+const RE_CAP_WORD_BEFORE = /\p{Lu}[\p{L}-]*[ \t]+$/u;
+const RE_CAP_WORD_AFTER = /^[ \t]+\p{Lu}/u;
+function documentPeople(t: string): DocPeople {
+  const memo = docMemo(t);
+  if (memo.people) return memo.people;
+  const text = t.length > 20000 ? t.slice(0, 20000) : t;
+  const names = new Set<string>();
+  const initials = new Set<string>();
+  // inicjał imienia sklejony z krótkim nazwiskiem („ekot” przy „Ewa Kot”): krótkich nazwisk nie łapie
+  // porównanie początków niżej (wymaga pięciu liter)
+  const glued = new Set<string>();
+  RE_NAME_PAIR.lastIndex = 0;
+  for (let m = RE_NAME_PAIR.exec(text); m; m = RE_NAME_PAIR.exec(text)) {
+    // Para zachodzi na kolejną („Pani Anna Nowak”), więc szukanie rusza od drugiego wyrazu.
+    RE_NAME_PAIR.lastIndex = m.index + m[1].length;
+    const first = m[1].toLowerCase();
+    const second = m[2].toLowerCase();
+    let surname: string[] = [];
+    if (POLISH_FIRST_NAMES.has(first) && !POLISH_FIRST_NAMES.has(second)) surname = second.split('-');
+    // Kolejność „Nowak Jan” tylko jako osobna para: w „Zespołu Barier Kamil Nowak” wyraz przed
+    // imieniem należy do nazwy, a nazwisko stoi za imieniem.
+    else if (
+      POLISH_FIRST_NAMES.has(second) &&
+      !second.includes('-') &&
+      !POLISH_FIRST_NAMES.has(first) &&
+      !RE_CAP_WORD_BEFORE.test(text.slice(Math.max(0, m.index - 40), m.index)) &&
+      !RE_CAP_WORD_AFTER.test(text.slice(m.index + m[0].length, m.index + m[0].length + 40))
+    )
+      surname = [first];
+    if (surname.length === 0) continue;
+    for (const w of surname) if (w.length >= 3) names.add(deburr(w));
+    initials.add(deburr(first[0] + surname.map((w) => w[0]).join('')));
+    initials.add(deburr(surname.map((w) => w[0]).join('') + first[0]));
+    glued.add(deburr(first[0] + surname.join('')));
+    glued.add(deburr(surname.join('') + first[0]));
+  }
+  memo.people = { names: [...names], initials, glued };
+  return memo.people;
+}
+/** Czy część lokalna to nazwisko albo inicjały osoby nazwanej w tym piśmie („gibas@” przy „Krystyna
+ *  Gibas”, „kgibas@”, „akw@” przy „Anna Kowalczyk-Wiśniewska”)? Odmiana nazwiska w piśmie
+ *  („Gibasa”) liczy się jak mianownik. */
+function documentPersonLocal(t: string, local: string): boolean {
+  const people = documentPeople(t);
+  const words = deburr(local.toLowerCase())
+    .split(/[._\-\d]+/u)
+    .filter((w) => w !== '');
+  const same = (w: string, n: string): boolean => (n.startsWith(w) || w.startsWith(n)) && Math.abs(n.length - w.length) <= 3 && Math.min(w.length, n.length) >= 3;
+  return words.some(
+    (w) =>
+      (w.length >= 2 && w.length <= 4 && people.initials.has(w)) ||
+      people.glued.has(w) ||
+      people.names.some((n) => same(w, n) || (w.length >= 5 && (same(w.slice(1), n) || same(w.slice(0, -1), n)))),
+  );
+}
+
+// Jedna sylaba ze spółgłoską na obu końcach („kos”, „lis”, „ptak”): tak wyglądają krótkie nazwiska.
+// Skróty jednostek mają zbitkę spółgłosek albo zaczynają się samogłoską („zgl”, „zbk”, „ugl”, „adm”).
+const RE_SYLLABLE_WORD = /^[^aeiouy]+[aeiouy]+[^aeiouy]+$/u;
+/** Inicjał sklejony z nazwiskiem albo imieniem („jnowak”, „nowakj”, „aanna”). Tylko słowniki, bez
+ *  kształtu: odcięta litera z wyrazu pospolitego daje przypadkowe trafienia. */
+function initialJoined(w: string): boolean {
+  if (w.length < 5) return false;
+  const strict = (p: string): boolean => asciiFirstName(p) || isAsciiSurnameShaped(p, false) || !!surnameBase(p);
+  return strict(w.slice(1)) || strict(w.slice(0, -1));
 }
 
 /** Czy przed skrzynką funkcyjną w tym samym wierszu, za kontaktami i co najwyżej jedną osobą
@@ -451,16 +630,34 @@ function unitBeforeContacts(t: string, offset: number, probe?: PersonProbe): boo
   if (ls < 0) return false;
   const pieces = t.slice(ls, offset).split(/[,;:]/u);
   pieces.pop();
+  // Ocena odcinka (sonda osób to pełny przebieg rozpoznawania) pamiętana na tekst: w długim wierszu
+  // z wieloma adresami każdy adres pytał od nowa o te same odcinki przed sobą.
+  const memo = docMemo(t);
+  if (memo.probe !== probe) {
+    memo.probe = probe;
+    memo.pieces = new Map();
+  }
   let people = 0;
   for (let i = pieces.length - 1; i >= 0 && i >= pieces.length - 5; i--) {
     const p = pieces[i].trim();
-    if (p === '' || contactOnly(p)) continue;
-    if (institutionNameLevel(p) === 2) return !probeHasPerson(probe, p);
+    if (p === '') continue;
+    let verdict = memo.pieces.get(p);
+    if (verdict === undefined) {
+      verdict = contactOnly(p) ? PIECE_CONTACT : institutionNameLevel(p) === 2 ? (probeHasPerson(probe, p) ? PIECE_UNIT_PERSON : PIECE_UNIT) : RE_BRACKET_MASK.test(p) || probeHasPerson(probe, p) ? PIECE_PERSON : PIECE_OTHER;
+      memo.pieces.set(p, verdict);
+    }
+    if (verdict === PIECE_CONTACT) continue;
+    if (verdict === PIECE_UNIT || verdict === PIECE_UNIT_PERSON) return verdict === PIECE_UNIT;
     // Osoba jawna albo już pod maską (także własną, np. „[UKRYTE IMIE]” w ponownym przebiegu).
-    if (people++ > 0 || !(RE_BRACKET_MASK.test(p) || probeHasPerson(probe, p))) return false;
+    if (people++ > 0 || verdict !== PIECE_PERSON) return false;
   }
   return false;
 }
+const PIECE_CONTACT = 0;
+const PIECE_UNIT = 1;
+const PIECE_UNIT_PERSON = 2;
+const PIECE_PERSON = 3;
+const PIECE_OTHER = 4;
 const RE_BRACKET_MASK = /^\[[^\]\n]{1,40}\]$/u;
 
 // Skrzynki prywatnych dostawców poczty: skrzynka spoza listy działów należy tam do osoby.
@@ -532,25 +729,62 @@ function documentAcronymDomain(t: string, domain: string): boolean {
     if (!/^[a-z]{3,6}$/u.test(label)) continue;
     let r = memo.get(label);
     if (r === undefined) {
-      r = acronymInText(t.length > 20000 ? t.slice(0, 20000) : t, label);
+      const text = t.length > 20000 ? t.slice(0, 20000) : t;
+      const index = (docMemo(t).acronymIndex ??= acronymIndex(text));
+      const spans = index.get(label) ?? [];
+      r = false;
+      for (let i = 0; i < spans.length && !r; i += 2) r = institutionNameLevel(text.slice(spans[i], spans[i + 1])) === 2;
       memo.set(label, r);
     }
     if (r) return true;
   }
   return false;
 }
-function acronymInText(text: string, label: string): boolean {
-  const src = [...label].map((c) => `[${INITIAL_CLASS[c] ?? c.toUpperCase()}]\\p{L}+`).join(String.raw`(?:[ \t]+\p{Ll}{1,3})?[ \t]+`);
-  const re = new RegExp(String.raw`(?<!\p{L})${src}(?!\p{L})`, 'gu');
-  for (let m = re.exec(text); m; m = re.exec(text)) if (institutionNameLevel(m[0]) === 2) return true;
-  return false;
+// Wielka litera początku wyrazu jako litera skrótu w domenie (bez polskich znaków).
+const ACRONYM_LETTER: Record<string, string> = Object.fromEntries(
+  [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((c) => [c, c.toLowerCase()] as [string, string]).concat(
+    Object.entries(INITIAL_CLASS).flatMap(([k, v]) => [...v].map((c) => [c, k] as [string, string])),
+  ),
+);
+const RE_ACRONYM_WORD = /\p{L}+/gu;
+const RE_ACRONYM_LINK = /^[ \t]+$/u;
+const RE_ACRONYM_CONNECTOR = /^\p{Ll}{1,3}$/u;
+/** Skróty od 3 do 6 liter z pierwszych liter kolejnych wyrazów od wielkiej litery („Gdańskie Centrum
+ *  Usług Wspólnych” daje „gcu” i „gcuw”), z krótkim łącznikiem małymi literami między nimi („do”, „o”),
+ *  z zakresami tekstu. Jedno przejście po wyrazach pisma: wyrażenie budowane dla każdego członu domeny
+ *  przechodziło cały tekst przy każdym nowym adresie. */
+function acronymIndex(text: string): Map<string, number[]> {
+  const words: Array<[number, number]> = [];
+  RE_ACRONYM_WORD.lastIndex = 0;
+  for (let m = RE_ACRONYM_WORD.exec(text); m; m = RE_ACRONYM_WORD.exec(text)) words.push([m.index, m.index + m[0].length]);
+  const index = new Map<string, number[]>();
+  const linked = (a: number, b: number): boolean => RE_ACRONYM_LINK.test(text.slice(words[a][1], words[b][0]));
+  for (let i = 0; i < words.length; i++) {
+    let key = '';
+    let j = i;
+    while (key.length < 6) {
+      const letter = words[j][1] - words[j][0] >= 2 ? ACRONYM_LETTER[text[words[j][0]]] : undefined;
+      if (!letter) break;
+      key += letter;
+      if (key.length >= 3) {
+        const spans = index.get(key);
+        if (spans) spans.push(words[i][0], words[j][1]);
+        else index.set(key, [words[i][0], words[j][1]]);
+      }
+      if (j + 1 >= words.length || !linked(j, j + 1)) break;
+      if (ACRONYM_LETTER[text[words[j + 1][0]]]) j++;
+      else if (j + 2 < words.length && RE_ACRONYM_CONNECTOR.test(text.slice(words[j + 1][0], words[j + 1][1])) && linked(j + 1, j + 2)) j += 2;
+      else break;
+    }
+  }
+  return index;
 }
 
 // Rachunek z właścicielem w dopełniaczu tuż przed numerem („na rachunek Gminy Firlej nr …”,
 // „na rachunek bankowy Starostwa Powiatowego w Kłodzku nr …”, „wpłaty na konto Miasta Gliwice: …”)
 // albo z ogólnym odesłaniem do organu („na rachunek urzędu”, „rachunek bankowy organu”).
 const RE_ACCOUNT_OWNER_BEFORE =
-  /(?<!\p{L})(?:rachun(?:ek|ku|kiem)|kont(?:o|a|em)|koncie)(?:[ \t]+bankow\p{L}*)?[ \t]+((?:\p{Lu}|organu|urzędu|gminy|miasta|powiatu|starostwa|ośrodka|szkoły|sądu)[^\n:;()]{0,100}?)[ \t]*,?[ \t]*(?:(?:nr|numer)\.?[ \t]*:?[ \t]*)?(?::[ \t]*)?(?:IBAN:?[ \t]*)?$/u;
+  /(?<!\p{L})(?:rachun(?:ek|ku|kiem)|kont(?:o|a|em)|koncie)(?:[ \t]+bankow\p{L}*)?[ \t]+((?:\p{Lu}|organu|urzędu|gminy|miasta|powiatu|starostwa|ośrodka|szkoły|sądu)[^\n:;()]{0,100}?)[ \t]*(?:,[ \t]*)?(?:(?:nr|numer)\.?[ \t]*(?::[ \t]*)?)?(?::[ \t]*)?(?:IBAN:?[ \t]*)?$/u;
 // To samo od pozycji słowa „rachunek”/„konto”, od najbliższego numeru: wyrażenie z „$” próbowane
 // od każdej pozycji okna kosztowało przy każdym numerze, a dopasowanie zaczyna się tylko na tym
 // słowie. Najbliższe słowo daje właściciela tuż przed numerem.

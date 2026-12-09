@@ -240,11 +240,15 @@ const isNameWord = (w: string): boolean => isFirstNameLike(w) || FOREIGN_GIVEN_N
 const isSurnameish = (w: string): boolean => surnameShaped(w) || !!homographBase(w);
 // Kotwica pojedynczego wyrazu pod maską: „Pan/Pani”, „p.”, rola z wyzwalaczy, etykieta pola.
 const RE_SOLO_ANCHOR_BEFORE =
-  /(?:(?<!\p{L})(?:[Pp]an(?:i|a|u|em|ią|ie|o)?|[Pp]\.|[Pp]aństw[oau]|[Rr]adn\p{Ll}*|[Ss]zanown\p{Ll}*)[ \t]+|(?<!\p{L})(?:[Nn]azwisk\p{Ll}*|NAZWISK\p{Lu}*|[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)(?:[ \t]+\p{L}+){0,3}[ \t]*:[ \t]*(?:\r?\n[ \t]*)?)$/u;
-const RE_FIRST_NAME_LABEL_BEFORE = /(?<!\p{L})(?:[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)(?:[ \t]+\p{L}+){0,2}[ \t]*:[ \t]*(?:\r?\n[ \t]*)?$/u;
+  /(?:(?<!\p{L})(?:[Pp]an(?:i|a|u|em|ią|ie|o)?|[Pp]\.|[Pp]aństw[oau]|[Rr]adn\p{Ll}*|[Ss]zanown\p{Ll}*)[ \t]+|(?<!\p{L})(?:[Nn]azwisk\p{Ll}*|NAZWISK\p{Lu}*|[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)(?:[ \t]+\p{L}+){0,3}(?:[ \t]*:[ \t]*(?:\r?\n[ \t]*)?|[ ]*\t+))$/u;
+// Etykieta imienia z dwukropkiem albo w osobnej komórce wiersza z TAB-em („Imię⇥Jan⇥Nazwisko⇥Nowak").
+const RE_FIRST_NAME_LABEL_BEFORE = /(?<!\p{L})(?:[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)(?:[ \t]+\p{L}+){0,2}(?:[ \t]*:[ \t]*(?:\r?\n[ \t]*)?|[ ]*\t+)$/u;
+// Komórka imienia tuż przed komórką nazwiska w wierszu z TAB-em („Powód⇥Jan⇥Nazwisko⇥Nowak"): ten sam
+// układ, który formularz uznał za osobę, więc samo imię jest imieniem tej osoby.
+const RE_SURNAME_CELL_AFTER = /^[ ]*\t+(?:[Nn]azwisko|NAZWISKO)[ ]*(?::[ ]*)?\t*\p{Lu}/u;
 const RE_MALE_ANCHOR_BEFORE = /(?<!\p{L})[Pp]an(?:a|u|em|ie)?[ \t]+$/u;
 const RE_FEMALE_ANCHOR_BEFORE = /(?<!\p{L})[Pp]ani(?:ą)?[ \t]+$/u;
-const RE_PARENT_LABEL_BEFORE = /(?<!\p{L})(?:[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)[ \t]+(?:ojca|matki|OJCA|MATKI)[ \t]*:[ \t]*$/u;
+const RE_PARENT_LABEL_BEFORE = /(?<!\p{L})(?:[Ii]mi[eęo]\p{Ll}*|IMI[EĘ]\p{Lu}*)[ \t]+(?:ojca|matki|OJCA|MATKI)(?:[ \t]*:[ \t]*|[ ]*\t+)$/u;
 
 function buildSeeds(ctx: RedactCtx): Seed[] {
   const seeds: Seed[] = [];
@@ -283,9 +287,11 @@ function buildSeeds(ctx: RedactCtx): Seed[] {
       } else continue;
     } else {
       const w = norm[0];
+      const nameCell = isNameWord(w) && RE_SURNAME_CELL_AFTER.test(ctx.raw.slice(sp.start + sp.raw.length, sp.start + sp.raw.length + 30));
       // Kotwica: „Pan/Pani”, etykieta, obcy tytuł, powitanie, formuła pożegnalna albo sam wołacz imienia
       // („Kasiu,” na początku wiersza), który stoi tylko przy osobie.
       if (
+        !nameCell &&
         !RE_SOLO_ANCHOR_BEFORE.test(before) &&
         !RE_ADDRESS_ANCHOR_BEFORE.test(before) &&
         !RE_KIN_ANCHOR_BEFORE.test(before) &&
@@ -299,7 +305,7 @@ function buildSeeds(ctx: RedactCtx): Seed[] {
       // „Pani Dyrektor”, „Pan Prezes”: rola, nie osoba
       if (ROLE_WORDS.has(w.toLowerCase()) || TITLE_WORDS.has(w.toLowerCase()) || isNameOfThingHead(w)) continue;
       const nameForm = isNameWord(w) || nameIndex().has(w.toLowerCase());
-      if (RE_FIRST_NAME_LABEL_BEFORE.test(before) || (nameForm && (initials.length > 0 || !isSurnameish(w)))) first = nameForm ? [w] : [];
+      if (nameCell || RE_FIRST_NAME_LABEL_BEFORE.test(before) || (nameForm && (initials.length > 0 || !isSurnameish(w)))) first = nameForm ? [w] : [];
       else {
         surname = w;
         // „p. Marek”: mianownik imienia ze słownika, który bywa też nazwiskiem, rozlewa się w obu rolach
@@ -368,7 +374,7 @@ const isAnchorWord = (w: string): boolean => {
   return TITLE_WORDS.has(l) || ROLE_WORDS.has(l) || KIN_HEADS.test(l);
 };
 const RE_PREV_WORD = /(\p{L}+)([ \t]+)$/u;
-const RE_SENTENCE_START = /(?:^|[\n\r]|[.!?…][ \t]+|^[ \t]*(?:\d{1,3}[.)]|[-*•–])[ \t]+)[ \t]*$/u;
+const RE_SENTENCE_START = /(?:^|[\n\r]|[.!?…](?=[ \t])|^[ \t]*(?:\d{1,3}[.)]|[-*•–])(?=[ \t]))[ \t]*$/u;
 const RE_ROMAN_AFTER = /^[ \t]+(?:\p{Lu}\p{Ll}+[ \t]+)?[IVX]+(?![\p{L}\d])/u;
 const RE_NEXT_CAP = /^[ \t]+(\p{Lu}[\p{L}-]*)/u;
 const RE_LOC_PREP_BEFORE = /(?<!\p{L})(?:w|we|do|z|ze|koło|pod|nad|przy|od|na)[ \t]+$/iu;
@@ -631,7 +637,7 @@ const benefitForPerson = (t: string, offset: number, ml: string): boolean => {
 const RE_PREP_BEFORE =
   /(?<!\p{L})(?:[Ww]e?|[Dd]o|[Zz]e?|[Nn]a|[Pp]o|[Oo]d|[Uu]|[Kk]oło|[Oo]bok|[Pp]od|[Nn]ad|[Pp]rzed|[Pp]rzez|[Zz]a|[Ss]pod|[Zz]nad|[Zz]za|[Ss]przed|[Pp]rzy|[Dd]la|[Bb]ez|[Kk]u|[Oo])[ \t]+$/u;
 // Za nazwą jednostka administracyjna: „Zawada w gminie Pilzno”, „Kowale, gm. Kolbudy”.
-const RE_PLACE_AFTER = /^[ \t]*,?[ \t]*(?:(?:w|we)[ \t]+(?:gminie|powiecie|województwie|parafii|sołectwie)|gm\.|gmina|pow\.|powiat|woj\.)(?!\p{L})/u;
+const RE_PLACE_AFTER = /^[ \t]*(?:,[ \t]*)?(?:(?:w|we)[ \t]+(?:gminie|powiecie|województwie|parafii|sołectwie)|gm\.|gmina|pow\.|powiat|woj\.)(?!\p{L})/u;
 // Ulica bez „ul.” po „przy” z numerem domu: „przy Długosza 7”, „przy Krakowskiej 12a”.
 const RE_STREET_PREP_BEFORE = /(?<!\p{L})(?:[Pp]rzy|[Nn]a|[Uu]l\.?|[Aa]l\.?|[Uu]lic\p{Ll}*|[Aa]lej\p{Ll}*)[ \t]+$/u;
 const RE_HOUSE_NO_AFTER = /^[ \t]+\d{1,4}[a-zA-Z]?(?:[ \t]*\/[ \t]*\d{1,4}[a-zA-Z]?)?(?![\d,.:]\d|\p{L})/u;

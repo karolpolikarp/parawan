@@ -54,12 +54,47 @@ const LOCATIVE_NOT_PLACE = new Set<string>(
   ).split(' '),
 );
 const RE_LOCATIVE_PLACE_END = /^(?:[ \t]*(?:[,.;)]|\r?\n|$)|[ \t]+(?:przy|ul\.|al\.|os\.|pl\.|gm\.|pow\.|woj\.|nr|i|oraz)(?![\p{L}]))/u;
+// Człony nazwy wieloczłonowej w miejscowniku: przymiotnik („Nowej Dębie", „Rudzie Śląskiej", „Kazimierzu
+// Dolnym") i rzeczownik za przymiotnikiem albo łącznikiem („Nowym Mieście", „Lądku-Zdroju", „Kędzierzynie-
+// Koźlu"). Rzeczownik na „-i" („Wielkiej Brytanii", „Unii Europejskiej") nie przechodzi: to kraj albo związek.
+const RE_LOCATIVE_ADJ = /^\p{Lu}\p{Ll}+(?:ej|ym|im)$/u;
+const RE_LOCATIVE_REGIONAL_ADJ = /^\p{Lu}\p{Ll}+(?:sk|ck|dzk)(?:iej|im)$/u;
+const RE_LOCATIVE_NOUN_PART = /^\p{Lu}\p{Ll}+(?:e|u)$/u;
+// Państwo jako rzeczownik nazwy wieloczłonowej („w Republice Czeskiej", „w Zjednoczonym Królestwie");
+// „mieście" za przymiotnikiem to nazwa („w Nowym Mieście").
+const LOCATIVE_NOT_PLACE_PART = new Set<string>('republice królestwie księstwie'.split(' '));
+function locativeMultiwordPlace(run: string): boolean {
+  const parts = run.split(/([ \t]+|-)/);
+  const words: string[] = [];
+  const hyphenBefore: boolean[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    words.push(parts[i]);
+    hyphenBefore.push(i > 0 && parts[i - 1] === '-');
+  }
+  if (words.length < 2) return false;
+  let noun = false;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const lo = w.toLowerCase();
+    if (LOCATIVE_NOT_PLACE_PART.has(lo) || /stanie$/.test(lo)) return false;
+    if (LOCATIVE_NOT_PLACE.has(lo) && !(lo === 'mieście' && i > 0 && RE_LOCATIVE_ADJ.test(words[i - 1]))) return false;
+    if (RE_LOCATIVE_ADJ.test(w)) continue;
+    // rzeczownik bez przymiotnika ani łącznika przed nim ma końcówkę miejscownika miejscowości
+    const loose = i > 0 && (hyphenBefore[i] || RE_LOCATIVE_ADJ.test(words[i - 1]));
+    if (!(loose ? RE_LOCATIVE_NOUN_PART.test(w) : RE_LOCATIVE_PLACE.test(w))) return false;
+    noun = true;
+  }
+  // same przymiotniki tylko z odmiejscowym na końcu („Białej Podlaskiej")
+  return noun || RE_LOCATIVE_REGIONAL_ADJ.test(words[words.length - 1]);
+}
 function residenceLocativeCity(marker: string, run: string, after: string): boolean {
   // tylko liczba pojedyncza: „osób zamieszkałych w …" to zdanie ogólne (ogłoszenie, uchwała)
   if (!/^(?:[Zz]am\.|[Zz]amieszka[łl](?:y|a|ą|ej|ego|emu|ym)?[ \t]|[Zz]ameldowan(?:y|a|ą|ej|ego|emu|ym)[ \t])/.test(marker) || !/(?<!\p{L})[Ww]e?[ \t]+$/u.test(marker)) return false;
+  if (!RE_LOCATIVE_PLACE_END.test(after)) return false;
+  // nazwa wieloczłonowa spoza słownika rozpoznana po budowie („Nowej Dębie", „Lądku-Zdroju")
+  if (/[ \t-]/.test(run)) return locativeMultiwordPlace(run);
   // „-stanie" to miejscownik nazw państw („w Kazachstanie"), nie miejscowości
-  if (/[ \t-]/.test(run) || !RE_LOCATIVE_PLACE.test(run) || LOCATIVE_NOT_PLACE.has(run.toLowerCase()) || /stanie$/.test(run)) return false;
-  return RE_LOCATIVE_PLACE_END.test(after);
+  return RE_LOCATIVE_PLACE.test(run) && !LOCATIVE_NOT_PLACE.has(run.toLowerCase()) && !/stanie$/.test(run);
 }
 // Marker zamieszkania przed miastem: zamknięta lista form zamiast „mieszka\w*", które łapie rzeczowniki
 // i przymiotniki („Spółdzielnia Mieszkaniowa w Krakowie"). Klasa [a-ząę] celowo bez „ń": „mieszkańcy
@@ -107,13 +142,13 @@ const RE_DATIVE_PLURAL_BEFORE = /(?:(?<!\p{L})\p{Ll}{3,}om|(?:^|[.!?\n][ \t]*)\p
 const RE_GENERIC_SG_BEFORE = /(?<!\p{L})(?:osoba|osobie|osobę|osobą|rodzina|rodzinie|rodzinę|rodziną)[ \t]+$/iu;
 const RE_RESIDENCE_PARTICIPLE_SG = /^(?:[Zz]a)?[Mm]ieszk(?:uj|aj)ąc(?:a|ej|ą|y|e|ego|emu|ym)(?![\p{L}])/u;
 const RE_GENERIC_PREDICATE_AFTER =
-  /^[ \t]*,?[ \t]*(?:(?:nie|też|także|również|zawsze|jedynie|tylko)[ \t]+)?(?:może|mogą|można|musi|muszą|należy|powinien|powinna|powinno|powinni|powinny|ma[ \t]+prawo|mają[ \t]+prawo|otrzyma|otrzymają|otrzymuje|otrzymują|przysługuje|przysługują|zapłaci|zapłacą|płaci|płacą|skorzysta|skorzystają|korzysta|korzystają|uzyska|uzyskają|będzie|będą|jest[ \t]+uprawnion\p{L}*|jest[ \t]+zobowiązan\p{L}*|są[ \t]+uprawnieni|są[ \t]+zobowiązani)(?!\p{L})/u;
+  /^[ \t]*(?:,[ \t]*)?(?:(?:nie|też|także|również|zawsze|jedynie|tylko)[ \t]+)?(?:może|mogą|można|musi|muszą|należy|powinien|powinna|powinno|powinni|powinny|ma[ \t]+prawo|mają[ \t]+prawo|otrzyma|otrzymają|otrzymuje|otrzymują|przysługuje|przysługują|zapłaci|zapłacą|płaci|płacą|skorzysta|skorzystają|korzysta|korzystają|uzyska|uzyskają|będzie|będą|jest[ \t]+uprawnion\p{L}*|jest[ \t]+zobowiązan\p{L}*|są[ \t]+uprawnieni|są[ \t]+zobowiązani)(?!\p{L})/u;
 // Imiesłów przysłówkowy przed zdaniem bezosobowym („Mieszkając w Krakowie, można korzystać z karty")
 // to porada. Z orzeczeniem osobowym („…, często bywał w teatrze") dotyczy osoby z pisma.
 const RE_RESIDENCE_ADVERBIAL = /^(?:Zam|M)ieszk(?:uj|aj)ąc(?![\p{L}])/u;
 const RE_IMPERSONAL_AFTER =
-  /^[ \t]*,?[ \t]*(?:(?:nie|też|także|również|łatwiej|łatwo|taniej|szybciej|zawsze)[ \t]+)?(?:można|warto|należy|trzeba|wystarczy|da[ \t]+się|opłaca[ \t]+się)(?!\p{L})/u;
-const RE_STREET_ADDR_AFTER_CITY = new RegExp(String.raw`^[ \t]*,?[ \t]*(?:przy[ \t]+)?${ADR_MASK_SRC}`);
+  /^[ \t]*(?:,[ \t]*)?(?:(?:nie|też|także|również|łatwiej|łatwo|taniej|szybciej|zawsze)[ \t]+)?(?:można|warto|należy|trzeba|wystarczy|da[ \t]+się|opłaca[ \t]+się)(?!\p{L})/u;
+const RE_STREET_ADDR_AFTER_CITY = new RegExp(String.raw`^[ \t]*(?:,[ \t]*)?(?:przy[ \t]+)?${ADR_MASK_SRC}`);
 const RE_POPULATION_AFTER =
   /^[ \t]+(?:(?:ok\.|około|ponad|blisko|niemal|prawie|przeszło|już|aż)[ \t]+)?\d[\d  .,]{0,12}(?:[ \t]*(?:tys\.|tysięcy|tys|mln|milion\p{L}*))?[ \t]+(?:osób|osoby|mieszkańców|ludzi|rodzin|obywateli|dzieci|uczniów|studentów|cudzoziemców)(?!\p{L})/u;
 /**
@@ -318,8 +353,17 @@ const RE_CITY_TERYT = new RegExp(`${CITY_START}(?:(${CAP_CITY})([ \\t]+))?(${CAP
 // zapis „[ \t]*(?::…|[Ww]e?…|[ \t]+)” dzielił ten sam ciąg odstępów między dwa kwantyfikatory, więc
 // przy długim ciągu spacji bez miasta za nim nawroty dawały czas kwadratowy („zamieszkały” i 64 tys.
 // spacji: ok. 2 s). Grupa 1 obejmuje cały odstęp, więc wynik jest ten sam.
+// Grupa 3: dopowiedzenie rzeki albo krainy po „nad/pod/n./p.” w narzędniku („Nowym Mieście nad Pilicą”,
+// „Kostrzynie n. Odrą”) i skrót regionu po nazwie („Gorzowie Wlkp.”, „Mińsku Maz.”). Wchodzi do maski
+// razem z nazwą, bo bez niego zostaje jawna część nazwy miejscowości. Kropka skrótu zostaje poza maską
+// (bywa też końcem zdania).
+const RESIDENCE_CITY_TAIL =
+  `(?:[ \\t]+(?:nad|pod)[ \\t]+|[ \\t]+[np]\\.[ \\t]*)[${PL_UP}][${PL_LO}]+(?:ą|em|iem)`;
+const REGION_ABBR = 'Wlkp|Maz|Śl|Kuj|Pom|Podl|Podk|Lub|Gd';
+const RE_REGION_ABBR_END = new RegExp(`[ \\t]+(?:${REGION_ABBR})$`, 'u');
+const RE_REGION_ABBR_PART = new RegExp(`^ (?:${REGION_ABBR})$`, 'u');
 const RE_CITY_RESIDENCE = new RegExp(
-  `\\b((?:[Zz]am\\.|${RESIDENCE_MARKER})(?:[ \\t]*(?::[ \\t]*|[Ww]e?[ \\t]+)|[ \\t]+))(${CITY_RUN})${CITY_END}`,
+  `\\b((?:[Zz]am\\.|${RESIDENCE_MARKER})(?:[ \\t]*(?::[ \\t]*|[Ww]e?[ \\t]+)|[ \\t]+))(${CITY_RUN})(${RESIDENCE_CITY_TAIL})?${CITY_END}`,
   'g',
 );
 
@@ -366,6 +410,12 @@ function maskCityAfterPostalCode(ctx: RedactCtx): void {
           else if (/^ +\S/.test(part1) && (isFirstNameLike(p1) || looksLikeSurname(p1) || !!surnameBase(p1.toLowerCase()))) take = 1;
         }
       }
+      // skrót regionu przed kropką to dalej nazwa („66-400 Gorzów Wlkp.”); kropka zostaje za maską
+      const abbrPart = restParts[take] ?? '';
+      if (RE_REGION_ABBR_PART.test(abbrPart)) {
+        const abbrEnd = offset + anchor.length + sep.length + first.length + restParts.slice(0, take + 1).join('').length;
+        if (str.charAt(abbrEnd) === '.') take++;
+      }
       return `${anchor}${sep}${ctx.hit('MIEJSCOWOSC')}${restParts.slice(take).join('')}`;
     },
   );
@@ -374,7 +424,7 @@ function maskCityAfterPostalCode(ctx: RedactCtx): void {
 // Miejscowość wersalikami po kodzie („26-900 KOZIENICE"). Wersalikami pisze się też skróty
 // („Partia 11-222 ZUS"), więc tylko słownik albo blok adresowy (kod tuż po [ADRES]), bez stoplisty
 // i bez dwukropka za nazwą („POCZTA: WARSZAWA"). Surowy kod (odrzucony przez passPostal): tylko słownik.
-const RE_ADR_BEFORE_POSTAL = new RegExp(`${ADR_MASK_SRC}[ \\t]*[,/;]?[ \\t]*(?:\\r?\\n[ \\t]*)?$`);
+const RE_ADR_BEFORE_POSTAL = new RegExp(`${ADR_MASK_SRC}[ \\t]*(?:[,/;][ \\t]*)?(?:\\r?\\n[ \\t]*)?$`);
 const RE_CAPS_CITY_AFTER_POSTAL = new RegExp(
   `(${KOD_MASK_SRC}|(?<![\\d-])\\d{2}-\\d{3})([ \\t]+)(${CAPS_CITY_TOK})((?:[ \\t]+(?:(?:NAD|POD)[ \\t]+)?${CAPS_CITY_TOK}){0,2})`,
   'g',
@@ -491,8 +541,15 @@ function maskCityNextToAddress(ctx: RedactCtx): void {
 
 function maskCityAfterResidenceMarker(ctx: RedactCtx): void {
   // Miejscowość po markerze zamieszkania („zamieszkały w Krakowie").
-  ctx.text = ctx.text.replace(RE_CITY_RESIDENCE, (m, marker: string, run: string, offset: number, str: string) => {
+  ctx.text = ctx.text.replace(RE_CITY_RESIDENCE, (m, marker: string, run: string, tailRaw: string | undefined, offset: number, str: string) => {
     const after = str.slice(offset + m.length, offset + m.length + 80);
+    // Skrót regionu na końcu nazwy przed kropką („Gorzowie Wlkp.”, „Mińsku Maz.”) idzie pod maskę razem
+    // z nazwą, ale o mieście rozstrzyga reszta; kropka skrótu zostaje za maską.
+    const abbr = after.startsWith('.') ? RE_REGION_ABBR_END.exec(run) : null;
+    const core = abbr ? run.slice(0, abbr.index) : run;
+    // Dopowiedzenie rzeki i skrót wchodzą do maski tylko za całą nazwą; inaczej zostają tekstem.
+    const tail = (abbr ? abbr[0] : '') + (tailRaw ?? '');
+    const withTail = (masked: string): string => (masked.endsWith(ctx.M.MIEJSCOWOSC) ? masked : masked + tail);
     if (residenceIsGeneral(marker, str.slice(Math.max(0, offset - 40), offset), after)) return m;
     // Po czasowniku bez „w" i dwukropka imię zaczyna podmiot („zamieszkuje Jarosław Wilk"), nie miasto:
     // inaczej imię dostałoby maskę miasta, a nazwisko zostałoby jawne. Etykieta „Miejsce
@@ -504,9 +561,9 @@ function maskCityAfterResidenceMarker(ctx: RedactCtx): void {
       POLISH_FIRST_NAMES.has(run.split(/[ \t]+/)[0].toLowerCase())
     )
       return m;
-    const masked = maskCityPrefix(ctx, marker, run);
-    if (masked) return masked;
-    if (residenceLocativeCity(marker, run, after)) {
+    const masked = maskCityPrefix(ctx, marker, core);
+    if (masked) return withTail(masked);
+    if (residenceLocativeCity(marker, core, after)) {
       return `${marker}${ctx.hit('MIEJSCOWOSC')}`;
     }
     return m;
@@ -518,14 +575,14 @@ const RE_CITY_AFTER_BIRTH = new RegExp(
   // jedno łamanie wiersza po dacie tylko przed małym „w/we" („ur. [DATA] r.⏎w Sosnowcu"); „r.⏎W …"
   // zaczyna nowe zdanie. Forma osobowa („urodziłam się [DATA] w Łodzi") jak w passBirthDate.
   `\\b((?:[Uu]r\\.|[Uu]rodzon[a-ząę]+|[Uu]rodzi(?:ł(?:a|am|em|aś|eś|o|y|i)?|liśmy|łyśmy)[ \\t]+się)[ \\t]+(?:(?:dnia|w[ \\t]+dniu)[ \\t]+)?` +
-    `(?:${DUR_MASK_SRC}[ \\t]*r?\\.?,?(?:[ \\t]*\\r?\\n[ \\t]*(?=we?[ \\t])|[ \\t]*))?[Ww]e?[ \\t]+)` +
+    `(?:${DUR_MASK_SRC}(?:[ \\t]*(?=[r.,])r?\\.?,?)?(?:[ \\t]*\\r?\\n[ \\t]*(?=we?[ \\t])|[ \\t]*))?[Ww]e?[ \\t]+)` +
     `(${CITY_RUN})${CITY_END}`,
   'g',
 );
 // Etykieta łączona „Data i miejsce urodzenia:", miasto przed datą albo za nią („…: 12.04.1985,
 // Kielce"). Tylko słownik: „Data i miejsce urodzenia Kandydata podaje się w CV" nie daje maski.
 const RE_CITY_AFTER_BIRTH_COMBO = new RegExp(
-  `\\b(${BIRTH_COMBO}[ \\t]*:?\\s*(?:${DUR_MASK_SRC}[ \\t]*(?:r\\.)?(?:[ \\t]*,[ \\t]*|[ \\t]+)(?:[Ww]e?[ \\t]+)?)?)` +
+  `\\b(${BIRTH_COMBO}(?:[ \\t]*:)?\\s*(?:${DUR_MASK_SRC}(?:[ \\t]*r\\.)?(?:[ \\t]*,[ \\t]*|[ \\t]+)(?:[Ww]e?[ \\t]+)?)?)` +
     `(${CITY_RUN})(?=[ \\t.,;:?!)(\\r\\n]|$)`,
   'g',
 );

@@ -1,0 +1,69 @@
+SZPITAL POWIATOWY W HAJNÓWCE
+ul. Doktora Adama Dowgirda 9, 17-200 Hajnówka
+Dział Jakości i Bezpieczeństwa Pacjenta, tel. 85 682 90 15, jakosc@szpital-hajnowka.example.pl
+
+ZGŁOSZENIE ZDARZENIA NIEPOŻĄDANEGO
+Nr rejestru: ZN/2026/117
+
+Zgłoszenie jest poufne i służy poprawie bezpieczeństwa. Nie jest podstawą do kar dla personelu.
+
+A. ZDARZENIE
+Oddział: Chirurgii Ogólnej, sala 3 (izolatka)
+Data i godzina: 21.11.2026, ok. 2:40
+Rodzaj: [X] upadek pacjenta  [ ] błąd w podaniu leku  [ ] zakażenie  [ ] inne
+Skutek: [ ] brak  [X] niewielki  [ ] umiarkowany  [ ] ciężki  [ ] zgon
+
+B. PACJENT
+Imię i nazwisko: Sebastian Wróblewski
+Data urodzenia: 17.06.1999 (27 lat)
+PESEL: 99061750997
+Nr księgi głównej: 2026/04812
+Adres: ul. Mickiewicza 40 m. 6, 17-100 Bielsk Podlaski
+Uwagi: przywieziony z Aresztu Śledczego w Białymstoku pod konwojem Służby Więziennej, tymczasowo aresztowany. Konwój przy drzwiach sali przez całą dobę.
+
+C. OPIS (co się stało, krótko)
+- pacjent w 3. dobie po laparotomii z powodu rany kłutej brzucha z uszkodzeniem jelita cienkiego
+- od wieczora 20.11 niespokojny, drżenia rąk, poty, mówił, że „po ścianie chodzą robaki”
+- ok. 2:40 zerwał wenflon, wstał bez asysty, przewrócił się przy umywalce
+- rana łuku brwiowego lewego ok. 3 cm, zaopatrzona szwami, TK głowy bez zmian urazowych
+- lekarz dyżurny rozpoznał alkoholowy zespół abstynencyjny z majaczeniem, włączono relanium i.v., potem przeniesienie na OAiIT
+
+D. PERSONEL OBECNY
+
+| Funkcja                     | Imię i nazwisko             | Uwagi                         |
+|-----------------------------|-----------------------------|-------------------------------|
+| lekarz dyżurny chirurg      | lek. Krzysztof Malinowski   | wezwany o 2:45                |
+| pielęgniarka (zgłaszająca)  | Paulina Rogalska            | pierwsza przy pacjencie       |
+| pielęgniarka                | Elżbieta Zięba              | druga sala, dołączyła o 2:42  |
+| funkcjonariusz SW (konwój)  | st. kpr. Daniel Mróz        | był na korytarzu              |
+
+Podpis zgłaszającej: Paulina Rogalska
+
+------------------------------------------------------------
+ANALIZA DZIAŁU JAKOŚCI (Michał, 24.11.2026)
+
+Szybko, żeby było przed komisją w czwartek:
+
+Co poszło nie tak:
+- wywiad alkoholowy był w karcie przyjęcia z SOR: „pije ok. 0,5 l wódki dziennie od kilku lat, ostatnio 17.11”. Do tego „okazjonalnie amfetamina”. Nikt na chirurgii tego nie podchwycił.
+- brak oceny ryzyka upadku (skala Morse) przy przyjęciu na oddział
+- brak skali CIWA-Ar i profilaktyki benzodiazepinami, choć odstawienie było do przewidzenia (areszt = brak alkoholu od kilku dni)
+- konwojent nie wszedł, bo „nie miał polecenia”, to w sumie nie jego rola
+
+Co dobrze:
+- szybka reakcja Pauliny i Eli, lekarz w 5 minut
+- dokumentacja zdarzenia porządna, zdjęcia rany w systemie
+
+Dane do kontekstu:
+- to 4. upadek na chirurgii w 2026 r., w całym szpitalu 31 (rejestr ZN)
+- w 2025 r. mieliśmy 6 przypadków majaczenia alkoholowego na oddziałach zabiegowych, wszystkie u mężczyzn po urazach
+
+Propozycje:
+1. Do karty przyjęcia na chirurgię dopisać pytanie o alkohol i środki psychoaktywne + automatycznie skalę CIWA-Ar przy dodatnim wywiadzie.
+2. Szkolenie dla pielęgniarek z rozpoznawania alkoholowego zespołu abstynencyjnego (zrobi dr Malinowski, już się zgodził).
+3. Przy pacjentach z aresztu ustalić z SW, kto reaguje w nocy. Napisać do dyrektora aresztu.
+
+Informacja dla pacjenta: przekazana 22.11 przez lek. Malinowskiego, pacjent przyjął do wiadomości. Rodzina nie była informowana, bo pacjent nie upoważnił nikogo (art. 9 ust. 3 ustawy o prawach pacjenta i Rzeczniku Praw Pacjenta).
+
+Michał Kozłowski
+specjalista ds. jakości

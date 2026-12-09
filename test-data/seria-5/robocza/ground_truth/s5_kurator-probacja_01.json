@@ -1,0 +1,467 @@
+{
+  "id": "s5_kurator-probacja_01",
+  "template": "kurator-probacja",
+  "title": "Polecenie do AI: notatki kuratora w punktach do półrocznego sprawozdania z przebiegu dozoru",
+  "seed": null,
+  "traps": [
+    "polecenie dla asystenta AI z wklejonymi notatkami w punktach, skróty (ur., zam., l., SR, SO, KRK)",
+    "kwalifikacja prawna czynu skazanego (art. 178a § 1 kk) obok tej samej kwalifikacji w statystyce zespołu (art. 178a kk)",
+    "obowiązki probacyjne z art. 72 kk: terapia uzależnień i abstynencja jako dane o zdrowiu osoby",
+    "potoczne nazwy leczenia odwykowego („wszywka”, „esperal”) i kod ICD-10 (F10.2)",
+    "procedura Niebieskie Karty wobec żony skazanego i przynależność do związku zawodowego jako dane szczególne",
+    "imię córki w narzędniku i bierniku („Mają”, „Maję”), gdzie „Mają” wygląda jak czasownik",
+    "nazwisko kuratorki to nazwa ptaka (Sowa)",
+    "ten sam kod pocztowy i miasto w adresie sądu i w adresie skazanego",
+    "wcześniejsza karalność opisana w notatce z pytaniem o zatarcie"
+  ],
+  "entities": [
+    {
+      "text": "SĄD REJONOWY W SIEDLCACH",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "nagłówek wersalikami",
+      "count": 1
+    },
+    {
+      "text": "II Wydział Karny",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zespół Kuratorskiej Służby Sądowej nr 2",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Sienkiewicza 27",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "patron w nazwie ulicy sądu",
+      "count": 1
+    },
+    {
+      "text": "08-110",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod w adresie sądu i skazanego",
+      "count": 2
+    },
+    {
+      "text": "Siedlce",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba sądu i miejsce zamieszkania osób",
+      "count": 4
+    },
+    {
+      "text": "25 640 31 18",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon zespołu kuratorskiego",
+      "count": 1
+    },
+    {
+      "text": "kuratorzy2@siedlce.sr.example.gov.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "ogólny adres zespołu",
+      "count": 1
+    },
+    {
+      "text": "II K 412/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy karnej",
+      "count": 1
+    },
+    {
+      "text": "Kd 87/25",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura dozoru",
+      "count": 1
+    },
+    {
+      "text": "Rafał Szczepaniak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "skazany",
+      "count": 1
+    },
+    {
+      "text": "14.03.1987",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "po „ur.”",
+      "count": 1
+    },
+    {
+      "text": "Łukowie",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejsce urodzenia w miejscowniku",
+      "count": 1
+    },
+    {
+      "text": "87031448315",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Brzozowa 19 m. 4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "numer lokalu po „m.”",
+      "count": 1
+    },
+    {
+      "text": "609 118 274",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "SR w Siedlcach",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "skrót nazwy sądu",
+      "count": 1
+    },
+    {
+      "text": "art. 178a § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kwalifikacja czynu skazanego ujawnia przestępstwo",
+      "count": 1
+    },
+    {
+      "text": "prowadził samochód w stanie nietrzeźwości",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "opis czynu, karalność",
+      "count": 1
+    },
+    {
+      "text": "1,1 promila",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "stężenie alkoholu przy czynie",
+      "count": 1
+    },
+    {
+      "text": "art. 207 § 1 kk",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "znęcanie się nad żoną, kwalifikacja czynu skazanego",
+      "count": 1
+    },
+    {
+      "text": "kara 1 roku pozbawienia wolności z warunkowym zawieszeniem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wymiar kary",
+      "count": 1
+    },
+    {
+      "text": "dozór kuratora",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "środek probacyjny wobec skazanego",
+      "count": 1
+    },
+    {
+      "text": "zakaz prowadzenia pojazdów",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "środek karny",
+      "count": 1
+    },
+    {
+      "text": "art. 72 kk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "powstrzymywanie się od nadużywania alkoholu",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "obowiązek probacyjny dotyczący nałogu",
+      "count": 1
+    },
+    {
+      "text": "poddanie się terapii uzależnień",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "obowiązek terapii uzależnień skazanego",
+      "count": 1
+    },
+    {
+      "text": "zakaz kontaktowania się z pokrzywdzoną",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "obowiązek probacyjny wobec skazanego, jak środek karny w serii 4",
+      "count": 1
+    },
+    {
+      "text": "Kamila Szczepaniak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "żona, pokrzywdzona",
+      "count": 1
+    },
+    {
+      "text": "Mają",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "córka, narzędnik; wygląda jak czasownik",
+      "count": 1
+    },
+    {
+      "text": "9 l.",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "wiek córki",
+      "count": 1
+    },
+    {
+      "text": "zwolnienie lekarskie",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "fakt zwolnienia lekarskiego, jak L4 w serii 4",
+      "count": 1
+    },
+    {
+      "text": "leczy się u psychiatry",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "leczenie psychiatryczne skazanego",
+      "count": 1
+    },
+    {
+      "text": "Maję",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "córka, biernik",
+      "count": 1
+    },
+    {
+      "text": "ul. Jagiellońskiej 6/31",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres żony w miejscowniku",
+      "count": 1
+    },
+    {
+      "text": "rozwód w toku",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "I C 233/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy rozwodowej",
+      "count": 1
+    },
+    {
+      "text": "SO Siedlce",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "skrót nazwy sądu",
+      "count": 1
+    },
+    {
+      "text": "procedura Niebieskie Karty",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "procedura wobec rodziny skazanego",
+      "count": 1
+    },
+    {
+      "text": "MOPS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradnia Leczenia Uzależnień przy SPZOZ w Siedlcach",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "miejsce leczenia skazanego",
+      "count": 1
+    },
+    {
+      "text": "Iwona Kłos",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "terapeutka, osoba spoza urzędu",
+      "count": 1
+    },
+    {
+      "text": "grypa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "przyczyna nieobecności",
+      "count": 1
+    },
+    {
+      "text": "wszywkę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potoczna nazwa implantu disulfiramu",
+      "count": 1
+    },
+    {
+      "text": "esperal",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek, nazwa handlowa",
+      "count": 1
+    },
+    {
+      "text": "po raz pierwszy od lat nie pije",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg w cytacie",
+      "count": 1
+    },
+    {
+      "text": "zespół zależności alkoholowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "rozpoznanie",
+      "count": 1
+    },
+    {
+      "text": "F10.2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kod ICD-10",
+      "count": 1
+    },
+    {
+      "text": "depresję",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "escitalopram",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "magazynier",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "należy do związku zawodowego",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność związkowa",
+      "count": 1
+    },
+    {
+      "text": "900 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "alimenty",
+      "count": 1
+    },
+    {
+      "text": "Teresy Szczepaniak",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "babcia dziecka, dopełniacz",
+      "count": 1
+    },
+    {
+      "text": "ul. Kilińskiego 40",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "patron w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "Starowiejskiej",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejsce kontroli drogowej",
+      "count": 1
+    },
+    {
+      "text": "trzeźwy",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wynik kontroli trzeźwości skazanego",
+      "count": 1
+    },
+    {
+      "text": "wyrok nakazowy za posiadanie marihuany",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wcześniejsza karalność",
+      "count": 1
+    },
+    {
+      "text": "art. 62 ust. 1 ustawy o przeciwdziałaniu narkomanii",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "kwalifikacja wcześniejszego czynu",
+      "count": 1
+    },
+    {
+      "text": "grzywna",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "kara za wcześniejsze przestępstwo",
+      "count": 1
+    },
+    {
+      "text": "KRK",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "Krajowy Rejestr Karny",
+      "count": 1
+    },
+    {
+      "text": "art. 178a kk",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "statystyka zespołu, nie dotyczy konkretnej osoby",
+      "count": 1
+    },
+    {
+      "text": "Agnieszka Sowa",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kuratorka podpisująca; nazwisko to nazwa ptaka",
+      "count": 1
+    },
+    {
+      "text": "specjalista kurator zawodowy",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "stopień służbowy kuratora",
+      "count": 1
+    }
+  ]
+}

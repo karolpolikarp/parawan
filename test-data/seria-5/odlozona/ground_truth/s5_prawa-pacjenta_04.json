@@ -1,0 +1,398 @@
+{
+  "id": "s5_prawa-pacjenta_04",
+  "template": "prawa-pacjenta",
+  "title": "Pismo Rzecznika Praw Pacjenta do szpitala psychiatrycznego z żądaniem wyjaśnień (przymus bezpośredni, partner pacjenta, dieta wyznaniowa)",
+  "seed": null,
+  "traps": [
+    "urzędowe pismo RPP z danymi urzędu do zachowania i podpisującym urzędnikiem (policy)",
+    "cudzoziemiec: imię i nazwisko odmienione (Omara Haddada) i w mianowniku",
+    "nazwisko Sadło (zwykłe słowo, nieodmienne) samo, po „Panem” i z imieniem w celowniku",
+    "orientacja opisana pośrednio: partner, związek, „takie związki to nie u nas”",
+    "wyznanie opisane przez praktyki: posiłki bez wieprzowiny, imam, halal",
+    "fragment skargi po angielsku z chorobą, lekiem i imieniem partnera",
+    "nazwisko psychiatry Lis (zwierzę)",
+    "nazwy ustaw, artykuły o opiece duszpasterskiej i statystyka skarg do zachowania",
+    "Centrum Kultury Muzułmańskiej jako instytucja w zdaniu o pacjencie",
+    "Rzecznik Praw Pacjenta Szpitala Psychiatrycznego (funkcja) z nazwiskiem"
+  ],
+  "entities": [
+    {
+      "text": "RZECZNIK PRAW PACJENTA",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nagłówek, wersaliki",
+      "count": 1
+    },
+    {
+      "text": "Departament Spraw Pacjentów",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Płocka 11/13",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "01-231",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Warszawa",
+      "type": "INSTITUTION_CITY",
+      "expect": "keep",
+      "note": "siedziba urzędu",
+      "count": 2
+    },
+    {
+      "text": "22 532 82 50",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kancelaria@rpp.example.gov.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "RzPP-WPR.420.1532.2026.KM",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "znak sprawy",
+      "count": 1
+    },
+    {
+      "text": "Specjalistycznego Szpitala Psychiatrycznego w Krośnicach",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "adresat pisma",
+      "count": 1
+    },
+    {
+      "text": "ul. Lipowa 4",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "56-320",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Krośnice",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba szpitala",
+      "count": 1
+    },
+    {
+      "text": "Rzecznika Praw Pacjenta",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Omara Haddada",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "cudzoziemiec w dopełniaczu",
+      "count": 1
+    },
+    {
+      "text": "21.09.1993",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "93092126879",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "obywatel Polski i Jordanii",
+      "type": "NATIONALITY",
+      "expect": "policy",
+      "note": "obywatelstwo",
+      "count": 1
+    },
+    {
+      "text": "ul. Kasprowicza 88/5",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddziale Psychiatrycznym Ogólnym nr III",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "nazwa oddziału",
+      "count": 1
+    },
+    {
+      "text": "partner pacjenta",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ujawnia orientację",
+      "count": 1
+    },
+    {
+      "text": "Michał",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "z nazwiskiem i samo w angielskim cytacie",
+      "count": 3
+    },
+    {
+      "text": "Sadło",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko partnera, nieodmienne, zwykłe słowo; z imieniem i po „Panem”",
+      "count": 4
+    },
+    {
+      "text": "Michałowi",
+      "type": "PERSON_FIRSTNAME",
+      "expect": "mask",
+      "note": "imię w celowniku",
+      "count": 1
+    },
+    {
+      "text": "przyjęty do Szpitala bez zgody",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 23 ustawy z dnia 19 sierpnia 1994 r. o ochronie zdrowia psychicznego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "epizodu maniakalnego z objawami psychotycznymi",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "choroby afektywnej dwubiegunowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy dla Wrocławia-Krzyków",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "III Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "unieruchomienia pasami przez łącznie 14 godzin",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "przymus bezpośredni wobec pacjenta",
+      "count": 1
+    },
+    {
+      "text": "olanzapiny 10 mg domięśniowo",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "takie związki to nie u nas",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "pośrednio orientacja w cytacie wypowiedzi pielęgniarki",
+      "count": 1
+    },
+    {
+      "text": "od 6 lat pozostaje w związku",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "związek z partnerem tej samej płci",
+      "count": 1
+    },
+    {
+      "text": "praktykujący muzułmanin",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie",
+      "count": 1
+    },
+    {
+      "text": "posiłki bez wieprzowiny",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "praktyka religijna",
+      "count": 1
+    },
+    {
+      "text": "odwiedzin imama",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "praktyka religijna",
+      "count": 1
+    },
+    {
+      "text": "Centrum Kultury Muzułmańskiej we Wrocławiu",
+      "type": "INSTITUTION",
+      "expect": "policy",
+      "note": "instytucja w zdaniu ujawniającym wyznanie pacjenta",
+      "count": 1
+    },
+    {
+      "text": "tied to the bed",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "unieruchomienie, cytat po angielsku",
+      "count": 1
+    },
+    {
+      "text": "bipolar disorder",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "halal food",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie, po angielsku",
+      "count": 1
+    },
+    {
+      "text": "visit from the imam",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ewa Lis",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "psychiatra leczący pacjenta; nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "lithium",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek, po angielsku",
+      "count": 1
+    },
+    {
+      "text": "art. 50 ust. 2 pkt 1 ustawy z dnia 6 listopada 2008 r. o prawach pacjenta i Rzeczniku Praw Pacjenta",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 9 ust. 3 ustawy",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "prawa do opieki duszpasterskiej",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "nazwa prawa pacjenta",
+      "count": 1
+    },
+    {
+      "text": "art. 36–38 ustawy",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "diety wyznaniowej",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "ogólne pytanie o procedurę szpitala",
+      "count": 1
+    },
+    {
+      "text": "ponad 2 400 skarg dotyczących przymusu bezpośredniego",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Rzecznik Praw Pacjenta Szpitala Psychiatrycznego",
+      "type": "JOB_TITLE",
+      "expect": "keep",
+      "note": "funkcja",
+      "count": 1
+    },
+    {
+      "text": "Witold Gęsiak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "rzecznik szpitalny",
+      "count": 1
+    },
+    {
+      "text": "Małgorzata Wróbel-Pacek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędniczka podpisująca z upoważnienia",
+      "count": 1
+    },
+    {
+      "text": "Zastępca Dyrektora Departamentu Spraw Pacjentów",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Omar Haddad",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "w rozdzielniku",
+      "count": 1
+    }
+  ]
+}

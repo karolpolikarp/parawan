@@ -1,0 +1,415 @@
+{
+  "id": "s5_mieszkania_02",
+  "template": "mieszkania",
+  "title": "Decyzja o przyznaniu dodatku mieszkaniowego (zwiększona powierzchnia dla osoby na wózku)",
+  "seed": null,
+  "traps": [
+    "nazwiska będące zwykłymi słowami (Zając, Wilk) w mianowniku, dopełniaczu, celowniku i narzędniku",
+    "orientacja ujawniona opisowo („w związku osób tej samej płci”) i ponownie ogólnikiem („informacja o pozostawaniu w związku”)",
+    "przynależność związkowa w liście dochodów i potocznie w cytacie („w związkach się udzielał”)",
+    "przepis o osobie na wózku (art. 5 ust. 3) i statystyka decyzji z osobami niepełnosprawnymi do zachowania",
+    "symbol przyczyny niepełnosprawności 05-R",
+    "adres zarządcy budynku i nazwa zakładu pracy jawne, adres najemcy do zakrycia"
+  ],
+  "entities": [
+    {
+      "text": "Miejski Ośrodek Pomocy Społecznej w Łowiczu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dział Dodatków Mieszkaniowych i Energetycznych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Podrzeczna 30",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "99-400",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod dla urzędu, zarządcy i najemcy",
+      "count": 4
+    },
+    {
+      "text": "Łowicz",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba urzędu i miejscowość z adresu najemcy",
+      "count": 5
+    },
+    {
+      "text": "46 837 41 20",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dodatki@mops-lowicz.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "MOPS.DM.5310.1187.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "DM/1187/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer decyzji",
+      "count": 1
+    },
+    {
+      "text": "ustawy z dnia 21 czerwca 2001 r. o dodatkach mieszkaniowych",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dz. U. z 2024 r. poz. 1134",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rozporządzenia Ministra Rozwoju i Technologii z dnia 13 stycznia 2025 r. w sprawie dodatków mieszkaniowych",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Burmistrza Miasta Łowicza",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "41/2023",
+      "type": "DOC_NUMBER",
+      "expect": "keep",
+      "note": "numer upoważnienia",
+      "count": 1
+    },
+    {
+      "text": "Arkadiusza Zająca",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo, dopełniacz",
+      "count": 2
+    },
+    {
+      "text": "DKR848213",
+      "type": "ID_CARD",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "69071980130",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Zduńska 18 m. 4",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "ul. Zduńskiej 18",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Arkadiuszowi Zającowi",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "celownik",
+      "count": 1
+    },
+    {
+      "text": "Zakładu Gospodarki Mieszkaniowej w Łowiczu",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "zarządca budynku",
+      "count": 1
+    },
+    {
+      "text": "ul. Kaliska 4",
+      "type": "COMPANY_ADDRESS",
+      "expect": "keep",
+      "note": "adres zarządcy",
+      "count": 1
+    },
+    {
+      "text": "314,62 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "wysokość dodatku",
+      "count": 1
+    },
+    {
+      "text": "Arkadiusz Zając",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "19 lipca 1969",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zasiłek dla bezrobotnych",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "źródło dochodu",
+      "count": 1
+    },
+    {
+      "text": "Powiatowego Urzędu Pracy w Łowiczu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zapomoga z zakładowej organizacji związkowej, której jest członkiem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przynależność do związku zawodowego",
+      "count": 1
+    },
+    {
+      "text": "1 942,18 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód osoby",
+      "count": 1
+    },
+    {
+      "text": "Rafał Wilk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "3 maja 1971",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "71050392258",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "renta socjalna i zasiłek pielęgnacyjny",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "świadczenia zdradzające niepełnosprawność",
+      "count": 1
+    },
+    {
+      "text": "1 878,45 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "dochód osoby",
+      "count": 1
+    },
+    {
+      "text": "Rafałem Wilkiem",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "narzędnik",
+      "count": 1
+    },
+    {
+      "text": "w związku osób tej samej płci",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "orientacja seksualna",
+      "count": 1
+    },
+    {
+      "text": "informacja o pozostawaniu w związku",
+      "type": "SENSITIVE",
+      "expect": "policy",
+      "note": "nawiązanie do orientacji bez jej nazwania",
+      "count": 1
+    },
+    {
+      "text": "Pan Wilk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko z „Pan”",
+      "count": 1
+    },
+    {
+      "text": "orzeczeniem o znacznym stopniu niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "05-R",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "symbol przyczyny niepełnosprawności (narząd ruchu)",
+      "count": 1
+    },
+    {
+      "text": "Powiatowy Zespół do Spraw Orzekania o Niepełnosprawności w Łowiczu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "porusza się na wózku inwalidzkim",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "urazu rdzenia kręgowego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wypadku komunikacyjnego w roku 1994",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "przyczyna niepełnosprawności",
+      "count": 1
+    },
+    {
+      "text": "Wymaga pomocy przy codziennych czynnościach",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "przy kąpieli i ubieraniu się",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zakładach Mięsnych „Łowiczanka”",
+      "type": "EMPLOYER",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "w związkach się udzielał",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "działalność związkowa potocznie",
+      "count": 1
+    },
+    {
+      "text": "art. 5 ust. 3 ustawy",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "osoba niepełnosprawna poruszająca się na wózku",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "treść przepisu, nie dane osoby",
+      "count": 1
+    },
+    {
+      "text": "1 214 decyzji",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka",
+      "count": 1
+    },
+    {
+      "text": "osobę niepełnosprawną poruszającą się na wózku",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "statystyka, temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "Samorządowego Kolegium Odwoławczego w Skierniewicach",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kierownika Miejskiego Ośrodka Pomocy Społecznej w Łowiczu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wiesława Ostrowska",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kierownik podpisujący z upoważnienia",
+      "count": 1
+    },
+    {
+      "text": "Kierownik Działu Dodatków Mieszkaniowych i Energetycznych",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "A. Pietrzyk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik prowadzący sprawę",
+      "count": 1
+    }
+  ]
+}

@@ -1122,13 +1122,18 @@ test('obcy plik z dysku zapisuje mask-disabled=pesel: komunikat przed wklejeniem
   const dir = mkdtempSync(path.join(tmpdir(), 'parawan-obcy-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const foreign = path.join(dir, 'a.html');
-  writeFileSync(
-    foreign,
-    "<!doctype html><meta charset=utf-8><title>a</title><script>localStorage.setItem('mask-disabled', 'pesel')</script>",
-  );
+  writeFileSync(foreign, '<!doctype html><meta charset=utf-8><title>a</title>');
+  // Zapis dopiero po wczytaniu obcej strony, a nie skryptem w trakcie parsowania. Chromium wiąże
+  // localStorage strony z magazynem przeglądarki tylko wtedy, gdy przeglądarka zdążyła już
+  // przyjąć zatwierdzenie nawigacji (DOMStorageContextWrapper::IsRequestValid: „race condition
+  // between committing the new document and binding the DOM Storage… we'll just fail to bind”).
+  // Inaczej strona dostaje cichą, tylko lokalną kopię: sama odczytuje „pesel”, ale zapis nie
+  // trafia do wspólnego magazynu i aplikacja startuje bez wyłączenia (raz na CI 2026-11-15;
+  // w Linuksie z 2 rdzeniami ok. 3% przebiegów, po tej zmianie 0 na 600).
   const prepare = async (context) => {
     const other = await context.newPage();
     await other.goto(pathToFileURL(foreign).href);
+    await other.evaluate(() => localStorage.setItem('mask-disabled', 'pesel'));
     assert.equal(await other.evaluate(() => localStorage.getItem('mask-disabled')), 'pesel');
     await other.close();
   };

@@ -12,6 +12,272 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+## v0.51.0 — 2026-12-09
+
+**Poprawki regresji z v0.50.0 i lepsze wykrywanie na nowej serii pism: mniej zakrytych zdań urzędowych, więcej zakrytych danych o zdrowiu i danych szczególnych, osoby w formularzach z tabulatorem, w wyliczeniach i z nazwiskiem wersalikami, szybsze długie pisma.**
+
+Pilność: pilna
+
+- **Imię w odmianie i nazwisko WERSALIKAMI.** „Przyznano Annie NOWAK zasiłek”, „Decyzja dla Jana
+  NOWAKA”, „Rozmowa z Janem NOWAKIEM”, „Doręczono Piotrowi i Annie NOWAKOM” zostawiały całą osobę
+  jawną; teraz są zakryte. Skróty („Janowi ZUS”), patroni („im. Jana PAWŁA II”, „Pomnik Adama
+  MICKIEWICZA”) i nagłówki wersalikami zostają jawne.
+- **Tytuły zawodowe.** „lek. wet.” jest tytułem jak „lek. med.”, drugi tytuł w wyliczeniu („z dr. Wilkiem
+  i mgr. Sową”) i nazwisko po kierunku („mgr Prawa Kowal”) są zakrywane, „mgr Zdrowia Publicznego”
+  zostaje jawne.
+- **Formularz z TAB-em z rolą strony jako etykietą.** `Powód:⇥Jan⇥Nazwisko:⇥Nowak`,
+  `Kupujący⇥Jan⇥Nazwisko⇥Kowal` i `Rola⇥Poszkodowany⇥Imię⇥Ewa⇥Nazwisko⇥Lis` zakrywają teraz imię
+  i nazwisko (wcześniej imię albo cała osoba zostawały jawne). Rola jako wartość kolumny
+  („Rola⇥Poszkodowany”) zostaje jawna.
+- **Pierwsza osoba w wyliczeniu.** „Przyznano Piotrowi Janowi i Annie Nowak dodatek.” i „Doręczono
+  Barbarze Annie i Zbigniewowi Pawlakom.” zakrywają obie osoby, gdy imiona stoją w tym samym
+  przypadku co dalsza osoba z nazwiskiem (także wspólnym, w liczbie mnogiej). Święci, patroni
+  i nazwy placówek przed wyliczeniem zostają jak dotąd.
+- **Nazwisko-rzeczownik po tytule.** „mgr Łania”, „mgr Bury”, „dr Chmura” są zakrywane; kierunki
+  studiów po tytule („mgr Ochrony Środowiska”, „mgr Prawa”) i „dr Biura Rzecznika” zostają jawne.
+- **Dwa imiona bez nazwiska.** „Annie Paweł i Ola kupili kwiaty” nie dostaje już znacznika osoby.
+- **Zalecenia sanepidu i weterynarii zostają jawne.** „Powiatowy Lekarz Weterynarii zalecił
+  ograniczenie przemieszczania drobiu…” i zalecenia lekarza powiatowego albo sanepidu dla
+  mieszkańców nie dostają już znacznika `[DANE O ZDROWIU]`. Zalecenie lekarza dla pacjenta jest
+  zakrywane jak dotąd, także bez adresata w zdaniu. Znacznik kończy się przed dopowiedzeniem („, co…”,
+  „, dlatego…”), a przyczyna wchodzi do niego tylko wtedy, gdy jest daną o zdrowiu.
+- **Zgoda organu na leczenie grupy zostaje jawna.** „Dyrektor szpitala wyraził zgodę na leczenie
+  pacjentów z sąsiedniej gminy”, podobnie rada nadzorcza, wójt, zarząd i NFZ. Zgoda pacjenta albo
+  opiekuna i zgoda na leczenie wskazanych osób („podopiecznych: Jana Nowaka i Ewy Lis”, „dzieci
+  wnioskodawczyni”, „tj. Pana Adama Lisa”) są dalej zakrywane.
+- **Wizyta urzędowa w zakładzie karnym zostaje jawna.** Pobyt w zakładzie karnym albo areszcie jest
+  zakrywany jak w v0.50.0, także u posła, wójta czy prezesa. Jawny zostaje tylko przy wyraźnym znaku
+  wizyty: komisja, delegacja albo zespół kontrolny, transport czy dokumenty, urząd Służby Więziennej
+  („Zastępca Dyrektora Okręgowego Służby Więziennej był w Areszcie Śledczym w Poznaniu”) oraz urząd
+  ze znacznikiem wizyty w zdaniu („z wizytą”, „z okazji”, „w ramach kontroli”, „…, gdzie otworzył
+  nową halę”, „gdzie podpisano porozumienie”, „gdzie podziękował funkcjonariuszom”). Znacznik nie
+  odsłania pobytu z czasownikiem osadzenia, zarzutem, wyrokiem, okresem pobytu, zwolnieniem,
+  przesłuchaniem ani konwojem.
+- **Kierunek studiów po tytule znów jawny.** „Wymagane wykształcenie: mgr Ochrony Środowiska lub inż.
+  Transportu” i „tytuł mgr Finansów i Rachunkowości” nie dostają już znacznika osoby. Nazwisko po
+  tytule („mgr Jan Kowalski”, „mgr Wiśnia”, „Kwalifikacje mgr Czarnego”) dalej jest zakrywane.
+- **„Starosta Nowodworski” to organ.** Przymiotnik powiatu ziemskiego, który bywa też nazwiskiem,
+  po „Starosta” (w każdym przypadku) nie dostaje znacznika osoby. Z imieniem albo inicjałem za
+  przymiotnikiem („Starosta Makowski Jan”, „Starosta Makowski T.”) to dalej osoba.
+- **Cała nazwa zakładu karnego pod znacznikiem.** Wielowyrazowa miejscowość i numer zakładu
+  („w Nowym Wiśniczu”, „w Nowym Mieście Lubawskim”, „Zakład Karny nr 2 w Strzelcach Opolskich”)
+  nie zostawiają już jawnego ogona, a następne zdanie („…Białej Podlaskiej Sąd odmówił”) nie trafia
+  pod znacznik.
+- **Numery i inicjały bez jawnych resztek.** Numer prawa jazdy po „kat. b nr”, po „Nr prawa jazdy:
+  kat. B” i po dacie wydania („wydane 12.05.2015 r., nr …”) jest zakryty. Telefon zagraniczny
+  z literą ze skanu („+353 87 412 66O3”) i z „00” po „tel. syna w Irlandii:” jest zakryty w całości.
+  Telefon ze skanu po etykiecie z dopiskiem albo nawiasem („Tel. (mąż, Pan Adam) 6O1 2l3 444”,
+  „Kontakt do syna:”, „tel. do córki”, kolejny numer za „(pon.-pt.),”) dostaje `[TELEFON]`, a nawias
+  po etykiecie zostaje na miejscu. Numer z literą bez etykiety („Partia towaru 5O1 236 884”) zostaje
+  jawny. Inicjał nazwiska za imieniem („Pan Jan K. złożył wniosek”, „Pan Jan K zgłosił się”, „Dziecko
+  Zuzanna P.”, „Pan Jan K.-W.”, „Anna N.-Kowalska”, „Uczennica Zofia K.-N.”) trafia pod znacznik
+  `[IMIĘ I NAZWISKO]`. Forma prawna („S.A.”, „P.O. Box”) i cytat samymi inicjałami („J. K. Rowling”)
+  zostają.
+- **Ponowna anonimizacja wyniku niczego nie zmienia.** Sygnatura cytowanego wyroku NSA, jawna po
+  pierwszym przebiegu, nie dostaje już znacznika `[ZNAK-SPRAWY]` przy drugim, gdy obok stoi
+  „Pan [IMIĘ I NAZWISKO]”, a litera przed znacznikiem osoby („na klatce B. [IMIĘ I NAZWISKO]”)
+  nie trafia pod znacznik przy drugim przebiegu. Test sprawdza to na wszystkich pismach roboczych
+  serii 2–5.
+- **Dane szczególne o konkretnej osobie zakryte w wielu nowych zapisach.** Znacznik
+  `[DANE SZCZEGÓLNE]` dostaje teraz:
+  - karalność i wyrok w każdym szyku, w rubryce i w tabeli („odbywa wyrok”, „jest osobą karaną”,
+    „notowany przez Policję”, „Karalność: tak, art. 207 kk”, „kara 8 mies. pozbawienia wolności
+    w zawieszeniu na 2 lata”), pobyt, przewiezienie i konwój do zakładu karnego albo aresztu, także
+    ze skróconą nazwą („osadzony w ZK Nowy Wiśnicz”, „w AŚ Kraków”), warunkowe przedterminowe
+    zwolnienie osoby, dozór kuratora i środki karne orzeczone osobie (zakaz zbliżania się, nakaz
+    opuszczenia mieszkania, zakaz prowadzenia pojazdów);
+  - przemoc i procedurę „Niebieskie Karty” wobec osoby albo rodziny („Niebieska Karta została
+    założona”, „ma założoną Niebieską Kartę”, „toczy się procedura”, formularz „Niebieska Karta – A”
+    wypełniony wobec osoby, zakończenie procedury, „doznaje przemocy ze strony męża”, pobyt
+    w ośrodku dla ofiar przemocy, udział w programie korekcyjno-edukacyjnym);
+  - ograniczenie i pozbawienie władzy rodzicielskiej, opiekę prawną nad dorosłym i kuratora osoby
+    ubezwłasnowolnionej („Sąd ograniczył Pani X władzę rodzicielską”, „Opiekunem prawnym Pana
+    Nowaka jest jego córka”, „Sąd ustanowił dla Pani X opiekuna prawnego”, „reprezentowany przez
+    opiekuna prawnego”), bo ujawniają ubezwłasnowolnienie. Potrzebny jest znak dorosłości
+    podopiecznego („Pan”, „Pani”, dorosły krewny, syn albo córka jako opiekun);
+  - pieczę zastępczą i pobyt w placówce konkretnego dziecka albo nazwanej rodziny (rodzina
+    zastępcza, dom dziecka, młodzieżowy ośrodek wychowawczy, schronisko dla nieletnich, zakład
+    poprawczy, „Sąd postanowił umieścić małoletnią … w rodzinie zastępczej”, „Dzieci Pani Ewy Mazur
+    przebywają w pieczy zastępczej”, rodzina zastępcza spokrewniona przy wnuku), także w komórce
+    tabeli i w wierszu CSV przy osobie;
+  - wyznanie (kościół, zbór, wspólnota wyznaniowa, „jako Świadek Jehowy”), członkostwo i funkcję
+    w związku zawodowym przy osobie („członkini OZZL”, „przewodniczący komisji zakładowej NSZZ
+    „Solidarność””, „Związku Nauczycielstwa Polskiego”), związek jednopłciowy i tożsamość płciową.
+- **Zdania urzędowe przy danych szczególnych zostają jawne.** Bez znacznika zostają: przepisy
+  kodeksu karnego i kodeksu karnego wykonawczego, wymóg niekaralności kandydata, wyjaśnienie zasady
+  („w okresie odbywania kary świadczenie jest zawieszane”), warunek, możliwość i pytanie („jeżeli
+  taki został ustanowiony”, „ile Niebieskich Kart założono”), zaprzeczenie („Niebieska Karta nie
+  została założona”, „nie jest pozbawiony władzy rodzicielskiej”), statystyka i krotność („w 2024 r.
+  w 45 przypadkach”, „58 razy”, „dwukrotnie”, „dla 14 osób”), praca, wizyta i kontrola w zakładzie
+  karnym, hostelu dla osób doznających przemocy, rodzinie zastępczej i placówce („pracuje w hostelu
+  jako psycholog”, „w sprawie podopiecznego”, „aby przekazać paczkę”), rodzina zastępcza zawodowa
+  jako funkcja, opieka prawna nad dzieckiem („opiekun prawny małoletniego”, „Rodzic lub opiekun
+  prawny dziecka”), kara administracyjna firmy, rubryki „niekarany” i „Notowania: sprawdzono
+  w KSIP – brak”, kryterium druku, zakaz z regulaminu pracy, wspólnota mieszkaniowa i gruntowa,
+  parafia, pismo do związku, formularz „NIEBIESKA KARTA – A” i „NK” jako inicjały w tabeli.
+- **Cel wizyty w areszcie nie odsłania pobytu osadzonego.** „Poseł był w areszcie z wizytą, gdzie
+  przedstawiono mu zarzuty” jest zakrywane. Zarzut osoby odwiedzanej („z wizytą u syna, któremu
+  przedstawiono zarzuty”) i sam cel („na przesłuchaniu”) pobytu nie zakrywają.
+- **Więcej danych o zdrowiu z kart, notatek interwencji i tabel zakrytych.** Opis badania pod
+  nagłówkiem karty („II. Badanie przedmiotowe”, „Aktualny stan zdrowia:”, „Wywiad”, „Przebieg
+  leczenia”) w piśmie o jednej osobie, długa pozycja listy rozpoznań z kodem ICD-10, lek z dawką po
+  „m.in.” albo „obecnie” i nazwa handlowa w nawiasie za lekiem („lek przeciwdrgawkowy (Epilan)”)
+  dostają `[DANE O ZDROWIU]`. Tak samo picie i nieprzyjmowanie leków przez osobę („pije nadal”,
+  „leków nie bierze”, „terapii nie podjęła”), wynik badania trzeźwości („Badanie Alcosensorem: 0,62
+  mg/l”, „(1,2 promila)”), woń alkoholu, wykonany zabieg („wykonano koronarografię”), wynik badania
+  obrazowego osoby, ciąża osoby, leczenie uzależnienia w programie albo w grupie AA, objawy
+  w kolumnie uwag tabeli z osobą oraz lek krewnego „w każdym przypadku” albo „każdorazowo” („Syn
+  w każdym przypadku przyjmuje leki przeciwpadaczkowe”). Regulamin, cennik, ulotka, przepis,
+  statystyka, protokół kontroli, nazwa ośrodka, tabela bez osoby i reguła („W każdym przypadku, gdy
+  pacjent…”) zostają jawne.
+- **Skrzynki i telefony urzędu rzadziej brane za dane osoby.** Skrzynka jednostki spoza listy
+  działów („kuratorzy2@”, „zk_rawicz@”, „jakosc@”, „sp3@”, „or.lublin@”, „dyrektor@”) zostaje
+  jawna w nagłówku urzędu pod adresem siedziby, za nazwą komórki w tym samym wierszu, za nazwą
+  instytucji albo stanowiska jako nazwą nadawcy i w domenie gov.pl. Skrzynka działu („sekretariat@”,
+  „skargi@”, „kadry@”) w domenie bez imienia i nazwiska jest jawna wszędzie, chyba że jako nadawca
+  stoi przy niej osoba. Telefon jednostki Policji ze strefy 47 jest jawny w nagłówku komendy jak
+  inne numery stacjonarne urzędu, tak samo telefon w jednym wierszu z NIP-em pod adresem siedziby
+  i wiersz kontaktu z literą ze skanu zamiast cyfry („tel. 89 527 O1 15”). Skrzynka z imieniem,
+  nazwiskiem, inicjałem albo nazwiskiem osoby z pisma („a.zielinska@”, „jnowak@”, „ekot@” przy
+  „Ewa Kot”, także w domenie gov.pl), skrzynka u prywatnego dostawcy poczty i telefon przy osobie
+  albo pod adresem firmy osoby są dalej zakrywane.
+- **Adres i telefon kolejnych urzędów i spółek zostają jawne.** Siedziba zakładu karnego, aresztu
+  śledczego, rzecznika praw pacjenta, dziecka i obywatelskich, rzecznika finansowego, gminnej
+  komisji rozwiązywania problemów alkoholowych (także z nazwą złamaną na dwa wiersze), zespołu
+  interdyscyplinarnego i zespołu kuratorskiej służby sądowej nie dostaje już znaczników `[ADRES]`,
+  `[KOD-POCZTOWY]` i `[TELEFON]`, także w zdaniu „Może Pani zwrócić się do Rzecznika Praw Dziecka
+  (ul. …)”. Sam „Rzecznik” albo „rzecznik prasowy” siedziby nie daje. Jawny jest też adres pod
+  wierszem komórki wpisanym pod nazwą jednostki („Administracja Osiedla nr 3 „Śródmieście””),
+  adres spółki z o.o. i S.A., adres pod podpisem urzędnika z funkcją nad nazwiskiem („Kurator
+  zawodowy⏎Ewelina Kret⏎Zespół Kuratorskiej Służby Sądowej…”), wydziału z nazwą w dopełniaczu liczby
+  mnogiej („Wydział Kontroli Płatników Składek”) i adres po „w siedzibie Placówki Terenowej KRUS
+  w Kraśniku”. Spółka cywilna, gabinet, firma z nazwiskiem, kurator społeczny i osoba nad urzędem
+  bez funkcji („Pani⏎Anna Nowak⏎…”) dalej mają adres zakryty.
+- **Przymiotnik w nazwie własnej nie jest nazwiskiem.** „Zespół Kuratorskiej Służby Sądowej”,
+  „w Galerii Jurajskiej” i „w Spółdzielni Mleczarskiej” nie dostają już znacznika
+  `[IMIĘ I NAZWISKO]`. Nazwisko w tej samej formie po „Pani”, krewnym, imieniu albo na początku
+  zdania („Pani Kowalskiej”, „z Teściową Sosnowską”, „Sąsiadki Nowickiej nie było”) dalej jest
+  zakrywane.
+- **Tabele z łamanymi i nadmiarowymi komórkami zakryte do końca.** Średnik albo przecinek w tekście
+  ostatniej kolumny CSV („uwagi;spłaca w ratach; w ciąży”) nie kończy już tabeli: dalsze wiersze
+  dostają znaczniki imienia, nazwiska i daty urodzenia, a uwagi zostają jak były. W tabeli wyrównanej
+  spacjami (kopia z PDF-a) kolumny są rozpoznawane po położeniu nagłówka, więc komórka złamana na
+  dwa wiersze, drugi wiersz nagłówka („(mg/l)”, „pseudonim”), nagłówek „Lp. Nazwisko i imię”
+  i nagłówek z ukośnikiem („Data ur. / wiek”) nie przerywają tabeli, a osoba w kolumnie nazwiska
+  i imienia jest zakryta w całości („KOZIOŁ Grzegorz”, a nie sam „Grzegorz”). Data urodzenia
+  i telefon z literą ze skanu w kolumnie tabeli („O3.1O.197O”, „512 O9O 376”) też są zakryte,
+  podobnie tabela z linią „----+----” pod nagłówkiem.
+- **Pole formularza bez dwukropka zakryte.** „Imiona rodziców        Zenon, Jadwiga” i „Imię
+  ojca        Bogdan” w druku wyrównanym spacjami są zakrywane jak „Imiona rodziców: …”. Dopisek
+  („(wypełnia urząd)”) i pojedyncze imię spoza słownika bez innego pola obok zostają bez zmian.
+  Nagłówek tabeli wyrównanej spacjami („Imię i nazwisko    Telefon       Uwagi”) zostaje jawny:
+  nazwy kolumn nie trafiają już pod znacznik osoby, a w wierszu danych zakryta jest tylko osoba
+  z pierwszej kolumny.
+- **Długie pisma bez spowolnień.** Tabela z kilkoma tysiącami wierszy pól zdrowia, długa lista
+  „Stan zdrowia: …”, wiele zaleceń lekarza w jednym tekście, długi ciąg spacji pod wierszem tabeli
+  i długi ciąg kategorii prawa jazdy były w v0.50.0 przetwarzane w czasie rosnącym z kwadratem
+  długości (8000 wierszy tabeli: ok. 25 s), teraz ok. 0,2–0,4 s. Wiersze skanu z kilkoma numerami
+  z literą O albo l zamiast cyfry idą 3–6 razy dłużej niż ten sam tekst cyframi, a nie 20–25 razy.
+  Liniowo rosną też: pismo z setkami adresów e-mail, długi ciąg spacji po etykiecie NIP albo REGON,
+  komórka tabeli z setkami wyrazów, pole „Aktualny stan zdrowia” z długim wyliczeniem i ok. 80
+  wzorców z odstępami wokół opcjonalnego znaku („PESEL :”, „gmina:”), z których dwa rosły
+  z sześcianem długości (8000 spacji po „gmina”: ok. 60 s dla samego wzorca). Wynik anonimizacji bez
+  zmian, a testy pilnują, żeby takie wzorce nie wróciły.
+- **Osoba wskazana w statystyce jest zakryta.** „W 2024 r. odnotowano 12 przypadków gruźlicy, w tym
+  u Pana Jana Nowaka”, „na cukrzycę choruje tylko Kamil Nowak”, „w 45 przypadkach założono Niebieską
+  Kartę, w tym wobec rodziny Pani Anny Nowak” i „Sąd ograniczył władzę rodzicielską w 12 sprawach,
+  w tym Pani Annie Nowak” dostają znacznik mimo liczby w zdaniu. Sama statystyka zostaje jawna, także
+  gdy osoba to autor albo zgłaszający („…, dane zebrał jedynie Pan X”, „w tym zgłoszonych przez Pana X”,
+  „przypadki zgłaszał tylko lekarz X”).
+- **Pobyt w zakładzie i placówce wskazany odwołaniem.** „Komisja odwiedziła Zakład Karny w Rawiczu,
+  w którym przebywa Pan X”, „w którym Pan X przebywa od marca”, „w którym osadzony jest Pan X”, „do
+  którego trafił Pan X”, „gdzie od marca przebywa”, „przebywa w tym domu dziecka”, „w którym sam
+  przebywał” (hostel dla osób doznających przemocy) zakrywają nazwę miejsca. Wizyta, kontrola i praca
+  w zdaniu względnym („w którym przebywał z wizytą wiceminister X”, „gdzie przebywał Pan X w ramach
+  kontroli NIK”, „do którego skierowano Pana X do pracy”, „w którym przebywała Komisja Sejmowa”)
+  zostawiają nazwę jawną. Samo „była w tym domu
+  dziecka” bez znaku pobytu („na wycieczce”, „z wizytą”) zostaje jawne. Tak samo „osadzony od
+  2022 r.” w apozycji, „jest tam osadzony”, „sam jest w nim tymczasowo aresztowany”, „odbywa tam
+  karę”, „był notowany przez Policję”, „został warunkowo przedterminowo zwolniony” (też przed „z dniem
+  5 maja”, „z końcem marca”, „z uwagi na…”), z wymiarem kary i zakładem pod
+  tą samą maską („z odbycia reszty kary 3 lat pozbawienia wolności”, „z Zakładu Karnego w Wołowie”,
+  „z aresztu śledczego”, „z jednostki penitencjarnej”); samo „warunkowo zwolniony” tylko z karą albo przy
+  zakładzie karnym; „warunkowo zwolniony z opłaty”, „z kary umownej”, „przedterminowo zwolniony ze służby
+  wojskowej” i „z pracy” zostają jawne), Niebieska Karta
+  w zdaniu przeciwstawnym („nie została założona wobec X, ale została założona wobec jego żony”),
+  formularz „Niebieska Karta – A” przed czasownikiem i funkcja w jednostce związku zawodowego
+  w apozycji („przewodniczący komisji zakładowej”, „zarządu oddziału związku”; „prezes zarządu spółki”
+  i „członek zarządu oddziału spółki” zostają jawne, tak samo „członek zarządu oddziału w Gdańsku” bez
+  związku po jednostce, bo związek wcześniej w zdaniu bywa tylko stroną rozmów).
+  Przepis („Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie”) zostaje jawny,
+  ale tylko bez osoby w zdaniu („Sąd przewiduje warunkowe przedterminowe zwolnienie Pana X” jest zakryte).
+- **Zgoda organu na leczenie wskazanej osoby zakryta.** „Zarząd NFZ wyraził zgodę na leczenie za
+  granicą Pani Ewy Lis” dostaje `[DANE O ZDROWIU]`; zgoda na leczenie grupy zostaje jawna.
+- **Rubryka z objaśnieniem nie jest imieniem.** „Imię ojca      Nieustalone”, „Imię ojca      Zgodnie
+  z dowodem” i tabela „Rubryka / Objaśnienie” nie dostają znacznika osoby; imiona („Zenon”, „Zenon
+  i Jadwiga”, „zenon”, „anna gzyl” małą literą, „Zenon s. Jana”) dalej są zakrywane.
+- **Skrzynka imienna w gov.pl zakryta.** „kuba@uw.gov.pl”, „wiesiek@sr.gov.pl” i „ak2@uw.gov.pl”
+  dostają `[EMAIL]`. Skrzynki komórek urzędu w gov.pl („media@”, „dziennik.podawczy@”, „wzp@”)
+  zostają jawne.
+- **Twarda spacja i końce wierszy Windows nie zmieniają wyniku.** Tekst z NBSP (U+00A0, U+202F,
+  U+2007, np. z Worda) i z CRLF jest anonimizowany tak samo jak ze zwykłą spacją, a te znaki zostają
+  w wyniku na swoich miejscach, także przy własnych maskach.
+- **Kolumna zdrowia zakryta w każdej tabeli.** Rozpoznanie, leki i stopień niepełnosprawności
+  w wierszu z osobą dostają `[DANE O ZDROWIU]` także w tabeli wklejonej z arkusza (TAB), z pliku CSV
+  (średnik) i z PDF-a (kolumny wyrównane spacjami), nie tylko w tabeli Markdown. Stopień
+  niepełnosprawności pod krótkim nagłówkiem („Stopień”, „Orzeczenie”) obok rozpoznania w tym samym
+  wierszu ma osobny znacznik. Znacznik nie wchodzi w sąsiednią kolumnę, a treść spoza zdrowia pod tym
+  samym nagłówkiem („diagnoza potrzeb szkoleniowych”) i stopień bez rozpoznania w wierszu zostają jawne.
+- **Miejsce zamieszkania w tabeli zakryte.** Kolumna „Miejsce zamieszkania” (też „Adres
+  zameldowania”, „Zamieszkały”) w wierszu z osobą daje `[ADRES]` dla wartości z numerem domu („Wola
+  Mała 12”) i `[MIEJSCOWOŚĆ]` dla samej miejscowości, jak pole formularza o tej nazwie. W tabeli
+  samych adresów („Adres | Kod | Miejscowość”) adres wsi bez „ul.” obok kodu pocztowego dostaje
+  `[ADRES]`; wykaz z kolumną nazwy jednostki zostaje bez zmian.
+- **Osoba spoza słowników w tabeli z PESEL-em zakryta.** Wiersz z ważnym PESEL-em, datą urodzenia
+  albo numerem dowodu potwierdza osobę w kolumnach „Nazwisko”, „Imię” i „Nazwisko i imię”, także
+  gdy ani imienia, ani nazwiska nie ma w słowniku („Grzęda | Bożydar | 85010112345”).
+- **Lista osób za etykietą zakryta w szyku „Nazwisko Imię”.** Na liście po „Uczestnicy
+  postępowania:”, „Strony:”, „Obecni:”, „Sprawdził:” czy „Wnioskodawca:” pozycja „Nazwisko Imię”
+  dostaje znacznik osoby, gdy nazwisko jest w słowniku, także jako zwykły wyraz („Wilk Anna”, „Kot
+  Jan”), albo ma końcówkę „-uk” („Szczepaniuk Jan”). Nazwisko z inicjałem („B. Szczepaniuk”, „Z. Wąs”)
+  też jest zakryte, a szyk „Bąk C.” wtedy, gdy sam wyraz jest nazwiskiem ze słownika („Lis J., Wilk A.”).
+  Nazwy podmiotów i role („Hotel Krystyna”, „Kawiarnia Maria”, „Radny Jan”, „Technik Jan”) oraz
+  oznaczenia grup, klas, sal i etapów („Grupa A, Grupa B, Grupa C.”, „Drużyna A., Drużyna B.”, „Sala A.,
+  Kowalski Jan”, „Kowalski J., Etap B.”) zostają jawne.
+- **Telefony z dopiskiem albo krewnym zakryte w całym wyliczeniu.** „Telefon: 601 234 567 (dom),
+  22 555 12 34 (praca)” i „Telefony: matka 601 234 567, babcia 22 555 12 34” dają `[TELEFON]` przy
+  każdym numerze. Wcześniej dopisek w nawiasie albo słowo krewnego przerywały wyliczenie i numer
+  stacjonarny za nim zostawał jawny.
+- **Data urodzenia i PESEL ze skanu zakryte za etykietą.** Data z literą w miejscu cyfry
+  („Data urodzenia: 12.O3.198O”, „ur. l2.03.1980”) dostaje `[DATA-URODZENIA]`, gdy po zamianie liter
+  ma kształt daty. PESEL z literą B, S, Z albo I („PESEL: B5010112345”) za etykietą dostaje `[PESEL]`,
+  a w wierszu listy bez etykiety tylko z poprawną sumą kontrolną po zamianie liter.
+- **REGON za dłuższym wtrąceniem.** „REGON (nadany przez GUS w dniu rejestracji): 123456785” dostaje
+  `[REGON]` zamiast `[TELEFON]`, gdy numer ma poprawną sumę kontrolną REGON.
+- **Login w adresie profilu zakryty.** W linku „…/user/akowalski”, „…/users/jan.kowalski/posts”,
+  „…/profil/anowak” czy „…/~akowalski” segment loginu dostaje `[LOGIN]`, gdy ma kształt konta
+  osoby (imię, nazwisko, inicjał z nazwiskiem). Kanały i strony instytucji („/user/MiastoKrakow”,
+  „/author/ministerstwo”), podstrony serwisu („/user/login”, „/profile/orders”), sam numer konta,
+  adresy bez segmentu profilu i ścieżki API zostają bez zmian.
+- **Miejscowość po „zam. w” zakryta także spoza słownika.** Nazwa wieloczłonowa rozpoznana po
+  budowie („zam. w Nowej Dębie”, „zamieszkała w Lądku-Zdroju”, „w Białej Podlaskiej”) dostaje
+  `[MIEJSCOWOŚĆ]`, a rzeka po „nad”, „pod” albo „n.” i skrót regionu („w Nowym Mieście nad Pilicą”,
+  „w Kostrzynie nad Odrą”, „w Gorzowie Wlkp.”, „66-400 Gorzów Wlkp.”) trafiają pod ten sam znacznik.
+  Kraj, związek państw i placówka („w Wielkiej Brytanii”, „w Republice Czeskiej”, „w Unii
+  Europejskiej”, „w Specjalnym Ośrodku…”) zostają jawne.
+- **Ulica przeniesiona łącznikiem do następnego wiersza zakryta w całości.** W kopii z PDF-a
+  („ul. Kości-⏎uszki 5”, „ul. Marii Curie-⏎Skłodowskiej 12 m. 4”) obie części nazwy są pod `[ADRES]`.
+- **Zakład karny albo areszt jako adres strony zakryty.** Pod etykietą adresu osoby („Adres do
+  korespondencji:”, „Adres do doręczeń:”, „Adres zamieszkania:”, „Miejsce pobytu:”) nazwa zakładu
+  dostaje `[DANE SZCZEGÓLNE]`, a jego ulica, kod i miejscowość znaczniki adresu, jak przy pobycie
+  w zakładzie opisanym w zdaniu. Skrzynka zakładu w tym polu („zk_wronki@…”) też jest zakryta.
+  Urzędowa nazwa bez przyimka („Areszt Śledczy Warszawa-Białołęka”) jest zakryta w całości, razem
+  z miejscowością. Dzieje się tak tylko w danych strony: z etykietą strony („Wnioskodawca:”,
+  „Skazany:”, „Dane wnioskodawcy:”), numerem PESEL albo imieniem i nazwiskiem przed etykietą w tym
+  samym bloku. Adres korespondencyjny samego zakładu w stopce pisma czy w informacji dla
+  odwiedzających zostaje jawny razem z telefonem i skrzynką, także gdy w tym bloku stoi słowo
+  „PESEL” w zdaniu, „Imię i nazwisko:” pracownika albo „Pan/Pani” z nazwiskiem.
+
 ## v0.50.0 — 2026-11-30
 
 **Nowy typ: dane szczególne (karalność, procedura „Niebieskie Karty”, ubezwłasnowolnienie, wyznanie). Parawan zakrywa też dużo więcej danych o zdrowiu w pismach z pomocy społecznej, orzekania o niepełnosprawności i spraw opiekuńczych, a adresy i telefony ośrodków i poradni zostawia jawne.**
@@ -3035,7 +3301,8 @@ Przegląd stabilizacyjny:
 - Opcjonalny lokalny NER (spaCy PL): usługa `services/ner` (Docker) + klient
   `anonimizator/ner` (fail-safe, circuit breaker).
 
-[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.50.0...HEAD
+[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.51.0...HEAD
+[v0.51.0]: https://github.com/karolpolikarp/parawan/compare/v0.50.0...v0.51.0
 [v0.50.0]: https://github.com/karolpolikarp/parawan/compare/v0.49.0...v0.50.0
 [v0.49.0]: https://github.com/karolpolikarp/parawan/compare/v0.48.2...v0.49.0
 [v0.48.2]: https://github.com/karolpolikarp/parawan/compare/v0.48.1...v0.48.2

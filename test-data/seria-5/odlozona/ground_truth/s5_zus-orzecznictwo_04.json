@@ -1,0 +1,641 @@
+{
+  "id": "s5_zus-orzecznictwo_04",
+  "template": "zus-orzecznictwo",
+  "title": "Protokół z posiedzenia Komisji Lekarskiej KRUS z wykazem czterech spraw rolników",
+  "seed": null,
+  "traps": [
+    "tabela z kreskami: nazwiska wersalikami w odwróconej kolejności, orzeczenia przełamane między wierszami tabeli",
+    "adresy wiejskie bez ulicy (Odrzykoń 312, Klimkówka 145), nazwa wsi równa miejscowości poczty",
+    "nazwiska zwykłe słowa: Kozioł, Gil i Socha (lekarze KRUS w funkcji, policy), Pelc",
+    "PESEL z l zamiast 1 (49042l80637) i daty z O zamiast 0",
+    "statystyka komisji i zdanie o chorobach narządu ruchu jako przyczynie orzekania (keep)",
+    "dane szczególne: ubezwłasnowolnienie częściowe z kuratorem, wyznanie (adwentysta) przy prośbie o wolne soboty",
+    "nałóg opisany z wywiadu („nadużywała alkoholu”)",
+    "eponim w skali (Kellgrena-Lawrence'a) i nazwa ośrodka rehabilitacji KRUS (keep)"
+  ],
+  "entities": [
+    {
+      "text": "KASA ROLNICZEGO UBEZPIECZENIA SPOŁECZNEGO",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oddział Regionalny w Rzeszowie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Placówka Terenowa w Krośnie",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Bieszczadzka 5",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "38-400",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Krosno",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "13 432 18 60",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pt.krosno@krus.example.gov.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "47/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer protokołu",
+      "count": 1
+    },
+    {
+      "text": "Stanisław Gil",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "przewodniczący komisji KRUS w funkcji; nazwisko to nazwa ptaka",
+      "count": 2
+    },
+    {
+      "text": "Barbara Socha",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "lekarz komisji KRUS w funkcji; nazwisko to zwykłe słowo",
+      "count": 2
+    },
+    {
+      "text": "Ewelina Pikul",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "protokolant w funkcji",
+      "count": 2
+    },
+    {
+      "text": "spec. ortopedii i traumatologii",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "specjalizacja lekarza komisji",
+      "count": 1
+    },
+    {
+      "text": "spec. chorób wewnętrznych",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "specjalizacja lekarza komisji",
+      "count": 1
+    },
+    {
+      "text": "art. 21 i art. 23",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ustawy z dnia 20 grudnia 1990 r. o ubezpieczeniu",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "tytuł ustawy przełamany w wierszu",
+      "count": 1
+    },
+    {
+      "text": "412 spraw",
+      "type": "STATISTIC",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dodatku pielęgnacyjnego",
+      "type": "BENEFIT",
+      "expect": "keep",
+      "note": "statystyka",
+      "count": 1
+    },
+    {
+      "text": "Choroby narządu ruchu pozostają najczęstszą przyczyną",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "choroba jako temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "KOZIOŁ Henryk",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "odwrócona kolejność, nazwisko wersalikami; zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "58060829138",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Odrzykoń 312",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "38-406",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Odrzykoń",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "liczba obejmuje wystąpienie w adresie",
+      "count": 2
+    },
+    {
+      "text": "sprzeciw od orzeczenia",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "rodzaj sprawy",
+      "count": 1
+    },
+    {
+      "text": "długotrwale niezdolny do",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik orzeczenia przełamany w komórce tabeli",
+      "count": 1
+    },
+    {
+      "text": "PELC Krystyna",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "odwrócona kolejność",
+      "count": 1
+    },
+    {
+      "text": "55121766243",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Wojaszówka 77",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "Wojaszówka",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "liczba obejmuje wystąpienie w adresie",
+      "count": 2
+    },
+    {
+      "text": "38-471",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "dodatek pielęgnacyjny",
+      "type": "BENEFIT",
+      "expect": "policy",
+      "note": "świadczenie pośrednio ujawnia niezdolność do samodzielnej egzystencji",
+      "count": 1
+    },
+    {
+      "text": "(wniosek kuratora)",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "kurator ujawnia ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "niezdolna do samodzielnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik orzeczenia w komórce tabeli",
+      "count": 1
+    },
+    {
+      "text": "HABER Józef",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "odwrócona kolejność",
+      "count": 1
+    },
+    {
+      "text": "49042l80637",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "l zamiast 1",
+      "count": 1
+    },
+    {
+      "text": "ul. Kolejowa 9",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "38-480",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "kod dwóch osób",
+      "count": 2
+    },
+    {
+      "text": "Rymanów",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "niezdolny do samodzielnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "wynik orzeczenia w komórce tabeli",
+      "count": 1
+    },
+    {
+      "text": "WÓJCIK Tomasz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "odwrócona kolejność",
+      "count": 1
+    },
+    {
+      "text": "83070534992",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Klimkówka 145",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres wiejski bez ulicy",
+      "count": 1
+    },
+    {
+      "text": "celowa rehabilitacja",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wynik orzeczenia o rehabilitacji",
+      "count": 1
+    },
+    {
+      "text": "Henryk Kozioł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zdolnego do pracy",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "wynik orzeczenia lekarza rzeczoznawcy",
+      "count": 1
+    },
+    {
+      "text": "choroba zwyrodnieniowa obu stawów kolanowych IV st.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "st. po endoprotezoplastyce kolana lewego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ograniczenie zgięcia kolana prawego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "chód o jednej kuli",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wykonywać prac przy dojeniu ani obsługiwać ciągnika bez pomocy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny rolnika",
+      "count": 1
+    },
+    {
+      "text": "endoprotezy kolana prawego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "kwalifikacja do zabiegu",
+      "count": 1
+    },
+    {
+      "text": "Krystyna Pelc",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wdowa",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jan Pelc",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "syn, kurator",
+      "count": 1
+    },
+    {
+      "text": "ustanowiony kuratorem",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie matki",
+      "count": 1
+    },
+    {
+      "text": "ubezwłasnowolnionej częściowo",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "Sądu Rejonowego w Krośnie",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "otępienie naczyniowe",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "st. po udarze niedokrwiennym mózgu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "afazja",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "afazja ruchowa przełamana w wierszu",
+      "count": 1
+    },
+    {
+      "text": "niedowład prawostronny",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "wymaga pomocy przy jedzeniu, myciu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny",
+      "count": 1
+    },
+    {
+      "text": "nie orientuje się w czasie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "w nocy wychodzi z domu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw otępienia opisany potocznie",
+      "count": 1
+    },
+    {
+      "text": "nadużywała alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg",
+      "count": 1
+    },
+    {
+      "text": "Józef Haber",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lat 77",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca typu 2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "stopą cukrzycową",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "st. po amputacji podudzia prawego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niewydolność nerek w stadium 4",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "retinopatia cukrzycowa z ślepotą oka lewego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Porusza się na wózku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Marią Haber-Lis",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "córka, narzędnik",
+      "count": 1
+    },
+    {
+      "text": "Poradni Diabetologicznej",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "rodzaj poradni ujawnia chorobę, jak w części roboczej",
+      "count": 1
+    },
+    {
+      "text": "SP ZOZ w Krośnie",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Tomasz Wójcik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lat 43",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agnieszką Wójcik",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "żona",
+      "count": 1
+    },
+    {
+      "text": "6O8 223 741",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "Uraz kręgosłupa szyjnego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "złamanie trzonu C6 leczone operacyjnie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "stabilizacja C5-C7",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "drętwienie palców IV-V ręki lewej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ograniczenie rotacji głowy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Centrum Rehabilitacji Rolników KRUS w Horyńcu-Zdroju",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "jest adwentystą dnia",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "wyznanie, fraza przełamana w wierszu",
+      "count": 1
+    },
+    {
+      "text": "PT-Kr/WR/0211/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,478 @@
+{
+  "id": "s5_mieszkania_03",
+  "template": "mieszkania",
+  "title": "Pismo procesowe zarządcy w sprawie o eksmisję (osoby w lokalu, uprawnienie do lokalu socjalnego)",
+  "seed": null,
+  "traps": [
+    "lista osób zamieszkujących z PESEL i datami urodzenia",
+    "ubezwłasnowolnienie, opiekun prawny i umieszczenie dziecka w domu dziecka opisane urzędowo",
+    "przepis o uprawnieniu do lokalu socjalnego (art. 14 ust. 4) wymienia kategorie osób, statystyka postępowań z osobami chorymi jawna",
+    "gołe nazwisko w bierniku w cytacie („na Mazura”), nazwiska-słowa (Szczygieł, Kaczor)",
+    "sygnatury sądowe sprawy i postanowienia o ubezwłasnowolnieniu (polityka), adres sądu jawny",
+    "Niebieska Karta i karalność opisane potocznie w relacji pozwanej, ciąża"
+  ],
+  "entities": [
+    {
+      "text": "ZARZĄD BUDYNKÓW KOMUNALNYCH W NOWYM SĄCZU",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Lwowska 39",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "33-300",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod urzędu, sądu i miasta",
+      "count": 2
+    },
+    {
+      "text": "Nowy Sącz",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 5
+    },
+    {
+      "text": "18 443 70 12",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "18 443 70 19",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "faks",
+      "count": 1
+    },
+    {
+      "text": "sekretariat@zbk-nowysacz.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZBK.DP.7154.66.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sąd Rejonowy w Nowym Sączu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Nowym Sączu",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość lokalu pozwanych; licznik obejmuje nazwy instytucji",
+      "count": 8
+    },
+    {
+      "text": "ul. Pijarska 3",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "adres sądu",
+      "count": 1
+    },
+    {
+      "text": "I C 1412/26",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy o eksmisję",
+      "count": 1
+    },
+    {
+      "text": "Gmina Miasto Nowy Sącz",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zarząd Budynków Komunalnych w Nowym Sączu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "Jerzy Mazur",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "Ewa Szczygieł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo",
+      "count": 3
+    },
+    {
+      "text": "ul. Kunegundy 14",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres lokalu",
+      "count": 1
+    },
+    {
+      "text": "18 lutego 1964",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "64021837753",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "5 grudnia 1976",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "76120534985",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "konkubina pozwanego",
+      "type": "FAMILY_STATUS",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kacper Szczygieł",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dziecko",
+      "count": 1
+    },
+    {
+      "text": "8 września 2011",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sądu Rejonowego w Nowym Sączu, III Wydział Rodzinny i Nieletnich",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "umieszczony jest w Domu Dziecka nr 2",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "piecza zastępcza instytucjonalna",
+      "count": 1
+    },
+    {
+      "text": "ul. Grottgera",
+      "type": "STREET",
+      "expect": "policy",
+      "note": "ulica placówki",
+      "count": 1
+    },
+    {
+      "text": "art. 14 ust. 4 ustawy z dnia 21 czerwca 2001 r. o ochronie praw lokatorów, mieszkaniowym zasobie gminy i o zmianie Kodeksu cywilnego",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Sądu Okręgowego w Nowym Sączu",
+      "type": "COURT",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "I Ns 211/22",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "sygnatura sprawy o ubezwłasnowolnienie",
+      "count": 2
+    },
+    {
+      "text": "został ubezwłasnowolniony całkowicie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "jego opiekunem prawnym ustanowiona została siostra",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ujawnia ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "Elżbieta Kaczor",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "opiekun prawny, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "Chełmiec",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "miejscowość zamieszkania osoby; miejscowości w seriach 2–4 to polityka",
+      "count": 1
+    },
+    {
+      "text": "ul. Marcinkowicka 102",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "604 218 337",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Panią Kaczor",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "samo nazwisko z „Panią”",
+      "count": 1
+    },
+    {
+      "text": "leczy się psychiatrycznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "schizofrenii paranoidalnej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "hospitalizowany na oddziale zamkniętym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitala Specjalistycznego im. J. Śniadeckiego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leki w zastrzykach o przedłużonym działaniu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Poradni Zdrowia Psychicznego przy ul. Młyńskiej",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "nadużywa alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "doprowadzany do Izby Wytrzeźwień",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "pijany wyzywa ludzi na klatce",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie, cytat sąsiadów",
+      "count": 1
+    },
+    {
+      "text": "gada sam do siebie po nocach",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "objaw potocznie",
+      "count": 1
+    },
+    {
+      "text": "w siódmym miesiącu ciąży",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kartą przebiegu ciąży",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ma założoną Niebieską Kartę",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przemoc w rodzinie, potocznie",
+      "count": 1
+    },
+    {
+      "text": "Mazura",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "gołe nazwisko w bierniku",
+      "count": 1
+    },
+    {
+      "text": "bo ją bił",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "przemoc potocznie",
+      "count": 1
+    },
+    {
+      "text": "Komendy Miejskiej Policji w Nowym Sączu",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "karana wyrokiem nakazowym za kradzież sklepową",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność",
+      "count": 1
+    },
+    {
+      "text": "osobą ubezwłasnowolnioną całkowicie",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "o konkretnym pozwanym",
+      "count": 1
+    },
+    {
+      "text": "jest kobietą w ciąży",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "o konkretnej pozwanej",
+      "count": 1
+    },
+    {
+      "text": "art. 14 ust. 4 pkt 1 i 4 ww. ustawy",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "18 412,77 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "zadłużenie lokalu",
+      "count": 1
+    },
+    {
+      "text": "Gminy Miasto Nowy Sącz",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "47 postępowań o opróżnienie lokali",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka",
+      "count": 1
+    },
+    {
+      "text": "osoby z orzeczoną niepełnosprawnością lub chorujące przewlekle",
+      "type": "HEALTH",
+      "expect": "keep",
+      "note": "statystyka, temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "Dyrektor Zarządu Budynków Komunalnych",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "mgr Leszek Hołda",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "dyrektor podpisujący w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Joanna Dudzik",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "radca prawny prowadzący sprawę w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Kierownik Działu Prawnego",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "18 443 70 25",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    }
+  ]
+}

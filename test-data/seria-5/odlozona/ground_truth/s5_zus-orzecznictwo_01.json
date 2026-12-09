@@ -1,0 +1,431 @@
+{
+  "id": "s5_zus-orzecznictwo_01",
+  "template": "zus-orzecznictwo",
+  "title": "Orzeczenie lekarza orzecznika ZUS o częściowej niezdolności do pracy (skan z OCR)",
+  "seed": null,
+  "traps": [
+    "pismo ze skanu: O zamiast 0 w dacie, PESEL-u (7lO31452755) i telefonie, wyrazy przeniesione z łącznikiem",
+    "wzór orzeczenia: zaznaczona opcja (mask) obok niezaznaczonych (keep)",
+    "nazwisko badanego Sikora to nazwa ptaka, odmienione (Sikory) i z inicjałem imienia",
+    "odwrócona kolejność w stopce (Sikora Zbigniew) z poprawnym PESEL-em",
+    "kody ICD-10 obok nagłówka „Kody ICD-1O” z OCR",
+    "nałóg (zespół zależności alkoholowej, poradnia terapii uzależnień) opisany jak diagnoza",
+    "przepisy ustawy o emeryturach i rentach z FUS i pouczenie o sprzeciwie (keep)",
+    "lekarz orzecznik ZUS podpisuje w funkcji (policy)"
+  ],
+  "entities": [
+    {
+      "text": "ZAKŁAD UBEZPIECZEŃ SPOŁECZNYCH",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Piotrkowska 27",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "25-510",
+      "type": "INSTITUTION_POSTAL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "41 349 72 00",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "kielce.orzecznictwo@zus.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kielce",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "siedziba oddziału i miejsce zamieszkania badanego",
+      "count": 3
+    },
+    {
+      "text": "260000/71/OL/2026/0418",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "418/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "art. 14 ust. 1 i 2",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ustawy z dnia 17 grudnia 1998 r. o emeryturach",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "tytuł ustawy przełamany w wierszu",
+      "count": 1
+    },
+    {
+      "text": "Dz. U. z 2024 r. poz. 1631",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Zbigniewa Sikory",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "dopełniacz; nazwisko to nazwa ptaka",
+      "count": 1
+    },
+    {
+      "text": "14.03.1971",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "7lO31452755",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "PESEL z błędami OCR (l zamiast 1, O zamiast 0)",
+      "count": 1
+    },
+    {
+      "text": "71031452755",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "poprawny PESEL w stopce",
+      "count": 1
+    },
+    {
+      "text": "ul. Sandomierska 41 m. 7",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "25-324",
+      "type": "POSTAL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "6O2 418 937",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon z O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "niezdolności do pracy dla celów rentowych",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "przedmiot sprawy, nie wynik",
+      "count": 1
+    },
+    {
+      "text": "całkowicie niezdolny do pracy",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "niezaznaczona opcja wzoru",
+      "count": 1
+    },
+    {
+      "text": "[X] częściowo niezdolny do pracy",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zaznaczony wynik orzeczenia",
+      "count": 1
+    },
+    {
+      "text": "niezdolny do samodzielnej egzystencji",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "niezaznaczona opcja wzoru",
+      "count": 1
+    },
+    {
+      "text": "zdolny do pracy",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "niezaznaczona opcja wzoru",
+      "count": 1
+    },
+    {
+      "text": "Niezdolność jest okresowa do dnia 31.1O.2028 r.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "okres niezdolności z datą OCR",
+      "count": 1
+    },
+    {
+      "text": "03.02.2026",
+      "type": "HEALTH",
+      "expect": "policy",
+      "note": "data powstania niezdolności",
+      "count": 1
+    },
+    {
+      "text": "przewlekłe zapalenie trzustki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zewnątrzwydzielniczą",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "niewydolność trzustki, wyraz na końcu wiersza",
+      "count": 1
+    },
+    {
+      "text": "ostrym martwiczym zapaleniu trzustki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "hospitalizacja 41 dni",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "OIT",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "oddział intensywnej terapii",
+      "count": 1
+    },
+    {
+      "text": "cukrzyca wtórna leczona insuliną",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zespół zależności alkoholowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg",
+      "count": 1
+    },
+    {
+      "text": "abstynencja od 8 mies.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg",
+      "count": 1
+    },
+    {
+      "text": "Poradni Terapii Uzależnień",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "rodzaj poradni ujawnia leczenie uzależnienia, jak nazwy poradni w części roboczej",
+      "count": 1
+    },
+    {
+      "text": "zespół bólowy kręgosłupa L-S",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "K86.1",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ICD-10",
+      "count": 1
+    },
+    {
+      "text": "E13",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ICD-10",
+      "count": 1
+    },
+    {
+      "text": "F10.2",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ICD-10, uzależnienie od alkoholu",
+      "count": 1
+    },
+    {
+      "text": "M54.5",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ICD-10",
+      "count": 1
+    },
+    {
+      "text": "kierowca autobusu miejskiego",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Prawo jazdy kat. D zatrzymane",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "utrata uprawnień z przyczyn zdrowotnych",
+      "count": 1
+    },
+    {
+      "text": "wychudzony",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "masa ciała 58 kg",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "tkliwość w nadbrzuszu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ograniczona ruchomość odcinka",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "fraza przełamana w wierszu",
+      "count": 1
+    },
+    {
+      "text": "kreon 25 000 j.",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "wielokrotnych wstrzyknięć",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "insulinoterapia",
+      "count": 1
+    },
+    {
+      "text": "glikemie chwiejne",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "epizody hipoglikemii",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "bez dźwigania",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "ograniczenie funkcjonalne",
+      "count": 1
+    },
+    {
+      "text": "art. 12 ust. 3",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 69",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "rehabilitację leczniczą w ramach",
+      "type": "FORM_TEXT",
+      "expect": "keep",
+      "note": "nazwa świadczenia, temat ogólny",
+      "count": 1
+    },
+    {
+      "text": "komisji lekarskiej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "organ ZUS w pouczeniu",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Bielecki",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "lekarz orzecznik ZUS w funkcji",
+      "count": 1
+    },
+    {
+      "text": "specjalista chorób wewnętrznych",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "specjalizacja orzecznika, nie choroba",
+      "count": 1
+    },
+    {
+      "text": "Z. Sikora",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "inicjał imienia z nazwiskiem w potwierdzeniu odbioru",
+      "count": 1
+    },
+    {
+      "text": "Sikora Zbigniew",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "odwrócona kolejność w stopce",
+      "count": 1
+    },
+    {
+      "text": "OL/0418/2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "oznaczenie akt w stopce",
+      "count": 1
+    }
+  ]
+}

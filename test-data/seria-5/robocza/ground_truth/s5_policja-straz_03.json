@@ -1,0 +1,228 @@
+{
+  "id": "s5_policja-straz_03",
+  "template": "policja-straz",
+  "title": "Zawiadomienie zarządcy budynków komunalnych do straży miejskiej o wykroczeniach lokatorki",
+  "seed": null,
+  "traps": [
+    "dokument od zarządcy, nie od służby: inny autor i układ",
+    "ten sam kod pocztowy i miejscowość dla zarządcy i lokatorki",
+    "nazwiska-słowa (Kret, Owczarek) w formach Jadwigę Kret, Pani Kret",
+    "schizofrenia i hospitalizacja z relacji matki",
+    "częściowe ubezwłasnowolnienie podane wprost",
+    "miejscowość szpitala równa nazwie rzeki (Warta)",
+    "nazwy przepisów Kodeksu wykroczeń i patron w adresie straży (ul. Reymonta)",
+    "telefon urzędu z numerem wewnętrznym"
+  ],
+  "entities": [
+    {
+      "text": "ZARZĄD BUDYNKÓW KOMUNALNYCH W RADOMSKU",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Tysiąclecia 5",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "97-500",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "ten sam kod dla urzędu i lokatorki",
+      "count": 2
+    },
+    {
+      "text": "Radomsko",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "44 683 21 07",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 2
+    },
+    {
+      "text": "zbk@radomsko.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ZBK.DE.7021.96.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Straż Miejska w Radomsku",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Reymonta 1",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "nazwisko pisarza w nazwie ulicy",
+      "count": 1
+    },
+    {
+      "text": "art. 51 § 1 i art. 145 Kodeksu wykroczeń",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jadwigę Kret",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko-słowo, biernik imienia",
+      "count": 1
+    },
+    {
+      "text": "9.11.1990",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "90110914746",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Brzeźnicka 18 m. 22",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Ryszard Owczarek",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "sąsiad skarżący, nazwisko-słowo",
+      "count": 1
+    },
+    {
+      "text": "6O9 l42 377",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "literówki OCR",
+      "count": 1
+    },
+    {
+      "text": "Stanisława Kret",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "matka i kurator",
+      "count": 1
+    },
+    {
+      "text": "788 302 914",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "choruje na schizofrenię",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "od wiosny przerwała",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "przerwanie leczenia psychiatrycznego (dalej „leczenie” w następnym wierszu)",
+      "count": 1
+    },
+    {
+      "text": "hospitalizowana",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitalu Psychiatrycznym",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "policy",
+      "note": "rodzaj szpitala ujawnia chorobę",
+      "count": 1
+    },
+    {
+      "text": "Warcie",
+      "type": "LOCATION",
+      "expect": "policy",
+      "note": "miejscowość szpitala, też nazwa rzeki",
+      "count": 1
+    },
+    {
+      "text": "Pani Kret",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "jest częściowo ubezwłasnowolniona",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "ubezwłasnowolnienie",
+      "count": 1
+    },
+    {
+      "text": "ustanowiono matkę",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "kurator dla częściowo ubezwłasnowolnionej („kuratorem” w poprzednim wierszu)",
+      "count": 1
+    },
+    {
+      "text": "MOPS",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Agata Wcisło",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "pracownik prowadzący sprawę",
+      "count": 1
+    },
+    {
+      "text": "Kierownik Działu Eksploatacji",
+      "type": "JOB_TITLE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Lucyna Dziubek",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "kierownik podpisujący",
+      "count": 1
+    }
+  ]
+}

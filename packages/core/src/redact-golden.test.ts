@@ -198,6 +198,11 @@ function withOwn(defaultOut: string, masks: Partial<Record<PiiType, string>>): s
   const alt = [...swap.keys()].sort((a, b) => b.length - a.length).map(escapeRe);
   return defaultOut.replace(new RegExp(alt.join('|'), 'g'), (m) => swap.get(m) ?? m);
 }
+// Testy własnych masek wołają redactPII na całym korpusie (przypadki benchmarku i ADVERSARIAL) po kilka
+// razy na zestaw masek i tryb: ok. 2,4 s na komputerze autora, czyli blisko domyślnego limitu vitest (5 s),
+// a pod obciążeniem (CI, pliki równolegle) dłużej. To testy poprawności, nie wydajności: limit chroni
+// tylko przed zawieszeniem. Pomiar czasu z progiem byłby w pomiar-czasu.ts, tu go nie ma.
+const LIMIT_TESTU_KORPUSU = 60_000;
 const OWN_MASK_SETS: [string, Partial<Record<PiiType, string>>][] = [
   ['pusta maska osoby', { IMIE: '' }],
   ['puste maski wszystkich typów', sameMask('')],
@@ -218,7 +223,7 @@ test.each(OWN_MASK_SETS)('własne maski (%s): wynik = domyślny z podmienionymi 
       expect(own.found).toEqual(def.found);
     }
   }
-});
+}, LIMIT_TESTU_KORPUSU);
 
 // IBAN i NR-KONTA mają wspólną maskę domyślną; różne maski własne trafiają do właściwego typu.
 test('własne maski: różne maski dla IBAN i NR-KONTA', () => {
@@ -231,7 +236,7 @@ test('własne maski: różne maski dla IBAN i NR-KONTA', () => {
   for (const t of texts) {
     expect(redactPII(t, { masks }).redacted.replace(/\[IBAN\]|\[KONTO\]/g, MASK.IBAN)).toBe(redactPII(t).redacted);
   }
-});
+}, LIMIT_TESTU_KORPUSU);
 
 // Ponowny przebieg z tymi samymi maskami: maski rozpoznawalne jak tekst (bez cyfr i „@”) nie są
 // danymi, więc wynik się nie zmienia. Zestaw sprawdzany na całym korpusie.
@@ -242,4 +247,4 @@ test('własne maski: ponowny przebieg nie zmienia wyniku (maski w nawiasach)', (
     const once = redactPII(t, { masks }).redacted;
     expect(redactPII(once, { masks }).redacted).toBe(once);
   }
-});
+}, LIMIT_TESTU_KORPUSU);

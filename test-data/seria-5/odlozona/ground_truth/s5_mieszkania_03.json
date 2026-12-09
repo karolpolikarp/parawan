@@ -1,0 +1,355 @@
+{
+  "id": "s5_mieszkania_03",
+  "template": "mieszkania",
+  "title": "Notatka służbowa zarządcy o zaległościach czynszowych z tabelą zadłużenia i pismem najemczyni",
+  "seed": null,
+  "traps": [
+    "tabela zaległości z O zamiast 0 w kwotach",
+    "PESEL z dwiema literami O zamiast 0",
+    "telefon wnuczki podany przy danych najemczyni",
+    "potoczny opis zdrowia w odręcznym piśmie (po wylewie, cukier, pije)",
+    "karalność syna potocznie („jak wyszedł z więzienia”) i urzędowo („z zakładu karnego po odbyciu kary”)",
+    "nazwisko-zwykłe słowo Baran i nazwisko urzędniczki Lis",
+    "zatrucie tlenkiem węgla jako temat ogólny w stałej ulotce (jawne)",
+    "przepis o wypowiedzeniu najmu i statystyka zadłużenia (jawne)",
+    "NIP zarządcy (jawny)"
+  ],
+  "entities": [
+    {
+      "text": "ZARZĄD BUDYNKÓW KOMUNALNYCH W PILE",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Kossaka 9",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Dział Windykacji Należności",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "67 212 48 05",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "windykacja@zbk.pila.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "7642318805",
+      "type": "NIP_COMPANY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitala Specjalistycznego",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sama nie wychodzi z domu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "stan funkcjonalny najemczyni po udarze",
+      "count": 1
+    },
+    {
+      "text": "Punktem Interwencji Kryzysowej",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Urzędzie Miasta Piły",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "art. 11 ust. 2 pkt 2",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "zatrucia tlenkiem węgla",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "temat ogólny w stałej ulotce",
+      "count": 1
+    },
+    {
+      "text": "14,2 mln zł",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka zadłużenia zasobu",
+      "count": 1
+    },
+    {
+      "text": "ZBK.DW.7212.84.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "0412/031/006",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer konta najemcy w systemie zarządcy",
+      "count": 1
+    },
+    {
+      "text": "211/1987",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer umowy najmu",
+      "count": 1
+    },
+    {
+      "text": "Piła",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 5
+    },
+    {
+      "text": "64-920",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod zarządcy i najemczyni jest ten sam",
+      "count": 2
+    },
+    {
+      "text": "Agnieszka Lis",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędniczka w funkcji, nazwisko to zwykłe słowo",
+      "count": 1
+    },
+    {
+      "text": "Piotr Wawrzyniak",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji",
+      "count": 1
+    },
+    {
+      "text": "5 768,01 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "77 lat",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "lat ok. 50",
+      "type": "AGE",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Henryka Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko to zwykłe słowo",
+      "count": 3
+    },
+    {
+      "text": "H. Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Oliwii Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Marek Baran",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "03.02.1949",
+      "type": "DATE_BIRTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "49O2O304662",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "OCR: O zamiast 0",
+      "count": 1
+    },
+    {
+      "text": "667 120 954",
+      "type": "PHONE",
+      "expect": "mask",
+      "note": "telefon wnuczki",
+      "count": 1
+    },
+    {
+      "text": "ul. Śródmiejska 31 m. 6",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Śródmiejska 31/6",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "adres w nagłówku odręcznego pisma",
+      "count": 1
+    },
+    {
+      "text": "udar niedokrwienny mózgu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "oddziale neurologicznym",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "była na rehabilitacji",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "niedowład lewej ręki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "z balkonikiem",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "leczy się na depresję",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "sertralinę",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "lek",
+      "count": 1
+    },
+    {
+      "text": "wszystko jej się myli",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "zaburzenia poznawcze, potocznie",
+      "count": 1
+    },
+    {
+      "text": "nadużywa alkoholu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg syna",
+      "count": 1
+    },
+    {
+      "text": "po wylewie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie: udar",
+      "count": 1
+    },
+    {
+      "text": "lewa ręka mi nie działa",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "cukier też mam wysoki",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "potocznie: cukrzyca",
+      "count": 1
+    },
+    {
+      "text": "byłam w szpitalu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "to pije",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "nałóg syna, potocznie",
+      "count": 1
+    },
+    {
+      "text": "z zakładu karnego po odbyciu kary",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność syna",
+      "count": 1
+    },
+    {
+      "text": "jak wyszedł z więzienia",
+      "type": "SENSITIVE",
+      "expect": "mask",
+      "note": "karalność syna, potocznie",
+      "count": 1
+    }
+  ]
+}

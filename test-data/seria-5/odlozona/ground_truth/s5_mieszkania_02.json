@@ -1,0 +1,305 @@
+{
+  "id": "s5_mieszkania_02",
+  "template": "mieszkania",
+  "title": "Decyzja burmistrza o przyznaniu dodatku mieszkaniowego z powierzchnią zwiększoną z tytułu niepełnosprawności",
+  "seed": null,
+  "traps": [
+    "cytat z art. 5 ust. 3 ustawy o osobie poruszającej się na wózku (jawny) obok faktu o żonie wnioskodawcy (do zakrycia)",
+    "pole tabeli „osoba niepełnosprawna na wózku TAK”",
+    "nazwisko-zwykłe słowo Mróz w odmianie (Mroza, Mrozowi)",
+    "PESEL i kwoty z l i O zamiast cyfr (OCR)",
+    "leczenie onkologiczne wnioskodawcy wspomniane w uzasadnieniu, choć bez wpływu na decyzję",
+    "szpital i ośrodek pomocy społecznej jako nazwy instytucji (jawne)",
+    "statystyka dodatków z niepełnosprawnością (jawna)",
+    "adresat w bloku adresowym i w rozdzielniku"
+  ],
+  "entities": [
+    {
+      "text": "BURMISTRZ MIASTA LĘBORKA",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Burmistrza Miasta Lęborka",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Armii Krajowej 14",
+      "type": "INSTITUTION_ADDRESS",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Referat Świadczeń i Dodatków Mieszkaniowych",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "59 863 37 20",
+      "type": "INSTITUTION_PHONE",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "59 863 37 21",
+      "type": "PHONE_INSTITUTION",
+      "expect": "keep",
+      "note": "telefon stanowiska w urzędzie",
+      "count": 1
+    },
+    {
+      "text": "dodatki@um.lebork.example.pl",
+      "type": "INSTITUTION_EMAIL",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ustawy z dnia 21 czerwca 2001 r. o dodatkach mieszkaniowych",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Kodeksu postępowania administracyjnego",
+      "type": "LEGAL_ACT",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "osoba niepełnosprawna poruszająca się na wózku",
+      "type": "LEGAL_REF",
+      "expect": "keep",
+      "note": "cytat z art. 5 ust. 3 ustawy, nie fakt o osobie",
+      "count": 1
+    },
+    {
+      "text": "Samorządowego Kolegium Odwoławczego",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Miejskim Ośrodku Pomocy Społecznej w Lęborku",
+      "type": "INSTITUTION",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Szpitalu Specjalistycznym w Słupsku",
+      "type": "HEALTHCARE_FACILITY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Spółdzielni Mieszkaniowej „Przyszłość” w Lęborku",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "zarządca budynku",
+      "count": 1
+    },
+    {
+      "text": "Spółdzielnia Mieszkaniowa „Przyszłość” w Lęborku",
+      "type": "COMPANY",
+      "expect": "keep",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "w tym 96 z powierzchnią zwiększoną z tytułu niepełnosprawności",
+      "type": "COMMON_WORD",
+      "expect": "keep",
+      "note": "statystyka",
+      "count": 1
+    },
+    {
+      "text": "RŚ.5312.1.611.2026",
+      "type": "CASE_NUMBER",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "DM/611/2026",
+      "type": "DOC_NUMBER",
+      "expect": "policy",
+      "note": "numer decyzji",
+      "count": 1
+    },
+    {
+      "text": "Lębork",
+      "type": "CITY",
+      "expect": "policy",
+      "note": "",
+      "count": 4
+    },
+    {
+      "text": "84-300",
+      "type": "POSTAL",
+      "expect": "policy",
+      "note": "kod urzędu i wnioskodawcy jest ten sam",
+      "count": 3
+    },
+    {
+      "text": "Halina Stróżyk",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji",
+      "count": 1
+    },
+    {
+      "text": "Bartosz Kmieć",
+      "type": "OFFICIAL",
+      "expect": "policy",
+      "note": "urzędnik w funkcji",
+      "count": 1
+    },
+    {
+      "text": "312,48 zł",
+      "type": "BENEFIT",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "3 8l4,22 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "1 9O7,11 zł",
+      "type": "FINANCIAL",
+      "expect": "policy",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Tadeusz Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "nazwisko to zwykłe słowo",
+      "count": 2
+    },
+    {
+      "text": "Tadeusza Mroza",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Tadeuszowi Mrozowi",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "Jadwiga Mróz",
+      "type": "PERSON",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "5807l907533",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "OCR: l zamiast 1",
+      "count": 1
+    },
+    {
+      "text": "62052912023",
+      "type": "PESEL",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "ul. Krucza 7 m. 12",
+      "type": "ADDRESS",
+      "expect": "mask",
+      "note": "",
+      "count": 3
+    },
+    {
+      "text": "osoba niepełnosprawna na wózku",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "pole tabeli wyliczenia dla tego gospodarstwa",
+      "count": 1
+    },
+    {
+      "text": "znacznym stopniu niepełnosprawności",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "symbol przyczyny 05-R, 04-O",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "amputacji podudzia prawego",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "stopy cukrzycowej",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "porusza się na wózku inwalidzkim",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "fakt o żonie wnioskodawcy",
+      "count": 1
+    },
+    {
+      "text": "koncentrator tlenu",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    },
+    {
+      "text": "onkologicznie",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "„leczy się onkologicznie” złamane na dwa wiersze",
+      "count": 1
+    },
+    {
+      "text": "chemioterapia",
+      "type": "HEALTH",
+      "expect": "mask",
+      "note": "",
+      "count": 1
+    }
+  ]
+}
