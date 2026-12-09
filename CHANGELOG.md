@@ -16,6 +16,13 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 Pilność: średnia
 
+- **Imię w odmianie i nazwisko WERSALIKAMI.** „Przyznano Annie NOWAK zasiłek”, „Decyzja dla Jana
+  NOWAKA”, „Rozmowa z Janem NOWAKIEM”, „Doręczono Piotrowi i Annie NOWAKOM” zostawiały całą osobę
+  jawną; teraz są zakryte. Skróty („Janowi ZUS”), patroni („im. Jana PAWŁA II”, „Pomnik Adama
+  MICKIEWICZA”) i nagłówki wersalikami zostają jawne.
+- **Tytuły zawodowe.** „lek. wet.” jest tytułem jak „lek. med.”, drugi tytuł w wyliczeniu („z dr. Wilkiem
+  i mgr. Sową”) i nazwisko po kierunku („mgr Prawa Kowal”) są zakrywane, „mgr Zdrowia Publicznego”
+  zostaje jawne.
 - **Formularz z TAB-em z rolą strony jako etykietą.** `Powód:⇥Jan⇥Nazwisko:⇥Nowak`,
   `Kupujący⇥Jan⇥Nazwisko⇥Kowal` i `Rola⇥Poszkodowany⇥Imię⇥Ewa⇥Nazwisko⇥Lis` zakrywają teraz imię
   i nazwisko (wcześniej imię albo cała osoba zostawały jawne). Rola jako wartość kolumny

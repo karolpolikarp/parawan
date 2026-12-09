@@ -112,6 +112,10 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 ## Stan (2026-12-09)
 
+- 2026-12-09, druga część: imię w przypadku zależnym + nazwisko WERSALIKAMI (pełny wyciek osoby,
+  np. „Przyznano Annie NOWAK”) i warianty tytułów (Backlog 25). 3 rundy kontroli; pozostałe różnice
+  wobec HEAD to zapis wersalikami zachowujący się jak zwykły zapis (patron i ulica bez „ul.”
+  w dopełniaczu zakryte jak „Wiersze Jana Twardowskiego”) i sztuczne „mgr Architektura, tel. …”.
 - 2026-12-09, ta sama gałąź: klasy znanych regresji z v0.46.24 (ROADMAP poz. 1, 2 i część 13)
   i Backlog 22 („mgr Łania”, „mgr Bury”): naprawa, 3 rundy kontroli adwersarialnej, 6 regresji
   z kontroli poprawione ręcznie. Ewaluacja wszystkich serii bez zmian. Nie zrobione: patron
@@ -304,7 +308,10 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     („Świadkowie Jan, Anna i Piotr Nowakowie”), łamanie wiersza przed „i”, nazwisko WERSALIKAMI po
     imionach („Annie NOWAK”), „ani …, ani …”, określenie między spójnikiem a osobą („i jego żonie
     Annie Nowak”), tytuł bez kotwicy („lek. wet. Bury”, „i mgr. Sową”, „mgr Wichura”, „mgr Prawa Kowal”),
-    „mgr Zdrowia Publicznego” jako osoba, patroni-błogosławieni („bł. Józefa i Wiktorii Ulmów”).
+    patroni-błogosławieni („bł. Józefa i Wiktorii Ulmów”). Po 2. części 2026-12-09 zostało: „lek. wet. Bury”,
+    nazwiska spoza słownika na „-SKIEMU” wersalikami poza miejscem osoby, „Janowi SIKORZE” (oboczność),
+    „Annie NOWAKOWEJ”, imiona-homografy („Marka NOWAKA”), łamanie wiersza między imieniem a nazwiskiem,
+    „Annie M. NOWAK” (maska częściowa), panieńskie wersalikami po „z d.”.
 
 ## Znane problemy
 
