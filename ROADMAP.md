@@ -131,9 +131,10 @@ v0.46.25. Dlatego następna fala (A10, A11 i L02) przesuwa się z v0.47.1 na v0.
 
 13. **Pozostałe klasy znanych regresji**
     v0.47.x / rdzeń 0.30.x · M
-    Dwa imiona bez nazwiska brane za osobę (`Annie Paweł i Ola kupili kwiaty`), patron albo postać
-    historyczna WERSALIKAMI (`GABINET JÓZEFA PIŁSUDSKIEGO W BELWEDERZE`), spójność pseudonimów przy
-    `Imiona⇥Jan Stanisław`. Ostatnia nie powoduje wycieku. Źródło: CHANGELOG.md, v0.46.24, „Znane regresje”.
+    Patron albo postać historyczna WERSALIKAMI (`GABINET JÓZEFA PIŁSUDSKIEGO W BELWEDERZE`) i spójność
+    pseudonimów przy `Imiona⇥Jan Stanisław` (imiona dostają `[IMIĘ I NAZWISKO]`, nazwisko `[OSOBA-A]`; bez
+    wycieku). Dwa imiona bez nazwiska (`Annie Paweł i Ola kupili kwiaty`) wydane w v0.51.0. Źródło:
+    CHANGELOG.md, v0.46.24, „Znane regresje”.
 
 14. **Dokończenie audytu adwersarialnego v0.45 w pięciu obszarach**
     v0.47.x · M
