@@ -114,8 +114,9 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 ## Stan (2026-12-09)
 
-- 2026-12-09: wydanie v0.51.0 (rdzeń i `parawan` 0.33.0, PR #43). npm czeka (Backlog 4: publikować od razu 0.33.0).
-
+- v0.51.0 wydane 2026-12-09 (PR #43, tag, Release i kopia na domenie zgodne, suma c5986528…;
+  rdzeń i `parawan` 0.33.0 czekają na npm, Backlog 4). Handoff: `docs/handoff-2026-12-09.md`.
+  Start: niestabilny test czasu „podpis: formuła pożegnalna…” (Backlog 15, padł 2. raz).
 - 2026-12-09, druga część: imię w przypadku zależnym + nazwisko WERSALIKAMI (pełny wyciek osoby,
   np. „Przyznano Annie NOWAK”) i warianty tytułów (Backlog 25). 3 rundy kontroli; pozostałe różnice
   wobec HEAD to zapis wersalikami zachowujący się jak zwykły zapis (patron i ulica bez „ul.”
@@ -129,8 +130,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
   serii 5 (32 potwierdzone), naprawy, 5 rund kontroli. Wyjątki odsłaniające, przy których kontrola
   nie wysychała (trzeźwość grupy, kolumna Uwagi, zdanie-reguła, podmiot ilościowy, poszerzone znaczniki
   wizyty), wycofane do HEAD: `docs/KOMPROMISY-AUDYT-2026-12-08.md` (Backlog 24). Zostały poprawki
-  domykające wycieki. Ewaluacja robocza i odłożona bez zmian. Backlog 11 zamknięty. Czeka na decyzję:
-  scalenie PR #43 i wydanie v0.51.0.
+  domykające wycieki. Ewaluacja robocza i odłożona bez zmian. Backlog 11 zamknięty.
 - 2026-12-08, druga część: poprawki strukturalne (3 klastry, naprawa i kontrola adwersarialna):
   kolumny zdrowia i adresu w tabelach TAB/CSV/wyrównanych, osoba spoza słownika z PESEL-em w wierszu,
   „Nazwisko I.” na liście (tylko nazwisko ze słownika), wyliczenie telefonów z „(dom)” i krewnym, data
@@ -281,6 +281,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     wszystkie 3 próby `fastestMs`), wzorzec bez zmian, lokalnie Node 20 i 24 ok. 0,4 ms, ponowny
     przebieg zielony. Podejrzenie: `process.cpuUsage` liczy wszystkie wątki vitesta, więc przy
     zagłodzeniu nie ratuje pomiaru. Jeśli wróci: czas procesora wątku zamiast procesu.
+    2026-12-09: wrócił (121 ms, CI PR #44). Do zrobienia jako pierwsze (handoff 2026-12-09).
 16. ZROBIONE lokalnie 2026-12-06 (gałąź `fix/regresje-v0.50.0`, bez commita), razem z 17–19. Regresje nadmaskowania v0.50.0: „Lekarz Weterynarii zalecił ograniczenie…”
     i „Dyrektor wyraził zgodę na leczenie…” jako `[DANE O ZDROWIU]` (`health.ts`), wizyta ministra
     w zakładzie karnym jako `[DANE SZCZEGÓLNE]` (`sensitive.ts`), „mgr Ochrony Środowiska” jako osoba
@@ -291,7 +292,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     „Wiśniczu”), telefon zagraniczny z literą OCR na końcu („66O3”), „prawo jazdy kat. b nr …” jawne.
 19. `redact-golden.test.ts` „własne maski”: ok. 2,4 s przy domyślnym limicie 5 s, pod obciążeniem pada.
 20. Gałąź `docs/handoff-2026-11-30` (3 commity docs) bez PR.
-21. PR #42 Dependabota (vite 8.4.0), CI zielone, czeka na decyzję.
+21. PR #44 Dependabota (zastąpił #42): CI padło tylko na teście czasu z Backlog 15, ponowny przebieg
+    2026-12-09; po zielonym decyzja właściciela o scaleniu.
 22. Częściowo zrobione 2026-12-06 (warunkowe zwolnienie, „z wizytą, gdzie przedstawiono mu
     zarzuty”). Reszta po 4. rundzie audytu poprawek, nie regresje: „mgr Łania” w kwalifikacjach jawne
     (też v0.50.0); „z okazji świąt” u urzędnika = wizyta; „warunkowe przedterminowe zwolnienie” nie jest
