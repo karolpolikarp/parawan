@@ -95,6 +95,8 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 - Każda zmiana widoczna dla użytkownika trafia do `## [Unreleased]` w `CHANGELOG.md` w tym samym
   commicie. Format pliku jest własny (`## vX.Y.Z — RRRR-MM-DD`, pogrubione podsumowanie,
   `Pilność:`), nie Keep a Changelog — nie przerabiać starych wpisów.
+- Wyjątek na czas sprintu (`docs/SPRINT.md`): gałęzie `sprint/*` nie zmieniają `CHANGELOG.md` ani
+  innych plików wspólnych z listy w tym planie. Wpis podają w opisie PR, a dopisuje go etap scalania.
 - Przy wydaniu `[Unreleased]` staje się `## vX.Y.Z — data` (SemVer: PATCH poprawki, MINOR nowe
   funkcje i typy PII, MAJOR zmiana łamiąca). Podbij `version` w `apps/web/package.json`
   i `apps/landing/package.json` (rdzeń `packages/core` ma własną numerację 0.29.x, a `packages/parawan`
@@ -314,6 +316,11 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     nazwiska spoza słownika na „-SKIEMU” wersalikami poza miejscem osoby, „Janowi SIKORZE” (oboczność),
     „Annie NOWAKOWEJ”, imiona-homografy („Marka NOWAKA”), łamanie wiersza między imieniem a nazwiskiem,
     „Annie M. NOWAK” (maska częściowa), panieńskie wersalikami po „z d.”.
+26. Sprint 2026-12 (plan z 2026-12-10, `docs/SPRINT.md`): 6 zadań na gałęziach `sprint/NN-nazwa`
+    z rozłącznymi listami plików, kryteriami i komendami weryfikacji; etap 0 (gałąź handoff, PR #44)
+    i etap scalania opisane tamże. Poza sprintem, do wzięcia później: druk przed wczytaniem silnika
+    i linki do szablonów zgłoszeń w aplikacji, reszta wycieków zdrowia przy świadczeniach, wyrok
+    z wtrąconą datą, imię i nazwisko złamane końcem wiersza po roli.
 
 ## Znane problemy
 
