@@ -112,8 +112,12 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-12-09)
+## Stan (2026-12-10)
 
+- 2026-12-10: plan sprintu (`docs/SPRINT.md`, 6 zadań na gałęziach `sprint/NN-nazwa`) i etap 0:
+  gałąź handoff i PR #44 Dependabota scalone, jednorazowe formatowanie Biome (134 pliki, zbudowane
+  pliki bez zmiany sumy). `biome.json` ma `files.maxSize` 2 MiB, bo `index.test.ts` po formatowaniu
+  przekracza domyślny 1 MiB i Biome by go pomijał.
 - v0.51.0 wydane 2026-12-09 (PR #43, tag, Release i kopia na domenie zgodne, suma c5986528…;
   rdzeń i `parawan` 0.33.0 czekają na npm, Backlog 4). Handoff: `docs/handoff-2026-12-09.md`.
   Start: niestabilny test czasu „podpis: formuła pożegnalna…” (Backlog 15, padł 2. raz).
@@ -292,17 +296,17 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     „Wiśniczu”), telefon zagraniczny z literą OCR na końcu („66O3”), „prawo jazdy kat. b nr …” jawne.
 19. `redact-golden.test.ts` „własne maski”: ok. 2,4 s przy domyślnym limicie 5 s, pod obciążeniem pada.
 20. Gałąź `docs/handoff-2026-11-30` (3 commity docs) bez PR.
-21. PR #44 Dependabota (zastąpił #42): CI padło tylko na teście czasu z Backlog 15, ponowny przebieg
-    2026-12-09; po zielonym decyzja właściciela o scaleniu.
+21. PR #44 Dependabota (zastąpił #42): scalony 2026-12-10 w etapie 0 sprintu (Biome 2.6.10,
+    Playwright 1.65.2, Vite 8.4.1), `$schema` w `biome.json` podbity na 2.6.10.
 22. Częściowo zrobione 2026-12-06 (warunkowe zwolnienie, „z wizytą, gdzie przedstawiono mu
     zarzuty”). Reszta po 4. rundzie audytu poprawek, nie regresje: „mgr Łania” w kwalifikacjach jawne
     (też v0.50.0); „z okazji świąt” u urzędnika = wizyta; „warunkowe przedterminowe zwolnienie” nie jest
     sygnałem osadzenia; przyczyna zalecenia spoza słownika chorób („z powodu bólu pleców”) jawna za
     maską; „Opiekun praktyk kierunku Prawo: mgr Bury” jawne (też v0.50.0); stary `RE_VISIT_AFTER`
     z `main` przepuszcza „z wizytą, gdzie przedstawiono mu zarzuty”.
-23. Formatowanie Biome: 2026-12-08 sprawdzone, rozjazd to ok. 140 plików w całym repo (rdzeń, web,
-    skrypty), czyli formatter nigdy nie był stosowany. Jednorazowe `npm run format` tylko jako osobny
-    commit po scaleniu otwartych gałęzi (inaczej konflikty), potem `biome format` w CI. Decyzja właściciela.
+23. Formatowanie Biome: zrobione 2026-12-10 (etap 0 sprintu, osobny commit, 134 pliki). Zostało:
+    `biome format` w CI (etap scalania sprintu). Nowy kod formatować przed commitem
+    (`npx biome format --write <pliki>`).
 24. Nadmaskowanie po wycofaniu wyjątków (2026-12-08), lista z wejściami w
     `docs/KOMPROMISY-AUDYT-2026-12-08.md`: statystyka trzeźwości grupy, uwagi w wykazie prowadzących,
     zdanie-reguła („Pacjent, który…, traci…”), „9 pije nadal”, wizyta służbowa spoza znaczników HEAD,
@@ -319,8 +323,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     „Annie NOWAKOWEJ”, imiona-homografy („Marka NOWAKA”), łamanie wiersza między imieniem a nazwiskiem,
     „Annie M. NOWAK” (maska częściowa), panieńskie wersalikami po „z d.”.
 26. Sprint 2026-12 (plan z 2026-12-10, `docs/SPRINT.md`): 6 zadań na gałęziach `sprint/NN-nazwa`
-    z rozłącznymi listami plików, kryteriami i komendami weryfikacji; etap 0 (gałąź handoff, PR #44)
-    i etap scalania opisane tamże. Poza sprintem, do wzięcia później: druk przed wczytaniem silnika
+    z rozłącznymi listami plików, kryteriami i komendami weryfikacji; etap 0 (gałąź handoff, PR #44,
+    formatowanie) zrobiony 2026-12-10, etap scalania opisany tamże. Poza sprintem, do wzięcia później: druk przed wczytaniem silnika
     i linki do szablonów zgłoszeń w aplikacji, reszta wycieków zdrowia przy świadczeniach, wyrok
     z wtrąconą datą, imię i nazwisko złamane końcem wiersza po roli.
 

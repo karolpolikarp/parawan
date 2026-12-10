@@ -13,7 +13,7 @@ czekają na etap scalania. Sesja zadania czyta „Zasady wspólne” i swój roz
 - `[Unreleased]` w CHANGELOG pusty. Otwarty PR: #44 Dependabota (Biome, Playwright, Vite).
   Niescalona gałąź `origin/docs/handoff-2026-12-09` (CLAUDE.md i handoff). `main` bez ochrony gałęzi.
 - TODO/FIXME w kodzie: 0 (STATUS.md podaje 6, zapis nieaktualny). Jeden pominięty test:
-  `packages/core/src/index.test.ts:8087` (`test.skip`, ulica z patronem bez kontekstu adresu).
+  `packages/core/src/index.test.ts:10533` (`test.skip`, ulica z patronem bez kontekstu adresu).
 - npm: w rejestrze `anonimizator` i `parawan` jest tylko 0.29.13, repo ma 0.33.0 (Backlog 4).
 - CI: test czasu „podpis: formuła pożegnalna…” padł 3 razy na Node 20 (102, 118, 121 ms przy progu
   100). Job `test` stoi na Node 20 (koniec wsparcia), a `pdfjs-dist` wymaga Node 22.13.
@@ -32,6 +32,8 @@ czekają na etap scalania. Sesja zadania czyta „Zasady wspólne” i swój roz
 
 - Bramka benchmarku lokalnie nadpisuje `docs/BENCHMARK.md` i `scripts/benchmark/results.json`
   (data i czas przebiegu), także z `--check`. Cofnięte, drzewo znów czyste.
+- Po zapisaniu planu zrobiony etap 0 (2026-12-10, opis niżej): gałąź handoff i PR #44 są w `main`,
+  repo jest sformatowane Biome. Numery wierszy w tym pliku są podane po formatowaniu.
 - Jak powstał wybór: 6 agentów Explore zrobiło mapę katalogów (32 kandydatów), 8 agentów próbowało
   obalić każde zadanie, listy plików i sam wybór, 2 agentów sprawdziło osobno zadanie 6. Wycieki
   potwierdzone przebiegami na zbudowanym rdzeniu. Żaden agent niczego nie zapisywał.
@@ -68,14 +70,15 @@ innego katalogu.
    od reguły projektu „CHANGELOG w tym samym commicie”, tylko dla gałęzi `sprint/*`.
 6. Po `node scripts/benchmark/run.mjs --check` zawsze
    `git restore docs/BENCHMARK.md scripts/benchmark/results.json`.
-7. Bez `npm run format` i bez formatowania przy zapisie poza własnymi liniami.
+7. Repo jest sformatowane Biome (etap 0). Przed commitem `npx biome format --write <własne pliki>`,
+   bez `npm run format` na całym repo.
 8. Istniejących testów nie wolno usuwać, pomijać ani łagodzić. Gdy pada istniejąca asercja spoza
    listy, poprawia się kod, nie test. Nowe testy idą do nowego pliku `packages/core/src/<nazwa>.test.ts`.
 9. Eksporty używane przez inne moduły tylko się dopisuje. Bez zmiany nazw, sygnatur i wyników:
    `normalizeSurnameKey`, `surnameBase`, `homographBase`, `isFirstNameLike`, `POLISH_FIRST_NAMES`,
    `COLLIDING_NAME_FORMS`, `NOUN_LIKE_FIRST_NAMES`, `HISTORIC_SURNAMES_GEN`,
    `RE_ADDRESS_ANCHOR_BEFORE`, `fastestMs`, `bestTimes`.
-10. Kod rdzenia bez API nowszych niż Node 18 i Chrome 109 (lista w `apps/web/src/content.test.ts:433-455`).
+10. Kod rdzenia bez API nowszych niż Node 18 i Chrome 109 (lista w `apps/web/src/content.test.ts:469-539`).
 11. Snapshot golden (`__snapshots__/redact-golden.test.ts.snap`) ma jednego właściciela: zadanie 1.
     Pozostałe go nie commitują. Zadanie 2: jeśli zmiana go rusza, opis w PR, a regeneracja po rebase
     przy scalaniu (po zadaniu 1). Zadanie 6: zawęzić poprawkę. W zadaniach 3, 4 i 5 zmiana golden to błąd.
@@ -90,9 +93,9 @@ innego katalogu.
 daje „Jan [IMIĘ I NAZWISKO] złożył wniosek.” (imię jawne), a „Przyznano Annie M. NOWAK zasiłek.”
 daje „Przyznano [IMIĘ I NAZWISKO]. NOWAK zasiłek.” (nazwisko jawne).
 
-**Przyczyna.** „K. Nowak” maskuje `passPersonSoloDict` (`person-triggers.ts:231-248`).
-W `finalizePersons` domknięcie imienia (`closeNameBeforeMask`, `finalize.ts:707`) biegnie przed
-wchłonięciem inicjału (`absorbInitialsAndParticles`, `finalize.ts:712`), więc imię zostaje.
+**Przyczyna.** „K. Nowak” maskuje `passPersonSoloDict` (`person-triggers.ts:382-404`).
+W `finalizePersons` domknięcie imienia (`closeNameBeforeMask`, `finalize.ts:948`) biegnie przed
+wchłonięciem inicjału (`absorbInitialsAndParticles`, `finalize.ts:953`), więc imię zostaje.
 
 **Pliki w zakresie.** `passes/finalize.ts`, `passes/person-triggers.ts`, nowy
 `osoby-inicjal.test.ts`, snapshot golden (jako jedyny właściciel; oczekiwane: bez zmian).
@@ -119,7 +122,7 @@ wchłonięciem inicjału (`absorbInitialsAndParticles`, `finalize.ts:712`), wię
   stron. B. Uzasadnienie.”. Idempotencja dla każdego przypadku z K1 do K4.
 - K6: poza zakresem, przypięte w teście jako stan obecny albo `it.todo` z opisem: „J. K. Nowak”,
   „ANNIE M. NOWAK”, „Szkoła im. Jana K. Nowaka”, „Jan K.\nNowak”, „Jan K.Nowak”, „Załącznik A. Nowak”.
-- K7: komentarz `person-triggers.ts:938-939` opisuje nowe miejsce reguły.
+- K7: komentarz `person-triggers.ts:1238-1239` opisuje nowe miejsce reguły.
 - K8: wszystkie testy rdzenia zielone, snapshot golden bez zmian, bramka benchmarku przechodzi.
 
 **Komenda weryfikacji.**
@@ -190,8 +193,8 @@ npm run build -w anonimizator && npx vitest run --root packages/core src/osoby-w
 - Globalna zmiana `homographBase` albo `surnameBase` rozlewa się na ok. 20 miejsc wywołań
   i na aplikację (`apps/web/src/corrections.ts:11`). Dlatego tylko lokalny pomocnik albo nowa funkcja.
 - Dopisanie wszystkich żeńskich form na „-sława” do słownika zmienia golden („Władysława Andersa”)
-  i może złamać `index.test.ts:15539`. Bezpieczniej: reguła dopełniacza albo samo „wiesława”.
-- Listy świadomych wyjątków w `index.test.ts:15781-15879` muszą dalej przechodzić bez edycji.
+  i może złamać `index.test.ts:21493`. Bezpieczniej: reguła dopełniacza albo samo „wiesława”.
+- Listy świadomych wyjątków w `index.test.ts:21905-22003` muszą dalej przechodzić bez edycji.
 - Poza zakresem: homograf po imieniu kolidującym („Marka WILKA”), rozjazd pseudonimów w zwykłym
   zapisie („Jan Sikora” i „Janowi Sikorze”).
 
@@ -297,11 +300,11 @@ Naprawa testu czasu „podpis: formuła pożegnalna z długim odstępem w czasie
 
 **Przyczyna porażek testu.** Wzorzec jest liniowy (0,4 ms przy 40 tys. spacji, także w emulacji
 Node 20), a na CI wychodziło ponad 100 ms. Test buduje w mierzonym oknie napisy po 40 i 80 tys.
-znaków (`index.test.ts:11286-11287`), więc pomiar łapie alokację i odśmiecanie pod obciążeniem.
+znaków (`index.test.ts:15098-15099`), więc pomiar łapie alokację i odśmiecanie pod obciążeniem.
 Hipoteza z pomiarów, niepotwierdzona na Node 20.
 
 **Pliki w zakresie.** `.github/workflows/ci.yml`, `.github/dependabot.yml`,
-`packages/core/src/index.test.ts` (wyłącznie blok tego jednego testu, ok. wierszy 11281-11295).
+`packages/core/src/index.test.ts` (wyłącznie blok tego jednego testu, ok. wierszy 15091-15112).
 
 **Pliki zakazane.** Lista wspólna oraz `pomiar-czasu.ts` (zmiana estymatora działa na 14 testów
 i wymaga osobnej kontroli, zostaje w backlogu), `passes/person-vocative.ts` (wzorzec nie jest
@@ -348,12 +351,12 @@ zakryte. Pomiar: 6 przyimków i 10 rozpoznań, ze „świadczenie” zawsze jawn
 takiego zdania nie ma, więc ewaluacja tej luki nie widzi.
 
 **Przyczyna.**
-- (a) Stała `PROVIDER` (`health.ts:1331`) ma rozpoznawać usługodawcę („świadczy usługi”), ale rdzeń
+- (a) Stała `PROVIDER` (`health.ts:1627`) ma rozpoznawać usługodawcę („świadczy usługi”), ale rdzeń
   `świadcz` z dowolną końcówką pasuje też do rzeczownika „świadczenie”. `providerRel` (wołane
-  w `eventAnchor`, `health.ts:2662`, i `medicalPersonContext`, `health.ts:5015`) uznaje wtedy zdanie
+  w `eventAnchor`, `health.ts:3268`, i `medicalPersonContext`, `health.ts:6273`) uznaje wtedy zdanie
   za opis usługodawcy i odsłania chorobę, zanim zadziała osoba z nazwy.
 - (b) „Zasiłek przyznano z uwagi na nerwicę strony.” jest jawne z innego powodu: `eventAnchor`
-  (`health.ts:2692`) skleja tekst sprzed i zza wyciętej choroby, więc „na” albo „z” z przyimka staje
+  (`health.ts:3311`) skleja tekst sprzed i zza wyciętej choroby, więc „na” albo „z” z przyimka staje
   przed „strony” i trafia w wykluczenie pomyślane dla „na stronie”.
 
 **Pliki w zakresie.** `passes/health.ts` (tylko te dwa miejsca), nowy `zdrowie-przyczyna.test.ts`.
@@ -414,13 +417,15 @@ npm run build -w anonimizator \
   „dofinansowanie”, „specjalistyczne usługi”, zaimek „jej”, „otyłość” i „bezsenność” spoza słownika.
   Wszystko to idzie do backlogu.
 
-## Etap 0, przed utworzeniem gałęzi (na słowo właściciela)
+## Etap 0, przed utworzeniem gałęzi (zrobiony 2026-12-10)
 
-1. Scalić `origin/docs/handoff-2026-12-09` (CLAUDE.md i `docs/handoff-2026-12-09.md`).
-2. Scalić PR #44 Dependabota, potem `npm ci` i pełne testy na `main`. Wszystkie sesje startują
-   z tych samych narzędzi.
-3. Opcjonalnie: jednorazowe formatowanie Biome (134 pliki) osobnym commitem. To jedyne okno bez
-   otwartych gałęzi (Backlog 23). Bez tego formatowanie czeka do końca sprintu.
+1. Scalona gałąź `origin/docs/handoff-2026-12-09` (CLAUDE.md i `docs/handoff-2026-12-09.md`).
+2. Scalony PR #44 Dependabota (Biome 2.6.10, Playwright 1.65.2, Vite 8.4.1), potem `npm ci` i pełne
+   testy na `main`: zielone. Wszystkie sesje startują z tych samych narzędzi.
+3. Jednorazowe formatowanie Biome osobnym commitem (134 pliki, Backlog 23). Zbudowany plik aplikacji
+   i strony ma tę samą sumę co przed formatowaniem. `index.test.ts` urósł ponad 1 MiB, czyli ponad
+   domyślny limit Biome, więc `biome.json` dostał `files.maxSize` 2 MiB (inaczej linter i formatter
+   pomijałyby ten plik). Sprawdzanie formatowania w CI zostaje na etap scalania.
 
 ## Etap scalania (po sprincie, jedna sesja)
 
@@ -455,7 +460,7 @@ Potem jeden commit etapu scalania:
 - Numer z błędnym znacznikiem (`[TELEFON]` zamiast REGON albo numeru wpisu) i loginy techniczne:
   dane są zakryte albo dotyczą zgłoszeń IT, niska wartość.
 - Estymator czasu wątku w `pomiar-czasu.ts`, nowa kotwica czasu startu dla v0.51.0, pdf.js nowszy
-  niż 6.1, podział `index.test.ts` (15 898 wierszy) i `health.ts` (5 684), formatowanie w CI.
+  niż 6.1, podział `index.test.ts` (22 022 wiersze) i `health.ts` (7 084), formatowanie w CI.
 
 ## Decyzje przyjęte w planie
 
@@ -468,7 +473,6 @@ Potem jeden commit etapu scalania:
 
 ## Co zostaje dla właściciela
 
-1. Słowo na etap 0 (scalenie gałęzi handoff i PR #44, ewentualnie formatowanie).
-2. Słowo na push `main` z commitem planu.
-3. Po zadaniu 4: konfiguracja zaufanego wydawcy na npmjs.com dla obu paczek, najwyżej 2 dni przed
+1. Słowo na scalenie gałęzi sprintu do `main` (etap scalania).
+2. Po zadaniu 4: konfiguracja zaufanego wydawcy na npmjs.com dla obu paczek, najwyżej 2 dni przed
    tagiem (kroki będą w `docs/WYDANIE.md`).
