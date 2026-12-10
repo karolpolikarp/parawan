@@ -80,7 +80,9 @@ for (const [name, target] of Object.entries(CSP_TARGETS)) {
       async ({ page }) => {
         // To, co przeczytała przeglądarka, a nie tylko tekst pliku.
         const metas = await page.evaluate(() =>
-          [...document.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')].map((m) => m.content),
+          [...document.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')].map(
+            (m) => m.content,
+          ),
         );
         assert.equal(metas.length, 1, `tagów meta CSP: ${metas.length}`);
         const problems = cspProblems(metas[0], target.extra);
@@ -115,14 +117,18 @@ test('CSP zatrzymuje próbę wysłania danych (fetch, obrazek)', async (t) => {
     const leaked = await app.leakedRequests();
     assert.deepEqual(leaked, [], `żądania spoza pliku:\n${leaked.join('\n')}`);
     // Przeglądarka zgłasza naruszenie obu dyrektyw, więc wiadomo, że to CSP je zatrzymała.
-    const directives = app.takeViolations((v) => v.blocked.includes('example.com')).map((v) => v.directive);
+    const directives = app
+      .takeViolations((v) => v.blocked.includes('example.com'))
+      .map((v) => v.directive);
     assert.ok(directives.includes('connect-src'), `brak naruszenia connect-src: ${directives}`);
     assert.ok(directives.includes('img-src'), `brak naruszenia img-src: ${directives}`);
     // Komunikaty przeglądarki o zablokowaniu obu żądań przez CSP są w tym teście oczekiwane
     // (brzmienie zmienia się między wersjami i przeglądarkami, Firefox pisze „Content-Security-Policy”
     // przed adresem, stały jest adres i wzmianka o CSP). Inne błędy, np. wyjątek z timera
     // aplikacji, zostają dla assertClean().
-    app.takeConsoleErrors(/example\.com.*Content.Security.Policy|Content.Security.Policy.*example\.com/);
+    app.takeConsoleErrors(
+      /example\.com.*Content.Security.Policy|Content.Security.Policy.*example\.com/,
+    );
   });
 });
 
@@ -131,7 +137,10 @@ test('CSP zatrzymuje próbę wysłania danych (fetch, obrazek)', async (t) => {
 // była, przycisk byłby martwy tylko w gotowym pliku, a w `vite dev` (bez CSP) działałby.
 for (const [name, target] of Object.entries(CSP_TARGETS)) {
   test(`${name}: w pliku nie ma procedur zdarzeń w atrybutach ani adresów javascript:`, () => {
-    const markup = readFileSync(target.file, 'utf8').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+    const markup = readFileSync(target.file, 'utf8').replace(
+      /<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,
+      '',
+    );
     const handlers = [...markup.matchAll(/<[a-z][^>]*?\s(on[a-z]+)\s*=/gi)].map((m) => m[1]);
     assert.deepEqual(handlers, [], `atrybuty on*= w ${target.file}`);
     assert.doesNotMatch(markup, /javascript:/i, `adres javascript: w ${target.file}`);
@@ -145,7 +154,9 @@ test('CSP odrzuca kod wstrzyknięty do wyniku (<img onerror>): tytuł bez zmian,
     // Tak wyglądałaby treść pisma, której ucieczka znaków nie zatrzymała. Z 'unsafe-inline'
     // w script-src procedura onerror by się wykonała (obrazek blokuje img-src, a to wywołuje błąd).
     await app.page.evaluate(() => {
-      document.getElementById('output').insertAdjacentHTML('beforeend', '<img src=x onerror="document.title=\'X\'">');
+      document
+        .getElementById('output')
+        .insertAdjacentHTML('beforeend', '<img src=x onerror="document.title=\'X\'">');
     });
     // Ten jeden test oczekuje naruszenia: zdarzenie przychodzi z opóźnieniem.
     let script = [];
@@ -197,7 +208,10 @@ test('bramka widzi próbę wysyłki i wyjątek odłożone na później (timer, W
     const imgSeen =
       app.violations.some((v) => v.directive === 'img-src' && v.blocked.includes('pozniej.png')) ||
       leaked.some((l) => l.includes('example.com/pozniej.png'));
-    assert.ok(imgSeen, `bramka nie widzi odroczonego obrazka:\n${JSON.stringify(app.violations)}\n${leaked.join('\n')}`);
+    assert.ok(
+      imgSeen,
+      `bramka nie widzi odroczonego obrazka:\n${JSON.stringify(app.violations)}\n${leaked.join('\n')}`,
+    );
     assert.ok(
       leaked.some((l) => l.startsWith('WebSocket wss://example.com/pozniej')),
       `bramka nie widzi WebSocketu:\n${leaked.join('\n')}`,
@@ -269,30 +283,33 @@ test('bramka widzi dane z pisma w pamięci przeglądarki, adresie i tytule karty
   const app = await openApp(browser, '?demo');
   try {
     await app.demoReady();
-    await app.page.evaluate(async ({ pesel, email, iban }) => {
-      const text = document.getElementById('input').value;
-      localStorage.setItem('kopia-pisma', text.slice(0, 80)); // klucz spoza listy, z nazwiskiem
-      // dozwolony klucz z numerem PESEL, skasowany po 10 s: widać go tylko zaraz po scenariuszu
-      localStorage.setItem('pseudonyms', pesel);
-      setTimeout(() => localStorage.removeItem('pseudonyms'), 10_000);
-      // zapis po trzech godzinach: widać go tylko po przewinięciu zegara
-      setTimeout(() => sessionStorage.setItem('robocze', `${iban} 0000`), 3 * 60 * 60_000);
-      document.title = 'Decyzja Bąkiewicz';
-      location.hash = `d=${encodeURIComponent(email)}`;
-      window.name = 'Wierzbicki';
-      history.replaceState({ tel: '600-700-800' }, '');
-      const open = indexedDB.open('parawan-kopia', 1);
-      open.onupgradeneeded = () => open.result.createObjectStore('pisma');
-      const db = await new Promise((resolve) => {
-        open.onsuccess = () => resolve(open.result);
-      });
-      const tx = db.transaction('pisma', 'readwrite');
-      tx.objectStore('pisma').put({ pesel: '85071412358' }, 1);
-      await new Promise((resolve) => {
-        tx.oncomplete = resolve;
-      });
-      db.close();
-    }, { pesel: EXAMPLE_PESEL, email: EXAMPLE_EMAIL, iban: EXAMPLE_IBAN_START });
+    await app.page.evaluate(
+      async ({ pesel, email, iban }) => {
+        const text = document.getElementById('input').value;
+        localStorage.setItem('kopia-pisma', text.slice(0, 80)); // klucz spoza listy, z nazwiskiem
+        // dozwolony klucz z numerem PESEL, skasowany po 10 s: widać go tylko zaraz po scenariuszu
+        localStorage.setItem('pseudonyms', pesel);
+        setTimeout(() => localStorage.removeItem('pseudonyms'), 10_000);
+        // zapis po trzech godzinach: widać go tylko po przewinięciu zegara
+        setTimeout(() => sessionStorage.setItem('robocze', `${iban} 0000`), 3 * 60 * 60_000);
+        document.title = 'Decyzja Bąkiewicz';
+        location.hash = `d=${encodeURIComponent(email)}`;
+        window.name = 'Wierzbicki';
+        history.replaceState({ tel: '600-700-800' }, '');
+        const open = indexedDB.open('parawan-kopia', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('pisma');
+        const db = await new Promise((resolve) => {
+          open.onsuccess = () => resolve(open.result);
+        });
+        const tx = db.transaction('pisma', 'readwrite');
+        tx.objectStore('pisma').put({ pesel: '85071412358' }, 1);
+        await new Promise((resolve) => {
+          tx.oncomplete = resolve;
+        });
+        db.close();
+      },
+      { pesel: EXAMPLE_PESEL, email: EXAMPLE_EMAIL, iban: EXAMPLE_IBAN_START },
+    );
     const now = (await app.storageProblems()).join('\n');
     for (const where of [
       'localStorage: klucz „kopia-pisma”',
@@ -306,14 +323,21 @@ test('bramka widzi dane z pisma w pamięci przeglądarki, adresie i tytule karty
     ]) {
       assert.ok(now.includes(where), `bramka nie widzi „${where}”:\n${now}`);
     }
-    assert.ok(!now.includes('sessionStorage'), `zapis po dobie widoczny przed przewinięciem:\n${now}`);
+    assert.ok(
+      !now.includes('sessionStorage'),
+      `zapis po dobie widoczny przed przewinięciem:\n${now}`,
+    );
     // assertClean() sprawdza przed przewinięciem zegara i po nim, więc widzi oba odroczone ślady
     const err = await app.assertClean().then(
       () => null,
       (e) => String(e.message),
     );
     assert.ok(err, 'assertClean() przepuścił dane z pisma');
-    assert.match(err, /localStorage\[pseudonyms\]: PESEL/, 'bramka nie widzi zapisu skasowanego po 10 s');
+    assert.match(
+      err,
+      /localStorage\[pseudonyms\]: PESEL/,
+      'bramka nie widzi zapisu skasowanego po 10 s',
+    );
     assert.match(err, /sessionStorage\[robocze\]: numer konta/, 'bramka nie widzi zapisu po dobie');
   } finally {
     await app.close();
@@ -356,7 +380,11 @@ const bootReveal = (page) =>
 test('zwykły start: main.ts usuwa pasek „nie uruchomił się” z dokumentu', async (t) => {
   await withApp(browser, t, '?demo', async (app) => {
     await app.demoReady();
-    assert.equal(await app.page.locator('#boot-fail').count(), 0, '#boot-fail został w DOM po starcie');
+    assert.equal(
+      await app.page.locator('#boot-fail').count(),
+      0,
+      '#boot-fail został w DOM po starcie',
+    );
     assert.deepEqual(await visibleBootFails(app.page), []);
   });
 });
@@ -382,7 +410,11 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
           await page.waitForLoadState('load');
           // Na początku pasek jest ukryty i nie zajmuje miejsca, więc przy zwykłym starcie nie
           // mignie ani nie przesunie strony, zanim main.ts go usunie.
-          assert.deepEqual(await visibleBootFails(page), [], 'pasek widoczny od razu, bez opóźnienia');
+          assert.deepEqual(
+            await visibleBootFails(page),
+            [],
+            'pasek widoczny od razu, bez opóźnienia',
+          );
           const box = await page.locator('#boot-fail').boundingBox();
           assert.equal(box?.height ?? 0, 0, `ukryty pasek zajmuje ${box?.height} px`);
           // Czas liczy sama animacja, nie zegar testu: ten obejmował też otwarcie kontekstu i
@@ -440,7 +472,11 @@ test('wyłączony JavaScript: jeden komunikat od razu, bez paska po 4 s', async 
       assert.deepEqual(later, now, 'po 4 s pojawił się drugi komunikat');
       assert.equal(await page.locator('#boot-fail').isVisible(), false);
       await page.emulateMedia({ media: 'print' });
-      assert.deepEqual(await visibleBootFails(page), [], 'komunikat bez JavaScriptu widoczny na wydruku');
+      assert.deepEqual(
+        await visibleBootFails(page),
+        [],
+        'komunikat bez JavaScriptu widoczny na wydruku',
+      );
       await page.emulateMedia({ media: null });
     },
     { javaScriptEnabled: false },
@@ -473,14 +509,21 @@ test('wczytany DOCX: PESEL zasłonięty w wyniku', async (t) => {
     const out = await resultText(app);
     assert.ok(!out.includes('85071412358'), `numer PESEL z DOCX przeszedł do wyniku:\n${out}`);
     // dokument bez nagłówków, przypisów i komentarzy: bez komunikatu o pominiętych częściach
-    assert.equal(await app.page.locator('#app-note').isVisible(), false, 'komunikat po zwykłym DOCX');
+    assert.equal(
+      await app.page.locator('#app-note').isVisible(),
+      false,
+      'komunikat po zwykłym DOCX',
+    );
   });
 });
 
 /** Fikcyjne pismo z nagłówkiem, komentarzem i ukrytym zdaniem (dane zmyślone). */
 const DOCX_Z_CZESCIAMI = () =>
   makeDocx(
-    ['Wójt Gminy Brzozowa Wola', 'Na wniosek Pana Tomasza Wierzbickiego, PESEL 85071412358, orzekam jak w sentencji.'],
+    [
+      'Wójt Gminy Brzozowa Wola',
+      'Na wniosek Pana Tomasza Wierzbickiego, PESEL 85071412358, orzekam jak w sentencji.',
+    ],
     {
       bodyXml:
         '<w:p><w:r><w:t xml:space="preserve">Uzasadnienie. </w:t></w:r>' +
@@ -505,16 +548,26 @@ const DOCX_NOTE =
 test('DOCX z nagłówkiem i komentarzem: komunikat wylicza pominięte części i ukryty tekst', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    await page
-      .locator('#file-input')
-      .setInputFiles({ name: 'decyzja-czesci.docx', mimeType: DOCX_MIME, buffer: Buffer.from(DOCX_Z_CZESCIAMI()) });
+    await page.locator('#file-input').setInputFiles({
+      name: 'decyzja-czesci.docx',
+      mimeType: DOCX_MIME,
+      buffer: Buffer.from(DOCX_Z_CZESCIAMI()),
+    });
     await app.waitForOutput('[PESEL]');
     await page.locator('#app-note').waitFor({ state: 'visible' });
     assert.equal((await page.locator('#app-note-text').textContent())?.trim(), DOCX_NOTE);
     // zwykły komunikat zostaje neutralny: ikona ostrzeżenia tylko przy zapamiętanym wyłączeniu
-    assert.equal(await page.locator('#app-note .app-note-ic').isVisible(), false, 'ikona ostrzeżenia przy DOCX');
+    assert.equal(
+      await page.locator('#app-note .app-note-ic').isVisible(),
+      false,
+      'ikona ostrzeżenia przy DOCX',
+    );
     // pole było puste, więc nie ma czego cofać; komunikat czyta czytnik ekranu (role="status")
-    assert.equal(await page.locator('#app-note-undo').isVisible(), false, '„Cofnij” przy pustym polu');
+    assert.equal(
+      await page.locator('#app-note-undo').isVisible(),
+      false,
+      '„Cofnij” przy pustym polu',
+    );
     assert.equal(await page.locator('#app-note-status').getAttribute('role'), 'status');
     assert.equal((await page.locator('#app-note-status').textContent())?.trim(), DOCX_NOTE);
     // ukryte zdanie jest w polu i zostało zamaskowane, treść nagłówka i komentarza nie trafia do pola
@@ -547,17 +600,20 @@ test('DOCX z tekstem ukrytym stylem (w:vanish w styles.xml): komunikat o ukrytym
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
     // Run bez w:vanish, ukryty tylko przez styl znaku „Notatka” z word/styles.xml.
-    const docx = makeDocx(['Na wniosek Pana Tomasza Wierzbickiego, PESEL 85071412358, orzekam jak w sentencji.'], {
-      bodyXml:
-        '<w:p><w:r><w:t xml:space="preserve">Uzasadnienie. </w:t></w:r>' +
-        '<w:r><w:rPr><w:rStyle w:val="Notatka"/></w:rPr><w:t>Wnioskodawca dzwonił z numeru 600 700 800.</w:t></w:r></w:p>',
-      extra: {
-        'word/styles.xml': wPart(
-          'styles',
-          '<w:style w:type="character" w:styleId="Notatka"><w:name w:val="Notatka"/><w:rPr><w:vanish/></w:rPr></w:style>',
-        ),
+    const docx = makeDocx(
+      ['Na wniosek Pana Tomasza Wierzbickiego, PESEL 85071412358, orzekam jak w sentencji.'],
+      {
+        bodyXml:
+          '<w:p><w:r><w:t xml:space="preserve">Uzasadnienie. </w:t></w:r>' +
+          '<w:r><w:rPr><w:rStyle w:val="Notatka"/></w:rPr><w:t>Wnioskodawca dzwonił z numeru 600 700 800.</w:t></w:r></w:p>',
+        extra: {
+          'word/styles.xml': wPart(
+            'styles',
+            '<w:style w:type="character" w:styleId="Notatka"><w:name w:val="Notatka"/><w:rPr><w:vanish/></w:rPr></w:style>',
+          ),
+        },
       },
-    });
+    );
     await page
       .locator('#file-input')
       .setInputFiles({ name: 'decyzja-styl.docx', mimeType: DOCX_MIME, buffer: Buffer.from(docx) });
@@ -568,7 +624,10 @@ test('DOCX z tekstem ukrytym stylem (w:vanish w styles.xml): komunikat o ukrytym
       'Dokument ma ukryty tekst (1 fragment). W polu źródła i w wyniku widać go jak zwykły tekst. ' +
         'Usuń go, jeśli nie ma trafić do publikacji.',
     );
-    assert.match(await page.locator('#input').inputValue(), /Wnioskodawca dzwonił z numeru 600 700 800/);
+    assert.match(
+      await page.locator('#input').inputValue(),
+      /Wnioskodawca dzwonił z numeru 600 700 800/,
+    );
     const out = await resultText(app);
     assert.ok(!out.includes('600 700 800'), `numer z ukrytego tekstu przeszedł do wyniku:\n${out}`);
   });
@@ -580,7 +639,10 @@ test('DOCX bez tekstu w treści głównej (skan jako obraz): błąd wylicza czę
     const scan = makeDocx([], {
       bodyXml: '<w:p/><w:p><w:r><w:drawing/></w:r></w:p><w:p/>',
       extra: {
-        'word/footer1.xml': wPart('ftr', wPara('Wnioskodawca: Celestyn Stopkowski, PESEL 02270803628')),
+        'word/footer1.xml': wPart(
+          'ftr',
+          wPara('Wnioskodawca: Celestyn Stopkowski, PESEL 02270803628'),
+        ),
         'word/media/image1.png': new Uint8Array(8),
       },
     });
@@ -597,9 +659,11 @@ test('DOCX bez tekstu w treści głównej (skan jako obraz): błąd wylicza czę
     assert.equal(await page.locator('#app-error').getAttribute('role'), 'alert');
     assert.equal(await page.locator('#input').inputValue(), '', 'pole źródła zmienione mimo błędu');
     // naprawdę pusty dokument dalej dostaje zwykły komunikat
-    await page
-      .locator('#file-input')
-      .setInputFiles({ name: 'pusty.docx', mimeType: DOCX_MIME, buffer: Buffer.from(makeDocx([], { bodyXml: '<w:p/>' })) });
+    await page.locator('#file-input').setInputFiles({
+      name: 'pusty.docx',
+      mimeType: DOCX_MIME,
+      buffer: Buffer.from(makeDocx([], { bodyXml: '<w:p/>' })),
+    });
     await page.locator('#app-error').getByText('Plik jest pusty').waitFor();
   });
 });
@@ -616,7 +680,10 @@ test('Ctrl+Enter zaraz po otwarciu pliku, przed wczytaniem rdzenia, kopiuje wyni
     async (app) => {
       const { page } = app;
       await page.waitForFunction(() => window.__parawanCopied.length > 0, null, { timeout: 15000 });
-      const st = await page.evaluate(() => ({ copied: window.__parawanCopied, early: window.__parawanEarly }));
+      const st = await page.evaluate(() => ({
+        copied: window.__parawanCopied,
+        early: window.__parawanEarly,
+      }));
       // test ma sens tylko, gdy skrót padł przed końcem rozgrzewki
       assert.equal(st.early, true, 'rozgrzewka skończyła się przed skrótem, test nic nie sprawdza');
       assert.equal(st.copied.length, 1);
@@ -628,7 +695,10 @@ test('Ctrl+Enter zaraz po otwarciu pliku, przed wczytaniem rdzenia, kopiuje wyni
         context.addInitScript(() => {
           window.__parawanCopied = [];
           const cb = { writeText: async (s) => void window.__parawanCopied.push(s) };
-          Object.defineProperty(Navigator.prototype, 'clipboard', { get: () => cb, configurable: true });
+          Object.defineProperty(Navigator.prototype, 'clipboard', {
+            get: () => cb,
+            configurable: true,
+          });
           const st = window.setTimeout;
           let loaded = false;
           window.setTimeout = (fn, ms, ...a) => st(fn, !loaded && !ms ? 400 : ms, ...a);
@@ -640,7 +710,9 @@ test('Ctrl+Enter zaraz po otwarciu pliku, przed wczytaniem rdzenia, kopiuje wyni
             window.__parawanEarly = performance.getEntriesByName('parawan:gotowe').length === 0;
             input.value = 'PESEL 44051401359';
             input.dispatchEvent(new Event('input', { bubbles: true }));
-            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
+            document.dispatchEvent(
+              new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }),
+            );
           });
         }),
     },
@@ -665,18 +737,26 @@ test('pole źródła w formularzu: Enter i Ctrl+Enter nie wysyłają formularza 
     await app.waitForOutput('[PESEL]');
     assert.equal(await page.evaluate(() => window.__parawanSubmits), 0, 'formularz został wysłany');
     assert.equal(page.url(), url);
-    assert.equal(await page.locator('#input').inputValue(), 'Jan Kowalski, PESEL 85071412358\ndrugi wiersz');
+    assert.equal(
+      await page.locator('#input').inputValue(),
+      'Jan Kowalski, PESEL 85071412358\ndrugi wiersz',
+    );
     // Wysłanie wprost (jak Enter w polu <input>, gdyby kiedyś stanęło w tym formularzu): main.ts
     // je zatrzymuje, więc nie ma nawigacji ani naruszenia form-action (sprawdza assertClean).
     const prevented = await page.evaluate(() => {
       let flag = null;
-      document.addEventListener('submit', (e) => setTimeout(() => (flag = e.defaultPrevented)), { once: true });
+      document.addEventListener('submit', (e) => setTimeout(() => (flag = e.defaultPrevented)), {
+        once: true,
+      });
       document.querySelector('form.ta-form')?.requestSubmit();
       return new Promise((resolve) => setTimeout(() => resolve(flag), 50));
     });
     assert.equal(prevented, true, 'wysłanie formularza nie zostało zatrzymane');
     assert.equal(page.url(), url);
-    assert.equal(await page.locator('#input').inputValue(), 'Jan Kowalski, PESEL 85071412358\ndrugi wiersz');
+    assert.equal(
+      await page.locator('#input').inputValue(),
+      'Jan Kowalski, PESEL 85071412358\ndrugi wiersz',
+    );
     // pole naprawdę stoi w formularzu; bez niego test nie sprawdzałby niczego
     assert.equal(await page.locator('form.ta-form[autocomplete="off"] > #input').count(), 1);
   });
@@ -704,7 +784,9 @@ for (const [name, file] of [
 ]) {
   // Drzewo dostępności czytane przez CDP, którego Playwright nie daje w Firefoksie.
   const skip = BROWSER === 'firefox' ? 'drzewo dostępności przez CDP jest tylko w Chromium' : false;
-  test(`${name}: formularz wokół pola źródła nie jest nienazwanym „form” dla czytnika ekranu`, { skip }, async (t) => {
+  test(`${name}: formularz wokół pola źródła nie jest nienazwanym „form” dla czytnika ekranu`, {
+    skip,
+  }, async (t) => {
     await withApp(
       browser,
       t,
@@ -719,7 +801,11 @@ for (const [name, file] of [
           for (const f of document.querySelectorAll('form.ta-form')) f.removeAttribute('role');
         });
         const without = await axForms(page);
-        assert.equal(without.forms.length, 1, `bez role="none" węzłów „form”: ${without.forms.length}`);
+        assert.equal(
+          without.forms.length,
+          1,
+          `bez role="none" węzłów „form”: ${without.forms.length}`,
+        );
       },
       { file },
     );
@@ -730,9 +816,11 @@ test('DOCX z częściami wczytany na istniejący tekst: „Cofnij” i komunikat
   await withApp(browser, t, '?demo', async (app) => {
     const { page } = app;
     await app.demoReady();
-    await page
-      .locator('#file-input')
-      .setInputFiles({ name: 'decyzja-czesci.docx', mimeType: DOCX_MIME, buffer: Buffer.from(DOCX_Z_CZESCIAMI()) });
+    await page.locator('#file-input').setInputFiles({
+      name: 'decyzja-czesci.docx',
+      mimeType: DOCX_MIME,
+      buffer: Buffer.from(DOCX_Z_CZESCIAMI()),
+    });
     await page.locator('#app-note-text').getByText('Parawan nie czyta').waitFor();
     assert.equal(
       (await page.locator('#app-note-text').textContent())?.trim(),
@@ -750,9 +838,11 @@ test('DOCX z częściami wczytany na istniejący tekst: „Cofnij” i komunikat
     await page.locator('#input').click();
     await page.keyboard.press('Control+End');
     await page.keyboard.type(' y');
-    await page
-      .locator('#file-input')
-      .setInputFiles({ name: 'decyzja-czesci.docx', mimeType: DOCX_MIME, buffer: Buffer.from(DOCX_Z_CZESCIAMI()) });
+    await page.locator('#file-input').setInputFiles({
+      name: 'decyzja-czesci.docx',
+      mimeType: DOCX_MIME,
+      buffer: Buffer.from(DOCX_Z_CZESCIAMI()),
+    });
     await page.locator('#app-note-undo').waitFor({ state: 'visible' });
     await page.locator('#input').click();
     await page.keyboard.press('Control+End');
@@ -766,9 +856,11 @@ test('„Cofnij” po „Wyczyść” i „Przykład” przywraca tekst z pliku 
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
     const noteText = async () => (await page.locator('#app-note-text').textContent())?.trim();
-    await page
-      .locator('#file-input')
-      .setInputFiles({ name: 'decyzja-czesci.docx', mimeType: DOCX_MIME, buffer: Buffer.from(DOCX_Z_CZESCIAMI()) });
+    await page.locator('#file-input').setInputFiles({
+      name: 'decyzja-czesci.docx',
+      mimeType: DOCX_MIME,
+      buffer: Buffer.from(DOCX_Z_CZESCIAMI()),
+    });
     await app.waitForOutput('[PESEL]');
     assert.equal(await noteText(), DOCX_NOTE);
     const docxText = await page.locator('#input').inputValue();
@@ -779,9 +871,17 @@ test('„Cofnij” po „Wyczyść” i „Przykład” przywraca tekst z pliku 
       await page.locator(button).click();
       assert.equal(await noteText(), note, `pasek po ${button}`);
       await page.getByRole('button', { name: 'Cofnij' }).click();
-      assert.equal(await page.locator('#input').inputValue(), docxText, `tekst po „Cofnij” (${button})`);
+      assert.equal(
+        await page.locator('#input').inputValue(),
+        docxText,
+        `tekst po „Cofnij” (${button})`,
+      );
       // ostrzeżenie o nagłówku i komentarzu wraca, bo te części dalej są w oryginale
-      assert.equal(await page.locator('#app-note').isVisible(), true, `dopisek po „Cofnij” (${button})`);
+      assert.equal(
+        await page.locator('#app-note').isVisible(),
+        true,
+        `dopisek po „Cofnij” (${button})`,
+      );
       assert.equal(await noteText(), DOCX_NOTE);
       assert.equal(await page.locator('#app-note-undo').isVisible(), false);
       assert.equal(
@@ -795,9 +895,11 @@ test('„Cofnij” po „Wyczyść” i „Przykład” przywraca tekst z pliku 
 test('opróżnione pole zamyka dopisek o pliku: nie wisi nad nowo wpisanym tekstem', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    await page
-      .locator('#file-input')
-      .setInputFiles({ name: 'decyzja-czesci.docx', mimeType: DOCX_MIME, buffer: Buffer.from(DOCX_Z_CZESCIAMI()) });
+    await page.locator('#file-input').setInputFiles({
+      name: 'decyzja-czesci.docx',
+      mimeType: DOCX_MIME,
+      buffer: Buffer.from(DOCX_Z_CZESCIAMI()),
+    });
     await app.waitForOutput('[PESEL]');
     await page.locator('#app-note').waitFor({ state: 'visible' });
     await page.locator('#input').click();
@@ -808,13 +910,21 @@ test('opróżnione pole zamyka dopisek o pliku: nie wisi nad nowo wpisanym tekst
     await page.keyboard.type('Inny tekst wklejony z poczty.');
     assert.equal(await page.locator('#app-note').isVisible(), false, 'dopisek nad nowym tekstem');
     // dopisek o kodowaniu pliku tak samo
-    const cp1250 = Buffer.from([0x5a, 0x61, 0xbf, 0xf3, 0xb3, 0xe6, 0x20, 0x67, 0xea, 0x9c, 0x6c, 0xb9]);
-    await page.locator('#file-input').setInputFiles({ name: 'ansi.txt', mimeType: 'text/plain', buffer: cp1250 });
+    const cp1250 = Buffer.from([
+      0x5a, 0x61, 0xbf, 0xf3, 0xb3, 0xe6, 0x20, 0x67, 0xea, 0x9c, 0x6c, 0xb9,
+    ]);
+    await page
+      .locator('#file-input')
+      .setInputFiles({ name: 'ansi.txt', mimeType: 'text/plain', buffer: cp1250 });
     await page.locator('#app-note-text').getByText('Windows-1250').waitFor();
     await page.locator('#input').click();
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Delete');
-    assert.equal(await page.locator('#app-note').isVisible(), false, 'dopisek o kodowaniu po opróżnieniu pola');
+    assert.equal(
+      await page.locator('#app-note').isVisible(),
+      false,
+      'dopisek o kodowaniu po opróżnieniu pola',
+    );
   });
 });
 
@@ -824,7 +934,10 @@ test('wczytany PDF (fixtures/urzad/pismo.pdf): PESEL zasłonięty w wyniku', asy
     await app.waitForOutput('[PESEL]');
     const input = await app.page.locator('#input').inputValue();
     assert.match(input, /Kowalskiej/);
-    assert.ok(input.includes(PISMO_PESEL), `w tekście z pismo.pdf nie ma numeru PISMO_PESEL ${PISMO_PESEL}`);
+    assert.ok(
+      input.includes(PISMO_PESEL),
+      `w tekście z pismo.pdf nie ma numeru PISMO_PESEL ${PISMO_PESEL}`,
+    );
     const out = await resultText(app);
     assert.ok(!out.includes(PISMO_PESEL), `numer PESEL z PDF przeszedł do wyniku:\n${out}`);
   });
@@ -861,7 +974,10 @@ const BOM_RE = new RegExp(`^${String.fromCharCode(0xfeff)}`);
 
 /** Kliknij przycisk pobierania i oddaj nazwę oraz bajty pliku. */
 async function download(page, name) {
-  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name }).click()]);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name }).click(),
+  ]);
   return { name: file.suggestedFilename(), bytes: readFileSync(await file.path()) };
 }
 
@@ -910,7 +1026,11 @@ test('„Pobierz .docx” po ?demo: siedem części z poprawnym XML, tekst jak w
     const lines = txt.bytes.toString('utf8').replace(BOM_RE, '').split('\r\n');
     assert.deepEqual(docxParagraphs(body), lines);
     // wynik z przykładu, nie z wczytanego pliku: bez komunikatu o oryginale
-    assert.equal(await page.locator('#app-note').isVisible(), false, 'komunikat po pobraniu przykładu');
+    assert.equal(
+      await page.locator('#app-note').isVisible(),
+      false,
+      'komunikat po pobraniu przykładu',
+    );
   });
 });
 
@@ -948,7 +1068,11 @@ test('„Kopiuj”, .txt, .docx i druk dają ten sam tekst co wynik rdzenia (pr�
       await pasteAndWait(page, text, expected);
       assert.equal(await page.locator('#print-out').textContent(), expected, `${id}: druk`);
       // dopasowanie co do znaku się udało, więc komunikatu o wyłączonych poprawkach nie ma
-      assert.equal(await page.locator('#spans-note').isVisible(), false, `${id}: #spans-note widoczny`);
+      assert.equal(
+        await page.locator('#spans-note').isVisible(),
+        false,
+        `${id}: #spans-note widoczny`,
+      );
       const txt = await download(page, 'Pobierz .txt');
       const lines = txt.bytes.toString('utf8').replace(BOM_RE, '').split('\r\n');
       assert.deepEqual(lines, expected.split('\n'), `${id}: .txt`);
@@ -976,13 +1100,18 @@ test('„Anna i Jan Kowalscy”: chip i licznik liczą znaczniki w wyniku, nie w
         marks: document.querySelectorAll('#output mark.pii').length,
         tagged: document.querySelectorAll('#output mark.pii[data-s]').length,
         total: Number(document.getElementById('stat-count')?.textContent),
-        chips: [...document.querySelectorAll('#findings-chips .chip')].map((c) => c.textContent?.trim()),
+        chips: [...document.querySelectorAll('#findings-chips .chip')].map((c) =>
+          c.textContent?.trim(),
+        ),
       }));
       const at = `pseudonimy: ${pseudonyms}`;
       assert.equal(state.marks, 3, `${at}: znaczniki w wyniku`);
       assert.equal(state.tagged, 3, `${at}: znaczniki z data-s`);
       assert.equal(state.total, state.marks, `${at}: licznik wykryć ≠ liczba znaczników`);
-      assert.ok(state.chips.includes('imię i nazwisko ×2'), `${at}: chipy ${state.chips.join(', ')}`);
+      assert.ok(
+        state.chips.includes('imię i nazwisko ×2'),
+        `${at}: chipy ${state.chips.join(', ')}`,
+      );
       assert.ok(state.chips.includes('PESEL ×1'), `${at}: chipy ${state.chips.join(', ')}`);
     }
   });
@@ -995,10 +1124,15 @@ const PUBLISH_NOTE =
 test('wczytany DOCX: po pierwszym pobraniu komunikat o publikacji nowego pliku, raz na sesję', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const docx = makeDocx(['Wójt Gminy Brzozowa Wola', 'Na wniosek Pana Tomasza Wierzbickiego, PESEL 85071412358.']);
-    await page
-      .locator('#file-input')
-      .setInputFiles({ name: 'decyzja-Wierzbicki.docx', mimeType: DOCX_MIME, buffer: Buffer.from(docx) });
+    const docx = makeDocx([
+      'Wójt Gminy Brzozowa Wola',
+      'Na wniosek Pana Tomasza Wierzbickiego, PESEL 85071412358.',
+    ]);
+    await page.locator('#file-input').setInputFiles({
+      name: 'decyzja-Wierzbicki.docx',
+      mimeType: DOCX_MIME,
+      buffer: Buffer.from(docx),
+    });
     await app.waitForOutput('[PESEL]');
     assert.equal(await page.locator('#app-note').isVisible(), false);
     const file = await download(page, 'Pobierz .docx');
@@ -1009,7 +1143,11 @@ test('wczytany DOCX: po pierwszym pobraniu komunikat o publikacji nowego pliku, 
     assert.equal((await page.locator('#app-note-status').textContent())?.trim(), PUBLISH_NOTE);
     await page.getByRole('button', { name: 'Zamknij komunikat' }).click();
     await download(page, 'Pobierz .txt');
-    assert.equal(await page.locator('#app-note').isVisible(), false, 'komunikat drugi raz w tej samej sesji');
+    assert.equal(
+      await page.locator('#app-note').isVisible(),
+      false,
+      'komunikat drugi raz w tej samej sesji',
+    );
   });
 });
 
@@ -1017,19 +1155,28 @@ test('DOCX z częściami: zdanie o publikacji dochodzi do dopisku o częściach,
   await withApp(browser, t, '?demo', async (app) => {
     const { page } = app;
     await app.demoReady();
-    await page
-      .locator('#file-input')
-      .setInputFiles({ name: 'decyzja-czesci.docx', mimeType: DOCX_MIME, buffer: Buffer.from(DOCX_Z_CZESCIAMI()) });
+    await page.locator('#file-input').setInputFiles({
+      name: 'decyzja-czesci.docx',
+      mimeType: DOCX_MIME,
+      buffer: Buffer.from(DOCX_Z_CZESCIAMI()),
+    });
     await page.locator('#app-note-text').getByText('Parawan nie czyta').waitFor();
     await download(page, 'Pobierz .docx');
     assert.equal(
       (await page.locator('#app-note-text').textContent())?.trim(),
       `Zastąpiono tekst treścią pliku.\n${DOCX_NOTE}\n${PUBLISH_NOTE}`,
     );
-    assert.equal(await page.locator('#app-note-undo').isVisible(), true, '„Cofnij” zniknął po pobraniu');
+    assert.equal(
+      await page.locator('#app-note-undo').isVisible(),
+      true,
+      '„Cofnij” zniknął po pobraniu',
+    );
     // po 20 s „Cofnij” wygasa, oba dopiski zostają
     await page.clock.runFor(21_000);
-    assert.equal((await page.locator('#app-note-text').textContent())?.trim(), `${DOCX_NOTE}\n${PUBLISH_NOTE}`);
+    assert.equal(
+      (await page.locator('#app-note-text').textContent())?.trim(),
+      `${DOCX_NOTE}\n${PUBLISH_NOTE}`,
+    );
   });
 });
 
@@ -1052,15 +1199,23 @@ test('wczytany DOCX w jednej kolumnie (390 px): pobranie nie przewija strony do 
     async (app) => {
       const { page } = app;
       const docx = makeDocx(['Na wniosek Pana Tomasza Wierzbickiego, PESEL 85071412358.']);
-      await page.locator('#file-input').setInputFiles({ name: 'w.docx', mimeType: DOCX_MIME, buffer: Buffer.from(docx) });
+      await page
+        .locator('#file-input')
+        .setInputFiles({ name: 'w.docx', mimeType: DOCX_MIME, buffer: Buffer.from(docx) });
       await app.waitForOutput('[PESEL]');
       const btn = page.locator('#download-docx');
       await btn.scrollIntoViewIfNeeded();
       await btn.focus();
-      const top = () => page.evaluate(() => document.getElementById('download-docx')?.getBoundingClientRect().top ?? 0);
+      const top = () =>
+        page.evaluate(
+          () => document.getElementById('download-docx')?.getBoundingClientRect().top ?? 0,
+        );
       const before = await top();
       await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
-      await page.locator('#app-note-status').getByText('Do publikacji użyj nowego pliku').waitFor({ state: 'attached' });
+      await page
+        .locator('#app-note-status')
+        .getByText('Do publikacji użyj nowego pliku')
+        .waitFor({ state: 'attached' });
       // Pasek pojawia się nad przyciskiem, więc scrollY rośnie (zakotwiczenie przewijania), ale
       // przycisk zostaje w tym samym miejscu ekranu. Skok do paska przesuwał go o setki pikseli.
       const after = await top();
@@ -1080,7 +1235,10 @@ test('„Pobierz .txt” i „Pobierz .docx”: dymek jest opisem przycisku dla 
       const desc = await page.evaluate((id) => {
         const el = document.getElementById(id);
         const ref = el?.getAttribute('aria-describedby');
-        return { tip: el?.dataset.tip, text: ref ? document.getElementById(ref)?.textContent : null };
+        return {
+          tip: el?.dataset.tip,
+          text: ref ? document.getElementById(ref)?.textContent : null,
+        };
       }, id);
       assert.ok(desc.tip, `#${id} bez dymka`);
       assert.equal(desc.text, desc.tip, `#${id}: opis dla czytnika inny niż dymek`);
@@ -1091,28 +1249,41 @@ test('„Pobierz .txt” i „Pobierz .docx”: dymek jest opisem przycisku dla 
 test('localStorage: tylko znane klucze ustawień, bez treści pisma', async (t) => {
   // Bez reducedMotion: przy ograniczonym ruchu przycisk pauzy animacji jest ukryty.
   const opts = { reducedMotion: 'no-preference' };
-  await withApp(browser, t, '?demo', async (app) => {
-    const { page } = app;
-    await app.demoReady();
-    // Zmiana każdego zapamiętywanego ustawienia: typ danych, tryb osób, animacja i organ z osobą
-    // do adnotacji (tylko po „Pamiętaj”, publikacja.test.mjs sprawdza, że bez niego klucza nie ma).
-    await page.locator('#mask-toggles input[data-key]').first().uncheck();
-    await page.locator('#pseudonyms').check();
-    await page.locator('#demo-motion').click();
-    await page.locator('#publikacja > summary').click();
-    await page.locator('#pub-znak').fill('RGK.6220.14.2026');
-    await page.locator('#pub-remember').check();
-    await page.locator('#pub-organ').fill('Wójt Gminy Testowo');
-    const store = await page.evaluate(() => ({ ...localStorage }));
-    const keys = Object.keys(store);
-    const unknown = keys.filter((k) => !ALLOWED_STORAGE_KEYS.includes(k));
-    assert.deepEqual(unknown, [], `nieznane klucze w localStorage: ${unknown}`);
-    assert.deepEqual(keys.sort(), [...ALLOWED_STORAGE_KEYS].sort(), 'ustawienia nie zostały zapisane');
-    const values = Object.values(store).join(' ');
-    assert.ok(!values.includes(EXAMPLE_PESEL) && !values.includes(EXAMPLE_NAME), 'treść pisma w localStorage');
-    // znak sprawy i reszta pól karty nie są zapamiętywane
-    assert.ok(!values.includes('RGK.6220'), 'znak sprawy w localStorage');
-  }, opts);
+  await withApp(
+    browser,
+    t,
+    '?demo',
+    async (app) => {
+      const { page } = app;
+      await app.demoReady();
+      // Zmiana każdego zapamiętywanego ustawienia: typ danych, tryb osób, animacja i organ z osobą
+      // do adnotacji (tylko po „Pamiętaj”, publikacja.test.mjs sprawdza, że bez niego klucza nie ma).
+      await page.locator('#mask-toggles input[data-key]').first().uncheck();
+      await page.locator('#pseudonyms').check();
+      await page.locator('#demo-motion').click();
+      await page.locator('#publikacja > summary').click();
+      await page.locator('#pub-znak').fill('RGK.6220.14.2026');
+      await page.locator('#pub-remember').check();
+      await page.locator('#pub-organ').fill('Wójt Gminy Testowo');
+      const store = await page.evaluate(() => ({ ...localStorage }));
+      const keys = Object.keys(store);
+      const unknown = keys.filter((k) => !ALLOWED_STORAGE_KEYS.includes(k));
+      assert.deepEqual(unknown, [], `nieznane klucze w localStorage: ${unknown}`);
+      assert.deepEqual(
+        keys.sort(),
+        [...ALLOWED_STORAGE_KEYS].sort(),
+        'ustawienia nie zostały zapisane',
+      );
+      const values = Object.values(store).join(' ');
+      assert.ok(
+        !values.includes(EXAMPLE_PESEL) && !values.includes(EXAMPLE_NAME),
+        'treść pisma w localStorage',
+      );
+      // znak sprawy i reszta pól karty nie są zapamiętywane
+      assert.ok(!values.includes('RGK.6220'), 'znak sprawy w localStorage');
+    },
+    opts,
+  );
 });
 
 // W Chromium localStorage jest wspólny dla wszystkich plików z dysku, więc dowolny plik .html
@@ -1152,7 +1323,10 @@ test('obcy plik z dysku zapisuje mask-disabled=pesel: komunikat przed wklejeniem
       const status = await page.locator('#app-note-status').textContent();
       assert.equal(status, text, 'czytnik ekranu nie dostał komunikatu');
       // wygląd ostrzeżenia (kolor --warn i ikona), nie neutralnego paska „Cofnij”
-      assert.ok(await note.evaluate((el) => el.classList.contains('is-warn')), 'pasek bez wariantu ostrzeżenia');
+      assert.ok(
+        await note.evaluate((el) => el.classList.contains('is-warn')),
+        'pasek bez wariantu ostrzeżenia',
+      );
       assert.ok(await note.locator('.app-note-ic svg').isVisible(), 'pasek bez ikony ostrzeżenia');
       // Wklejone pismo nie zamyka ostrzeżenia, a numer naprawdę zostaje jawny.
       await page.locator('#input').fill(`Wnioskodawca PESEL ${EXAMPLE_PESEL}.`);
@@ -1174,8 +1348,16 @@ test('obcy plik z dysku zapisuje mask-disabled=pesel: komunikat przed wklejeniem
 test('zwykły start: bez komunikatu o zapamiętanym wyłączeniu i bez paska kopii ze strony', async (t) => {
   await withApp(browser, t, '', async ({ page }) => {
     await page.locator('#output').waitFor();
-    assert.equal(await page.locator('#app-note').isVisible(), false, 'komunikat bez zapamiętanego wyłączenia');
-    assert.equal(await page.locator('#web-copy').isVisible(), false, 'pasek kopii ze strony na file://');
+    assert.equal(
+      await page.locator('#app-note').isVisible(),
+      false,
+      'komunikat bez zapamiętanego wyłączenia',
+    );
+    assert.equal(
+      await page.locator('#web-copy').isVisible(),
+      false,
+      'pasek kopii ze strony na file://',
+    );
   });
 });
 
@@ -1201,7 +1383,10 @@ for (const [address, shown] of [
           // nad edytorem: pasek kończy się nad kartą pola źródła
           const barBox = await bar.boundingBox();
           const edBox = await page.locator('#edytor').boundingBox();
-          assert.ok(barBox && edBox && barBox.y + barBox.height <= edBox.y, 'pasek nie stoi nad edytorem');
+          assert.ok(
+            barBox && edBox && barBox.y + barBox.height <= edBox.y,
+            'pasek nie stoi nad edytorem',
+          );
         }
       },
       { address },

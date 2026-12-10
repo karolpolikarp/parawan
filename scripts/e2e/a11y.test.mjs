@@ -91,14 +91,19 @@ function assertNoNewViolations(where, nodes) {
   scanned.add(where);
   const fresh = [];
   for (const n of nodes) {
-    const i = EXCEPTIONS.findIndex((e) => e.gdzie === where && e.regula === n.regula && e.selektor === n.selektor);
+    const i = EXCEPTIONS.findIndex(
+      (e) => e.gdzie === where && e.regula === n.regula && e.selektor === n.selektor,
+    );
     if (i >= 0) usedExceptions.add(i);
     else fresh.push(n);
   }
   if (fresh.length) {
     mkdirSync(SHOTS_DIR, { recursive: true });
     const file = path.join(SHOTS_DIR, `axe-${where.replace(/[^\p{L}\p{N}]+/gu, '-')}.json`);
-    writeFileSync(file, JSON.stringify({ gdzie: where, axe: AXE_VERSION, naruszenia: fresh }, null, 1));
+    writeFileSync(
+      file,
+      JSON.stringify({ gdzie: where, axe: AXE_VERSION, naruszenia: fresh }, null, 1),
+    );
   }
   assert.ok(
     !fresh.length,
@@ -118,7 +123,9 @@ const SCANS = [
     prepare: async (app) => {
       await app.demoReady();
       await app.page.locator('#view-compare').click();
-      await app.page.waitForFunction(() => document.getElementById('view-compare')?.getAttribute('aria-pressed') === 'true');
+      await app.page.waitForFunction(
+        () => document.getElementById('view-compare')?.getAttribute('aria-pressed') === 'true',
+      );
     },
   },
   {
@@ -192,7 +199,8 @@ const SCANS = [
     gdzie: 'aplikacja ze strony produktu, zapamiętane wyłączenie PESEL',
     query: '',
     address: 'https://parawan.karolwilczynski.com/pobierz/Parawan.html',
-    context: (context) => context.addInitScript(() => localStorage.setItem('mask-disabled', 'pesel')),
+    context: (context) =>
+      context.addInitScript(() => localStorage.setItem('mask-disabled', 'pesel')),
     prepare: async ({ page }) => {
       await page.locator('#app-note').waitFor({ state: 'visible' });
       await page.locator('#web-copy').waitFor({ state: 'visible' });
@@ -275,8 +283,14 @@ test('a11y-wyjatki.json: każdy wpis wciąż potrzebny (lista może tylko maleć
     return;
   }
   for (const e of EXCEPTIONS) {
-    assert.ok(e.regula && e.selektor && e.gdzie && e.pakiet && e.powod, `niepełny wpis: ${JSON.stringify(e)}`);
-    assert.ok(SCANS.some((s) => s.gdzie === e.gdzie), `wpis dla nieznanego skanu „${e.gdzie}”`);
+    assert.ok(
+      e.regula && e.selektor && e.gdzie && e.pakiet && e.powod,
+      `niepełny wpis: ${JSON.stringify(e)}`,
+    );
+    assert.ok(
+      SCANS.some((s) => s.gdzie === e.gdzie),
+      `wpis dla nieznanego skanu „${e.gdzie}”`,
+    );
   }
   const stale = EXCEPTIONS.filter((_, i) => !usedExceptions.has(i));
   assert.deepEqual(stale, [], 'wpisy, których axe już nie zgłasza: usuń je z a11y-wyjatki.json');
@@ -287,11 +301,16 @@ const describeFocus = (page) =>
   page.evaluate(() => {
     const el = document.activeElement;
     if (!el || el === document.body || el === document.documentElement) return { key: 'body' };
-    const text = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    const text = (el.getAttribute('aria-label') || el.textContent || '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .slice(0, 40);
     const key = el.id ? `#${el.id}` : `${el.localName}.${[...el.classList].join('.')} „${text}”`;
     const cs = getComputedStyle(el);
     // 2.4.7: fokus widać po obrysie albo po cieniu (pierścień)
-    const ring = (cs.outlineStyle !== 'none' && Number.parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== 'none';
+    const ring =
+      (cs.outlineStyle !== 'none' && Number.parseFloat(cs.outlineWidth) > 0) ||
+      cs.boxShadow !== 'none';
     return { key, ring, visible: el.getClientRects().length > 0 };
   });
 
@@ -333,12 +352,18 @@ test('klawiatura: Tab od początku dochodzi do pola, „Kopiuj” i nawigacji po
       seen.push(f);
     }
     const keys = seen.map((f) => f.key);
-    assert.ok(back, `po 250 naciśnięciach Tab fokus nie wrócił na początek strony:\n${keys.join('\n')}`);
+    assert.ok(
+      back,
+      `po 250 naciśnięciach Tab fokus nie wrócił na początek strony:\n${keys.join('\n')}`,
+    );
     t.diagnostic(`obieg Tab: ${keys.length} przystanków: ${keys.join(' → ')}`);
     const at = (k) => keys.indexOf(k);
     assert.ok(at('#input') >= 0, `Tab nie dochodzi do pola źródła #input:\n${keys.join('\n')}`);
     for (const k of ['#copy', '#mask-prev', '#mask-next']) {
-      assert.ok(at(k) > at('#input'), `Tab nie dochodzi do ${k} po polu źródła:\n${keys.join('\n')}`);
+      assert.ok(
+        at(k) > at('#input'),
+        `Tab nie dochodzi do ${k} po polu źródła:\n${keys.join('\n')}`,
+      );
     }
     const hidden = seen.filter((f) => f.key !== 'body' && !f.visible);
     assert.deepEqual(hidden, [], 'fokus na niewidocznym elemencie');
@@ -349,7 +374,9 @@ test('klawiatura: Tab od początku dochodzi do pola, „Kopiuj” i nawigacji po
     await focusDocumentStart(page);
     for (let i = 0; i <= at('#copy'); i++) await page.keyboard.press('Tab');
     assert.equal((await describeFocus(page)).key, '#copy');
-    await page.locator('.toolbar-out').screenshot({ path: path.join(LOOK_DIR, 'fokus-kopiuj.png') });
+    await page
+      .locator('.toolbar-out')
+      .screenshot({ path: path.join(LOOK_DIR, 'fokus-kopiuj.png') });
     await page.screenshot({ path: path.join(LOOK_DIR, 'fokus-kopiuj-ekran.png') });
     await page.evaluate(() => document.getElementById('b03-start')?.remove());
   });
@@ -359,7 +386,9 @@ test('klawiatura: Tab od początku dochodzi do pola, „Kopiuj” i nawigacji po
 async function focusMarker(page) {
   await page.locator('#output').focus();
   await page.keyboard.press('Tab');
-  const onMark = await page.evaluate(() => document.activeElement?.matches('#output mark.pii') ?? false);
+  const onMark = await page.evaluate(
+    () => document.activeElement?.matches('#output mark.pii') ?? false,
+  );
   assert.ok(onMark, 'Tab z pola wyniku nie przeszedł na znacznik');
 }
 
@@ -373,51 +402,60 @@ for (const [strona, plik] of [
   ['landing', LANDING_HTML],
   ['log', path.join(path.dirname(LANDING_HTML), 'log', 'index.html')],
 ])
-for (const viewport of [
-  { width: 390, height: 844 },
-  { width: 320, height: 640 },
-]) {
-  test(`${strona} ${viewport.width} px: fokus na linkach paska mieści się w polu przewijania`, async (t) => {
-    await withApp(
-      browser,
-      t,
-      '',
-      async ({ page }) => {
-        await page.waitForLoadState('load');
-        const linki = await page.locator('.pasek-linki a').count();
-        assert.ok(linki > 3, `linków w pasku: ${linki}`);
-        for (let i = 0; i < linki; i++) {
-          // Tab jak z klawiatury: przeglądarka sama przewija pasek do linku z fokusem
-          if (i === 0) await page.locator('.pasek-linki a').first().focus();
-          else await page.keyboard.press('Tab');
-          await page.waitForTimeout(100);
-          const m = await page.evaluate(() => {
-            const a = document.activeElement;
-            const nav = a.closest('.pasek-linki');
-            const cs = getComputedStyle(a);
-            const o = Number.parseFloat(cs.outlineOffset) + Number.parseFloat(cs.outlineWidth);
-            const ra = a.getBoundingClientRect();
-            const rn = nav.getBoundingClientRect();
-            const ostatni = a === nav.querySelector('a:last-of-type');
-            return {
-              t: a.textContent.trim(),
-              styl: cs.outlineStyle,
-              obrys: [ra.left - o, ra.top - o, ra.right + o, ra.bottom + o].map((v) => Math.round(v * 10) / 10),
-              pole: [rn.left, rn.top, rn.right, rn.bottom].map((v) => Math.round(v * 10) / 10),
-              ostatni,
-            };
-          });
-          assert.notEqual(m.styl, 'none', `${m.t}: fokus bez obrysu`);
-          const [l, tp, r, d] = m.obrys;
-          const [pl, pt, pr, pd] = m.pole;
-          assert.ok(l >= pl - 0.5 && r <= pr + 0.5 && tp >= pt - 0.5 && d <= pd + 0.5, `${m.t}: obrys ${m.obrys} poza polem ${m.pole}`);
-          if (m.ostatni) assert.ok(r <= pr - 40 + 0.5, `${m.t}: ostatni link pod wygaszeniem (${r} > ${pr - 40})`);
-        }
-      },
-      { file: plik, viewport },
-    );
-  });
-}
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 320, height: 640 },
+  ]) {
+    test(`${strona} ${viewport.width} px: fokus na linkach paska mieści się w polu przewijania`, async (t) => {
+      await withApp(
+        browser,
+        t,
+        '',
+        async ({ page }) => {
+          await page.waitForLoadState('load');
+          const linki = await page.locator('.pasek-linki a').count();
+          assert.ok(linki > 3, `linków w pasku: ${linki}`);
+          for (let i = 0; i < linki; i++) {
+            // Tab jak z klawiatury: przeglądarka sama przewija pasek do linku z fokusem
+            if (i === 0) await page.locator('.pasek-linki a').first().focus();
+            else await page.keyboard.press('Tab');
+            await page.waitForTimeout(100);
+            const m = await page.evaluate(() => {
+              const a = document.activeElement;
+              const nav = a.closest('.pasek-linki');
+              const cs = getComputedStyle(a);
+              const o = Number.parseFloat(cs.outlineOffset) + Number.parseFloat(cs.outlineWidth);
+              const ra = a.getBoundingClientRect();
+              const rn = nav.getBoundingClientRect();
+              const ostatni = a === nav.querySelector('a:last-of-type');
+              return {
+                t: a.textContent.trim(),
+                styl: cs.outlineStyle,
+                obrys: [ra.left - o, ra.top - o, ra.right + o, ra.bottom + o].map(
+                  (v) => Math.round(v * 10) / 10,
+                ),
+                pole: [rn.left, rn.top, rn.right, rn.bottom].map((v) => Math.round(v * 10) / 10),
+                ostatni,
+              };
+            });
+            assert.notEqual(m.styl, 'none', `${m.t}: fokus bez obrysu`);
+            const [l, tp, r, d] = m.obrys;
+            const [pl, pt, pr, pd] = m.pole;
+            assert.ok(
+              l >= pl - 0.5 && r <= pr + 0.5 && tp >= pt - 0.5 && d <= pd + 0.5,
+              `${m.t}: obrys ${m.obrys} poza polem ${m.pole}`,
+            );
+            if (m.ostatni)
+              assert.ok(
+                r <= pr - 40 + 0.5,
+                `${m.t}: ostatni link pod wygaszeniem (${r} > ${pr - 40})`,
+              );
+          }
+        },
+        { file: plik, viewport },
+      );
+    });
+  }
 
 // Strona produktu w trybie wysokiego kontrastu: system wycina box-shadow, więc obrys przycisku
 // i stan „wciśnięty” w przełączniku widoku muszą stać na ramce (przegląd 2026-11-26: „Wstaw
@@ -435,15 +473,20 @@ for (const viewport of [
       async ({ page }) => {
         await page.waitForLoadState('load');
         await page.emulateMedia({ forcedColors: 'active' });
-        assert.ok(await page.evaluate(() => matchMedia('(forced-colors: active)').matches), 'forced-colors nie działa');
+        assert.ok(
+          await page.evaluate(() => matchMedia('(forced-colors: active)').matches),
+          'forced-colors nie działa',
+        );
         const r = await page.evaluate(() => {
           const ramka = (el) => {
             const cs = getComputedStyle(el);
             return ['Top', 'Right', 'Bottom', 'Left'].every(
-              (b) => cs[`border${b}Style`] !== 'none' && Number.parseFloat(cs[`border${b}Width`]) >= 1,
+              (b) =>
+                cs[`border${b}Style`] !== 'none' && Number.parseFloat(cs[`border${b}Width`]) >= 1,
             );
           };
-          const widoczne = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+          const widoczne = (el) =>
+            el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
           const bez = [...document.querySelectorAll('.btn')]
             .filter((b) => widoczne(b) && !ramka(b))
             .map((b) => b.textContent.trim().replace(/\s+/g, ' '));
@@ -466,10 +509,18 @@ for (const viewport of [
         assert.equal(on.length, 1, JSON.stringify(r.seg));
         assert.ok(off.length > 0, JSON.stringify(r.seg));
         for (const s of off) {
-          assert.ok(on[0].dol >= 2 && on[0].dol > s.dol, `aktywny „${on[0].t}” bez kreski wobec „${s.t}”`);
+          assert.ok(
+            on[0].dol >= 2 && on[0].dol > s.dol,
+            `aktywny „${on[0].t}” bez kreski wobec „${s.t}”`,
+          );
           assert.notEqual(on[0].kropka, s.kropka, `kropka „${on[0].t}” taka sama jak „${s.t}”`);
         }
-        await page.locator('#demo').screenshot({ path: path.join(LOOK_DIR, `landing-wysoki-kontrast-${viewport.width}.png`) }).catch(() => {});
+        await page
+          .locator('#demo')
+          .screenshot({
+            path: path.join(LOOK_DIR, `landing-wysoki-kontrast-${viewport.width}.png`),
+          })
+          .catch(() => {});
       },
       { file: LANDING_HTML, viewport },
     );
@@ -481,7 +532,10 @@ test('wysoki kontrast (forced-colors): znaczniki mają ramkę, fokus na znacznik
     await app.demoReady();
     const { page } = app;
     await page.emulateMedia({ forcedColors: 'active' });
-    assert.ok(await page.evaluate(() => matchMedia('(forced-colors: active)').matches), 'forced-colors nie działa');
+    assert.ok(
+      await page.evaluate(() => matchMedia('(forced-colors: active)').matches),
+      'forced-colors nie działa',
+    );
     // W trybie wysokiego kontrastu tło znacznika znika (kolory systemowe), więc znacznik od
     // zwykłego tekstu odróżnia tylko ramka.
     const marks = await page.evaluate(() =>
@@ -509,7 +563,9 @@ test('wysoki kontrast (forced-colors): znaczniki mają ramkę, fokus na znacznik
       ring.style !== 'none' && Number.parseFloat(ring.width) >= 2,
       `fokus na znaczniku bez obrysu: ${JSON.stringify(ring)}`,
     );
-    await page.locator('#output').screenshot({ path: path.join(LOOK_DIR, 'wysoki-kontrast-fokus-znacznik.png') });
+    await page
+      .locator('#output')
+      .screenshot({ path: path.join(LOOK_DIR, 'wysoki-kontrast-fokus-znacznik.png') });
     await page.screenshot({ path: path.join(LOOK_DIR, 'wysoki-kontrast-fokus-ekran.png') });
   });
 });
@@ -522,9 +578,12 @@ const overflowProblems = (page) =>
   page.evaluate(() => {
     const out = [];
     const se = document.scrollingElement;
-    if (se.scrollWidth > se.clientWidth) out.push(`strona: scrollWidth ${se.scrollWidth} > clientWidth ${se.clientWidth}`);
+    if (se.scrollWidth > se.clientWidth)
+      out.push(`strona: scrollWidth ${se.scrollWidth} > clientWidth ${se.clientWidth}`);
     const name = (el) => (el.id ? `#${el.id}` : `${el.localName}.${[...el.classList].join('.')}`);
-    for (const bar of document.querySelectorAll('.toolbar, .mask-toolbar, .out-acts, .mask-nav, .seg')) {
+    for (const bar of document.querySelectorAll(
+      '.toolbar, .mask-toolbar, .out-acts, .mask-nav, .seg',
+    )) {
       if (!bar.getClientRects().length) continue;
       if (bar.scrollWidth > bar.clientWidth + 1) {
         out.push(`${name(bar)}: scrollWidth ${bar.scrollWidth} > clientWidth ${bar.clientWidth}`);
@@ -532,9 +591,11 @@ const overflowProblems = (page) =>
       const br = bar.getBoundingClientRect();
       for (const b of bar.querySelectorAll('button')) {
         if (!b.getClientRects().length) continue;
-        if (b.scrollWidth > b.clientWidth + 1) out.push(`${name(b)}: scrollWidth ${b.scrollWidth} > clientWidth ${b.clientWidth}`);
+        if (b.scrollWidth > b.clientWidth + 1)
+          out.push(`${name(b)}: scrollWidth ${b.scrollWidth} > clientWidth ${b.clientWidth}`);
         const r = b.getBoundingClientRect();
-        if (r.right > br.right + 1 || r.left < br.left - 1) out.push(`${name(b)} wystaje poza ${name(bar)}`);
+        if (r.right > br.right + 1 || r.left < br.left - 1)
+          out.push(`${name(b)} wystaje poza ${name(bar)}`);
       }
     }
     return out;
@@ -560,7 +621,10 @@ for (const [label, query, slug] of STATES) {
       await page.addStyleTag({ content: TEXT_SPACING });
       await page.waitForTimeout(100);
       const problems = await overflowProblems(page);
-      await page.screenshot({ path: path.join(LOOK_DIR, `odstepy-tekstu-${slug}.png`), fullPage: true });
+      await page.screenshot({
+        path: path.join(LOOK_DIR, `odstepy-tekstu-${slug}.png`),
+        fullPage: true,
+      });
       assert.deepEqual(problems, [], 'przy odstępach z 1.4.12 treść wychodzi poza pojemnik');
     });
   });
@@ -576,7 +640,10 @@ for (const [label, query, slug] of STATES) {
         if (query) await app.demoReady();
         const { page } = app;
         const problems = await overflowProblems(page);
-        await page.screenshot({ path: path.join(LOOK_DIR, `powiekszenie-200-${slug}.png`), fullPage: true });
+        await page.screenshot({
+          path: path.join(LOOK_DIR, `powiekszenie-200-${slug}.png`),
+          fullPage: true,
+        });
         assert.deepEqual(problems, [], 'przy powiększeniu 200% treść wychodzi poza pojemnik');
       },
       { viewport: { width: 683, height: 384 } },

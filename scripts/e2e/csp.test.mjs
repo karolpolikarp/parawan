@@ -23,7 +23,10 @@ test('csp.mjs: odrzuca host albo luźniejsze źródło w każdej dyrektywie', ()
   const loosened = {
     'img-src z hostem': WEB.replace('img-src data:', 'img-src data: http://127.0.0.1:47123'),
     'font-src z hostem': WEB.replace('font-src data:', 'font-src data: https://fonts.example'),
-    'style-src z hostem': WEB.replace("style-src 'unsafe-inline'", "style-src 'unsafe-inline' https:"),
+    'style-src z hostem': WEB.replace(
+      "style-src 'unsafe-inline'",
+      "style-src 'unsafe-inline' https:",
+    ),
     'script-src z eval': WEB.replace(SCRIPT_SRC, `${SCRIPT_SRC} 'unsafe-eval'`),
     'script-src unsafe-inline': WEB.replace(SCRIPT_SRC, "script-src 'unsafe-inline'"),
     'script-src skrót i unsafe-inline': WEB.replace(SCRIPT_SRC, `${SCRIPT_SRC} 'unsafe-inline'`),
@@ -47,8 +50,16 @@ test('csp.mjs: w HTML jeden tag meta, przed pierwszym skryptem', () => {
   const meta = `<meta http-equiv="Content-Security-Policy" content="${WEB}" />`;
   assert.deepEqual(htmlCspProblems(`<head><meta charset="utf-8">${meta}<script>1</script>`), []);
   assert.notDeepEqual(htmlCspProblems('<head><script>1</script></head>'), [], 'brak meta');
-  assert.notDeepEqual(htmlCspProblems(`<head><script>1</script>${meta}</head>`), [], 'meta po skrypcie');
-  assert.notDeepEqual(htmlCspProblems(`<head>${meta}${meta}<script>1</script>`), [], 'dwa tagi meta');
+  assert.notDeepEqual(
+    htmlCspProblems(`<head><script>1</script>${meta}</head>`),
+    [],
+    'meta po skrypcie',
+  );
+  assert.notDeepEqual(
+    htmlCspProblems(`<head>${meta}${meta}<script>1</script>`),
+    [],
+    'dwa tagi meta',
+  );
 });
 
 test('csp.mjs: w script-src dokładnie skróty skryptów z pliku, dane JSON-LD pominięte', () => {
@@ -56,14 +67,26 @@ test('csp.mjs: w script-src dokładnie skróty skryptów z pliku, dane JSON-LD p
   // CRLF w pliku przeglądarka czyta jako LF, więc skrót ma być ten sam
   assert.deepEqual(scriptHashes('<script>1\r\n</script>'), scriptHashes('<script>1\n</script>'));
   assert.deepEqual(
-    scriptHashes('<script type="application/ld+json">{}</script><script type="module" crossorigin>1</script>'),
+    scriptHashes(
+      '<script type="application/ld+json">{}</script><script type="module" crossorigin>1</script>',
+    ),
     [HASH_1],
   );
   const meta = `<meta http-equiv="Content-Security-Policy" content="${WEB}" />`;
   const changed = htmlCspProblems(`<head>${meta}<script>2</script>`);
-  assert.ok(changed.some((p) => p.includes('brak skrótu skryptu')), changed.join('\n'));
-  assert.ok(changed.some((p) => p.includes('nie pasuje')), changed.join('\n'));
-  assert.notDeepEqual(htmlCspProblems(`<head>${meta}<script>1</script><script>2</script>`), [], 'drugi skrypt bez skrótu');
+  assert.ok(
+    changed.some((p) => p.includes('brak skrótu skryptu')),
+    changed.join('\n'),
+  );
+  assert.ok(
+    changed.some((p) => p.includes('nie pasuje')),
+    changed.join('\n'),
+  );
+  assert.notDeepEqual(
+    htmlCspProblems(`<head>${meta}<script>1</script><script>2</script>`),
+    [],
+    'drugi skrypt bez skrótu',
+  );
   assert.notDeepEqual(htmlCspProblems(`<head>${meta}</head>`), [], 'brak skryptu');
 });
 
@@ -71,10 +94,19 @@ test("csp.mjs: strona bez skryptu przechodzi tylko z samym script-src 'none'", (
   const BEZ = WEB.replace(SCRIPT_SRC, "script-src 'none'");
   const meta = `<meta http-equiv="Content-Security-Policy" content="${BEZ}">`;
   assert.deepEqual(cspProblems(BEZ), []);
-  assert.deepEqual(htmlCspProblems(`<head>${meta}<script type="application/ld+json">{}</script></head>`), []);
+  assert.deepEqual(
+    htmlCspProblems(`<head>${meta}<script type="application/ld+json">{}</script></head>`),
+    [],
+  );
   // 'none' z czymkolwiek obok to pomyłka, a skrypt w pliku przy 'none' nie ruszyłby
-  assert.notDeepEqual(cspProblems(WEB.replace(SCRIPT_SRC, "script-src 'none' 'unsafe-inline'")), []);
+  assert.notDeepEqual(
+    cspProblems(WEB.replace(SCRIPT_SRC, "script-src 'none' 'unsafe-inline'")),
+    [],
+  );
   assert.notDeepEqual(cspProblems(WEB.replace(SCRIPT_SRC, `script-src 'none' ${HASH_1}`)), []);
   const zeSkryptem = htmlCspProblems(`<head>${meta}<script>1</script></head>`);
-  assert.ok(zeSkryptem.some((p) => p.includes("script-src 'none'")), zeSkryptem.join('\n'));
+  assert.ok(
+    zeSkryptem.some((p) => p.includes("script-src 'none'")),
+    zeSkryptem.join('\n'),
+  );
 });

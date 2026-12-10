@@ -34,7 +34,10 @@ const KIN_FORMS_PL = (
   'dzieci dzieciom dziećmi dziecko dziecka dziecku'
 ).split(' ');
 // Angielskie (tekst dwujęzyczny: „my husband Paweł”). Tylko małymi literami: „Father Brown” to tytuł.
-const KIN_FORMS_EN = 'husband wife son daughter brother sister mother father grandmother grandfather grandson granddaughter partner fiancé fiancée'.split(' ');
+const KIN_FORMS_EN =
+  'husband wife son daughter brother sister mother father grandmother grandfather grandson granddaughter partner fiancé fiancée'.split(
+    ' ',
+  );
 
 const byLength = (a: string, b: string): number => b.length - a.length;
 const capFirst = (w: string): string => `[${w[0].toUpperCase()}${w[0]}]${escapeRe(w.slice(1))}`;
@@ -75,7 +78,9 @@ const RELIGIOUS_TITLE_FORMS = new Set(
 // Święci i patroni znani z tytułu zakonnego (mianownik imienia albo nazwisko).
 const SAINT_NAMES = new Set('teresa albert pio faustyna maksymilian kolbe'.split(' '));
 // Nazwiska świętych za imieniem („brat Albert Chmielowski”, „ojciec Maksymilian Kolbe”).
-const SAINT_SURNAMES = new Set('kolbe kolbego chmielowski chmielowskiego chmielowskim kowalska kowalskiej bojaxhiu'.split(' '));
+const SAINT_SURNAMES = new Set(
+  'kolbe kolbego chmielowski chmielowskiego chmielowskim kowalska kowalskiej bojaxhiu'.split(' '),
+);
 // Zaimek dzierżawczy (z jednym przymiotnikiem) przed rzeczownikiem: „mój brat Albert”, „jej młodsza
 // siostra Faustyna”, „naszej matki Teresy” to krewni, nie tytuł zakonny.
 const RE_POSSESSIVE_BEFORE =
@@ -89,7 +94,9 @@ const RE_RELIGIOUS_EPITHET_AFTER = /^[ \t]+(z|ze|od)[ \t]+(\p{Lu}\p{L}*)/u;
 const RE_FAMILY_PLURAL = /(?:ich|ych|ów)$/u;
 const RELIGIOUS_OD_WORDS = new Set('aniołów apostołów męczenników'.split(' '));
 const RELIGIOUS_EPITHET_PLACES = new Set(
-  'kalkuty asyżu asyzu padwy lisieux avili ávili sieny pietrelciny loyoli akwinu nazaretu kortony lourdes'.split(' '),
+  'kalkuty asyżu asyzu padwy lisieux avili ávili sieny pietrelciny loyoli akwinu nazaretu kortony lourdes'.split(
+    ' ',
+  ),
 );
 function religiousEpithetAfter(after: string): boolean {
   const m = RE_RELIGIOUS_EPITHET_AFTER.exec(after);
@@ -148,7 +155,9 @@ const KIN_NOMINATIVE = new Set(
 // Mianownik liczby mnogiej, który brzmi też jak dopełniacz („do dzieci Mikołaj”, „córki Zuzanna”):
 // imię w mianowniku tylko jako wyliczenie albo wtrącenie („dzieci Zuzanna (7 lat) i Antoni”).
 const KIN_PLURAL_NOMINATIVE = new Set(
-  'synowie córki corki córeczki żony zony matki bracia siostry babki dziadkowie wnuki wnuczki partnerki opiekunki ciotki kuzynki dziewczyny dzieci'.split(' '),
+  'synowie córki corki córeczki żony zony matki bracia siostry babki dziadkowie wnuki wnuczki partnerki opiekunki ciotki kuzynki dziewczyny dzieci'.split(
+    ' ',
+  ),
 );
 const KIN_EN = new Set(KIN_FORMS_EN);
 let nominatives: Set<string> | null = null;
@@ -156,7 +165,8 @@ let nominatives: Set<string> | null = null;
 function nominativeNames(): Set<string> {
   if (!nominatives) {
     nominatives = new Set(POLISH_FIRST_NAMES);
-    for (const dims of Object.values(FIRST_NAME_DIMINUTIVES)) for (const d of dims) nominatives.add(d);
+    for (const dims of Object.values(FIRST_NAME_DIMINUTIVES))
+      for (const d of dims) nominatives.add(d);
   }
   return nominatives;
 }
@@ -166,7 +176,8 @@ export function isDeclinedNominativeName(name: string): boolean {
   return !/[eiouyó]$/u.test(l) && nominativeNames().has(l) && !isFirstNameGenitive(l);
 }
 /** Rzeczownik w mianowniku liczby mnogiej, dwuznaczny z dopełniaczem: imię w mianowniku tylko w wyliczeniu lub wtrąceniu. */
-export const kinIsPluralNominative = (kin: string): boolean => KIN_PLURAL_NOMINATIVE.has(kin.toLowerCase());
+export const kinIsPluralNominative = (kin: string): boolean =>
+  KIN_PLURAL_NOMINATIVE.has(kin.toLowerCase());
 /**
  * Czy imię zgadza się w przypadku z rzeczownikiem pokrewieństwa. „Wszystkim dzieciom Mikołaj przyniósł”,
  * „Wczoraj synowi Marek kupił”: rzeczownik w celowniku, imię w mianowniku, więc imię jest podmiotem
@@ -193,7 +204,12 @@ const RE_SENTENCE_END = /[.!?](?:[ \t]|$)|\n/;
  */
 export function inBiblicalSentence(t: string, at: number): boolean {
   const back = t.slice(Math.max(0, at - 200), at);
-  const cut = Math.max(back.lastIndexOf('. '), back.lastIndexOf('! '), back.lastIndexOf('? '), back.lastIndexOf('\n'));
+  const cut = Math.max(
+    back.lastIndexOf('. '),
+    back.lastIndexOf('! '),
+    back.lastIndexOf('? '),
+    back.lastIndexOf('\n'),
+  );
   const head = back.slice(cut + 1);
   const fwd = t.slice(at, at + 200);
   const stop = fwd.search(RE_SENTENCE_END);
@@ -215,12 +231,15 @@ const SOCIAL_FORMS_PL = (
 const SOCIAL_SET = new Set(SOCIAL_FORMS_PL);
 /** Rzeczownik bliskiej osoby spoza rodziny („koleżanka”, „Sąsiad”). */
 export const isSocialNoun = (w: string): boolean => SOCIAL_SET.has(w.toLowerCase());
-export const SOCIAL_SRC =`(?:${SOCIAL_FORMS_PL.sort(byLength).map(capFirst).join('|')})`;
+export const SOCIAL_SRC = `(?:${SOCIAL_FORMS_PL.sort(byLength).map(capFirst).join('|')})`;
 /**
  * Kotwica wtrącenia tuż przed wyrazem (nasiona rozlania): rzeczownik pokrewieństwa albo bliskiej osoby,
  * do dwóch wyrazów dopełnienia małą literą i przecinek („wnuczka wnioskodawcy, ”, „koleżanka z klasy, ”).
  */
-export const RE_KIN_APPOSITION_BEFORE = new RegExp(`(?<![\\p{L}])(?:${KIN_SRC}|${SOCIAL_SRC})(?:[ \\t]+\\p{Ll}{1,15}){1,2}[ \\t]*,[ \\t]+$`, 'u');
+export const RE_KIN_APPOSITION_BEFORE = new RegExp(
+  `(?<![\\p{L}])(?:${KIN_SRC}|${SOCIAL_SRC})(?:[ \\t]+\\p{Ll}{1,15}){1,2}[ \\t]*,[ \\t]+$`,
+  'u',
+);
 export const RE_KIN_ANCHOR_BEFORE = new RegExp(
   `(?<![\\p{L}])(${KIN_SRC})(?:[ \\t]*[,:]|[ \\t]+[–—-])?[ \\t]+(?:\\p{Lu}\\p{Ll}+(?:[ \\t]*\\([^()\\n]{1,20}\\))?(?:[ \\t]*,|[ \\t]+(?:i|oraz))[ \\t]+){0,3}$`,
   'u',

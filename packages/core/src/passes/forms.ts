@@ -1,23 +1,48 @@
 // Pola formularza („Etykieta: wartość", wartość w następnej linii, wiersze z TAB-em).
 import { foldAscii, isConfirmedSurname, normalizeSurnameKey } from '../surnames.js';
 import { type RedactCtx } from '../context.js';
-import { FORM_FIELDS, FORM_LABEL_WORDS, type FormField, formLabelOf, isFormLabelLine, isValidFormValue, RE_DATE_VALUE, RE_PROPER_WORDS, RE_STATE_TREASURY_VALUE, stripFormPrefix, TAB_ROLE_LABELS } from '../dict/forms.js';
-import { NEXT_LINE_HEADER_WORDS, TABLE_GENERIC_HEADERS, TAB_HEADER_WORDS } from '../dict/headers.js';
+import {
+  FORM_FIELDS,
+  FORM_LABEL_WORDS,
+  type FormField,
+  formLabelOf,
+  isFormLabelLine,
+  isValidFormValue,
+  RE_DATE_VALUE,
+  RE_PROPER_WORDS,
+  RE_STATE_TREASURY_VALUE,
+  stripFormPrefix,
+  TAB_ROLE_LABELS,
+} from '../dict/forms.js';
+import {
+  NEXT_LINE_HEADER_WORDS,
+  TABLE_GENERIC_HEADERS,
+  TAB_HEADER_WORDS,
+} from '../dict/headers.js';
 import { isFirstNameLike, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
-import { lowercaseNameLooksLikePerson, RE_VALUE_TITLE_OR_INITIAL } from '../guards/person-values.js';
+import {
+  lowercaseNameLooksLikePerson,
+  RE_VALUE_TITLE_OR_INITIAL,
+} from '../guards/person-values.js';
 import { LEGAL_ENTITY_WORDS, ROLE_WORDS } from '../guards/roles.js';
 import { normStructKey, STRUCT_KEYS } from '../struct-keys.js';
 import { escapeRe } from '../util.js';
 
 // Wyraz z wielkiej litery sam po tytule („Pani Nguyen") wskazuje, który wyraz wartości z nierozpoznanym
 // imieniem i nazwiskiem jest nazwiskiem.
-const RE_TITLED_SINGLE = /(?<!\p{L})(?:Pan(?:i|a|u|ią|em|ie)?|dr|prof|mgr)\.?[ \t]+(\p{Lu}[\p{Ll}'’-]+)(?![\p{L}'’-])(?![ \t]+\p{Lu})/gu;
+const RE_TITLED_SINGLE =
+  /(?<!\p{L})(?:Pan(?:i|a|u|ią|em|ie)?|dr|prof|mgr)\.?[ \t]+(\p{Lu}[\p{Ll}'’-]+)(?![\p{L}'’-])(?![ \t]+\p{Lu})/gu;
 // Wpis zastępczy w polu osoby („NN", „nieustalone", „jak wyżej").
-const RE_FORM_PERSON_PLACEHOLDER = /^(?:n\.?[ \t]?n\.?|x+|nieustal\p{L}*|do[ \t]+uzupełnienia|jak[ \t]+wyżej|j\.[ \t]?w\.?)$/iu;
+const RE_FORM_PERSON_PLACEHOLDER =
+  /^(?:n\.?[ \t]?n\.?|x+|nieustal\p{L}*|do[ \t]+uzupełnienia|jak[ \t]+wyżej|j\.[ \t]?w\.?)$/iu;
 // Pierwszy wyraz wartości, który robi z niej komórkę urzędu albo rolę („Dział Kadr", „Dom Dziecka").
 // Porównanie bez ogonków, bo etykiety bywają z systemów bez polskich znaków („Kierownik Dzialu").
 const FORM_NOT_PERSON_HEAD_FOLDED = new Set<string>(
-  [...LEGAL_ENTITY_WORDS, ...ROLE_WORDS, ...'dział działu sekretariat kadry dom biuro'.split(' ')].map(foldAscii),
+  [
+    ...LEGAL_ENTITY_WORDS,
+    ...ROLE_WORDS,
+    ...'dział działu sekretariat kadry dom biuro'.split(' '),
+  ].map(foldAscii),
 );
 // Wyrazy, które na dowolnej pozycji wartości robią z niej instytucję, komórkę albo rolę („Powiatowe
 // Centrum Pomocy Rodzinie"). Bez homografów nazwisk („Sołtys", „Nowa"), te rozstrzyga tylko pierwszy wyraz.
@@ -34,10 +59,15 @@ const FORM_NOT_PERSON_ANY = new Set<string>(
     .split(' ')
     .map(foldAscii),
 );
-const isInstitutionWord = (w: string): boolean => w.toLowerCase().split('-').some((p) => FORM_NOT_PERSON_ANY.has(foldAscii(p)));
+const isInstitutionWord = (w: string): boolean =>
+  w
+    .toLowerCase()
+    .split('-')
+    .some((p) => FORM_NOT_PERSON_ANY.has(foldAscii(p)));
 // Przymiotnik w kształcie nazwy instytucji („Mieszkaniowa", „Gminny"); liczy się tylko bez imienia
 // i nazwiska ze słownika. Przed „-na/-ne/-ny" spółgłoska, bo obce imię tego kształtu („Oksana") ma samogłoskę.
-const RE_FORM_INSTITUTION_ADJ = /(?:ow[aey]|owej|owego|[^aeiouyąęó]n[aey]|nej|nego|cz[aey]|czej|ych)$/u;
+const RE_FORM_INSTITUTION_ADJ =
+  /(?:ow[aey]|owej|owego|[^aeiouyąęó]n[aey]|nej|nego|cz[aey]|czej|ych)$/u;
 // Otczestwo w środku wartości („Iwanowna", „Petrowicz").
 const RE_PATRONYMIC = /(?:ovna|owna|evna|ewna|ivna|iwna|ovich|owicz|evich|ewicz)$/i;
 // Homograf wyrazu instytucji jako nazwisko za imieniem spoza słownika („Jisoo Park", „Bożydar Rada").
@@ -47,7 +77,8 @@ const FORM_HOMOGRAPH_SURNAME_TAIL = new Set<string>(['park', 'rada', 'bank', 'ko
 const RE_KOREAN_GIVEN_NAME =
   /^(?:(?:kk|tt|pp|ss|jj|ch|[gkndtrlmbpsjh])?(?:yeo|yae|wae|eo|ae|ya|ye|yo|yu|wa|wo|we|wi|oe|eu|ui|oo|ee|[aeiou])(?:ng|[nmklpt])?-?){1,2}$/i;
 // Słowiańskie imię złożone spoza słownika przed homografem „Rada/Bank/Koło" („Bożydar Rada").
-const RE_SLAVIC_COMPOUND_GIVEN = /(?:mir|mira|sław|sława|dar|gniew|bor|wit|mił|miła|wój|woja|rad|rada)$/i;
+const RE_SLAVIC_COMPOUND_GIVEN =
+  /(?:mir|mira|sław|sława|dar|gniew|bor|wit|mił|miła|wój|woja|rad|rada)$/i;
 // Imię chińskie albo wietnamskie w szyku paszportowym („WANG Xiaoming"): sylaby pinyin albo wietnamskie.
 // Nazwa firmy za skrótem („BNP Paribas", „ERGO Hestia") tego kształtu nie ma.
 const RE_EAST_ASIAN_GIVEN_NAME =
@@ -65,7 +96,9 @@ const RE_HYPHEN_GIVEN_NAME = /^\p{Lu}\p{Ll}+-\p{L}\p{Ll}+$|^\p{Lu}{2,}-\p{Lu}{2,
 // Imiesłów i rzeczownik odczasownikowy („Prowadzący", „Przyjęcia").
 const RE_NEXT_LINE_HEADER_MORPH = /(?:ący|ąca|ące|[eęa]nia|ęcia|enie|anie|ości|ość)$/u;
 const nextLineHeaderWord = (w: string): boolean =>
-  NEXT_LINE_HEADER_WORDS.has(foldAscii(w)) || RE_NEXT_LINE_HEADER_MORPH.test(w) || RE_FORM_INSTITUTION_ADJ.test(w);
+  NEXT_LINE_HEADER_WORDS.has(foldAscii(w)) ||
+  RE_NEXT_LINE_HEADER_MORPH.test(w) ||
+  RE_FORM_INSTITUTION_ADJ.test(w);
 // Forma prawna w wartości („PGE Dystrybucja S.A.", „Trans Sp. z o.o.").
 const RE_FORM_LEGAL_FORM = /(?:^|[ \t])(?:S\.?A|SA|Sp|sp|S\.?C|Sp\.?[ \t]?[jkJK])\.?(?=[ \t]|$)/u;
 const RE_LEADING_WORD = /^(\S+)[ \t]+/;
@@ -82,14 +115,19 @@ function gatedPersonValue(
 ): { lead: string; core: string; tail: string } | null {
   let lead = '';
   let core = val;
-  for (let m = RE_LEADING_WORD.exec(core); m && /^\p{Ll}/u.test(m[1]) && RE_VALUE_TITLE_OR_INITIAL.test(m[1]); m = RE_LEADING_WORD.exec(core)) {
+  for (
+    let m = RE_LEADING_WORD.exec(core);
+    m && /^\p{Ll}/u.test(m[1]) && RE_VALUE_TITLE_OR_INITIAL.test(m[1]);
+    m = RE_LEADING_WORD.exec(core)
+  ) {
     lead += m[0];
     core = core.slice(m[0].length);
   }
   const tail = /[.,;]+$/.exec(core)?.[0] ?? '';
   core = core.slice(0, core.length - tail.length);
   // Skarb Państwa, najczęstszy właściciel w decyzjach o nieruchomościach, to osoba prawna, nie człowiek.
-  if (!core || RE_FORM_PERSON_PLACEHOLDER.test(core) || RE_STATE_TREASURY_VALUE.test(core)) return null;
+  if (!core || RE_FORM_PERSON_PLACEHOLDER.test(core) || RE_STATE_TREASURY_VALUE.test(core))
+    return null;
   let ws = core.split(/[ \t]+/);
   if (FORM_NOT_PERSON_HEAD_FOLDED.has(foldAscii(ws[0].toLowerCase()))) {
     const fi = ws.findIndex(isFirstNameLike);
@@ -123,20 +161,30 @@ function gatedPersonValue(
         !nextLine &&
         FORM_HOMOGRAPH_SURNAME_TAIL.has(w.toLowerCase()) &&
         /^\p{Lu}\p{Ll}+$/u.test(ws[0]) &&
-        (w.toLowerCase() === 'park' ? RE_KOREAN_GIVEN_NAME.test(ws[0]) : RE_SLAVIC_COMPOUND_GIVEN.test(ws[0])) &&
+        (w.toLowerCase() === 'park'
+          ? RE_KOREAN_GIVEN_NAME.test(ws[0])
+          : RE_SLAVIC_COMPOUND_GIVEN.test(ws[0])) &&
         !RE_FORM_INSTITUTION_ADJ.test(ws[0].toLowerCase()) &&
         !RE_NEXT_LINE_HEADER_MORPH.test(ws[0].toLowerCase()) &&
         !/(?:sk|ck|dzk|n)[aiey]$/u.test(ws[0].toLowerCase()) &&
         !notPerson(ws[0])));
-  if (ws.some((w, i) => notPerson(w) && !homographSurnameAt(w, i)) || RE_FORM_LEGAL_FORM.test(core)) return null;
-  if (!RE_PROPER_WORDS.test(core)) return lowercaseNameLooksLikePerson(ws) ? { lead, core, tail } : null;
+  if (ws.some((w, i) => notPerson(w) && !homographSurnameAt(w, i)) || RE_FORM_LEGAL_FORM.test(core))
+    return null;
+  if (!RE_PROPER_WORDS.test(core))
+    return lowercaseNameLooksLikePerson(ws) ? { lead, core, tail } : null;
   const proven = ws.some((w) => isFirstNameLike(w) || isConfirmedSurname(w));
   if (!proven) {
     // Obce imię i nazwisko z następnej linii („Yuki Tanaka") wygląda jak nagłówek kolumny, więc nagłówek
     // odsiewamy po słownictwie i polskiej morfologii. Pojedynczy wyraz dalej wymaga słownika.
-    if (nextLine && (ws.length < 2 || ws.some((w) => nextLineHeaderWord(w.toLowerCase())))) return null;
+    if (nextLine && (ws.length < 2 || ws.some((w) => nextLineHeaderWord(w.toLowerCase()))))
+      return null;
     // Przymiotnik nijaki pod etykietą samego nazwiska („Nazwisko dziecka: Wspólne") to wypełniacz formularza.
-    if (surnameOnly && ws.length === 1 && /^\p{Lu}\p{Ll}+(?:ne|owe|ewe|kie|gie|cie|te|łe)$/u.test(ws[0])) return null;
+    if (
+      surnameOnly &&
+      ws.length === 1 &&
+      /^\p{Lu}\p{Ll}+(?:ne|owe|ewe|kie|gie|cie|te|łe)$/u.test(ws[0])
+    )
+      return null;
     // Skrót wersalikami w wartości pisanej zwykle („ZUS …") to podmiot. Wyjątek: szyk paszportowy
     // z nazwiskiem wersalikami na początku albo końcu („Thi Lan HO"), gdy skrót nie jest akronimem instytucji.
     const capsAt = ws.flatMap((w, i) => (/^\p{Lu}{2,4}$/u.test(w) ? [i] : []));
@@ -148,7 +196,9 @@ function gatedPersonValue(
         ws.length <= 4 &&
         (ci === 0 || ci === ws.length - 1) &&
         !FORM_INSTITUTION_ACRONYMS.has(ws[ci]) &&
-        ws.every((w, i) => i === ci || (/^\p{Lu}\p{Ll}+$/u.test(w) && RE_EAST_ASIAN_GIVEN_NAME.test(w)));
+        ws.every(
+          (w, i) => i === ci || (/^\p{Lu}\p{Ll}+$/u.test(w) && RE_EAST_ASIAN_GIVEN_NAME.test(w)),
+        );
       if (!passport) return null;
     }
     // Przymiotnik instytucji odrzuca wartość. Nie dotyczy nazwiska na „-owa/-ewa/-ova" na końcu
@@ -176,7 +226,8 @@ const RE_FLAT_FIELD_NO_END = /(?:^|[ \t]+)(?:\d{1,2}[.)]|\d{1,2}(?:\.\d{1,2}){1,
 // Numer pola deklaracji przed kolejną etykietą („Imię: Jan  D.3 Nazwisko:”, „Imię: Jan 1.2. Nazwisko:”)
 // należy do etykiety w każdym wierszu. Liczba bez kropki na końcu („0.5”, „12.50”) zostaje wartością,
 // chyba że cały wiersz jest numerowany.
-const RE_FLAT_FIELD_PART_END = /(?:^|[ \t]+)(?:[A-Z](?:\.\d{1,2}){1,3}\.?|\d{1,2}(?:\.\d{1,2}){1,3}\.)$/;
+const RE_FLAT_FIELD_PART_END =
+  /(?:^|[ \t]+)(?:[A-Z](?:\.\d{1,2}){1,3}\.?|\d{1,2}(?:\.\d{1,2}){1,3}\.)$/;
 const RE_FLAT_FORM_NUMBERED = /^[ \t]*(?:\d{1,2}[.)]|(?:[A-Z]|\d{1,2})(?:\.\d{1,2}){1,3}\.?)[ \t]/;
 const flatFieldNoEnd = (value: string, numbered: boolean): RegExpExecArray | null =>
   RE_FLAT_FIELD_PART_END.exec(value) ?? (numbered ? RE_FLAT_FIELD_NO_END.exec(value) : null);
@@ -220,7 +271,11 @@ function isInstructionValue(val: string): boolean {
 function looksLikeInstitutionValue(val: string): boolean {
   if (RE_STATE_TREASURY_VALUE.test(val.trim())) return true;
   const ws = val.trim().split(/[ \t]+/);
-  if (FORM_NOT_PERSON_HEAD_FOLDED.has(foldAscii(ws[0].toLowerCase())) && !ws.slice(1).some(isFirstNameLike)) return true;
+  if (
+    FORM_NOT_PERSON_HEAD_FOLDED.has(foldAscii(ws[0].toLowerCase())) &&
+    !ws.slice(1).some(isFirstNameLike)
+  )
+    return true;
   return ws.some((w) => isInstitutionWord(w) || RE_FORM_LEGAL_FORM.test(` ${w}`));
 }
 /**
@@ -229,7 +284,12 @@ function looksLikeInstitutionValue(val: string): boolean {
  * „Nazwisko właściciela: Skarb Państwa.”).
  */
 function personFieldValueOk(v: string, surnameOnly: boolean): boolean {
-  return !isInstructionValue(v) && !looksLikeInstitutionValue(v) && isValidFormValue(v, 'name') && gatedPersonValue(v, false, surnameOnly) !== null;
+  return (
+    !isInstructionValue(v) &&
+    !looksLikeInstitutionValue(v) &&
+    isValidFormValue(v, 'name') &&
+    gatedPersonValue(v, false, surnameOnly) !== null
+  );
 }
 /**
  * Maska wartości jednego pola spłaszczonego wiersza albo null, gdy wartość zostaje jawna. Pola osoby
@@ -247,7 +307,8 @@ function flatSegmentMask(
   if (f.kind === 'date' || !ctx.on(f.type) || !vt) return null;
   if (f.nameList) {
     const list = RE_NAME_LIST_PAIR.exec(vt);
-    if (list && isFirstNameLike(list[1]) && isFirstNameLike(list[3])) return { text: `${ctx.M[f.type]}${list[2]}${ctx.M[f.type]}`, n: 2 };
+    if (list && isFirstNameLike(list[1]) && isFirstNameLike(list[3]))
+      return { text: `${ctx.M[f.type]}${list[2]}${ctx.M[f.type]}`, n: 2 };
     if (!isFirstNameLike(vt)) return null;
   }
   if (f.kind === 'name' && (isInstructionValue(vt) || looksLikeInstitutionValue(vt))) return null;
@@ -329,17 +390,21 @@ const RE_TAB_BARE_LABEL = new RegExp(
 );
 const RE_TAB_FIRST_NAME_LABEL = new RegExp(String.raw`^[ ]*${FIRST_NAME_LABEL_SRC}[ ]*$`, 'iu');
 // Etykieta własnego imienia osoby z wiersza (bez imion rodziców).
-const RE_OWN_FIRST_NAME_LABEL = /^(?:pierwsze[ ]+|drugie[ ]+)?imi[eę](?:[ ]+(?:pierwsze|drugie))?$/iu;
+const RE_OWN_FIRST_NAME_LABEL =
+  /^(?:pierwsze[ ]+|drugie[ ]+)?imi[eę](?:[ ]+(?:pierwsze|drugie))?$/iu;
 // Komórka „etykieta wartość" bez dwukropka („Data ur. 03.04.1980", „PESEL 44051401359") to osobne pole.
 // Tylko etykiety identyfikatorów, bo „Imię Jan" bywa nagłówkiem prozy.
-const RE_TAB_LABEL_VALUE = /^[ ]*(?:data[ ]+ur(?:\.|odzenia)|pesel|nip|tel(?:\.|efon)|nr[ ]+tel(?:\.|efonu)?)[ ]+[\p{L}\d]/iu;
+const RE_TAB_LABEL_VALUE =
+  /^[ ]*(?:data[ ]+ur(?:\.|odzenia)|pesel|nip|tel(?:\.|efon)|nr[ ]+tel(?:\.|efonu)?)[ ]+[\p{L}\d]/iu;
 const RE_TAB_SURNAME_CELL = /^[ ]*nazwisko[ ]*:[ \t]*(\p{Lu}[\p{L}-]+)[ \t]*$/iu;
 const RE_TAB_EMPTY_COLON_LABEL = /^[^:]*:[ ]*$/;
 // Rola osoby z imieniem albo dwoma imionami w komórce („Świadek: Jan", „Uczestnik: Marek Paweł").
-const RE_TAB_ROLE_NAME_CELL = /^([\p{L} ]{2,30}):[ \t]+((?:\p{Lu}\p{Ll}+|\p{Lu}{2,})(?:[ ]+(?:\p{Lu}\p{Ll}+|\p{Lu}{2,}))?)[ \t]*$/u;
+const RE_TAB_ROLE_NAME_CELL =
+  /^([\p{L} ]{2,30}):[ \t]+((?:\p{Lu}\p{Ll}+|\p{Lu}{2,})(?:[ ]+(?:\p{Lu}\p{Ll}+|\p{Lu}{2,}))?)[ \t]*$/u;
 // Lista dwóch imion („Imiona rodziców: Jan, Anna", „Jan i Anna").
 const RE_NAME_LIST_PAIR = /^(\p{Lu}\p{Ll}+)([ \t]*,[ \t]*|[ \t]+(?:i|oraz)[ \t]+)(\p{Lu}\p{Ll}+)$/u;
-const isTabFieldCell = (c: string): boolean => RE_TAB_CELL_LABEL.test(c) || RE_TAB_LABEL_VALUE.test(c);
+const isTabFieldCell = (c: string): boolean =>
+  RE_TAB_CELL_LABEL.test(c) || RE_TAB_LABEL_VALUE.test(c);
 const isTabLabelCell = (c: string): boolean => isTabFieldCell(c) || RE_TAB_BARE_LABEL.test(c);
 // Etykieta w formularzu z TAB-em: pole osobowe albo identyfikator, rola osoby („Pacjent") albo nazwa
 // pola spoza osoby („Stanowisko").
@@ -351,8 +416,20 @@ const isTabValueCell = (c: string, prev?: string): boolean => {
   const l = c.trim().toLowerCase();
   // Rola małą literą to wartość pola („Funkcja⇥świadek"), wielką etykieta („Świadek⇥Jan"). Za nazwą
   // kolumny roli („Rola⇥Poszkodowany", „Status⇥Świadek") rola wielką literą też jest wartością.
-  const roleValue = prev !== undefined && TAB_HEADER_WORDS.has(prev.trim().replace(/[ ]*:$/, '').toLowerCase());
-  return l !== '' && !isTabLabelCell(c) && !TAB_HEADER_WORDS.has(l) && !(TAB_ROLE_LABELS.has(l) && /^[ ]*\p{Lu}/u.test(c) && !roleValue);
+  const roleValue =
+    prev !== undefined &&
+    TAB_HEADER_WORDS.has(
+      prev
+        .trim()
+        .replace(/[ ]*:$/, '')
+        .toLowerCase(),
+    );
+  return (
+    l !== '' &&
+    !isTabLabelCell(c) &&
+    !TAB_HEADER_WORDS.has(l) &&
+    !(TAB_ROLE_LABELS.has(l) && /^[ ]*\p{Lu}/u.test(c) && !roleValue)
+  );
 };
 // Nazwa pola spoza słownika w wierszu z pewnym rdzeniem osoby („Stan zdrowia", „Data przesłuchania",
 // „Rola w sprawie", „Udział"): do czterech wyrazów, pierwszy wielką literą, bez cyfr.
@@ -377,7 +454,8 @@ const RE_TAB_ROLE_NAMES = /^(?:\p{Lu}\p{Ll}+|\p{Lu}{2,})(?:[ ]+(?:\p{Lu}\p{Ll}+|
  * Chopin" w metryczce szkoły, „Stypendium⇥Jan⇥Nazwisko⇥Paweł"): ta sama kotwica co w polach prozy.
  */
 function roleLabelBeforeName(cells: string[], k: number): boolean {
-  if (k % 2 !== 0 || k + 2 >= cells.length || !RE_TAB_SURNAME_LABEL.test(cells[k + 2])) return false;
+  if (k % 2 !== 0 || k + 2 >= cells.length || !RE_TAB_SURNAME_LABEL.test(cells[k + 2]))
+    return false;
   const m = RE_TAB_ROLE_SHAPED.exec(cells[k]);
   const name = cells[k + 1].trim();
   if (!m || !RE_TAB_ROLE_NAMES.test(name)) return false;
@@ -438,7 +516,12 @@ function tabRowBelow(srcLines: string[], li: number, n: number): boolean {
 // Wiersz z co najmniej dwiema komórkami „Etykieta: wartość" rozdzielonymi TAB-em to kilka pól. Każdą
 // komórkę przetwarzamy jak osobny wiersz. Wiersz TSV z danymi („Nazwisko:⇥Gzowski⇥Kadry") ma jedną
 // komórkę-etykietę i zostaje bez zmian.
-function pushColonCellRow(ctx: RedactCtx, rows: FormRows, parts: string[], cells: string[]): boolean {
+function pushColonCellRow(
+  ctx: RedactCtx,
+  rows: FormRows,
+  parts: string[],
+  cells: string[],
+): boolean {
   const labelled = cells.filter(isTabFieldCell).length;
   if (labelled < 2 || !cells.every((c) => c.trim() === '' || isTabFieldCell(c))) return false;
   noteRowSurname(ctx, rows, rows.lines.length, cells);
@@ -447,8 +530,10 @@ function pushColonCellRow(ctx: RedactCtx, rows: FormRows, parts: string[], cells
     // „Powód: Jan⇥Nazwisko: Nowak": ten sam układ co w roleLabelBeforeName, etykieta i wartość w jednej komórce
     const lv = /^([^:]*:)[ ]*(.*)$/.exec(c);
     const sur = k + 1 < cells.length ? /^[ ]*(nazwisko)[ ]*:/iu.exec(cells[k + 1]) : null;
-    if (lv && sur && roleLabelBeforeName([lv[1], lv[2], sur[1]], 0)) rows.roleCell.add(rows.lines.length);
-    if (k + 1 < cells.length && RE_SURNAME_UNIT.test(cells[k + 1])) rows.beforeSurname.add(rows.lines.length);
+    if (lv && sur && roleLabelBeforeName([lv[1], lv[2], sur[1]], 0))
+      rows.roleCell.add(rows.lines.length);
+    if (k + 1 < cells.length && RE_SURNAME_UNIT.test(cells[k + 1]))
+      rows.beforeSurname.add(rows.lines.length);
     rows.tabCell.add(rows.lines.length);
     rows.lines.push(c);
   }
@@ -459,35 +544,66 @@ function pushColonCellRow(ctx: RedactCtx, rows: FormRows, parts: string[], cells
 // etykiecie bez dwukropka cały wiersz musi na przemian składać się z etykiet i wartości, pod
 // etykietą imienia musi stać imię („Imię⇥Szkoła⇥Nazwisko⇥Przedmiot" to nagłówek), a pod wierszem
 // nie może stać wiersz danych o tej samej liczbie komórek.
-function pushLabelValueRow(ctx: RedactCtx, rows: FormRows, srcLines: string[], li: number, parts: string[], cells: string[]): boolean {
+function pushLabelValueRow(
+  ctx: RedactCtx,
+  rows: FormRows,
+  srcLines: string[],
+  li: number,
+  parts: string[],
+  cells: string[],
+): boolean {
   const roleAt = (k: number): boolean =>
-    (k % 2 === 0 && TAB_ROLE_LABELS.has(cells[k].trim().toLowerCase()) && k + 1 < cells.length && POLISH_FIRST_NAMES.has(cells[k + 1].trim().toLowerCase())) ||
+    (k % 2 === 0 &&
+      TAB_ROLE_LABELS.has(cells[k].trim().toLowerCase()) &&
+      k + 1 < cells.length &&
+      POLISH_FIRST_NAMES.has(cells[k + 1].trim().toLowerCase())) ||
     roleLabelBeforeName(cells, k);
   // Pewny rdzeń osoby na pozycjach parzystych: „Imię⇥Ewa⇥Nazwisko⇥Lis", „Nazwisko⇥Lis⇥Imię⇥Ewa" albo
   // „Rola⇥Jan⇥Nazwisko⇥Nowak". Ustala on naprzemienność całego wiersza, więc dalsze pary mogą mieć
   // etykiety spoza słownika („Stan zdrowia⇥dobry", „Udział⇥1/2", „Strona⇥Powód").
   const firstNameAt = (k: number): boolean =>
-    RE_OWN_FIRST_NAME_LABEL.test(cells[k].trim().replace(/[ ]*:$/, '')) && isFirstNameLike(cells[k + 1].trim().split(/[ ]+/)[0]);
-  const surnameAt = (k: number): boolean => RE_TAB_SURNAME_LABEL.test(cells[k]) && RE_TAB_SURNAME_VALUE.test(cells[k + 1].trim());
+    RE_OWN_FIRST_NAME_LABEL.test(cells[k].trim().replace(/[ ]*:$/, '')) &&
+    isFirstNameLike(cells[k + 1].trim().split(/[ ]+/)[0]);
+  const surnameAt = (k: number): boolean =>
+    RE_TAB_SURNAME_LABEL.test(cells[k]) && RE_TAB_SURNAME_VALUE.test(cells[k + 1].trim());
   const coreAt = (k: number): boolean =>
-    k % 2 === 0 && k + 3 < cells.length && ((surnameAt(k + 2) && (firstNameAt(k) || roleAt(k))) || (surnameAt(k) && firstNameAt(k + 2)));
+    k % 2 === 0 &&
+    k + 3 < cells.length &&
+    ((surnameAt(k + 2) && (firstNameAt(k) || roleAt(k))) || (surnameAt(k) && firstNameAt(k + 2)));
   const cored = cells.length % 2 === 0 && cells.some((_c, k) => coreAt(k));
   // etykieta na pozycji parzystej: pole, rola z listy, rola z układu „Rola⇥Imię⇥Nazwisko", a w wierszu
   // z pewnym rdzeniem także nazwa pola spoza słownika (krótka, wielką literą, bez cyfr)
   const labelAt = (c: string, k: number): boolean =>
-    isTabLabelish(c) || roleLabelBeforeName(cells, k) || (cored && k % 2 === 0 && RE_TAB_OTHER_LABEL.test(c));
+    isTabLabelish(c) ||
+    roleLabelBeforeName(cells, k) ||
+    (cored && k % 2 === 0 && RE_TAB_OTHER_LABEL.test(c));
   // W wierszu z pewnym rdzeniem komórka nieparzysta jest wartością także jako rola wielką literą
   // („Kategoria⇥Pokrzywdzony"): o tym, że to wartość, przesądza naprzemienność ustalona rdzeniem.
   const valueAt = (c: string, k: number): boolean =>
-    isTabValueCell(c, cells[k - 1]) || (cored && c.trim() !== '' && !isTabLabelCell(c) && !TAB_HEADER_WORDS.has(c.trim().toLowerCase()));
+    isTabValueCell(c, cells[k - 1]) ||
+    (cored &&
+      c.trim() !== '' &&
+      !isTabLabelCell(c) &&
+      !TAB_HEADER_WORDS.has(c.trim().toLowerCase()));
   const bareRow = cells.some((c, k) => RE_TAB_BARE_LABEL.test(c) || roleAt(k));
   const bareOk =
     !bareRow ||
     (cells.length % 2 === 0 &&
       cells.every((c, k) => (k % 2 === 0 ? labelAt(c, k) : valueAt(c, k))) &&
-      cells.every((c, k) => k % 2 === 1 || !RE_TAB_FIRST_NAME_LABEL.test(c) || isFirstNameLike(cells[k + 1].trim().split(/[ ]+/)[0])) &&
+      cells.every(
+        (c, k) =>
+          k % 2 === 1 ||
+          !RE_TAB_FIRST_NAME_LABEL.test(c) ||
+          isFirstNameLike(cells[k + 1].trim().split(/[ ]+/)[0]),
+      ) &&
       !tabRowBelow(srcLines, li, cells.length));
-  if (!bareOk || (bareRow ? cells.filter((c, k) => k % 2 === 0 && labelAt(c, k)).length : cells.filter(isTabLabelCell).length) < 2) return false;
+  if (
+    !bareOk ||
+    (bareRow
+      ? cells.filter((c, k) => k % 2 === 0 && labelAt(c, k)).length
+      : cells.filter(isTabLabelCell).length) < 2
+  )
+    return false;
   const seps = parts.filter((_p, k) => k % 2 === 1);
   const units: string[] = [];
   const unitSeps: string[] = [];
@@ -499,8 +615,16 @@ function pushLabelValueRow(ctx: RedactCtx, rows: FormRows, srcLines: string[], l
     const c = cells[k];
     if (k > 0) unitSeps.push(seps[k - 1]);
     const colonLabel = RE_TAB_EMPTY_COLON_LABEL.test(c) && RE_TAB_CELL_LABEL.test(c);
-    const bareLbl = !colonLabel && (RE_TAB_BARE_LABEL.test(c) || (bareRow && k % 2 === 0 && labelAt(c, k) && !isTabFieldCell(c)));
-    if ((colonLabel || bareLbl) && k + 1 < cells.length && cells[k + 1].trim() !== '' && !isTabLabelCell(cells[k + 1])) {
+    const bareLbl =
+      !colonLabel &&
+      (RE_TAB_BARE_LABEL.test(c) ||
+        (bareRow && k % 2 === 0 && labelAt(c, k) && !isTabFieldCell(c)));
+    if (
+      (colonLabel || bareLbl) &&
+      k + 1 < cells.length &&
+      cells[k + 1].trim() !== '' &&
+      !isTabLabelCell(cells[k + 1])
+    ) {
       units.push(c + seps[k] + cells[k + 1]);
       unitBare.push(bareLbl ? c.length + seps[k].length : 0);
       unitRole.push(roleLabelBeforeName(cells, k));
@@ -518,10 +642,18 @@ function pushLabelValueRow(ctx: RedactCtx, rows: FormRows, srcLines: string[], l
     rows.tabCell.add(rows.lines.length);
     if (unitBare[u]) rows.bareLabel.set(rows.lines.length, unitBare[u]);
     if (unitRole[u]) rows.roleCell.add(rows.lines.length);
-    if (u + 1 < units.length && RE_SURNAME_UNIT.test(units[u + 1])) rows.beforeSurname.add(rows.lines.length);
+    if (u + 1 < units.length && RE_SURNAME_UNIT.test(units[u + 1]))
+      rows.beforeSurname.add(rows.lines.length);
     rows.lines.push(units[u]);
   }
-  noteRowSurname(ctx, rows, first, units.map((u, k) => (unitBare[k] ? `${u.slice(0, unitBare[k]).trim()}: ${u.slice(unitBare[k])}` : u)));
+  noteRowSurname(
+    ctx,
+    rows,
+    first,
+    units.map((u, k) =>
+      unitBare[k] ? `${u.slice(0, unitBare[k]).trim()}: ${u.slice(unitBare[k])}` : u,
+    ),
+  );
   rows.groups.push({ n: units.length, seps: unitSeps });
   return true;
 }
@@ -544,10 +676,17 @@ function alignedCells(line: string): { start: number; end: number }[] {
 const isFieldNameCell = (c: string): boolean => {
   const t = c.trim();
   const l = t.toLowerCase();
-  return isFormLabelLine(t) || isTabLabelCell(t) || STRUCT_KEYS.has(normStructKey(t)) || TABLE_GENERIC_HEADERS.has(l) || TAB_HEADER_WORDS.has(l);
+  return (
+    isFormLabelLine(t) ||
+    isTabLabelCell(t) ||
+    STRUCT_KEYS.has(normStructKey(t)) ||
+    TABLE_GENERIC_HEADERS.has(l) ||
+    TAB_HEADER_WORDS.has(l)
+  );
 };
 /** Wartość zastępcza w rubryce osoby: brak danych zamiast imienia. */
-const RE_PLACEHOLDER_VALUE = /^(?:nieustalon\p{L}*|nieznan\p{L}*|brak(?:[ \t]+danych)?|nie[ \t]+dotyczy|nie[ \t]+podano|n\/d|nd\.?|[-–—_.]+|odmowa\p{L}*)$/iu;
+const RE_PLACEHOLDER_VALUE =
+  /^(?:nieustalon\p{L}*|nieznan\p{L}*|brak(?:[ \t]+danych)?|nie[ \t]+dotyczy|nie[ \t]+podano|n\/d|nd\.?|[-–—_.]+|odmowa\p{L}*)$/iu;
 /** Wyraz imienia albo nazwiska: z wielkiej litery (także wersalikami), z łącznikiem; wyraz z małej litery nie. */
 const RE_NAME_WORD = /^\p{Lu}[\p{L}'’]*(?:-\p{Lu}[\p{L}'’]*)?\.?$/u;
 /**
@@ -559,7 +698,8 @@ const RE_FIELD_HINT_WORD =
   /^(?:z|ze|w|we|na|do|od|dla|przy|jeśli|jeżeli|zgodnie|według|wg|patrz|nie|brak|dowod\p{L}*|dokument\p{L}*|osobist\p{L}*|pole|pola|obowiązkow\p{L}*|opcjonaln\p{L}*|wymagan\p{L}*|wpis\p{L}*|wypełni\p{L}*|uzupełni\p{L}*|poda[ćj]|należy|imi[eęo]\p{L}*|nazwisk\p{L}*|pierwsz\p{L}*|drugi\p{L}*|wnioskodawc\p{L}*|nadan\p{L}*|urodzeni\p{L}*|drukowan\p{L}*|liter\p{L}*|rubryk\p{L}*|objaśnieni\p{L}*|ojca|matki|rodzic\p{L}*|pesel)$/iu;
 /** Spójnik między imionami w jednej rubryce („Zenon i Jadwiga”, „Anna oraz Jan”). */
 const RE_NAME_CONJ = /^(?:i|oraz|lub|albo|&)$/iu;
-const bareFieldOf = (cell: string): FormField | undefined => FORM_FIELDS.find((f) => f.re.test(cell.trim()));
+const bareFieldOf = (cell: string): FormField | undefined =>
+  FORM_FIELDS.find((f) => f.re.test(cell.trim()));
 /**
  * Pole formularza bez dwukropka w wierszu wyrównanym spacjami albo TAB-em („Imiona rodziców        Zenon,
  * Jadwiga”, kopia druku z PDF-a): dwie komórki, etykieta pola i wartość, czytane jak „etykieta:
@@ -587,14 +727,19 @@ function bareFieldValueAt(srcLines: string[], li: number): number {
     // wartość zastępcza („Nieustalone”, „Brak”, „Nie dotyczy”) to nie imię
     if (RE_PLACEHOLDER_VALUE.test(values.join(' ').trim())) return 0;
     // spójnik między imionami („Zenon i Jadwiga”) nie jest wyrazem wartości
-    const words = values.join(' ').split(/[ \t,;/]+/).filter((w) => w && !RE_NAME_CONJ.test(w));
-    const nameWord = (w: string): boolean => isFirstNameLike(w) || w.split('-').some((p) => isConfirmedSurname(p));
+    const words = values
+      .join(' ')
+      .split(/[ \t,;/]+/)
+      .filter((w) => w && !RE_NAME_CONJ.test(w));
+    const nameWord = (w: string): boolean =>
+      isFirstNameLike(w) || w.split('-').some((p) => isConfirmedSurname(p));
     const known = words.some(nameWord);
     // objaśnienie rubryki zamiast wartości („Pierwsze imię ojca wnioskodawcy”, „Zgodnie z dowodem”,
     // „Pole obowiązkowe”, „Nazwisko nadane przy urodzeniu”): wyraz objaśnienia małą literą w wartości.
     // Wyraz z wielkiej litery i imię albo nazwisko ze słownika nie jest objaśnieniem („Pola”, „Imiołek”,
     // „Pierwszak”): każde objaśnienie ma wyraz pisany małą literą.
-    const hint = (w: string): boolean => /^\p{Ll}/u.test(w) && RE_FIELD_HINT_WORD.test(w) && !nameWord(w);
+    const hint = (w: string): boolean =>
+      /^\p{Ll}/u.test(w) && RE_FIELD_HINT_WORD.test(w) && !nameWord(w);
     if (!words.length || words.length > 4 || words.some(hint)) return 0;
     // wyrazy małą literą spoza słownika („anna gzyl”, „gzyl”, „Zenon s. Jana”) zostają wartością; trzy
     // i więcej takich wyrazów bez imienia ze słownika to raczej zdanie niż imię i nazwisko
@@ -625,7 +770,11 @@ function splitFormRows(ctx: RedactCtx): FormRows {
     if (ln.includes('\t')) {
       const parts = ln.split(/(\t+)/);
       const cells = parts.filter((_p, k) => k % 2 === 0);
-      if (pushColonCellRow(ctx, rows, parts, cells) || pushLabelValueRow(ctx, rows, srcLines, li, parts, cells)) continue;
+      if (
+        pushColonCellRow(ctx, rows, parts, cells) ||
+        pushLabelValueRow(ctx, rows, srcLines, li, parts, cells)
+      )
+        continue;
     }
     const bareAt = bareFieldValueAt(srcLines, li);
     if (bareAt) rows.bareLabel.set(rows.lines.length, bareAt);
@@ -651,7 +800,8 @@ function formMaskers(ctx: RedactCtx): FormMaskers {
   const maskFor = (field: FormField, val: string): string => {
     if (!field.surnameAt || !ctx.pseudonyms) return ctx.M[field.type];
     const ws = val.trim().split(/[ \t]+/);
-    let [sur, other] = field.surnameAt === 'first' ? [ws[0], ws[ws.length - 1]] : [ws[ws.length - 1], ws[0]];
+    let [sur, other] =
+      field.surnameAt === 'first' ? [ws[0], ws[ws.length - 1]] : [ws[ws.length - 1], ws[0]];
     let ambiguous = false;
     if (ws.length > 1) {
       const fnS = isFirstNameLike(sur);
@@ -666,7 +816,8 @@ function formMaskers(ctx: RedactCtx): FormMaskers {
         if (!cS && cO) [sur, other] = [other, sur];
         else if (!cS && !cO) {
           ambiguous = true;
-          if (titledSingles().has(other.toLowerCase()) && !titledSingles().has(sur.toLowerCase())) [sur, other] = [other, sur];
+          if (titledSingles().has(other.toLowerCase()) && !titledSingles().has(sur.toLowerCase()))
+            [sur, other] = [other, sur];
         }
       }
     }
@@ -687,7 +838,13 @@ function formMaskers(ctx: RedactCtx): FormMaskers {
   // osoby kluczowana nazwiskiem, żeby „Nazwisko: Kowalski" i „Pan Jan Kowalski" w prozie dały tę samą osobę.
   const maskCell = (field: FormField, val: string, label: string): string => {
     const single = val.trim().split(/[ \t]+/).length < 2;
-    if (field.kind !== 'name' || field.surnameAt || !ctx.pseudonyms || !/nazwisk/i.test(label) || (single && !/^nazwisk/i.test(label)))
+    if (
+      field.kind !== 'name' ||
+      field.surnameAt ||
+      !ctx.pseudonyms ||
+      !/nazwisk/i.test(label) ||
+      (single && !/^nazwisk/i.test(label))
+    )
       return maskFor(field, val);
     return maskFor({ ...field, surnameAt: /^nazwisko/i.test(label) ? 'first' : 'last' }, val);
   };
@@ -732,7 +889,8 @@ function maskSameLineValue(
   const list = field.nameList ? RE_NAME_LIST_PAIR.exec(colonVal.trim()) : null;
   if (list && isFirstNameLike(list[1]) && isFirstNameLike(list[3])) {
     const at = lines[i].lastIndexOf(list[0]);
-    lines[i] = `${lines[i].slice(0, at)}${ctx.M[field.type]}${list[2]}${ctx.M[field.type]}${lines[i].slice(at + list[0].length)}`;
+    lines[i] =
+      `${lines[i].slice(0, at)}${ctx.M[field.type]}${list[2]}${ctx.M[field.type]}${lines[i].slice(at + list[0].length)}`;
     ctx.bump(field.type);
     ctx.bump(field.type);
     return;
@@ -741,7 +899,14 @@ function maskSameLineValue(
   // Formularz spłaszczony do wiersza („Ulica: Krótka Nr domu: 7 Miejscowość: Mysiadło", „Imię: Jan
   // Nazwisko: Kowalski PESEL: …", „Imię ojca: Leon   Imię matki: Gertruda"): wartość każdego pola
   // kończy się przed etykietą następnego pola.
-  const flat = maskFlatFormFields(ctx, field, val, RE_FLAT_FORM_NUMBERED.test(lines[i]), masks.maskCell, label);
+  const flat = maskFlatFormFields(
+    ctx,
+    field,
+    val,
+    RE_FLAT_FORM_NUMBERED.test(lines[i]),
+    masks.maskCell,
+    label,
+  );
   if (flat !== null) {
     const at = lines[i].lastIndexOf(val);
     lines[i] = `${lines[i].slice(0, at)}${flat}${lines[i].slice(at + val.length)}`;
@@ -753,14 +918,16 @@ function maskSameLineValue(
   if (field.kind === 'date') return;
   // Pouczenie małą literą pod etykietą osoby („Imię i nazwisko: należy wpisać drukowanymi literami")
   // to treść formularza, nie wartość. Skarb Państwa pod etykietą nazwiska właściciela to osoba prawna.
-  if (field.kind === 'name' && (isInstructionValue(val) || RE_STATE_TREASURY_VALUE.test(val))) return;
+  if (field.kind === 'name' && (isInstructionValue(val) || RE_STATE_TREASURY_VALUE.test(val)))
+    return;
   if (!isValidFormValue(val, field.kind)) return;
   if (field.gated) {
     const g = gatedPersonValue(val, false, !!field.surnameOnly);
     if (!g) return;
     const at = lines[i].lastIndexOf(val);
     const mask = masks.maskFor(field, g.core);
-    lines[i] = `${lines[i].slice(0, at)}${g.lead}${mask}${g.tail}${lines[i].slice(at + val.length).replace(/^[^\S\r]+/, '')}`;
+    lines[i] =
+      `${lines[i].slice(0, at)}${g.lead}${mask}${g.tail}${lines[i].slice(at + val.length).replace(/^[^\S\r]+/, '')}`;
     ctx.bump(field.type);
     return;
   }
@@ -777,7 +944,13 @@ function maskSameLineValue(
   ctx.bump(field.type);
 }
 // Wartość w następnej niepustej linii („Nazwisko⏎WILCZYŃSKI"), z pominięciem podpowiedzi w nawiasach.
-function maskNextLineValue(ctx: RedactCtx, rows: FormRows, masks: FormMaskers, i: number, field: FormField): void {
+function maskNextLineValue(
+  ctx: RedactCtx,
+  rows: FormRows,
+  masks: FormMaskers,
+  i: number,
+  field: FormField,
+): void {
   const { lines, tabCell } = rows;
   let j = i + 1;
   while (j < lines.length && (lines[j].trim() === '' || /^\(.*\)$/.test(lines[j].trim()))) j++;
@@ -819,7 +992,9 @@ function maskFormLine(ctx: RedactCtx, rows: FormRows, masks: FormMaskers, i: num
   const { lines } = rows;
   // komórka „etykieta bez dwukropka⇥wartość" czytana jak „etykieta: wartość"
   const bareAt = rows.bareLabel.get(i);
-  const bare = bareAt ? `${lines[i].slice(0, bareAt).trim()}: ${lines[i].slice(bareAt).trimEnd()}` : stripFormPrefix(lines[i]);
+  const bare = bareAt
+    ? `${lines[i].slice(0, bareAt).trim()}: ${lines[i].slice(bareAt).trimEnd()}`
+    : stripFormPrefix(lines[i]);
   const label = formLabelOf(bare);
   const field = FORM_FIELDS.find((f) => f.re.test(label));
   if (!field && rows.tabCell.has(i) && ctx.on('IMIE')) {
@@ -876,7 +1051,10 @@ const RE_INLINE_CHANGE = new RegExp(
   String.raw`(?<!\p{L})([Zz][ \t]+[„"“])(${INLINE_VALUE})([”"][ \t]+na[ \t]+[„"“])(${INLINE_VALUE})(?=[”"])`,
   'gu',
 );
-const RE_INLINE_LABEL_ANY = new RegExp(String.raw`(?<!\p{L})(?:${INLINE_FIRST_LABEL}|${INLINE_SURNAME_LABEL})(?!\p{L})`, 'gu');
+const RE_INLINE_LABEL_ANY = new RegExp(
+  String.raw`(?<!\p{L})(?:${INLINE_FIRST_LABEL}|${INLINE_SURNAME_LABEL})(?!\p{L})`,
+  'gu',
+);
 // „nadanie imienia Zofia.”: imię bez dwukropka i cudzysłowu tylko ze słownika i przed interpunkcją.
 const RE_INLINE_FIRST_BARE = new RegExp(
   String.raw`(?<!\p{L})(${INLINE_FIRST_LABEL})([ \t]+)(\p{Lu}\p{Ll}+(?:[ \t]+\p{Lu}\p{Ll}+)?)(?=[ \t]*(?:[.,;)\n]|$))`,
@@ -898,9 +1076,17 @@ const RE_INLINE_PATRON_BEFORE =
 const isFirstLabel = (l: string): boolean => /^[Ii]mi/.test(l);
 function inlineValueOk(label: string, value: string): boolean {
   const ws = value.split(/[ \t,]+/).filter(Boolean);
-  if (isFirstLabel(label)) return ws.every((w) => isFirstNameLike(w) && personFieldValueOk(w, false));
+  if (isFirstLabel(label))
+    return ws.every((w) => isFirstNameLike(w) && personFieldValueOk(w, false));
   if (ws.length > 2) return false;
-  if (!ws.every((w) => !isInstitutionWord(w) && !FORM_LABEL_WORDS.has(w.toLowerCase()) && !FORM_NOT_PERSON_HEAD_FOLDED.has(foldAscii(w.toLowerCase()))))
+  if (
+    !ws.every(
+      (w) =>
+        !isInstitutionWord(w) &&
+        !FORM_LABEL_WORDS.has(w.toLowerCase()) &&
+        !FORM_NOT_PERSON_HEAD_FOLDED.has(foldAscii(w.toLowerCase())),
+    )
+  )
     return false;
   // lista („Kowalska, Kielce”) ma bramkę na pierwszym wyrazie, w wywołującym
   return value.includes(',') || personFieldValueOk(value, true);
@@ -911,7 +1097,11 @@ function inlineMask(ctx: RedactCtx, value: string): string {
   return ctx.personMask(ws[ws.length - 1]);
 }
 /** Ostatnia nazwa pola osoby w tym samym wierszu, najwyżej `span` znaków przed `offset`, i tekst od niej do `offset`. */
-function labelBefore(str: string, offset: number, span: number): { label: string; span: string } | null {
+function labelBefore(
+  str: string,
+  offset: number,
+  span: number,
+): { label: string; span: string } | null {
   const before = str.slice(Math.max(0, offset - span), offset);
   const line = before.slice(before.lastIndexOf('\n') + 1);
   let last: RegExpMatchArray | null = null;
@@ -944,49 +1134,83 @@ function clauseAfter(str: string, end: number): string {
   const cut = s.search(/[.,;:\n]/);
   return cut < 0 ? s : s.slice(0, cut);
 }
-const isPatronContext = (...parts: string[]): boolean => parts.some((p) => RE_INLINE_PATRON.test(p));
+const isPatronContext = (...parts: string[]): boolean =>
+  parts.some((p) => RE_INLINE_PATRON.test(p));
 // Etykieta mieszana: osoba albo podmiot („nazwisko lub nazwa”, „imię i nazwisko albo firma”). Pod nią
 // stoi często firma („Budimex”, „Orlen”), więc w prozie wartość zostaje jawna, jak w polu formularza.
 const RE_INLINE_MIXED_LABEL =
   /(?<!\p{L})(?:lub|albo|bądź|ewentualnie|nazw[aąeyię]|firm\p{L}*|podmiot\p{L}*|instytucj\p{L}*|organ\p{L}*|jednostk\p{L}*)(?!\p{L})/iu;
 export function passInlineFieldValues(ctx: RedactCtx): void {
   if (!ctx.on('IMIE') || !/[Ii]mi|[Nn]azwisk/.test(ctx.text)) return;
-  ctx.text = ctx.text.replace(RE_INLINE_CHANGE, (m, z: string, v1: string, na: string, v2: string, offset: number, str: string) => {
-    const lb = labelBefore(str, offset, 200);
-    if (!lb || RE_INLINE_MIXED_LABEL.test(lb.span) || !inlineValueOk(lb.label, v1) || !inlineValueOk(lb.label, v2)) return m;
-    if (isPatronContext(lb.span, clauseBefore(str, offset), clauseAfter(str, offset + m.length + 1))) return m;
-    return `${z}${inlineMask(ctx, v1)}${na}${inlineMask(ctx, v2)}`;
-  });
-  ctx.text = ctx.text.replace(RE_INLINE_QUOTED, (m, lb: string, gap: string, q: string, v: string, offset: number, str: string) => {
-    if (RE_INLINE_MIXED_LABEL.test(gap) || !inlineValueOk(lb, v)) return m;
-    if (isPatronContext(gap, clauseBefore(str, offset), clauseAfter(str, offset + m.length + 1))) return m;
-    return `${lb}${gap}${q}${inlineMask(ctx, v)}`;
-  });
-  ctx.text = ctx.text.replace(RE_INLINE_COLON, (m, lb: string, gap: string, v: string, offset: number, str: string) => {
-    // Na początku wiersza to pole formularza, które passFormFields już ocenił. Okno wstecz jest
-    // ograniczone: przedrostek dłuższy niż numer pola („12.”, „D.2”, „1.4.”) to już środek wiersza,
-    // a skan do początku wiersza przy każdym trafieniu byłby kwadratowy na długim wierszu bez złamań.
-    const back = str.slice(Math.max(0, offset - 16), offset);
-    const nl = back.lastIndexOf('\n');
-    if ((nl >= 0 || offset <= 16) && stripFormPrefix(back.slice(nl + 1)) === '') return m;
-    if (RE_INLINE_MIXED_LABEL.test(gap) || !inlineValueOk(lb, v)) return m;
-    if (isPatronContext(gap, clauseBefore(str, offset), clauseAfter(str, offset + m.length))) return m;
-    const list = /^(\p{Lu}[\p{L}'’-]*)([ \t]*,[ \t]*)(\p{Lu}[\p{L}'’-]*)$/u.exec(v);
-    if (list) {
-      // pod nazwiskiem lista to nazwisko i wartość kolejnego pola („nazwisko: Kowalska, Kielce”)
-      if (!isFirstLabel(lb)) return inlineValueOk(lb, list[1]) ? `${lb}${gap}${inlineMask(ctx, list[1])}${list[2]}${list[3]}` : m;
-      return `${lb}${gap}${inlineMask(ctx, list[1])}${list[2]}${inlineMask(ctx, list[3])}`;
-    }
-    return `${lb}${gap}${inlineMask(ctx, v)}`;
-  });
-  ctx.text = ctx.text.replace(RE_INLINE_FIRST_BARE, (m, lb: string, sp: string, v: string, offset: number, str: string) => {
-    if (!inlineValueOk(lb, v) || !v.split(/[ \t]+/).every((w) => POLISH_FIRST_NAMES.has(w.toLowerCase()))) return m;
-    const before = str.slice(Math.max(0, offset - 60), offset);
-    const sentence = before.slice(Math.max(before.lastIndexOf('.'), before.lastIndexOf('\n')) + 1);
-    if (!RE_INLINE_BARE_TRIGGER.test(sentence) || RE_INLINE_PATRON_BEFORE.test(sentence)) return m;
-    if (isPatronContext(clauseAfter(str, offset + m.length))) return m;
-    return `${lb}${sp}${inlineMask(ctx, v)}`;
-  });
+  ctx.text = ctx.text.replace(
+    RE_INLINE_CHANGE,
+    (m, z: string, v1: string, na: string, v2: string, offset: number, str: string) => {
+      const lb = labelBefore(str, offset, 200);
+      if (
+        !lb ||
+        RE_INLINE_MIXED_LABEL.test(lb.span) ||
+        !inlineValueOk(lb.label, v1) ||
+        !inlineValueOk(lb.label, v2)
+      )
+        return m;
+      if (
+        isPatronContext(lb.span, clauseBefore(str, offset), clauseAfter(str, offset + m.length + 1))
+      )
+        return m;
+      return `${z}${inlineMask(ctx, v1)}${na}${inlineMask(ctx, v2)}`;
+    },
+  );
+  ctx.text = ctx.text.replace(
+    RE_INLINE_QUOTED,
+    (m, lb: string, gap: string, q: string, v: string, offset: number, str: string) => {
+      if (RE_INLINE_MIXED_LABEL.test(gap) || !inlineValueOk(lb, v)) return m;
+      if (isPatronContext(gap, clauseBefore(str, offset), clauseAfter(str, offset + m.length + 1)))
+        return m;
+      return `${lb}${gap}${q}${inlineMask(ctx, v)}`;
+    },
+  );
+  ctx.text = ctx.text.replace(
+    RE_INLINE_COLON,
+    (m, lb: string, gap: string, v: string, offset: number, str: string) => {
+      // Na początku wiersza to pole formularza, które passFormFields już ocenił. Okno wstecz jest
+      // ograniczone: przedrostek dłuższy niż numer pola („12.”, „D.2”, „1.4.”) to już środek wiersza,
+      // a skan do początku wiersza przy każdym trafieniu byłby kwadratowy na długim wierszu bez złamań.
+      const back = str.slice(Math.max(0, offset - 16), offset);
+      const nl = back.lastIndexOf('\n');
+      if ((nl >= 0 || offset <= 16) && stripFormPrefix(back.slice(nl + 1)) === '') return m;
+      if (RE_INLINE_MIXED_LABEL.test(gap) || !inlineValueOk(lb, v)) return m;
+      if (isPatronContext(gap, clauseBefore(str, offset), clauseAfter(str, offset + m.length)))
+        return m;
+      const list = /^(\p{Lu}[\p{L}'’-]*)([ \t]*,[ \t]*)(\p{Lu}[\p{L}'’-]*)$/u.exec(v);
+      if (list) {
+        // pod nazwiskiem lista to nazwisko i wartość kolejnego pola („nazwisko: Kowalska, Kielce”)
+        if (!isFirstLabel(lb))
+          return inlineValueOk(lb, list[1])
+            ? `${lb}${gap}${inlineMask(ctx, list[1])}${list[2]}${list[3]}`
+            : m;
+        return `${lb}${gap}${inlineMask(ctx, list[1])}${list[2]}${inlineMask(ctx, list[3])}`;
+      }
+      return `${lb}${gap}${inlineMask(ctx, v)}`;
+    },
+  );
+  ctx.text = ctx.text.replace(
+    RE_INLINE_FIRST_BARE,
+    (m, lb: string, sp: string, v: string, offset: number, str: string) => {
+      if (
+        !inlineValueOk(lb, v) ||
+        !v.split(/[ \t]+/).every((w) => POLISH_FIRST_NAMES.has(w.toLowerCase()))
+      )
+        return m;
+      const before = str.slice(Math.max(0, offset - 60), offset);
+      const sentence = before.slice(
+        Math.max(before.lastIndexOf('.'), before.lastIndexOf('\n')) + 1,
+      );
+      if (!RE_INLINE_BARE_TRIGGER.test(sentence) || RE_INLINE_PATRON_BEFORE.test(sentence))
+        return m;
+      if (isPatronContext(clauseAfter(str, offset + m.length))) return m;
+      return `${lb}${sp}${inlineMask(ctx, v)}`;
+    },
+  );
 }
 
 // Spłaszczony wiersz druku bez dwukropków, wypełniony wersalikami („Imię (imiona) ZENON TADEUSZ Nazwisko
@@ -1001,7 +1225,8 @@ const RE_FLAT_PRINT_NAME = new RegExp(
   'gu',
 );
 // Nazwa pola druku na miejscu wartości („Nazwisko PESEL Data urodzenia”, „Nazwisko NIP REGON”): nagłówek tabeli.
-const RE_FLAT_LABEL_WORD = /^(?:PESEL|NIP|REGON|KRS|IMIĘ|IMIONA|NAZWISKO|ADRES|DATA|MIEJSCE|PŁEĆ|OBYWATELSTWO|SERIA|NUMER|NR|LP)$/u;
+const RE_FLAT_LABEL_WORD =
+  /^(?:PESEL|NIP|REGON|KRS|IMIĘ|IMIONA|NAZWISKO|ADRES|DATA|MIEJSCE|PŁEĆ|OBYWATELSTWO|SERIA|NUMER|NR|LP)$/u;
 /** Imiona i nazwisko w spłaszczonym wierszu druku bez dwukropków (wartości wersalikami). */
 export function passFlatPrintNames(ctx: RedactCtx): void {
   if (!ctx.on('IMIE') || !/Nazwisko|Imi/u.test(ctx.text)) return;
@@ -1018,27 +1243,43 @@ export function passFlatPrintNames(ctx: RedactCtx): void {
       const words = m[3].split(/[ \t]+/);
       const isSurname = label.startsWith('Nazwisko');
       const atEnd = m[4] !== undefined;
-      const fieldWord = words.some((w) => RE_FLAT_LABEL_WORD.test(w) || LEGAL_ENTITY_WORDS.has(w.toLowerCase()));
+      const fieldWord = words.some(
+        (w) => RE_FLAT_LABEL_WORD.test(w) || LEGAL_ENTITY_WORDS.has(w.toLowerCase()),
+      );
       const given = !isSurname && !fieldWord && words.every((w) => isFirstNameLike(w));
-      const shapedSurname = isSurname && !fieldWord && words.length <= 2 && words.every((w) => w.split('-').every((p) => isConfirmedSurname(p)));
+      const shapedSurname =
+        isSurname &&
+        !fieldWord &&
+        words.length <= 2 &&
+        words.every((w) => w.split('-').every((p) => isConfirmedSurname(p)));
       return { m, label, words, isSurname, atEnd, fieldWord, given, shapedSurname };
     });
-    const ownGiven = found.some((f) => f.given && /^Imi(?:ę|ona)(?![ \t]+(?:ojca|matki))/u.test(f.label));
-    const valid = found.filter((f) => (f.isSurname ? !f.fieldWord && (f.shapedSurname || ownGiven) : f.given));
+    const ownGiven = found.some(
+      (f) => f.given && /^Imi(?:ę|ona)(?![ \t]+(?:ojca|matki))/u.test(f.label),
+    );
+    const valid = found.filter((f) =>
+      f.isSurname ? !f.fieldWord && (f.shapedSurname || ownGiven) : f.given,
+    );
     // wartość na końcu wiersza tylko obok innego pola osoby przed kolejną etykietą („Imię ZENON” sam zostaje)
     const anchored = valid.some((f) => !f.atEnd);
     const accepted = new Set(valid.filter((f) => !f.atEnd || anchored).map((f) => f.m.index));
     if (!accepted.size) continue;
     // pseudonim osoby z wiersza bierze się z nazwiska, także dla jej imion
-    const sur = found.find((f) => f.isSurname && accepted.has(f.m.index) && !/rodowe|panieńskie/u.test(f.label))?.words.at(-1);
-    lines[i] = line.replace(RE_FLAT_PRINT_NAME, (m, label: string, sep: string, value: string, _end: string | undefined, offset: number) => {
-      if (!accepted.has(offset)) return m;
-      const words = value.split(/[ \t]+/);
-      ctx.bump('IMIE');
-      changed = true;
-      const own = /^Imi(?:ę|ona)(?![ \t]+(?:ojca|matki))/u.test(label) || label.startsWith('Nazwisko');
-      return `${label}${sep}${ctx.personMask(own && sur ? sur : words[words.length - 1])}`;
-    });
+    const sur = found
+      .find((f) => f.isSurname && accepted.has(f.m.index) && !/rodowe|panieńskie/u.test(f.label))
+      ?.words.at(-1);
+    lines[i] = line.replace(
+      RE_FLAT_PRINT_NAME,
+      (m, label: string, sep: string, value: string, _end: string | undefined, offset: number) => {
+        if (!accepted.has(offset)) return m;
+        const words = value.split(/[ \t]+/);
+        ctx.bump('IMIE');
+        changed = true;
+        const own =
+          /^Imi(?:ę|ona)(?![ \t]+(?:ojca|matki))/u.test(label) || label.startsWith('Nazwisko');
+        return `${label}${sep}${ctx.personMask(own && sur ? sur : words[words.length - 1])}`;
+      },
+    );
   }
   if (changed) ctx.text = lines.join('\n');
 }

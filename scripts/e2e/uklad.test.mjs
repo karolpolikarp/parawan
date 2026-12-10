@@ -53,7 +53,10 @@ for (const { okno, width, height } of LAPTOPY) {
           if (query) await app.demoReady();
           const m = await measure(app.page);
           assert.ok(m.top >= 0, 'brak #input');
-          assert.ok(m.top <= 0.4 * m.vh, `#input zaczyna się na ${m.top} px, a 40% okna to ${0.4 * m.vh} px`);
+          assert.ok(
+            m.top <= 0.4 * m.vh,
+            `#input zaczyna się na ${m.top} px, a 40% okna to ${0.4 * m.vh} px`,
+          );
           const visible = Math.min(m.top + m.height, m.vh) - m.top;
           assert.ok(visible >= 220, `na pierwszym ekranie widać ${visible} px pola (potrzeba 220)`);
         },
@@ -76,7 +79,10 @@ for (const { okno, width, height } of LAPTOPY) {
         const old = await app.page.locator('#ver-link.is-old').count();
         assert.equal(old, 1, 'brak ostrzeżenia o starym pliku');
         const m = await measure(app.page);
-        assert.ok(m.top <= 0.4 * m.vh, `#input zaczyna się na ${m.top} px, a 40% okna to ${0.4 * m.vh} px`);
+        assert.ok(
+          m.top <= 0.4 * m.vh,
+          `#input zaczyna się na ${m.top} px, a 40% okna to ${0.4 * m.vh} px`,
+        );
         assert.ok(m.header <= 140, `nagłówek ma ${m.header} px`);
       },
       { viewport: { width, height }, clockTime: STARY_PLIK },
@@ -92,7 +98,10 @@ test('powiększenie 125% przy 1366×768 (okno 1093×520): pole zaczyna się na p
     async (app) => {
       const m = await measure(app.page);
       // co najmniej trzy wiersze pola nad dolną krawędzią okna
-      assert.ok(m.top >= 0 && m.top + 80 <= m.vh, `#input zaczyna się na ${m.top} px przy oknie ${m.vh} px`);
+      assert.ok(
+        m.top >= 0 && m.top + 80 <= m.vh,
+        `#input zaczyna się na ${m.top} px przy oknie ${m.vh} px`,
+      );
     },
     { viewport: { width: 1093, height: 520 } },
   );
@@ -117,7 +126,10 @@ test('autofokus w polu tekstu bez przewijania strony (mysz)', async (t) => {
     t,
     '',
     async (app) => {
-      const state = await app.page.evaluate(() => ({ active: document.activeElement?.id, y: scrollY }));
+      const state = await app.page.evaluate(() => ({
+        active: document.activeElement?.id,
+        y: scrollY,
+      }));
       assert.equal(state.active, 'input');
       assert.equal(state.y, 0);
     },
@@ -158,11 +170,22 @@ test('„Jak to działa” pod narzędziem, przed stopką, i skrót do edytora n
           (s) => document.querySelector(s)?.getBoundingClientRect().top ?? -1,
         ),
       );
-      assert.ok(tops.every((v, i) => v >= 0 && (i === 0 || v > tops[i - 1])), `kolejność na ekranie: ${tops}`);
+      assert.ok(
+        tops.every((v, i) => v >= 0 && (i === 0 || v > tops[i - 1])),
+        `kolejność na ekranie: ${tops}`,
+      );
       await page.getByRole('heading', { level: 2, name: 'Jak to działa' }).waitFor();
-      assert.equal(await page.locator('.skip-editor').isVisible(), false, 'skrót widoczny na szerokim ekranie');
+      assert.equal(
+        await page.locator('.skip-editor').isVisible(),
+        false,
+        'skrót widoczny na szerokim ekranie',
+      );
       await page.setViewportSize({ width: 390, height: 844 });
-      assert.equal(await page.locator('.skip-editor').isVisible(), true, 'brak skrótu na telefonie');
+      assert.equal(
+        await page.locator('.skip-editor').isVisible(),
+        true,
+        'brak skrótu na telefonie',
+      );
     },
     { viewport: { width: 1366, height: 650 } },
   );

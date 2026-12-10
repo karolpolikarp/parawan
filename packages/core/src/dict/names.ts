@@ -87,7 +87,9 @@ export const POLISH_FIRST_NAMES = new Set<string>(
 );
 /** Dopełniacz imienia: męskiego („Jacka", „Pawła") albo żeńskiego („Anny", „Marii", „Haliny"). */
 export function isFirstNameGenitive(w: string): boolean {
-  return isMaleFirstNameGenitive(w) || (/[iy]$/.test(w) && POLISH_FIRST_NAMES.has(`${w.slice(0, -1)}a`));
+  return (
+    isMaleFirstNameGenitive(w) || (/[iy]$/.test(w) && POLISH_FIRST_NAMES.has(`${w.slice(0, -1)}a`))
+  );
 }
 /** Dopełniacz męskiego imienia („Jacka", „Marka", „Pawła", „Jana"): forma patrona, choć „Jacka" ma
  *  końcówkę żeńskiego nazwiska na -cka. Ruchome „e" jak w słowniku nazwisk (Jacek → Jacka). */
@@ -123,7 +125,9 @@ const NAME_INFLECTIONS = ['a', 'i', 'y', 'ie', 'ę', 'ą', 'o', 'u', 'e', 'em', 
 // „-ś” (Jasia) i oboczności żeńskie (Agacie, Monice, Jadwidze, Barbarze, Jagodzie).
 // Formy będące też słowem pospolitym („marka”, „ani”) są imieniem tylko tuż przed potwierdzonym
 // nazwiskiem (patrz finalizePersons). „Franek” i „Walek” bez ruchomego „e”, bo „franka” i „walka”.
-export const COLLIDING_NAME_FORMS = new Set<string>('marka ani arka witka antonim dance'.split(' '));
+export const COLLIDING_NAME_FORMS = new Set<string>(
+  'marka ani arka witka antonim dance'.split(' '),
+);
 export const EXTRA_NAME_FORMS = ((): Set<string> => {
   const out = new Set<string>();
   const add = (...fs: string[]) => {
@@ -199,7 +203,9 @@ export function isFirstNameLike(word: string): boolean {
   if (POLISH_FIRST_NAMES.has(w) || EXTRA_NAME_FORMS.has(w)) return true;
   if (hasInflectedStem(w, NAME_INFLECTIONS, FIRST_NAME_STEMS)) return true;
   if (!/^[a-z]{3,}$/.test(w) || FOLD_FORM_STOP.has(w)) return false;
-  return FOLDED_FIRST_NAMES.has(w) || hasInflectedStem(w, FOLDED_INFLECTIONS, FOLDED_FIRST_NAME_STEMS);
+  return (
+    FOLDED_FIRST_NAMES.has(w) || hasInflectedStem(w, FOLDED_INFLECTIONS, FOLDED_FIRST_NAME_STEMS)
+  );
 }
 /**
  * Przypadki, w których może stać forma imienia: mianownik ze słownika, dopełniacz („Jana”, „Anny”,
@@ -223,7 +229,9 @@ export function givenNameCases(w: string): Set<string> {
 }
 // Imiona będące też rzeczownikiem albo nazwą rośliny („róża”, „kalina”, „maja”): pisane małą literą
 // bez nazwiska nie przesądzają o osobie.
-export const NOUN_LIKE_FIRST_NAMES = new Set<string>('róża kalina jagoda nadzieja wiktoria pola wiola maja'.split(' '));
+export const NOUN_LIKE_FIRST_NAMES = new Set<string>(
+  'róża kalina jagoda nadzieja wiktoria pola wiola maja'.split(' '),
+);
 
 /**
  * Zdrobnienia imion (mianownik, małe litery): pełne imię → zdrobnienia. Służą tylko do rozlania osoby
@@ -289,7 +297,8 @@ let diminutiveSet: Set<string> | null = null;
 export function isDiminutiveName(w: string): boolean {
   if (!diminutiveSet) {
     diminutiveSet = new Set(DIMINUTIVE_NAME_LIST.split(/\s+/));
-    for (const dims of Object.values(FIRST_NAME_DIMINUTIVES)) for (const d of dims) diminutiveSet.add(d);
+    for (const dims of Object.values(FIRST_NAME_DIMINUTIVES))
+      for (const d of dims) diminutiveSet.add(d);
     // imię z własnymi zdrobnieniami („magda” → „madzia”) liczy się jako pełne
     for (const full of Object.keys(FIRST_NAME_DIMINUTIVES)) diminutiveSet.delete(full);
   }
@@ -317,7 +326,8 @@ export function firstNameVocative(n: string): string {
   }
   if (/[iyoeuó]$/.test(n)) return n;
   let s = n;
-  if (n.endsWith('ek') && n.length >= 4) s = `${n.slice(0, -2).replace(/(si|zi|ci|ni)$/, (x) => VOC_SOFT[x])}k`;
+  if (n.endsWith('ek') && n.length >= 4)
+    s = `${n.slice(0, -2).replace(/(si|zi|ci|ni)$/, (x) => VOC_SOFT[x])}k`;
   else if (n.endsWith('eł')) return `${n.slice(0, -2)}le`;
   else if (n.endsWith('ł')) return `${n.slice(0, -1)}le`;
   else if (n.endsWith('ś')) return `${n.slice(0, -1)}siu`;
@@ -389,7 +399,8 @@ export function firstNameOfVocative(word: string): string | null {
  */
 export function firstNameOfBareVocative(word: string): string | null {
   const l = word.toLowerCase();
-  if (FOREIGN_NOMINATIVE_FORMS.has(l) || FOREIGN_GIVEN_NAMES.has(l) || WESTERN_GIVEN_NAMES.has(l)) return null;
+  if (FOREIGN_NOMINATIVE_FORMS.has(l) || FOREIGN_GIVEN_NAMES.has(l) || WESTERN_GIVEN_NAMES.has(l))
+    return null;
   return firstNameOfVocative(l);
 }
 /** Czy wołacz ma kształt miejscownika (męski: „Pawle”, „Henryku”, „Janie”, „Stasiu”)? */

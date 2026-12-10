@@ -68,7 +68,12 @@ function cross(a: Set<string>, b: Set<string>): Set<string> | null {
 function union(a: Set<string> | null, b: Set<string> | null): Set<string> | null {
   return a && b ? new Set([...a, ...b]) : null;
 }
-const cand = (set: Set<string>, n: number, cls: Alpha): Cand => ({ set, n, cls, score: score(set) });
+const cand = (set: Set<string>, n: number, cls: Alpha): Cand => ({
+  set,
+  n,
+  cls,
+  score: score(set),
+});
 
 /** Ocena napisów jako filtra: najkrótszy napis decyduje, mniej wariantów lepiej; pusty napis nic nie daje. */
 function score(set: Set<string> | null): number {
@@ -188,7 +193,8 @@ function parse(src: string): Node {
           unknown = true;
           continue;
         }
-        for (let k = 0; k <= n; k++) chars.push(String.fromCharCode((a as string).charCodeAt(0) + k));
+        for (let k = 0; k <= n; k++)
+          chars.push(String.fromCharCode((a as string).charCodeAt(0) + k));
       } else if (a === null) unknown = true;
       else chars.push(a);
     }
@@ -395,7 +401,9 @@ export function analyzeFresh(re: RegExp): LiteralFacts | null {
   // Źródła alfabetu posortowane: kolejność bitów w ATOMS zależy od tego, co proces analizował
   // wcześniej, a tablica z buildu ma wychodzić tak samo przy każdym przebiegu generatora.
   // Alfabet testuje jeden znak (^(?:a|b)$), więc kolejność alternatyw nie zmienia dopasowania.
-  return c ? { set: [...c.set], n: c.n, cls: c.cls === null ? null : atomSources(c.cls).sort() } : null;
+  return c
+    ? { set: [...c.set], n: c.n, cls: c.cls === null ? null : atomSources(c.cls).sort() }
+    : null;
 }
 
 /**
@@ -418,7 +426,9 @@ export function literalTableKey(re: RegExp): string {
 /** Wyrażenia, których nie było w tablicy z buildu (liczone od nowa); tablicę odświeża gen:literals. */
 const tableMisses = new Set<string>();
 /** Klucze i źródła wyrażeń, które ominęły tablicę z buildu od startu procesu. */
-export function literalTableMisses(): ReadonlyArray<readonly [key: string, source: string, flags: string]> {
+export function literalTableMisses(): ReadonlyArray<
+  readonly [key: string, source: string, flags: string]
+> {
   return [...tableMisses].map((j) => JSON.parse(j) as [string, string, string]);
 }
 /** Wszystkie wyrażenia, o które pytano analizę od startu procesu (dla generatora tablicy). */
@@ -482,7 +492,10 @@ function finderOf(re: RegExp): Finder | null {
         set: c.set,
         lit: new RegExp(c.set.map(escapeRe).join('|'), 'gi'),
         n: c.n,
-        cls: c.cls === null ? null : new RegExp(`^(?:${c.cls.join('|') || '(?!)'})$`, re.ignoreCase ? 'i' : ''),
+        cls:
+          c.cls === null
+            ? null
+            : new RegExp(`^(?:${c.cls.join('|') || '(?!)'})$`, re.ignoreCase ? 'i' : ''),
         sticky: new RegExp(re.source, `${base}y`),
         global: new RegExp(re.source, `${base}g`),
         shortest: Math.min(...c.set.map((x) => x.length)),
@@ -549,7 +562,8 @@ export class LiteralIndex {
     // wyrażenia najdłuższego napisu: właściciele każdego jego przedrostka, który też jest napisem
     all.forEach((l, k) => {
       for (let n = 1; n <= l.length; n++) {
-        for (const id of owners.get(l.slice(0, n)) ?? []) this.bits[k * this.words + (id >> 5)] |= 1 << (id & 31);
+        for (const id of owners.get(l.slice(0, n)) ?? [])
+          this.bits[k * this.words + (id >> 5)] |= 1 << (id & 31);
       }
     });
     this.maxLit = all.length ? all[0].length : 1;
@@ -586,7 +600,10 @@ export class LiteralIndex {
   // aż do końca tekstu.
   private scan(text: string, from: number, to: number, pos: number[], lid: number[]): void {
     const re = this.comb;
-    const part = from === 0 && to >= text.length ? text : text.slice(from, Math.min(text.length, to + this.maxLit - 1));
+    const part =
+      from === 0 && to >= text.length
+        ? text
+        : text.slice(from, Math.min(text.length, to + this.maxLit - 1));
     const end = to - from;
     re.lastIndex = 0;
     for (let m = re.exec(part); m && m.index < end; m = re.exec(part)) {
@@ -612,7 +629,8 @@ export class LiteralIndex {
       if (pos[mid] < p) lo = mid + 1;
       else hi = mid;
     }
-    for (let i = lo; i < pos.length; i++) if (this.bits[this.lid[i] * this.words + w] & bit) return pos[i];
+    for (let i = lo; i < pos.length; i++)
+      if (this.bits[this.lid[i] * this.words + w] & bit) return pos[i];
     return -1;
   }
 
@@ -727,7 +745,9 @@ export class NearMatcher {
     const f = finderOf(re);
     this.f = f && re.global && !re.unicode && f.shortest >= NEAR_MIN_LITERAL ? f : null;
     this.windowed = this.f !== null;
-    this.global = this.f ? this.f.global : new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
+    this.global = this.f
+      ? this.f.global
+      : new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
     this.idx = this.f && index?.covers(re) ? index : undefined;
     this.idx?.sync(text);
     this.budget = (text.length >> 6) + 64;
@@ -780,9 +800,16 @@ export class NearMatcher {
   }
 }
 
-export function replaceNear(text: string, re: RegExp, fn: Replacer, index?: LiteralIndex, onEdits?: EditListener): string {
+export function replaceNear(
+  text: string,
+  re: RegExp,
+  fn: Replacer,
+  index?: LiteralIndex,
+  onEdits?: EditListener,
+): string {
   const f = finderOf(re);
-  if (!f || !re.global || re.unicode || f.shortest < NEAR_MIN_LITERAL) return replaceTracked(text, re, fn, index, onEdits);
+  if (!f || !re.global || re.unicode || f.shortest < NEAR_MIN_LITERAL)
+    return replaceTracked(text, re, fn, index, onEdits);
   const matcher = new NearMatcher(text, re, index);
   const idx = index?.covers(re) ? index : undefined;
   let out = '';
@@ -811,13 +838,21 @@ export function replaceNear(text: string, re: RegExp, fn: Replacer, index?: Lite
  * Zwykłe text.replace(re, fn) dla wyrażenia z flagą g, które przy okazji przesuwa indeks napisów
  * (gdy opisywał ten tekst) zamiast przeszukiwać go od nowa przy następnym użyciu.
  */
-export function replaceTracked(text: string, re: RegExp, fn: Replacer, index?: LiteralIndex, onEdits?: EditListener): string {
+export function replaceTracked(
+  text: string,
+  re: RegExp,
+  fn: Replacer,
+  index?: LiteralIndex,
+  onEdits?: EditListener,
+): string {
   const idx = index?.isFor(text) ? index : undefined;
   if ((!idx && !onEdits) || !re.global) return text.replace(re, fn as AnyReplacer);
   const edits: Edit[] = [];
   const result = text.replace(re, (...args: unknown[]) => {
     const r = String((fn as AnyReplacer)(...args));
-    const at = (typeof args[args.length - 1] === 'object' ? args[args.length - 3] : args[args.length - 2]) as number;
+    const at = (
+      typeof args[args.length - 1] === 'object' ? args[args.length - 3] : args[args.length - 2]
+    ) as number;
     if (r !== args[0]) edits.push([at, (args[0] as string).length, r.length]);
     return r;
   });

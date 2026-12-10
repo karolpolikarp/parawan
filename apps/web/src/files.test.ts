@@ -55,7 +55,14 @@ test('fileExt: małe litery, ostatnia kropka, brak rozszerzenia', () => {
 
 test('pliki tekstowe (TXT, CSV, XML, JSON, UTF-16) przechodzą', () => {
   const utf8 = new TextEncoder().encode('<?xml version="1.0"?><a>Jan Kowalski</a>');
-  for (const name of ['pismo.txt', 'lista.csv', 'dane.xml', 'dane.json', 'list.eml', 'bez-rozszerzenia']) {
+  for (const name of [
+    'pismo.txt',
+    'lista.csv',
+    'dane.xml',
+    'dane.json',
+    'list.eml',
+    'bez-rozszerzenia',
+  ]) {
     expect(unsupportedFormat(name, utf8)).toBeNull();
   }
   expect(unsupportedFormat('lista.csv', toCp1250(PISMO))).toBeNull();

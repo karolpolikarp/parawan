@@ -17,13 +17,19 @@ export const RE_SPOUSES = new RegExp(
   'g',
 );
 // Współdzielony przez kilka przebiegów; bezpieczne, bo .replace zeruje lastIndex.
-export const RE_PAIR = new RegExp(`(?<![${NM_BOUND}-])(${CAP_WORD})[ \\t]+(${CAP_WORD})(?![${NM_BOUND}])`, 'g');
+export const RE_PAIR = new RegExp(
+  `(?<![${NM_BOUND}-])(${CAP_WORD})[ \\t]+(${CAP_WORD})(?![${NM_BOUND}])`,
+  'g',
+);
 // Prawy kontekst pary tylko przez spacje: tabulator zaczyna następną komórkę.
 export const RE_NEXT_CAP_WORD_SP = new RegExp(`^ +(${CAP_WORD})`);
 // Słownikowy rdzeń z ogonem obcych liter („Kovalčuk”, transliteracja ISO 9) to jeden wyraz i maska
 // obejmuje całość. Ogon tylko od spółgłoski z haczykiem: samogłoska z akcentem po polskim rdzeniu
 // to zwykle obcy wyraz („Politécnica”), który zostaje bez maski.
-export const RE_SOLO_DICT = new RegExp(`(?<![${NM_BOUND}-])[${PL_UP}][${PL_LO}]+(?:[${NM_LO_EXTRA}][${NM_LO}]*)?(?![${NM_BOUND}-])`, 'g');
+export const RE_SOLO_DICT = new RegExp(
+  `(?<![${NM_BOUND}-])[${PL_UP}][${PL_LO}]+(?:[${NM_LO_EXTRA}][${NM_LO}]*)?(?![${NM_BOUND}-])`,
+  'g',
+);
 export const RE_FOREIGN_TAIL_START = new RegExp(`[${NM_LO_EXTRA}]`);
 export const RE_SLAVIC_TAIL_START = /^[čšžřňťďľ]/;
 export const RE_SOLO_MORPH = new RegExp(`(?<![${NM_BOUND}-])${CAP_WORD}(?![${NM_BOUND}])`, 'g');

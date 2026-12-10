@@ -11,7 +11,8 @@ const RE_STARTS = /\n|[.!?][ \t]+(?=[A-ZĄĆĘŁŃÓŚŹŻ[])/g;
 export function sentenceStartsOf(text: string): number[] {
   const starts = [0];
   RE_STARTS.lastIndex = 0;
-  for (let m = RE_STARTS.exec(text); m; m = RE_STARTS.exec(text)) starts.push(m.index + m[0].length);
+  for (let m = RE_STARTS.exec(text); m; m = RE_STARTS.exec(text))
+    starts.push(m.index + m[0].length);
   return starts;
 }
 
@@ -38,7 +39,11 @@ function isStart(text: string, s: number): boolean {
  * nim, więc zmienić się mogą tylko początki od początku zmiany do pierwszego znaku po odstępach za
  * nią; te pozycje są liczone od nowa, pozostałe przesuwają się o różnicę długości.
  */
-export function updateSentenceStarts(old: readonly number[], text: string, edits: readonly Edit[]): number[] {
+export function updateSentenceStarts(
+  old: readonly number[],
+  text: string,
+  edits: readonly Edit[],
+): number[] {
   const out: number[] = [];
   let i = 0;
   let delta = 0;
@@ -55,7 +60,8 @@ export function updateSentenceStarts(old: readonly number[], text: string, edits
     const a = at + delta;
     let b = a + newLen;
     while (b < text.length && isGap(text[b])) b++;
-    for (let s = Math.max(a, dirtyEnd + 1); s <= b && s <= text.length; s++) if (isStart(text, s)) out.push(s);
+    for (let s = Math.max(a, dirtyEnd + 1); s <= b && s <= text.length; s++)
+      if (isStart(text, s)) out.push(s);
     delta += newLen - oldLen;
     while (i < old.length && old[i] < nextAt && old[i] + delta <= b) i++;
     if (b > dirtyEnd) dirtyEnd = b;

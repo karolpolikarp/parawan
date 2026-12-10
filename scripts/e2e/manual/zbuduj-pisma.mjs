@@ -51,8 +51,23 @@ writeFileSync(
 
 // RTF (KRI dopuszcza go obok DOCX i ODT): polskie litery jako \'xx w stronie kodowej cp1250,
 // tak zapisuje je WordPad.
-const cp = { ą: 'b9', ę: 'ea', ł: 'b3', ó: 'f3', ż: 'bf', ś: '9c', ć: 'e6', ń: 'f1', ź: '9f', Ł: 'a3', Ś: '8c', Ż: 'af' };
-const rtfBody = paras.map((p) => `${p.replace(/[ąęłóżśćńźŁŚŻ]/g, (c) => `\\'${cp[c]}`)}\\par`).join('\n');
+const cp = {
+  ą: 'b9',
+  ę: 'ea',
+  ł: 'b3',
+  ó: 'f3',
+  ż: 'bf',
+  ś: '9c',
+  ć: 'e6',
+  ń: 'f1',
+  ź: '9f',
+  Ł: 'a3',
+  Ś: '8c',
+  Ż: 'af',
+};
+const rtfBody = paras
+  .map((p) => `${p.replace(/[ąęłóżśćńźŁŚŻ]/g, (c) => `\\'${cp[c]}`)}\\par`)
+  .join('\n');
 writeFileSync(
   path.join(out, 'pismo.rtf'),
   `{\\rtf1\\ansi\\ansicpg1250\\deff0{\\fonttbl{\\f0\\fswiss\\fcharset238 Arial;}}\\f0\\fs24\n${rtfBody}\n}\n`,

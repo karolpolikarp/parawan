@@ -6,11 +6,14 @@ import { MONTHS_GEN } from '../charset.js';
 // z wielkiej litery bywa imieniem („ul. Polna 5 Maja Wróbel"), więc jest miesiącem tylko wtedy,
 // gdy nie stoi za nim wyraz z wielkiej litery („3 Maja o godz. 12"), stąd osobny RE_MAY_AHEAD.
 const RE_MONTH_GEN_AHEAD = new RegExp(
-  String.raw`^[ \t]+(?:${MONTHS_GEN.split('|').filter((m) => m !== 'maja').join('|')})(?!\p{L})`,
+  String.raw`^[ \t]+(?:${MONTHS_GEN.split('|')
+    .filter((m) => m !== 'maja')
+    .join('|')})(?!\p{L})`,
   'iu',
 );
 const RE_MAY_AHEAD = /^[ \t]+(?:maja(?!\p{L})|(?:Maja|MAJA)(?!\p{L})(?![ \t]+\p{Lu}))/u;
-export const monthAhead = (rest: string): boolean => RE_MONTH_GEN_AHEAD.test(rest) || RE_MAY_AHEAD.test(rest);
+export const monthAhead = (rest: string): boolean =>
+  RE_MONTH_GEN_AHEAD.test(rest) || RE_MAY_AHEAD.test(rest);
 // Liczebnik z rzeczownikiem za nazwą ulicy to ilość, nie numer domu („przy ul. Długiej 5 osób
 // rannych"). Tylko małą literą, bo „Osoby zameldowane:" to etykieta następnego pola, i nie przed
 // liczbą („lat 45" to wiek). Rzeczowniki spoza miar tylko w liczbie mnogiej, a miary tylko w formach
@@ -32,7 +35,9 @@ export function rynekNoNotHouse(rest: string): boolean {
   return (
     monthAhead(rest) ||
     RE_QUANTITY_AFTER.test(rest) ||
-    /^[ \t]*(?:\/|[,.]?[ \t]*(?:m|lok|mieszk)\.?[ \t]*\d|lat(?!\p{L})|lata(?!\p{L})|r\.|rok)/u.test(rest)
+    /^[ \t]*(?:\/|[,.]?[ \t]*(?:m|lok|mieszk)\.?[ \t]*\d|lat(?!\p{L})|lata(?!\p{L})|r\.|rok)/u.test(
+      rest,
+    )
   );
 }
 // Odsyłacz do pism, wydarzeń i nazw z patronem („Encyklika …", „rozdz. …", „Sala …"): taki patron

@@ -12,7 +12,15 @@
 // Ponowne uruchomienie pomija archiwa, które już są i mają dobrą sumę.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import {
+  createReadStream,
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -105,7 +113,9 @@ const only = arg('--tylko')?.split(',');
 const unpack = !process.argv.includes('--bez-rozpakowania') && process.platform === 'win32';
 const items = only ? ITEMS.filter((it) => only.includes(it.id)) : ITEMS;
 if (only && items.length !== only.length) {
-  console.error(`Nieznany identyfikator w --tylko. Dostępne: ${ITEMS.map((it) => it.id).join(', ')}`);
+  console.error(
+    `Nieznany identyfikator w --tylko. Dostępne: ${ITEMS.map((it) => it.id).join(', ')}`,
+  );
   process.exit(1);
 }
 
@@ -147,7 +157,9 @@ function extract(it, dir, archive) {
     // tar z Windows 10 i nowszych (bsdtar) rozpakowuje ZIP bez dodatkowych programów. Ścieżka
     // wprost, bo w Git Bash pierwszy w PATH jest GNU tar, który „C:” bierze za nazwę serwera.
     const tar = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
-    const r = spawnSync(existsSync(tar) ? tar : 'tar', ['-xf', archive, '-C', dir], { stdio: 'inherit' });
+    const r = spawnSync(existsSync(tar) ? tar : 'tar', ['-xf', archive, '-C', dir], {
+      stdio: 'inherit',
+    });
     if (r.status !== 0) throw new Error(`${it.id}: rozpakowanie nieudane (tar, kod ${r.status})`);
   } else {
     // Pełny instalator Firefoksa to archiwum 7-Zip: /ExtractDir rozpakowuje bez instalacji,
@@ -165,7 +177,11 @@ for (const it of items) {
   const archive = path.join(dir, it.file);
   mkdirSync(dir, { recursive: true });
   try {
-    if (existsSync(archive) && statSync(archive).size === it.size && (await sha256(archive)) === it.sha256) {
+    if (
+      existsSync(archive) &&
+      statSync(archive).size === it.size &&
+      (await sha256(archive)) === it.sha256
+    ) {
       console.log(`${it.name}: archiwum już jest, suma zgodna`);
     } else {
       console.log(`${it.name}: pobieram ${mb(it.size)}`);
@@ -182,7 +198,9 @@ for (const it of items) {
 }
 
 if (!unpack && process.platform !== 'win32') {
-  console.log('Archiwa są dla Windows x64: na tym systemie tylko pobrane i sprawdzone, bez rozpakowania.');
+  console.log(
+    'Archiwa są dla Windows x64: na tym systemie tylko pobrane i sprawdzone, bez rozpakowania.',
+  );
 }
 if (unpack && items.some((it) => it.id === 'chromium-1070054')) {
   const c109 = path.join(DIR, 'chromium-1070054', 'chrome-win', 'chrome.exe');

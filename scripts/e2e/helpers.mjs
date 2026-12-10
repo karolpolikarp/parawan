@@ -21,7 +21,8 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
  * job edge-windows w zgodnosc.yml otwiera je z katalogu ze spacją i polskimi literami, jak
  * plik zapisany przez urzędnika w „Narzędzia urzędu” (adres file:// z %20 i %C4%99).
  */
-export const WEB_HTML = process.env.PARAWAN_WEB_HTML || path.join(ROOT, 'apps', 'web', 'dist', 'index.html');
+export const WEB_HTML =
+  process.env.PARAWAN_WEB_HTML || path.join(ROOT, 'apps', 'web', 'dist', 'index.html');
 export const LANDING_HTML =
   process.env.PARAWAN_LANDING_HTML || path.join(ROOT, 'apps', 'landing', 'dist', 'index.html');
 export const FIXTURES = path.join(ROOT, 'apps', 'web', 'src', 'fixtures', 'urzad');
@@ -154,7 +155,9 @@ export const MAX_MAIL_ATTACHMENT_BYTES = (() => {
  * starego silnika (B03) bez niej są pomijane: skip: LEGACY_SKIP.
  */
 export const LEGACY_CHROMIUM = process.env.PARAWAN_CHROMIUM || '';
-export const LEGACY_SKIP = LEGACY_CHROMIUM ? false : 'brak PARAWAN_CHROMIUM (ścieżki do starego Chromium)';
+export const LEGACY_SKIP = LEGACY_CHROMIUM
+  ? false
+  : 'brak PARAWAN_CHROMIUM (ścieżki do starego Chromium)';
 
 /** Zrzuty z nieudanych testów (w CI wysyłane jako artefakt). */
 export const SHOTS_DIR = process.env.PARAWAN_E2E_ZRZUTY || path.join(ROOT, 'test-results', 'e2e');
@@ -200,7 +203,9 @@ const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 export const wPara = (text) => `<w:p><w:r><w:t xml:space="preserve">${text}</w:t></w:r></w:p>`;
 /** Część WordprocessingML (nagłówek, komentarze) z deklaracją przestrzeni nazw. */
 export const wPart = (root, body) =>
-  strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:${root} xmlns:w="${W_NS}">${body}</w:${root}>`);
+  strToU8(
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:${root} xmlns:w="${W_NS}">${body}</w:${root}>`,
+  );
 
 /**
  * Minimalny DOCX jak z edytora: akapity w word/document.xml (fflate, jak w docx.test.ts),
@@ -310,7 +315,8 @@ export async function openApp(browser, query = '', opts = {}) {
     ws.close();
   });
   // opts.clockTime: zegar strony od podanej chwili (np. plik starszy niż pół roku, file-age.ts)
-  if (javaScriptEnabled) await context.clock.install(opts.clockTime ? { time: opts.clockTime } : undefined);
+  if (javaScriptEnabled)
+    await context.clock.install(opts.clockTime ? { time: opts.clockTime } : undefined);
   await context.exposeFunction('__parawanCsp', (v) => violations.push(v));
   await context.exposeFunction('__parawanRefresh', (v) => refreshes.push(v));
   await context.exposeFunction('__parawanRtc', (v) => rtc.push(v));

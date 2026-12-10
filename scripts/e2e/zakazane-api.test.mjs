@@ -2,7 +2,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { API_TARGETS, FORBIDDEN_APIS, PDFJS_WORKER, forbiddenApiProblems } from './zakazane-api.mjs';
+import {
+  API_TARGETS,
+  FORBIDDEN_APIS,
+  PDFJS_WORKER,
+  forbiddenApiProblems,
+} from './zakazane-api.mjs';
 
 for (const [name, target] of Object.entries(API_TARGETS)) {
   test(`${name}: w gotowym pliku nie ma WebRTC, sendBeacon, EventSource, WebTransport ani workerów`, () => {
@@ -45,7 +50,10 @@ test('zakazane-api.mjs: wyjątek pdf.js tylko w swoim miejscu i dokładnie raz',
   // ten sam fragment bez wyjątku (strona produktu) nie przechodzi
   assert.notDeepEqual(forbiddenApiProblems(`<script>${PDFJS}</script>`, []), []);
   // drugie wystąpienie albo brak wystąpienia to wyjątek do przejrzenia
-  assert.notDeepEqual(forbiddenApiProblems(`<script>${PDFJS}${PDFJS}</script>`, [PDFJS_WORKER]), []);
+  assert.notDeepEqual(
+    forbiddenApiProblems(`<script>${PDFJS}${PDFJS}</script>`, [PDFJS_WORKER]),
+    [],
+  );
   assert.notDeepEqual(forbiddenApiProblems('<script>1</script>', [PDFJS_WORKER]), []);
   // new Worker( daleko od napisów pdf.js nie korzysta z wyjątku
   const far = `<script>${PDFJS}${' '.repeat(1000)}new Worker(u)</script>`;

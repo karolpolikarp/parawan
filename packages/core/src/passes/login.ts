@@ -1,10 +1,26 @@
 // Przebieg LOGIN: pola loginu z etykietą, osoba wersalikami w takim polu, loginy z kotwic budowy
 // tekstu (ścieżka profilu, udział domowy, logi sshd/sudo) i propagacja znalezionych wartości.
-import { foldAscii, HOMOGRAPH_SURNAMES, homographBase, isAsciiSurname, surnameShaped } from '../surnames.js';
+import {
+  foldAscii,
+  HOMOGRAPH_SURNAMES,
+  homographBase,
+  isAsciiSurname,
+  surnameShaped,
+} from '../surnames.js';
 import { NM_BOUND, PL_LO, PL_UP } from '../charset.js';
 import { type RedactCtx } from '../context.js';
 import { FORM_LABEL_WORDS, isEmptyFormValue } from '../dict/forms.js';
-import { GENERIC_LOGINS, isAsciiFirstName, isNameishPart, isPersonalSegment, isPropagatableLogin, isSystemAccount, loginUserPart, RE_BUILTIN_ACCOUNT, RE_DOTTED_PERSON } from '../dict/logins.js';
+import {
+  GENERIC_LOGINS,
+  isAsciiFirstName,
+  isNameishPart,
+  isPersonalSegment,
+  isPropagatableLogin,
+  isSystemAccount,
+  loginUserPart,
+  RE_BUILTIN_ACCOUNT,
+  RE_DOTTED_PERSON,
+} from '../dict/logins.js';
 import { isFirstNameLike } from '../dict/names.js';
 import { ORG_HEAD_WORDS } from '../guards/person-context.js';
 import { LEGAL_ENTITY_WORDS } from '../guards/roles.js';
@@ -12,23 +28,30 @@ import { escapeRe, splitWords } from '../util.js';
 
 const RE_ASCII_CAP_WORD = /^[A-Z][a-z]+$/;
 /** Samo nazwisko z wielkiej litery („Kowalska") zostaje dla fazy 4, która nada mu etykietę osoby. */
-const isBareAsciiSurname = (w: string): boolean => RE_ASCII_CAP_WORD.test(w) && isAsciiSurname(w) && !isAsciiFirstName(w);
+const isBareAsciiSurname = (w: string): boolean =>
+  RE_ASCII_CAP_WORD.test(w) && isAsciiSurname(w) && !isAsciiFirstName(w);
 /** Okno wokół wartości loginu, w którym szukamy drugiego członu pary imię+nazwisko. */
 const LOGIN_PAIR_WINDOW = 40;
 
 // Bez dwukropka za wyrazem (to kolejna etykieta: „User: Adam Status: active") i bez kropki
 // z dalszym ciągiem („Jan.Nowak" to też login).
-const RE_NAME_AFTER_LOGIN = new RegExp(`^[ \\t]+([${PL_UP}][${PL_LO}]+)(?![\\p{L}\\p{N}_:-]|\\.[\\p{L}\\p{N}])`, 'u');
+const RE_NAME_AFTER_LOGIN = new RegExp(
+  `^[ \\t]+([${PL_UP}][${PL_LO}]+)(?![\\p{L}\\p{N}_:-]|\\.[\\p{L}\\p{N}])`,
+  'u',
+);
 /** Para imię+nazwisko w dowolnym szyku z nazwiskiem potwierdzonym słownikiem albo końcówką: tylko taką faza 4 zamaskuje w całości. */
 function loginValueIsPersonPair(val: string, after: string): boolean {
   if (!RE_ASCII_CAP_WORD.test(val)) return false;
   const next = RE_NAME_AFTER_LOGIN.exec(after)?.[1];
   if (!next) return false;
-  return (isFirstNameLike(val) && surnameShaped(next)) || (surnameShaped(val) && isFirstNameLike(next));
+  return (
+    (isFirstNameLike(val) && surnameShaped(next)) || (surnameShaped(val) && isFirstNameLike(next))
+  );
 }
 const RE_NAME_BEFORE_LOGIN_WORD = new RegExp(`(?<![${NM_BOUND}])([${PL_UP}][${PL_LO}]+)[ \\t]+$`);
 function loginWordInPersonPair(t: string, offset: number, v: string): boolean {
-  if (loginValueIsPersonPair(v, t.slice(offset + v.length, offset + v.length + LOGIN_PAIR_WINDOW))) return true;
+  if (loginValueIsPersonPair(v, t.slice(offset + v.length, offset + v.length + LOGIN_PAIR_WINDOW)))
+    return true;
   const prev = RE_NAME_BEFORE_LOGIN_WORD.exec(t.slice(Math.max(0, offset - 40), offset))?.[1];
   return !!prev && RE_ASCII_CAP_WORD.test(prev) && loginValueIsPersonPair(prev, ` ${v}`);
 }
@@ -44,7 +67,8 @@ const LOGIN_CAPS_NOT_PERSON = new Set(
   ).split(' '),
 );
 /** Wyraz uliczny przed nazwiskiem z pola loginu („UL. ZIELIŃSKA 5", „ALEJA GÓRSKA"). */
-const RE_CAPS_SPILL_STREET_HEAD = /^(?:ul|al|os|pl|ulica|ulicy|ulicę|aleja|alei|aleje|osiedle|osiedla|plac|placu|rondo|ronda|skwer|bulwar)$/;
+const RE_CAPS_SPILL_STREET_HEAD =
+  /^(?:ul|al|os|pl|ulica|ulicy|ulicę|aleja|alei|aleje|osiedle|osiedla|plac|placu|rondo|ronda|skwer|bulwar)$/;
 /** Pory roku: „OKRES: ZIMA 2026" to wyraz pospolity, nie nazwisko z pola loginu. */
 const LOGIN_CAPS_COMMON_WORDS = new Set(['zima', 'lato', 'wiosna', 'jesień', 'jesien']);
 /** Wartość pod „Alias:" w kształcie nazwy hosta („www.firma.pl"). */
@@ -72,7 +96,10 @@ const RE_LOGIN_FIELD = new RegExp(
 // Wartość w cudzysłowie po „użytkownik/login/konto użytkownika".
 const RE_LOGIN_QUOTED =
   /\b([Uu]żytkownik\w*|[Ll]ogin\w*|[Kk]onto[ \t]+użytkownika)([ \t]+["„'«])((?:[A-Za-z][A-Za-z0-9.-]{0,62}\\{1,2})?[A-Za-z][A-Za-z0-9._-]{2,63})(["”'»])/g;
-const RE_CAPS_RUN = new RegExp(`(?<![${PL_UP}${PL_LO}\\w\\[])[${PL_UP}]{2,}(?:[ \\t]+[${PL_UP}]{2,})*(?![${PL_UP}${PL_LO}\\w\\]])`, 'g');
+const RE_CAPS_RUN = new RegExp(
+  `(?<![${PL_UP}${PL_LO}\\w\\[])[${PL_UP}]{2,}(?:[ \\t]+[${PL_UP}]{2,})*(?![${PL_UP}${PL_LO}\\w\\]])`,
+  'g',
+);
 // Ścieżka profilu użytkownika („C:\Users\tkaminski\…", „/home/jkowalski/…"): segment po katalogu
 // profili to nazwa konta. „/home" bez litery, kropki i ukośnika przed sobą, bo „firma.pl/home/news"
 // to podstrona serwisu. Kropka zamyka segment tylko na końcu zdania.
@@ -102,7 +129,10 @@ const RE_LOG_USER: RegExp[] = [
       `${LOG_USER}(?=[ \\t]+(?:from|port)[ \\t])`,
     'g',
   ),
-  new RegExp(String.raw`(\bsession[ \t]+(?:opened|closed)[ \t]+for[ \t]+user[ \t]+)${LOG_USER}(?=\(|[ \t]|$)`, 'gm'),
+  new RegExp(
+    String.raw`(\bsession[ \t]+(?:opened|closed)[ \t]+for[ \t]+user[ \t]+)${LOG_USER}(?=\(|[ \t]|$)`,
+    'gm',
+  ),
   new RegExp(String.raw`(\bsudo:[ \t]+)${LOG_USER}(?=[ \t]+:[ \t])`, 'g'),
 ];
 /** Plik wprost w katalogu domowym („/home/index.html"), nie konto. */
@@ -112,30 +142,32 @@ const RE_FILE_EXT = /\.(?:html?|php|aspx?|jsp|txt|log|sh|conf|cfg|ini|json|xml|z
  * tylko przez isPropagatableLogin, bo „/home/projekty" czy „sudo: deploy" to katalog i konto usługi.
  */
 function maskAnchoredLogins(ctx: RedactCtx): void {
-  const mask = (path: boolean) => (m: string, pre: string, seg: string, offset: number, t: string): string => {
-    if (isSystemAccount(seg) || RE_FILE_EXT.test(seg)) return m;
-    if (RE_CAP_WORD_AHEAD.test(t.slice(offset + m.length, offset + m.length + 34))) return m;
-    // „C:\Users\Jan.Kowalski" maskuje w całości faza 4
-    if (RE_DOTTED_PERSON.test(seg)) return m;
-    // „jkowalski.V6": sufiks wersji profilu Windows nie należy do nazwy konta
-    const user = seg.replace(/\.V\d$/i, '');
-    // Bramka zależy od pewności kotwicy. Profil Windows i udział z „$" to zawsze katalog konta:
-    // odpada tylko wyraz z wielkiej litery, który nie jest imieniem ani nazwiskiem („Biblioteka").
-    // „/home/", „/Users/" i udział bez „$" bywają trasą serwisu albo katalogiem działu
-    // („/home/aktualnosci/2024"), a „Invalid user" niesie nazwę ze słownika ataku („test1"):
-    // tam tylko uchwyt osoby. Udane logowanie, sesja i sudo dotyczą istniejącego konta.
-    const attempt = !path && /nvalid/.test(pre);
-    const sure = path && (/^[A-Za-z]:/.test(pre) || pre.includes('$'));
-    const capWord = /^[A-Z][a-z]+[0-9]*$/.test(user);
-    if (sure) {
-      if (capWord && !(user.match(/[A-Za-z]+/g) ?? []).some(isNameishPart)) return m;
-    } else if ((path || attempt) && !isPersonalSegment(user)) {
-      return m;
-    }
-    if (isBareAsciiSurname(user)) return m;
-    if (!attempt && isPropagatableLogin(user)) ctx.loginSeeds.add(user);
-    return `${pre}${ctx.hit('LOGIN')}`;
-  };
+  const mask =
+    (path: boolean) =>
+    (m: string, pre: string, seg: string, offset: number, t: string): string => {
+      if (isSystemAccount(seg) || RE_FILE_EXT.test(seg)) return m;
+      if (RE_CAP_WORD_AHEAD.test(t.slice(offset + m.length, offset + m.length + 34))) return m;
+      // „C:\Users\Jan.Kowalski" maskuje w całości faza 4
+      if (RE_DOTTED_PERSON.test(seg)) return m;
+      // „jkowalski.V6": sufiks wersji profilu Windows nie należy do nazwy konta
+      const user = seg.replace(/\.V\d$/i, '');
+      // Bramka zależy od pewności kotwicy. Profil Windows i udział z „$" to zawsze katalog konta:
+      // odpada tylko wyraz z wielkiej litery, który nie jest imieniem ani nazwiskiem („Biblioteka").
+      // „/home/", „/Users/" i udział bez „$" bywają trasą serwisu albo katalogiem działu
+      // („/home/aktualnosci/2024"), a „Invalid user" niesie nazwę ze słownika ataku („test1"):
+      // tam tylko uchwyt osoby. Udane logowanie, sesja i sudo dotyczą istniejącego konta.
+      const attempt = !path && /nvalid/.test(pre);
+      const sure = path && (/^[A-Za-z]:/.test(pre) || pre.includes('$'));
+      const capWord = /^[A-Z][a-z]+[0-9]*$/.test(user);
+      if (sure) {
+        if (capWord && !(user.match(/[A-Za-z]+/g) ?? []).some(isNameishPart)) return m;
+      } else if ((path || attempt) && !isPersonalSegment(user)) {
+        return m;
+      }
+      if (isBareAsciiSurname(user)) return m;
+      if (!attempt && isPropagatableLogin(user)) ctx.loginSeeds.add(user);
+      return `${pre}${ctx.hit('LOGIN')}`;
+    };
   if (/[\\/]/.test(ctx.text)) {
     ctx.text = ctx.text.replace(RE_PROFILE_PATH, mask(true));
     if (ctx.text.includes('\\\\')) ctx.text = ctx.text.replace(RE_UNC_HOME, mask(true));
@@ -207,7 +239,9 @@ function maskCapsPersonLogins(ctx: RedactCtx): Map<string, string> {
 /** Samo nazwisko za wyrazem ulicznym albo nazwą organizacji („UL. ZIELIŃSKA 5", „KLUB GÓRSKI") to przymiotnik w nazwie, nie osoba. */
 function nameHeadBefore(prev: string | undefined): boolean {
   const p = prev?.toLowerCase().replace(/\.$/, '');
-  return !!p && (RE_CAPS_SPILL_STREET_HEAD.test(p) || ORG_HEAD_WORDS.has(p) || LEGAL_ENTITY_WORDS.has(p));
+  return (
+    !!p && (RE_CAPS_SPILL_STREET_HEAD.test(p) || ORG_HEAD_WORDS.has(p) || LEGAL_ENTITY_WORDS.has(p))
+  );
 }
 /**
  * Ta sama osoba z pola loginu w innym miejscu dokumentu, wersalikami. Para w dowolnym szyku; sam
@@ -226,10 +260,12 @@ function spillCapsPersons(ctx: RedactCtx, capsPersons: Map<string, string>): voi
       return ctx.personMask(sur);
     }
     const out: string[] = [];
-    const fnAt = (j: number): boolean => j >= 0 && j < words.length && isAsciiFirstName(foldAscii(words[j].toLowerCase()));
+    const fnAt = (j: number): boolean =>
+      j >= 0 && j < words.length && isAsciiFirstName(foldAscii(words[j].toLowerCase()));
     // Głowa nazwy także za przymiotnikiem („KLUB SPORTOWY GÓRSKI").
     const headInRun = (i: number): boolean => {
-      for (let j = i - 1; j >= i - 3; j--) if (nameHeadBefore(j >= 0 ? words[j] : prevWord)) return true;
+      for (let j = i - 1; j >= i - 3; j--)
+        if (nameHeadBefore(j >= 0 ? words[j] : prevWord)) return true;
       return false;
     };
     for (let i = 0; i < words.length; i++) {
@@ -238,7 +274,12 @@ function spillCapsPersons(ctx: RedactCtx, capsPersons: Map<string, string>): voi
         ctx.bump('IMIE');
         out.push(ctx.personMask(sur));
         i++;
-      } else if (capsPersons.get(words[i]) === words[i] && !fnAt(i - 1) && !fnAt(i + 1) && !headInRun(i)) {
+      } else if (
+        capsPersons.get(words[i]) === words[i] &&
+        !fnAt(i - 1) &&
+        !fnAt(i + 1) &&
+        !headInRun(i)
+      ) {
         // para z innym imieniem („KOWALCZYK PIOTR") to może być inna osoba, maskuje ją faza 4
         ctx.bump('IMIE');
         out.push(ctx.personMask(words[i]));
@@ -279,46 +320,72 @@ function rejectsMediumLabelValue(t: string, val: string, after: number): boolean
 // Samo imię albo zwykły wyraz („Tomasz", „mazur", „zima") rozlany na prozę rozbijał pary osób
 // i rzeczowniki, więc rozlewamy tylko uchwyt osoby („jkowalski"), a przy domenie cały token.
 // W samym polu maska zostaje.
-function recordLoginFieldValue(val: string, medium: boolean, loginValues: Set<string>, fieldOnlyLogins: Set<string>): void {
+function recordLoginFieldValue(
+  val: string,
+  medium: boolean,
+  loginValues: Set<string>,
+  fieldOnlyLogins: Set<string>,
+): void {
   const acct = loginUserPart(val);
   if (!medium && /^[a-z]+$/.test(acct) && !isPropagatableLogin(acct)) {
     if (acct !== val) loginValues.add(val);
     fieldOnlyLogins.add(acct);
   } else if (!medium || isPropagatableLogin(acct)) rememberLogin(loginValues, val);
 }
-function maskLoginFields(ctx: RedactCtx, loginValues: Set<string>, fieldOnlyLogins: Set<string>): void {
-  ctx.text = ctx.text.replace(RE_LOGIN_FIELD, (m, kw: string, q1: string, val: string, q2: string, offset: number) => {
-    if (q1 && !q2) return m; // niedomknięty cudzysłów: to nie wartość pola
-    const after = offset + m.length;
-    const nl = ctx.text.indexOf('\n', after);
-    const lineRest = ctx.text.slice(after, nl === -1 ? ctx.text.length : nl);
-    if (RE_LOGIN_ACR_IN_LABEL.test(kw) && !/^[Kk]onto/.test(kw) && rejectsSystemQualifiedValue(q1, val, lineRest)) return m;
-    // wartość nie może być kolejną etykietą („Login:\nHasło:")
-    if (!q2 && ctx.text[after] === ':') return m;
-    // „Alias" bywa nazwą hosta, a pod „Konto AD" stoi też stan konta, więc to etykiety słabsze.
-    const weak = /^(?:[Aa]lias|[Kk]onto)/.test(kw);
-    // wartość pod słabą etykietą albo w następnej linii musi wypełniać wiersz
-    if ((kw.includes('\n') || weak) && !/^[\s.,;]*$/.test(lineRest)) return m;
-    if (weak && (RE_DOMAIN_LIKE.test(val) || LOGIN_STATE_WORDS.has(val.toLowerCase()))) return m;
-    // Pod słabą etykietą stoi też odpowiedź z formularza, alias działu albo samo nazwisko
-    // („Konto AD: nadane", „Alias: zamowienia", „Alias: Kowal"): tylko uchwyt osoby.
-    if (weak && !isPropagatableLogin(loginUserPart(val))) return m;
-    const medium = /^(?:[Uu]ser[ \t]+[Nn]ame|[Ss][Aa][Mm])/.test(kw);
-    if (medium && rejectsMediumLabelValue(ctx.text, val, after)) return m;
-    const user = loginUserPart(val).toLowerCase();
-    if (isEmptyFormValue(user) || FORM_LABEL_WORDS.has(user) || RE_BUILTIN_ACCOUNT.test(val)) return m;
-    // „User: Kowalski Jan" to osoba, nie login: parę maskuje w całości faza 4.
-    if (!q1 && !kw.includes('\n') && loginValueIsPersonPair(val, ctx.text.slice(after, after + LOGIN_PAIR_WINDOW))) return m;
-    recordLoginFieldValue(val, medium, loginValues, fieldOnlyLogins);
-    return `${kw}${q1}${ctx.hit('LOGIN')}${q2}`;
-  });
+function maskLoginFields(
+  ctx: RedactCtx,
+  loginValues: Set<string>,
+  fieldOnlyLogins: Set<string>,
+): void {
+  ctx.text = ctx.text.replace(
+    RE_LOGIN_FIELD,
+    (m, kw: string, q1: string, val: string, q2: string, offset: number) => {
+      if (q1 && !q2) return m; // niedomknięty cudzysłów: to nie wartość pola
+      const after = offset + m.length;
+      const nl = ctx.text.indexOf('\n', after);
+      const lineRest = ctx.text.slice(after, nl === -1 ? ctx.text.length : nl);
+      if (
+        RE_LOGIN_ACR_IN_LABEL.test(kw) &&
+        !/^[Kk]onto/.test(kw) &&
+        rejectsSystemQualifiedValue(q1, val, lineRest)
+      )
+        return m;
+      // wartość nie może być kolejną etykietą („Login:\nHasło:")
+      if (!q2 && ctx.text[after] === ':') return m;
+      // „Alias" bywa nazwą hosta, a pod „Konto AD" stoi też stan konta, więc to etykiety słabsze.
+      const weak = /^(?:[Aa]lias|[Kk]onto)/.test(kw);
+      // wartość pod słabą etykietą albo w następnej linii musi wypełniać wiersz
+      if ((kw.includes('\n') || weak) && !/^[\s.,;]*$/.test(lineRest)) return m;
+      if (weak && (RE_DOMAIN_LIKE.test(val) || LOGIN_STATE_WORDS.has(val.toLowerCase()))) return m;
+      // Pod słabą etykietą stoi też odpowiedź z formularza, alias działu albo samo nazwisko
+      // („Konto AD: nadane", „Alias: zamowienia", „Alias: Kowal"): tylko uchwyt osoby.
+      if (weak && !isPropagatableLogin(loginUserPart(val))) return m;
+      const medium = /^(?:[Uu]ser[ \t]+[Nn]ame|[Ss][Aa][Mm])/.test(kw);
+      if (medium && rejectsMediumLabelValue(ctx.text, val, after)) return m;
+      const user = loginUserPart(val).toLowerCase();
+      if (isEmptyFormValue(user) || FORM_LABEL_WORDS.has(user) || RE_BUILTIN_ACCOUNT.test(val))
+        return m;
+      // „User: Kowalski Jan" to osoba, nie login: parę maskuje w całości faza 4.
+      if (
+        !q1 &&
+        !kw.includes('\n') &&
+        loginValueIsPersonPair(val, ctx.text.slice(after, after + LOGIN_PAIR_WINDOW))
+      )
+        return m;
+      recordLoginFieldValue(val, medium, loginValues, fieldOnlyLogins);
+      return `${kw}${q1}${ctx.hit('LOGIN')}${q2}`;
+    },
+  );
 }
 function maskQuotedLogins(ctx: RedactCtx, loginValues: Set<string>): void {
-  ctx.text = ctx.text.replace(RE_LOGIN_QUOTED, (m, kw: string, q1: string, val: string, q2: string) => {
-    if (RE_BUILTIN_ACCOUNT.test(val)) return m;
-    rememberLogin(loginValues, val);
-    return `${kw}${q1}${ctx.hit('LOGIN')}${q2}`;
-  });
+  ctx.text = ctx.text.replace(
+    RE_LOGIN_QUOTED,
+    (m, kw: string, q1: string, val: string, q2: string) => {
+      if (RE_BUILTIN_ACCOUNT.test(val)) return m;
+      rememberLogin(loginValues, val);
+      return `${kw}${q1}${ctx.hit('LOGIN')}${q2}`;
+    },
+  );
 }
 // Od najdłuższych: „FIRMA\jkowalski" musi zniknąć w całości, zanim propagacja „jkowalski" go
 // rozetnie. Kropka kończąca zdanie nie blokuje, kropka z dalszym ciągiem tak („jan.nowak.adm").

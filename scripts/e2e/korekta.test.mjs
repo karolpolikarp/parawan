@@ -30,7 +30,9 @@ const squash = (s) => s.replace(/\s+/g, '');
  */
 async function kwJawny(page) {
   await page.evaluate(() => {
-    const box = /** @type {HTMLInputElement | null} */ (document.querySelector('#mask-toggles input[data-key="kw"]'));
+    const box = /** @type {HTMLInputElement | null} */ (
+      document.querySelector('#mask-toggles input[data-key="kw"]')
+    );
     if (!box) throw new Error('brak przełącznika „Nr księgi wieczystej”');
     box.checked = false;
     box.dispatchEvent(new Event('change', { bubbles: true }));
@@ -40,7 +42,10 @@ async function kwJawny(page) {
 /** Wkleja tekst w pole źródła i czeka na wynik. @param {import('playwright').Page} page */
 async function paste(page, text, needle = '[PESEL]') {
   await page.locator('#input').fill(text);
-  await page.waitForFunction((n) => (document.getElementById('output')?.textContent ?? '').includes(n), needle);
+  await page.waitForFunction(
+    (n) => (document.getElementById('output')?.textContent ?? '').includes(n),
+    needle,
+  );
 }
 
 /** Licznik chipa „imię i nazwisko ×N” w karcie „Zamaskowano”. */
@@ -55,8 +60,13 @@ const printed = (page) => page.locator('#print-out').textContent();
 
 /** Kliknij przycisk pobierania i oddaj tekst pliku bez BOM, z końcami wierszy LF. */
 async function downloadTxt(page) {
-  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#download').click()]);
-  return readFileSync(await file.path(), 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#download').click(),
+  ]);
+  return readFileSync(await file.path(), 'utf8')
+    .replace(/^﻿/, '')
+    .replace(/\r\n/g, '\n');
 }
 
 /** Tekst każdej strony PDF z druku, jak „Zapisz jako PDF”. */
@@ -64,7 +74,12 @@ async function printedPdf(page) {
   await page.emulateMedia({ media: 'print' });
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: false });
   await page.emulateMedia({ media: 'screen' });
-  const task = pdfjs.getDocument({ data: new Uint8Array(pdf), disableFontFace: true, isEvalSupported: false, verbosity: 0 });
+  const task = pdfjs.getDocument({
+    data: new Uint8Array(pdf),
+    disableFontFace: true,
+    isEvalSupported: false,
+    verbosity: 0,
+  });
   const doc = await task.promise;
   let text = '';
   for (let n = 1; n <= doc.numPages; n++) {
@@ -198,14 +213,21 @@ test('„Zasłoń zaznaczenie” w wyniku: numer księgi wieczystej jako [DANE] 
     const form = page.getByRole('group', { name: 'Zasłoń zaznaczony fragment' });
     await form.waitFor();
     assert.equal(await page.locator('#fix-form-val').textContent(), KW);
-    assert.equal(await page.locator('#fix-token').inputValue(), 'DANE', 'numer z cyframi to „Inne dane”');
+    assert.equal(
+      await page.locator('#fix-token').inputValue(),
+      'DANE',
+      'numer z cyframi to „Inne dane”',
+    );
     assert.match(await form.innerText(), /wszystkie wystąpienia\s+\(1 miejsce\)/);
     await form.getByRole('button', { name: 'Zasłoń', exact: true }).click();
     await form.waitFor({ state: 'hidden' });
 
     const expectKw = (text, where) => {
       // bez odstępów: tekst wyciągnięty z PDF łamie wiersze inaczej niż wynik
-      assert.ok(squash(text).includes(squash('(księga wieczysta nr [DANE])')), `${where}: brak [DANE] w miejscu numeru`);
+      assert.ok(
+        squash(text).includes(squash('(księga wieczysta nr [DANE])')),
+        `${where}: brak [DANE] w miejscu numeru`,
+      );
       assert.ok(!squash(text).includes('00045123'), `${where}: numer księgi jawny`);
     };
     await app.waitForOutput('[DANE]');
@@ -220,10 +242,15 @@ test('„Zasłoń zaznaczenie” w wyniku: numer księgi wieczystej jako [DANE] 
     // lista poprawek pokazuje wartość tylko na ekranie, z „Cofnij” przy pozycji
     await page.locator('#fix-show').click();
     const item = page.locator('#fix-list li').first();
-    assert.match(await item.innerText(), /Zasłonięto jako \[DANE\] wszędzie: OS1W\/00045123\/6, 1 miejsce/);
+    assert.match(
+      await item.innerText(),
+      /Zasłonięto jako \[DANE\] wszędzie: OS1W\/00045123\/6, 1 miejsce/,
+    );
     assert.equal(await page.locator('#fix-foot').getAttribute('translate'), 'no');
     await item.getByRole('button', { name: /^Cofnij/ }).click();
-    await page.waitForFunction(() => !(document.getElementById('output')?.textContent ?? '').includes('[DANE]'));
+    await page.waitForFunction(
+      () => !(document.getElementById('output')?.textContent ?? '').includes('[DANE]'),
+    );
     assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).sort()), keysBefore);
     // W „Porównaniu” przycisk w wyniku jest nieaktywny
     await page.locator('#view-compare').click();
@@ -232,7 +259,8 @@ test('„Zasłoń zaznaczenie” w wyniku: numer księgi wieczystej jako [DANE] 
 });
 
 test('samą klawiaturą: „Anną” zaznaczona Shift+strzałkami w polu źródła i „Zostaw jawne” Enterem na znaczniku', async (t) => {
-  const text = 'Pan Jan Kowalski przyszedł z koleżanką Anną.\nPani Annasz czekała. Anną zajmie się sekretariat.\nPESEL 44051401359.';
+  const text =
+    'Pan Jan Kowalski przyszedł z koleżanką Anną.\nPani Annasz czekała. Anną zajmie się sekretariat.\nPESEL 44051401359.';
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
     await paste(page, text);
@@ -263,7 +291,11 @@ test('samą klawiaturą: „Anną” zaznaczona Shift+strzałkami w polu źród�
     let out = await app.output();
     assert.ok(out.includes('[IMIĘ I NAZWISKO] zajmie się'), out);
     assert.ok(!out.includes('Anną'), out);
-    assert.equal(await page.evaluate(() => document.activeElement?.id), 'fix-sel-src', 'fokus wraca do przycisku');
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.id),
+      'fix-sel-src',
+      'fokus wraca do przycisku',
+    );
 
     // Tab do wyniku: przystanek na bieżącym znaczniku, Enter otwiera pasek, Enter „Zostaw jawne”
     await page.locator('#output').focus();
@@ -302,13 +334,20 @@ test('edycja źródła zdejmuje „Zostaw jawne” z jednym komunikatem, a „Wy
     assert.equal(await page.locator('#output mark.pii-kept').count(), 0);
     const note = 'Pismo zmieniło się, więc ręczne poprawki trzeba zrobić od nowa: cofnięto 1.';
     assert.equal(await page.locator('#fix-note').innerText(), note);
-    await page.waitForFunction((n) => document.getElementById('sr-status')?.textContent === n, note);
+    await page.waitForFunction(
+      (n) => document.getElementById('sr-status')?.textContent === n,
+      note,
+    );
     await settled(page);
     // nowa poprawka i „Wyczyść”: po nowym tekście nie ma śladu poprzednich
     await page.locator('#output .cl', { hasText: '/-/' }).locator('mark.pii').click();
     await page.locator('#fix-keep').click();
     await page.locator('#output mark.pii-kept').waitFor();
-    assert.equal(await page.locator('#fix-note').isHidden(), true, 'notka została po nowej poprawce');
+    assert.equal(
+      await page.locator('#fix-note').isHidden(),
+      true,
+      'notka została po nowej poprawce',
+    );
     await page.locator('#clear').click();
     await paste(page, DECYZJA);
     assert.equal(await page.locator('#output mark.pii-kept').count(), 0);
@@ -352,7 +391,9 @@ test('ręczne zasłonięcie, którego nie da się nałożyć na długi tekst, ws
       ta.value = `${ta.value}\n\nZałącznik:\n${'Treść załącznika bez danych osobowych. '.repeat(8000)}`;
       ta.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    await page.waitForFunction(() => /** @type {HTMLButtonElement} */ (document.getElementById('copy')).disabled);
+    await page.waitForFunction(
+      () => /** @type {HTMLButtonElement} */ (document.getElementById('copy')).disabled,
+    );
     for (const id of ['copy', 'download', 'download-docx', 'print']) {
       assert.equal(await page.locator(`#${id}`).isDisabled(), true, `#${id} aktywny`);
     }
@@ -377,17 +418,22 @@ test('po „Wyczyść” w DOM nie zostaje nic z poprzedniego pisma', async (t) 
     await app.waitForOutput('[DANE]');
     await page.locator('#fix-show').click();
     await page.locator('#clear').click();
-    const left = await page.evaluate((needles) => {
-      const hits = [];
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-        if (needles.some((s) => /** @type {Text} */ (n).data.includes(s))) hits.push(n.parentElement?.id || n.parentElement?.tagName);
-      }
-      for (const el of document.body.querySelectorAll('*')) {
-        for (const a of el.attributes) if (needles.some((s) => a.value.includes(s))) hits.push(`${el.tagName}@${a.name}`);
-      }
-      return hits;
-    }, ['Kędzierski', '00045123']);
+    const left = await page.evaluate(
+      (needles) => {
+        const hits = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (needles.some((s) => /** @type {Text} */ (n).data.includes(s)))
+            hits.push(n.parentElement?.id || n.parentElement?.tagName);
+        }
+        for (const el of document.body.querySelectorAll('*')) {
+          for (const a of el.attributes)
+            if (needles.some((s) => a.value.includes(s))) hits.push(`${el.tagName}@${a.name}`);
+        }
+        return hits;
+      },
+      ['Kędzierski', '00045123'],
+    );
     assert.deepEqual(left, []);
   });
 });
@@ -425,7 +471,11 @@ test('edycja źródła przy otwartym wierszu „Zasłoń” nie zasłania przesu
     let out = await app.output();
     assert.ok(!out.includes('[DANE]'), 'zasłonięty przypadkowy fragment');
     assert.ok(out.includes('(księga wieczysta nr OS1W/00045123/6)'), 'numer naruszony');
-    assert.equal(await page.locator('#fix-foot').isHidden(), true, 'stopka liczy poprawkę, której nie ma');
+    assert.equal(
+      await page.locator('#fix-foot').isHidden(),
+      true,
+      'stopka liczy poprawkę, której nie ma',
+    );
     // edycja po przeliczeniu: wiersz zamyka się sam z komunikatem
     await openFormFromSource(page, KW);
     await page.locator('#input').focus();
@@ -434,7 +484,10 @@ test('edycja źródła przy otwartym wierszu „Zasłoń” nie zasłania przesu
     await page.clock.runFor(1500);
     await page.locator('#fix-form').waitFor({ state: 'hidden' });
     await page.clock.runFor(100);
-    assert.match((await page.locator('#sr-status').textContent()) ?? '', /Zaznacz fragment jeszcze raz/);
+    assert.match(
+      (await page.locator('#sr-status').textContent()) ?? '',
+      /Zaznacz fragment jeszcze raz/,
+    );
     out = await app.output();
     assert.ok(!out.includes('[DANE]'), out);
     assert.ok(((await printed(page)) ?? '').includes('nr OS1W/00045123/6)'), 'druk naruszony');
@@ -448,7 +501,9 @@ test('po „Zostaw jawne” na drugim znaczniku grupy pasek zostaje na tym samym
     // pierwszy znacznik, który dzieli zakres (data-s) z poprzednim: [MIEJSCOWOŚĆ] po [KOD-POCZTOWY]
     const i = await page.evaluate(() => {
       const m = [...document.querySelectorAll('#output mark.pii')];
-      return m.findIndex((el, k) => k > 0 && el.getAttribute('data-s') === m[k - 1].getAttribute('data-s'));
+      return m.findIndex(
+        (el, k) => k > 0 && el.getAttribute('data-s') === m[k - 1].getAttribute('data-s'),
+      );
     });
     assert.ok(i > 0, 'w piśmie nie ma zakresu grupowego');
     await page.locator('#output mark.pii').nth(i).click();
@@ -478,10 +533,20 @@ test('„Cofnij zasłonięcie” na fragmencie zasłoniętym ręcznie zamyka pas
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('#fix-keep').innerText(), 'Cofnij zasłonięcie');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => !(document.getElementById('output')?.textContent ?? '').includes('[DANE]'));
-    assert.equal(await page.locator('#fix-bar').isHidden(), true, 'pasek przeszedł na inny fragment');
+    await page.waitForFunction(
+      () => !(document.getElementById('output')?.textContent ?? '').includes('[DANE]'),
+    );
+    assert.equal(
+      await page.locator('#fix-bar').isHidden(),
+      true,
+      'pasek przeszedł na inny fragment',
+    );
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'output');
-    assert.equal(await page.locator('#fix-foot').isHidden(), true, 'cofnięta poprawka dalej na liście');
+    assert.equal(
+      await page.locator('#fix-foot').isHidden(),
+      true,
+      'cofnięta poprawka dalej na liście',
+    );
     assert.ok(!/wierzbick/i.test(await app.output()), 'wnioskodawca jawny');
   });
 });
@@ -503,10 +568,16 @@ test('„Cofnij zasłonięcie” na zakresie, który wchłonął PESEL, zostawia
     await page.locator('#output mark.pii', { hasText: '[DANE]' }).click();
     assert.equal(await page.locator('#fix-keep').innerText(), 'Cofnij zasłonięcie');
     await page.locator('#fix-keep').click();
-    await page.waitForFunction(() => !(document.getElementById('output')?.textContent ?? '').includes('[DANE]'));
+    await page.waitForFunction(
+      () => !(document.getElementById('output')?.textContent ?? '').includes('[DANE]'),
+    );
     const out = await app.output();
     assert.ok(out.includes('PESEL [PESEL], złożonego'), out);
-    assert.equal(await page.locator('#fix-bar').isHidden(), true, 'pasek z „Zostaw jawne” na PESEL-u');
+    assert.equal(
+      await page.locator('#fix-bar').isHidden(),
+      true,
+      'pasek z „Zostaw jawne” na PESEL-u',
+    );
     assert.equal(await page.evaluate(() => document.activeElement?.textContent), '[PESEL]');
     for (const [where, text] of [
       ['wynik', out],
@@ -529,22 +600,41 @@ test('„Cofnij zasłonięcie” w jednym z kilku miejsc „wszędzie”: stopka
     await page.locator('#fix-token').selectOption('DANE');
     assert.equal(await page.locator('#fix-all').isChecked(), true);
     await page.locator('#fix-apply').click();
-    await page.waitForFunction(() => ((document.getElementById('output')?.textContent ?? '').match(/\[DANE\]/g) ?? []).length === 3);
+    await page.waitForFunction(
+      () =>
+        ((document.getElementById('output')?.textContent ?? '').match(/\[DANE\]/g) ?? []).length ===
+        3,
+    );
     // fokus stoi na nowym [DANE], Enter otwiera pasek
     assert.equal(await page.evaluate(() => document.activeElement?.textContent), '[DANE]');
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('#fix-keep').innerText(), 'Cofnij zasłonięcie');
     await page.locator('#fix-keep').click();
-    await page.waitForFunction(() => ((document.getElementById('output')?.textContent ?? '').match(/\[DANE\]/g) ?? []).length === 2);
-    assert.equal((await app.output()).split('245/7').length, 2, 'odsłonięte więcej niż jedno miejsce');
-    assert.equal(await page.locator('#fix-sum').textContent(), 'Ręczne poprawki: przywrócono 0, zasłonięto 2');
+    await page.waitForFunction(
+      () =>
+        ((document.getElementById('output')?.textContent ?? '').match(/\[DANE\]/g) ?? []).length ===
+        2,
+    );
+    assert.equal(
+      (await app.output()).split('245/7').length,
+      2,
+      'odsłonięte więcej niż jedno miejsce',
+    );
+    assert.equal(
+      await page.locator('#fix-sum').textContent(),
+      'Ręczne poprawki: przywrócono 0, zasłonięto 2',
+    );
     await page.locator('#fix-show').click();
     const list = (await page.locator('#fix-list').innerText()).replace(/\s+/g, ' ');
     assert.ok(list.includes('Cofnięto zasłonięcie w jednym miejscu: 245/7'), list);
     assert.ok(!list.includes('Zostawiono jawne'), list);
     // cofnięcie wpisu z listy zasłania to miejsce z powrotem
     await page.locator('#fix-list button[data-i="1"]').click();
-    await page.waitForFunction(() => ((document.getElementById('output')?.textContent ?? '').match(/\[DANE\]/g) ?? []).length === 3);
+    await page.waitForFunction(
+      () =>
+        ((document.getElementById('output')?.textContent ?? '').match(/\[DANE\]/g) ?? []).length ===
+        3,
+    );
   });
 });
 
@@ -680,7 +770,11 @@ test('cofnięcie z listy zasłonięcia „wszędzie” zdejmuje też „Cofnięt
 // liście poprawek. Nic nie wraca przez historię pola. Zasłonięcie „wszędzie” to reguła tekstowa,
 // stosowana od nowa do każdej wersji pisma. Stos Ctrl+Z w wyniku zeruje się przy każdej zmianie
 // źródła. Każdy test odtwarza zgłoszenie z rund weryfikacji (fuzzer i audyty).
-const outText = (page) => page.locator('#output').textContent().then((t) => t ?? '');
+const outText = (page) =>
+  page
+    .locator('#output')
+    .textContent()
+    .then((t) => t ?? '');
 
 /** Ctrl+A i wpisanie tekstu w pole źródła, jak wklejenie innego pisma. */
 async function pasteOver(page, text) {
@@ -688,7 +782,10 @@ async function pasteOver(page, text) {
   await ta.focus();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.insertText(text);
-  await page.waitForFunction((t) => /** @type {HTMLTextAreaElement} */ (document.getElementById('input')).value === t, text);
+  await page.waitForFunction(
+    (t) => /** @type {HTMLTextAreaElement} */ (document.getElementById('input')).value === t,
+    text,
+  );
 }
 
 /** Czeka, aż wynik dotyczy tekstu z pola (przerwa przed przeliczeniem minęła). */
@@ -724,7 +821,9 @@ async function selectInSource(page, start, end) {
 /** Otwiera kartę „Adnotacja i protokół”. */
 async function openCard(page) {
   await page.locator('#publikacja').waitFor({ state: 'visible' });
-  if (!(await page.locator('#publikacja').evaluate((d) => /** @type {HTMLDetailsElement} */ (d).open)))
+  if (
+    !(await page.locator('#publikacja').evaluate((d) => /** @type {HTMLDetailsElement} */ (d).open))
+  )
     await page.locator('#publikacja > summary').click();
 }
 
@@ -750,20 +849,27 @@ test('zasłonięcie „wszędzie” przetrwa usunięcie dużego fragmentu i Ctrl
     const ta = page.locator('#input');
     await selectInSource(page, head.length, head.length + tail.length);
     await page.keyboard.press('Delete');
-    await page.waitForFunction(() => !(document.getElementById('output')?.textContent ?? '').includes('numer 12'));
+    await page.waitForFunction(
+      () => !(document.getElementById('output')?.textContent ?? '').includes('numer 12'),
+    );
     await page.keyboard.press('Control+z');
     assert.equal(await ta.inputValue(), head + tail, 'Ctrl+Z nie przywrócił tekstu');
     await app.waitForOutput('numer 12');
     await assertHidden(page, '00045123', 'księga wieczysta');
-    assert.equal(await page.locator('#fix-sum').textContent(), 'Ręczne poprawki: przywrócono 0, zasłonięto 1');
+    assert.equal(
+      await page.locator('#fix-sum').textContent(),
+      'Ręczne poprawki: przywrócono 0, zasłonięto 1',
+    );
   });
 });
 
 test('Ctrl+Z i Ctrl+Y w polu nie przenoszą ani nie przywracają „Zostaw jawne wszędzie” (zgłoszenie: Ctrl+Y)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const A = 'Wnioskodawca Jan Kowalski, PESEL 44051401359, wnosi o wydanie decyzji. Pan Jan Kowalski mieszka przy ul. Lipowej 4.';
-    const B = 'Sprawę prowadzi inspektor Jan Kowalski. Kontakt z inspektorem Jan Kowalski w pokoju 12. Zatwierdził Jan Kowalski.';
+    const A =
+      'Wnioskodawca Jan Kowalski, PESEL 44051401359, wnosi o wydanie decyzji. Pan Jan Kowalski mieszka przy ul. Lipowej 4.';
+    const B =
+      'Sprawę prowadzi inspektor Jan Kowalski. Kontakt z inspektorem Jan Kowalski w pokoju 12. Zatwierdził Jan Kowalski.';
     const ta = page.locator('#input');
     await ta.click();
     await page.keyboard.insertText(A);
@@ -795,7 +901,8 @@ test('Ctrl+A, Delete i Ctrl+Z w polu: „wszędzie” wraca jako reguła, a „t
     const { page } = app;
     await kwJawny(page);
     const A = `Decyzja w sprawie działki, księga wieczysta nr ${KW}, wnioskodawca Jan Kowalski, PESEL 44051401359.\nUzasadnienie jest krótkie.`;
-    const B = 'Notatka służbowa: wnioskodawca Adam Nowak, PESEL 85071412358, stawił się osobiście w urzędzie.';
+    const B =
+      'Notatka służbowa: wnioskodawca Adam Nowak, PESEL 85071412358, stawił się osobiście w urzędzie.';
     const ta = page.locator('#input');
     for (const all of [true, false]) {
       for (const via of ['wklej', 'usun']) {
@@ -857,19 +964,24 @@ test('„Cofnij” na pasku po „Wyczyść” przywraca tekst bez ręcznych pop
 test('Ctrl+Z w wyniku po edycji źródła nic nie przywraca: stos poprawek zeruje się (zgłoszenie: stary stos)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const T = 'Świadek Adam Nowak zeznał. Świadek Ewa Lis zeznała. Świadek Jan Kot zeznał. Wnioskodawca PESEL 44051401359.';
+    const T =
+      'Świadek Adam Nowak zeznał. Świadek Ewa Lis zeznała. Świadek Jan Kot zeznał. Wnioskodawca PESEL 44051401359.';
     await paste(page, T);
     await page.locator('#output mark.pii').nth(1).click();
     assert.equal(await page.locator('#fix-bar-val').textContent(), 'Ewa Lis');
     await page.locator('#fix-keep').click();
     await app.waitForOutput('Ewa Lis');
     await page.locator('#fix-clear').click();
-    await page.waitForFunction(() => !(document.getElementById('output')?.textContent ?? '').includes('Ewa Lis'));
+    await page.waitForFunction(
+      () => !(document.getElementById('output')?.textContent ?? '').includes('Ewa Lis'),
+    );
     // usunięcie początku pisma: „Jan Kot” staje tam, gdzie wcześniej stała „Ewa Lis”
     await selectInSource(page, 0, T.indexOf('Jan Kot') - T.indexOf('Ewa Lis'));
     await page.keyboard.press('Delete');
     await page.waitForFunction(
-      () => ((document.getElementById('output')?.textContent ?? '').match(/\[IMIĘ I NAZWISKO\]/g) ?? []).length === 2,
+      () =>
+        ((document.getElementById('output')?.textContent ?? '').match(/\[IMIĘ I NAZWISKO\]/g) ?? [])
+          .length === 2,
     );
     await page.locator('#output mark.pii').first().focus();
     await page.keyboard.press('ControlOrMeta+z');
@@ -882,11 +994,23 @@ test('Ctrl+Z w wyniku po edycji źródła nic nie przywraca: stos poprawek zeruj
 test('Ctrl+Z przez wiele pism do pierwszego nie przenosi na nie „Zostaw jawne wszędzie” (zgłoszenie: dziesięć pism)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const tematy = ['drogi gminnej', 'oświetlenia', 'wycinki drzew', 'podatku', 'opłaty śmieciowej', 'dowozu dzieci', 'remontu szkoły', 'planu miejscowego'];
+    const tematy = [
+      'drogi gminnej',
+      'oświetlenia',
+      'wycinki drzew',
+      'podatku',
+      'opłaty śmieciowej',
+      'dowozu dzieci',
+      'remontu szkoły',
+      'planu miejscowego',
+    ];
     const docs = [
       'Skarżący Jan Kowalski, zam. w Brzozowej Woli, prosi o interwencję w sprawie hałasu.',
       'Sprawę prowadzi inspektor Jan Kowalski. Pismo podpisał Jan Kowalski, inspektor.',
-      ...tematy.map((x, i) => `Notatka nr ${i + 2} w sprawie ${x}. Przyjął referent Adam Zieliński w pokoju ${i + 2}.`),
+      ...tematy.map(
+        (x, i) =>
+          `Notatka nr ${i + 2} w sprawie ${x}. Przyjął referent Adam Zieliński w pokoju ${i + 2}.`,
+      ),
     ];
     const ta = page.locator('#input');
     await ta.click();
@@ -899,7 +1023,9 @@ test('Ctrl+Z przez wiele pism do pierwszego nie przenosi na nie „Zostaw jawne 
       if (i === 1) {
         await page.locator('#output mark.pii').first().click();
         await page.locator('#fix-keep-all').click();
-        await page.waitForFunction(() => !document.querySelector('#output mark.pii:not(.pii-kept)'));
+        await page.waitForFunction(
+          () => !document.querySelector('#output mark.pii:not(.pii-kept)'),
+        );
       }
     }
     for (let i = docs.length - 1; i > 0; i--) {
@@ -991,7 +1117,8 @@ test('podmiana prawie całego pisma bez Ctrl+A i Ctrl+Z nie przenosi „Zostaw j
     const { page } = app;
     const H = 'Urząd Gminy Zalesie\n';
     const A = `${H}Wnioskodawca: Jan Kot, PESEL 44051401359, wnosi o wydanie zaświadczenia o niezaleganiu w podatkach.`;
-    const B = 'Pismo przygotował inspektor Jan Kot. Kontakt: inspektor Jan Kot, pokój 12, telefon wewnętrzny 44.';
+    const B =
+      'Pismo przygotował inspektor Jan Kot. Kontakt: inspektor Jan Kot, pokój 12, telefon wewnętrzny 44.';
     const ta = page.locator('#input');
     await ta.click();
     await page.keyboard.insertText(A);
@@ -1014,7 +1141,8 @@ test('podmiana prawie całego pisma bez Ctrl+A i Ctrl+Z nie przenosi „Zostaw j
 test('Ctrl+Z w wyniku po „Zasłoń ponownie” i edycji źródła nie odsłania innej danej (zgłoszenie: stary stos)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const T = 'Pismo przygotowano w Wydziale Spraw Obywatelskich urzędu.\nWniosek podpisał Sławomir Kędzierski, PESEL 44051401359.\nKoniec.';
+    const T =
+      'Pismo przygotowano w Wydziale Spraw Obywatelskich urzędu.\nWniosek podpisał Sławomir Kędzierski, PESEL 44051401359.\nKoniec.';
     await paste(page, T);
     await page.locator('#output mark.pii', { hasText: '[IMIĘ I NAZWISKO]' }).first().click();
     await page.locator('#fix-keep').click();
@@ -1056,7 +1184,10 @@ test('Ctrl+Z i Ctrl+Y w polu: zasłonięcie „wszędzie” działa w każdej we
     // w piśmie A numeru nie ma: reguła zostaje na liście z „0 miejsc”, a notka to mówi
     assert.match(await fixNote(page), /nie ma teraz w piśmie \(0 miejsc\)/);
     await page.locator('#fix-show').click();
-    assert.match(await page.locator('#fix-list').innerText(), /wszędzie: OS1W\/00045123\/6, 0 miejsc/);
+    assert.match(
+      await page.locator('#fix-list').innerText(),
+      /wszędzie: OS1W\/00045123\/6, 0 miejsc/,
+    );
     await ta.focus();
     await page.keyboard.press(redo);
     await settled(page);
@@ -1115,7 +1246,8 @@ test('„Zasłoń wszędzie” na numerze KW: litera doklejona do numeru nie ods
 test('literówka w ręcznym zasłonięciu: „tutaj” odpada z komunikatem, „wszędzie” zostaje na liście z 0 miejsc (zgłoszenie: Zagroda)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const T = 'Wniosek dotyczy działki. Kod dostępu do skrzynki: Trzmielowa-Zagroda-77QX, proszę nie udostępniać.';
+    const T =
+      'Wniosek dotyczy działki. Kod dostępu do skrzynki: Trzmielowa-Zagroda-77QX, proszę nie udostępniać.';
     const ta = page.locator('#input');
     for (const all of [false, true]) {
       await page.locator('#clear').click();
@@ -1130,10 +1262,16 @@ test('literówka w ręcznym zasłonięciu: „tutaj” odpada z komunikatem, „
       await settled(page);
       assert.ok((await ta.inputValue()).includes('Zagxoda'));
       if (all) {
-        assert.match(await fixNote(page), /^Tekstu jednego zasłonięcia „wszędzie” nie ma teraz w piśmie \(0 miejsc\)/);
+        assert.match(
+          await fixNote(page),
+          /^Tekstu jednego zasłonięcia „wszędzie” nie ma teraz w piśmie \(0 miejsc\)/,
+        );
         assert.match((await page.locator('#sr-status').textContent()) ?? '', /0 miejsc/);
         await page.locator('#fix-show').click();
-        assert.match(await page.locator('#fix-list').innerText(), /wszędzie: Trzmielowa-Zagroda-77QX, 0 miejsc/);
+        assert.match(
+          await page.locator('#fix-list').innerText(),
+          /wszędzie: Trzmielowa-Zagroda-77QX, 0 miejsc/,
+        );
         // poprawka wraca: reguła znów zasłania
         await selectInSource(page, r, r + 1);
         await page.keyboard.insertText('r');
@@ -1150,7 +1288,8 @@ test('literówka w ręcznym zasłonięciu: „tutaj” odpada z komunikatem, „
 test('Ctrl+Z na pasku poprawki i po „Cofnij ostatnią” cofa poprawkę, a nie podmienia pisma w polu (zgłoszenie: fokus na przycisku)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const A = 'Decyzja nr 14/2024. Wnioskodawca Jan Kowalski, PESEL 44051401359, wnosi o wydanie decyzji.';
+    const A =
+      'Decyzja nr 14/2024. Wnioskodawca Jan Kowalski, PESEL 44051401359, wnosi o wydanie decyzji.';
     const B = 'Sprawę prowadzi inspektor Ewa Lis. Kontakt z inspektor Ewa Lis w pokoju 12.';
     const ta = page.locator('#input');
     await ta.click();
@@ -1167,7 +1306,10 @@ test('Ctrl+Z na pasku poprawki i po „Cofnij ostatnią” cofa poprawkę, a nie
       await page.keyboard.press('ControlOrMeta+z');
       await settled(page);
       assert.equal(await ta.inputValue(), B, `${button}: Ctrl+Z na pasku zmienił pole źródła`);
-      assert.ok(!(await outText(page)).includes('Ewa Lis'), `${button}: Ctrl+Z nie cofnął „Zostaw jawne”`);
+      assert.ok(
+        !(await outText(page)).includes('Ewa Lis'),
+        `${button}: Ctrl+Z nie cofnął „Zostaw jawne”`,
+      );
       await page.keyboard.press(redo);
       await settled(page);
       assert.equal(await ta.inputValue(), B, `${button}: Ctrl+Y na pasku zmienił pole źródła`);
@@ -1224,7 +1366,8 @@ test('wklejenie mniej niż połowy pisma przy zostawionym nagłówku zdejmuje �
       'URZĄD GMINY BRZOZOWA WOLA, ul. Główna 1, 99-999 Brzozowa Wola.\nZnak sprawy podano w karcie pisma, a pismo idzie do akt sprawy.\n' +
       'Adresat: Sławomir Kędzierski, Opole.\nW sprawie planu miejscowego dla obrębu Zalesie i sąsiednich działek gminnych.\n';
     const A = `${head}Wójt zawiadamia o wyłożeniu projektu planu. Mapa z projektem.`;
-    const B = 'Wójt informuje, że Bogumiła Nowicka złożyła uwagę do projektu, a Edward Wilk ją poparł.';
+    const B =
+      'Wójt informuje, że Bogumiła Nowicka złożyła uwagę do projektu, a Edward Wilk ją poparł.';
     const ta = page.locator('#input');
     await ta.click();
     await page.keyboard.insertText(A);
@@ -1325,8 +1468,10 @@ test('Ctrl+Z w polu karty pisma nie podmienia pisma w polu źródła (zgłoszeni
 test('Ctrl+Z i Ctrl+Y w polu źródła nie zmieniają karty pisma (zgłoszenia: znak sprawy, podwójny znak)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const C = 'Skarga z dnia 3 maja 2024 r. Skarżący Piotr Zieliński, PESEL 90010112345, wnosi o rozpatrzenie sprawy.';
-    const A = 'Decyzja nr 14/2024. Wnioskodawca Jan Kowalski, PESEL 44051401359, zam. ul. Lipowa 5, 00-950 Warszawa.';
+    const C =
+      'Skarga z dnia 3 maja 2024 r. Skarżący Piotr Zieliński, PESEL 90010112345, wnosi o rozpatrzenie sprawy.';
+    const A =
+      'Decyzja nr 14/2024. Wnioskodawca Jan Kowalski, PESEL 44051401359, zam. ul. Lipowa 5, 00-950 Warszawa.';
     const ZN = 'ZN.6220.1.2024';
     const ta = page.locator('#input');
     await ta.click();
@@ -1344,9 +1489,16 @@ test('Ctrl+Z i Ctrl+Y w polu źródła nie zmieniają karty pisma (zgłoszenia: 
       await settled(page);
       if ((await ta.inputValue()) !== C) break;
       hops++;
-      assert.equal(await page.locator('#pub-znak').inputValue(), ZN, 'Ctrl+Z w polu źródła zmienił znak sprawy');
+      assert.equal(
+        await page.locator('#pub-znak').inputValue(),
+        ZN,
+        'Ctrl+Z w polu źródła zmienił znak sprawy',
+      );
       assert.equal(await page.evaluate(() => document.activeElement?.id), 'input');
-      assert.match((await page.locator('#sr-status').textContent()) ?? '', /^Skrót trafił na wpis w polu „Znak sprawy”/);
+      assert.match(
+        (await page.locator('#sr-status').textContent()) ?? '',
+        /^Skrót trafił na wpis w polu „Znak sprawy”/,
+      );
     }
     if (BROWSER === 'chromium') assert.ok(hops > 0, 'Chromium nie przeszedł przez wpis karty');
     assert.notEqual(await ta.inputValue(), C, 'Ctrl+Z w polu źródła nie cofnął wpisania pisma');
@@ -1357,7 +1509,11 @@ test('Ctrl+Z i Ctrl+Y w polu źródła nie zmieniają karty pisma (zgłoszenia: 
     await page.locator('#pub-znak').fill(ZN);
     await pasteOver(page, A);
     await settled(page);
-    assert.equal(await page.locator('#pub-znak').inputValue(), '', 'karta nie wyzerowała się po Ctrl+A i wklejeniu');
+    assert.equal(
+      await page.locator('#pub-znak').inputValue(),
+      '',
+      'karta nie wyzerowała się po Ctrl+A i wklejeniu',
+    );
     await ta.focus();
     for (let i = 0; i < 3; i++) {
       await page.keyboard.press('ControlOrMeta+z');
@@ -1374,9 +1530,11 @@ test('Ctrl+Z i Ctrl+Y w polu źródła nie zmieniają karty pisma (zgłoszenia: 
 test('nowe brzmienie wiersza z ręcznym zasłonięciem nie zasłania całego wiersza (zgłoszenie: wiersz)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const T = 'Wniosek o podział działki.\nNieruchomość leży w obrębie Zagroda, przy drodze gminnej.\nKoniec pisma.';
+    const T =
+      'Wniosek o podział działki.\nNieruchomość leży w obrębie Zagroda, przy drodze gminnej.\nKoniec pisma.';
     const line = T.split('\n')[1];
-    const typed = 'Nieruchomość leży w obrębie geodezyjnym Rokitnica, przy drodze powiatowej nr 2228G, na skraju lasu.';
+    const typed =
+      'Nieruchomość leży w obrębie geodezyjnym Rokitnica, przy drodze powiatowej nr 2228G, na skraju lasu.';
     const ta = page.locator('#input');
     await ta.click();
     await page.keyboard.insertText(T);
@@ -1387,7 +1545,10 @@ test('nowe brzmienie wiersza z ręcznym zasłonięciem nie zasłania całego wie
     await selectInSource(page, at, at + line.length);
     await page.keyboard.insertText(typed);
     await settled(page);
-    assert.ok((await outText(page)).includes('na skraju lasu'), 'nowe brzmienie wiersza zasłonięte');
+    assert.ok(
+      (await outText(page)).includes('na skraju lasu'),
+      'nowe brzmienie wiersza zasłonięte',
+    );
     assert.ok(!(await outText(page)).includes('[DANE]'));
     assert.equal(await fixNote(page), DROP1);
   });
@@ -1396,7 +1557,8 @@ test('nowe brzmienie wiersza z ręcznym zasłonięciem nie zasłania całego wie
 test('Enter i zmiana w środku ręcznego zasłonięcia: „tutaj” odpada z komunikatem, „wszędzie” nie łączy wierszy (zgłoszenie: Enter)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const T = 'Notatka służbowa.\nRozmowę przeprowadzono z mieszkanką osiedla Zielone Wzgórze w gminie, która wnosi o zwrot.\nKoniec.';
+    const T =
+      'Notatka służbowa.\nRozmowę przeprowadzono z mieszkanką osiedla Zielone Wzgórze w gminie, która wnosi o zwrot.\nKoniec.';
     const ta = page.locator('#input');
     const space = T.indexOf('Zielone Wzgórze') + 'Zielone'.length;
     for (const all of [false, true]) {
@@ -1412,7 +1574,10 @@ test('Enter i zmiana w środku ręcznego zasłonięcia: „tutaj” odpada z kom
       assert.equal(await ta.inputValue(), T.replace('Zielone Wzgórze', 'Zielone\nWzgórze'));
       // wynik ma tyle wierszy co źródło: znacznik nie połyka końca wiersza
       assert.equal(await page.locator('#output > .cl').count(), 4);
-      assert.ok(!(await outText(page)).includes('[DANE]'), 'ciąg rozdzielony enterem to już inny tekst');
+      assert.ok(
+        !(await outText(page)).includes('[DANE]'),
+        'ciąg rozdzielony enterem to już inny tekst',
+      );
       if (all) assert.match(await fixNote(page), /\(0 miejsc\)/);
       else assert.equal(await fixNote(page), DROP1);
     }
@@ -1436,13 +1601,18 @@ test('Enter i zmiana w środku ręcznego zasłonięcia: „tutaj” odpada z kom
 test('„Zasłoń wszędzie” po zmianie wyrazu dwuklikiem zasłania każde dosłowne wystąpienie (zgłoszenie: dwuklik)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const T = 'Działka leży w obrębie Zagroda przy drodze gminnej.\nOgłoszenie wywieszono w Zagroda oraz w urzędzie.';
+    const T =
+      'Działka leży w obrębie Zagroda przy drodze gminnej.\nOgłoszenie wywieszono w Zagroda oraz w urzędzie.';
     const ta = page.locator('#input');
     await ta.click();
     await page.keyboard.insertText(T);
     await app.waitForOutput('urzędzie');
     await maskFromSource(page, 'Zagroda', true);
-    await page.waitForFunction(() => ((document.getElementById('output')?.textContent ?? '').match(/\[DANE\]/g) ?? []).length === 2);
+    await page.waitForFunction(
+      () =>
+        ((document.getElementById('output')?.textContent ?? '').match(/\[DANE\]/g) ?? []).length ===
+        2,
+    );
     // dwuklik w Windows zaznacza wyraz razem z odstępem za nim
     const second = T.lastIndexOf('Zagroda ');
     await selectInSource(page, second, second + 'Zagroda '.length);
@@ -1465,7 +1635,8 @@ test('„Zasłoń wszędzie” po zmianie wyrazu dwuklikiem zasłania każde dos
 test('Ctrl+X i Ctrl+V wiersza z regułą „wszędzie”: po wklejeniu tekst znów jest zasłonięty (zgłoszenie: przeniesienie wiersza)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const T = 'Wniosek o ustalenie warunków zabudowy.\nUzasadnienie: do wniosku dołączono mapę.\nKoniec pisma.';
+    const T =
+      'Wniosek o ustalenie warunków zabudowy.\nUzasadnienie: do wniosku dołączono mapę.\nKoniec pisma.';
     const ta = page.locator('#input');
     await ta.click();
     await page.keyboard.insertText(T);
@@ -1513,13 +1684,20 @@ test('„Zasłoń wszędzie” łapie tę samą daną z podwójną spacją, tabu
     await ta.click();
     await page.keyboard.insertText(T);
     await app.waitForOutput('Odbiór');
-    assert.equal(await ta.inputValue(), T, 'pole źródła nie przyjęło twardej spacji albo tabulatora');
+    assert.equal(
+      await ta.inputValue(),
+      T,
+      'pole źródła nie przyjęło twardej spacji albo tabulatora',
+    );
     const n = await maskAllFromSource(page, 'Zenobia Trzmielewska-Bór', 'IMIĘ I NAZWISKO');
     assert.match(n, /4 miejsca/);
     await settled(page);
     await assertHidden(page, 'Trzmielewska', 'drugi zapis tej samej osoby');
     // osiedle z podwójną spacją w tym samym piśmie
-    await pasteOver(page, 'Wniosek dotyczy osiedla Zielone Wzgórze.\nMieszkańcy osiedla Zielone Wzgórze oraz Zielone  Wzgórze piszą.');
+    await pasteOver(
+      page,
+      'Wniosek dotyczy osiedla Zielone Wzgórze.\nMieszkańcy osiedla Zielone Wzgórze oraz Zielone  Wzgórze piszą.',
+    );
     await app.waitForOutput('Mieszkańcy');
     await maskAllFromSource(page, 'Zielone Wzgórze', 'DANE');
     await settled(page);
@@ -1530,14 +1708,17 @@ test('„Zasłoń wszędzie” łapie tę samą daną z podwójną spacją, tabu
 test('osoba „wszędzie” zasłania odmienione nazwisko całym wyrazem, bez jawnej końcówki (runda 2: odmiana)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const T = 'Notatka służbowa.\nŚwiadek Trzmielak zeznał krótko.\nDokument Trzmielaka oraz pismo Trzmielakowi doręczono.\nKoniec.';
+    const T =
+      'Notatka służbowa.\nŚwiadek Trzmielak zeznał krótko.\nDokument Trzmielaka oraz pismo Trzmielakowi doręczono.\nKoniec.';
     await page.locator('#input').click();
     await page.keyboard.insertText(T);
     await app.waitForOutput('Koniec');
     await maskAllFromSource(page, 'Trzmielak', 'IMIĘ I NAZWISKO');
     await settled(page);
     assert.ok(
-      (await outText(page)).includes('Dokument [IMIĘ I NAZWISKO] oraz pismo [IMIĘ I NAZWISKO] doręczono.'),
+      (await outText(page)).includes(
+        'Dokument [IMIĘ I NAZWISKO] oraz pismo [IMIĘ I NAZWISKO] doręczono.',
+      ),
       `jawna końcówka nazwiska:\n${await outText(page)}`,
     );
     await assertHidden(page, 'Trzmielak', 'odmienione nazwisko');
@@ -1547,9 +1728,14 @@ test('osoba „wszędzie” zasłania odmienione nazwisko całym wyrazem, bez ja
 test('reguła „wszędzie” bez miejsca nie ogłasza drugi raz starego „cofnięto N” (runda 2: komunikat)', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const T = 'Wniosek dotyczy działki. Kod: Trzmielowa-Zagroda-77QX. Pan Sławomir Kędzierski, PESEL 44051401359.';
+    const T =
+      'Wniosek dotyczy działki. Kod: Trzmielowa-Zagroda-77QX. Pan Sławomir Kędzierski, PESEL 44051401359.';
     const ta = page.locator('#input');
-    const status = () => page.locator('#sr-status').textContent().then((s) => s ?? '');
+    const status = () =>
+      page
+        .locator('#sr-status')
+        .textContent()
+        .then((s) => s ?? '');
     await ta.click();
     await page.keyboard.insertText(T);
     await app.waitForOutput('[PESEL]');
@@ -1586,13 +1772,18 @@ test('reguła „wszędzie” bez miejsca nie ogłasza drugi raz starego „cofn
 test('jedna zmiana zdejmuje poprawkę i zostawia regułę „wszędzie” bez miejsca: aria-live mówi o obu', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
-    const T = 'Wniosek dotyczy działki. Kod: Trzmielowa-Zagroda-77QX. Pan Sławomir Kędzierski, PESEL 44051401359.';
+    const T =
+      'Wniosek dotyczy działki. Kod: Trzmielowa-Zagroda-77QX. Pan Sławomir Kędzierski, PESEL 44051401359.';
     const ta = page.locator('#input');
     const said = [];
     await page.exposeFunction('__srSaid', (s) => said.push(s));
     await page.evaluate(() => {
       const el = document.querySelector('#sr-status');
-      new MutationObserver(() => el.textContent && window.__srSaid(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true });
+      new MutationObserver(() => el.textContent && window.__srSaid(el.textContent)).observe(el, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
     });
     await ta.click();
     await page.keyboard.insertText(T);
@@ -1630,8 +1821,16 @@ test('Ctrl+Z w pustym polu karty nie cofa wpisu z innego pola karty (runda 2: ka
       await page.keyboard.press('ControlOrMeta+z');
       await page.waitForTimeout(80);
     }
-    assert.equal(await page.locator('#pub-zatw').inputValue(), 'Jan Zając', 'Ctrl+Z w polu „Organ” wyczyścił „Zatwierdził(a)”');
-    assert.equal(await page.locator('#input').inputValue(), DECYZJA, 'Ctrl+Z w karcie zmienił pole źródła');
+    assert.equal(
+      await page.locator('#pub-zatw').inputValue(),
+      'Jan Zając',
+      'Ctrl+Z w polu „Organ” wyczyścił „Zatwierdził(a)”',
+    );
+    assert.equal(
+      await page.locator('#input').inputValue(),
+      DECYZJA,
+      'Ctrl+Z w karcie zmienił pole źródła',
+    );
     // w samym polu „Zatwierdził(a)” Ctrl+Z dalej działa
     await page.locator('#pub-zatw').focus();
     await page.keyboard.press('ControlOrMeta+z');

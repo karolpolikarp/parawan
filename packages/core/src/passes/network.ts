@@ -36,7 +36,11 @@ function maskMacPairs(ctx: RedactCtx): void {
           (pairs === 14 && hex.startsWith('00010001')) ||
           (pairs === 10 && hex.startsWith('00030001')) ||
           (pairs === 8 && hex.slice(6, 10) === 'fffe');
-        if (!embedsMac && !RE_MAC_LABEL_BEFORE.test(ctx.text.slice(Math.max(0, offset - 32), offset))) return m;
+        if (
+          !embedsMac &&
+          !RE_MAC_LABEL_BEFORE.test(ctx.text.slice(Math.max(0, offset - 32), offset))
+        )
+          return m;
       }
       return ctx.hit('MAC');
     },
@@ -102,7 +106,14 @@ const ipv4Kept = windowMemo(60, 4, (text, offset, m) => {
   return text[offset + m.length] === '.' && !ipv4BeforeDotIsAddress(text, offset, m);
 });
 
-const PUBLIC_DNS_IPV4 = new Set(['8.8.8.8', '8.8.4.4', '1.1.1.1', '1.0.0.1', '9.9.9.9', '149.112.112.112']);
+const PUBLIC_DNS_IPV4 = new Set([
+  '8.8.8.8',
+  '8.8.4.4',
+  '1.1.1.1',
+  '1.0.0.1',
+  '9.9.9.9',
+  '149.112.112.112',
+]);
 /**
  * Adres bez hosta ani osoby: 0.0.0.0, pętla 127/8, maska podsieci, adres sieci w CIDR („10.0.0.0/24";
  * host „192.168.1.20/24" dalej maskujemy) i publiczne resolwery DNS. To parametry konfiguracji.
@@ -127,7 +138,8 @@ const RE_IPV4_NET_CONTEXT =
   /(?<![\p{L}\d])(?:ip(?:v4)?|adres\p{L}*|host\p{L}*|serwer\p{L}*|bram\p{L}*|gateway|router\p{L}*|dns|połącz\p{L}*|logowa\p{L}*|zalogowa\p{L}*|nasłuch\p{L}*|interfejs\p{L}*|źródłow\p{L}*|docelow\p{L}*|klient\p{L}*|client|from|src|dst)(?![\p{L}\d])/iu;
 const RE_IPV4_STRUCT_WORD =
   /(?<![\p{L}])(?:(?:rozdzia|podrozdzia|punk|sekcj|częś|tabel|rysun|załącznik|wersj|kwot|wynios|klasyfikac)\p{L}*|pkt|rozdz|tab|tabl|rys|zał|p|ver|v|zob|patrz|pkwiu|pkd|cpv|oid)[\s:.]*$/iu;
-const RE_PHONE_WORD = /(?<![\p{L}])(?:tel|telefon\p{L}*|kontakt\p{L}*|stacjonarn\p{L}*|komórk\p{L}*|kom|fax|faks)(?![\p{L}])/iu;
+const RE_PHONE_WORD =
+  /(?<![\p{L}])(?:tel|telefon\p{L}*|kontakt\p{L}*|stacjonarn\p{L}*|komórk\p{L}*|kom|fax|faks)(?![\p{L}])/iu;
 // W linii o oprogramowaniu „serwer", „klient", „host" stoją obok numeru wersji
 // („Kernel serwera 5.15.0.91."), więc sam kontekst sieciowy to za mało…
 const RE_IPV4_SOFTWARE_CONTEXT =

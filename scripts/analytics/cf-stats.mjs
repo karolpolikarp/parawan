@@ -85,7 +85,9 @@ async function getZoneTag(name) {
   const given = process.env.CLOUDFLARE_ZONE_ID || flag('zone-id');
   if (given && given !== true) return String(given).trim();
   // Fallback: wyszukaj po nazwie (wymaga dodatkowo uprawnienia „Zone · Read").
-  const res = await fetch(`${API}/zones?name=${encodeURIComponent(name)}`, { headers: authHeaders });
+  const res = await fetch(`${API}/zones?name=${encodeURIComponent(name)}`, {
+    headers: authHeaders,
+  });
   const json = await res.json();
   if (!json.success)
     throw new Error(
@@ -168,7 +170,11 @@ function printRanking(title, rows, keyDim, { limit = TOP } = {}) {
     return;
   }
   const items = rows
-    .map((r) => ({ label: r.dimensions[keyDim] ?? '—', visits: r.sum?.visits ?? 0, count: r.count ?? 0 }))
+    .map((r) => ({
+      label: r.dimensions[keyDim] ?? '—',
+      visits: r.sum?.visits ?? 0,
+      count: r.count ?? 0,
+    }))
     .sort((a, b) => b.visits - a.visits)
     .slice(0, limit);
   const max = Math.max(...items.map((i) => i.visits));
@@ -206,7 +212,9 @@ try {
     const max = Math.max(...trend.map((r) => r.sum?.visits ?? 0));
     for (const r of trend) {
       const label = HOURLY ? r.dimensions[key].slice(5, 16).replace('T', ' ') : r.dimensions[key];
-      console.log(`  ${label}  ${String(num(r.sum?.visits ?? 0)).padStart(6)}  ${bar(r.sum?.visits ?? 0, max)}`);
+      console.log(
+        `  ${label}  ${String(num(r.sum?.visits ?? 0)).padStart(6)}  ${bar(r.sum?.visits ?? 0, max)}`,
+      );
     }
   }
 
@@ -218,7 +226,9 @@ try {
   printRanking('Top kraje (visits):', kraje, 'clientCountryName');
   printRanking('Ludzie vs boty (visits):', boty, 'botClass', { limit: 6 });
 
-  console.log('\n(Źródło: Cloudflare GraphQL — dane agregowane z warstwy CDN. Strona niczego nie wysyła.)\n');
+  console.log(
+    '\n(Źródło: Cloudflare GraphQL — dane agregowane z warstwy CDN. Strona niczego nie wysyła.)\n',
+  );
 } catch (err) {
   console.error(`\nBłąd: ${err.message}`);
   process.exitCode = 1; // nie process.exit() — pozwól libuv domknąć fetch (unika asercji na Windows)

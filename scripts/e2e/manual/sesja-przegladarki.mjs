@@ -104,19 +104,30 @@ async function chromiumRun(profile, report) {
   const { chromium } = await import('playwright');
   const target = !bin ? {} : /[\\/]/.test(bin) ? { executablePath: bin } : { channel: bin };
   const launch = (args = []) =>
-    chromium.launchPersistentContext(profile, { headless: false, ...target, viewport: { width: 1366, height: 768 }, args });
+    chromium.launchPersistentContext(profile, {
+      headless: false,
+      ...target,
+      viewport: { width: 1366, height: 768 },
+      args,
+    });
   let ctx = await launch();
   report.wersja = ctx.browser()?.version() ?? '(nieznana)';
   let page = ctx.pages()[0] ?? (await ctx.newPage());
   await page.goto(URL_APP);
   await page.locator(`#${FIELD}`).click();
   await page.keyboard.insertText(TEXT); // jak wklejenie: jedno zdarzenie input
-  await page.waitForFunction((o) => document.getElementById(o)?.textContent.includes('[PESEL]'), OUT);
+  await page.waitForFunction(
+    (o) => document.getElementById(o)?.textContent.includes('[PESEL]'),
+    OUT,
+  );
   await sleep(12_000);
   report.poZapisieWTrakcie = grepProfile(profile, PESEL);
   await ctx.close();
   await sleep(1500);
-  report.poZamknieciu = { pesel: grepProfile(profile, PESEL), nazwisko: grepProfile(profile, NAZWISKO) };
+  report.poZamknieciu = {
+    pesel: grepProfile(profile, PESEL),
+    nazwisko: grepProfile(profile, NAZWISKO),
+  };
   ctx = await launch(['--restore-last-session']);
   await sleep(4000);
   report.kartyPoPrzywroceniu = ctx.pages().map((p) => p.url());
@@ -160,7 +171,11 @@ async function firefoxRun(profile, report) {
     }
     // -profile: geckodriver pracuje na tym katalogu, a nie na kopii, więc sesja przetrwa restart
     const { sessionId } = await call('POST', '/session', {
-      capabilities: { alwaysMatch: { 'moz:firefoxOptions': { binary: bin, args: ['-headless', '-profile', profile], prefs } } },
+      capabilities: {
+        alwaysMatch: {
+          'moz:firefoxOptions': { binary: bin, args: ['-headless', '-profile', profile], prefs },
+        },
+      },
     });
     const s = (m, p, b) => call(m, `/session/${sessionId}${p}`, b);
     const js = (script) => s('POST', '/execute/sync', { script, args: [] });
@@ -183,7 +198,10 @@ async function firefoxRun(profile, report) {
   await sleep(20_000); // recovery.jsonlz4 zapisuje się co 15 s
   report.poZapisieWTrakcie = grepProfile(profile, PESEL);
   await ff.quit();
-  report.poZamknieciu = { pesel: grepProfile(profile, PESEL), nazwisko: grepProfile(profile, NAZWISKO) };
+  report.poZamknieciu = {
+    pesel: grepProfile(profile, PESEL),
+    nazwisko: grepProfile(profile, NAZWISKO),
+  };
   ff = await open();
   await sleep(5000);
   report.kartyPoPrzywroceniu = [];
@@ -193,7 +211,9 @@ async function firefoxRun(profile, report) {
     report.kartyPoPrzywroceniu.push(url);
     if (url.startsWith(URL_APP)) {
       await sleep(1500);
-      report.polePoPrzywroceniu = await ff.js(`return document.getElementById(${JSON.stringify(FIELD)}).value`);
+      report.polePoPrzywroceniu = await ff.js(
+        `return document.getElementById(${JSON.stringify(FIELD)}).value`,
+      );
     }
   }
   await ff.quit();

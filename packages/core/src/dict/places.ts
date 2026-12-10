@@ -65,8 +65,8 @@ const MULTIWORD_CITIES_LOC = (
 export const POLISH_CITIES = new Set<string>([
   ...MULTIWORD_CITIES,
   ...MULTIWORD_CITIES_LOC,
-  ...(
-    // mianownik: miasta wojewódzkie, na prawach powiatu i większe ośrodki
+  ...// mianownik: miasta wojewódzkie, na prawach powiatu i większe ośrodki
+  (
     'warszawa|kraków|łódź|wrocław|poznań|gdańsk|szczecin|bydgoszcz|lublin|białystok|katowice|' +
     'gdynia|częstochowa|radom|sosnowiec|toruń|kielce|rzeszów|gliwice|zabrze|olsztyn|bytom|rybnik|' +
     'opole|tychy|elbląg|płock|wałbrzych|włocławek|tarnów|chorzów|koszalin|kalisz|legnica|grudziądz|' +

@@ -79,7 +79,8 @@ const ADVERSARIAL: Record<string, string> = {
   'email-diakrytyka': 'Adres: piotr.wiśniewski@przykład.pl w nagłówku wiadomości.',
   'url-ochrona': 'Zobacz https://example.com/user?name=Kowalski&email=jan@x.pl w systemie.',
   'para-osoba': 'Sprawę prowadzi pan Bąkiewicz wraz z radcą Trzebiatowskim.',
-  'pseudonim-powtorzenie': 'Jan Kowalski i Anna Kowalska. Kowalski złożył wniosek, Kowalska podpisała.',
+  'pseudonim-powtorzenie':
+    'Jan Kowalski i Anna Kowalska. Kowalski złożył wniosek, Kowalska podpisała.',
   'lowercase-run': 'od jan kowalski dostałem pismo, z marek górski rozmawiałem wczoraj.',
   'xml-json-klucze': '{"firstName":"Jan","lastName":"Kowalski","pesel":"44051401359"}',
   'dowod-walidacja': 'Dowód osobisty ABA300000 oraz kwota PLN 300000 do wypłaty.',
@@ -105,7 +106,8 @@ const ADVERSARIAL: Record<string, string> = {
   'allcaps-panem': 'Rozmawiałem z PANEM MARKIEM WIŚNIEWSKIM w tej sprawie.',
   'allcaps-pan-surname': 'Wezwanie otrzymał PAN KOWALSKI dnia wczorajszego.',
   'allcaps-rola': 'POZWANY JAN KOWALSKI oraz ŚWIADEK ANNA NOWAK stawili się.',
-  'allcaps-instytucje-keep': 'SĄD OKRĘGOWY W WARSZAWIE oraz UNIWERSYTET WARSZAWSKI, WOJEWODA MAZOWIECKI.',
+  'allcaps-instytucje-keep':
+    'SĄD OKRĘGOWY W WARSZAWIE oraz UNIWERSYTET WARSZAWSKI, WOJEWODA MAZOWIECKI.',
 };
 
 test('golden: zbiór adwersarialny — wariant domyślny', () => {
@@ -116,7 +118,8 @@ test('golden: zbiór adwersarialny — wariant domyślny', () => {
 
 test('golden: zbiór adwersarialny — pseudonimizacja', () => {
   const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(ADVERSARIAL)) out[k] = redactPII(v, { pseudonyms: true }).redacted;
+  for (const [k, v] of Object.entries(ADVERSARIAL))
+    out[k] = redactPII(v, { pseudonyms: true }).redacted;
   expect(out).toMatchSnapshot();
 });
 
@@ -140,8 +143,14 @@ test('idempotencja: także z pseudonimizacją', () => {
 // Lista `found` (typ, liczba, kolejność pierwszego wykrycia) jest częścią publicznego wyniku.
 function foundAll(opts?: { pseudonyms?: boolean }): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const c of cases) out[c.id] = redactPII(c.text, opts).found.map((f) => `${f.type}:${f.count}`).join(' ');
-  for (const [k, v] of Object.entries(ADVERSARIAL)) out[`adv:${k}`] = redactPII(v, opts).found.map((f) => `${f.type}:${f.count}`).join(' ');
+  for (const c of cases)
+    out[c.id] = redactPII(c.text, opts)
+      .found.map((f) => `${f.type}:${f.count}`)
+      .join(' ');
+  for (const [k, v] of Object.entries(ADVERSARIAL))
+    out[`adv:${k}`] = redactPII(v, opts)
+      .found.map((f) => `${f.type}:${f.count}`)
+      .join(' ');
   return out;
 }
 
@@ -165,32 +174,44 @@ const CUSTOM_MASKS = {
 test('golden: korpus benchmarku — własne maski', () => {
   const out: Record<string, string> = {};
   for (const c of cases) out[c.id] = redactPII(c.text, { masks: CUSTOM_MASKS }).redacted;
-  for (const [k, v] of Object.entries(ADVERSARIAL)) out[`adv:${k}`] = redactPII(v, { masks: CUSTOM_MASKS }).redacted;
+  for (const [k, v] of Object.entries(ADVERSARIAL))
+    out[`adv:${k}`] = redactPII(v, { masks: CUSTOM_MASKS }).redacted;
   expect(out).toMatchSnapshot();
 });
 
 // Własna maska zmienia tylko tekst placeholdera. Po zamianie własnych masek z powrotem na domyślne
 // wynik musi być identyczny z domyślnym: kotwice i domknięcia czytające wstawione maski nie mogą
 // zależeć od ich domyślnego brzmienia.
-const RENAMED_MASKS = Object.fromEntries((Object.keys(MASK) as PiiType[]).map((t) => [t, `[ZAKRYTE ${t}]`])) as Record<PiiType, string>;
+const RENAMED_MASKS = Object.fromEntries(
+  (Object.keys(MASK) as PiiType[]).map((t) => [t, `[ZAKRYTE ${t}]`]),
+) as Record<PiiType, string>;
 const backToDefault = (s: string): string =>
-  (Object.keys(RENAMED_MASKS) as PiiType[]).reduce((acc, t) => acc.split(RENAMED_MASKS[t]).join(MASK[t]), s);
+  (Object.keys(RENAMED_MASKS) as PiiType[]).reduce(
+    (acc, t) => acc.split(RENAMED_MASKS[t]).join(MASK[t]),
+    s,
+  );
 test.each([
   ['domyślnie', {}],
   ['z pseudonimizacją', { pseudonyms: true }],
-] as const)('własne maski: wynik %s = wynik domyślny z podmienionym tekstem masek (cały korpus)', (_n, opts) => {
-  const texts = [...cases.map((c) => c.text), ...Object.values(ADVERSARIAL)];
-  for (const text of texts) {
-    expect(backToDefault(redactPII(text, { ...opts, masks: RENAMED_MASKS }).redacted)).toBe(redactPII(text, opts).redacted);
-  }
-});
+] as const)(
+  'własne maski: wynik %s = wynik domyślny z podmienionym tekstem masek (cały korpus)',
+  (_n, opts) => {
+    const texts = [...cases.map((c) => c.text), ...Object.values(ADVERSARIAL)];
+    for (const text of texts) {
+      expect(backToDefault(redactPII(text, { ...opts, masks: RENAMED_MASKS }).redacted)).toBe(
+        redactPII(text, opts).redacted,
+      );
+    }
+  },
+);
 
 // Własne maski podstawia redactPII dopiero po wykryciu, więc wynik z dowolnym zestawem masek to wynik
 // domyślny z podmienionymi maskami, a lista found się nie zmienia. Także dla masek, których nie da się
 // rozpoznać w tekście: pustych, z samej spacji albo interpunkcji, wspólnych dla wszystkich typów,
 // ze znakami specjalnymi zamiany ('$&').
 const ALL_TYPES = Object.keys(MASK) as PiiType[];
-const sameMask = (m: string): Record<PiiType, string> => Object.fromEntries(ALL_TYPES.map((t) => [t, m])) as Record<PiiType, string>;
+const sameMask = (m: string): Record<PiiType, string> =>
+  Object.fromEntries(ALL_TYPES.map((t) => [t, m])) as Record<PiiType, string>;
 /** Wynik domyślny z maskami domyślnymi zamienionymi na własne (najdłuższe pierwsze, jedno przejście). */
 function withOwn(defaultOut: string, masks: Partial<Record<PiiType, string>>): string {
   const swap = new Map<string, string>();
@@ -213,38 +234,56 @@ const OWN_MASK_SETS: [string, Partial<Record<PiiType, string>>][] = [
   ['wspólna [UKRYTE]', sameMask('[UKRYTE]')],
   ['maska z „$&”', { IMIE: '<$&>', ADRES: '$&', PESEL: "$'$`" }],
 ];
-test.each(OWN_MASK_SETS)('własne maski (%s): wynik = domyślny z podmienionymi maskami, found bez zmian', (_n, masks) => {
-  const texts = [...cases.map((c) => c.text), ...Object.values(ADVERSARIAL)];
-  for (const opts of [{}, { pseudonyms: true }]) {
-    for (const text of texts) {
-      const def = redactPII(text, opts);
-      const own = redactPII(text, { ...opts, masks });
-      expect(own.redacted).toBe(withOwn(def.redacted, masks));
-      expect(own.found).toEqual(def.found);
+test.each(OWN_MASK_SETS)(
+  'własne maski (%s): wynik = domyślny z podmienionymi maskami, found bez zmian',
+  (_n, masks) => {
+    const texts = [...cases.map((c) => c.text), ...Object.values(ADVERSARIAL)];
+    for (const opts of [{}, { pseudonyms: true }]) {
+      for (const text of texts) {
+        const def = redactPII(text, opts);
+        const own = redactPII(text, { ...opts, masks });
+        expect(own.redacted).toBe(withOwn(def.redacted, masks));
+        expect(own.found).toEqual(def.found);
+      }
     }
-  }
-}, LIMIT_TESTU_KORPUSU);
+  },
+  LIMIT_TESTU_KORPUSU,
+);
 
 // IBAN i NR-KONTA mają wspólną maskę domyślną; różne maski własne trafiają do właściwego typu.
-test('własne maski: różne maski dla IBAN i NR-KONTA', () => {
-  const masks = { IBAN: '[IBAN]', 'NR-KONTA': '[KONTO]' };
-  const text = 'Wpłata na PL61109010140000071219812874, nr konta: 61 1090 1014 0000 0712 1981 2875.';
-  const r = redactPII(text, { masks });
-  expect(r.redacted).toBe('Wpłata na [IBAN], nr konta: [KONTO].');
-  expect(r.found).toEqual(redactPII(text).found);
-  const texts = [...cases.map((c) => c.text), ...Object.values(ADVERSARIAL)];
-  for (const t of texts) {
-    expect(redactPII(t, { masks }).redacted.replace(/\[IBAN\]|\[KONTO\]/g, MASK.IBAN)).toBe(redactPII(t).redacted);
-  }
-}, LIMIT_TESTU_KORPUSU);
+test(
+  'własne maski: różne maski dla IBAN i NR-KONTA',
+  () => {
+    const masks = { IBAN: '[IBAN]', 'NR-KONTA': '[KONTO]' };
+    const text =
+      'Wpłata na PL61109010140000071219812874, nr konta: 61 1090 1014 0000 0712 1981 2875.';
+    const r = redactPII(text, { masks });
+    expect(r.redacted).toBe('Wpłata na [IBAN], nr konta: [KONTO].');
+    expect(r.found).toEqual(redactPII(text).found);
+    const texts = [...cases.map((c) => c.text), ...Object.values(ADVERSARIAL)];
+    for (const t of texts) {
+      expect(redactPII(t, { masks }).redacted.replace(/\[IBAN\]|\[KONTO\]/g, MASK.IBAN)).toBe(
+        redactPII(t).redacted,
+      );
+    }
+  },
+  LIMIT_TESTU_KORPUSU,
+);
 
 // Ponowny przebieg z tymi samymi maskami: maski rozpoznawalne jak tekst (bez cyfr i „@”) nie są
 // danymi, więc wynik się nie zmienia. Zestaw sprawdzany na całym korpusie.
-test('własne maski: ponowny przebieg nie zmienia wyniku (maski w nawiasach)', () => {
-  const masks = Object.fromEntries(ALL_TYPES.map((t) => [t, `[UKRYTE ${t}]`])) as Record<PiiType, string>;
-  const texts = [...cases.map((c) => c.text), ...Object.values(ADVERSARIAL)];
-  for (const t of texts) {
-    const once = redactPII(t, { masks }).redacted;
-    expect(redactPII(once, { masks }).redacted).toBe(once);
-  }
-}, LIMIT_TESTU_KORPUSU);
+test(
+  'własne maski: ponowny przebieg nie zmienia wyniku (maski w nawiasach)',
+  () => {
+    const masks = Object.fromEntries(ALL_TYPES.map((t) => [t, `[UKRYTE ${t}]`])) as Record<
+      PiiType,
+      string
+    >;
+    const texts = [...cases.map((c) => c.text), ...Object.values(ADVERSARIAL)];
+    for (const t of texts) {
+      const once = redactPII(t, { masks }).redacted;
+      expect(redactPII(once, { masks }).redacted).toBe(once);
+    }
+  },
+  LIMIT_TESTU_KORPUSU,
+);

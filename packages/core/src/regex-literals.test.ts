@@ -1,14 +1,34 @@
 // Filtr napisów gwarancji i przeszukiwanie przy nich: wynik zawsze ten sam co zwykłe replace.
 import { expect, test } from 'vitest';
-import { LiteralIndex, literalsPresent, NearMatcher, nearSearchable, replaceNear, replaceTracked, requiredLiterals } from './regex-literals';
+import {
+  LiteralIndex,
+  literalsPresent,
+  NearMatcher,
+  nearSearchable,
+  replaceNear,
+  replaceTracked,
+  requiredLiterals,
+} from './regex-literals';
 
 const LETTER = 'a-ząćęłńóśźżA-ZĄĆĘŁŃÓŚŹŻ';
 const WS = String.raw`(?:[ \t]{1,4}|[ \t]{0,4}\r?\n[ \t]{0,8})`;
 const PATTERNS: RegExp[] = [
-  new RegExp(`(?<![${LETTER}\\d])(?:[zZ]wolnieni(?:e${WS}lekarskie|a${WS}lekarskiego)|e-ZLA|(?<=(?:na|ma|mam)[ \\t]{1,8})L-?4)(?![${LETTER}])`, 'g'),
-  new RegExp(`(?<![${LETTER}\\d])(?:[a-ząćęłńóśźż]{2,}ektomi[a-ząćęłńóśźż]{0,3}|(?:kolono|gastro)skopi[a-ząćęłńóśźż]{0,3})`, 'gi'),
-  new RegExp(`(?<=(?:jest|był|była)[ \\t]{1,8}(?:[a-ząćęłńóśźż]{2,12}[ \\t]{1,8})?)uzależnion(?:y|a)${WS}od${WS}(?:alkoholu|hazardu)`, 'g'),
-  new RegExp(`(?:po|przed|w${WS}trakcie)${WS}(?:operacji|zabiegu)(?:${WS}[a-ząćęłńóśźż]{2,}){0,3}`, 'gi'),
+  new RegExp(
+    `(?<![${LETTER}\\d])(?:[zZ]wolnieni(?:e${WS}lekarskie|a${WS}lekarskiego)|e-ZLA|(?<=(?:na|ma|mam)[ \\t]{1,8})L-?4)(?![${LETTER}])`,
+    'g',
+  ),
+  new RegExp(
+    `(?<![${LETTER}\\d])(?:[a-ząćęłńóśźż]{2,}ektomi[a-ząćęłńóśźż]{0,3}|(?:kolono|gastro)skopi[a-ząćęłńóśźż]{0,3})`,
+    'gi',
+  ),
+  new RegExp(
+    `(?<=(?:jest|był|była)[ \\t]{1,8}(?:[a-ząćęłńóśźż]{2,12}[ \\t]{1,8})?)uzależnion(?:y|a)${WS}od${WS}(?:alkoholu|hazardu)`,
+    'g',
+  ),
+  new RegExp(
+    `(?:po|przed|w${WS}trakcie)${WS}(?:operacji|zabiegu)(?:${WS}[a-ząćęłńóśźż]{2,}){0,3}`,
+    'gi',
+  ),
   /(\d{1,2})\.?[ \t]+(?:tydzień|tygodniu)[ \t]+ciąży/g,
   /(?<![A-Za-z])(?:pregnant|(?:had|has)[ \t]{1,4}(?:surgery|chemotherapy))(?![A-Za-z])/gi,
   /astm(?:a|y|ę|ą|ie)(?:[ \t]+oskrzelow[a-ząćęłńóśźż]*)?/gi,
@@ -57,10 +77,12 @@ function randomText(r: () => number, parts: number): string {
   for (let i = 0; i < parts; i++) t += FRAGMENTS[Math.floor(r() * FRAGMENTS.length)];
   return t;
 }
-const record = (out: string[]) => (...args: unknown[]): string => {
-  out.push(`${String(args[0])}@${String(args[args.length - 2])}`);
-  return String(args[0]).length % 3 === 0 ? '[M]' : String(args[0]);
-};
+const record =
+  (out: string[]) =>
+  (...args: unknown[]): string => {
+    out.push(`${String(args[0])}@${String(args[args.length - 2])}`);
+    return String(args[0]).length % 3 === 0 ? '[M]' : String(args[0]);
+  };
 
 test('regex-literals: napisy gwarancji stoją w każdym trafieniu', () => {
   const r = rng(7);
@@ -69,8 +91,13 @@ test('regex-literals: napisy gwarancji stoją w każdym trafieniu', () => {
     for (const re of PATTERNS) {
       const lits = requiredLiterals(re);
       if (!lits) continue;
-      for (const m of text.matchAll(new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`))) {
-        expect(lits.some((l) => new RegExp(l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(m[0])), `${re.source} / ${m[0]}`).toBe(true);
+      for (const m of text.matchAll(
+        new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`),
+      )) {
+        expect(
+          lits.some((l) => new RegExp(l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(m[0])),
+          `${re.source} / ${m[0]}`,
+        ).toBe(true);
       }
       if (re.test(text)) expect(literalsPresent(re, text)).toBe(true);
       re.lastIndex = 0;
@@ -90,7 +117,9 @@ test('regex-literals: replaceNear i replaceTracked dają to samo co replace, z i
       const c: string[] = [];
       const want = text.replace(re, record(a));
       expect(replaceNear(text, re, record(b))).toBe(want);
-      const got = nearSearchable(re) ? replaceNear(viaIndex, re, record(c), index) : replaceTracked(viaIndex, re, record(c), index);
+      const got = nearSearchable(re)
+        ? replaceNear(viaIndex, re, record(c), index)
+        : replaceTracked(viaIndex, re, record(c), index);
       expect(got).toBe(want);
       expect(b).toEqual(a);
       expect(c).toEqual(a);
@@ -127,7 +156,8 @@ test('regex-literals: indeks po zmianach zgadza się z indeksem liczonym od nowa
       fresh.sync(text);
       for (const re of PATTERNS) {
         if (!index.covers(re)) continue;
-        for (let p = 0; p <= text.length; p += 1 + Math.floor(r() * 11)) expect(index.next(re, p)).toBe(fresh.next(re, p));
+        for (let p = 0; p <= text.length; p += 1 + Math.floor(r() * 11))
+          expect(index.next(re, p)).toBe(fresh.next(re, p));
       }
     }
   }
@@ -147,8 +177,13 @@ test('regex-literals: NearMatcher.next(p) to pierwsze trafienie od p, jak exec z
         const want = g.exec(text);
         const got = near.next(p);
         // różnice zbierane w tablicy: ćwierć miliona wywołań expect trwało na CI z Node 20 ponad 5 s
-        if ((got?.index ?? -1) !== (want?.index ?? -1) || (got?.[0] ?? null) !== (want?.[0] ?? null))
-          diffs.push(`${re.source} @${p} w ${JSON.stringify(text)}: ${got?.index ?? -1}/${got?.[0]} zamiast ${want?.index ?? -1}/${want?.[0]}`);
+        if (
+          (got?.index ?? -1) !== (want?.index ?? -1) ||
+          (got?.[0] ?? null) !== (want?.[0] ?? null)
+        )
+          diffs.push(
+            `${re.source} @${p} w ${JSON.stringify(text)}: ${got?.index ?? -1}/${got?.[0]} zamiast ${want?.index ?? -1}/${want?.[0]}`,
+          );
       }
     }
   }

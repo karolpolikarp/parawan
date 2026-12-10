@@ -2,7 +2,14 @@
 // a także kod pocztowy.
 import { REJ_MASK_SRC } from '../charset.js';
 import { maskAfterLabel, maskKeepPrefix, type RedactCtx } from '../context.js';
-import { PLATE_NOT_ACRONYM, PLATE_VOIV_LETTERS, PLATE_YEAR_ABBR, plateYearEndsList, RE_PLATE_ACRONYM_HEAD, RE_PLATE_YEAR_SHAPE } from '../guards/plates.js';
+import {
+  PLATE_NOT_ACRONYM,
+  PLATE_VOIV_LETTERS,
+  PLATE_YEAR_ABBR,
+  plateYearEndsList,
+  RE_PLATE_ACRONYM_HEAD,
+  RE_PLATE_YEAR_SHAPE,
+} from '../guards/plates.js';
 import { type PiiType } from '../types.js';
 import { CURRENCY_CODES, precededByLegalRef } from '../guards/numbers.js';
 import { isValidDowod } from '../validators.js';
@@ -39,26 +46,41 @@ function maskSeriesNumber(ctx: RedactCtx, re: RegExp, type: PiiType): void {
 // Data wydania we wtrąceniu („Prawo jazdy kat. B wydane 12.05.2015 r., nr …”) to jedyne cyfry poza nawiasem.
 const DOC_GAP_CHAR = String.raw`(?:[^\n.;\d()]|\.(?![ \t]*\p{Lu}\p{Ll})|\([^()\n]{0,60}\)|(?<!\d)\d{1,2}\.\d{1,2}\.\d{4}(?:[ \t]?r\.)?(?!\d))`;
 /** Słowo kotwicy bez względu na wielkość liter. Bez flagi „i”: z nią „\p{Lu}” w strażniku końca zdania łapie też małe litery. */
-const ci = (word: string): string => [...word].map((c) => (c.toUpperCase() !== c ? `[${c}${c.toUpperCase()}]` : c)).join('');
+const ci = (word: string): string =>
+  [...word].map((c) => (c.toUpperCase() !== c ? `[${c}${c.toUpperCase()}]` : c)).join('');
 const DOC_GAP_LINK = String.raw`(?<!\p{L})(?:(?:${ci('pod')}|${ci('o')})[ \t]+)?(?:${ci('nr')}\.?|${ci('numer')}(?:${ci('ze')}|${ci('em')}|${ci('u')})?)(?!\p{L})[ \t:]*`;
 // Inny dokument, przepis albo sprawa we wtrąceniu: „nr” należy wtedy do nich, nie do kotwicy.
 const DOC_GAP_OTHER_COMMON = String.raw`decyzj|wyrok|postanowieni|uchwał|faktur|umow|pism(?:o|a|em)(?!\p{L})|wniose?k(?:u|iem)?(?!\p{L})|sygn|spraw(?:a|y|ie|ę)?(?!\p{L})|zaświadcz|zezwoleni|art(?:\.|ykuł)|ust(?:\.|aw)|rozporządz|dz\.|akt(?:u|em)?(?!\p{L})|pesel|nip|regon|tel(?:\.|efon)|kont(?:o|a|em|cie)(?!\p{L})|rachun|kart\p{L}*[ \t]+pobytu|paszport|dow[oó]d|dowod|legitymacj|praw[oaeu]\p{L}*[ \t]+jazdy|pokwitowa|potwierdzeni|protok[oó]ł|mandat|notatk|kwit|zawiadomieni|wezwani|formularz|druk|blankiet|zgłoszeni|zleceni|poli[cs]|rejestracj|ewidencj|egzamin|skierowani|orzeczeni|świadectw|certyfikat|licencj`;
-const RE_DOC_GAP_OTHER = new RegExp(String.raw`(?<!\p{L})(?:${DOC_GAP_OTHER_COMMON}|rej(?:\.|estr)|krs)`, 'iu');
+const RE_DOC_GAP_OTHER = new RegExp(
+  String.raw`(?<!\p{L})(?:${DOC_GAP_OTHER_COMMON}|rej(?:\.|estr)|krs)`,
+  'iu',
+);
 /** Przy KRS sąd rejestrowy i nazwa rejestru we wtrąceniu należą do kotwicy. */
 const RE_DOC_GAP_OTHER_KRS = new RegExp(String.raw`(?<!\p{L})(?:${DOC_GAP_OTHER_COMMON})`, 'iu');
 const RE_DOC_GAP_LINK_TAIL = /(?:(?:pod|o)[ \t]+)?(?:nr\.?|numer(?:ze|em|u)?)[ \t:]*$/iu;
 // Przepis o dokumencie („ustawy o dowodach osobistych”, „przepisy o prawie jazdy”).
-const RE_DOC_LAW_BEFORE = /(?<!\p{L})(?:ustaw\p{L}*|przepis\p{L}*|rozporządzeni\p{L}*)[ \t]+o[ \t]*$/iu;
+const RE_DOC_LAW_BEFORE =
+  /(?<!\p{L})(?:ustaw\p{L}*|przepis\p{L}*|rozporządzeni\p{L}*)[ \t]+o[ \t]*$/iu;
 const docGapRe = (anchor: string, value: string, max = 80): RegExp =>
-  new RegExp(String.raw`(?<!\p{L})(${anchor})(${DOC_GAP_CHAR}{1,${max}}?${DOC_GAP_LINK})(${value})`, 'gu');
+  new RegExp(
+    String.raw`(?<!\p{L})(${anchor})(${DOC_GAP_CHAR}{1,${max}}?${DOC_GAP_LINK})(${value})`,
+    'gu',
+  );
 const RE_ID_CARD_GAP = docGapRe(
   String.raw`${ci('dow')}[oóOÓ]${ci('d')}(?:${ci('u')}|${ci('em')}|${ci('zie')})?[ \t]+(?:${ci('osobist')}\p{L}*|${ci('tożsamości')})|${ci('dokument')}\p{L}*[ \t]+${ci('tożsamości')}`,
   String.raw`[A-Z]{3}[ \t-]?\d{6}(?!\d)`,
 );
-const RE_PASSPORT_GAP = docGapRe(String.raw`${ci('paszport')}\p{L}*|${ci('dokument')}\p{L}*[ \t]+${ci('podróży')}`, String.raw`[A-Z]{2}[ \t-]?\d{7}(?!\d)`);
+const RE_PASSPORT_GAP = docGapRe(
+  String.raw`${ci('paszport')}\p{L}*|${ci('dokument')}\p{L}*[ \t]+${ci('podróży')}`,
+  String.raw`[A-Z]{2}[ \t-]?\d{7}(?!\d)`,
+);
 // Wtrącenie z sądem rejestrowym bywa długie („Krajowego Rejestru Sądowego prowadzonego przez Sąd
 // Rejonowy dla …, XI Wydział Gospodarczy, pod numerem …”), ale dziesięć cyfr po „nr” jest jednoznaczne.
-const RE_KRS_GAP = docGapRe(String.raw`KRS|${ci('krajow')}\p{L}*[ \t]+${ci('rejestr')}\p{L}*[ \t]+${ci('sądow')}\p{L}*`, String.raw`\d{10}(?!\d)`, 120);
+const RE_KRS_GAP = docGapRe(
+  String.raw`KRS|${ci('krajow')}\p{L}*[ \t]+${ci('rejestr')}\p{L}*[ \t]+${ci('sądow')}\p{L}*`,
+  String.raw`\d{10}(?!\d)`,
+  120,
+);
 const RE_DRIVER_LICENSE_GAP = docGapRe(
   String.raw`${ci('praw')}(?:${ci('o')}|${ci('a')}|${ci('em')}|${ci('ie')})[ \t]+${ci('jazdy')}`,
   String.raw`(?=[A-Za-z0-9/-]*\d)[A-Za-z0-9]{4,20}(?:[/-][A-Za-z0-9]{1,6}){0,3}(?![\p{L}\d/-])`,
@@ -74,25 +96,35 @@ const RE_DRIVER_LICENSE_GAP = docGapRe(
  */
 // „seria i numer” należy do numeru dokumentu
 const RE_DOC_GAP_SERIES_TAIL = /(?<!\p{L})seri[aiięą](?:[ \t]+i)?[ \t]*$/iu;
-const RE_DOC_GAP_END_CATEGORY = /(?<!\p{L})(?:[Kk]at\.?|[Kk]ategori\p{L}*)[ \t]*[A-DT][M1E]?E?(?:[ \t]*(?:,|i|oraz|\+)[ \t]*[A-DT][M1E]?E?|[ \t]*\+[ \t]*E)*[ \t,:]*$/u;
+const RE_DOC_GAP_END_CATEGORY =
+  /(?<!\p{L})(?:[Kk]at\.?|[Kk]ategori\p{L}*)[ \t]*[A-DT][M1E]?E?(?:[ \t]*(?:,|i|oraz|\+)[ \t]*[A-DT][M1E]?E?|[ \t]*\+[ \t]*E)*[ \t,:]*$/u;
 const RE_DOC_GAP_END_PAREN = /\)[ \t,:–-]*$/u;
 // Czas przeszły („okazał”, „przedstawiła”, „okazali”), imiesłów przysłówkowy („okazując”) albo
 // przymiotnikowy („wydane”, „zatrzymany”, „okazanym”), zawsze z przecinkiem przed „nr”.
-const RE_DOC_GAP_END_VERB = /(?<!\p{L})(\p{Ll}{2,}(?:[aeiyę]ł|[aeiy]ł[aoy]|[aeiy]li|ąc|wszy|[aeo]n(?:y|a|e|ym|ej)|[ęy]t(?:y|a|e|ym|ej)))[ \t]*,[ \t]*$/u;
+const RE_DOC_GAP_END_VERB =
+  /(?<!\p{L})(\p{Ll}{2,}(?:[aeiyę]ł|[aeiy]ł[aoy]|[aeiy]li|ąc|wszy|[aeo]n(?:y|a|e|ym|ej)|[ęy]t(?:y|a|e|ym|ej)))[ \t]*,[ \t]*$/u;
 // Rzeczowniki o końcówce czasownika albo imiesłowu („wydział, nr”, „strona, nr”).
-const RE_DOC_GAP_VERB_NOUN = /(?:dział|kanał|materiał|kapitał|sygnał|upał|zapał|stron[ay]|ochron[ay]|zmian[ay]|ścian[ay]|plany|cen[ay]|scen[ay]|ocen[ay])$/u;
+const RE_DOC_GAP_VERB_NOUN =
+  /(?:dział|kanał|materiał|kapitał|sygnał|upał|zapał|stron[ay]|ochron[ay]|zmian[ay]|ścian[ay]|plany|cen[ay]|scen[ay]|ocen[ay])$/u;
 // Imiesłów przymiotnikowy („zamknięte”, „przeniesione”) w odróżnieniu od czasu przeszłego („okazał”).
 const RE_DOC_GAP_ADJ_PARTICIPLE = /(?:[aeo]n(?:y|a|e|ym|ej)|[ęy]t(?:y|a|e|ym|ej))$/u;
 // Granica członu wtrącenia: przecinek, średnik, dwukropek albo myślnik.
 const RE_DOC_GAP_CLAUSE_SEP = /[,;:–—]|[ \t]-[ \t]/gu;
 // Data wydania za imiesłowem, przed „przez” albo przecinkiem („wydany 12.05.2015 r. przez …”, „wydane 12.05.2015 r., nr …”).
 const DOC_GAP_DATE = String.raw`(?:dnia[ \t]+)?\d{1,2}\.\d{1,2}\.\d{4}(?:[ \t]?r\.)?`;
-const RE_DOC_GAP_DATE_BEFORE_COMMA = new RegExp(String.raw`[ \t]+${DOC_GAP_DATE}(?=[ \t]*,[ \t]*$)`, 'u');
-const RE_DOC_GAP_AUTHORITY = new RegExp(String.raw`(?<!\p{L})(?:wydan|wystawion|prowadzon)\p{L}*[ \t]+(?:${DOC_GAP_DATE}[ \t]+)?przez[ \t]+(.*)$`, 'u');
+const RE_DOC_GAP_DATE_BEFORE_COMMA = new RegExp(
+  String.raw`[ \t]+${DOC_GAP_DATE}(?=[ \t]*,[ \t]*$)`,
+  'u',
+);
+const RE_DOC_GAP_AUTHORITY = new RegExp(
+  String.raw`(?<!\p{L})(?:wydan|wystawion|prowadzon)\p{L}*[ \t]+(?:${DOC_GAP_DATE}[ \t]+)?przez[ \t]+(.*)$`,
+  'u',
+);
 const RE_AUTHORITY_TOKEN = /^(?:\p{Lu}[\p{L}-]*\.?|[IVXLC]+|w|we|dla|i|z|ze|na|[–-])$/u;
 // Po przecinku organ ciągnie się tylko komórką organu („…, XI Wydział Gospodarczy”, „…, Wydział
 // Komunikacji”) albo siedzibą („…, w Gdańsku”). Każda inna fraza po przecinku zaczyna nową rzecz.
-const RE_AUTHORITY_NEXT_SEGMENT = /^(?:[IVXLC]+[ \t]+)?(?:Wydzia\p{L}*|Oddzia\p{L}*|Departament\p{L}*|Delegatur\p{L}*|Zamiejscow\p{L}*|w|we|z[ \t]+siedzibą)(?!\p{L})/u;
+const RE_AUTHORITY_NEXT_SEGMENT =
+  /^(?:[IVXLC]+[ \t]+)?(?:Wydzia\p{L}*|Oddzia\p{L}*|Departament\p{L}*|Delegatur\p{L}*|Zamiejscow\p{L}*|w|we|z[ \t]+siedzibą)(?!\p{L})/u;
 /*
  * Lokal albo komórka urzędu we wtrąceniu („Wydział Komunikacji, Pokój nr 1011”, „stanowisko czasowo
  * zamknięte, nr 1204”, „Kancelaria Ogólna nr 1014”, „okienko nr 12A4”) bez względu na wielkość liter:
@@ -110,9 +142,13 @@ const RE_DOC_GAP_NATIONALITY = /^[ \t]*\p{Ll}{2,}(?:sk|ck|dzk)(?:i|a|ie|iego|iej
 // kształcie numeru (dowód, paszport), bo numer prawa jazdy ma kształt numeru pokoju czy wydziału.
 const RE_DOC_GAP_COUNTRY_GEN = /^[ \t]*\p{Lu}\p{Ll}+(?:[ \t]+\p{Lu}\p{Ll}+){0,2}[ \t]*$/u;
 function docGapEndsOk(gapWithLink: string, countryWords = false): boolean {
-  const g = gapWithLink.replace(RE_DOC_GAP_LINK_TAIL, '').replace(RE_DOC_GAP_SERIES_TAIL, '').replace(RE_DOC_GAP_DATE_BEFORE_COMMA, '');
+  const g = gapWithLink
+    .replace(RE_DOC_GAP_LINK_TAIL, '')
+    .replace(RE_DOC_GAP_SERIES_TAIL, '')
+    .replace(RE_DOC_GAP_DATE_BEFORE_COMMA, '');
   if (!/\p{L}/u.test(g)) return true;
-  if (RE_DOC_GAP_NATIONALITY.test(g) || (countryWords && RE_DOC_GAP_COUNTRY_GEN.test(g))) return true;
+  if (RE_DOC_GAP_NATIONALITY.test(g) || (countryWords && RE_DOC_GAP_COUNTRY_GEN.test(g)))
+    return true;
   if (RE_DOC_GAP_END_PAREN.test(g) || RE_DOC_GAP_END_CATEGORY.test(g)) return true;
   const verb = RE_DOC_GAP_END_VERB.exec(g);
   if (verb && !RE_DOC_GAP_VERB_NOUN.test(verb[1])) {
@@ -127,19 +163,35 @@ function docGapEndsOk(gapWithLink: string, countryWords = false): boolean {
   }
   const auth = RE_DOC_GAP_AUTHORITY.exec(g);
   if (!auth) return false;
-  const segs = auth[1].split(',').map((s) => s.trim()).filter(Boolean);
+  const segs = auth[1]
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   if (!segs.length || segs.slice(1).some((s) => !RE_AUTHORITY_NEXT_SEGMENT.test(s))) return false;
   const toks = auth[1].split(/[ \t,]+/).filter(Boolean);
-  return toks.length > 0 && /^\p{Lu}/u.test(toks[toks.length - 1]) && toks.every((t) => RE_AUTHORITY_TOKEN.test(t));
+  return (
+    toks.length > 0 &&
+    /^\p{Lu}/u.test(toks[toks.length - 1]) &&
+    toks.every((t) => RE_AUTHORITY_TOKEN.test(t))
+  );
 }
-function maskDocAfterGap(ctx: RedactCtx, re: RegExp, type: PiiType, other = RE_DOC_GAP_OTHER, countryWords = false): void {
-  ctx.text = ctx.text.replace(re, (m, kw: string, gap: string, _v: string, offset: number, str: string) => {
-    if (RE_DOC_GAP_PLACE.test(gap)) return m;
-    if (!docGapEndsOk(gap, countryWords)) return m;
-    if (other.test(gap.replace(RE_DOC_GAP_LINK_TAIL, ''))) return m;
-    if (RE_DOC_LAW_BEFORE.test(str.slice(Math.max(0, offset - 30), offset))) return m;
-    return `${kw}${gap}${ctx.hit(type)}`;
-  });
+function maskDocAfterGap(
+  ctx: RedactCtx,
+  re: RegExp,
+  type: PiiType,
+  other = RE_DOC_GAP_OTHER,
+  countryWords = false,
+): void {
+  ctx.text = ctx.text.replace(
+    re,
+    (m, kw: string, gap: string, _v: string, offset: number, str: string) => {
+      if (RE_DOC_GAP_PLACE.test(gap)) return m;
+      if (!docGapEndsOk(gap, countryWords)) return m;
+      if (other.test(gap.replace(RE_DOC_GAP_LINK_TAIL, ''))) return m;
+      if (RE_DOC_LAW_BEFORE.test(str.slice(Math.max(0, offset - 30), offset))) return m;
+      return `${kw}${gap}${ctx.hit(type)}`;
+    },
+  );
 }
 
 /**
@@ -149,8 +201,14 @@ function maskDocAfterGap(ctx: RedactCtx, re: RegExp, type: PiiType, other = RE_D
  * po „dokumentu” („Seria i numer dokumentu dostawy: WZ1234567” to dokument magazynowy).
  */
 const DOC_SERIES_FIELD = String.raw`(?<!\p{L})((?:${ci('seria')}[ \t]+${ci('i')}[ \t]+${ci('numer')}|${ci('numer')}[ \t]+${ci('i')}[ \t]+${ci('seria')})[ \t]+${ci('dokumentu')}(?:[ \t]+${ci('tożsamości')})?|${ci('numer')}[ \t]+${ci('dokumentu')}[ \t]+${ci('tożsamości')})([ \t]*:[ \t]*)`;
-const RE_DOC_SERIES_FIELD_ID = new RegExp(String.raw`${DOC_SERIES_FIELD}([A-Z]{3}[ -]?\d{6})(?![\p{L}\d])`, 'gu');
-const RE_DOC_SERIES_FIELD_PASSPORT = new RegExp(String.raw`${DOC_SERIES_FIELD}([A-Z]{2}[ -]?\d{7})(?![\p{L}\d])`, 'gu');
+const RE_DOC_SERIES_FIELD_ID = new RegExp(
+  String.raw`${DOC_SERIES_FIELD}([A-Z]{3}[ -]?\d{6})(?![\p{L}\d])`,
+  'gu',
+);
+const RE_DOC_SERIES_FIELD_PASSPORT = new RegExp(
+  String.raw`${DOC_SERIES_FIELD}([A-Z]{2}[ -]?\d{7})(?![\p{L}\d])`,
+  'gu',
+);
 
 // Dowód osobisty: 3 litery + 6 cyfr.
 export function passIdCard(ctx: RedactCtx): void {
@@ -201,7 +259,11 @@ export function passPassport(ctx: RedactCtx): void {
 // w oryginalnym zapisie („krs:"), bo regex ma flagę „i".
 export function passKrs(ctx: RedactCtx): void {
   if (!ctx.on('KRS')) return;
-  maskAfterLabel(ctx, /\b(KRS)((?:\s+(?:pod\s+)?(?:nr\.?|numer(?:em)?))?[\s:.=-]*)(\d{10})(?!\d)/gi, 'KRS');
+  maskAfterLabel(
+    ctx,
+    /\b(KRS)((?:\s+(?:pod\s+)?(?:nr\.?|numer(?:em)?))?[\s:.=-]*)(\d{10})(?!\d)/gi,
+    'KRS',
+  );
   maskDocAfterGap(ctx, RE_KRS_GAP, 'KRS', RE_DOC_GAP_OTHER_KRS);
 }
 
@@ -226,30 +288,34 @@ const RE_DL_NR_WORD = /^(?:nr|numer\p{L}*|no|number)$/iu;
 // Rok albo zakres lat („kat. B 2015”, „C1 2019 r.”, „Driving licence 1990-2020”) to data uzyskania
 // uprawnienia, a liczba z jednostką („a 3000 zł”, „1500 wniosków”) to nie numer.
 const RE_DL_YEAR_VALUE = /^(?:19|20)\d{2}(?:[-/](?:19|20)\d{2})?$/;
-const RE_DL_UNIT_AFTER = /^[ \t]*(?:zł|PLN|EUR|r\.|rok\p{L}*|lat(?!\p{L})|os[oó]b|szt|wniosk\p{L}*|km)(?!\p{L})/iu;
+const RE_DL_UNIT_AFTER =
+  /^[ \t]*(?:zł|PLN|EUR|r\.|rok\p{L}*|lat(?!\p{L})|os[oó]b|szt|wniosk\p{L}*|km)(?!\p{L})/iu;
 export function passDriverLicense(ctx: RedactCtx): void {
   if (!ctx.on('PRAWO-JAZDY')) return;
-  ctx.text = ctx.text.replace(RE_DRIVER_LICENSE, (m, pre: string, val: string, offset: number, str: string) => {
-    if (RE_DL_YEAR_VALUE.test(val)) return m;
-    if (RE_DL_UNIT_AFTER.test(str.slice(offset + m.length, offset + m.length + 12))) return m;
-    const toks = pre.split(/[\s,+:=.()-]+/).filter(Boolean);
-    // Mała litera po „kat.” albo „kategorii” z kotwicą „nr” dalej („prawo jazdy kat. b nr 04567/09/1234”)
-    // to jednoznacznie symbol kategorii zapisany niedbale, a liczba za „nr” to numer dokumentu.
-    // Jedno przejście: czy ciąg kategorii stoi za „kat.” i gdzie jest ostatnie „nr” (przedrostek
-    // kategorii nie ma górnej granicy, więc cofanie się przy każdym tokenie dawało czas kwadratowy).
-    let lastNr = -1;
-    for (let i = 0; i < toks.length; i++) if (RE_DL_NR_WORD.test(toks[i])) lastNr = i;
-    let afterCatWord = false;
-    for (let i = 0; i < toks.length; i++) {
-      const t = toks[i];
-      if (!RE_DL_CATEGORY_TOKEN.test(t)) {
-        afterCatWord = RE_DL_CAT_WORD.test(t);
-        continue;
+  ctx.text = ctx.text.replace(
+    RE_DRIVER_LICENSE,
+    (m, pre: string, val: string, offset: number, str: string) => {
+      if (RE_DL_YEAR_VALUE.test(val)) return m;
+      if (RE_DL_UNIT_AFTER.test(str.slice(offset + m.length, offset + m.length + 12))) return m;
+      const toks = pre.split(/[\s,+:=.()-]+/).filter(Boolean);
+      // Mała litera po „kat.” albo „kategorii” z kotwicą „nr” dalej („prawo jazdy kat. b nr 04567/09/1234”)
+      // to jednoznacznie symbol kategorii zapisany niedbale, a liczba za „nr” to numer dokumentu.
+      // Jedno przejście: czy ciąg kategorii stoi za „kat.” i gdzie jest ostatnie „nr” (przedrostek
+      // kategorii nie ma górnej granicy, więc cofanie się przy każdym tokenie dawało czas kwadratowy).
+      let lastNr = -1;
+      for (let i = 0; i < toks.length; i++) if (RE_DL_NR_WORD.test(toks[i])) lastNr = i;
+      let afterCatWord = false;
+      for (let i = 0; i < toks.length; i++) {
+        const t = toks[i];
+        if (!RE_DL_CATEGORY_TOKEN.test(t)) {
+          afterCatWord = RE_DL_CAT_WORD.test(t);
+          continue;
+        }
+        if (t !== t.toUpperCase() && !(afterCatWord && lastNr > i)) return m;
       }
-      if (t !== t.toUpperCase() && !(afterCatWord && lastNr > i)) return m;
-    }
-    return `${pre}${ctx.hit('PRAWO-JAZDY')}`;
-  });
+      return `${pre}${ctx.hit('PRAWO-JAZDY')}`;
+    },
+  );
   maskDocAfterGap(ctx, RE_DRIVER_LICENSE_GAP, 'PRAWO-JAZDY');
 }
 
@@ -269,15 +335,22 @@ const RE_PLATE_VEHICLE = new RegExp(
   String.raw`\b([Pp]ojazd[a-ząćęłńóśźż]*|[Ss]amoch[oó]d[a-ząćęłńóśźż]*|[Mm]otocykl[a-ząćęłńóśźż]*|[Mm]otorower[a-ząćęłńóśźż]*|[Cc]iągnik[a-ząćęłńóśźż]*|[Pp]rzyczep[a-ząćęłńóśźż]*|[Nn]aczep[a-ząćęłńóśźż]*|[Aa]ut(?:o|a|em|u|om|ami|ach)|[Pp]arking\w*|[Zz]aparkowan\w*|[Tt]rucks?|[Tt]railers?|[Ll]orr(?:y|ies)|[Vv]ehicles?|[Cc]ars?)(?![A-Za-ząćęłńóśźż])((?:\s+(?:o|nr\.?|numerze|siodłow\w+|ciężarow\w+|osobow\w+|dostawcz\w+|specjaln\w+|wolnobieżn\w+))*(?:\s+(?:marki\s+[A-ZĄĆĘŁŃÓŚŹŻ][\w-]*(?:${PLATE_MODEL_PART}){0,2}|typu\s+[A-ZĄĆĘŁŃÓŚŹŻ][\w-]*)(?=[\s:=.-]))?(?:\s+[a-ząćęłńóśźż]{1,15}){0,3}[\s:=.-]*)(${PLATE_NOT_ACRONYM}[A-Z]{2,3}[\s-]?\d[A-Z0-9]{3,4})\b(?![/-]\d)${PLATE_NOT_UNIT}`,
   'g',
 );
-const RE_PLATE_AFTER_MODEL = new RegExp(`(?:^|\\s)marki\\s+[A-ZĄĆĘŁŃÓŚŹŻ][\\w-]*${PLATE_MODEL_PART}`);
+const RE_PLATE_AFTER_MODEL = new RegExp(
+  `(?:^|\\s)marki\\s+[A-ZĄĆĘŁŃÓŚŹŻ][\\w-]*${PLATE_MODEL_PART}`,
+);
 const PLATE_ITEM = `${PLATE_NOT_ACRONYM}[A-Z]{2,3}[\\s-]?\\d[A-Z0-9]{3,4}`;
 // Skan ogona wyliczenia startuje tylko na początku tokenu, nie w środku odrzuconego skrótu.
 const RE_PLATE_ITEM_SCAN = new RegExp(`(?<![A-Z])${PLATE_ITEM}`, 'g');
 // Trzyliterowe marki pojazdów, które z rocznikiem udają tablicę („KIA 2019", „DAF 2018").
-const PLATE_VEHICLE_BRANDS = new Set<string>('KIA DAF SAM MAN BMW FSO FSM GAZ UAZ MAZ ZIL JCB FAW BYD DFM KTM SAF BPW'.split(' '));
+const PLATE_VEHICLE_BRANDS = new Set<string>(
+  'KIA DAF SAM MAN BMW FSO FSM GAZ UAZ MAZ ZIL JCB FAW BYD DFM KTM SAF BPW'.split(' '),
+);
 // Kody typu pojazdu i nadwozia (straż, transport, rolnictwo): z rocznikiem to opis floty.
-const PLATE_VEHICLE_TYPE_CODES = new Set<string>('GBA GCB SLR SLB SUV TIR BUS VAN ATV UTV TPV MPV SCD GLM GLB SRT'.split(' '));
-const RE_PLATE_GAP_PREP = /^(?:w|we|do|z|ze|od|na|dla|po|przez|przy|o|u|według|wg|wobec|między|pod|nad|za)$/;
+const PLATE_VEHICLE_TYPE_CODES = new Set<string>(
+  'GBA GCB SLR SLB SUV TIR BUS VAN ATV UTV TPV MPV SCD GLM GLB SRT'.split(' '),
+);
+const RE_PLATE_GAP_PREP =
+  /^(?:w|we|do|z|ze|od|na|dla|po|przez|przy|o|u|według|wg|wobec|między|pod|nad|za)$/;
 // Kod silnika lub wersji z pojemnością („Golf TDI 1896", „Agrotron TTV 1130") ma kształt powiatu
 // z czterema cyframi, ale opisuje pojazd. Wśród nich tylko GTC jest wyróżnikiem (Tczew), który za
 // modelem i tak częściej oznacza wersję („Astra GTC").
@@ -291,7 +364,8 @@ const RE_PLATE_SHORT_PL_WORD = new RegExp(
 const RE_PLATE_WEEKDAY = new RegExp(`^(?:${PLATE_WEEKDAYS})$`, 'i');
 const RE_PLATE_VEHICLE_ADJ = /^(?:siodłow|ciężarow|osobow|dostawcz|specjaln|wolnobieżn)\p{Ll}*$/u;
 // Rzeczownik pojazdu przed kotwicą „numer rejestracji" („Pojazd o numerze rejestracji …").
-const RE_PLATE_VEHICLE_BEFORE = /(?<!\p{L})(?:pojazd|samoch[oó]d|aut[aoy]?(?!\p{L})|motocykl|ciągnik|naczep|przyczep)/iu;
+const RE_PLATE_VEHICLE_BEFORE =
+  /(?<!\p{L})(?:pojazd|samoch[oó]d|aut[aoy]?(?!\p{L})|motocykl|ciągnik|naczep|przyczep)/iu;
 
 export function passPlate(ctx: RedactCtx): void {
   if (!ctx.on('NR-REJESTRACYJNY')) return;
@@ -308,7 +382,12 @@ export function passPlate(ctx: RedactCtx): void {
       // „nr rej.”, ale wyróżnik musi być polski: wersalikami, z literą województwa i bez kodu waluty
       // („registration number GB 12345678” to numer spółki, „registration PLN 12000” opłata).
       if (/^(?:registration|reg\.|licen[cs]e|number)/i.test(pre)) {
-        if (!/^[A-Z]{2,3}(?![a-z])/.test(plate) || !PLATE_VOIV_LETTERS.includes(plate[0]) || RE_PLATE_CURRENCY_HEAD.test(plate)) return m;
+        if (
+          !/^[A-Z]{2,3}(?![a-z])/.test(plate) ||
+          !PLATE_VOIV_LETTERS.includes(plate[0]) ||
+          RE_PLATE_CURRENCY_HEAD.test(plate)
+        )
+          return m;
         return `${pre}${ctx.hit('NR-REJESTRACYJNY')}`;
       }
       // „pod numerem rejestracji RPW 12345/2026" to znak kancelaryjny pisma (EZD): po „rejestracj…"
@@ -326,7 +405,9 @@ export function passPlate(ctx: RedactCtx): void {
       // Flaga „i" służy kotwicy, ale obejmuje też wyróżnik. Po słabych kotwicach „tablic…"
       // i „rejestracyjn…" wyróżnik małymi literami przyjmujemy tylko sklejony („tablica wa12345"),
       // bo „od 2025" to proza. Po „nr rej." stoi wartość pola, więc „nr rej. wa 12345" to tablica.
-      const strong = /^(?:nr\.?\s*|numer\p{L}*\s+)rej(?:estracyjn\p{L}*|estr)?(?!\p{L})/iu.test(pre);
+      const strong = /^(?:nr\.?\s*|numer\p{L}*\s+)rej(?:estracyjn\p{L}*|estr)?(?!\p{L})/iu.test(
+        pre,
+      );
       // Krótki wyraz prozy („tablice rejestracyjne to 12345 sztuk") nie jest wyróżnikiem, chyba że
       // stoi przed pięcioma cyframi od wielkiej litery albo jako skrót dnia: przyimek w zdaniu pisze
       // się małą literą, rok ma cztery cyfry, więc „Po 12345" to Poznań, a „PT" to Turek.
@@ -337,65 +418,96 @@ export function passPlate(ctx: RedactCtx): void {
       // Po „rejestracyjn…" wolno też małe litery ze spacją, gdy wyróżnik ma literę województwa
       // („tablice rejestracyjne wa 12345").
       const lowerSpacedOk =
-        /rejestracyjn/i.test(pre) && /^[A-Za-z][a-z]{1,2}[\s-]\d{4,5}$/.test(plate) && voiv && !proseWord;
+        /rejestracyjn/i.test(pre) &&
+        /^[A-Za-z][a-z]{1,2}[\s-]\d{4,5}$/.test(plate) &&
+        voiv &&
+        !proseWord;
       // „nr" nigdy nie jest wyróżnikiem („Tablica nr 12345 wisi przy wejściu").
-      if (/^nr\b/i.test(plate) || (!strong && !lowerSpacedOk && !upperHead && /[\s-]/.test(plate))) return m;
+      if (/^nr\b/i.test(plate) || (!strong && !lowerSpacedOk && !upperHead && /[\s-]/.test(plate)))
+        return m;
       // Sama „tablica" bywa ostrzegawcza („Na tablicy UN 1203"), tam skrót techniczny nie jest
       // wyróżnikiem. Przy „nr rej." kotwica wygrywa.
       if (!hasRej && !RE_PLATE_ACRONYM_HEAD.test(plate)) return m;
       // Układ „WPI KC27" tylko wersalikami, z literą województwa i po kotwicy z „rej".
-      if (/^[A-Za-z]{3}[\s-][A-Za-z]{2}\d{2}$/.test(plate) && !(/^[A-Z]{3}[\s-][A-Z]{2}\d{2}$/.test(plate) && voiv && hasRej)) return m;
+      if (
+        /^[A-Za-z]{3}[\s-][A-Za-z]{2}\d{2}$/.test(plate) &&
+        !(/^[A-Z]{3}[\s-][A-Z]{2}\d{2}$/.test(plate) && voiv && hasRej)
+      )
+        return m;
       // Łącznik „o/to/pod" po samej „tablicy" („Tablica o numerze INW 12345") jest słabszy niż
       // etykieta pola, więc wyróżnik musi wyglądać na tablicę. Skrót z rokiem („na tablicy o PIT
       // 2024") to temat ogłoszenia.
-      if (!hasRej && /(?<!\p{L})(?:o|to|pod)(?!\p{L})/iu.test(pre) && (!(upperHead && voiv) || RE_PLATE_YEAR_SHAPE.test(plate))) return m;
+      if (
+        !hasRej &&
+        /(?<!\p{L})(?:o|to|pod)(?!\p{L})/iu.test(pre) &&
+        (!(upperHead && voiv) || RE_PLATE_YEAR_SHAPE.test(plate))
+      )
+        return m;
       return `${pre}${ctx.hit('NR-REJESTRACYJNY')}`;
     },
   );
-  ctx.text = ctx.text.replace(RE_PLATE_VEHICLE, (m, kw: string, sep: string, plate: string, offset: number, str: string) => {
-    if (!PLATE_VOIV_LETTERS.includes(plate[0])) return m;
-    // Angielska kotwica („truck PO 4R718”, „trailer: PZ 61093”) tylko z tablicą tuż za nią albo za
-    // słowem pola tablicy. Inne słowa w środku opisują coś innego niż tablicę („Vehicle category CE
-    // 1234”, „car rental agreement no. WE 12345”).
-    if (/^(?:trucks?|trailers?|lorr(?:y|ies)|vehicles?|cars?)$/i.test(kw) && !/^(?:\s+(?:reg\.?|registration|plates?|number|no\.?|nr\.?))*[\s:=.-]*$/i.test(sep))
-      return m;
-    // Za członem modelu skrót z czterema cyframi opisuje pojazd: rok („Opel Astra GTC 2015") albo
-    // pojemność w pełnych setkach („Skoda Octavia TSI 1400"). Dwie litery z czterema cyframi to
-    // w ogóle nie polska tablica („Suzuki V-Strom DL 1000"), a „Ford Transit WPI 1234" zostaje
-    // tablicą. Kod silnika z dowolną pojemnością odpada już po samej „marki".
-    if (/^(?:[A-Z]{2}[\s-]?\d{4}|[A-Z]{3}[\s-]?(?:\d{2}00|(?:19|20)\d{2}))$/.test(plate) && RE_PLATE_AFTER_MODEL.test(sep)) return m;
-    if (RE_PLATE_ENGINE_CODE.test(plate) && /(?:^|\s)marki\s/.test(sep)) return m;
-    // Dwie litery z rokiem po kotwicy w liczbie mnogiej, po „dla/według", przed „r." albo przy akcie
-    // prawnym („dla pojazdów PN 2020") to norma albo rocznik. Liczba pojedyncza bez takiego kontekstu
-    // („Sprawca uciekł samochodem WA 2015") wskazuje konkretny pojazd.
-    if (
-      /^[A-Z]{2}[\s-]?(?:19|20)\d{2}$/.test(plate) &&
-      (/(?:ów|y|ami|ach|om)$/.test(kw) ||
-        /(?<!\p{L})(?:dla|według|wg)(?!\p{L})/iu.test(sep) ||
-        /^[ \t]*(?:r\.|rok|roku)/.test(str.slice(offset + m.length, offset + m.length + 7)) ||
-        /^(?:PN|EN|UE|EU|OC|AC|NW|ISO|IS)/.test(plate) ||
-        /(?<!\p{L})(?:dyrektyw|rozporządze|norm|homologacj)\p{L}*/iu.test(str.slice(Math.max(0, offset - 40), offset) + kw))
-    )
-      return m;
-    // Kod waluty albo jednostki z kwotą („Wartość samochodów wynosi PLN 45000").
-    if (RE_PLATE_CURRENCY_HEAD.test(plate)) return m;
-    // Trzy litery z rokiem: marka z rocznikiem, skrót instytucji, kod silnika, paliwa albo typu
-    // pojazdu, rok z „r." za nim, a po dopełniaczu mnogim bez dwukropka proza przetargu („pojazdów
-    // marki MAN TGL 2012"). Wykaz z dwukropkiem i liczba pojedyncza („autem WPI 2019") to tablica.
-    if (RE_PLATE_YEAR_SHAPE.test(plate) && /^[A-Z]{3}/.test(plate)) {
-      if (PLATE_VEHICLE_BRANDS.has(plate.slice(0, 3))) return m;
-      if (PLATE_YEAR_ABBR.has(plate.slice(0, 3)) || RE_PLATE_ENGINE_CODE.test(plate) || PLATE_VEHICLE_TYPE_CODES.has(plate.slice(0, 3))) return m;
-      if (/^[ \t]*(?:r\.|rok)/.test(str.slice(offset + m.length, offset + m.length + 6))) return m;
-      if (/(?:ów|^[Aa]ut|[Pp]rzyczep|[Nn]aczep)$/.test(kw) && !sep.includes(':')) return m;
-    }
-    // Wtrącenie zakończone przyimkiem („Liczba pojazdów według GUS 2023", „Autem do PZU 2020")
-    // wskazuje źródło albo instytucję, a skrót z rokiem po kilku wyrazach („z silnikiem TDI 2000")
-    // to opis. Przymiotnik typu pojazdu („samochodem ciężarowym KRA 2015") nie jest wtrąceniem.
-    const gap = /(?:^|\s)([a-ząćęłńóśźż]{1,15})[\s:=.-]*$/.exec(sep)?.[1];
-    if (gap && RE_PLATE_GAP_PREP.test(gap)) return m;
-    if (gap && RE_PLATE_YEAR_SHAPE.test(plate) && !RE_PLATE_VEHICLE_ADJ.test(gap)) return m;
-    return `${kw}${sep}${ctx.hit('NR-REJESTRACYJNY')}`;
-  });
+  ctx.text = ctx.text.replace(
+    RE_PLATE_VEHICLE,
+    (m, kw: string, sep: string, plate: string, offset: number, str: string) => {
+      if (!PLATE_VOIV_LETTERS.includes(plate[0])) return m;
+      // Angielska kotwica („truck PO 4R718”, „trailer: PZ 61093”) tylko z tablicą tuż za nią albo za
+      // słowem pola tablicy. Inne słowa w środku opisują coś innego niż tablicę („Vehicle category CE
+      // 1234”, „car rental agreement no. WE 12345”).
+      if (
+        /^(?:trucks?|trailers?|lorr(?:y|ies)|vehicles?|cars?)$/i.test(kw) &&
+        !/^(?:\s+(?:reg\.?|registration|plates?|number|no\.?|nr\.?))*[\s:=.-]*$/i.test(sep)
+      )
+        return m;
+      // Za członem modelu skrót z czterema cyframi opisuje pojazd: rok („Opel Astra GTC 2015") albo
+      // pojemność w pełnych setkach („Skoda Octavia TSI 1400"). Dwie litery z czterema cyframi to
+      // w ogóle nie polska tablica („Suzuki V-Strom DL 1000"), a „Ford Transit WPI 1234" zostaje
+      // tablicą. Kod silnika z dowolną pojemnością odpada już po samej „marki".
+      if (
+        /^(?:[A-Z]{2}[\s-]?\d{4}|[A-Z]{3}[\s-]?(?:\d{2}00|(?:19|20)\d{2}))$/.test(plate) &&
+        RE_PLATE_AFTER_MODEL.test(sep)
+      )
+        return m;
+      if (RE_PLATE_ENGINE_CODE.test(plate) && /(?:^|\s)marki\s/.test(sep)) return m;
+      // Dwie litery z rokiem po kotwicy w liczbie mnogiej, po „dla/według", przed „r." albo przy akcie
+      // prawnym („dla pojazdów PN 2020") to norma albo rocznik. Liczba pojedyncza bez takiego kontekstu
+      // („Sprawca uciekł samochodem WA 2015") wskazuje konkretny pojazd.
+      if (
+        /^[A-Z]{2}[\s-]?(?:19|20)\d{2}$/.test(plate) &&
+        (/(?:ów|y|ami|ach|om)$/.test(kw) ||
+          /(?<!\p{L})(?:dla|według|wg)(?!\p{L})/iu.test(sep) ||
+          /^[ \t]*(?:r\.|rok|roku)/.test(str.slice(offset + m.length, offset + m.length + 7)) ||
+          /^(?:PN|EN|UE|EU|OC|AC|NW|ISO|IS)/.test(plate) ||
+          /(?<!\p{L})(?:dyrektyw|rozporządze|norm|homologacj)\p{L}*/iu.test(
+            str.slice(Math.max(0, offset - 40), offset) + kw,
+          ))
+      )
+        return m;
+      // Kod waluty albo jednostki z kwotą („Wartość samochodów wynosi PLN 45000").
+      if (RE_PLATE_CURRENCY_HEAD.test(plate)) return m;
+      // Trzy litery z rokiem: marka z rocznikiem, skrót instytucji, kod silnika, paliwa albo typu
+      // pojazdu, rok z „r." za nim, a po dopełniaczu mnogim bez dwukropka proza przetargu („pojazdów
+      // marki MAN TGL 2012"). Wykaz z dwukropkiem i liczba pojedyncza („autem WPI 2019") to tablica.
+      if (RE_PLATE_YEAR_SHAPE.test(plate) && /^[A-Z]{3}/.test(plate)) {
+        if (PLATE_VEHICLE_BRANDS.has(plate.slice(0, 3))) return m;
+        if (
+          PLATE_YEAR_ABBR.has(plate.slice(0, 3)) ||
+          RE_PLATE_ENGINE_CODE.test(plate) ||
+          PLATE_VEHICLE_TYPE_CODES.has(plate.slice(0, 3))
+        )
+          return m;
+        if (/^[ \t]*(?:r\.|rok)/.test(str.slice(offset + m.length, offset + m.length + 6)))
+          return m;
+        if (/(?:ów|^[Aa]ut|[Pp]rzyczep|[Nn]aczep)$/.test(kw) && !sep.includes(':')) return m;
+      }
+      // Wtrącenie zakończone przyimkiem („Liczba pojazdów według GUS 2023", „Autem do PZU 2020")
+      // wskazuje źródło albo instytucję, a skrót z rokiem po kilku wyrazach („z silnikiem TDI 2000")
+      // to opis. Przymiotnik typu pojazdu („samochodem ciężarowym KRA 2015") nie jest wtrąceniem.
+      const gap = /(?:^|\s)([a-ząćęłńóśźż]{1,15})[\s:=.-]*$/.exec(sep)?.[1];
+      if (gap && RE_PLATE_GAP_PREP.test(gap)) return m;
+      if (gap && RE_PLATE_YEAR_SHAPE.test(plate) && !RE_PLATE_VEHICLE_ADJ.test(gap)) return m;
+      return `${kw}${sep}${ctx.hit('NR-REJESTRACYJNY')}`;
+    },
+  );
   maskPlateEnumeration(ctx);
 }
 
@@ -408,28 +520,26 @@ const RE_PLATE_ENUM = new RegExp(
   'g',
 );
 function maskPlateEnumeration(ctx: RedactCtx): void {
-  ctx.text = ctx.text.replace(
-    RE_PLATE_ENUM,
-    (_m, first: string, tail: string) => {
-      let ended = false;
-      const maskedTail = tail.replace(RE_PLATE_ITEM_SCAN, (p) => {
-        if (ended || plateYearEndsList(p)) {
-          ended = true;
-          return p;
-        }
-        if (!PLATE_VOIV_LETTERS.includes(p[0])) return p;
-        return ctx.hit('NR-REJESTRACYJNY');
-      });
-      return `${first}${maskedTail}`;
-    },
-  );
+  ctx.text = ctx.text.replace(RE_PLATE_ENUM, (_m, first: string, tail: string) => {
+    let ended = false;
+    const maskedTail = tail.replace(RE_PLATE_ITEM_SCAN, (p) => {
+      if (ended || plateYearEndsList(p)) {
+        ended = true;
+        return p;
+      }
+      if (!PLATE_VOIV_LETTERS.includes(p[0])) return p;
+      return ctx.hit('NR-REJESTRACYJNY');
+    });
+    return `${first}${maskedTail}`;
+  });
 }
 
 // Kod pocztowy XX-XXX, nie po „art./§" i nie przed walutą czy jednostką: „10-200 PLN", „30-500 osób"
 // to zakres liczb. Celowo bez samego „m", bo „00-950 m. st. Warszawa" to kod przed nazwą miasta.
 // Litera OCR tuż przed kodem, sama albo za cyfrą („6O2-l18-437”), to część numeru ze skanu; litera
 // na końcu wyrazu („Kowal18-437”) kodu nie blokuje.
-const RE_POSTAL = /(?<![\d-])(?<!(?:\d|(?<!\p{L}))[Ool])\d{2}-\d{3}(?![\d-])(?![ \t]*(?:zł|zl|PLN|EUR|USD|GBP|CHF|gr|tys|mln|%|km|kg|min|godz|szt|sztuk|osób|osoby|dni|lat)(?![\p{L}]))/gu;
+const RE_POSTAL =
+  /(?<![\d-])(?<!(?:\d|(?<!\p{L}))[Ool])\d{2}-\d{3}(?![\d-])(?![ \t]*(?:zł|zl|PLN|EUR|USD|GBP|CHF|gr|tys|mln|%|km|kg|min|godz|szt|sztuk|osób|osoby|dni|lat)(?![\p{L}]))/gu;
 export function passPostal(ctx: RedactCtx): void {
   if (!ctx.on('KOD-POCZTOWY')) return;
   ctx.text = ctx.text.replace(RE_POSTAL, (m, offset: number) => {

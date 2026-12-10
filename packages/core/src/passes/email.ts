@@ -21,7 +21,12 @@ export const RE_EMAIL_CHAIN = new RegExp(emailChainSrc('@'), 'g');
 export const RE_EMAIL_URLENC_CHAIN = new RegExp(emailChainSrc('%40'), 'g');
 
 /** Maskuje e-maile w czasie liniowym: łańcuch, potem pojedynczy wzorzec wewnątrz. */
-export function replaceEmails(s: string, chain: RegExp, single: RegExp, mask: (m: string) => string): string {
+export function replaceEmails(
+  s: string,
+  chain: RegExp,
+  single: RegExp,
+  mask: (m: string) => string,
+): string {
   return s.replace(chain, (m) => m.replace(single, mask));
 }
 
@@ -33,10 +38,16 @@ export function replaceEmails(s: string, chain: RegExp, single: RegExp, mask: (m
 export const URL_PARAM_RULES: Array<{ re: RegExp; type: PiiType }> = [
   { re: /([?&#](?:user(?:name|id)?|login|usr|uid)=)([^&#\s\[\]]+)/gi, type: 'LOGIN' },
   { re: /([?&#](?:e-?mail|mail)=)([^&#\s\[\]]+)/gi, type: 'EMAIL' },
-  { re: /([?&#](?:full_?name|first_?name|last_?name|name|imie|nazwisko|osoba)=)([^&#\s\[\]]+)/gi, type: 'IMIE' },
+  {
+    re: /([?&#](?:full_?name|first_?name|last_?name|name|imie|nazwisko|osoba)=)([^&#\s\[\]]+)/gi,
+    type: 'IMIE',
+  },
   { re: /([?&#](?:phone|tel(?:efon)?|mobile|msisdn)=)([^&#\s\[\]]+)/gi, type: 'TELEFON' },
   { re: /([?&#]pesel=)(\d+)/gi, type: 'PESEL' },
-  { re: /([?&#](?:card(?:number|no)?|karta|nr_?karty|numer_?karty)=)([^&#\s\[\]]+)/gi, type: 'KARTA' },
+  {
+    re: /([?&#](?:card(?:number|no)?|karta|nr_?karty|numer_?karty)=)([^&#\s\[\]]+)/gi,
+    type: 'KARTA',
+  },
   { re: /([?&#](?:token|api_?key|secret|auth|access_?token)=)([^&#\s\[\]]+)/gi, type: 'TOKEN' },
   { re: /([?&#](?:ksef(?:_?number)?|nr_?ksef|numer_?ksef)=)([^&#\s\[\]]+)/gi, type: 'KSEF' },
 ];
@@ -68,7 +79,8 @@ export const RE_URL_USER_SEGMENT = new RegExp(
 );
 // Adres interfejsu programistycznego: host „api.”/„docs.”/„developer(s).” albo segment „api”, „rest”,
 // „graphql”, „swagger” czy wersji („v2”) w ścieżce.
-const RE_URL_API = /^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:api|docs|developers?|dev)\.|\/(?:api|rest|graphql|swagger|openapi|v\d{1,2})(?=[/?#]|$)/i;
+const RE_URL_API =
+  /^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:api|docs|developers?|dev)\.|\/(?:api|rest|graphql|swagger|openapi|v\d{1,2})(?=[/?#]|$)/i;
 export const urlIsApiPath = (url: string): boolean => RE_URL_API.test(url);
 
 // Domena z samych cyfr przed rozszerzeniem („raport%402024.pdf") to nazwa pliku, nie adres.
@@ -104,6 +116,8 @@ export function passEmail(ctx: RedactCtx): void {
  */
 function isGitRemote(full: string, at: number, m: string): boolean {
   if (!m.startsWith('git@')) return false;
-  return /^:\S/.test(full.slice(at + m.length, at + m.length + 2)) ||
-    /(?:^|[^\w+])(?:git\+)?ssh:\/\/$/i.test(full.slice(Math.max(0, at - 12), at));
+  return (
+    /^:\S/.test(full.slice(at + m.length, at + m.length + 2)) ||
+    /(?:^|[^\w+])(?:git\+)?ssh:\/\/$/i.test(full.slice(Math.max(0, at - 12), at))
+  );
 }

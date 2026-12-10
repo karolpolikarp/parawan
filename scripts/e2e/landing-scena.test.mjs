@@ -30,7 +30,10 @@ function klatka() {
     const o = d.querySelector('.o');
     const cs = getComputedStyle(o);
     const widac =
-      !d.classList.contains('lab') && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0;
+      !d.classList.contains('lab') &&
+      cs.visibility !== 'hidden' &&
+      cs.display !== 'none' &&
+      Number(cs.opacity) > 0;
     wynik.widac.push(widac);
     if (!widac) continue;
     wynik.widoczne++;
@@ -43,10 +46,12 @@ function klatka() {
     // widoczny oryginał nie może być przycięty w poziomie przez miejsce maski
     const szer = d.getBoundingClientRect().width + 8; // clip-path ma po 4 px zapasu z obu stron
     const ro = o.getBoundingClientRect();
-    if (szer + 0.5 < ro.width) wynik.problemy.push(`„${tekst}” przycięty: ${szer.toFixed(1)} < ${ro.width.toFixed(1)}`);
+    if (szer + 0.5 < ro.width)
+      wynik.problemy.push(`„${tekst}” przycięty: ${szer.toFixed(1)} < ${ro.width.toFixed(1)}`);
     // ani przez brzeg kartki (overflow: hidden), np. długi numer konta na wąskim ekranie
     const rk = document.querySelector('.kartka').getBoundingClientRect();
-    if (ro.left < rk.left - 0.5 || ro.right > rk.right + 0.5) wynik.problemy.push(`„${tekst}” wychodzi poza kartkę`);
+    if (ro.left < rk.left - 0.5 || ro.right > rk.right + 0.5)
+      wynik.problemy.push(`„${tekst}” wychodzi poza kartkę`);
   }
   return wynik;
 }
@@ -69,7 +74,10 @@ for (const viewport of [
       async ({ page }) => {
         await page.waitForLoadState('load');
         await page.evaluate(() => document.fonts.ready);
-        assert.ok(await page.evaluate(() => document.documentElement.classList.contains('ruch')), 'scena bez ruchu');
+        assert.ok(
+          await page.evaluate(() => document.documentElement.classList.contains('ruch')),
+          'scena bez ruchu',
+        );
         const [y0, y1] = await page.evaluate(() => {
           const r = document.getElementById('plaza').getBoundingClientRect();
           return [scrollY + r.top - innerHeight, scrollY + r.bottom];
@@ -88,7 +96,10 @@ for (const viewport of [
           assert.deepEqual(k.problemy, [], `klatka ${i}`);
           // postęp maski przy przewijaniu w dół tylko rośnie (zwężenie nie może go cofnąć)
           k.q.forEach((q, j) => {
-            assert.ok(q >= (qPop[j] ?? 0) - 0.005, `klatka ${i}: postęp maski ${j} cofa się z ${qPop[j]} do ${q}`);
+            assert.ok(
+              q >= (qPop[j] ?? 0) - 0.005,
+              `klatka ${i}: postęp maski ${j} cofa się z ${qPop[j]} do ${q}`,
+            );
           });
           qPop = k.q;
           k.widac.forEach((w, j) => {
@@ -103,12 +114,26 @@ for (const viewport of [
           );
         }
         // strażnik strażnika: animacja naprawdę szła (oryginały były widać, a na końcu same znaczniki)
-        assert.ok(widzianoOryginal > 0, 'w żadnej klatce nie było oryginału, więc test niczego nie sprawdził');
+        assert.ok(
+          widzianoOryginal > 0,
+          'w żadnej klatce nie było oryginału, więc test niczego nie sprawdził',
+        );
         const n = await page.evaluate(() => document.querySelectorAll('#tresc .d').length);
-        assert.equal(widzianoZnacznik, n, 'po przewinięciu nie wszystkie maski doszły do znacznika');
-        assert.equal(await page.evaluate(() => document.querySelector('#podsum').classList.contains('gotowe')), true);
+        assert.equal(
+          widzianoZnacznik,
+          n,
+          'po przewinięciu nie wszystkie maski doszły do znacznika',
+        );
+        assert.equal(
+          await page.evaluate(() => document.querySelector('#podsum').classList.contains('gotowe')),
+          true,
+        );
       },
-      { file: LANDING_HTML, viewport: { width: viewport.width, height: viewport.height }, reducedMotion: 'no-preference' },
+      {
+        file: LANDING_HTML,
+        viewport: { width: viewport.width, height: viewport.height },
+        reducedMotion: 'no-preference',
+      },
     );
   });
 }
@@ -152,7 +177,10 @@ for (const [z, na] of [
           widoczne = Math.max(widoczne, k.widoczne);
           await page.clock.runFor(16);
         }
-        assert.ok(widoczne > 0, 'po zmianie rozmiaru żaden oryginał nie był widoczny, test niczego nie sprawdził');
+        assert.ok(
+          widoczne > 0,
+          'po zmianie rozmiaru żaden oryginał nie był widoczny, test niczego nie sprawdził',
+        );
       },
       { file: LANDING_HTML, viewport: z, reducedMotion: 'no-preference' },
     );
@@ -189,7 +217,11 @@ for (const viewport of [
       '',
       async ({ page }) => {
         await page.waitForLoadState('load');
-        await page.waitForFunction(() => window.__scena && document.fonts.status === 'loaded', null, { polling: 50 });
+        await page.waitForFunction(
+          () => window.__scena && document.fonts.status === 'loaded',
+          null,
+          { polling: 50 },
+        );
         await page.waitForTimeout(400);
         const s = await page.evaluate(() => window.__scena);
         assert.ok(s.zRuchem > 0, `pętla nie widziała sceny w ruchu (klatek: ${s.klatki})`);
@@ -225,10 +257,20 @@ test('landing bez JavaScriptu: scena, okno z tekstem i adresat w stanie końcowy
       assert.ok(s.maski > 5, `masek w piśmie: ${s.maski}`);
       assert.equal(s.znaczniki, s.maski);
       assert.equal(s.wynik, 10);
-      for (const dana of ['Kowalczyk', 'Długa 7/12', '30-512', '90031512348', 'PL61', '512 345 678', 'Zielińska', 'Nowak']) {
+      for (const dana of [
+        'Kowalczyk',
+        'Długa 7/12',
+        '30-512',
+        '90031512348',
+        'PL61',
+        '512 345 678',
+        'Zielińska',
+        'Nowak',
+      ]) {
         assert.ok(!s.pismo.includes(dana), `w scenie widać „${dana}”`);
       }
-      for (const dana of ['Kowalczyk', 'Długa', '30-512']) assert.ok(!s.adres.includes(dana), `w adresie widać „${dana}”`);
+      for (const dana of ['Kowalczyk', 'Długa', '30-512'])
+        assert.ok(!s.adres.includes(dana), `w adresie widać „${dana}”`);
       assert.match(s.stat, /^Zasłonięto 10 fragmentów w 5 kategoriach\.$/);
       assert.ok(s.logo, 'znak marki bez JavaScriptu');
       assert.ok(s.pocztowka, 'pocztówka bez JavaScriptu');
@@ -244,7 +286,10 @@ test('landing z prefers-reduced-motion: stan końcowy i przycisk z oryginałem p
     '',
     async ({ page }) => {
       await page.waitForLoadState('load');
-      assert.equal(await page.evaluate(() => document.documentElement.classList.contains('ruch')), false);
+      assert.equal(
+        await page.evaluate(() => document.documentElement.classList.contains('ruch')),
+        false,
+      );
       const btn = page.locator('#przelacz');
       await btn.scrollIntoViewIfNeeded();
       assert.ok(await btn.isVisible(), 'przycisk „Pokaż pismo przed zasłonięciem” niewidoczny');
@@ -253,7 +298,10 @@ test('landing z prefers-reduced-motion: stan końcowy i przycisk z oryginałem p
       assert.ok(!(await page.locator('#plaza').innerText()).includes('Kowalczyk'));
       await btn.click();
       assert.equal(await btn.getAttribute('aria-pressed'), 'true');
-      assert.ok((await page.locator('#tresc').innerText()).includes('Kowalczyk'), 'po kliknięciu brak oryginału');
+      assert.ok(
+        (await page.locator('#tresc').innerText()).includes('Kowalczyk'),
+        'po kliknięciu brak oryginału',
+      );
       await btn.click();
       assert.ok(!(await page.locator('#tresc').innerText()).includes('Kowalczyk'));
     },

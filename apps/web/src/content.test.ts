@@ -58,7 +58,9 @@ test('bez obietnic, których silnik nie spełnia', () => {
 
 test('aplikacja: stopka prowadzi do packages/core, a nie do nieopublikowanego pakietu npm', () => {
   expect(webHtml).not.toContain('pakiet npm');
-  expect(webHtml).toContain('href="https://github.com/karolpolikarp/parawan/tree/main/packages/core"');
+  expect(webHtml).toContain(
+    'href="https://github.com/karolpolikarp/parawan/tree/main/packages/core"',
+  );
 });
 
 test('aplikacja: wskazówki o upuszczaniu pliku i Ctrl+Enter znikają na telefonie (.hint-desk)', () => {
@@ -114,7 +116,9 @@ test('aplikacja: liczba „—” w widocznej treści nie rośnie (dziś zero)',
 });
 
 test('aplikacja: karta „Ograniczenia” opisuje urzędnika, działkę i metadane pliku', () => {
-  const card = webHtml.match(/<section class="card g4 caveat" id="ograniczenia"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const card =
+    webHtml.match(/<section class="card g4 caveat" id="ograniczenia"[\s\S]*?<\/section>/)?.[0] ??
+    '';
   expect(card).not.toBe('');
   for (const li of [
     'Nazwisko urzędnika pod pismem jest zasłaniane tak samo jak dane strony. Zostawisz je jawne przyciskiem „Zostaw jawne” po kliknięciu znacznika.',
@@ -175,11 +179,26 @@ test('aplikacja: przykład pisma urzędowego, co zasłania, a co zostawia', () =
   ]) {
     expect(redacted, leak).not.toContain(leak);
   }
-  for (const token of ['[ZNAK-SPRAWY]', '[PESEL]', '[ADRES]', '[KOD-POCZTOWY]', '[MIEJSCOWOŚĆ]', '[NR-KONTA]', '[TELEFON]', '[EMAIL]']) {
+  for (const token of [
+    '[ZNAK-SPRAWY]',
+    '[PESEL]',
+    '[ADRES]',
+    '[KOD-POCZTOWY]',
+    '[MIEJSCOWOŚĆ]',
+    '[NR-KONTA]',
+    '[TELEFON]',
+    '[EMAIL]',
+  ]) {
     expect(redacted, token).toContain(token);
   }
   expect(redacted.match(/\[IMIĘ I NAZWISKO\]/g)).toHaveLength(2);
-  for (const kept of ['art. 104 Kpa', 'działki nr 245/7', '17 zł', 'Z up. Wójta', 'Kierownik Referatu Gospodarki Komunalnej']) {
+  for (const kept of [
+    'art. 104 Kpa',
+    'działki nr 245/7',
+    '17 zł',
+    'Z up. Wójta',
+    'Kierownik Referatu Gospodarki Komunalnej',
+  ]) {
     expect(redacted, kept).toContain(kept);
   }
   // ten sam numer PESEL i nazwisko powtarza scripts/e2e/helpers.mjs
@@ -189,7 +208,9 @@ test('aplikacja: przykład pisma urzędowego, co zasłania, a co zostawia', () =
   // demo w ?demo, przycisk „Przykład” i rozgrzewka silnika po starcie biorą ten sam tekst
   expect(webMain).toContain("import { EXAMPLE_TEXT } from './example';");
   expect(webMain).toContain('  input.value = EXAMPLE_TEXT;');
-  expect(webMain).toContain("  replaceSource(EXAMPLE_TEXT, 'Wstawiono przykład w miejsce Twojego tekstu.');");
+  expect(webMain).toContain(
+    "  replaceSource(EXAMPLE_TEXT, 'Wstawiono przykład w miejsce Twojego tekstu.');",
+  );
   // rozgrzewka: rdzeń wczytany dynamicznym importem (m), na tym samym przykładzie
   expect(webMain).toContain('      m.redactPII(EXAMPLE_TEXT);');
   expect(webMain.match(/EXAMPLE_TEXT/g)).toHaveLength(4);
@@ -225,11 +246,13 @@ test('aplikacja: przycisk druku nad wynikiem, obok „Pobierz”, z ikoną druka
 // nie ma, a dopisek pod wynikiem, że układ i tabele oryginału nie przechodzą.
 const DOCX_TIP =
   'Zapisuje nowy dokument Word z samym wynikiem. Nie ma w nim autora, komentarzy ani historii zmian oryginału.';
-const DOCX_HINT = 'Układ i tabele oryginału nie są przenoszone, kolumny tabel zostają tabulatorami.';
+const DOCX_HINT =
+  'Układ i tabele oryginału nie są przenoszone, kolumny tabel zostają tabulatorami.';
 
 test('aplikacja: „Pobierz .docx” obok „Pobierz .txt”, z dymkiem, ikoną i dopiskiem o układzie', () => {
   // Podpis „Pobierz” nad oboma formatami; nazwa przycisku to podpis i rozszerzenie.
-  const pair = webHtml.match(/<span class="dl-pair"[\s\S]*?<\/button>\s*<\/span>\s*<\/span>/)?.[0] ?? '';
+  const pair =
+    webHtml.match(/<span class="dl-pair"[\s\S]*?<\/button>\s*<\/span>\s*<\/span>/)?.[0] ?? '';
   expect(pair).toContain('role="group" aria-labelledby="dl-cap"');
   expect(pair).toContain('<span class="dl-cap" id="dl-cap">Pobierz</span>');
   expect(pair).toContain(
@@ -269,11 +292,13 @@ test('aplikacja: przycisk druku działa jak „Pobierz” i drukuje bieżący wy
   const actions = webMain.match(/function setResultActions[\s\S]*?\n\}/)?.[0] ?? '';
   expect(actions).toContain('printBtn.disabled = !on;');
   expect(actions).toContain('downloadBtn.disabled = !on;');
-  const click = webMain.match(/printBtn\.addEventListener\('click', \(\) => \{([\s\S]*?)\n\}\);/)?.[1] ?? '';
+  const click =
+    webMain.match(/printBtn\.addEventListener\('click', \(\) => \{([\s\S]*?)\n\}\);/)?.[1] ?? '';
   expect(click.indexOf('flushPendingUpdate();')).toBeGreaterThan(-1);
   expect(click.indexOf('flushPendingUpdate();')).toBeLessThan(click.indexOf('window.print();'));
   // Ctrl+P i menu przeglądarki też najpierw kończą odłożone przeliczenie
-  const before = webMain.match(/addEventListener\('beforeprint', \(\) => \{([\s\S]*?)\n\}\);/)?.[1] ?? '';
+  const before =
+    webMain.match(/addEventListener\('beforeprint', \(\) => \{([\s\S]*?)\n\}\);/)?.[1] ?? '';
   expect(before).toContain('flushPendingUpdate();');
   // przy „Drukuj protokół” nazwa pliku PDF mówi, że to protokół (protocolTitle)
   expect(before).toContain(
@@ -288,7 +313,9 @@ test('aplikacja: „Kopiuj”, „Pobierz” i druk biorą tekst tylko z finalTe
   expect(webMain).toContain('ta.value = outputText();');
   expect(webMain).toContain('downloadFor(downloadText(), lastFileExt, new Date())');
   // rejestr .csv bez adnotacji: Excel dokleiłby jej wiersze jako rekordy
-  expect(webMain).toContain("const downloadText = (): string => (lastFileExt === 'csv' ? resultText() : outputText());");
+  expect(webMain).toContain(
+    "const downloadText = (): string => (lastFileExt === 'csv' ? resultText() : outputText());",
+  );
   for (const raw of ['writeText(lastRedacted', 'Blob([lastRedacted', 'ta.value = lastRedacted']) {
     expect(webMain).not.toContain(raw);
   }
@@ -359,8 +386,12 @@ test('aplikacja: pasek „nie uruchomił się” i komunikat bez JavaScriptu na 
   const css = head.match(/<style>\n([\s\S]*?)\n {4}<\/style>/)?.[1] ?? '';
   expect(css).not.toBe('');
   expect(css).not.toContain('var(');
-  expect(css).toMatch(/\.boot-fail p\{[^}]*padding:14px 16px;[^}]*background:#fff4c2;color:#1a1a1a;/);
-  expect(css).toMatch(/#boot-fail\{[^}]*visibility:hidden;max-height:0;animation:boot-reveal 0s linear 4s forwards\}/);
+  expect(css).toMatch(
+    /\.boot-fail p\{[^}]*padding:14px 16px;[^}]*background:#fff4c2;color:#1a1a1a;/,
+  );
+  expect(css).toMatch(
+    /#boot-fail\{[^}]*visibility:hidden;max-height:0;animation:boot-reveal 0s linear 4s forwards\}/,
+  );
   expect(css).toContain('@keyframes boot-reveal{to{visibility:visible;max-height:40em}}');
   // Na wydruk nie trafiają, bo oba są dziećmi <body> (pierwsza asercja), a @media print w
   // style.css chowa każde dziecko <body> poza #print-out regułą z !important (pilnuje jej
@@ -408,7 +439,12 @@ test('aplikacja: pasek „nie uruchomił się” znika w ostatniej instrukcji st
   expect(code.indexOf(remove, at + 1)).toBe(-1);
   // nic po niej, a przed nią (pomijając komentarz) pierwsze przeliczenie update()
   expect(code.slice(at + remove.length).trim()).toBe('');
-  expect(code.slice(0, at).replace(/(\n\/\/[^\n]*)+\n$/, '').trimEnd()).toMatch(/\nupdate\(\);$/);
+  expect(
+    code
+      .slice(0, at)
+      .replace(/(\n\/\/[^\n]*)+\n$/, '')
+      .trimEnd(),
+  ).toMatch(/\nupdate\(\);$/);
 });
 
 test('teksty startowe: bez wtrąceń „ — ”, „100%” i „nas/nam/nasz”', () => {
@@ -433,23 +469,71 @@ const NEWER_THAN_TARGET: { re: RegExp; what: string; sample: string }[] = [
     what: ':has() (Firefox od 121; 115 pomija całą regułę, a querySelector rzuca wyjątek)',
     sample: '.card:has(> .x) { display: grid; }',
   },
-  { re: /\bcolor-mix\(/, what: 'color-mix() (Chrome i Edge od 111)', sample: 'color: color-mix(in srgb, red, blue);' },
-  { re: /\blight-dark\(/, what: 'light-dark() (Chrome od 123, Firefox od 120)', sample: 'color: light-dark(#000, #fff);' },
-  { re: /@starting-style\b/, what: '@starting-style (Chrome od 117, Firefox od 129)', sample: '@starting-style { .x { opacity: 0; } }' },
-  { re: /\b(anchor-name|position-anchor)\s*:/, what: 'pozycjonowanie kotwicą CSS (Chrome od 125)', sample: '.x { anchor-name: --a; }' },
-  { re: /\bfield-sizing\s*:/, what: 'field-sizing (Chrome od 123)', sample: 'textarea { field-sizing: content; }' },
-  { re: /@scope\b/, what: '@scope (Chrome od 118, Firefox od 128)', sample: '@scope (.card) { p { margin: 0; } }' },
+  {
+    re: /\bcolor-mix\(/,
+    what: 'color-mix() (Chrome i Edge od 111)',
+    sample: 'color: color-mix(in srgb, red, blue);',
+  },
+  {
+    re: /\blight-dark\(/,
+    what: 'light-dark() (Chrome od 123, Firefox od 120)',
+    sample: 'color: light-dark(#000, #fff);',
+  },
+  {
+    re: /@starting-style\b/,
+    what: '@starting-style (Chrome od 117, Firefox od 129)',
+    sample: '@starting-style { .x { opacity: 0; } }',
+  },
+  {
+    re: /\b(anchor-name|position-anchor)\s*:/,
+    what: 'pozycjonowanie kotwicą CSS (Chrome od 125)',
+    sample: '.x { anchor-name: --a; }',
+  },
+  {
+    re: /\bfield-sizing\s*:/,
+    what: 'field-sizing (Chrome od 123)',
+    sample: 'textarea { field-sizing: content; }',
+  },
+  {
+    re: /@scope\b/,
+    what: '@scope (Chrome od 118, Firefox od 128)',
+    sample: '@scope (.card) { p { margin: 0; } }',
+  },
   {
     re: /:popover-open|\b(show|hide|toggle)Popover\(|\.popover\s*=|<[a-z][^>]*\spopover(target)?\b/i,
     what: 'popover (Chrome od 114, Firefox od 125)',
     sample: 'el.showPopover();',
   },
-  { re: /\bPromise\.withResolvers\b/, what: 'Promise.withResolvers (Chrome od 119)', sample: 'const { promise } = Promise.withResolvers();' },
-  { re: /\b(Object|Map)\.groupBy\b/, what: 'Object.groupBy i Map.groupBy (Chrome od 117)', sample: 'Object.groupBy(rows, (r) => r.type);' },
-  { re: /\.(toSorted|toReversed|toSpliced)\(/, what: 'toSorted, toReversed, toSpliced (Chrome od 110)', sample: 'const s = list.toSorted();' },
-  { re: /\bArray\.fromAsync\b/, what: 'Array.fromAsync (Chrome od 121)', sample: 'await Array.fromAsync(stream);' },
-  { re: /\bIntl\.Segmenter\b/, what: 'Intl.Segmenter (Firefox od 125)', sample: 'new Intl.Segmenter("pl");' },
-  { re: /\bstartViewTransition\b/, what: 'View Transitions (Chrome od 111, Firefox od 144)', sample: 'document.startViewTransition(f);' },
+  {
+    re: /\bPromise\.withResolvers\b/,
+    what: 'Promise.withResolvers (Chrome od 119)',
+    sample: 'const { promise } = Promise.withResolvers();',
+  },
+  {
+    re: /\b(Object|Map)\.groupBy\b/,
+    what: 'Object.groupBy i Map.groupBy (Chrome od 117)',
+    sample: 'Object.groupBy(rows, (r) => r.type);',
+  },
+  {
+    re: /\.(toSorted|toReversed|toSpliced)\(/,
+    what: 'toSorted, toReversed, toSpliced (Chrome od 110)',
+    sample: 'const s = list.toSorted();',
+  },
+  {
+    re: /\bArray\.fromAsync\b/,
+    what: 'Array.fromAsync (Chrome od 121)',
+    sample: 'await Array.fromAsync(stream);',
+  },
+  {
+    re: /\bIntl\.Segmenter\b/,
+    what: 'Intl.Segmenter (Firefox od 125)',
+    sample: 'new Intl.Segmenter("pl");',
+  },
+  {
+    re: /\bstartViewTransition\b/,
+    what: 'View Transitions (Chrome od 111, Firefox od 144)',
+    sample: 'document.startViewTransition(f);',
+  },
   {
     re: /\.(union|intersection|difference|symmetricDifference|isSubsetOf|isSupersetOf|isDisjointFrom)\(/,
     what: 'metody zbiorów Set (Chrome od 122, Firefox od 127)',
@@ -487,7 +571,8 @@ function shippedFiles(html: URL, entry: URL): Map<string, string> {
       if (spec === 'anonimizator') visit(core);
       else if (spec.startsWith('.') && !spec.includes('?')) {
         if (spec.endsWith('.css')) visit(new URL(spec, url));
-        else if (!/\.\w+$/.test(spec) || spec.endsWith('.js')) visit(new URL(`${spec.replace(/\.js$/, '')}.ts`, url));
+        else if (!/\.\w+$/.test(spec) || spec.endsWith('.js'))
+          visit(new URL(`${spec.replace(/\.js$/, '')}.ts`, url));
       }
     }
   };
@@ -504,13 +589,27 @@ test('strażnik nowszych API i CSS: każda konstrukcja z listy zostaje wykryta',
     'color-mix() (Chrome i Edge od 111)',
   ]);
   // komentarze i podobne nazwy nie są alarmem
-  expect(newerThanTarget('/* bez color-mix(, bo Edge 109 */\n// list.toSorted() nie\nconst groupByCode = 1;')).toEqual([]);
+  expect(
+    newerThanTarget(
+      '/* bez color-mix(, bo Edge 109 */\n// list.toSorted() nie\nconst groupByCode = 1;',
+    ),
+  ).toEqual([]);
   expect(newerThanTarget('p { text-wrap: pretty; }')).toEqual([]);
 });
 
 for (const [name, html, entry, mustHave] of [
-  ['aplikacja', '../index.html', './main.ts', ['/apps/web/src/style.css', '/apps/web/src/pdf.ts', '/packages/core/src/surnames.ts']],
-  ['landing', '../../landing/index.html', '../../landing/src/main.ts', ['/apps/landing/src/style.css', '/apps/landing/src/tokens.ts', '/packages/core/src/index.ts']],
+  [
+    'aplikacja',
+    '../index.html',
+    './main.ts',
+    ['/apps/web/src/style.css', '/apps/web/src/pdf.ts', '/packages/core/src/surnames.ts'],
+  ],
+  [
+    'landing',
+    '../../landing/index.html',
+    '../../landing/src/main.ts',
+    ['/apps/landing/src/style.css', '/apps/landing/src/tokens.ts', '/packages/core/src/index.ts'],
+  ],
 ] as const) {
   test(`${name}: kod i CSS strony bez API i CSS nowszych niż Chrome i Edge 109 i Firefox ESR 115`, () => {
     const files = shippedFiles(new URL(html, import.meta.url), new URL(entry, import.meta.url));

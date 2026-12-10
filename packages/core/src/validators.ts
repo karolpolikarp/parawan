@@ -1,7 +1,10 @@
 // Sumy kontrolne numerów (PESEL, NIP, REGON, IBAN, dowód, księga wieczysta, karta, PWZ lekarza).
 
 const onlyDigits = (s: string): number[] =>
-  s.replace(/\D/g, '').split('').map((d) => parseInt(d, 10));
+  s
+    .replace(/\D/g, '')
+    .split('')
+    .map((d) => parseInt(d, 10));
 
 /**
  * Suma ważona cyfr 0..len-2; `control(sum)` zwraca oczekiwaną ostatnią cyfrę albo `null`,

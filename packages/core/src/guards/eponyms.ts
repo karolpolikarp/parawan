@@ -3,7 +3,12 @@
 import { HOMOGRAPH_SURNAMES, normalizeSurnameKey, surnameBase } from '../surnames.js';
 import { PL_LO, PL_UP, RE_CHAR_L, RE_CHAR_LL, RE_CHAR_LU } from '../charset.js';
 import { JSON_ESC_PUA, RE_JSON_ESC_PUA } from '../context.js';
-import { FOREIGN_GIVEN_NAMES, isFirstNameGenitive, isFirstNameLike, POLISH_FIRST_NAMES } from '../dict/names.js';
+import {
+  FOREIGN_GIVEN_NAMES,
+  isFirstNameGenitive,
+  isFirstNameLike,
+  POLISH_FIRST_NAMES,
+} from '../dict/names.js';
 import { RE_SURNAME_OBLIQUE } from '../person-patterns.js';
 
 /**
@@ -36,7 +41,9 @@ export const NON_PERSON_CONTEXT = new Set<string>([
   'moście',
   // „powiat pruszkowski", „gmina …ska" to przymiotnik odmiejscowy; pola administracyjne są celowo
   // jawne (patrz FORM_FIELDS)
-  ...'powiat powiatu powiecie powiatem gmina gminy gminie gminą województwo województwa województwie'.split(/\s+/),
+  ...'powiat powiatu powiecie powiatem gmina gminy gminie gminą województwo województwa województwie'.split(
+    /\s+/,
+  ),
 ]);
 const RE_ADMIN_LABEL_END = new RegExp(
   String.raw`(?:powiat\w*|gmin[aęyą]|województw[oaeu]m?|dzielnic[aęy])[ \t]*(?::[ \t]*)?(?:(?:\n|\\[${JSON_ESC_PUA}])[ \t]*)?$`,
@@ -68,7 +75,7 @@ const EPONYM_SURNAME_FORMS = new Set<string>(
     'babińskiego brudzińskiego biernackiego chełmońskiego leśniowskiego pawlika chwostka goldflama ' +
     'kocha langera fuchsa beckera kerniga romberga blumberga rovsinga jendrassika hoffmanna ' +
     'oppenheima gordona mikulicza korsakowa filatowa bechterewa rydygiera hirszfelda kochera mendla ' +
-    'mayera kehra homansa courvoisiera lasègue’a lasègue\'a duchenne duchenne’a duchenne\'a trousseau ' +
+    "mayera kehra homansa courvoisiera lasègue’a lasègue'a duchenne duchenne’a duchenne'a trousseau " +
     'rossolimo moro zahna kerleya retziusa curzona maginota calota petita hesselbacha scarpy ' +
     'mantoux wassermana coombsa löfflera pfeiffera friedländera blaschko beau mees'
   ).split(/\s+/),
@@ -80,10 +87,17 @@ const EPONYM_PAIRED_HEADS: [RegExp, Set<string>][] = [
   [/^prąt/, new Set(['kocha'])],
   [/^pałecz/, new Set('kocha pfeiffera friedländera löfflera'.split(' '))],
   [/^uprz[ęą]/, new Set(['pawlika'])],
-  [/^dystrofi/, new Set('duchenne duchenne’a duchenne\'a beckera fuchsa'.split(' '))],
+  [/^dystrofi/, new Set("duchenne duchenne’a duchenne'a beckera fuchsa".split(' '))],
   [/^trójkąt/, new Set('hesselbacha scarpy calota petita kocha pawlika'.split(' '))],
 ];
-const EPONYM_PAIRED_ONLY = new Set<string>(['pawlika', 'langera', 'blaschko', 'beau', 'mees', 'kerleya']);
+const EPONYM_PAIRED_ONLY = new Set<string>([
+  'pawlika',
+  'langera',
+  'blaschko',
+  'beau',
+  'mees',
+  'kerleya',
+]);
 /** Czy nazwisko-eponim pasuje do głowy przed nim (patrz EPONYM_PAIRED_HEADS)? */
 export function eponymFits(head: string, word: string): boolean {
   const w = word.toLowerCase();
@@ -107,14 +121,22 @@ export function isObliqueSurnameForm(word: string): boolean {
  * tylko przez same spacje (wtedy cap: true), mały przez dowolne odstępy, też podmienione ucieczki
  * JSON „\n/\r/\t".
  */
-const prevContextWord = (text: string, offset: number): { word: string; cap: boolean } | undefined => {
+const prevContextWord = (
+  text: string,
+  offset: number,
+): { word: string; cap: boolean } | undefined => {
   const lo = Math.max(0, offset - 40);
   let j = offset;
   while (j > lo && text[j - 1] === ' ') j--;
   if (j < offset) {
     let k = j;
     while (k > lo && RE_CHAR_LL.test(text[k - 1])) k--;
-    if (k < j && k > lo && RE_CHAR_LU.test(text[k - 1]) && (k - 1 === lo || !RE_CHAR_L.test(text[k - 2])))
+    if (
+      k < j &&
+      k > lo &&
+      RE_CHAR_LU.test(text[k - 1]) &&
+      (k - 1 === lo || !RE_CHAR_L.test(text[k - 2]))
+    )
       return { word: text.slice(k - 1, j).toLowerCase(), cap: true };
   }
   j = offset;
@@ -132,12 +154,18 @@ const prevContextWord = (text: string, offset: number): { word: string; cap: boo
  * tylko forma uzgodniona albo dopełniacz patrona; mianownik („Na moście Kowalski potrącił pieszego")
  * to osoba. Po wyrazie z wielkiej litery tylko głowa eponimu ze znanym eponimem.
  */
-export const afterNonPersonContext = (text: string, offset: number, word: string, masked?: Set<string>): boolean => {
+export const afterNonPersonContext = (
+  text: string,
+  offset: number,
+  word: string,
+  masked?: Set<string>,
+): boolean => {
   const prev = prevContextWord(text, offset);
   if (!prev) return false;
   // osoba rozpoznana już w piśmie wygrywa z patronem mostu w dopełniaczu („Na moście Gzowskiego
   // zatrzymał patrol"). Eponimów to nie dotyczy: „Pacjent Babiński … odruch Babińskiego" to objaw.
-  if (prev.word === 'moście' && /ego$/i.test(word) && masked?.has(normalizeSurnameKey(word))) return false;
+  if (prev.word === 'moście' && /ego$/i.test(word) && masked?.has(normalizeSurnameKey(word)))
+    return false;
   if (prev.word === 'moście') return /(?:im|ym|ego)$/i.test(word);
   if (prev.cap) return EPONYM_HEADS.has(prev.word) && eponymFits(prev.word, word);
   if (!NON_PERSON_CONTEXT.has(prev.word)) return false;
@@ -164,7 +192,9 @@ function nominativePersonAhead(t: string, offset: number, withSurname: boolean):
   return (gen ? ws.slice(1) : ws).some(
     (w) =>
       !isFirstNameGenitive(w) &&
-      (/(?:sk|ck|dzk)[iaą]$|(?:icz|czyk)$/.test(w) || surnameBase(w) === w || HOMOGRAPH_SURNAMES.has(w)),
+      (/(?:sk|ck|dzk)[iaą]$|(?:icz|czyk)$/.test(w) ||
+        surnameBase(w) === w ||
+        HOMOGRAPH_SURNAMES.has(w)),
   );
 }
 /**
@@ -172,7 +202,8 @@ function nominativePersonAhead(t: string, offset: number, withSurname: boolean):
  * opcjonalna tylko po ul./im.: sklejone os./pl. to „osób" albo koniec domeny („gmina.pl.Halina").
  * „os." po liczbie to „osób". Granica \p{L} zamiast \b, bo \b w JS jest ASCII.
  */
-const RE_PATRON_ABBR = /(?<![\p{L}\d_])(?:(?:im|ul)\.[ \t]*|(?<!\d[ \t]?)os\.[ \t]+|(?:al|pl|bł)\.[ \t]+)(?:[A-ZĄĆĘŁŃÓŚŹŻ]\.[ \t]*)?$/iu;
+const RE_PATRON_ABBR =
+  /(?<![\p{L}\d_])(?:(?:im|ul)\.[ \t]*|(?<!\d[ \t]?)os\.[ \t]+|(?:al|pl|bł)\.[ \t]+)(?:[A-ZĄĆĘŁŃÓŚŹŻ]\.[ \t]*)?$/iu;
 // „św." w protokołach to też skrót „świadek", więc święty tylko po rzeczowniku sakralnym albo
 // „pw."/„im." w tej samej linii. Bez kontekstu „św. Antoniego" trafia do maski (nadmaskowanie
 // zamiast wycieku świadka). Warianty bez ogonków („kosciol pw. sw. Michala") też.
@@ -193,17 +224,23 @@ const RE_SAINT_EPITHET_AHEAD =
 const RE_WITNESS_VERB_AHEAD =
   /^[ \t,]*(?:nie[ \t]+)?(?:zezna\p{L}*|poda(?!n[aeyi])\p{L}*|wyjaśni\p{L}*|wyjasni\p{L}*|stwierdzi\p{L}*|oświadczy\p{L}*|oswiadczy\p{L}*|potwierdzi\p{L}*|widzia\p{L}*|słysza\p{L}*|slysza\p{L}*|stawi\p{L}*|odmówi\p{L}*|odmowi\p{L}*|rozpozna\p{L}*|wskaza\p{L}*)(?!\p{L})/iu;
 // Przydomek męski po imieniu żeńskim („Sw. Maria Meczennik") to nie święty.
-const RE_SAINT_EPITHET_MASC = /^(?:Apostoł|Apostol|Męczennik|Meczennik|Pustelnik|Archanioł|Archaniol|Chrzciciel)$/u;
+const RE_SAINT_EPITHET_MASC =
+  /^(?:Apostoł|Apostol|Męczennik|Meczennik|Pustelnik|Archanioł|Archaniol|Chrzciciel)$/u;
 function saintEpithetAhead(t: string, offset: number): boolean {
   const m = RE_SAINT_EPITHET_AHEAD.exec(t.slice(offset, offset + 40));
   if (!m) return false;
-  if (RE_WITNESS_VERB_AHEAD.test(t.slice(offset + m[0].length, offset + m[0].length + 30))) return false;
+  if (RE_WITNESS_VERB_AHEAD.test(t.slice(offset + m[0].length, offset + m[0].length + 30)))
+    return false;
   const [given, epithet] = m[0].split(/[ \t]+/);
-  return !(/a$/.test(given) && !/^(?:Kuba|Barnaba|Bonawentura|Kosma|Jarema)$/.test(given) && RE_SAINT_EPITHET_MASC.test(epithet));
+  return !(
+    /a$/.test(given) &&
+    !/^(?:Kuba|Barnaba|Bonawentura|Kosma|Jarema)$/.test(given) &&
+    RE_SAINT_EPITHET_MASC.test(epithet)
+  );
 }
 const RE_SAINT_ENUM_BEFORE =
   /(?<!\p{L})(?:[SsŚś]w\.|pw\.|bł\.|pod[ \t]+wezwaniem|[Śś]wi[eę]tych)[ \t]+\p{Lu}\p{Ll}+[ \t]+(?:i|oraz)[ \t]+$/u;
-const RE_SAINT_INITIAL =/(?<!\p{L})[sś]w\.[ \t]+[A-ZĄĆĘŁŃÓŚŹŻ]\.[ \t]*$/iu;
+const RE_SAINT_INITIAL = /(?<!\p{L})[sś]w\.[ \t]+[A-ZĄĆĘŁŃÓŚŹŻ]\.[ \t]*$/iu;
 /** Czy „św." tuż przed pozycją ma kontekst sakralny (najwyżej trzy wyrazy wstecz, ta sama linia)?
  *  Skan po wyrazach zamiast regexu z oknem, który próbowałby dopasowania od każdej pozycji. */
 export function saintWithContext(t: string, offset: number, near: string): boolean {
@@ -235,13 +272,20 @@ export const precededByPatron = (t: string, offset: number): boolean => {
   if (/(?<!\p{L})[SsŚś]w\.[ \t]*$/u.test(near) && saintEpithetAhead(t, offset)) return true;
   // ostatni święty wyliczenia pod jednym skrótem albo wezwaniem („pw. św. Piotra i Pawła Apostołów”,
   // „pod wezwaniem Piotra i Pawła Apostołów”): przydomek za nim, skrót przed pierwszym imieniem
-  if (saintEpithetAhead(t, offset) && RE_SAINT_ENUM_BEFORE.test(t.slice(Math.max(0, offset - 48), offset))) return true;
+  if (
+    saintEpithetAhead(t, offset) &&
+    RE_SAINT_ENUM_BEFORE.test(t.slice(Math.max(0, offset - 48), offset))
+  )
+    return true;
   // „bł." nie jest skrótem świadka, więc kontekst sakralny nie jest potrzebny („Kościół bł. Jana
   // Nowaka"); osoba w mianowniku za nim tak
   const bl = RE_BLESSED_GIVEN_BEFORE.exec(t.slice(Math.max(0, offset - 30), offset));
   if (bl) {
     const bw = bl[1].toLowerCase();
-    if ((isFirstNameGenitive(bw) || egoNameGenitive(bw)) && !nominativePersonAhead(t, offset, true)) {
+    if (
+      (isFirstNameGenitive(bw) || egoNameGenitive(bw)) &&
+      !nominativePersonAhead(t, offset, true)
+    ) {
       const w = wordAt(t, offset).toLowerCase();
       if (/(?:[aeiouyąę]|ej)$/.test(w) && !/(?:sk|ck|dzk)i$/.test(w)) return true;
     }
@@ -249,7 +293,11 @@ export const precededByPatron = (t: string, offset: number): boolean => {
   // Święty to imię w dopełniaczu albo znana postać. Mianownik, inicjał („św. J. Kowalskiego") i samo
   // nazwisko („podpis św. Kowalskiego") to świadek, także obok kościoła.
   if (saintWithContext(t, offset, near)) {
-    return !RE_SAINT_INITIAL.test(near) && !nominativePersonAhead(t, offset, true) && saintNameAt(t, offset);
+    return (
+      !RE_SAINT_INITIAL.test(near) &&
+      !nominativePersonAhead(t, offset, true) &&
+      saintNameAt(t, offset)
+    );
   }
   const g = RE_SAINT_GIVEN_BEFORE.exec(t.slice(Math.max(0, offset - 30), offset));
   const gl = g?.[1].toLowerCase() ?? '';
@@ -265,11 +313,17 @@ export const precededByPatron = (t: string, offset: number): boolean => {
 function saintNameAt(t: string, offset: number): boolean {
   const w = wordAt(t, offset);
   const wl = w.toLowerCase();
-  return isFirstNameLike(w) || isFirstNameGenitive(wl) || egoNameGenitive(wl) || FOREIGN_GIVEN_NAMES.has(wl);
+  return (
+    isFirstNameLike(w) ||
+    isFirstNameGenitive(wl) ||
+    egoNameGenitive(wl) ||
+    FOREIGN_GIVEN_NAMES.has(wl)
+  );
 }
 /** Dopełniacz imienia na -i/-y („Antoniego", „Jerzego", „Ksawerego"). */
 export const egoNameGenitive = (wl: string): boolean =>
-  /ego$/.test(wl) && (POLISH_FIRST_NAMES.has(wl.slice(0, -3)) || POLISH_FIRST_NAMES.has(`${wl.slice(0, -3)}y`));
+  /ego$/.test(wl) &&
+  (POLISH_FIRST_NAMES.has(wl.slice(0, -3)) || POLISH_FIRST_NAMES.has(`${wl.slice(0, -3)}y`));
 // Kotwica wyrazu ulicznego: rdzeń i zamknięta lista końcówek (otwarta łapie „placówki", „Mostowski").
 // Granice \p{L}, bo \b w JS jest ASCII. „im" tylko z kropką, bo bez niej to zaimek („Pomógł im Jan Kowalski").
 const STREET_ANCHOR_SRC =
@@ -281,10 +335,13 @@ const STREET_ANCHOR_SRC =
   `[Ii]m(?=\\.)|[Uu]l|[Aa]l|[Pp]l|[Oo]s)`;
 // Rangi i tytuły w nazwie patrona („ul. gen. Andersa", „im. dr. med. Rafała Masztaka"); pierwsza
 // litera też wielka, bo tak piszą urzędy („ul. Ks. Jerzego Popiełuszki").
-export const STREET_RANK_WORDS = 'gen pułk płk ppłk mjr kpt por ks św bł bp abp kard marsz prof doc dra dr hab med lek n inż hr'.split(' ');
-export const STREET_RANK = `(?:${STREET_RANK_WORDS
-  .map((r) => `[${r[0].toUpperCase()}${r[0]}]${r.slice(1)}`)
-  .join('|')})\\.?`;
+export const STREET_RANK_WORDS =
+  'gen pułk płk ppłk mjr kpt por ks św bł bp abp kard marsz prof doc dra dr hab med lek n inż hr'.split(
+    ' ',
+  );
+export const STREET_RANK = `(?:${STREET_RANK_WORDS.map(
+  (r) => `[${r[0].toUpperCase()}${r[0]}]${r.slice(1)}`,
+).join('|')})\\.?`;
 // Patron tylko tuż po kotwicy, w jednej linii, bez mostkowania „i/oraz", przecinka, nowej linii
 // i kropki (wciągają osobę z następnej klauzuli). Cena: drugi patron w wyliczeniu „ulic X oraz Y"
 // bywa zamaskowany. Rangi tylko przed nazwą, bo tytuł po nazwie zaczyna osobę („Na ul. Długiej
@@ -326,7 +383,10 @@ const RE_INSTITUTION_ACRONYM = /^\p{Lu}{2,6}(?:i\p{Lu}+)?$/u;
  *  „nr N"? Wyrazy dzieli też cudzysłów, średnik, nawias i ucieczka JSON, bo nazwa placówki zaczyna
  *  komórkę CSV albo wartość JSON. Czasownik przed „im" stoi małą literą („Pomógł im Jan Kowalski"). */
 function institutionBeforeIm(pre: string): boolean {
-  const ws = pre.trimEnd().split(/[\s"„”';:()\\-]+/u).slice(-4);
+  const ws = pre
+    .trimEnd()
+    .split(/[\s"„”';:()\\-]+/u)
+    .slice(-4);
   for (let i = ws.length - 1, caps = 0; i >= 0; i--) {
     const w = ws[i];
     if (RE_INSTITUTION_WORD.test(w) || RE_INSTITUTION_WORD_EXACT.test(w)) return true;
@@ -345,8 +405,10 @@ const precededByStreetEponym = (t: string, offset: number): boolean => {
   const tail = t.slice(Math.max(0, offset - 220), offset);
   // tabulator tuż przed parą to granica komórki: „Plac⇥Kowalczyk Anna" to sąsiednia kolumna
   if (/\t[ \t]*$/.test(tail)) return false;
-  if (RE_STREET_EPONYM_TAIL.test(tail)) return !nominativePersonAhead(t, offset, RE_STREET_RANK_ONLY_TAIL.test(tail));
-  if (RE_STREET_EPONYM_TAIL_CAPS.test(t.slice(Math.max(0, offset - 60), offset))) return !nominativePersonAhead(t, offset, false);
+  if (RE_STREET_EPONYM_TAIL.test(tail))
+    return !nominativePersonAhead(t, offset, RE_STREET_RANK_ONLY_TAIL.test(tail));
+  if (RE_STREET_EPONYM_TAIL_CAPS.test(t.slice(Math.max(0, offset - 60), offset)))
+    return !nominativePersonAhead(t, offset, false);
   const sep = (c: string | undefined): boolean => c === ' ' || c === '\t';
   let im = tail.lastIndexOf('im');
   while (im > 0 && !(sep(tail[im - 1]) && sep(tail[im + 2]))) im = tail.lastIndexOf('im', im - 1);
@@ -358,7 +420,8 @@ const precededByStreetEponym = (t: string, offset: number): boolean => {
   );
 };
 /** Patron w nazwie (skrót „im.”, „św.”) albo w nazwie ulicy czy obiektu. */
-export const precededByEponym = (t: string, offset: number): boolean => precededByPatron(t, offset) || precededByStreetEponym(t, offset);
+export const precededByEponym = (t: string, offset: number): boolean =>
+  precededByPatron(t, offset) || precededByStreetEponym(t, offset);
 /** Pojedynczy wyraz uliczny (ta sama zamknięta odmiana co STREET_ANCHOR_SRC). Stoi tuż przed imieniem
  *  wciągniętym do pary („Rondo Romana Dmowskiego"), więc para to patron. */
 export const RE_STREET_WORD = new RegExp(`^${STREET_ANCHOR_SRC.replace('(?=\\.)', '')}$`, 'iu');

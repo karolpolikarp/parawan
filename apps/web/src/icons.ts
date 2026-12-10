@@ -10,7 +10,8 @@
  * samego źródła. To jedno źródło prawdy dla całej ikonografii.
  */
 
-const A = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const A =
+  'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
 const svg = (body: string): string => `<svg ${A} aria-hidden="true">${body}</svg>`;
 const dot = (cx: number, cy: number, r = 1): string =>
   `<circle cx="${cx}" cy="${cy}" r="${r}" fill="currentColor" stroke="none"/>`;
@@ -48,15 +49,23 @@ export const ICONS: Record<string, string> = {
   ),
 
   // ── Finanse ──
-  iban: svg('<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/>'),
+  iban: svg(
+    '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/>',
+  ),
 
   // ── Kontakt ──
   koperta: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>'),
-  telefon: svg('<path d="M6.5 3h3l1.4 4.5-2 1.4a12 12 0 0 0 5.2 5.2l1.4-2 4.5 1.4v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z"/>'),
+  telefon: svg(
+    '<path d="M6.5 3h3l1.4 4.5-2 1.4a12 12 0 0 0 5.2 5.2l1.4-2 4.5 1.4v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z"/>',
+  ),
 
   // ── Adres ──
-  dom: svg('<path d="M4 11 12 4l8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9"/><rect x="10" y="14" width="4" height="6"/>'),
-  'mapa-pl': svg('<path d="m9 4 6 2 5.2-2v14L15 20l-6-2-5.2 2V6z"/><line x1="9" y1="4" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="20"/>'),
+  dom: svg(
+    '<path d="M4 11 12 4l8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9"/><rect x="10" y="14" width="4" height="6"/>',
+  ),
+  'mapa-pl': svg(
+    '<path d="m9 4 6 2 5.2-2v14L15 20l-6-2-5.2 2V6z"/><line x1="9" y1="4" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="20"/>',
+  ),
   kalendarz: svg(
     '<rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/>' +
       '<line x1="8" y1="3" x2="8" y2="6"/><line x1="16" y1="3" x2="16" y2="6"/>',
@@ -69,9 +78,15 @@ export const ICONS: Record<string, string> = {
       '<circle cx="15" cy="8" r="2.7" fill="currentColor" stroke="none"/>' +
       '<circle cx="9" cy="16" r="2.7" fill="currentColor" stroke="none"/>',
   ),
-  podglad: svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/>'),
-  maskowanie: svg('<path d="M12 3 5 6v5c0 4.6 3 7.6 7 9 4-1.4 7-4.4 7-9V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>'),
-  przyklad: svg('<path d="M9.5 18h5"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.8 10.6c.6.6 1 1.4 1.1 2.4h5.4c.1-1 .5-1.8 1.1-2.4A6 6 0 0 0 12 3z"/>'),
+  podglad: svg(
+    '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/>',
+  ),
+  maskowanie: svg(
+    '<path d="M12 3 5 6v5c0 4.6 3 7.6 7 9 4-1.4 7-4.4 7-9V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>',
+  ),
+  przyklad: svg(
+    '<path d="M9.5 18h5"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.8 10.6c.6.6 1 1.4 1.1 2.4h5.4c.1-1 .5-1.8 1.1-2.4A6 6 0 0 0 12 3z"/>',
+  ),
   'plik-txt': svg(
     '<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4"/>' +
       '<line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12.5" y2="17"/>',
@@ -81,12 +96,16 @@ export const ICONS: Record<string, string> = {
     '<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4"/>' +
       '<path d="m8.6 11.5 1.3 5.5 2.1-4.2 2.1 4.2 1.3-5.5"/>',
   ),
-  wyczysc: svg('<path d="m15.5 5 3.5 3.5a2 2 0 0 1 0 2.8L12 18.3H7l-2.5-2.5a2 2 0 0 1 0-2.8L12.7 5a2 2 0 0 1 2.8 0z"/><line x1="9" y1="10" x2="14" y2="15"/><line x1="7" y1="21" x2="20" y2="21"/>'),
+  wyczysc: svg(
+    '<path d="m15.5 5 3.5 3.5a2 2 0 0 1 0 2.8L12 18.3H7l-2.5-2.5a2 2 0 0 1 0-2.8L12.7 5a2 2 0 0 1 2.8 0z"/><line x1="9" y1="10" x2="14" y2="15"/><line x1="7" y1="21" x2="20" y2="21"/>',
+  ),
   kosz: svg(
     '<path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>' +
       '<path d="M6 7v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
   ),
-  kopiuj: svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'),
+  kopiuj: svg(
+    '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  ),
   // drukarka: podajnik u góry, korpus i kartka z wydrukiem wychodząca dołem
   drukarka: svg(
     '<path d="M7 9V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v5"/>' +
@@ -97,14 +116,21 @@ export const ICONS: Record<string, string> = {
   sprawdz: svg('<circle cx="11" cy="11" r="6.2"/><line x1="20" y1="20" x2="15.6" y2="15.6"/>'),
   suma: svg(
     '<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3" rx="0.6"/>' +
-      dot(9, 13) + dot(12, 13) + dot(15, 13) + dot(9, 17) + dot(12, 17) + dot(15, 17),
+      dot(9, 13) +
+      dot(12, 13) +
+      dot(15, 13) +
+      dot(9, 17) +
+      dot(12, 17) +
+      dot(15, 17),
   ),
   szablon: svg(
     '<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3" rx="1"/>' +
       '<line x1="8.5" y1="11" x2="15.5" y2="11"/><line x1="8.5" y1="15" x2="13" y2="15"/>',
   ),
   walidacja: svg('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),
-  ostrzezenie: svg('<path d="M12 4 2.6 20h18.8z"/><line x1="12" y1="10" x2="12" y2="14"/>' + dot(12, 17, 1.1)),
+  ostrzezenie: svg(
+    '<path d="M12 4 2.6 20h18.8z"/><line x1="12" y1="10" x2="12" y2="14"/>' + dot(12, 17, 1.1),
+  ),
   anonimizuj: svg(
     '<path d="M12 3 5 6v5c0 4.6 3 7.6 7 9 4-1.4 7-4.4 7-9V6z"/>' +
       '<rect x="9.3" y="11" width="5.4" height="4.6" rx="1"/><path d="M10.4 11v-1a1.6 1.6 0 0 1 3.2 0v1"/>',
@@ -139,7 +165,11 @@ export function parawanMark(primary = '#0B3D2E', light = '#859E97'): string {
     // górny szew — zygzak złożeń
     `<path d="M30 74 L95 112 L160 74 L225 112 L290 74" fill="none" stroke="${primary}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>` +
     // słupki przy każdym złożeniu (na wierzchu)
-    pole(30, 56) + pole(95, 94) + pole(160, 56) + pole(225, 94) + pole(290, 56) +
+    pole(30, 56) +
+    pole(95, 94) +
+    pole(160, 56) +
+    pole(225, 94) +
+    pole(290, 56) +
     '</svg>'
   );
 }

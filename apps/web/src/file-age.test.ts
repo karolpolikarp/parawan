@@ -6,7 +6,8 @@ import webMain from './main.ts?raw';
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Chwila `days` dni i `hours` godzin po północy UTC dnia builda. */
-const after = (date: string, days: number, hours = 0): Date => new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY + hours * 3600_000);
+const after = (date: string, days: number, hours = 0): Date =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY + hours * 3600_000);
 
 test('wiek pliku: 179 dni bez notki, 181 z notką', () => {
   expect(fileAgeNote('2026-10-17', after('2026-10-17', 0))).toBeNull();
@@ -41,12 +42,21 @@ test('nagłówek: data obok wersji i notka w miejscu odsyłacza do wydań, bez s
   );
   // twarda spacja przed kropką: na telefonie „·” zostaje przy numerze wersji, nie zaczyna wiersza
   expect(webMain).toContain("$('app-build-date').textContent = `\\u00a0· ");
-  expect(webHtml).toMatch(/<a class="ver-link" id="ver-link" href="https:\/\/github\.com\/karolpolikarp\/parawan\/releases\/latest"[^>]*>sprawdź nowszą wersję ↗<\/a>/);
+  expect(webHtml).toMatch(
+    /<a class="ver-link" id="ver-link" href="https:\/\/github\.com\/karolpolikarp\/parawan\/releases\/latest"[^>]*>sprawdź nowszą wersję ↗<\/a>/,
+  );
   expect(webMain).toContain('fileAgeNote(__BUILD_DATE__, new Date())');
   expect(webMain).toContain('formatBuildDate(__BUILD_DATE__)');
   const src = readFileSync(new URL('./file-age.ts', import.meta.url), 'utf8');
   expect(src.length).toBeGreaterThan(0);
-  for (const net of ['fetch(', 'XMLHttpRequest', 'localStorage', 'sessionStorage', 'storageSet', 'import ']) {
+  for (const net of [
+    'fetch(',
+    'XMLHttpRequest',
+    'localStorage',
+    'sessionStorage',
+    'storageSet',
+    'import ',
+  ]) {
     expect(src, net).not.toContain(net);
   }
 });

@@ -13,10 +13,10 @@ const CFG = { model: 'SpeakLeash/bielik-11b-v2.3-instruct:Q4_K_M' };
 
 /** Zbuduj odpowiedź Ollamy (/api/chat, stream:false) z podanym contentem wiadomości. */
 function ollamaResponse(content: string): Response {
-  return new Response(
-    JSON.stringify({ message: { role: 'assistant', content }, done: true }),
-    { status: 200, headers: { 'Content-Type': 'application/json' } },
-  );
+  return new Response(JSON.stringify({ message: { role: 'assistant', content }, done: true }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
 
 test('llmRedact — happy path: LLM wskazuje kandydatów, kod maskuje; kontrakt z Ollamą', async () => {
@@ -123,24 +123,36 @@ test('llmRedact — fragmenty WSZYSTKICH masek rdzenia i etykiet [OSOBA-X] nie r
 test('llmRedact — kandydat obecny i w tekście, i w masce: zamiana tylko poza maską', async () => {
   // Ten sam ciąg jako słowo w tekście i jako treść maski [LOGIN] albo etykiety [OSOBA-AB].
   const text = 'Świadek LOGIN zeznał, że [LOGIN] należy do niego.';
-  vi.stubGlobal('fetch', vi.fn(async () => ollamaResponse(JSON.stringify({ pii: ['LOGIN'] }))));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ollamaResponse(JSON.stringify({ pii: ['LOGIN'] }))),
+  );
   const r = await llmRedact(text, CFG);
   // „LOGIN" to fragment maski, więc walidacja go odrzuca w całości (precyzja > nadmaskowanie).
   expect(r).toBeNull();
 
   resetLlmBreakers();
   const text2 = 'Pan Ab i [OSOBA-AB] podpisali.';
-  vi.stubGlobal('fetch', vi.fn(async () => ollamaResponse(JSON.stringify({ pii: ['Ab', 'AB'] }))));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ollamaResponse(JSON.stringify({ pii: ['Ab', 'AB'] }))),
+  );
   const r2 = await llmRedact(text2, CFG);
   expect(r2?.redacted).toBe('Pan [IMIĘ I NAZWISKO] i [OSOBA-AB] podpisali.');
 });
 
 test('llmRedact — zły JSON lub brak listy "pii" → null (fail-safe)', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => ollamaResponse('to nie jest {json')));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ollamaResponse('to nie jest {json')),
+  );
   expect(await llmRedact('Pan Iksiński', CFG)).toBeNull();
 
   resetLlmBreakers();
-  vi.stubGlobal('fetch', vi.fn(async () => ollamaResponse(JSON.stringify({ nie_pii: [] }))));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ollamaResponse(JSON.stringify({ nie_pii: [] }))),
+  );
   expect(await llmRedact('Pan Iksiński', CFG)).toBeNull();
 });
 
@@ -171,7 +183,8 @@ test('llmRedact — NIGDY nie zmienia tekstu poza zamianą kandydatów (reszta z
     ),
   );
 
-  const text = 'Ala ma kota. Jan Iksiński mieszka w Radomiu, a Jan Iksiński pracuje zdalnie. Koniec.';
+  const text =
+    'Ala ma kota. Jan Iksiński mieszka w Radomiu, a Jan Iksiński pracuje zdalnie. Koniec.';
   const r = await llmRedact(text, CFG);
   // jedyna dozwolona różnica: wystąpienia kandydata → maska
   expect(r?.redacted).toBe(text.split('Jan Iksiński').join('[IMIĘ I NAZWISKO]'));
@@ -183,7 +196,10 @@ test('llmRedact — NIGDY nie zmienia tekstu poza zamianą kandydatów (reszta z
 test('llmRedact — max 100 kandydatów (nadmiarowi ignorowani)', async () => {
   const words = Array.from({ length: 150 }, (_, i) => `osoba${String(i).padStart(3, '0')}x`);
   const text = words.join(' ');
-  vi.stubGlobal('fetch', vi.fn(async () => ollamaResponse(JSON.stringify({ pii: words }))));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ollamaResponse(JSON.stringify({ pii: words }))),
+  );
 
   const r = await llmRedact(text, CFG);
   expect(r?.found).toEqual([{ type: 'IMIE', count: 100 }]);
@@ -288,7 +304,11 @@ test('llmRedact — kandydat obejmujący cały znacznik albo nawias spoza masek 
   vi.stubGlobal(
     'fetch',
     vi.fn(async () =>
-      ollamaResponse(JSON.stringify({ pii: ['Grzegorz [IMIĘ I NAZWISKO]', 'Jan Kowalski [sic]', 'Anna [DANE]'] })),
+      ollamaResponse(
+        JSON.stringify({
+          pii: ['Grzegorz [IMIĘ I NAZWISKO]', 'Jan Kowalski [sic]', 'Anna [DANE]'],
+        }),
+      ),
     ),
   );
   const r = await llmRedact(text, CFG);
@@ -300,7 +320,10 @@ test('llmRedact — kandydat obejmujący cały znacznik albo nawias spoza masek 
 
 test('llmRedact — kandydat obejmujący początek etykiety [OSOBA-X] nie rozbija jej', async () => {
   const text = 'Pan Ab i [OSOBA-AB] podpisali. Kolejny: i [OSOBA-AB].';
-  vi.stubGlobal('fetch', vi.fn(async () => ollamaResponse(JSON.stringify({ pii: ['i [OSOBA', 'Ab'] }))));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ollamaResponse(JSON.stringify({ pii: ['i [OSOBA', 'Ab'] }))),
+  );
   const r = await llmRedact(text, CFG);
   expect(r?.redacted).toBe('Pan [IMIĘ I NAZWISKO] i [OSOBA-AB] podpisali. Kolejny: i [OSOBA-AB].');
 });

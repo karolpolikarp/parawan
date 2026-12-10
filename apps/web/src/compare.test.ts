@@ -8,11 +8,15 @@ const TOKEN_RE =
 const maskHtml = (name: string): string => `<mark>[${name}]</mark>`;
 
 const compareOf = (original: string): string =>
-  renderAligned(original, redactPII(original).redacted, { tokenRe: TOKEN_RE, maskHtml, compare: true })
-    .html;
+  renderAligned(original, redactPII(original).redacted, {
+    tokenRe: TOKEN_RE,
+    maskHtml,
+    compare: true,
+  }).html;
 
 /** Przekreślone fragmenty oryginału po kolei. */
-const dels = (html: string): string[] => [...html.matchAll(/<del>([^<]*)<\/del>/g)].map((m) => m[1]);
+const dels = (html: string): string[] =>
+  [...html.matchAll(/<del>([^<]*)<\/del>/g)].map((m) => m[1]);
 
 /** Co zostaje po zaznaczeniu całego wyniku i Ctrl+C: `.orig` ma `user-select: none`. */
 const selectable = (html: string): string =>
@@ -21,7 +25,9 @@ const selectable = (html: string): string =>
 test('znaczniki rozdzielone samą spacją dostają jeden wspólny fragment oryginału', () => {
   const html = compareOf('Jan Kowalski 44051401359');
   expect(dels(html)).toEqual(['Jan Kowalski 44051401359']);
-  expect(html).toMatch(/<\/del> <\/span><mark>\[IMIĘ I NAZWISKO\]<\/mark> <mark>\[PESEL\]<\/mark>$/);
+  expect(html).toMatch(
+    /<\/del> <\/span><mark>\[IMIĘ I NAZWISKO\]<\/mark> <mark>\[PESEL\]<\/mark>$/,
+  );
 });
 
 test('adres, kod i miejscowość bez przecinków: jeden fragment, za nim trzy znaczniki', () => {
@@ -79,7 +85,11 @@ test('tekst już zanonimizowany: dawne znaczniki są zwykłym tekstem, liczy si�
   const { redacted, found } = redactPII(original);
   expect(found).toEqual([{ type: 'TELEFON', count: 1 }]);
   for (const compare of [false, true]) {
-    const { html, kept } = renderAligned(original, redacted, { tokenRe: TOKEN_RE, maskHtml, compare });
+    const { html, kept } = renderAligned(original, redacted, {
+      tokenRe: TOKEN_RE,
+      maskHtml,
+      compare,
+    });
     expect(kept).toBe(2);
     expect(html.match(/<mark>/g)).toHaveLength(1);
     expect(html).toContain('<mark>[TELEFON]</mark>');
@@ -89,7 +99,11 @@ test('tekst już zanonimizowany: dawne znaczniki są zwykłym tekstem, liczy si�
 test('dawny znacznik przed nową wartością: tylko nowa wartość jest przekreślona', () => {
   const original = '[IMIĘ I NAZWISKO] 600 700 800';
   const { redacted } = redactPII(original);
-  const { html, kept } = renderAligned(original, redacted, { tokenRe: TOKEN_RE, maskHtml, compare: true });
+  const { html, kept } = renderAligned(original, redacted, {
+    tokenRe: TOKEN_RE,
+    maskHtml,
+    compare: true,
+  });
   expect(kept).toBe(1);
   expect(dels(html)).toEqual(['600 700 800']);
   expect(html.match(/<mark>/g)).toHaveLength(1);
@@ -101,7 +115,11 @@ test('dawny znacznik tuż za nową wartością, oddzielony samą spacją, nie je
   expect(redacted).toBe('[IMIĘ I NAZWISKO] [PESEL] i tel. [TELEFON]');
   const total = found.reduce((s, f) => s + f.count, 0);
   for (const compare of [false, true]) {
-    const { html, kept } = renderAligned(original, redacted, { tokenRe: TOKEN_RE, maskHtml, compare });
+    const { html, kept } = renderAligned(original, redacted, {
+      tokenRe: TOKEN_RE,
+      maskHtml,
+      compare,
+    });
     expect(kept).toBe(1);
     // nawigacja (znaczniki <mark>) zgadza się z licznikiem „Zamaskowano”
     expect(html.match(/<mark>/g)).toHaveLength(2);
@@ -117,7 +135,11 @@ test('kilka dawnych znaczników na końcu grupy i nowa wartość tego samego typ
   const original = 'Dane: Jan Kowalski 44051401359 [PESEL] [TELEFON].';
   const { redacted } = redactPII(original);
   expect(redacted).toBe('Dane: [IMIĘ I NAZWISKO] [PESEL] [PESEL] [TELEFON].');
-  const { html, kept } = renderAligned(original, redacted, { tokenRe: TOKEN_RE, maskHtml, compare: true });
+  const { html, kept } = renderAligned(original, redacted, {
+    tokenRe: TOKEN_RE,
+    maskHtml,
+    compare: true,
+  });
   expect(kept).toBe(2);
   expect(html.match(/<mark>/g)).toHaveLength(2);
   expect(dels(html)).toEqual(['Jan Kowalski 44051401359']);
@@ -127,10 +149,18 @@ test('kilka dawnych znaczników na końcu grupy i nowa wartość tego samego typ
 test('widok „Wynik”: ten sam tekst co wynik, bez oryginału', () => {
   const original = 'Jan Kowalski, PESEL 44051401359, tel. 600 700 800 <b>&</b>';
   const { redacted } = redactPII(original);
-  const { html } = renderAligned(original, redacted, { tokenRe: TOKEN_RE, maskHtml, compare: false });
+  const { html } = renderAligned(original, redacted, {
+    tokenRe: TOKEN_RE,
+    maskHtml,
+    compare: false,
+  });
   expect(html).not.toContain('<del>');
   expect(html).toContain('&lt;b&gt;&amp;&lt;/b&gt;');
-  expect(html.replace(/<\/?mark>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')).toBe(
-    redacted,
-  );
+  expect(
+    html
+      .replace(/<\/?mark>/g, '')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&'),
+  ).toBe(redacted);
 });

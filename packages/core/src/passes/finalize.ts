@@ -1,12 +1,58 @@
 // Ostatnia faza: domknięcia masek osób (imię, inicjał, ogon przeniesienia), stabilna numeracja
 // etykiet, przywrócenie URL-i i ucieczek JSON, cudzysłowy wokół masek w dokumencie JSON i własne maski.
-import { foldAscii, HOMOGRAPH_SURNAMES, isGeoAdjective, looksLikeSurname, NON_SURNAME_ADJ, normalizeSurnameKey, surnameBase, surnameShaped } from '../surnames.js';
-import { CAP_WORD, ESC_WS, LIST_BULLET, NM_BOUND, PERSON_MASK_SRC, PL_LO, PL_UP, RE_CHAR_LU } from '../charset.js';
-import { indexToLetters, JSON_ESC_FROM_PUA, JSON_ESC_PUA, JSON_ESC_PUA_EOL, JSON_ESC_TO_PUA, lettersToIndex, MAIDEN_D_SENTINEL, RE_URL_SENTINEL, type RedactCtx } from '../context.js';
-import { COLLIDING_NAME_FORMS, isFirstNameGenitive, isFirstNameLike, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
+import {
+  foldAscii,
+  HOMOGRAPH_SURNAMES,
+  isGeoAdjective,
+  looksLikeSurname,
+  NON_SURNAME_ADJ,
+  normalizeSurnameKey,
+  surnameBase,
+  surnameShaped,
+} from '../surnames.js';
+import {
+  CAP_WORD,
+  ESC_WS,
+  LIST_BULLET,
+  NM_BOUND,
+  PERSON_MASK_SRC,
+  PL_LO,
+  PL_UP,
+  RE_CHAR_LU,
+} from '../charset.js';
+import {
+  indexToLetters,
+  JSON_ESC_FROM_PUA,
+  JSON_ESC_PUA,
+  JSON_ESC_PUA_EOL,
+  JSON_ESC_TO_PUA,
+  lettersToIndex,
+  MAIDEN_D_SENTINEL,
+  RE_URL_SENTINEL,
+  type RedactCtx,
+} from '../context.js';
+import {
+  COLLIDING_NAME_FORMS,
+  isFirstNameGenitive,
+  isFirstNameLike,
+  NOUN_LIKE_FIRST_NAMES,
+  POLISH_FIRST_NAMES,
+} from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { isObliqueSurnameForm, precededByPatron } from '../guards/eponyms.js';
-import { cellEndsAt, cellStartsBefore, DOT_CHAIN, dotChainKind, INITIAL_START, institutionLabelBefore, isHonorificP, LIST_HEAD_NOT_SURNAME, ORG_HEAD_WORDS, RE_PERSON_MASK_BEFORE, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
+import {
+  cellEndsAt,
+  cellStartsBefore,
+  DOT_CHAIN,
+  dotChainKind,
+  INITIAL_START,
+  institutionLabelBefore,
+  isHonorificP,
+  LIST_HEAD_NOT_SURNAME,
+  ORG_HEAD_WORDS,
+  RE_PERSON_MASK_BEFORE,
+  RE_SAINT_WORD_BEFORE,
+} from '../guards/person-context.js';
 import { LEGAL_ENTITY_WORDS, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
 import { MASK } from '../types.js';
 import { OCR_NAME_WORD, RE_DECLINED_NOM_SURNAME, RE_NEXT_CAP_WORD_SP } from '../person-patterns.js';
@@ -18,7 +64,9 @@ const LINK_CTX_LEN = 12;
 // Początek wpisu listy lub tabeli przed imieniem kończącym wiersz: wiersz albo komórka (po ; | ⇥ , :),
 // opcjonalny punktor, jeden wyraz z wielkiej litery i odstęp lub separator komórki. Tabulator jako
 // separator mieści się w „[ \t]+” (w „[ \t]*[;|\t,][ \t]*” ciąg tabulatorów dzielił się kwadratowo).
-const RE_LIST_ENTRY_HEAD = new RegExp(`(?:^|[;|\\t,:][ \\t]*)${LIST_BULLET}(${CAP_WORD})([ \\t]*[;|,][ \\t]*|[ \\t]+)$`);
+const RE_LIST_ENTRY_HEAD = new RegExp(
+  `(?:^|[;|\\t,:][ \\t]*)${LIST_BULLET}(${CAP_WORD})([ \\t]*[;|,][ \\t]*|[ \\t]+)$`,
+);
 // Dalszy ciąg zdania za maską w następnym wierszu („…\nKowalski złożył").
 const RE_PROSE_TAIL = new RegExp(`^(?:[ \\t]+[${PL_LO}]|[.!?…])`);
 /**
@@ -42,7 +90,11 @@ function isListEntrySurname(word: string): boolean {
  * dłuższy niż 80 znaków przed imieniem to proza (to też ogranicza skan wstecz).
  * Zwraca początek nazwiska i separator za nim albo null.
  */
-function listEntryHead(t: string, start: number, end: number): { at: number; word: string; sep: string } | null {
+function listEntryHead(
+  t: string,
+  start: number,
+  end: number,
+): { at: number; word: string; sep: string } | null {
   let ls = start;
   while (ls > 0 && t[ls - 1] !== '\n') {
     if (start - ls >= 80) return null;
@@ -65,16 +117,28 @@ function geoSurnameBeforeName(word: string, t: string, start: number): boolean {
 const RE_PERSON_MASK_AT_START = new RegExp(`^(?:${PERSON_MASK_SRC})`);
 // W prawo tylko przez jedną spację: kilka spacji to zwykle wyrównanie kolumn, a wyraz za nimi należy
 // do następnej.
-const RE_MASK_THEN_NAME = new RegExp(`(${PERSON_MASK_SRC}) ([${PL_UP}][${PL_LO}]+)(?![${NM_BOUND}-])`, 'g');
+const RE_MASK_THEN_NAME = new RegExp(
+  `(${PERSON_MASK_SRC}) ([${PL_UP}][${PL_LO}]+)(?![${NM_BOUND}-])`,
+  'g',
+);
 const RE_MASK_COMMA_NAME = new RegExp(
   `(${PERSON_MASK_SRC}),[ \\t]*([${PL_UP}][${PL_LO}]+)(?:[ \\t]+([${PL_UP}][${PL_LO}]+))?(?![${NM_BOUND}-])`,
   'g',
 );
-const RE_MASK_GLUED_NAME = new RegExp(`(${PERSON_MASK_SRC})[._]([${PL_UP}][${PL_LO}]+)(?![${NM_BOUND}])`, 'g');
+const RE_MASK_GLUED_NAME = new RegExp(
+  `(${PERSON_MASK_SRC})[._]([${PL_UP}][${PL_LO}]+)(?![${NM_BOUND}])`,
+  'g',
+);
 // Kropka bez odstępu („Jan.Kowalski", „C:\Users\Jan.Kowalski") skleja imię z nazwiskiem w loginie
 // i katalogu profilu; kropka ze spacją kończy zdanie i nie pasuje. Ucieczka „\t" z JSON-a jak ⇥.
-const RE_NAME_BEFORE_MASK = new RegExp(`(?<![${NM_BOUND}])([${PL_UP}][${PL_LO}]+)([ \\t\\n_.-]|\\\\${JSON_ESC_TO_PUA.t})(${PERSON_MASK_SRC})`, 'g');
-const RE_INITIAL_BEFORE_MASK = new RegExp(`${INITIAL_START}[${PL_UP}]\\.[ \\t]*(${PERSON_MASK_SRC})`, 'g');
+const RE_NAME_BEFORE_MASK = new RegExp(
+  `(?<![${NM_BOUND}])([${PL_UP}][${PL_LO}]+)([ \\t\\n_.-]|\\\\${JSON_ESC_TO_PUA.t})(${PERSON_MASK_SRC})`,
+  'g',
+);
+const RE_INITIAL_BEFORE_MASK = new RegExp(
+  `${INITIAL_START}[${PL_UP}]\\.[ \\t]*(${PERSON_MASK_SRC})`,
+  'g',
+);
 // Inicjał nazwiska za maską („Pan [..] K. złożył”, „Pani [..] S.”, „[..] K.-W.”): przebiegi wyzwalaczy
 // („Pan”, „Dziecko”, rola) zakrywają samo imię, a litera nazwiska zostawała jawna. Bez dalszego
 // inicjału („[..] S.A.”, „[..] J. K. Rowling”) i bez litery, cyfry albo kropki tuż za kropką. Tylko jedna
@@ -95,16 +159,25 @@ const RE_MASK_THEN_LOOSE_INITIAL = new RegExp(
 // Człon sklejony łącznikiem z maską osoby bez odstępu („[..]-N.”, „[..]-Kowalska” z „Anna N.-Kowalska”):
 // maska kończy się na inicjale albo nazwisku, więc łącznik przedłuża to samo nazwisko, w każdej roli
 // przed maską („Uczennica”, „Wnioskodawczyni”), nie tylko po „Pan/Pani”.
-const RE_MASK_GLUED_TAIL = new RegExp(`(${PERSON_MASK_SRC})-(?:([${PL_UP}])\\.(?![${NM_BOUND}\\d.])|([${PL_UP}][${PL_LO}]{2,})(?![${NM_BOUND}\\d-]))`, 'g');
-const RE_SENTENCE_END_AFTER_INITIAL =/^(?:$|[ \t]*\r?\n|[ \t]+\p{Lu})/u;
-const RE_DOT_CHAIN_BEFORE_MASK =new RegExp(`${DOT_CHAIN}[ \\t]*(${PERSON_MASK_SRC})`, 'g');
+const RE_MASK_GLUED_TAIL = new RegExp(
+  `(${PERSON_MASK_SRC})-(?:([${PL_UP}])\\.(?![${NM_BOUND}\\d.])|([${PL_UP}][${PL_LO}]{2,})(?![${NM_BOUND}\\d-]))`,
+  'g',
+);
+const RE_SENTENCE_END_AFTER_INITIAL = /^(?:$|[ \t]*\r?\n|[ \t]+\p{Lu})/u;
+const RE_DOT_CHAIN_BEFORE_MASK = new RegExp(`${DOT_CHAIN}[ \\t]*(${PERSON_MASK_SRC})`, 'g');
 const RE_MASK_FOREIGN_PARTICLE = new RegExp(
   `(${PERSON_MASK_SRC})[ \\t]+(?:[Vv][ao]n|[Dd]e[rl]|[Dd]ella|[Bb]in|[Tt]er|D[aei]|De[rl]?|El|Al|L[ae])[ \\t]+[${PL_UP}][${PL_LO}]+`,
   'g',
 );
-const RE_OCR_NAME_BEFORE_MASK = new RegExp(`(?<![${PL_UP}${PL_LO}0-9])(${OCR_NAME_WORD})([ \\t\\n_-])(${PERSON_MASK_SRC})`, 'g');
+const RE_OCR_NAME_BEFORE_MASK = new RegExp(
+  `(?<![${PL_UP}${PL_LO}0-9])(${OCR_NAME_WORD})([ \\t\\n_-])(${PERSON_MASK_SRC})`,
+  'g',
+);
 // Imię z homoglifem za maską na końcu wiersza („[..] KaroI⏎"): rekord „Nazwisko Imię" po OCR.
-const RE_MASK_THEN_OCR_NAME = new RegExp(`(${PERSON_MASK_SRC}) (${OCR_NAME_WORD})(?=[ \\t]*(?:\\r?\\n|$))`, 'g');
+const RE_MASK_THEN_OCR_NAME = new RegExp(
+  `(${PERSON_MASK_SRC}) (${OCR_NAME_WORD})(?=[ \\t]*(?:\\r?\\n|$))`,
+  'g',
+);
 const RE_HAS_PL_LO = new RegExp(`[${PL_LO}]`);
 /** Imię ze słownika (małymi literami), którym jest wyraz z homoglifem OCR (0, 1, „I" zamiast „l"), albo null. */
 function ocrFirstNameForm(w: string): string | null {
@@ -112,7 +185,9 @@ function ocrFirstNameForm(w: string): string | null {
   const tail = w.slice(1);
   const titlecase = RE_HAS_PL_LO.test(tail);
   const variant = (one: string): string =>
-    (w[0] + (titlecase ? tail.replace(/I/g, 'l') : tail).replace(/0/g, 'o').replace(/1/g, one)).toLowerCase();
+    (
+      w[0] + (titlecase ? tail.replace(/I/g, 'l') : tail).replace(/0/g, 'o').replace(/1/g, one)
+    ).toLowerCase();
   const l = variant('l');
   if (isFirstNameLike(l)) return l;
   const i = variant('i');
@@ -164,7 +239,8 @@ interface RawWordLink {
   pair?: boolean;
 }
 const linkPrevIsName = (l: RawWordLink): boolean => (l.prevName ??= isFirstNameLike(l.prev));
-const linkPrevOblique = (l: RawWordLink): boolean => (l.prevOblique ??= isObliqueSurnameForm(l.prev));
+const linkPrevOblique = (l: RawWordLink): boolean =>
+  (l.prevOblique ??= isObliqueSurnameForm(l.prev));
 /**
  * Czy w oryginale imię stało już tuż za maską („[OSOBA-A], Anna")? Tak jest przy ponownym przebiegu
  * po wyniku: skoro poprzedni zostawił imię poza maską, ten też musi (idempotencja).
@@ -214,7 +290,8 @@ function buildRawWordLinks(raw: string): Map<string, RawWordLink[]> {
       let list = map.get(w);
       if (!list) map.set(w, (list = []));
       const next = src.slice(at + w.length, at + w.length + LINK_CTX_LEN);
-      if (list.length < 32) list.push({ prev: p1, sep, prev2: p2, sep2: p1Sep, prev3: p3, sep3: p2Sep, next });
+      if (list.length < 32)
+        list.push({ prev: p1, sep, prev2: p2, sep2: p1Sep, prev3: p3, sep3: p2Sep, next });
     }
     p3 = p2;
     p2Sep = p1Sep;
@@ -270,12 +347,23 @@ function nameAfterMaskIsOtherPerson(links: RawWordLink[], form: string): boolean
  * („[..];Jan⏎…") albo wiersz to „Przymiotnik Imię" („Wielka Nadzieja"). Inaczej wiersze i pola CSV
  * by się skleiły.
  */
-function newlineJoinBlocked(t: string, offset: number, end: number, links?: RawWordLink[], name?: string, raw?: string): boolean {
+function newlineJoinBlocked(
+  t: string,
+  offset: number,
+  end: number,
+  links?: RawWordLink[],
+  name?: string,
+  raw?: string,
+): boolean {
   if (listEntryHead(t, offset, end)) return true;
   // Maska z dwukropkiem na początku wiersza to prefiks mówcy w czacie („… tu Gosia⏎Paweł Król: siema"),
   // więc imię wyżej to inna osoba. Wyjątek: maska zastąpiła samo nazwisko („Jan⏎Kowalski: nie
   // stawił się"), czyli para złamana zawinięciem wiersza.
-  if (/^[ \t]*:/.test(t.slice(end, end + 4)) && !(name && raw && surnameOnlySpeakerAfter(raw, name))) return true;
+  if (
+    /^[ \t]*:/.test(t.slice(end, end + 4)) &&
+    !(name && raw && surnameOnlySpeakerAfter(raw, name))
+  )
+    return true;
   const maskBefore = RE_PERSON_MASK_BEFORE.exec(t.slice(Math.max(0, offset - 24), offset));
   // Po przecinku albo średniku blokuje tylko maska samego nazwiska („Kowalski;Jan⏎Nowak"). Za całą
   // osobą („Anna Nowak, Jan⏎Kowalski") imię zaczyna następną. Ogniwo musi mieć ten sam separator,
@@ -285,7 +373,12 @@ function newlineJoinBlocked(t: string, offset: number, end: number, links?: RawW
     maskBefore &&
     !(
       /[,;|]/.test(maskBefore[0].slice(-4)) &&
-      links?.some((l) => /^[ \t]*[,;][ \t]*$/.test(l.sep) && l.sep.trim() === sepHere && (linkPrevIsName(l) || pairBeforeLink(l)))
+      links?.some(
+        (l) =>
+          /^[ \t]*[,;][ \t]*$/.test(l.sep) &&
+          l.sep.trim() === sepHere &&
+          (linkPrevIsName(l) || pairBeforeLink(l)),
+      )
     )
   )
     return true;
@@ -295,8 +388,12 @@ function newlineJoinBlocked(t: string, offset: number, end: number, links?: RawW
 /** Czy w oryginale za imieniem `name` w następnym wierszu stoi samo nazwisko z dwukropkiem
  *  („Jan⏎Kowalski: …")? Wyraz przed dwukropkiem nie może być imieniem („Anna⏎Piotr: …" to dwie osoby). */
 function surnameOnlySpeakerAfter(raw: string, name: string): boolean {
-  const re = new RegExp(String.raw`(?<!\p{L})${escapeRe(name)}[ \t]*\r?\n[ \t]*(\p{Lu}[\p{L}'’-]*)[ \t]*:`, 'gu');
-  for (const mm of raw.matchAll(re)) if (!isFirstNameLike(mm[1]) && (!!surnameBase(mm[1]) || looksLikeSurname(mm[1]))) return true;
+  const re = new RegExp(
+    String.raw`(?<!\p{L})${escapeRe(name)}[ \t]*\r?\n[ \t]*(\p{Lu}[\p{L}'’-]*)[ \t]*:`,
+    'gu',
+  );
+  for (const mm of raw.matchAll(re))
+    if (!isFirstNameLike(mm[1]) && (!!surnameBase(mm[1]) || looksLikeSurname(mm[1]))) return true;
   return false;
 }
 /** Czy komórkę „Nazwisko,Imię" wydziela separator inny niż przecinek (średnik, „|", ⇥, cudzysłów,
@@ -342,20 +439,29 @@ type RawLinksLookup = (w: string) => RawWordLink[];
  */
 function closeNameAfterMask(ctx: RedactCtx, rawLinks: RawLinksLookup): void {
   for (let pass = 0; pass < 2; pass++) {
-    ctx.text = ctx.text.replace(RE_MASK_THEN_NAME, (m, mask: string, w: string, offset: number, t: string) => {
-      const wl = w.toLowerCase();
-      if (!isFirstNameLike(w) || LEGAL_ENTITY_WORDS.has(wl) || TITLE_WORDS.has(wl) || ROLE_WORDS.has(wl)) return m;
-      // za imieniem zaczyna się inna nazwa własna („[..] Lech Poznań", „[..] Jana Pawła II 5")
-      const after = t.slice(offset + m.length, offset + m.length + 40);
-      const next = RE_NEXT_CAP_WORD_SP.exec(after)?.[1];
-      if (next && !isFirstNameLike(next)) return m;
-      // imię przed kolejną maską należy do następnej osoby (kolumny wyrównane spacjami)
-      if (RE_PERSON_MASK_AT_START.test(after.replace(/^ +/, ''))) return m;
-      // „Maja" przed liczbą to miesiąc („… Maja 2024 r.")
-      if (wl === 'maja' && /^[ \t]+\d/.test(after)) return m;
-      if (nameAfterMaskIsOtherPerson(linksAt(rawLinks(w), t, offset + m.length), wl)) return m;
-      return mask;
-    });
+    ctx.text = ctx.text.replace(
+      RE_MASK_THEN_NAME,
+      (m, mask: string, w: string, offset: number, t: string) => {
+        const wl = w.toLowerCase();
+        if (
+          !isFirstNameLike(w) ||
+          LEGAL_ENTITY_WORDS.has(wl) ||
+          TITLE_WORDS.has(wl) ||
+          ROLE_WORDS.has(wl)
+        )
+          return m;
+        // za imieniem zaczyna się inna nazwa własna („[..] Lech Poznań", „[..] Jana Pawła II 5")
+        const after = t.slice(offset + m.length, offset + m.length + 40);
+        const next = RE_NEXT_CAP_WORD_SP.exec(after)?.[1];
+        if (next && !isFirstNameLike(next)) return m;
+        // imię przed kolejną maską należy do następnej osoby (kolumny wyrównane spacjami)
+        if (RE_PERSON_MASK_AT_START.test(after.replace(/^ +/, ''))) return m;
+        // „Maja" przed liczbą to miesiąc („… Maja 2024 r.")
+        if (wl === 'maja' && /^[ \t]+\d/.test(after)) return m;
+        if (nameAfterMaskIsOtherPerson(linksAt(rawLinks(w), t, offset + m.length), wl)) return m;
+        return mask;
+      },
+    );
   }
 }
 /**
@@ -365,15 +471,31 @@ function closeNameAfterMask(ctx: RedactCtx, rawLinks: RawLinksLookup): void {
  * „Kowalski,Jan" w CSV to dwie kolumny.
  */
 function closeNameAfterMaskComma(ctx: RedactCtx, rawLinks: RawLinksLookup): void {
-  ctx.text = ctx.text.replace(RE_MASK_COMMA_NAME, (m, mask: string, a: string, b: string | undefined, offset: number, t: string) => {
-    if (!POLISH_FIRST_NAMES.has(a.toLowerCase()) || (b && !POLISH_FIRST_NAMES.has(b.toLowerCase()))) return m;
-    if (institutionLabelBefore(t, offset)) return m;
-    if (!cellStartsBefore(t, offset) || !cellEndsAt(t, offset + m.length)) return m;
-    if (!/[ \t]/.test(m[mask.length + 1] ?? '') && !cellDelimitedNotByComma(t, offset, offset + m.length)) return m;
-    const commaLinks = linksAt(rawLinks(a), t, offset + m.indexOf(a, mask.length) + a.length);
-    if (commaLinks.some((l) => linkAfterMask(l) || (l.sep[0] === ',' && (linkPrevIsName(l) || pairBeforeLink(l))))) return m;
-    return mask;
-  });
+  ctx.text = ctx.text.replace(
+    RE_MASK_COMMA_NAME,
+    (m, mask: string, a: string, b: string | undefined, offset: number, t: string) => {
+      if (
+        !POLISH_FIRST_NAMES.has(a.toLowerCase()) ||
+        (b && !POLISH_FIRST_NAMES.has(b.toLowerCase()))
+      )
+        return m;
+      if (institutionLabelBefore(t, offset)) return m;
+      if (!cellStartsBefore(t, offset) || !cellEndsAt(t, offset + m.length)) return m;
+      if (
+        !/[ \t]/.test(m[mask.length + 1] ?? '') &&
+        !cellDelimitedNotByComma(t, offset, offset + m.length)
+      )
+        return m;
+      const commaLinks = linksAt(rawLinks(a), t, offset + m.indexOf(a, mask.length) + a.length);
+      if (
+        commaLinks.some(
+          (l) => linkAfterMask(l) || (l.sep[0] === ',' && (linkPrevIsName(l) || pairBeforeLink(l))),
+        )
+      )
+        return m;
+      return mask;
+    },
+  );
 }
 /**
  * Domknięcie w lewo: imię tuż przed maską. Nowa linia obejmuje „Jan\nWiśniewski", a bramka
@@ -381,24 +503,40 @@ function closeNameAfterMaskComma(ctx: RedactCtx, rawLinks: RawLinksLookup): void
  */
 function closeNameBeforeMask(ctx: RedactCtx, rawLinks: RawLinksLookup): void {
   for (let pass = 0; pass < 2; pass++) {
-    ctx.text = ctx.text.replace(RE_NAME_BEFORE_MASK, (m, w: string, sep: string, mask: string, offset: number, t: string) => {
-      // forma imienia, która jest też słowem pospolitym („od Marka [..]", „od Ani [..]"), tylko przez
-      // spację; „Ani" dodatkowo w środku zdania (przed nim mały wyraz)
-      const wl = w.toLowerCase();
-      const colliding =
-        COLLIDING_NAME_FORMS.has(wl) && sep === ' ' && (wl !== 'ani' || /\p{Ll}[ \t]+$/u.test(t.slice(Math.max(0, offset - 3), offset)));
-      if (!colliding && !isFirstNameLike(w)) return m;
-      // kropka bez odstępu bywa końcem zdania („z Janem.Kowalski odpisał"); login ma imię w mianowniku
-      if (sep === '.' && !POLISH_FIRST_NAMES.has(wl)) return m;
-      // patron w dopełniaczu przed osobą („parafii św. Józefa [OSOBA]")
-      if (isFirstNameGenitive(wl) && precededByPatron(t, offset)) return m;
-      const pre = t.slice(Math.max(0, offset - 24), offset);
-      if (RE_SAINT_WORD_BEFORE.test(pre)) return m;
-      // sam wpis listy maskuje closeListEntries niżej
-      if (sep === '\n' && newlineJoinBlocked(t, offset, offset + m.length, linksAt(rawLinks(w), t, offset + w.length), w, ctx.raw)) return m;
-      // imię w sąsiedniej komórce TSV: własna maska, kolumna zostaje (patrz maskCells)
-      return sep === '\t' ? `${mask}\t${mask}` : mask;
-    });
+    ctx.text = ctx.text.replace(
+      RE_NAME_BEFORE_MASK,
+      (m, w: string, sep: string, mask: string, offset: number, t: string) => {
+        // forma imienia, która jest też słowem pospolitym („od Marka [..]", „od Ani [..]"), tylko przez
+        // spację; „Ani" dodatkowo w środku zdania (przed nim mały wyraz)
+        const wl = w.toLowerCase();
+        const colliding =
+          COLLIDING_NAME_FORMS.has(wl) &&
+          sep === ' ' &&
+          (wl !== 'ani' || /\p{Ll}[ \t]+$/u.test(t.slice(Math.max(0, offset - 3), offset)));
+        if (!colliding && !isFirstNameLike(w)) return m;
+        // kropka bez odstępu bywa końcem zdania („z Janem.Kowalski odpisał"); login ma imię w mianowniku
+        if (sep === '.' && !POLISH_FIRST_NAMES.has(wl)) return m;
+        // patron w dopełniaczu przed osobą („parafii św. Józefa [OSOBA]")
+        if (isFirstNameGenitive(wl) && precededByPatron(t, offset)) return m;
+        const pre = t.slice(Math.max(0, offset - 24), offset);
+        if (RE_SAINT_WORD_BEFORE.test(pre)) return m;
+        // sam wpis listy maskuje closeListEntries niżej
+        if (
+          sep === '\n' &&
+          newlineJoinBlocked(
+            t,
+            offset,
+            offset + m.length,
+            linksAt(rawLinks(w), t, offset + w.length),
+            w,
+            ctx.raw,
+          )
+        )
+          return m;
+        // imię w sąsiedniej komórce TSV: własna maska, kolumna zostaje (patrz maskCells)
+        return sep === '\t' ? `${mask}\t${mask}` : mask;
+      },
+    );
   }
 }
 /**
@@ -408,15 +546,25 @@ function closeNameBeforeMask(ctx: RedactCtx, rawLinks: RawLinksLookup): void {
  * potwierdził" to koniec zdania bez spacji.
  */
 function closeGluedNameAfterMask(ctx: RedactCtx, rawLinks: RawLinksLookup): void {
-  ctx.text = ctx.text.replace(RE_MASK_GLUED_NAME, (m, mask: string, w: string, offset: number, t: string) => {
-    if (!isFirstNameLike(w)) return m;
-    if (m[mask.length] === '.') {
-      if (!POLISH_FIRST_NAMES.has(w.toLowerCase())) return m;
-      const glued = linksAt(rawLinks(w), t, offset + m.length);
-      if (glued.some((l) => linkAfterMask(l) || (l.sep === '.' && (linkPrevOblique(l) || linkPrevIsName(l) || pairBeforeLink(l))))) return m;
-    }
-    return mask;
-  });
+  ctx.text = ctx.text.replace(
+    RE_MASK_GLUED_NAME,
+    (m, mask: string, w: string, offset: number, t: string) => {
+      if (!isFirstNameLike(w)) return m;
+      if (m[mask.length] === '.') {
+        if (!POLISH_FIRST_NAMES.has(w.toLowerCase())) return m;
+        const glued = linksAt(rawLinks(w), t, offset + m.length);
+        if (
+          glued.some(
+            (l) =>
+              linkAfterMask(l) ||
+              (l.sep === '.' && (linkPrevOblique(l) || linkPrevIsName(l) || pairBeforeLink(l))),
+          )
+        )
+          return m;
+      }
+      return mask;
+    },
+  );
 }
 /**
  * Ogon wyrazu przeniesionego za maską („Barbary Wojciechow-⏎skiej", „Warsza-⏎wa"). Myślnik na końcu
@@ -433,7 +581,8 @@ function joinHyphenatedTailAfterMask(ctx: RedactCtx): void {
     const ok = ((heads ??= rawHyphenHeads(ctx.raw)).get(lo) ?? []).some((h) => {
       const joined = h + lo;
       // etykieta jednostki w następnym wierszu („Halinów-⏎powiat miński") to nie ogon nazwy
-      if (mask === MASK.MIEJSCOWOSC) return POLISH_CITIES.has(joined) || (!POLISH_CITIES.has(h) && !RE_ADMIN_UNIT_WORD.test(lo));
+      if (mask === MASK.MIEJSCOWOSC)
+        return POLISH_CITIES.has(joined) || (!POLISH_CITIES.has(h) && !RE_ADMIN_UNIT_WORD.test(lo));
       return !!surnameBase(joined) || (looksLikeSurname(joined) && !surnameBase(h));
     });
     return ok ? mask : m;
@@ -445,66 +594,100 @@ function joinHyphenatedTailAfterMask(ctx: RedactCtx): void {
  * strażnikami nowej linii, żeby imię z końca wiersza nie trafiło do osoby z następnego.
  */
 function closeOcrNamesAroundMask(ctx: RedactCtx, rawLinks: RawLinksLookup): void {
-  ctx.text = ctx.text.replace(RE_MASK_THEN_OCR_NAME, (m, mask: string, w: string, offset: number, t: string) => {
-    const form = ocrFirstNameForm(w);
-    if (!form) return m;
-    const key = /^\p{L}+/u.exec(w)?.[0] ?? w;
-    return nameAfterMaskIsOtherPerson(linksAt(rawLinks(key), t, offset + m.length), form) ? m : mask;
-  });
-  ctx.text = ctx.text.replace(RE_OCR_NAME_BEFORE_MASK, (m, w: string, sep: string, mask: string, offset: number, t: string) => {
-    if (!ocrFirstNameForm(w)) return m;
-    if (sep === '\n' && newlineJoinBlocked(t, offset, offset + m.length)) return m;
-    return mask;
-  });
+  ctx.text = ctx.text.replace(
+    RE_MASK_THEN_OCR_NAME,
+    (m, mask: string, w: string, offset: number, t: string) => {
+      const form = ocrFirstNameForm(w);
+      if (!form) return m;
+      const key = /^\p{L}+/u.exec(w)?.[0] ?? w;
+      return nameAfterMaskIsOtherPerson(linksAt(rawLinks(key), t, offset + m.length), form)
+        ? m
+        : mask;
+    },
+  );
+  ctx.text = ctx.text.replace(
+    RE_OCR_NAME_BEFORE_MASK,
+    (m, w: string, sep: string, mask: string, offset: number, t: string) => {
+      if (!ocrFirstNameForm(w)) return m;
+      if (sep === '\n' && newlineJoinBlocked(t, offset, offset + m.length)) return m;
+      return mask;
+    },
+  );
 }
 /** Inicjały i cząstki obcych nazwisk przy masce; znacznik „z d." wraca między inicjałem a łańcuchem inicjałów. */
 function absorbInitialsAndParticles(ctx: RedactCtx): void {
   // Inicjał imienia przed maską („mec. J. [OSOBA-B]").
-  ctx.text = ctx.text.replace(RE_INITIAL_BEFORE_MASK, (m, mask: string, offset: number, t: string) => {
-    // na początku wiersza to punkt wyliczenia („A. Jan Kowalski zeznał"); ucieczka „\n" w JSON-ie
-    // (znak PUA z passProtectJsonEscapes) też zaczyna wiersz
-    let i = offset - 1;
-    while (i >= 0 && (t[i] === ' ' || t[i] === '\t')) i--;
-    if (i < 0 || t[i] === '\n' || (JSON_ESC_PUA_EOL.includes(t[i]) && t[i - 1] === '\\')) return m;
-    // „Sp. J." / „Sp. K." to forma prawna spółki
-    if (/(?<!\p{L})[Ss][Pp]\.$/u.test(t.slice(Math.max(0, i - 3), i + 1))) return m;
-    if (isHonorificP(t, offset)) return m; // „Sz. P. [OSOBA-A]": „P." to „Pan"
-    // Litera przed maską stała już w wejściu (ponowny przebieg na wyniku: „na klatce B. [IMIĘ I
-    // NAZWISKO]”, gdzie pierwszy przebieg zakrył tylko „P. Rogala”): rozstrzygnięcie pierwszego
-    // przebiegu zostaje, inaczej wynik nie byłby idempotentny.
-    if (ctx.raw.includes(m)) return m;
-    return mask;
-  });
+  ctx.text = ctx.text.replace(
+    RE_INITIAL_BEFORE_MASK,
+    (m, mask: string, offset: number, t: string) => {
+      // na początku wiersza to punkt wyliczenia („A. Jan Kowalski zeznał"); ucieczka „\n" w JSON-ie
+      // (znak PUA z passProtectJsonEscapes) też zaczyna wiersz
+      let i = offset - 1;
+      while (i >= 0 && (t[i] === ' ' || t[i] === '\t')) i--;
+      if (i < 0 || t[i] === '\n' || (JSON_ESC_PUA_EOL.includes(t[i]) && t[i - 1] === '\\'))
+        return m;
+      // „Sp. J." / „Sp. K." to forma prawna spółki
+      if (/(?<!\p{L})[Ss][Pp]\.$/u.test(t.slice(Math.max(0, i - 3), i + 1))) return m;
+      if (isHonorificP(t, offset)) return m; // „Sz. P. [OSOBA-A]": „P." to „Pan"
+      // Litera przed maską stała już w wejściu (ponowny przebieg na wyniku: „na klatce B. [IMIĘ I
+      // NAZWISKO]”, gdzie pierwszy przebieg zakrył tylko „P. Rogala”): rozstrzygnięcie pierwszego
+      // przebiegu zostaje, inaczej wynik nie byłby idempotentny.
+      if (ctx.raw.includes(m)) return m;
+      return mask;
+    },
+  );
   // Znacznik „z d." z passPersonMaidenAfterMask wraca dopiero po inicjałach, żeby „D." nie poszło do maski.
   if (ctx.text.includes(MAIDEN_D_SENTINEL)) ctx.text = ctx.text.split(MAIDEN_D_SENTINEL).join('D');
   // Łańcuch inicjałów przed maską („J.K. [OSOBA-A]"); skróty (P.S., S.A.) rozstrzyga dotChainKind.
-  ctx.text = ctx.text.replace(RE_DOT_CHAIN_BEFORE_MASK, (m, head: string, ini: string, mask: string) => {
-    const kind = dotChainKind(head, ini);
-    if (kind === 'absorb') return mask;
-    if (kind === 'keepTitle') return `${head}${mask}`;
-    return m;
-  });
+  ctx.text = ctx.text.replace(
+    RE_DOT_CHAIN_BEFORE_MASK,
+    (m, head: string, ini: string, mask: string) => {
+      const kind = dotChainKind(head, ini);
+      if (kind === 'absorb') return mask;
+      if (kind === 'keepTitle') return `${head}${mask}`;
+      return m;
+    },
+  );
   // Inicjał nazwiska za maską; kropka zostaje, gdy kończyła też zdanie.
-  ctx.text = ctx.text.replace(RE_MASK_THEN_INITIAL, (m, mask: string, offset: number, t: string) => {
-    const end = offset + m.length;
-    return RE_SENTENCE_END_AFTER_INITIAL.test(t.slice(end, end + 3)) ? `${mask}.` : mask;
-  });
-  ctx.text = ctx.text.replace(RE_MASK_THEN_LOOSE_INITIAL, (m, mask: string, offset: number, t: string) => {
-    const end = offset + m.length;
-    return m.endsWith('.') && RE_SENTENCE_END_AFTER_INITIAL.test(t.slice(end, end + 3)) ? `${mask}.` : mask;
-  });
-  ctx.text = ctx.text.replace(RE_MASK_GLUED_TAIL, (m, mask: string, ini: string | undefined, word: string | undefined, offset: number, t: string) => {
-    if (word && !surnameBase(word) && !looksLikeSurname(word)) return m;
-    const end = offset + m.length;
-    return ini && RE_SENTENCE_END_AFTER_INITIAL.test(t.slice(end, end + 3)) ? `${mask}.` : mask;
-  });
+  ctx.text = ctx.text.replace(
+    RE_MASK_THEN_INITIAL,
+    (m, mask: string, offset: number, t: string) => {
+      const end = offset + m.length;
+      return RE_SENTENCE_END_AFTER_INITIAL.test(t.slice(end, end + 3)) ? `${mask}.` : mask;
+    },
+  );
+  ctx.text = ctx.text.replace(
+    RE_MASK_THEN_LOOSE_INITIAL,
+    (m, mask: string, offset: number, t: string) => {
+      const end = offset + m.length;
+      return m.endsWith('.') && RE_SENTENCE_END_AFTER_INITIAL.test(t.slice(end, end + 3))
+        ? `${mask}.`
+        : mask;
+    },
+  );
+  ctx.text = ctx.text.replace(
+    RE_MASK_GLUED_TAIL,
+    (
+      m,
+      mask: string,
+      ini: string | undefined,
+      word: string | undefined,
+      offset: number,
+      t: string,
+    ) => {
+      if (word && !surnameBase(word) && !looksLikeSurname(word)) return m;
+      const end = offset + m.length;
+      return ini && RE_SENTENCE_END_AFTER_INITIAL.test(t.slice(end, end + 3)) ? `${mask}.` : mask;
+    },
+  );
   // Cząstka obcego nazwiska wieloczłonowego („[OSOBA-F] Van Anh").
   ctx.text = ctx.text.replace(RE_MASK_FOREIGN_PARTICLE, '$1');
 }
 /** Etykiety osób według kolejności pierwszego wystąpienia, dopiero gdy żadna maska już nie powstanie. */
 function relabelPersons(ctx: RedactCtx): void {
   const labels = new Map<string, string>();
-  for (const mm of ctx.text.matchAll(/\[OSOBA-([A-Z]+)\]/g)) if (!labels.has(mm[1])) labels.set(mm[1], indexToLetters(labels.size));
+  for (const mm of ctx.text.matchAll(/\[OSOBA-([A-Z]+)\]/g))
+    if (!labels.has(mm[1])) labels.set(mm[1], indexToLetters(labels.size));
   ctx.text = ctx.text.replace(/\[OSOBA-([A-Z]+)\]/g, (_m, l: string) => `[OSOBA-${labels.get(l)}]`);
 }
 // Nazwa firmy osoby fizycznej z wersalików z łącznikiem („LIS-BUD”, „JABŁOŃS-TRANS”, po OCR także
@@ -517,15 +700,22 @@ const RE_FIRM_TOKEN = new RegExp(`([„"«]?)${FIRM_TOKEN}([”"»]?)(?:( +)(${P
 // Kotwica firmy przed nazwą: „pod firmą”, „pod nazwą”, „Firma:”, „firma/firmy/firmie/firmą”, także
 // z przełamaniem wiersza za nią. Sama kotwica nigdy nie wystarcza: pierwszy człon nazwy musi być
 // nazwiskiem zakrytej osoby.
-const RE_FIRM_ANCHOR_BEFORE = /(?:(?<!\p{L})pod[ \t]+(?:firmą|nazwą)(?:[ \t]*:)?|(?<!\p{L})firm(?:a|ą|ie|y)(?:[ \t]*:)?)[ \t]*(?:\r?\n[ \t]*)?$/iu;
+const RE_FIRM_ANCHOR_BEFORE =
+  /(?:(?<!\p{L})pod[ \t]+(?:firmą|nazwą)(?:[ \t]*:)?|(?<!\p{L})firm(?:a|ą|ie|y)(?:[ \t]*:)?)[ \t]*(?:\r?\n[ \t]*)?$/iu;
 // Typowe człony branżowe w nazwach firm jednoosobowych („LIS-BUD”, „JABŁOŃS-TRANS”, „POLAK-POL”), także
 // w odmianie („LIS-BUDU”, „LIS-BUDEM”, „LIS-BUDZIE”). Bez kotwicy firmy tylko taki ostatni człon
 // odróżnia nazwę firmy od zwykłego zapisu wersalikami, w którym pierwszy człon przypadkiem równa się
 // nazwisku („RAK-JELITA”, „MAJ-CZERWIEC”, „WILK-ŁĄKA”, „NOWAK-KIEROWNIK”).
 const FIRM_TRADE_WORDS =
   'BUD|BUDEX|BUDMEX|TRANS|TRANSPORT|SPED|POL|POLEX|MED|MEDIC|MET|METAL|STAL|STOL|DREW|DREX|SERWIS|SERVICE|HANDEL|EXPORT|IMPORT|IMPEX|EX|AUTO|MOTO|CAR|CARS|GAZ|TERM|TERMO|ELEKTRO|ELEKTRYK|ENERGO|INSTAL|DACH|DOM|PLAST|TECH|TECHNIK|SYSTEM|KOMP|NET|SOFT|MAX|LUX|PRINT|FARM|FARMA|AGRO|EKO|GRAF|FOTO|DENT|OPTYK|MEBLE|MEBEL|OKNA|PAK|LOG|TRADE|GROUP|PROJEKT|GEO|KONSULT|CONSULTING|LEX|TAX';
-const RE_FIRM_TRADE_LAST = new RegExp(`(?:^|-)(?:${FIRM_TRADE_WORDS})(?:U|EM|OWI|IE|ZIE|A|Y|ACH|AMI|OM|ÓW)?$`, 'u');
-const RE_FIRM_TRADE_WORD = new RegExp(`^(?:${FIRM_TRADE_WORDS})(?:U|EM|OWI|IE|ZIE|A|Y|ACH|AMI|OM|ÓW)?$`, 'u');
+const RE_FIRM_TRADE_LAST = new RegExp(
+  `(?:^|-)(?:${FIRM_TRADE_WORDS})(?:U|EM|OWI|IE|ZIE|A|Y|ACH|AMI|OM|ÓW)?$`,
+  'u',
+);
+const RE_FIRM_TRADE_WORD = new RegExp(
+  `^(?:${FIRM_TRADE_WORDS})(?:U|EM|OWI|IE|ZIE|A|Y|ACH|AMI|OM|ÓW)?$`,
+  'u',
+);
 // Człon branżowy sklejony z nazwiskiem bez łącznika („GEOKRUP” od Krupy, „KOWALBUD”).
 const RE_GLUED_TRADE_FIRST = new RegExp(`^(?:${FIRM_TRADE_WORDS})([${PL_UP}]{4,})$`, 'u');
 const RE_GLUED_TRADE_LAST = new RegExp(`^([${PL_UP}]{4,})(?:${FIRM_TRADE_WORDS})$`, 'u');
@@ -533,13 +723,20 @@ const RE_GLUED_TRADE_LAST = new RegExp(`^([${PL_UP}]{4,})(?:${FIRM_TRADE_WORDS})
  * Klucz zamaskowanego nazwiska równego wyrazowi po zdjęciu ogonków („BOR” = Bór, „ZAWADA” = Zawada)
  * albo null. `glued`: także rdzeń nazwiska (od czterech liter) sklejony z członem branżowym („GEOKRUP”).
  */
-function foldedSurnameKey(ctx: RedactCtx, word: string, glued = false, exact = false): string | null {
+function foldedSurnameKey(
+  ctx: RedactCtx,
+  word: string,
+  glued = false,
+  exact = false,
+): string | null {
   const keys = new Map<string, string>();
   for (const k of ctx.maskedSurnames) if (k.length >= 3) keys.set(foldAscii(k), k);
   const w = foldAscii(exact ? word.toLowerCase() : normalizeSurnameKey(word));
   if (w.length >= 3 && keys.has(w)) return keys.get(w) ?? null;
   if (!glued) return null;
-  const root = foldAscii((RE_GLUED_TRADE_FIRST.exec(word) ?? RE_GLUED_TRADE_LAST.exec(word))?.[1]?.toLowerCase() ?? '');
+  const root = foldAscii(
+    (RE_GLUED_TRADE_FIRST.exec(word) ?? RE_GLUED_TRADE_LAST.exec(word))?.[1]?.toLowerCase() ?? '',
+  );
   if (root.length < 4) return null;
   for (const [f, k] of keys) if (f.startsWith(root) && f.length - root.length <= 1) return k;
   return null;
@@ -555,51 +752,66 @@ const RE_ANCHORED_FIRM_NAME = new RegExp(
  * łącznika („Usługi Remontowo-Budowlane DZIEDZIC”, „GEOKRUP Usługi Geodezyjne”): cała nazwa wchodzi do
  * maski właściciela, a jej kolejne wzmianki w piśmie też. Spółki zostają (forma prawna za nazwą).
  */
-const RE_LEGAL_FORM_IN_NAME = /(?<!\p{L})(?:sp\.|sp[ \t]+z|spółk|s\.[ \t]?[ac]\.|sa(?!\p{L})|s\.?k\.?a\.?(?!\p{L}))/iu;
+const RE_LEGAL_FORM_IN_NAME =
+  /(?<!\p{L})(?:sp\.|sp[ \t]+z|spółk|s\.[ \t]?[ac]\.|sa(?!\p{L})|s\.?k\.?a\.?(?!\p{L}))/iu;
 // „pod nazwą” to firma tylko przy działalności gospodarczej („prowadzi działalność gospodarczą pod
 // nazwą …”); sama „nazwa” bywa stowarzyszeniem, programem albo festiwalem.
 const RE_BUSINESS_BEFORE = /(?<!\p{L})działalnoś\p{Ll}*(?:[ \t]+gospodarcz\p{Ll}*)?[ \t]+$/u;
 function absorbAnchoredFirmName(ctx: RedactCtx): void {
   if (!ctx.maskedSurnames.size || !/pod[ \t]+(?:firmą|nazwą)/u.test(ctx.text)) return;
   const known = new Map<string, string>();
-  ctx.text = ctx.text.replace(RE_ANCHORED_FIRM_NAME, (m, head: string, open: string, name: string, close: string, offset: number, t: string) => {
-    const end = offset + m.length;
-    if (/^pod[ \t]+nazwą/u.test(head) && !RE_BUSINESS_BEFORE.test(t.slice(Math.max(0, offset - 40), offset))) return m;
-    // organizacja („Stowarzyszenie …”, „Koło Gospodyń …”), nie firma osoby
-    if (ORG_HEAD_WORDS.has(name.split(/[ \t]+/)[0].toLowerCase())) return m;
-    // spółka: forma prawna za nazwą albo w niej („NOWAK-BUD S.A.”, „Lis Sp. z o.o.”)
-    const nameAt = offset + head.length + open.length;
-    if (RE_LEGAL_FORM_AFTER.test(t.slice(end, end + 20)) || RE_LEGAL_FORM_IN_NAME.test(t.slice(nameAt, end + 12))) return m;
-    let key: string | null = null;
-    let token = '';
-    for (const w of name.split(/[ \t]+/)) {
-      for (const part of w.split('-')) {
-        if (part.length < 3) continue;
-        // Człon wersalikami może być odmieniony albo sklejony z członem branżowym („DZIEDZICA”,
-        // „GEOKRUP”). Wyraz pisany zwykle to nazwisko tylko w tej samej formie („Kowalski”), bo
-        // „Kowale” albo „Rozwoju” to nazwa wsi i zwykłe słowo.
-        const caps = part === part.toUpperCase();
-        key = foldedSurnameKey(ctx, part, caps, !caps);
-        if (key) {
-          token = caps && part.length >= 4 ? w : '';
-          break;
+  ctx.text = ctx.text.replace(
+    RE_ANCHORED_FIRM_NAME,
+    (m, head: string, open: string, name: string, close: string, offset: number, t: string) => {
+      const end = offset + m.length;
+      if (
+        /^pod[ \t]+nazwą/u.test(head) &&
+        !RE_BUSINESS_BEFORE.test(t.slice(Math.max(0, offset - 40), offset))
+      )
+        return m;
+      // organizacja („Stowarzyszenie …”, „Koło Gospodyń …”), nie firma osoby
+      if (ORG_HEAD_WORDS.has(name.split(/[ \t]+/)[0].toLowerCase())) return m;
+      // spółka: forma prawna za nazwą albo w niej („NOWAK-BUD S.A.”, „Lis Sp. z o.o.”)
+      const nameAt = offset + head.length + open.length;
+      if (
+        RE_LEGAL_FORM_AFTER.test(t.slice(end, end + 20)) ||
+        RE_LEGAL_FORM_IN_NAME.test(t.slice(nameAt, end + 12))
+      )
+        return m;
+      let key: string | null = null;
+      let token = '';
+      for (const w of name.split(/[ \t]+/)) {
+        for (const part of w.split('-')) {
+          if (part.length < 3) continue;
+          // Człon wersalikami może być odmieniony albo sklejony z członem branżowym („DZIEDZICA”,
+          // „GEOKRUP”). Wyraz pisany zwykle to nazwisko tylko w tej samej formie („Kowalski”), bo
+          // „Kowale” albo „Rozwoju” to nazwa wsi i zwykłe słowo.
+          const caps = part === part.toUpperCase();
+          key = foldedSurnameKey(ctx, part, caps, !caps);
+          if (key) {
+            token = caps && part.length >= 4 ? w : '';
+            break;
+          }
         }
+        if (key) break;
       }
-      if (key) break;
-    }
-    if (!key) return m;
-    const owner = ctx.personMask(key);
-    known.set(name, owner);
-    // krótka dalsza wzmianka samym członem z nazwiskiem („GEOKRUP wykonał mapę”, „Firma DZIEDZIC”)
-    if (token && token !== name) known.set(token, owner);
-    ctx.bump('IMIE');
-    return `${head}${open}${owner}${close}`;
-  });
-  for (const [name, owner] of known) {
-    ctx.text = ctx.text.replace(new RegExp(`(?<![${NM_BOUND}-])${escapeRe(name)}(?![${NM_BOUND}-])`, 'gu'), () => {
+      if (!key) return m;
+      const owner = ctx.personMask(key);
+      known.set(name, owner);
+      // krótka dalsza wzmianka samym członem z nazwiskiem („GEOKRUP wykonał mapę”, „Firma DZIEDZIC”)
+      if (token && token !== name) known.set(token, owner);
       ctx.bump('IMIE');
-      return owner;
-    });
+      return `${head}${open}${owner}${close}`;
+    },
+  );
+  for (const [name, owner] of known) {
+    ctx.text = ctx.text.replace(
+      new RegExp(`(?<![${NM_BOUND}-])${escapeRe(name)}(?![${NM_BOUND}-])`, 'gu'),
+      () => {
+        ctx.bump('IMIE');
+        return owner;
+      },
+    );
   }
 }
 // Końcówka odmiany ostatniego członu: kolejne wzmianki rozpoznanej nazwy bywają odmienione.
@@ -607,7 +819,8 @@ const RE_FIRM_INFLECTION = /(?:U|EM|OWI|IE|ZIE|A|Y|ACH|AMI|OM|ÓW)$/u;
 // Słowo „spółka” tuż przed nazwą albo forma prawna za nią („Sp. z o.o.”, „S.A.”): to spółka, nie firma
 // osoby fizycznej, więc nazwa zostaje (tak samo przy każdej wzmiance tej nazwy).
 const RE_COMPANY_BEFORE = /(?<!\p{L})spółk\p{L}*[ \t]*$/iu;
-const RE_LEGAL_FORM_AFTER = /^[ \t]*(?:sp\.|sp[ \t]+z|spółk|s\.[ \t]?[ac]\.|sa(?!\p{L})|s\.?k\.?a\.?(?!\p{L}))/iu;
+const RE_LEGAL_FORM_AFTER =
+  /^[ \t]*(?:sp\.|sp[ \t]+z|spółk|s\.[ \t]?[ac]\.|sa(?!\p{L})|s\.?k\.?a\.?(?!\p{L}))/iu;
 /**
  * Klucz zamaskowanego nazwiska, które otwiera nazwę firmy, albo null. Człon bywa nazwiskiem w całości
  * („LIS-BUD”, „WRZOSEK-BUD”) albo jego początkiem bez końcówki („JABŁOŃS-TRANS” od Jabłońskiego,
@@ -615,7 +828,12 @@ const RE_LEGAL_FORM_AFTER = /^[ \t]*(?:sp\.|sp[ \t]+z|spółk|s\.[ \t]?[ac]\.|sa
  * Gdy początek pasuje do kilku nazwisk („WÓJCI-” do Wójcika i Wójcickiej), wygrywa osoba z maski tuż za
  * nazwą, a bez niej osoba wspomniana najbliżej przed nazwą.
  */
-function firmHeadSurname(ctx: RedactCtx, head: string, maskAfter: string | undefined, before: string): string | null {
+function firmHeadSurname(
+  ctx: RedactCtx,
+  head: string,
+  maskAfter: string | undefined,
+  before: string,
+): string | null {
   const w = head.toLowerCase();
   if (w.length < 3) return null;
   const key = normalizeSurnameKey(w);
@@ -653,28 +871,44 @@ function absorbOwnerFirmName(ctx: RedactCtx): void {
   const known = new Map<string, string>();
   const norm = (firm: string) => firm.split(FIRM_SEP).join('-');
   const isCompany = (t: string, offset: number, end: number) =>
-    RE_COMPANY_BEFORE.test(t.slice(Math.max(0, offset - 30), offset)) || RE_LEGAL_FORM_AFTER.test(t.slice(end, end + 20));
+    RE_COMPANY_BEFORE.test(t.slice(Math.max(0, offset - 30), offset)) ||
+    RE_LEGAL_FORM_AFTER.test(t.slice(end, end + 20));
   // Postać podstawowa nazwy: bez spacji wokół łącznika i bez końcówki odmiany („LIS-BUDU” = „LIS-BUD”).
   const base = (firm: string) => norm(firm).replace(RE_FIRM_INFLECTION, '');
   // Nazwa raz oznaczona jako spółka zostaje przy każdej wzmiance, także odmienionej i bez formy prawnej.
   const companies = new Set<string>();
   for (const mm of ctx.text.matchAll(RE_FIRM_TOKEN)) {
     const [, open, firm, close] = mm;
-    if (isCompany(ctx.text, mm.index, mm.index + open.length + firm.length + close.length)) companies.add(base(firm));
+    if (isCompany(ctx.text, mm.index, mm.index + open.length + firm.length + close.length))
+      companies.add(base(firm));
   }
   ctx.text = ctx.text.replace(
     RE_FIRM_TOKEN,
-    (m, open: string, firm: string, close: string, sp: string | undefined, mask: string | undefined, offset: number, t: string) => {
+    (
+      m,
+      open: string,
+      firm: string,
+      close: string,
+      sp: string | undefined,
+      mask: string | undefined,
+      offset: number,
+      t: string,
+    ) => {
       if (companies.has(base(firm))) return m;
       const members = firm.split(FIRM_SEP);
       const anchored = RE_FIRM_ANCHOR_BEFORE.test(t.slice(Math.max(0, offset - 60), offset));
-      let key = firmHeadSurname(ctx, members[0], mask, t.slice(0, offset)) ?? foldedSurnameKey(ctx, members[0]);
+      let key =
+        firmHeadSurname(ctx, members[0], mask, t.slice(0, offset)) ??
+        foldedSurnameKey(ctx, members[0]);
       if (!key) {
         // Nazwisko w dalszym członie za członem branżowym („GEO-ZAWADA”, „AGRO-BOR”): wszystkie
         // pozostałe człony branżowe, a do tego kotwica firmy albo właściciel tuż za nazwą.
         if (!anchored && !mask) return m;
         for (let i = 1; i < members.length && !key; i++) {
-          if (members.every((p, j) => j === i || RE_FIRM_TRADE_WORD.test(p))) key = firmHeadSurname(ctx, members[i], mask, t.slice(0, offset)) ?? foldedSurnameKey(ctx, members[i]);
+          if (members.every((p, j) => j === i || RE_FIRM_TRADE_WORD.test(p)))
+            key =
+              firmHeadSurname(ctx, members[i], mask, t.slice(0, offset)) ??
+              foldedSurnameKey(ctx, members[i]);
         }
         if (!key) return m;
       } else if (!RE_FIRM_TRADE_LAST.test(norm(firm)) && !anchored) return m;
@@ -690,7 +924,14 @@ function absorbOwnerFirmName(ctx: RedactCtx): void {
   // maskę właściciela. Nazwy spółek nie trafiają do `known`, więc tu nie trzeba ich sprawdzać ponownie.
   ctx.text = ctx.text.replace(
     RE_FIRM_TOKEN,
-    (m, open: string, firm: string, close: string, sp: string | undefined, mask: string | undefined) => {
+    (
+      m,
+      open: string,
+      firm: string,
+      close: string,
+      sp: string | undefined,
+      mask: string | undefined,
+    ) => {
       const owner = known.get(base(firm));
       if (!owner) return m;
       ctx.bump('IMIE');
@@ -718,7 +959,10 @@ export function finalizePersons(ctx: RedactCtx): void {
 // PII wewnątrz chronionych URL-i zamaskował już passProtectUrls.
 export function passRestoreUrls(ctx: RedactCtx): void {
   if (!ctx.protectedUrls.length) return;
-  ctx.text = ctx.text.replace(RE_URL_SENTINEL, (mm, letters: string) => ctx.protectedUrls[lettersToIndex(letters)] ?? mm);
+  ctx.text = ctx.text.replace(
+    RE_URL_SENTINEL,
+    (mm, letters: string) => ctx.protectedUrls[lettersToIndex(letters)] ?? mm,
+  );
 }
 
 const RE_JSON_ESC_PUA_G = new RegExp(`\\\\?([${JSON_ESC_PUA}])`, 'g');
@@ -743,11 +987,18 @@ function isJsonDocument(s: string): boolean {
   const t = s.trim();
   if (!/^[[{]/.test(t)) return false; // odcina prozę przed parsowaniem
   if (parses(t)) return true;
-  const lines = t.split('\n').map((l) => l.trim()).filter(Boolean);
+  const lines = t
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
   return lines.length > 1 && lines.every(parses);
 }
 
-const altOf = (ms: Iterable<string>): string => [...ms].sort((a, b) => b.length - a.length).map(escapeRe).join('|');
+const altOf = (ms: Iterable<string>): string =>
+  [...ms]
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRe)
+    .join('|');
 /** Literał łańcuchowy JSON, pochłaniany w całości. */
 const JSON_STRING_SRC = `"(?:[^"\\\\\\n]|\\\\.)*"`;
 const RE_JSON_STRING = new RegExp(JSON_STRING_SRC, 'g');
@@ -759,8 +1010,13 @@ const isMaskedJson = (ctx: RedactCtx): boolean => ctx.text !== ctx.raw && isJson
 // zostaje. Wykrywanie liczb nie zależy od klucza, bo „"id": 85031412347" to też PESEL.
 export function passJsonRequote(ctx: RedactCtx): void {
   if (!isMaskedJson(ctx)) return;
-  const re = new RegExp(`${JSON_STRING_SRC}|(${altOf(new Set(Object.values(ctx.M)))}|\\[OSOBA-[A-Z]+\\])`, 'g');
-  ctx.text = ctx.text.replace(re, (m, mask: string | undefined) => (mask ? JSON.stringify(mask) : m));
+  const re = new RegExp(
+    `${JSON_STRING_SRC}|(${altOf(new Set(Object.values(ctx.M)))}|\\[OSOBA-[A-Z]+\\])`,
+    'g',
+  );
+  ctx.text = ctx.text.replace(re, (m, mask: string | undefined) =>
+    mask ? JSON.stringify(mask) : m,
+  );
 }
 
 // Maski przebiegów (ctx.M) zamieniają się na własne z options.masks (`own`: maska przebiegu → maska

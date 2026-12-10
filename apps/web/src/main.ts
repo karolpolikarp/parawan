@@ -16,7 +16,12 @@ import {
 } from './corrections';
 import { extractDocxText } from './docx';
 import { EXAMPLE_TEXT } from './example';
-import { type DocxInventory, docxEmptyBodyError, docxInventoryNote, inventoryDocx } from './docx-inventory';
+import {
+  type DocxInventory,
+  docxEmptyBodyError,
+  docxInventoryNote,
+  inventoryDocx,
+} from './docx-inventory';
 import {
   decodeText,
   FileReadError,
@@ -41,7 +46,8 @@ import {
 // pdf.js (ok. 1,7 MB, trzy czwarte kodu pliku) startuje dopiero przy pierwszym PDF: przy otwarciu
 // pliku jego moduły tylko się parsują, a nie wykonują (Backlog 9, czas startu). Build dalej daje
 // jeden plik, bo vite-plugin-singlefile wkleja dynamiczny import do tego samego skryptu.
-const extractPdfText = async (bytes: Uint8Array): Promise<string> => (await import('./pdf')).extractPdfText(bytes);
+const extractPdfText = async (bytes: Uint8Array): Promise<string> =>
+  (await import('./pdf')).extractPdfText(bytes);
 import { buildMinimalPdf } from './pdf-fixture';
 import {
   CAT_LABELS,
@@ -165,7 +171,9 @@ document.querySelectorAll<HTMLElement>('.legend .lg[data-cat]').forEach((el) => 
 const maskTogglesEl = $<HTMLSpanElement>('mask-toggles');
 // Klucze spoza bieżącej listy (np. z dawnej wersji) pomijamy, inaczej zawyżałyby liczniki.
 const disabledGroups = new Set<string>(
-  (storageGet('mask-disabled') ?? '').split(',').filter((k) => MASK_GROUPS.some((g) => g.key === k)),
+  (storageGet('mask-disabled') ?? '')
+    .split(',')
+    .filter((k) => MASK_GROUPS.some((g) => g.key === k)),
 );
 // Wyłączenie wczytane z pamięci przy starcie. W Chromium localStorage jest wspólny dla
 // wszystkich plików z dysku, więc mógł je zapisać obcy plik .html, a nie urzędnik (storage.ts,
@@ -236,7 +244,8 @@ function buildRow(g: MaskGroup): HTMLLabelElement {
 function buildModeRow(): HTMLLabelElement {
   const label = document.createElement('label');
   label.className = 'tgr mode';
-  label.dataset.tip = 'Ta sama osoba dostaje ten sam znacznik w całym dokumencie, przydatne w umowach i pismach';
+  label.dataset.tip =
+    'Ta sama osoba dostaje ten sam znacznik w całym dokumencie, przydatne w umowach i pismach';
 
   const ic = document.createElement('span');
   ic.className = 'ic ic-s c-person';
@@ -311,7 +320,11 @@ maskTogglesEl.append(
     cellAt(group('karta'), 'kf-c4'),
   ),
   band(catHeader('place'), ...MASK_GROUPS.filter((g) => g.cat === 'place').map(buildRow)),
-  band(catHeader('person'), ...MASK_GROUPS.filter((g) => g.cat === 'person').map(buildRow), buildModeRow()),
+  band(
+    catHeader('person'),
+    ...MASK_GROUPS.filter((g) => g.cat === 'person').map(buildRow),
+    buildModeRow(),
+  ),
 );
 
 /* ── Akcje zbiorcze „Co maskować” + licznik ── */
@@ -423,12 +436,16 @@ pseudonymsBox.addEventListener('change', () => {
 // tabindex="-1": znaczniki nie są osobnymi przystankami Tab (przy długim piśmie były ich setki).
 // Do kolejności Tab wchodzi tylko bieżący znacznik (roving tabindex: refreshMaskNav, goToMask).
 function maskHtml(name: string, span?: Span): string {
-  const tip = span?.source === 'manual' ? `Zasłonięte ręcznie · ${CAT_LABELS[maskCategory(name)]}` : maskTip(name);
+  const tip =
+    span?.source === 'manual'
+      ? `Zasłonięte ręcznie · ${CAT_LABELS[maskCategory(name)]}`
+      : maskTip(name);
   return `<mark class="pii pii-${maskCategory(name)}" data-tip="${escapeHtml(tip)}" tabindex="-1">[${name}]</mark>`;
 }
 
 // Fragment odsłonięty ręcznie (mark.pii-kept): oryginał w przerywanej ramce, w nawigacji ‹ ›.
-const KEPT_ATTRS = ' tabindex="-1" data-tip="Przywrócone ręcznie. Po kliknięciu nad wynikiem pojawi się „Zasłoń ponownie”."';
+const KEPT_ATTRS =
+  ' tabindex="-1" data-tip="Przywrócone ręcznie. Po kliknięciu nad wynikiem pojawi się „Zasłoń ponownie”."';
 
 /** Owiń HTML w numerowane linie edytora (.cl / .no). */
 function wrapLines(html: string): string {
@@ -489,7 +506,12 @@ function renderOutput(): void {
     const compare = viewMode === 'compare';
     const { html, kept } = lastSpans
       ? {
-          html: renderSpansHtml(lastInput, corrected.spans, { maskHtml, compare, kept: corrected.kept, keptAttrs: KEPT_ATTRS }),
+          html: renderSpansHtml(lastInput, corrected.spans, {
+            maskHtml,
+            compare,
+            kept: corrected.kept,
+            keptAttrs: KEPT_ATTRS,
+          }),
           kept: keptMasks,
         }
       : guessAligned(lastInput, lastRedacted, { tokenRe: MASK_TOKEN_RE, maskHtml, compare });
@@ -544,7 +566,8 @@ function goToMask(i: number, scroll = true): void {
   setMaskTabStop(el); // bieżący znacznik jest jedynym przystankiem Tab w wyniku
   el.classList.add('pii-active');
   const label = personLabel(el); // ta sama osoba → podświetl powiązane wystąpienia
-  if (label) for (const o of maskEls) if (o !== el && o.textContent === label) o.classList.add('pii-linked');
+  if (label)
+    for (const o of maskEls) if (o !== el && o.textContent === label) o.classList.add('pii-linked');
   if (scroll) {
     const er = el.getBoundingClientRect();
     const or = output.getBoundingClientRect();
@@ -598,7 +621,9 @@ maskNext.addEventListener('click', () => goToMask(maskIdx + 1));
 // Klik w znacznik → uczyń go bieżącym (bez przewijania — użytkownik już na niego patrzy)
 // i otwórz pasek działań. Przeciągnięcie zaznaczenia przez znacznik paska nie otwiera.
 output.addEventListener('click', (e) => {
-  const el = (e.target as HTMLElement | null)?.closest?.('mark.pii, mark.pii-kept') as HTMLElement | null;
+  const el = (e.target as HTMLElement | null)?.closest?.(
+    'mark.pii, mark.pii-kept',
+  ) as HTMLElement | null;
   const at = el ? maskEls.indexOf(el) : -1;
   if (at === -1) return;
   goToMask(at, false);
@@ -608,7 +633,9 @@ output.addEventListener('click', (e) => {
 // Fokus z klawiatury (Tab na przystanek w wyniku) też ustawia bieżący znacznik. Bez tego licznik
 // pokazywał „0 / N”, a pierwsza strzałka ↓ zostawała na tym samym znaczniku.
 output.addEventListener('focusin', (e) => {
-  const el = (e.target as HTMLElement | null)?.closest?.('mark.pii, mark.pii-kept') as HTMLElement | null;
+  const el = (e.target as HTMLElement | null)?.closest?.(
+    'mark.pii, mark.pii-kept',
+  ) as HTMLElement | null;
   const at = el ? maskEls.indexOf(el) : -1;
   if (at !== -1 && at !== maskIdx) goToMask(at, false);
 });
@@ -641,8 +668,13 @@ document.addEventListener('keydown', (e) => {
   if (!maskEls.length || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
   const ae = document.activeElement;
   if (ae !== output && !output.contains(ae) && !maskNav.contains(ae)) return;
-  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); goToMask(maskIdx + 1); }
-  else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); goToPrevMask(); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    goToMask(maskIdx + 1);
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    goToPrevMask();
+  }
 });
 
 // Synchroniczne przewijanie źródła i wyniku — przewijasz jedno, drugie podąża (jak w recenzji
@@ -776,7 +808,12 @@ function renderFindings(found: PiiFinding[], tokens: Map<string, number> | null)
   const byLabel = new Map<string, { count: number; cat: Cat; icon: string; token: string }>();
   const add = (meta: ChipMeta, count: number): void => {
     const prev = byLabel.get(meta.label);
-    byLabel.set(meta.label, { count: (prev?.count ?? 0) + count, cat: meta.cat, icon: meta.icon, token: meta.token });
+    byLabel.set(meta.label, {
+      count: (prev?.count ?? 0) + count,
+      cat: meta.cat,
+      icon: meta.icon,
+      token: meta.token,
+    });
   };
   for (const f of found) {
     // zapas na czas działania (typ spoza CHIP_META mimo typecheck): chip z surowym kodem
@@ -813,7 +850,9 @@ function renderFindings(found: PiiFinding[], tokens: Map<string, number> | null)
         ? '<span class="chip chip-hint">nic nie zamaskowano, część typów jest wyłączona w „Co maskować”</span>'
         : `<span class="chip chip-ok">nie wykryto ${keptMasks ? 'nowych ' : ''}danych osobowych</span>`;
     findingsChips.innerHTML = clean + keptChip;
-    findingsStatus.textContent = off ? `Nic nie zamaskowano. ${off}` : 'Nie wykryto danych osobowych.';
+    findingsStatus.textContent = off
+      ? `Nic nie zamaskowano. ${off}`
+      : 'Nie wykryto danych osobowych.';
     return;
   }
   // zwięzły komunikat dla czytnika ekranu (jeden, po debounce — nie zalewa)
@@ -912,7 +951,8 @@ const outHead = outCard.querySelector<HTMLElement>('.card-h');
 if (srcHead && outHead && 'ResizeObserver' in window) {
   new ResizeObserver(() => {
     srcHead.style.minHeight = '';
-    const row = Math.abs(srcHead.getBoundingClientRect().top - outHead.getBoundingClientRect().top) < 1;
+    const row =
+      Math.abs(srcHead.getBoundingClientRect().top - outHead.getBoundingClientRect().top) < 1;
     const h = outHead.getBoundingClientRect().height;
     if (row && h > srcHead.getBoundingClientRect().height) srcHead.style.minHeight = `${h}px`;
   }).observe(outHead);
@@ -933,11 +973,14 @@ let formAt: { start: number; end: number } | null = null;
 let formReturn: HTMLElement | null = null;
 let outRange: Range | null = null; // ostatnie niepuste zaznaczenie w wyniku
 
-const fragmentsWord = (n: number): string => `${n} ${plural(n, 'fragment', 'fragmenty', 'fragmentów')}`;
+const fragmentsWord = (n: number): string =>
+  `${n} ${plural(n, 'fragment', 'fragmenty', 'fragmentów')}`;
 const placesWord = (n: number): string => `${n} ${plural(n, 'miejsce', 'miejsca', 'miejsc')}`;
-const tokenLabel = (t: string): string => CHIP_BY_TOKEN[t.startsWith('OSOBA-') ? 'IMIĘ I NAZWISKO' : t]?.label ?? t;
+const tokenLabel = (t: string): string =>
+  CHIP_BY_TOKEN[t.startsWith('OSOBA-') ? 'IMIĘ I NAZWISKO' : t]?.label ?? t;
 /** Oryginał zakresu w jednym wierszu (do paska i listy poprawek, tylko na ekranie). */
-const origOf = (start: number, end: number): string => lastInput.slice(start, end).replace(/\s+/g, ' ').trim();
+const origOf = (start: number, end: number): string =>
+  lastInput.slice(start, end).replace(/\s+/g, ' ').trim();
 
 /** Korekta działa tylko na zakresach: bez nich (tryb ścisły) i przy długim tekście jest wyłączona. */
 const fixAvailable = (): boolean => !!lastSpans && !isTooBig();
@@ -945,7 +988,8 @@ const fixAvailable = (): boolean => !!lastSpans && !isTooBig();
  * Ręczne zasłonięcia, których nie da się nałożyć (tekst urósł ponad HIGHLIGHT_LIMIT albo wynik nie
  * pasuje do oryginału): wynik rdzenia miałby je jawne, więc kopiowanie, pliki i druk czekają.
  */
-const exportBlocked = (): boolean => !!lastRedacted && !lastSpans && decisions.some((d) => d.kind === 'mask');
+const exportBlocked = (): boolean =>
+  !!lastRedacted && !lastSpans && decisions.some((d) => d.kind === 'mask');
 
 function recomputeCorrections(): void {
   corrected = lastSpans
@@ -986,7 +1030,11 @@ function syncBar(): void {
   const { span, kept } = frag;
   const manual = span.source === 'manual';
   fixBarPos.textContent = `Fragment ${maskIdx + 1} z ${maskEls.length} · ${span.tokens.map(tokenLabel).join(', ')}`;
-  fixBarWhat.textContent = kept ? 'przywrócone ręcznie' : manual ? 'zasłonięte ręcznie' : 'pod znacznikiem';
+  fixBarWhat.textContent = kept
+    ? 'przywrócone ręcznie'
+    : manual
+      ? 'zasłonięte ręcznie'
+      : 'pod znacznikiem';
   fixBarVal.textContent = origOf(span.start, span.end);
   // W „Porównaniu” oryginał i tak stoi przekreślony obok znacznika.
   fixBarOrig.hidden = viewMode === 'compare';
@@ -1025,7 +1073,11 @@ function closeBar(returnFocus: boolean): void {
 }
 
 const maskSpans = (): (Span | undefined)[] =>
-  maskEls.map((el) => (el.dataset.s !== undefined ? corrected.spans[Number(el.dataset.s)] : corrected.kept[Number(el.dataset.k)]));
+  maskEls.map((el) =>
+    el.dataset.s !== undefined
+      ? corrected.spans[Number(el.dataset.s)]
+      : corrected.kept[Number(el.dataset.k)],
+  );
 
 /** Indeks znacznika o zakresie `r`, a bez takiego: znacznika, który go obejmuje (-1, gdy żaden). */
 function maskAt(r: { start: number; end: number }): number {
@@ -1054,7 +1106,10 @@ function correctionsChanged(msg: string, target?: { start: number; end: number }
   // Gdy w jego miejscu wrócił znacznik automatu (PESEL), bieżący jest ten znacznik, ale bez paska:
   // Enter nie może od razu odsłonić danej, o której urzędnik nie decydował.
   barOpen = wasOpen && at >= 0;
-  const back = at < 0 && cur ? maskSpans().findIndex((s) => s && cur.start <= s.start && s.end <= cur.end) : -1;
+  const back =
+    at < 0 && cur
+      ? maskSpans().findIndex((s) => s && cur.start <= s.start && s.end <= cur.end)
+      : -1;
   if (at >= 0 || back >= 0) goToMask(Math.max(at, back), false);
   renderFindings(lastFound, countTokens(corrected.spans));
   syncPublication();
@@ -1108,13 +1163,18 @@ function undoLast(): void {
   const restored = prev.length >= decisions.length;
   decisions = prev;
   dropNote = '';
-  correctionsChanged(restored ? 'Przywrócono cofniętą ręczną poprawkę.' : 'Cofnięto ręczną poprawkę.');
+  correctionsChanged(
+    restored ? 'Przywrócono cofniętą ręczną poprawkę.' : 'Cofnięto ręczną poprawkę.',
+  );
 }
 
 /** Pole, w którym Ctrl+Z i Ctrl+Y cofają własne pisanie (pole źródła, karta, wyszukiwanie). */
 const isTextField = (el: EventTarget | null): boolean =>
   el instanceof HTMLTextAreaElement ||
-  (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'range', 'color'].includes(el.type)) ||
+  (el instanceof HTMLInputElement &&
+    !['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'range', 'color'].includes(
+      el.type,
+    )) ||
   (el instanceof HTMLElement && el.isContentEditable);
 
 // Ctrl+Z, Ctrl+Y i Ctrl+Shift+Z poza polami tekstowymi. Chromium wysyła je wtedy do historii pola
@@ -1123,10 +1183,20 @@ const isTextField = (el: EventTarget | null): boolean =>
 // czynność na poprawkach (wynik nie ma własnej historii edycji). Poza tym skrót nic nie robi.
 document.addEventListener('keydown', (e) => {
   const key = e.key.toLowerCase();
-  if (!(e.ctrlKey || e.metaKey) || e.altKey || (key !== 'z' && key !== 'y') || isTextField(e.target)) return;
+  if (
+    !(e.ctrlKey || e.metaKey) ||
+    e.altKey ||
+    (key !== 'z' && key !== 'y') ||
+    isTextField(e.target)
+  )
+    return;
   e.preventDefault();
   const at = e.target instanceof Node ? e.target : null;
-  const fixArea = !at || at === document.body || at === document.documentElement || [output, fixBar, fixForm, fixFoot].some((el) => el.contains(at));
+  const fixArea =
+    !at ||
+    at === document.body ||
+    at === document.documentElement ||
+    [output, fixBar, fixForm, fixFoot].some((el) => el.contains(at));
   if (key === 'z' && !e.shiftKey && fixArea) undoLast();
 });
 
@@ -1142,8 +1212,13 @@ document.addEventListener('keydown', (e) => {
 let historyKeyTarget: EventTarget | null = null;
 /** Nazwa pola z jego etykiety, bez dopisku „opcjonalnie”. */
 function fieldName(el: EventTarget | null): string | undefined {
-  const label = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el.labels?.[0] : undefined;
-  return (label?.querySelector(':scope > span') ?? label)?.firstChild?.textContent?.trim() || undefined;
+  const label =
+    el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+      ? el.labels?.[0]
+      : undefined;
+  return (
+    (label?.querySelector(':scope > span') ?? label)?.firstChild?.textContent?.trim() || undefined
+  );
 }
 let keepField: { el: HTMLInputElement | HTMLTextAreaElement; value: string } | null = null;
 document.addEventListener(
@@ -1167,7 +1242,10 @@ document.addEventListener(
       e.preventDefault();
       return;
     }
-    const field = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement ? e.target : null;
+    const field =
+      e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
+        ? e.target
+        : null;
     if (!field) return;
     const what = e.inputType === 'historyUndo' ? 'cofnąć' : 'ponowić';
     if (from !== input) {
@@ -1183,7 +1261,9 @@ document.addEventListener(
     keepField = { el: field, value: field.value };
     const name = fieldName(field);
     const where = name ? `w polu „${name}”, które zostaje` : 'w karcie pisma, która zostaje';
-    announce(`Skrót trafił na wpis ${where} bez zmian. Naciśnij go jeszcze raz, żeby ${what} zmianę w tekście źródłowym.`);
+    announce(
+      `Skrót trafił na wpis ${where} bez zmian. Naciśnij go jeszcze raz, żeby ${what} zmianę w tekście źródłowym.`,
+    );
   },
   true,
 );
@@ -1241,7 +1321,17 @@ function clearCorrections(): void {
   fixShow.textContent = 'Pokaż';
   // Ukryte elementy też trzymały fragmenty pisma (wartość spod znacznika, wpisy listy), a „Wyczyść”
   // obiecuje usunąć tekst: po nim w DOM nie zostaje nic z poprzedniego pisma.
-  for (const el of [fixBarPos, fixBarVal, fixBarGroup, fixBarForms, fixFormVal, fixAllN, fixSum, fixNoteEl]) el.textContent = '';
+  for (const el of [
+    fixBarPos,
+    fixBarVal,
+    fixBarGroup,
+    fixBarForms,
+    fixFormVal,
+    fixAllN,
+    fixSum,
+    fixNoteEl,
+  ])
+    el.textContent = '';
   fixList.replaceChildren();
   formText = '';
   formRanges = [];
@@ -1303,7 +1393,8 @@ fixRemask.addEventListener('click', () => {
   // Tuż po „Zostaw jawne” tego samego miejsca wystarczy zdjąć tamtą decyzję.
   const last = decisions[decisions.length - 1];
   remember();
-  if (last?.kind === 'keep' && last.scope === 'here' && last.start === start && last.end === end) decisions.pop();
+  if (last?.kind === 'keep' && last.scope === 'here' && last.start === start && last.end === end)
+    decisions.pop();
   else addDecision({ kind: 'mask', scope: 'here', start, end, token: frag.span.tokens[0] });
   dropNote = '';
   correctionsChanged(`Zasłonięto ponownie: ${fragmentsWord(1)}.`, frag.span);
@@ -1337,8 +1428,12 @@ function rangeToOriginal(range: Range): { start: number; end: number } | null {
   for (const el of output.querySelectorAll<HTMLElement>('[data-o], mark.pii[data-s]')) {
     if (!range.intersectsNode(el)) continue;
     const len = el.textContent?.length ?? 0;
-    const a = el.contains(range.startContainer) ? offsetIn(el, range.startContainer, range.startOffset) : 0;
-    const b = el.contains(range.endContainer) ? offsetIn(el, range.endContainer, range.endOffset) : len;
+    const a = el.contains(range.startContainer)
+      ? offsetIn(el, range.startContainer, range.startOffset)
+      : 0;
+    const b = el.contains(range.endContainer)
+      ? offsetIn(el, range.endContainer, range.endOffset)
+      : len;
     if (b <= a) continue; // zaznaczenie tylko dotyka elementu na jego brzegu
     if (el.dataset.s !== undefined) {
       const s = corrected.spans[Number(el.dataset.s)];
@@ -1369,7 +1464,8 @@ document.addEventListener('selectionchange', () => {
   syncSelButtons();
 });
 // Firefox nie zawsze zgłasza selectionchange dla zaznaczenia w polu tekstowym.
-for (const ev of ['select', 'keyup', 'mouseup', 'input'] as const) input.addEventListener(ev, syncSelButtons);
+for (const ev of ['select', 'keyup', 'mouseup', 'input'] as const)
+  input.addEventListener(ev, syncSelButtons);
 // Klik w przycisk nie może zgubić zaznaczenia w wyniku (część przeglądarek czyści je przy mousedown).
 fixSelOut.addEventListener('mousedown', (e) => e.preventDefault());
 
@@ -1388,7 +1484,8 @@ function openForm(from: 'src' | 'out'): void {
       : outRange
         ? rangeToOriginal(outRange)
         : null;
-  const snapped = raw && snapSelection(lastInput, raw.start, raw.end, [...corrected.spans, ...corrected.kept]);
+  const snapped =
+    raw && snapSelection(lastInput, raw.start, raw.end, [...corrected.spans, ...corrected.kept]);
   if (!snapped) {
     announce('Najpierw zaznacz fragment tekstu.');
     return;
@@ -1436,13 +1533,19 @@ fixApply.addEventListener('click', () => {
   const token = fixToken.value;
   let n = 0;
   remember();
-  if (fixAll.checked && !fixAll.disabled) n = addDecision({ kind: 'mask', scope: 'all', text: formText, token });
-  else for (const [start, end] of formRanges) n += addDecision({ kind: 'mask', scope: 'here', start, end, token });
+  if (fixAll.checked && !fixAll.disabled)
+    n = addDecision({ kind: 'mask', scope: 'all', text: formText, token });
+  else
+    for (const [start, end] of formRanges)
+      n += addDecision({ kind: 'mask', scope: 'here', start, end, token });
   // Z wyniku fokus idzie na nowy znacznik: przycisk „Zasłoń zaznaczenie” zaraz się wyłączy.
   const fromOut = formReturn === fixSelOut;
   if (fromOut) getSelection()?.removeAllRanges();
   closeForm(!fromOut);
-  correctionsChanged(n ? `Zasłonięto ${placesWord(n)}.` : 'Ten fragment był już zasłonięty.', formAt);
+  correctionsChanged(
+    n ? `Zasłonięto ${placesWord(n)}.` : 'Ten fragment był już zasłonięty.',
+    formAt,
+  );
   if (fromOut) (maskEls[maskIdx] ?? output).focus({ preventScroll: true });
 });
 
@@ -1553,7 +1656,10 @@ fixList.addEventListener('click', (e) => {
   const i = Number(b.dataset.i);
   undoDecision(i);
   // Fokus na sąsiedni wpis listy albo, gdy lista się skończyła, na wynik.
-  const next = fixList.querySelectorAll<HTMLButtonElement>('button[data-i]')[Math.min(i, decisions.length - 1)];
+  const next =
+    fixList.querySelectorAll<HTMLButtonElement>('button[data-i]')[
+      Math.min(i, decisions.length - 1)
+    ];
   (next ?? output).focus({ preventScroll: true });
 });
 
@@ -1571,13 +1677,20 @@ const resultText = (): string =>
   finalText({ redacted: lastRedacted, original: lastInput, spans: lastSpans, decisions });
 /** Tekst dla „Kopiuj” i „Pobierz .txt”: wynik, a po „Dołącz adnotację” także adnotacja (output.ts). */
 const outputText = (): string =>
-  finalText({ redacted: lastRedacted, original: lastInput, spans: lastSpans, decisions, annex: annexText() });
+  finalText({
+    redacted: lastRedacted,
+    original: lastInput,
+    spans: lastSpans,
+    decisions,
+    annex: annexText(),
+  });
 /** Treść pobieranego pliku. Rejestr .csv dostaje sam wynik: wiersze adnotacji z przecinkami Excel
  * dokleiłby do arkusza jako rekordy. */
 const downloadText = (): string => (lastFileExt === 'csv' ? resultText() : outputText());
 
 const PRINT_EMPTY = 'Brak wyniku do wydruku. Wklej tekst w pole „Tekst źródłowy”.';
-const PRINT_BLOCKED = 'Wydruk wstrzymany: ręcznych zasłonięć nie da się nałożyć na ten tekst. Skróć tekst albo usuń poprawki.';
+const PRINT_BLOCKED =
+  'Wydruk wstrzymany: ręcznych zasłonięć nie da się nałożyć na ten tekst. Skróć tekst albo usuń poprawki.';
 
 // Co idzie na papier: wynik albo, na czas „Drukuj protokół”, sam protokół. Tryb wraca do wyniku
 // po wydruku (afterprint), także anulowanym, i przy przycisku „Drukuj lub zapisz PDF”.
@@ -1654,7 +1767,8 @@ function renderResult(redacted: string, found: PiiFinding[]): void {
   syncFix();
   // Reguła „wszędzie” straciła ostatnie miejsce: komunikat raz, przy zmianie, a notka zostaje.
   // Ten sam komunikat aria-live co przy zdjęciu poprawek, gdy zdarzyło się przy tej samej zmianie.
-  if (rulesWithoutPlace(lastInput, decisions) > zeroBefore) announce([dropAnnounced, zeroRulesNote()].filter(Boolean).join(' '));
+  if (rulesWithoutPlace(lastInput, decisions) > zeroBefore)
+    announce([dropAnnounced, zeroRulesNote()].filter(Boolean).join(' '));
   dropAnnounced = '';
 }
 
@@ -1844,7 +1958,9 @@ document.addEventListener('submit', (e) => e.preventDefault());
 // upuszczenie, pisanie po zaznaczeniu wszystkiego) i przy opróżnionym polu. Poza tym zostaje.
 let newDocument = false;
 input.addEventListener('beforeinput', (e) => {
-  const whole = !input.value.trim() || (input.selectionStart === 0 && input.selectionEnd === input.value.length);
+  const whole =
+    !input.value.trim() ||
+    (input.selectionStart === 0 && input.selectionEnd === input.value.length);
   newDocument = whole && e.inputType.startsWith('insert');
 });
 
@@ -1854,7 +1970,8 @@ input.addEventListener('input', () => {
   fieldValue = input.value;
   // Karta zeruje się od razu, zanim urzędnik zacznie ją wypełniać dla nowego pisma: przeliczenie
   // przychodzi później i nie może wyzerować tego, co już wpisał.
-  if (newDocument || !input.value.trim() || isOtherDocument(before, input.value)) resetDocumentPublication();
+  if (newDocument || !input.value.trim() || isOtherDocument(before, input.value))
+    resetDocumentPublication();
   newDocument = false;
   // Każda zmiana tekstu zdejmuje ręczne poprawki przypięte do poprzedniego tekstu. Gdy coś odpadło,
   // wynik przeliczamy od razu: nie może pokazywać decyzji, które już nie obowiązują.
@@ -2022,7 +2139,9 @@ appNoteUndo.addEventListener('click', () => {
   update();
   // Dopisek o pliku wraca razem z jego tekstem, a czytnik ekranu słyszy jedno i drugie.
   if (info) showNote('', null, info);
-  const back = hadFixes ? 'Przywrócono poprzedni tekst. Jego ręczne poprawki trzeba zrobić od nowa.' : 'Przywrócono poprzedni tekst.';
+  const back = hadFixes
+    ? 'Przywrócono poprzedni tekst. Jego ręczne poprawki trzeba zrobić od nowa.'
+    : 'Przywrócono poprzedni tekst.';
   appNoteStatus.textContent = [back, info].filter(Boolean).join('\n');
   if (finePointer.matches) input.focus(); // przycisk znika, więc fokus nie może na nim zostać
 });
@@ -2188,7 +2307,9 @@ const pubZnak = $<HTMLInputElement>('pub-znak');
 const pubSha = $<HTMLInputElement>('pub-sha');
 const pubSeenBox = $<HTMLInputElement>('pub-chk-seen');
 const pubSeenN = $<HTMLSpanElement>('pub-chk-seen-n');
-const pubChecks = [...pubCard.querySelectorAll<HTMLInputElement>('.pub-check input[type="checkbox"]')];
+const pubChecks = [
+  ...pubCard.querySelectorAll<HTMLInputElement>('.pub-check input[type="checkbox"]'),
+];
 
 for (const b of BASES) pubBasis.add(new Option(b.label, b.key));
 
@@ -2273,7 +2394,8 @@ function readRemembered(): { organ: string; osoba: string } | null {
     const v = JSON.parse(storageGet('adnotacja') ?? 'null') as unknown;
     if (!v || typeof v !== 'object') return null;
     const { organ, osoba, pamietaj } = v as Record<string, unknown>;
-    const str = (x: unknown): string => (typeof x === 'string' ? x.slice(0, REMEMBER_MAX).trim() : '');
+    const str = (x: unknown): string =>
+      typeof x === 'string' ? x.slice(0, REMEMBER_MAX).trim() : '';
     const kept = { organ: str(organ), osoba: str(osoba) };
     return pamietaj === true && (kept.organ || kept.osoba) ? kept : null;
   } catch {
@@ -2392,7 +2514,9 @@ async function protocolNow(): Promise<string> {
     reviewed: isTooBig() ? null : Math.min(reviewed.size, marks),
     marks,
     // Ręczne poprawki: same liczby (wartości nie trafiają do protokołu).
-    extra: lastSpans ? correctionLines(correctionCounts(corrected).kept, correctionCounts(corrected).masked) : [],
+    extra: lastSpans
+      ? correctionLines(correctionCounts(corrected).kept, correctionCounts(corrected).masked)
+      : [],
     sha256: sha,
     osoba: pubOsoba.value,
     zatwierdzil: pubZatw.value,
@@ -2720,7 +2844,8 @@ hydrateIcons();
 // (przed initTips: ikona kroku bierze treść dymka jako nazwę dostępną).
 if (!finePointer.matches) {
   copyBtn.dataset.tip = 'Kopiuje zanonimizowany tekst do schowka';
-  $('step4-tip').dataset.tip = 'Przyciski „Kopiuj” i „Pobierz” (.txt albo .docx) stoją nad wynikiem';
+  $('step4-tip').dataset.tip =
+    'Przyciski „Kopiuj” i „Pobierz” (.txt albo .docx) stoją nad wynikiem';
 }
 // Na telefonie pliku nie ma skąd upuścić (ten sam warunek co .hint-desk w style.css).
 if (matchMedia('(pointer: coarse) and (max-width: 600px)').matches) {

@@ -91,7 +91,8 @@ export type Prog = number | ((krotki: number, dlugi: number) => boolean);
 
 /** Czas procesora procesu w ms albo null, gdy środowisko go nie podaje (przeglądarka). */
 // Przez globalThis z własnym typem: aplikacja web (tsconfig bez typów Node) też importuje ten plik.
-const proces = (globalThis as { process?: { cpuUsage?: () => { user: number; system: number } } }).process;
+const proces = (globalThis as { process?: { cpuUsage?: () => { user: number; system: number } } })
+  .process;
 const cpuMs: (() => number) | null =
   typeof proces?.cpuUsage === 'function'
     ? () => {
@@ -171,7 +172,8 @@ export function bestTimes<T>(
   // bazowych co najmniej UDZIAL_RDZENIA ich czasu ściennego). Przy zagłodzonym procesie przeczy
   // im nie tylko zawyżony długi: krótki też bywa zawyżony i stosunek minimów wychodzi za niski,
   // czyli przepuściłby regresję.
-  const sytyRdzen = !cpuMs || cpuMs() - bazaCpu0 >= UDZIAL_RDZENIA * (performance.now() - bazaSciana0);
+  const sytyRdzen =
+    !cpuMs || cpuMs() - bazaCpu0 >= UDZIAL_RDZENIA * (performance.now() - bazaSciana0);
   if (sytyRdzen && ok(a, b)) return [a, b];
   const krok = tikProcesora();
   const sciana0 = performance.now();
@@ -221,7 +223,8 @@ export function bestTimes<T>(
     blok(small, ileKrotkich, krotkie);
     const wynik: [number, number] = [krotkie.srednia, dlugie.srednia];
     const m = Math.min(krotkie.srednieBlokow.length, dlugie.srednieBlokow.length);
-    if (m >= MIN_BLOKOW && ok(wynik[0] - 2 * krotkie.blad, wynik[1] + 2 * dlugie.blad)) return wynik;
+    if (m >= MIN_BLOKOW && ok(wynik[0] - 2 * krotkie.blad, wynik[1] + 2 * dlugie.blad))
+      return wynik;
     if (m >= MIN_BLOKOW && cpu() - cpu0 > BUDZET_MS) return wynik;
     // Po limicie zegara ściennego dopiero, gdy obie strony mają dość pomiaru (inaczej kilka
     // dodatkowych bloków, przy zagłodzonym procesie zwykle 1–2 s).

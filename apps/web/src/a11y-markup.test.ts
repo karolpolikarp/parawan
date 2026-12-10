@@ -32,7 +32,8 @@ test('landing: tabele, nagłówki i statystyki demo dla czytnika ekranu', () => 
   expect(zostalo.match(/<th scope="row">/g)).toHaveLength(3);
   // Tabele kategorii i miar zmieniają display na wąskim ekranie, a Safari z VoiceOverem gubi
   // wtedy semantykę tabeli: jawne role ją trzymają.
-  const kategorie = landingHtml.match(/<table class="kategorie" role="table">[\s\S]*?<\/table>/)?.[0] ?? '';
+  const kategorie =
+    landingHtml.match(/<table class="kategorie" role="table">[\s\S]*?<\/table>/)?.[0] ?? '';
   expect(kategorie.match(/role="rowheader"/g)).toHaveLength(5);
   const miary = landingHtml.match(/<table class="miary" role="table">[\s\S]*?<\/table>/)?.[0] ?? '';
   expect(miary.match(/<th scope="row" role="rowheader">/g)).toHaveLength(3);
@@ -90,7 +91,9 @@ const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8').replac
  */
 function cssOrderRules(src: string): string[] {
   const code = src.replace(/\/\*[\s\S]*?\*\//g, '');
-  return [...code.matchAll(/([^{};]+)\{[^{}]*?(?:^|[\s;{])order\s*:[^{}]*\}/gm)].map((m) => m[1].trim());
+  return [...code.matchAll(/([^{};]+)\{[^{}]*?(?:^|[\s;{])order\s*:[^{}]*\}/gm)].map((m) =>
+    m[1].trim(),
+  );
 }
 const ORDER_OK = ['#co-wykrywa td:nth-child(3)', '.stats .stat-total'];
 
@@ -107,15 +110,21 @@ test('aplikacja: nagłówki h1–h6 bez przeskoków, jeden h1', () => {
   const levels = [...html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
   expect(levels[0]).toBe(1);
   expect(levels.filter((l) => l === 1)).toHaveLength(1);
-  for (let i = 1; i < levels.length; i++) expect(levels[i], `nagłówek nr ${i + 1}`).toBeLessThanOrEqual(levels[i - 1] + 1);
+  for (let i = 1; i < levels.length; i++)
+    expect(levels[i], `nagłówek nr ${i + 1}`).toBeLessThanOrEqual(levels[i - 1] + 1);
   // sekcja „Jak to działa” ma h2, a kroki i demo h3 pod nim
   expect(html).toContain('<h2 id="jak-h">Jak to działa</h2>');
   expect(html.match(/<h3 class="step-t">/g)).toHaveLength(4);
-  expect(html).toMatch(/<section class="card demo g12" aria-labelledby="demo-h">\s*<div class="demo-head-row">\s*<h3 id="demo-h">/);
+  expect(html).toMatch(
+    /<section class="card demo g12" aria-labelledby="demo-h">\s*<div class="demo-head-row">\s*<h3 id="demo-h">/,
+  );
 });
 
 test('aplikacja: animację kroków i demo dalej da się zatrzymać (WCAG 2.2.2)', () => {
-  const how = webHtml.match(/<section class="how g12" id="jak-to-dziala"[\s\S]*<\/section>\s*\n\s*<!-- ═+ STOPKA/)?.[0] ?? '';
+  const how =
+    webHtml.match(
+      /<section class="how g12" id="jak-to-dziala"[\s\S]*<\/section>\s*\n\s*<!-- ═+ STOPKA/,
+    )?.[0] ?? '';
   expect(how).not.toBe('');
   // przycisk stoi w sekcji przed krokami i demo, więc klawiatura trafia na niego pierwsza
   const btn = how.indexOf('<button type="button" id="demo-motion" class="btn btn-sm demo-motion">');

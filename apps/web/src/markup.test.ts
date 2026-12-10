@@ -59,7 +59,8 @@ function textFields(html: string): { tag: string; at: number }[] {
   const out: { tag: string; at: number }[] = [];
   for (const m of html.matchAll(new RegExp(String.raw`<(textarea|input)\b${TAG}`, 'gi'))) {
     const type = (attrOf(m[0], 'type') ?? 'text').toLowerCase();
-    if (m[1].toLowerCase() === 'textarea' || TEXT_TYPES.has(type)) out.push({ tag: m[0], at: m.index });
+    if (m[1].toLowerCase() === 'textarea' || TEXT_TYPES.has(type))
+      out.push({ tag: m[0], at: m.index });
   }
   return out;
 }
@@ -86,7 +87,8 @@ function fieldProblems(html: string): string[] {
     const form = formAround(html, at);
     if (!form) problems.push(`${label}: nie stoi w <form autocomplete="off">`);
     else {
-      if (attrOf(form, 'autocomplete') !== 'off') problems.push(`${label}: formularz bez autocomplete="off"`);
+      if (attrOf(form, 'autocomplete') !== 'off')
+        problems.push(`${label}: formularz bez autocomplete="off"`);
       for (const a of ['action', 'method', 'target', 'name']) {
         if (attrOf(form, a) !== null) problems.push(`${label}: formularz z atrybutem ${a}`);
       }
@@ -102,13 +104,16 @@ const PAGES = [
   ['landing', noComments(landingHtml)],
 ] as const;
 
-test.each(PAGES)('%s: każde pole tekstowe bez autouzupełniania, sprawdzania pisowni i tłumaczenia', (_name, html) => {
-  expect(html.length).toBeGreaterThan(1000);
-  expect(textFields(html).length).toBeGreaterThan(0);
-  expect(fieldProblems(html)).toEqual([]);
-  // tłumaczenie interfejsu zostaje dostępne
-  expect(html).not.toMatch(/<html[^>]*translate="no"/);
-});
+test.each(PAGES)(
+  '%s: każde pole tekstowe bez autouzupełniania, sprawdzania pisowni i tłumaczenia',
+  (_name, html) => {
+    expect(html.length).toBeGreaterThan(1000);
+    expect(textFields(html).length).toBeGreaterThan(0);
+    expect(fieldProblems(html)).toEqual([]);
+    // tłumaczenie interfejsu zostaje dostępne
+    expect(html).not.toMatch(/<html[^>]*translate="no"/);
+  },
+);
 
 // Strażnik strażnika: usunięcie dowolnego z atrybutów w dowolnym polu musi wywrócić regułę.
 test.each(PAGES)('%s: reguła pól pada po usunięciu atrybutu z dowolnego pola', (_name, html) => {
@@ -118,12 +123,20 @@ test.each(PAGES)('%s: reguła pól pada po usunięciu atrybutu z dowolnego pola'
       const broken = html.replace(tag, tag.replace(attr, ''));
       expect(fieldProblems(broken), `${tag} bez ${attr}`).not.toEqual([]);
     }
-    expect(fieldProblems(html.replace(tag, tag.replace(/^<(\w+)/, '<$1 name="tresc"')))).not.toEqual([]);
+    expect(
+      fieldProblems(html.replace(tag, tag.replace(/^<(\w+)/, '<$1 name="tresc"'))),
+    ).not.toEqual([]);
     // formularz: bez autocomplete="off", z adresem wysyłki albo bez formularza
     const form = formAround(html, at) ?? '';
     expect(form).toContain('autocomplete="off"');
-    expect(fieldProblems(html.replace(form, form.replace('autocomplete="off"', '')))).not.toEqual([]);
-    expect(fieldProblems(html.replace(form, form.replace('<form', '<form action="https://example.com/"')))).not.toEqual([]);
+    expect(fieldProblems(html.replace(form, form.replace('autocomplete="off"', '')))).not.toEqual(
+      [],
+    );
+    expect(
+      fieldProblems(
+        html.replace(form, form.replace('<form', '<form action="https://example.com/"')),
+      ),
+    ).not.toEqual([]);
     expect(fieldProblems(html.replace(form, '<div>'))).not.toEqual([]);
   }
   // nowe pole bez atrybutów i bez formularza też jest wyłapane, z typem i bez
@@ -170,7 +183,9 @@ test('arkusz aplikacji przeczytany z dysku (nie pusty napis z ?raw)', () => {
 test('aplikacja: przy druku widać tylko #print-out i dołączoną adnotację', () => {
   expect(webCss.length).toBeGreaterThan(10_000);
   const print = webCss.match(/@media print \{([\s\S]*?)\n\}/)?.[1] ?? '';
-  expect(print).toMatch(/^\s*body > :not\(#print-out\):not\(#print-annex\) \{ display: none !important; \}/m);
+  expect(print).toMatch(
+    /^\s*body > :not\(#print-out\):not\(#print-annex\) \{ display: none !important; \}/m,
+  );
   expect(print).toMatch(/\.print-out \{[^}]*display: block;[^}]*white-space: pre-wrap;/);
   // adnotacja od nowej strony i tylko wtedy, gdy ją dołączono (pusty kontener nie dokłada strony)
   expect(print).toMatch(
@@ -208,12 +223,20 @@ test('aplikacja: #print-out i #print-annex to dzieci <body> poza .grid, bez tłu
   const at = webHtml.indexOf(tag);
   expect(at).toBeGreaterThan(gridEnd);
   // między końcem .grid a kontenerem tylko odstępy i komentarze, więc to dziecko <body>
-  expect(webHtml.slice(gridEnd, at).replace(/<!--[\s\S]*?-->/g, '').trim()).toBe('');
+  expect(
+    webHtml
+      .slice(gridEnd, at)
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .trim(),
+  ).toBe('');
   expect(tag).toBe('<div id="print-out" class="print-out" lang="pl" translate="no">');
   // adnotacja tuż za wynikiem, też dziecko <body>
   const annexTag = tagOf(webHtml, 'print-annex');
   const annexAt = webHtml.indexOf(annexTag);
-  const between = webHtml.slice(at + tag.length, annexAt).replace(/<!--[\s\S]*?-->/g, '').trim();
+  const between = webHtml
+    .slice(at + tag.length, annexAt)
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .trim();
   expect(between).toBe('</div>');
   expect(webHtml.indexOf('</body>')).toBeGreaterThan(annexAt);
   expect(annexTag).toBe('<div id="print-annex" class="print-annex" lang="pl" translate="no">');
@@ -231,7 +254,10 @@ test('aplikacja: #print-out i #print-annex dostają tekst wyłącznie przez text
     // każde przypisanie, także złożone (+=, ??= …), i każde wywołanie metody na kontenerze
     const assign = '(?:[-+*/%&|^]|\\*\\*|<<|>>>?|&&|\\|\\||\\?\\?)?=(?!=)';
     const writes = [...webMain.matchAll(new RegExp(`\\b${v}\\.(\\w+)\\s*(?:${assign}|\\()`, 'g'))];
-    expect(writes.map((m) => m[1]), id).toEqual(['textContent']);
+    expect(
+      writes.map((m) => m[1]),
+      id,
+    ).toEqual(['textContent']);
     // Uchwyt pada tylko w deklaracji i w tym jednym przypisaniu, więc ani alias
     // (const el = printOut), ani zapis przez nawias (printOut['innerHTML']) nie przejdą bokiem.
     expect(webMain.match(new RegExp(`\\b${v}\\b`, 'g')), id).toHaveLength(2);
@@ -245,7 +271,9 @@ test('aplikacja: #print-out i #print-annex dostają tekst wyłącznie przez text
   // printContent: wynik z finalText (output.ts), dołączona adnotacja, komunikat albo protokół
   // z metadanych (publikacja.ts); pole źródła ani przekreślone oryginały żadną drogą
   const body = webMain.match(/function printContent\(\)[^{]*\{([\s\S]*?)\n\}/)?.[1] ?? '';
-  expect(body).toContain("if (printMode === 'protocol') return { main: printProtocol, annex: '' };");
+  expect(body).toContain(
+    "if (printMode === 'protocol') return { main: printProtocol, annex: '' };",
+  );
   expect(body).toContain("if (!lastRedacted) return { main: PRINT_EMPTY, annex: '' };");
   expect(body).toContain('return { main: resultText(), annex: annexText() };');
   expect(body).not.toMatch(/input|orig|innerHTML/);
@@ -253,11 +281,15 @@ test('aplikacja: #print-out i #print-annex dostają tekst wyłącznie przez text
   expect(webMain).toMatch(
     /const resultText = \(\): string =>\s+finalText\(\{ redacted: lastRedacted, original: lastInput, spans: lastSpans, decisions \}\);/,
   );
-  expect(webMain).toMatch(/function annexText\(\): string \{\n {2}return pubAppend\.checked && lastRedacted \? pubAnn\.value\.trim\(\) : '';\n\}/);
+  expect(webMain).toMatch(
+    /function annexText\(\): string \{\n {2}return pubAppend\.checked && lastRedacted \? pubAnn\.value\.trim\(\) : '';\n\}/,
+  );
   // protokół do druku powstaje tylko z buildProtocol
   expect(webMain.match(/^\s*printProtocol = /gm)).toHaveLength(1);
   expect(webMain).toContain('printProtocol = await protocolNow();');
-  expect(webMain).toMatch(/async function protocolNow\(\): Promise<string> \{[\s\S]*?return buildProtocol\(\{/);
+  expect(webMain).toMatch(
+    /async function protocolNow\(\): Promise<string> \{[\s\S]*?return buildProtocol\(\{/,
+  );
   // żaden inny moduł aplikacji nie sięga po kontenery
   for (const [file, src] of appModules) {
     if (file !== './main.ts') expect(src, file).not.toMatch(/print-out|print-annex/);

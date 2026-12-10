@@ -73,7 +73,8 @@ function includesUtf16(buf: Uint8Array, s: string): boolean {
 // Zwykłe pismo to kilkadziesiąt-kilkaset KB.
 export const MAX_XML_BYTES = 50 * 1024 * 1024;
 
-export const NOT_DOCX = 'Nie udało się odczytać pliku. To nie wygląda na poprawny dokument Word (.docx).';
+export const NOT_DOCX =
+  'Nie udało się odczytać pliku. To nie wygląda na poprawny dokument Word (.docx).';
 const ODD_DOCX =
   'Ten plik .docx ma nietypową budowę i Parawan nie odczyta jego treści. Otwórz go w Wordzie ' +
   'albo LibreOffice, zapisz ponownie jako .docx i wczytaj jeszcze raz.';
@@ -291,7 +292,10 @@ export function wmlText(xml: string, prefixes: readonly string[]): string {
     } else parts.push('\n'); // </w:p>, <w:br/> lub <w:cr/>
   }
   settleEmptyCells(parts, marks);
-  return parts.join('').replace(/\n{3,}/g, '\n\n').trim();
+  return parts
+    .join('')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 /** Wyciągnij czysty tekst z zawartości pliku .docx. Rzuca FileReadError dla nie-docx. */

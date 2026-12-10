@@ -53,7 +53,9 @@ test('ensureStreamIteration dopisuje for await do strumienia bez iteracji', asyn
   expect(Symbol.asyncIterator in Stream.prototype).toBe(false);
   expect(ensureStreamIteration(Stream)).toBe(true);
   // jak wbudowana: niewidoczna w for…in
-  expect(Object.getOwnPropertyDescriptor(Stream.prototype, Symbol.asyncIterator)?.enumerable).toBe(false);
+  expect(Object.getOwnPropertyDescriptor(Stream.prototype, Symbol.asyncIterator)?.enumerable).toBe(
+    false,
+  );
 
   const s = new Stream(['a', 'b', 'c']);
   const got: string[] = [];
@@ -79,9 +81,13 @@ test('ensureStreamIteration nie nadpisuje istniejącej iteracji', () => {
   expect(ensureStreamIteration(Stream)).toBe(false);
   expect((Stream.prototype as unknown as Record<symbol, unknown>)[Symbol.asyncIterator]).toBe(own);
   // wbudowany ReadableStream (Node, nowe przeglądarki) zostaje nietknięty
-  const native = (ReadableStream.prototype as unknown as Record<symbol, unknown>)[Symbol.asyncIterator];
+  const native = (ReadableStream.prototype as unknown as Record<symbol, unknown>)[
+    Symbol.asyncIterator
+  ];
   expect(ensureStreamIteration()).toBe(false);
-  expect((ReadableStream.prototype as unknown as Record<symbol, unknown>)[Symbol.asyncIterator]).toBe(native);
+  expect(
+    (ReadableStream.prototype as unknown as Record<symbol, unknown>)[Symbol.asyncIterator],
+  ).toBe(native);
   // bez ReadableStream w ogóle (bardzo stary silnik) funkcja nic nie robi i nie rzuca
   expect(ensureStreamIteration(undefined)).toBe(false);
 });

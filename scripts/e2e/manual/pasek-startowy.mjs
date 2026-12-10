@@ -19,7 +19,9 @@ const [bin, urlArg, png] = args.filter((a) => !a.startsWith('--'));
 // pusty adres ("") też znaczy domyślny, żeby dało się podać sam zrzut
 const url = urlArg || `${pathToFileURL(path.join(ROOT, 'apps/web/dist/index.html')).href}?demo`;
 if (!bin) {
-  console.error('Użycie: node pasek-startowy.mjs <chrome.exe | msedge | chrome> [url] [zrzut.png] [--ograniczony-ruch]');
+  console.error(
+    'Użycie: node pasek-startowy.mjs <chrome.exe | msedge | chrome> [url] [zrzut.png] [--ograniczony-ruch]',
+  );
   process.exit(1);
 }
 

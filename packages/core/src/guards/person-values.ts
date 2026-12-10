@@ -8,7 +8,9 @@ import { LEGAL_ENTITY_WORDS, ROLE_WORDS, TITLE_WORDS } from './roles.js';
 
 // Kategoria pod kluczem „osoba"/„person" („<osoba>Prawna</osoba>"), nie osoba.
 export const PERSON_CATEGORY_VALUES = new Set<string>(
-  'osoba prawna prawne fizyczna fizyczne kontaktowa kontaktowe upoważniona upoważnione zainteresowana trzecia legal natural physical juridical person'.split(' '),
+  'osoba prawna prawne fizyczna fizyczne kontaktowa kontaktowe upoważniona upoważnione zainteresowana trzecia legal natural physical juridical person'.split(
+    ' ',
+  ),
 );
 // Jeden wyraz pod „osoba"/„person", który jest rolą, kategorią albo odpowiedzią („Klient", „Tak").
 // Uzupełnia ROLE_WORDS, GENERIC_LOGINS i PERSON_CATEGORY_VALUES; każdy inny wyraz pod tym kluczem to osoba.
@@ -39,7 +41,9 @@ export const RE_VALUE_TITLE_OR_INITIAL =
 // w szyku „Przymiotnik Imię" na liście („Mazowiecka Maja") to osoba w szyku „Nazwisko Imię".
 export const NOUN_LIKE_NAMES_IN_TITLES = new Set<string>(['nadzieja', 'róża', 'kalina']);
 // Partykuły nazwisk („Jan van Dijk", „de la Cruz"), ani imię, ani nazwisko.
-export const SURNAME_PARTICLES = new Set<string>('van von de del della der den di da du dos das la le ter ten'.split(' '));
+export const SURNAME_PARTICLES = new Set<string>(
+  'van von de del della der den di da du dos das la le ter ten'.split(' '),
+);
 // Końcówki przymiotnika, imiesłowu, dopełniacza i zdrobnienia („koralowa", „pustyni"), częste w nazwie
 // produktu. Po zwykłym imieniu wersja łagodna bez „-ka/-ko/-na", bo to częste nazwiska („jan sitko").
 const RE_LOWER_NOT_SURNAME_LENIENT = /(?:ąc[aey]|yni|ii|ej|ego|ow[aey])$/;
@@ -55,19 +59,26 @@ export function lowercaseNameLooksLikePerson(words: string[]): boolean {
   const ws = lower.filter((w) => !RE_VALUE_TITLE_OR_INITIAL.test(w));
   if (!ws.length) return false;
   const confirmed = (w: string): boolean => surnameShaped(w) || HOMOGRAPH_SURNAMES.has(w);
-  const plausible = (w: string): boolean => confirmed(w) || POLISH_FIRST_NAMES.has(w) || (w.length >= 3 && !RE_LOWER_NOT_SURNAME.test(w));
+  const plausible = (w: string): boolean =>
+    confirmed(w) || POLISH_FIRST_NAMES.has(w) || (w.length >= 3 && !RE_LOWER_NOT_SURNAME.test(w));
   const [first] = ws;
   const last = ws[ws.length - 1];
   // Jeden wyraz: nazwisko ze słownika albo morfologii, albo imię; sam homograf („kalina", „sowa") to raczej
   // nazwa. Po inicjale albo tytule każdy wyraz o kształcie nazwiska, bo inicjał to kotwica osoby.
   if (ws.length === 1) {
     if (ws.length < lower.length && plausible(first) && !isPersonRoleValue(first)) return true;
-    return surnameShaped(first) || (POLISH_FIRST_NAMES.has(first) && !NOUN_LIKE_FIRST_NAMES.has(first));
+    return (
+      surnameShaped(first) || (POLISH_FIRST_NAMES.has(first) && !NOUN_LIKE_FIRST_NAMES.has(first))
+    );
   }
   const rest = ws.slice(1);
   if (POLISH_FIRST_NAMES.has(first)) {
     if (rest.every((w) => confirmed(w) || POLISH_FIRST_NAMES.has(w))) return true;
-    if (!NOUN_LIKE_FIRST_NAMES.has(first) && rest.every((w) => plausible(w) || (w.length >= 3 && !RE_LOWER_NOT_SURNAME_LENIENT.test(w)))) return true;
+    if (
+      !NOUN_LIKE_FIRST_NAMES.has(first) &&
+      rest.every((w) => plausible(w) || (w.length >= 3 && !RE_LOWER_NOT_SURNAME_LENIENT.test(w)))
+    )
+      return true;
     // Imię-rzeczownik z nazwiskiem spoza słownika („maja gzik"). Nazwa produktu ma drugi człon
     // przymiotnikowy albo w dopełniaczu („pola lawendy"), którego ten warunek nie przepuści.
     if (rest.every((w) => plausible(w) && !/(?:[iyu]|ów)$/.test(w))) return true;
@@ -75,5 +86,9 @@ export function lowercaseNameLooksLikePerson(words: string[]): boolean {
     if (!NOUN_LIKE_FIRST_NAMES.has(first) && /^(?:z|ze|od|do|u)$/.test(rest[0])) return true;
   }
   // szyk odwrócony („nowak anna") tylko z potwierdzonym nazwiskiem, bo „pasta barbara" to produkt
-  return POLISH_FIRST_NAMES.has(last) && !NOUN_LIKE_FIRST_NAMES.has(last) && ws.slice(0, -1).every(confirmed);
+  return (
+    POLISH_FIRST_NAMES.has(last) &&
+    !NOUN_LIKE_FIRST_NAMES.has(last) &&
+    ws.slice(0, -1).every(confirmed)
+  );
 }

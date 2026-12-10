@@ -90,11 +90,9 @@ function documentXml(text: string, appendix: string[]): string {
     .join('');
   // Podział strony w pierwszym akapicie dodatku, a nie w osobnym: pusty akapit z samym podziałem
   // zostawiałby pusty wiersz na górze nowej strony.
-  appendix
-    .flatMap(lines)
-    .forEach((l, i) => {
-      body += paragraph(l, i === 0 ? '<w:r><w:br w:type="page"/></w:r>' : '');
-    });
+  appendix.flatMap(lines).forEach((l, i) => {
+    body += paragraph(l, i === 0 ? '<w:r><w:br w:type="page"/></w:r>' : '');
+  });
   // A4, marginesy 2,5 cm (1417 twipów): bez pgSz Word w części instalacji przyjmuje format Letter.
   const sect =
     '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +

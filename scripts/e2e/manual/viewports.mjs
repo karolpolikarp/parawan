@@ -11,8 +11,10 @@ import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const [file = path.join(ROOT, 'apps/web/dist/index.html'), outDir = path.join(ROOT, '.cache', 'viewports')] =
-  process.argv.slice(2);
+const [
+  file = path.join(ROOT, 'apps/web/dist/index.html'),
+  outDir = path.join(ROOT, '.cache', 'viewports'),
+] = process.argv.slice(2);
 const url = `${pathToFileURL(path.resolve(file)).href}?demo`;
 mkdirSync(outDir, { recursive: true });
 
@@ -20,9 +22,21 @@ mkdirSync(outDir, { recursive: true });
 const cases = [
   { name: '1366x768', w: 1366, h: 650, zoom: 1, note: 'laptop 1366x768, 100%' },
   { name: '1280x720', w: 1280, h: 600, zoom: 1, note: 'monitor 1280x720 albo FHD przy 150%' },
-  { name: '1536x864', w: 1536, h: 745, zoom: 1, note: 'FHD przy skalowaniu 125% (domyślne na laptopach)' },
+  {
+    name: '1536x864',
+    w: 1536,
+    h: 745,
+    zoom: 1,
+    note: 'FHD przy skalowaniu 125% (domyślne na laptopach)',
+  },
   { name: '1920x1080', w: 1920, h: 960, zoom: 1, note: 'FHD 100% (zalecenie EZD RP)' },
-  { name: '1366x768-zoom125', w: 1093, h: 520, zoom: 1.25, note: '1366x768 i powiększenie 125% w przeglądarce' },
+  {
+    name: '1366x768-zoom125',
+    w: 1093,
+    h: 520,
+    zoom: 1.25,
+    note: '1366x768 i powiększenie 125% w przeglądarce',
+  },
 ];
 
 let browser;

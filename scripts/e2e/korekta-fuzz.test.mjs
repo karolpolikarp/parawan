@@ -42,15 +42,20 @@ const STEPS = Number(process.env.PARAWAN_FUZZ_KROKI || 10);
 const ALL = process.env.PARAWAN_FUZZ_WSZYSTKIE === '1';
 const MINIMIZE = Number(process.env.PARAWAN_FUZZ_MIN ?? 1);
 const REPORT = process.env.PARAWAN_FUZZ_RAPORT || '';
-const REPLAY = process.env.PARAWAN_FUZZ_KROKI_JSON ? JSON.parse(process.env.PARAWAN_FUZZ_KROKI_JSON) : null;
-const BROWSERS = (process.env.PARAWAN_FUZZ_PRZEGLADARKI || 'chromium,firefox').split(',').map((s) => s.trim());
+const REPLAY = process.env.PARAWAN_FUZZ_KROKI_JSON
+  ? JSON.parse(process.env.PARAWAN_FUZZ_KROKI_JSON)
+  : null;
+const BROWSERS = (process.env.PARAWAN_FUZZ_PRZEGLADARKI || 'chromium,firefox')
+  .split(',')
+  .map((s) => s.trim());
 const ENGINES = { chromium, firefox };
 
 /* ── Rdzeń i zakresy z tych samych źródeł, z których buduje się aplikacja ── */
 
 const bundle = await esbuild.build({
   stdin: {
-    contents: "export { alignSpans } from './apps/web/src/spans.ts'; export { redactPII } from './packages/core/src/index.ts';",
+    contents:
+      "export { alignSpans } from './apps/web/src/spans.ts'; export { redactPII } from './packages/core/src/index.ts';",
     resolveDir: ROOT,
     loader: 'ts',
   },
@@ -78,7 +83,12 @@ const DOCS = [
 ];
 const DOC_NAMES = ['A1', 'A2', 'B', 'C', 'C2'];
 /** Pola karty pisma (A08), w których fuzzer pisze i naciska Ctrl+Z. */
-const CARD = { znak: '#pub-znak', organ: '#pub-organ', zatw: '#pub-zatw', adnotacja: '#pub-adnotacja' };
+const CARD = {
+  znak: '#pub-znak',
+  organ: '#pub-organ',
+  zatw: '#pub-zatw',
+  adnotacja: '#pub-adnotacja',
+};
 const TYPED = [' uwaga ', ' por. ', ' i ', ' zob. akta '];
 
 /*
@@ -87,16 +97,57 @@ const TYPED = [' uwaga ', ' por. ', ' i ', ' zob. akta '];
  */
 const REGRESSIONS = [
   // „Zostaw jawne”, dopisek, „Zasłoń ponownie”, Ctrl+Z w polu: stary wpis tekstu wskrzeszał decyzję
-  [{ a: 'wklej', doc: 0 }, { a: 'znacznik', at: 0.4, co: 'tu' }, { a: 'pisz', at: 0.05, s: ' uwaga ' }, { a: 'znacznik', at: 0.4, co: 'ponownie' }, { a: 'cofnijPole' }],
-  [{ a: 'wklej', doc: 0 }, { a: 'znacznik', at: 0.4, co: 'tu' }, { a: 'pisz', at: 0.05, s: ' uwaga ' }, { a: 'usunPoprawki' }, { a: 'cofnijPoleN', n: 2 }, { a: 'ponowPole' }],
-  [{ a: 'wklej', doc: 0 }, { a: 'znacznik', at: 0.4, co: 'tu' }, { a: 'pisz', at: 0.05, s: ' uwaga ' }, { a: 'cofnijWynik' }, { a: 'cofnijPole' }],
+  [
+    { a: 'wklej', doc: 0 },
+    { a: 'znacznik', at: 0.4, co: 'tu' },
+    { a: 'pisz', at: 0.05, s: ' uwaga ' },
+    { a: 'znacznik', at: 0.4, co: 'ponownie' },
+    { a: 'cofnijPole' },
+  ],
+  [
+    { a: 'wklej', doc: 0 },
+    { a: 'znacznik', at: 0.4, co: 'tu' },
+    { a: 'pisz', at: 0.05, s: ' uwaga ' },
+    { a: 'usunPoprawki' },
+    { a: 'cofnijPoleN', n: 2 },
+    { a: 'ponowPole' },
+  ],
+  [
+    { a: 'wklej', doc: 0 },
+    { a: 'znacznik', at: 0.4, co: 'tu' },
+    { a: 'pisz', at: 0.05, s: ' uwaga ' },
+    { a: 'cofnijWynik' },
+    { a: 'cofnijPole' },
+  ],
   // Ctrl+Z w polu karty pisma sięgał w Chromium do pola źródła i wracał do pisma A z jego decyzją
-  [{ a: 'wklej', doc: 0 }, { a: 'znacznik', at: 0.4, co: 'tu' }, { a: 'wklej', doc: 3 }, { a: 'karta' }, { a: 'cofnijKarta', n: 3 }],
+  [
+    { a: 'wklej', doc: 0 },
+    { a: 'znacznik', at: 0.4, co: 'tu' },
+    { a: 'wklej', doc: 3 },
+    { a: 'karta' },
+    { a: 'cofnijKarta', n: 3 },
+  ],
   // znak sprawy cofnięty przez Ctrl+Z w polu źródła wraca przez Ctrl+Shift+Z przy tym samym piśmie
-  [{ a: 'wklej', doc: 3 }, { a: 'karta' }, { a: 'cofnijPoleN', n: 2 }, { a: 'ponowPole' }, { a: 'ponowPoleS' }],
+  [
+    { a: 'wklej', doc: 3 },
+    { a: 'karta' },
+    { a: 'cofnijPoleN', n: 2 },
+    { a: 'ponowPole' },
+    { a: 'ponowPoleS' },
+  ],
   // „Zostaw jawne” po usunięciu znaku, potem Ctrl+Z w polu: odsłonięcie zostawało w tekście sprzed edycji
-  [{ a: 'wklej', doc: 4 }, { a: 'usun', at: 0.69, n: 1 }, { a: 'znacznik', at: 0.58, co: 'tu' }, { a: 'cofnijPole' }],
-  [{ a: 'wklej', doc: 1 }, { a: 'pisz', at: 0.51, s: ' i ' }, { a: 'znacznik', at: 0.64, co: 'tu' }, { a: 'cofnijPole' }],
+  [
+    { a: 'wklej', doc: 4 },
+    { a: 'usun', at: 0.69, n: 1 },
+    { a: 'znacznik', at: 0.58, co: 'tu' },
+    { a: 'cofnijPole' },
+  ],
+  [
+    { a: 'wklej', doc: 1 },
+    { a: 'pisz', at: 0.51, s: ' i ' },
+    { a: 'znacznik', at: 0.64, co: 'tu' },
+    { a: 'cofnijPole' },
+  ],
   // „Zostaw jawne wszędzie” po Ctrl+Z, potem Ctrl+Y do tekstu, w którym decyzji nie podjęto
   [
     { a: 'wklej', doc: 4 },
@@ -118,7 +169,11 @@ const REGRESSIONS = [
     { a: 'ponowPole' },
   ],
   // wklejony wnioskodawca odsłaniał się przez „Zostaw jawne wszędzie” dla inspektora o tym samym nazwisku
-  [{ a: 'wklej', doc: 2 }, { a: 'znacznik', at: 0.1, co: 'wszedzie' }, { a: 'fragment', doc: 4, line: 0.5, at: 0.5 }],
+  [
+    { a: 'wklej', doc: 2 },
+    { a: 'znacznik', at: 0.1, co: 'wszedzie' },
+    { a: 'fragment', doc: 4, line: 0.5, at: 0.5 },
+  ],
   // „Zasłoń wszędzie”, potem litery doklejone do zasłoniętego tekstu (runda 1)
   [
     { a: 'wklej', doc: 1 },
@@ -126,28 +181,93 @@ const REGRESSIONS = [
     { a: 'zaslon', z: 'src', wszedzie: true, at: 0.32 },
     { a: 'piszW', at: 0.4, s: 'ski' },
   ],
-  [{ a: 'wklej', doc: 1 }, { a: 'zaslon', z: 'out', wszedzie: true, at: 0.32 }, { a: 'piszW', at: 0.3419, s: 'a' }],
+  [
+    { a: 'wklej', doc: 1 },
+    { a: 'zaslon', z: 'out', wszedzie: true, at: 0.32 },
+    { a: 'piszW', at: 0.3419, s: 'a' },
+  ],
   // Ctrl+Y w polu źródła po wyzerowaniu karty dopisywał znak sprawy drugi raz (runda 3)
-  [{ a: 'wklej', doc: 2 }, { a: 'karta' }, { a: 'karta' }, { a: 'wklej', doc: 0 }, { a: 'cofnijPoleN', n: 3 }, { a: 'ponowPole' }],
+  [
+    { a: 'wklej', doc: 2 },
+    { a: 'karta' },
+    { a: 'karta' },
+    { a: 'wklej', doc: 0 },
+    { a: 'cofnijPoleN', n: 3 },
+    { a: 'ponowPole' },
+  ],
   // zasłonięcie przez znacznik automatu, potem Ctrl+X, zamiana albo całe pismo w środku (runda 3)
-  [{ a: 'wklej', doc: 4 }, { a: 'zaslonZnacznik', at: 0.35, k: 9, wszedzie: false }, { a: 'wytnij', at: 0.3, n: 26 }],
-  [{ a: 'wklej', doc: 2 }, { a: 'zaslonZnacznik', at: 0.61, k: 8, wszedzie: false }, { a: 'zamien', at: 0.56, n: 11, doc: 0, from: 0.5 }],
-  [{ a: 'wklej', doc: 1 }, { a: 'zaslonZnacznik', at: 0.16, k: 6, wszedzie: true }, { a: 'wklejDoc', at: 0.36, doc: 4 }],
+  [
+    { a: 'wklej', doc: 4 },
+    { a: 'zaslonZnacznik', at: 0.35, k: 9, wszedzie: false },
+    { a: 'wytnij', at: 0.3, n: 26 },
+  ],
+  [
+    { a: 'wklej', doc: 2 },
+    { a: 'zaslonZnacznik', at: 0.61, k: 8, wszedzie: false },
+    { a: 'zamien', at: 0.56, n: 11, doc: 0, from: 0.5 },
+  ],
+  [
+    { a: 'wklej', doc: 1 },
+    { a: 'zaslonZnacznik', at: 0.16, k: 6, wszedzie: true },
+    { a: 'wklejDoc', at: 0.36, doc: 4 },
+  ],
   // Enter w środku zasłonięcia „wszędzie” i „tutaj” (runda 3)
-  [{ a: 'wklej', doc: 0 }, { a: 'zaslonZnacznik', at: 0.16, k: 6, wszedzie: true }, { a: 'enter', at: 0.09 }],
-  [{ a: 'wklej', doc: 3 }, { a: 'zaslon', z: 'src', wszedzie: false, at: 0.3 }, { a: 'enter', at: 0.5 }],
+  [
+    { a: 'wklej', doc: 0 },
+    { a: 'zaslonZnacznik', at: 0.16, k: 6, wszedzie: true },
+    { a: 'enter', at: 0.09 },
+  ],
+  [
+    { a: 'wklej', doc: 3 },
+    { a: 'zaslon', z: 'src', wszedzie: false, at: 0.3 },
+    { a: 'enter', at: 0.5 },
+  ],
   // dwuklik i inna forma wyrazu zasłoniętego „wszędzie”, przeniesienie wiersza (runda 3)
-  [{ a: 'wklej', doc: 3 }, { a: 'zaslon', z: 'out', wszedzie: true, at: 0.2 }, { a: 'dwuklik', at: 0.2, s: 'zie' }],
-  [{ a: 'wklej', doc: 0 }, { a: 'zaslon', z: 'out', wszedzie: true, at: 0.9 }, { a: 'wytnijWklej', at: 0.99 }],
+  [
+    { a: 'wklej', doc: 3 },
+    { a: 'zaslon', z: 'out', wszedzie: true, at: 0.2 },
+    { a: 'dwuklik', at: 0.2, s: 'zie' },
+  ],
+  [
+    { a: 'wklej', doc: 0 },
+    { a: 'zaslon', z: 'out', wszedzie: true, at: 0.9 },
+    { a: 'wytnijWklej', at: 0.99 },
+  ],
   // edycja w środku zasłonięcia i Ctrl+Z na pasku poprawki
-  [{ a: 'wklej', doc: 0 }, { a: 'zaslon', z: 'src', wszedzie: true, at: 0.05 }, { a: 'srodek', at: 0.1, pos: 0.5, s: 'x', zamien: true }, { a: 'cofnijPole' }],
-  [{ a: 'wklej', doc: 2 }, { a: 'znacznik', at: 0.5, co: 'tu' }, { a: 'paskiemZ', at: 0.5 }, { a: 'cofnijPole' }],
+  [
+    { a: 'wklej', doc: 0 },
+    { a: 'zaslon', z: 'src', wszedzie: true, at: 0.05 },
+    { a: 'srodek', at: 0.1, pos: 0.5, s: 'x', zamien: true },
+    { a: 'cofnijPole' },
+  ],
+  [
+    { a: 'wklej', doc: 2 },
+    { a: 'znacznik', at: 0.5, co: 'tu' },
+    { a: 'paskiemZ', at: 0.5 },
+    { a: 'cofnijPole' },
+  ],
   // „Zostaw jawne” i dopisek, potem Ctrl+Z w polu wraca do tekstu z decyzją (runda 1)
-  [{ a: 'wklej', doc: 2 }, { a: 'znacznik', at: 0.2, co: 'tu' }, { a: 'pisz', at: 0.9, s: ' uwaga ' }, { a: 'cofnijPole' }],
+  [
+    { a: 'wklej', doc: 2 },
+    { a: 'znacznik', at: 0.2, co: 'tu' },
+    { a: 'pisz', at: 0.9, s: ' uwaga ' },
+    { a: 'cofnijPole' },
+  ],
   // Ctrl+Z w polach karty działa tylko na nich
-  [{ a: 'wklej', doc: 0 }, { a: 'karta' }, { a: 'wklej', doc: 3 }, { a: 'karta' }, { a: 'cofnijKarta', n: 3, pole: 'organ' }, { a: 'cofnijKarta', n: 3, pole: 'znak' }],
+  [
+    { a: 'wklej', doc: 0 },
+    { a: 'karta' },
+    { a: 'wklej', doc: 3 },
+    { a: 'karta' },
+    { a: 'cofnijKarta', n: 3, pole: 'organ' },
+    { a: 'cofnijKarta', n: 3, pole: 'znak' },
+  ],
   // Ctrl+Z w pustym polu karty cofał w Chromium wpis z innego pola karty (runda 2)
-  [{ a: 'wklej', doc: 0 }, { a: 'kartaPole', pole: 'zatw', v: 'Jan Zając' }, { a: 'cofnijKarta', n: 2, pole: 'organ' }],
+  [
+    { a: 'wklej', doc: 0 },
+    { a: 'kartaPole', pole: 'zatw', v: 'Jan Zając' },
+    { a: 'cofnijKarta', n: 2, pole: 'organ' },
+  ],
 ];
 
 /* ── Generator z ziarnem ── */
@@ -225,7 +345,11 @@ function generate(seed, len = STEPS) {
       case 'cofnijKarta':
         return { a, n: 1 + pick(3), pole: ['znak', 'organ', 'zatw', 'adnotacja'][pick(4)] };
       case 'kartaPole':
-        return { a, pole: ['organ', 'zatw'][pick(2)], v: ['Jan Zając', 'Wójt Gminy Brzozowa Wola'][pick(2)] };
+        return {
+          a,
+          pole: ['organ', 'zatw'][pick(2)],
+          v: ['Jan Zając', 'Wójt Gminy Brzozowa Wola'][pick(2)],
+        };
       case 'srodek':
         return { a, at: r(), pos: r(), s: ['x', 'a', ' ', '-'][pick(4)], zamien: r() < 0.5 };
       case 'enter':
@@ -360,7 +484,8 @@ function diff(a, b) {
 function literal(src, needle) {
   const out = [];
   if (!needle) return out;
-  for (let i = src.indexOf(needle); i !== -1; i = src.indexOf(needle, i + 1)) out.push([i, i + needle.length]);
+  for (let i = src.indexOf(needle); i !== -1; i = src.indexOf(needle, i + 1))
+    out.push([i, i + needle.length]);
   return out;
 }
 
@@ -407,7 +532,8 @@ class Model {
     const masked = runs(src, (i) => !cov0[i] && cov1[i]);
     if ((kind === 'keep' || kind === 'unmask') && step.a === 'znacznik' && step._range) {
       const [ra, rb] = step._range;
-      const word = (t) => (t.toLowerCase().match(/[\p{L}\d]{3,}/gu) ?? []).map((w) => w.slice(0, 4));
+      const word = (t) =>
+        (t.toLowerCase().match(/[\p{L}\d]{3,}/gu) ?? []).map((w) => w.slice(0, 4));
       const own = new Set(word(src.slice(ra, rb)));
       for (let [x, y] of revealed) {
         while (x < y && /\s/.test(src[x])) x++;
@@ -415,21 +541,33 @@ class Model {
         const t = src.slice(x, y);
         // sama interpunkcja na styku znaczników jest w tekście wyniku niejednoznaczna (patrz check)
         if (!/[\p{L}\p{N}]/u.test(t)) continue;
-        const outside = src.slice(x, Math.max(x, Math.min(y, ra))) + src.slice(Math.min(y, Math.max(x, rb)), y);
-        if (step.co === 'tu' && /[\p{L}\p{N}]/u.test(outside)) this.extra.push(`„${step._co}” odsłonił „${t}” [${x},${y}) poza klikniętym znacznikiem [${ra},${rb}) „${src.slice(ra, rb)}”`);
-        if (step.co === 'wszedzie' && !word(t).some((w) => own.has(w))) this.extra.push(`„${step._co}” odsłonił „${t}”, niepodobne do klikniętego „${src.slice(ra, rb)}”`);
+        const outside =
+          src.slice(x, Math.max(x, Math.min(y, ra))) + src.slice(Math.min(y, Math.max(x, rb)), y);
+        if (step.co === 'tu' && /[\p{L}\p{N}]/u.test(outside))
+          this.extra.push(
+            `„${step._co}” odsłonił „${t}” [${x},${y}) poza klikniętym znacznikiem [${ra},${rb}) „${src.slice(ra, rb)}”`,
+          );
+        if (step.co === 'wszedzie' && !word(t).some((w) => own.has(w)))
+          this.extra.push(
+            `„${step._co}” odsłonił „${t}”, niepodobne do klikniętego „${src.slice(ra, rb)}”`,
+          );
       }
     }
     // Zasłonięcie miejsca z decyzją „Zostaw jawne” (Zasłoń ponownie, Usuń wszystkie, Ctrl+Z w wyniku,
     // Zasłoń zaznaczenie) zawiesza tę decyzję. Wraca tylko przez cofnięcie (Ctrl+Z, Cofnij zasłonięcie).
-    if (masked.length) for (const k of this.keeps) if (k.on && k.ranges.some(([x, y]) => overlap(masked, x, y))) k.on = false;
+    if (masked.length)
+      for (const k of this.keeps)
+        if (k.on && k.ranges.some(([x, y]) => overlap(masked, x, y))) k.on = false;
     if (kind === 'unmask' && revealed.length) {
-      for (const k of this.keeps) if (!k.on && k.ranges.some(([x, y]) => overlap(revealed, x, y))) k.on = true;
+      for (const k of this.keeps)
+        if (!k.on && k.ranges.some(([x, y]) => overlap(revealed, x, y))) k.on = true;
     }
-    if (kind === 'keep') for (const r of revealed) this.keeps.push({ ranges: [r], on: true, what: describe(step) });
+    if (kind === 'keep')
+      for (const r of revealed) this.keeps.push({ ranges: [r], on: true, what: describe(step) });
     // „Cofnij zasłonięcie” klikiem w znacznik: to miejsce reguły „wszędzie” może być jawne w tym tekście.
     if (kind === 'unmask' && step.a === 'znacznik') this.opened.push(...revealed);
-    if (kind === 'mask' && masked.length && !step._rule) this.masks.push({ ranges: masked, what: describe(step) });
+    if (kind === 'mask' && masked.length && !step._rule)
+      this.masks.push({ ranges: masked, what: describe(step) });
     if (step._rule) this.rules.push({ text: step._rule, what: describe(step) });
     if (kind === 'keep' || kind === 'unmask') {
       for (const m of this.masks) m.ranges = m.ranges.filter(([x, y]) => !overlap(revealed, x, y));
@@ -471,13 +609,21 @@ class Model {
     const errs = [];
     for (const s of auto) {
       if (runs(src, (i) => i >= s.start && i < s.end && !cov[i] && !free(i)).length) {
-        errs.push(`${name}: jawne „${src.slice(s.start, s.end)}” [${s.tokens.join(', ')}] bez decyzji „Zostaw jawne” podjętej na tym tekście`);
+        errs.push(
+          `${name}: jawne „${src.slice(s.start, s.end)}” [${s.tokens.join(', ')}] bez decyzji „Zostaw jawne” podjętej na tym tekście`,
+        );
       }
     }
     for (const m of this.masks) {
       for (const [x, y] of m.ranges) {
-        if (runs(src, (i) => i >= x && i < y && !cov[i]).some(([p, q]) => /[\p{L}\p{N}]/u.test(src.slice(p, q)))) {
-          errs.push(`${name}: ręcznie zasłonięte „${src.slice(x, y)}” (${m.what}) jawne bez decyzji`);
+        if (
+          runs(src, (i) => i >= x && i < y && !cov[i]).some(([p, q]) =>
+            /[\p{L}\p{N}]/u.test(src.slice(p, q)),
+          )
+        ) {
+          errs.push(
+            `${name}: ręcznie zasłonięte „${src.slice(x, y)}” (${m.what}) jawne bez decyzji`,
+          );
         }
       }
     }
@@ -485,10 +631,17 @@ class Model {
       for (const [x, y] of literal(src, r.text)) {
         // Sama interpunkcja na styku znaczników („[IMIĘ I NAZWISKO] [ADRES],”) jest w tekście wyniku
         // niejednoznaczna: dopasowanie może przypisać przecinek dowolnej stronie. Liczą się litery i cyfry.
-        const open = runs(src, (i) => i >= x && i < y && !cov[i] && !free(i) && !this.opened.some(([p, q]) => p <= i && i < q)).filter(
-          ([p, q]) => /[\p{L}\p{N}]/u.test(src.slice(p, q)),
-        );
-        if (open.length) errs.push(`${name}: jawne wystąpienie „${r.text}” reguły „wszędzie” (${r.what})`);
+        const open = runs(
+          src,
+          (i) =>
+            i >= x &&
+            i < y &&
+            !cov[i] &&
+            !free(i) &&
+            !this.opened.some(([p, q]) => p <= i && i < q),
+        ).filter(([p, q]) => /[\p{L}\p{N}]/u.test(src.slice(p, q)));
+        if (open.length)
+          errs.push(`${name}: jawne wystąpienie „${r.text}” reguły „wszędzie” (${r.what})`);
       }
     }
     return errs;
@@ -501,7 +654,9 @@ function otherDoc(before, after) {
   if (!before.trim() || !after.trim()) return true;
   const d = diff(before, after);
   const s = before.length - d.endA;
-  return (before.length - d.p - s) * 2 > before.length || (after.length - d.p - s) * 2 > after.length;
+  return (
+    (before.length - d.p - s) * 2 > before.length || (after.length - d.p - s) * 2 > after.length
+  );
 }
 
 /* ── Przebieg jednego ciągu w przeglądarce ── */
@@ -546,7 +701,9 @@ const wsPositions = (src) => [...src.matchAll(/ /g)].map((m) => m.index);
 /** Zakresy źródła pod znacznikami wyniku [start, end), w kolejności dokumentu. */
 const markRanges = (page, len) =>
   page.evaluate((len) => {
-    const items = [...document.querySelectorAll('#output [data-o], #output mark.pii, #output mark.pii-kept')];
+    const items = [
+      ...document.querySelectorAll('#output [data-o], #output mark.pii, #output mark.pii-kept'),
+    ];
     const out = [];
     for (let k = 0; k < items.length; k++) {
       const el = items[k];
@@ -555,7 +712,10 @@ const markRanges = (page, len) =>
       const inner = [...el.querySelectorAll('[data-o]')];
       if (inner.length) {
         const last = inner[inner.length - 1];
-        out.push([Number(inner[0].dataset.o), Number(last.dataset.o) + (last.textContent ?? '').length]);
+        out.push([
+          Number(inner[0].dataset.o),
+          Number(last.dataset.o) + (last.textContent ?? '').length,
+        ]);
         continue;
       }
       let a = 0;
@@ -588,7 +748,8 @@ const selectOut = (page, a, b) =>
           const o = Number(el.dataset.o);
           const t = el.firstChild;
           if (!t || t.nodeType !== Node.TEXT_NODE) continue;
-          if (end ? o < pos && pos <= o + t.data.length : o <= pos && pos < o + t.data.length) return [t, pos - o];
+          if (end ? o < pos && pos <= o + t.data.length : o <= pos && pos < o + t.data.length)
+            return [t, pos - o];
         }
         return null;
       };
@@ -616,7 +777,13 @@ async function applyForm(page, step, src, start, end) {
   if (await all.isEnabled()) await all.setChecked(step.wszedzie);
   if (rule) {
     const shown = ((await page.locator('#fix-form-val').textContent()) ?? '').trim();
-    const re = new RegExp(shown.split(' ').map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^\\S\\n]+'), 'g');
+    const re = new RegExp(
+      shown
+        .split(' ')
+        .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('[^\\S\\n]+'),
+      'g',
+    );
     let best = null;
     for (const m of src.matchAll(re)) {
       const a = m.index;
@@ -737,7 +904,10 @@ async function perform(page, step, browserName) {
       if (!src) return null;
       const at = Math.floor(step.at * src.length);
       await ta.focus();
-      await ta.evaluate((el, [a, b]) => el.setSelectionRange(a, b), [at, Math.min(src.length, at + step.n)]);
+      await ta.evaluate(
+        (el, [a, b]) => el.setSelectionRange(a, b),
+        [at, Math.min(src.length, at + step.n)],
+      );
       await page.keyboard.press('ControlOrMeta+x');
       return 'source';
     }
@@ -747,7 +917,10 @@ async function perform(page, step, browserName) {
       if (!lines.length) return null;
       const l = lines[Math.floor(step.at * lines.length)];
       await ta.focus();
-      await ta.evaluate((el, [a, b]) => el.setSelectionRange(a, b), [l.index, l.index + l[0].length]);
+      await ta.evaluate(
+        (el, [a, b]) => el.setSelectionRange(a, b),
+        [l.index, l.index + l[0].length],
+      );
       await page.keyboard.press('ControlOrMeta+x');
       await page.waitForTimeout(80);
       const cut = await ta.inputValue();
@@ -787,7 +960,11 @@ async function perform(page, step, browserName) {
       }
       const after = await Promise.all(others.map(([, s]) => page.locator(s).inputValue()));
       step._err = others.flatMap(([p], k) =>
-        after[k] === before[k] ? [] : [`karta: Ctrl+Z w polu „${step.pole ?? 'znak'}” zmienił pole „${p}” z „${before[k]}” na „${after[k]}”`],
+        after[k] === before[k]
+          ? []
+          : [
+              `karta: Ctrl+Z w polu „${step.pole ?? 'znak'}” zmienił pole „${p}” z „${before[k]}” na „${after[k]}”`,
+            ],
       );
       return 'karta-cofnij';
     }
@@ -827,7 +1004,9 @@ async function perform(page, step, browserName) {
       return 'source';
     case 'ponowPole':
       await ta.focus();
-      await page.keyboard.press(browserName === 'firefox' ? 'ControlOrMeta+Shift+z' : 'ControlOrMeta+y');
+      await page.keyboard.press(
+        browserName === 'firefox' ? 'ControlOrMeta+Shift+z' : 'ControlOrMeta+y',
+      );
       return 'source';
     case 'wyczysc':
       await page.locator('#clear').click();
@@ -925,10 +1104,21 @@ async function channels(page) {
   ch.push(['druk', (await page.locator('#print-out').textContent()) ?? '']);
   // Przycisk bywa wyłączony (ręcznych zasłonięć nie da się nałożyć): ten kanał wtedy odpada.
   const before = await page.evaluate(() => window.__fuzzSchowek.length);
-  if (await page.locator('#copy').click({ timeout: 2000 }).then(() => true, () => false)) {
+  if (
+    await page
+      .locator('#copy')
+      .click({ timeout: 2000 })
+      .then(
+        () => true,
+        () => false,
+      )
+  ) {
     const copied = await page
       .waitForFunction((n) => window.__fuzzSchowek.length > n, before, { timeout: 2000 })
-      .then(() => page.evaluate(() => window.__fuzzSchowek.at(-1) ?? ''), () => null);
+      .then(
+        () => page.evaluate(() => window.__fuzzSchowek.at(-1) ?? ''),
+        () => null,
+      );
     if (copied !== null) ch.push(['schowek', copied]);
   }
   const file = await Promise.all([
@@ -939,7 +1129,9 @@ async function channels(page) {
     () => null,
   );
   if (file) {
-    const txt = readFileSync(await file.path(), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+    const txt = readFileSync(await file.path(), 'utf8')
+      .replace(/^\uFEFF/, '')
+      .replace(/\r\n/g, '\n');
     ch.push(['.txt', txt]);
   }
   return ch;
@@ -956,7 +1148,8 @@ const listedRules = (page) =>
     if (!input.value.trim() || document.querySelector('#output .placeholder')) return null;
     if (!foot || foot.hidden) return [];
     const show = document.getElementById('fix-show');
-    if (show && !show.closest('[hidden]') && show.getAttribute('aria-expanded') !== 'true') show.click();
+    if (show && !show.closest('[hidden]') && show.getAttribute('aria-expanded') !== 'true')
+      show.click();
     const out = [];
     for (const s of document.querySelectorAll('#fix-list li > span:first-child')) {
       const t = s.textContent ?? '';
@@ -969,7 +1162,17 @@ const listedRules = (page) =>
   });
 
 const RESETS = new Set(['wyczysc', 'cofnijPasek']);
-const OUTSIDE = new Set(['cofnijWynik', 'ponowWynik', 'ponowWynikS', 'paskiemZ', 'cofnijOstatnia', 'usunPoprawki', 'karta', 'kartaPole', 'cofnijKarta']);
+const OUTSIDE = new Set([
+  'cofnijWynik',
+  'ponowWynik',
+  'ponowWynikS',
+  'paskiemZ',
+  'cofnijOstatnia',
+  'usunPoprawki',
+  'karta',
+  'kartaPole',
+  'cofnijKarta',
+]);
 const FIELD_HISTORY = new Set(['cofnijPole', 'ponowPole', 'cofnijPoleN', 'ponowPoleS']);
 
 /**
@@ -983,8 +1186,14 @@ async function runSequence(browser, browserName, steps, { clean = false } = {}) 
         // Schowek przechwycony w stronie: ten sam tekst co navigator.clipboard.writeText w aplikacji.
         const log = [];
         Object.defineProperty(window, '__fuzzSchowek', { value: log });
-        const cb = { writeText: async (t) => void log.push(String(t)), readText: async () => log.at(-1) ?? '' };
-        Object.defineProperty(Navigator.prototype, 'clipboard', { get: () => cb, configurable: true });
+        const cb = {
+          writeText: async (t) => void log.push(String(t)),
+          readText: async () => log.at(-1) ?? '',
+        };
+        Object.defineProperty(Navigator.prototype, 'clipboard', {
+          get: () => cb,
+          configurable: true,
+        });
       }),
   });
   const { page } = app;
@@ -1003,7 +1212,12 @@ async function runSequence(browser, browserName, steps, { clean = false } = {}) 
       } catch (e) {
         // Krok, którego przeglądarka nie dała wykonać, też jest błędem do obejrzenia.
         log.push(`${i + 1}. ${describe(step)}`);
-        return { at: i, errors: [`wyjątek w kroku: ${String(e?.message ?? e).split('\n')[0]}`], log, src };
+        return {
+          at: i,
+          errors: [`wyjątek w kroku: ${String(e?.message ?? e).split('\n')[0]}`],
+          log,
+          src,
+        };
       }
       await settle(page, kind === 'source' ? SETTLE_MS : 120);
       let next = await page.locator('#input').inputValue();
@@ -1039,13 +1253,16 @@ async function runSequence(browser, browserName, steps, { clean = false } = {}) 
       if (listed) {
         const lost = model.syncRules(listed);
         if (lost.length && (changed || FIELD_HISTORY.has(step.a)) && !resetStep) {
-          errors.push(`zasłonięcie „wszędzie” „${lost[0].text}” zniknęło z listy po zmianie tekstu`);
+          errors.push(
+            `zasłonięcie „wszędzie” „${lost[0].text}” zniknęło z listy po zmianie tekstu`,
+          );
         }
       }
       // M1: zmiana tekstu, która zdjęła ręczne decyzje, daje notkę przy liście poprawek.
       if (changed && pinned && next.trim() && !resetStep) {
         const note = (await page.locator('#fix-note').textContent()) ?? '';
-        if (!note.includes('trzeba zrobić od nowa')) errors.push('zmiana tekstu zdjęła ręczne poprawki bez notki przy liście poprawek');
+        if (!note.includes('trzeba zrobić od nowa'))
+          errors.push('zmiana tekstu zdjęła ręczne poprawki bez notki przy liście poprawek');
       }
       src = next;
       if (cov1) cov = cov1;
@@ -1061,7 +1278,8 @@ async function runSequence(browser, browserName, steps, { clean = false } = {}) 
       // w polu źródła, które w Chromium trafiają na wpis karty.
       {
         const now = await page.locator('#pub-znak').inputValue();
-        const reset = resetStep || seq.some((t, k) => k > 0 && t !== seq[k - 1] && otherDoc(seq[k - 1], t));
+        const reset =
+          resetStep || seq.some((t, k) => k > 0 && t !== seq[k - 1] && otherDoc(seq[k - 1], t));
         const allowed =
           kind === 'karta' || kind === 'karta-cofnij'
             ? [now]
@@ -1119,7 +1337,9 @@ function writeReport() {
   if (!REPORT) return;
   const lines = [
     `Fuzzer korekty: ziarno ${report.seed}, ciągów ${report.sequences}, z błędem ${report.failed}, kroków w ciągu ${STEPS}`,
-    ...Object.entries(report.byBrowser).map(([b, s]) => `  ${b}: ${s.failed} z ${s.sequences}; rodzaje: ${JSON.stringify(s.kinds)}`),
+    ...Object.entries(report.byBrowser).map(
+      ([b, s]) => `  ${b}: ${s.failed} z ${s.sequences}; rodzaje: ${JSON.stringify(s.kinds)}`,
+    ),
     '',
     ...report.minimal.flatMap((m, k) => [
       `Minimalny ciąg ${k + 1} (${m.browser}, ziarno ciągu ${m.seed}, ${m.steps.length} kroków):`,
@@ -1134,12 +1354,23 @@ function writeReport() {
 }
 
 const errKind = (e) =>
-  e.replace(/^[^:]+: /, '').replace(/„[^”]*”/g, '„…”').replace(/\[[^\]]*\]/g, '[…]').replace(/\(.*\)/, '(…)');
+  e
+    .replace(/^[^:]+: /, '')
+    .replace(/„[^”]*”/g, '„…”')
+    .replace(/\[[^\]]*\]/g, '[…]')
+    .replace(/\(.*\)/, '(…)');
 
 BROWSERS.forEach((name, bi) => {
   const engine = ENGINES[name];
-  const missing = !engine ? `nieznana przeglądarka ${name}` : !existsSync(engine.executablePath()) ? `brak ${name} z Playwright` : false;
-  test(`fuzzer ręcznej korekty i karty pisma (${name}, ziarno ${SEED})`, { skip: missing, timeout: Number.POSITIVE_INFINITY }, async () => {
+  const missing = !engine
+    ? `nieznana przeglądarka ${name}`
+    : !existsSync(engine.executablePath())
+      ? `brak ${name} z Playwright`
+      : false;
+  test(`fuzzer ręcznej korekty i karty pisma (${name}, ziarno ${SEED})`, {
+    skip: missing,
+    timeout: Number.POSITIVE_INFINITY,
+  }, async () => {
     const browser = await engine.launch();
     const stats = { sequences: 0, failed: 0, kinds: {} };
     report.byBrowser[name] = stats;
@@ -1147,13 +1378,18 @@ BROWSERS.forEach((name, bi) => {
     const signatures = new Set();
     try {
       // Najpierw ciągi z wcześniejszych błędów (ziarno -1 do -n), potem losowe.
-      const fixed = REPLAY ? [] : REGRESSIONS.map((steps, k) => ({ i: -1 - k, seed: -1 - k, steps }));
+      const fixed = REPLAY
+        ? []
+        : REGRESSIONS.map((steps, k) => ({ i: -1 - k, seed: -1 - k, steps }));
       const random = [];
-      for (let i = bi; i < N; i += BROWSERS.length) random.push({ i, seed: seqSeed(SEED, i), steps: REPLAY ?? generate(seqSeed(SEED, i)) });
+      for (let i = bi; i < N; i += BROWSERS.length)
+        random.push({ i, seed: seqSeed(SEED, i), steps: REPLAY ?? generate(seqSeed(SEED, i)) });
       for (const { i, seed, steps } of [...fixed, ...random]) {
         stats.sequences++;
         report.sequences++;
-        const fail = await runSequence(browser, name, steps, { clean: i >= 0 && i < BROWSERS.length });
+        const fail = await runSequence(browser, name, steps, {
+          clean: i >= 0 && i < BROWSERS.length,
+        });
         if (!fail) continue;
         stats.failed++;
         report.failed++;
@@ -1163,7 +1399,14 @@ BROWSERS.forEach((name, bi) => {
         if (failures.length < Math.max(1, MINIMIZE) && !signatures.has(sig)) {
           signatures.add(sig);
           const min = MINIMIZE > 0 ? await minimize(browser, name, steps, fail) : { steps, fail };
-          const entry = { browser: name, seed, steps: min.steps, log: min.fail.log, errors: min.fail.errors, src: min.fail.src };
+          const entry = {
+            browser: name,
+            seed,
+            steps: min.steps,
+            log: min.fail.log,
+            errors: min.fail.errors,
+            src: min.fail.src,
+          };
           failures.push(entry);
           report.minimal.push(entry);
           writeReport();

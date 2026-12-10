@@ -18,13 +18,28 @@ const kept = (cases: string[]): void => {
 
 test('dane szczególne: procedura „Niebieskie Karty” wszczęta albo prowadzona wobec rodziny', () => {
   masked([
-    ['Od dwóch lat w domu dochodziło do awantur, w związku z czym wszczęto procedurę Niebieskiej Karty.', `Od dwóch lat w domu dochodziło do awantur, w związku z czym ${S}.`],
-    ['komisja rozpatrzyła sprawę jej męża, Mirosława Kaczora, wobec którego od lutego prowadzona jest procedura Niebieskiej Karty.', `komisja rozpatrzyła sprawę jej męża, ${N}, wobec którego od lutego ${S}.`],
-    ['4 lutego 2026 r. dyrektor szkoły wszczęła procedurę Niebieskiej Karty.', `4 lutego 2026 r. dyrektor szkoły ${S}.`],
-    ['W domu awantury, wszczęta procedura „Niebieskie Karty” przez Posterunek Policji w Czarnej.', `W domu awantury, ${S} przez Posterunek Policji w Czarnej.`],
+    [
+      'Od dwóch lat w domu dochodziło do awantur, w związku z czym wszczęto procedurę Niebieskiej Karty.',
+      `Od dwóch lat w domu dochodziło do awantur, w związku z czym ${S}.`,
+    ],
+    [
+      'komisja rozpatrzyła sprawę jej męża, Mirosława Kaczora, wobec którego od lutego prowadzona jest procedura Niebieskiej Karty.',
+      `komisja rozpatrzyła sprawę jej męża, ${N}, wobec którego od lutego ${S}.`,
+    ],
+    [
+      '4 lutego 2026 r. dyrektor szkoły wszczęła procedurę Niebieskiej Karty.',
+      `4 lutego 2026 r. dyrektor szkoły ${S}.`,
+    ],
+    [
+      'W domu awantury, wszczęta procedura „Niebieskie Karty” przez Posterunek Policji w Czarnej.',
+      `W domu awantury, ${S} przez Posterunek Policji w Czarnej.`,
+    ],
     ['Pani Nowak jest objęta procedurą Niebieskiej Karty.', `Pani ${N} jest ${S}.`],
     ['Założono Niebieską Kartę.', `${S}.`],
-    ['uwagi: starsza osoba leżąca, opiekun nadużywa alkoholu. Do rozważenia zgłoszenie do procedury NK – omówić z koordynatorką.', `uwagi: starsza ${Z}, opiekun ${Z}. Do rozważenia ${S} – omówić z koordynatorką.`],
+    [
+      'uwagi: starsza osoba leżąca, opiekun nadużywa alkoholu. Do rozważenia zgłoszenie do procedury NK – omówić z koordynatorką.',
+      `uwagi: starsza ${Z}, opiekun ${Z}. Do rozważenia ${S} – omówić z koordynatorką.`,
+    ],
   ]);
   kept([
     'Rozporządzenie Rady Ministrów w sprawie procedury „Niebieskie Karty” (Dz.U. 2023 poz. 1870)',
@@ -45,13 +60,29 @@ test('dane szczególne: procedura „Niebieskie Karty” wszczęta albo prowadzo
 test('dane szczególne: ubezwłasnowolnienie i władza rodzicielska konkretnej osoby', () => {
   masked([
     ['Lucyna Gąsior jest osobą częściowo ubezwłasnowolnioną.', `${N} jest osobą ${S}.`],
-    ['Postanowieniem Sądu Okręgowego z dnia 12 czerwca 2025 r. Pani Teodozja Szpak została ubezwłasnowolniona całkowicie.', `Postanowieniem Sądu Okręgowego z dnia 12 czerwca 2025 r. Pani ${N} została ${S}.`],
-    ['– ubezwłasnowolniona całkowicie postan. SO w Białymstoku z 14.03.2024', `– ${S} postan. SO w Białymstoku z 14.03.2024`],
-    ['1. ubezwłasnowolnienie całkowite mojego ojca Zdzisława Głowacza;', `1. ${S} mojego ojca ${N};`],
-    ['(o ograniczenie władzy rodzicielskiej Krystiana Gąsiora wobec małoletniej Leny Wróbel)', `(o ${S} ${N} wobec małoletniej ${N})`],
+    [
+      'Postanowieniem Sądu Okręgowego z dnia 12 czerwca 2025 r. Pani Teodozja Szpak została ubezwłasnowolniona całkowicie.',
+      `Postanowieniem Sądu Okręgowego z dnia 12 czerwca 2025 r. Pani ${N} została ${S}.`,
+    ],
+    [
+      '– ubezwłasnowolniona całkowicie postan. SO w Białymstoku z 14.03.2024',
+      `– ${S} postan. SO w Białymstoku z 14.03.2024`,
+    ],
+    [
+      '1. ubezwłasnowolnienie całkowite mojego ojca Zdzisława Głowacza;',
+      `1. ${S} mojego ojca ${N};`,
+    ],
+    [
+      '(o ograniczenie władzy rodzicielskiej Krystiana Gąsiora wobec małoletniej Leny Wróbel)',
+      `(o ${S} ${N} wobec małoletniej ${N})`,
+    ],
   ]);
   // komórka uwag w wierszu tabeli z osobą
-  expect(redactPII('| 1 | Tadeusz Wilk | 55072155774 | ubezwłasnowolniony całkowicie, opiekun prawny: siostra |').redacted).toBe(`| 1 | ${N} | [PESEL] | ${S}, opiekun prawny: siostra |`);
+  expect(
+    redactPII(
+      '| 1 | Tadeusz Wilk | 55072155774 | ubezwłasnowolniony całkowicie, opiekun prawny: siostra |',
+    ).redacted,
+  ).toBe(`| 1 | ${N} | [PESEL] | ${S}, opiekun prawny: siostra |`);
   kept([
     'Osoba, która ukończyła lat trzynaście, może być ubezwłasnowolniona całkowicie (art. 13 § 1 kc).',
     'Wniosek o ubezwłasnowolnienie może złożyć małżonek, krewni w linii prostej oraz rodzeństwo.',
@@ -64,21 +95,49 @@ test('dane szczególne: ubezwłasnowolnienie i władza rodzicielska konkretnej o
 
 test('dane szczególne: karalność, odbywanie kary i więzienie przy osobie', () => {
   masked([
-    ['Ojciec: Tomasz Gil, obecnie odbywa karę pozbawienia wolności w Zakładzie Karnym w Strzelcach Opolskich', `Ojciec: ${N}, obecnie ${S} w Zakładzie Karnym w Strzelcach Opolskich`],
-    ['Pan Kruk był w przeszłości karany za znęcanie się nad rodziną i od jesieni mieszka sam.', `Pan ${N} był ${S} i od jesieni mieszka sam.`],
-    ['Chodzi o Pana Norberta Pilarskiego, który według informacji prasowych został prawomocnie skazany za kradzież.', `Chodzi o Pana ${N}, który według informacji prasowych został ${S}.`],
-    ['Syn mieszkanki, Pan Mariusz Ostaszewski, przebywa obecnie w zakładzie karnym.', `Syn mieszkanki, Pan ${N}, przebywa obecnie ${S}.`],
-    ['Pani K. twierdzi, że on sam napisał z więzienia list.', `Pani ${N} twierdzi, że on sam napisał ${S} list.`],
-    ['Ojciec Oskara, Marek Lis, od sierpnia odbywa karę pozbawienia wolności w ZK w Płocku (wyrok za kradzież z włamaniem).', `Ojciec ${N}, ${N}, od sierpnia ${S} w ZK w Płocku (${S}).`],
+    [
+      'Ojciec: Tomasz Gil, obecnie odbywa karę pozbawienia wolności w Zakładzie Karnym w Strzelcach Opolskich',
+      `Ojciec: ${N}, obecnie ${S} w Zakładzie Karnym w Strzelcach Opolskich`,
+    ],
+    [
+      'Pan Kruk był w przeszłości karany za znęcanie się nad rodziną i od jesieni mieszka sam.',
+      `Pan ${N} był ${S} i od jesieni mieszka sam.`,
+    ],
+    [
+      'Chodzi o Pana Norberta Pilarskiego, który według informacji prasowych został prawomocnie skazany za kradzież.',
+      `Chodzi o Pana ${N}, który według informacji prasowych został ${S}.`,
+    ],
+    [
+      'Syn mieszkanki, Pan Mariusz Ostaszewski, przebywa obecnie w zakładzie karnym.',
+      `Syn mieszkanki, Pan ${N}, przebywa obecnie ${S}.`,
+    ],
+    [
+      'Pani K. twierdzi, że on sam napisał z więzienia list.',
+      `Pani ${N} twierdzi, że on sam napisał ${S} list.`,
+    ],
+    [
+      'Ojciec Oskara, Marek Lis, od sierpnia odbywa karę pozbawienia wolności w ZK w Płocku (wyrok za kradzież z włamaniem).',
+      `Ojciec ${N}, ${N}, od sierpnia ${S} w ZK w Płocku (${S}).`,
+    ],
     // czyn i kara za wtrąceniem z sądem i sygnaturą
     [
       'Oskarżony był uprzednio karany wyrokiem Sądu Rejonowego w Zgierzu z dnia 14 grudnia 2021 r., sygn. akt II K 455/21, za przestępstwo z art. 178a § 1 kk na karę grzywny.',
       `Oskarżony był ${S} wyrokiem Sądu Rejonowego w Zgierzu z dnia 14 grudnia 2021 r., sygn. akt [ZNAK-SPRAWY], ${S}.`,
     ],
-    ['Kierowca przyjął mandat karny kredytowany w wysokości 1500 zł.', `Kierowca przyjął ${S} w wysokości 1500 zł.`],
-    ['Uczeń jest objęty postępowaniem przed Sądem Rejonowym w Siedlcach, III Wydział Rodzinny i Nieletnich.', `Uczeń jest ${S} przed Sądem Rejonowym w Siedlcach, III Wydział Rodzinny i Nieletnich.`],
+    [
+      'Kierowca przyjął mandat karny kredytowany w wysokości 1500 zł.',
+      `Kierowca przyjął ${S} w wysokości 1500 zł.`,
+    ],
+    [
+      'Uczeń jest objęty postępowaniem przed Sądem Rejonowym w Siedlcach, III Wydział Rodzinny i Nieletnich.',
+      `Uczeń jest ${S} przed Sądem Rejonowym w Siedlcach, III Wydział Rodzinny i Nieletnich.`,
+    ],
   ]);
-  expect(redactPII('| 7 | Leszek Kowal | 75061507838 | kurator (Sąd Rejonowy Lublin-Zachód) | dozór kuratora po wyroku za jazdę po alkoholu |').redacted).toBe(`| 7 | ${N} | [PESEL] | kurator (Sąd Rejonowy Lublin-Zachód) | ${S} |`);
+  expect(
+    redactPII(
+      '| 7 | Leszek Kowal | 75061507838 | kurator (Sąd Rejonowy Lublin-Zachód) | dozór kuratora po wyroku za jazdę po alkoholu |',
+    ).redacted,
+  ).toBe(`| 7 | ${N} | [PESEL] | kurator (Sąd Rejonowy Lublin-Zachód) | ${S} |`);
   kept([
     'Kandydat oświadcza, że nie był skazany prawomocnym wyrokiem za umyślne przestępstwo.',
     'Oświadczam, że nie byłem karany.',
@@ -109,7 +168,12 @@ test('dane szczególne: sentencja wyroku karnego, środek karny i opis czynu', (
     `I. oskarżonego ${N} ${S} i za to na podstawie art. 207 § 1 kk w zw. z art. 11 § 3 kk wymierza mu ${S};\n` +
       `II. na podstawie art. 41a § 1 kk orzeka wobec oskarżonego ${S} ${N} oraz ${S} na odległość mniejszą niż 50 metrów;`,
   );
-  masked([['w okresie od stycznia 2024 r. w Pabianicach znęcał się fizycznie i psychicznie nad swoją konkubiną', `w okresie od stycznia 2024 r. w Pabianicach ${S} nad swoją konkubiną`]]);
+  masked([
+    [
+      'w okresie od stycznia 2024 r. w Pabianicach znęcał się fizycznie i psychicznie nad swoją konkubiną',
+      `w okresie od stycznia 2024 r. w Pabianicach ${S} nad swoją konkubiną`,
+    ],
+  ]);
   kept([
     'Wymierza się karę pozbawienia wolności od 3 miesięcy do lat 5.',
     'Sąd wymierza karę według swojego uznania, w granicach przewidzianych w ustawie.',
@@ -122,13 +186,31 @@ test('dane szczególne: sentencja wyroku karnego, środek karny i opis czynu', (
 
 test('dane szczególne: wyznanie i praktyka religijna osoby', () => {
   masked([
-    ['W pokoju ikony, matka wyznania prawosławnego, syn prosi o wizytę duchownego.', `W pokoju ikony, matka ${S}, syn prosi o wizytę duchownego.`],
-    ['Pani Szpak jest wyznania greckokatolickiego. Opiekun prawny wnosi o zapewnienie jej możliwości udziału w nabożeństwach.', `Pani ${N} jest ${S}. Opiekun prawny wnosi o zapewnienie jej możliwości ${S}.`],
-    ['Pani Leokadia bardzo chce kaplicy; jest osobą głęboko wierzącą, praktykującą katoliczką.', `Pani ${N} bardzo chce kaplicy; jest ${S}.`],
-    ['- Pani Mróz-Kalinowska jest Świadkiem Jehowy i prosiła o inne zajęcia.', `- Pani ${N} jest ${S} i prosiła o inne zajęcia.`],
+    [
+      'W pokoju ikony, matka wyznania prawosławnego, syn prosi o wizytę duchownego.',
+      `W pokoju ikony, matka ${S}, syn prosi o wizytę duchownego.`,
+    ],
+    [
+      'Pani Szpak jest wyznania greckokatolickiego. Opiekun prawny wnosi o zapewnienie jej możliwości udziału w nabożeństwach.',
+      `Pani ${N} jest ${S}. Opiekun prawny wnosi o zapewnienie jej możliwości ${S}.`,
+    ],
+    [
+      'Pani Leokadia bardzo chce kaplicy; jest osobą głęboko wierzącą, praktykującą katoliczką.',
+      `Pani ${N} bardzo chce kaplicy; jest ${S}.`,
+    ],
+    [
+      '- Pani Mróz-Kalinowska jest Świadkiem Jehowy i prosiła o inne zajęcia.',
+      `- Pani ${N} jest ${S} i prosiła o inne zajęcia.`,
+    ],
     ['- rodzina to Świadkowie Jehowy, syn nie chodzi na religię', `- rodzina to ${S}, syn ${S}`],
-    ['Wnioskodawczyni nosi chustę z powodów wyznaniowych (islam), zgodnie z art. 29 ustawy.', `Wnioskodawczyni nosi chustę ${S}, zgodnie z art. 29 ustawy.`],
-    ['Ojciec ucznia, Robert Sołtysiak, złożył oświadczenie o rezygnacji z lekcji religii dla syna.', `Ojciec ucznia, ${N}, złożył oświadczenie o ${S} dla syna.`],
+    [
+      'Wnioskodawczyni nosi chustę z powodów wyznaniowych (islam), zgodnie z art. 29 ustawy.',
+      `Wnioskodawczyni nosi chustę ${S}, zgodnie z art. 29 ustawy.`,
+    ],
+    [
+      'Ojciec ucznia, Robert Sołtysiak, złożył oświadczenie o rezygnacji z lekcji religii dla syna.',
+      `Ojciec ucznia, ${N}, złożył oświadczenie o ${S} dla syna.`,
+    ],
   ]);
   kept([
     'W szkole organizowane są lekcje religii wyznania prawosławnego.',
@@ -150,7 +232,10 @@ test('dane szczególne: wyznanie i praktyka religijna osoby', () => {
 
 test('dane szczególne: orientacja i przynależność do związku zawodowego', () => {
   masked([
-    ['Moja siostra jest lesbijką i boi się reakcji rodziców.', `Moja siostra jest ${S} i boi się reakcji rodziców.`],
+    [
+      'Moja siostra jest lesbijką i boi się reakcji rodziców.',
+      `Moja siostra jest ${S} i boi się reakcji rodziców.`,
+    ],
     ['Pan Nowak jest członkiem NSZZ „Solidarność” od 2010 r.', `Pan ${N} jest ${S} od 2010 r.`],
   ]);
   kept([
@@ -161,19 +246,30 @@ test('dane szczególne: orientacja i przynależność do związku zawodowego', (
 });
 
 test('dane szczególne: wyłączenie typu, własna maska, lista found i idempotencja', () => {
-  const t = 'Pan Kruk był w przeszłości karany za kradzież. Pani Szpak jest wyznania greckokatolickiego.';
+  const t =
+    'Pan Kruk był w przeszłości karany za kradzież. Pani Szpak jest wyznania greckokatolickiego.';
   const r = redactPII(t);
   expect(r.found.find((f) => f.type === 'DANE-SZCZEGOLNE')?.count).toBe(2);
   expect(redactPII(r.redacted).redacted).toBe(r.redacted);
-  expect(redactPII(t, { types: ['IMIE'] }).redacted).toBe(`Pan ${N} był w przeszłości karany za kradzież. Pani ${N} jest wyznania greckokatolickiego.`);
-  expect(redactPII(t, { masks: { 'DANE-SZCZEGOLNE': '[UKRYTE]' } }).redacted).toBe(`Pan ${N} był [UKRYTE]. Pani ${N} jest [UKRYTE].`);
+  expect(redactPII(t, { types: ['IMIE'] }).redacted).toBe(
+    `Pan ${N} był w przeszłości karany za kradzież. Pani ${N} jest wyznania greckokatolickiego.`,
+  );
+  expect(redactPII(t, { masks: { 'DANE-SZCZEGOLNE': '[UKRYTE]' } }).redacted).toBe(
+    `Pan ${N} był [UKRYTE]. Pani ${N} jest [UKRYTE].`,
+  );
 });
 
 test('dane szczególne: cały przepis, cały wymiar kary i cała nazwa partii albo związku pod maską', () => {
   masked([
     ['Pan Jan Kos był karany za przestępstwo z art. 286 § 1 kk.', `Pan ${N} był ${S}.`],
-    ['Pan Jan Kos był karany za kradzież z art. 278 § 1 k.k. w 2019 r.', `Pan ${N} był ${S} w 2019 r.`],
-    ['Pan Jan Kos został skazany na karę grzywny w wysokości 100 stawek dziennych po 20 zł.', `Pan ${N} został ${S}.`],
+    [
+      'Pan Jan Kos był karany za kradzież z art. 278 § 1 k.k. w 2019 r.',
+      `Pan ${N} był ${S} w 2019 r.`,
+    ],
+    [
+      'Pan Jan Kos został skazany na karę grzywny w wysokości 100 stawek dziennych po 20 zł.',
+      `Pan ${N} został ${S}.`,
+    ],
     [
       'Pan Jan Kos został skazany na karę 2 lat i 6 miesięcy pozbawienia wolności z warunkowym zawieszeniem jej wykonania na okres 3 lat próby.',
       `Pan ${N} został ${S}.`,
@@ -181,13 +277,19 @@ test('dane szczególne: cały przepis, cały wymiar kary i cała nazwa partii al
     ['Pan Jan Kos odbywa karę 1 roku i 6 miesięcy pozbawienia wolności.', `Pan ${N} ${S}.`],
     ['Pan Nowak był skazany na 2 lata pozbawienia wolności w zawieszeniu.', `Pan ${N} był ${S}.`],
     ['Pan Jan Kos jest członkiem partii Prawo i Sprawiedliwość.', `Pan ${N} jest ${S}.`],
-    ['Wnioskodawczyni jest członkiem partii politycznej Nowa Lewica i prosi o urlop.', `Wnioskodawczyni jest ${S} i prosi o urlop.`],
+    [
+      'Wnioskodawczyni jest członkiem partii politycznej Nowa Lewica i prosi o urlop.',
+      `Wnioskodawczyni jest ${S} i prosi o urlop.`,
+    ],
     ['Jan Kowalski jest członkiem OPZZ i NSZZ.', `${N} jest ${S}.`],
     ['Jan Kowalski jest członkiem partii politycznej.', `${N} jest ${S}.`],
     ['Jan Kowalski był\nkarany za kradzież.', `${N} był\n${S}.`],
     ['| Jan Nowak | 85010112345 | Odbywa karę pozbawienia wolności |', `| ${N} | [PESEL] | ${S} |`],
     ['Dariusz Kowalczyk jest osadzony od lipca 2024.', `${N} jest ${S} od lipca 2024.`],
-    ['Pan Kowalski, który był skazany za kradzież, przebywa w areszcie śledczym.', `Pan ${N}, który był ${S}, przebywa ${S}.`],
+    [
+      'Pan Kowalski, który był skazany za kradzież, przebywa w areszcie śledczym.',
+      `Pan ${N}, który był ${S}, przebywa ${S}.`,
+    ],
   ]);
   // przynależność partyjna osoby z urzędu jest jawna
   kept(['Poseł Jan Kowalski jest członkiem partii Prawo i Sprawiedliwość.']);
@@ -252,38 +354,46 @@ test('dane szczególne: Niebieska Karta „w sprawie” osoby już w pierwszym p
   const t =
     'Oskarżony był karany wyrokiem Sądu Rejonowego w Zgierzu z dnia 14 grudnia 2021 r., sygn. akt II K 1/21, za przestępstwo z art. 207 § 1 kk na karę grzywny.';
   const r = redactPII(t);
-  expect(r.found.find((f) => f.type === 'DANE-SZCZEGOLNE')?.count).toBe(r.redacted.split(S).length - 1);
+  expect(r.found.find((f) => f.type === 'DANE-SZCZEGOLNE')?.count).toBe(
+    r.redacted.split(S).length - 1,
+  );
 });
 
-test('dane szczególne: czas liniowy przy długich odstępach i wielu trafieniach', () => {
-  const shapes = [
-    (n: number) => `Pan Kruk był${' '.repeat(n)}karany za kradzież`,
-    (n: number) => `wszczęto${' '.repeat(n)}procedurę Niebieskiej Karty`,
-    (n: number) => `wymierza mu karę ${'x '.repeat(n / 2)}pozbawienia wolności`,
-    (n: number) => `| [PESEL] | ${'wyrok za kradzież, '.repeat(n / 20)}|`,
-    (n: number) => `Pan Kruk był uprzednio karany ${'x, '.repeat(n / 3)} za przestępstwo`,
-    (n: number) => `${'jest wyznania prawosławnego. '.repeat(n / 30)}`,
-    (n: number) => `Pracownik, który${' '.repeat(n)}jest członkiem związku zawodowego`,
-    (n: number) => 'Pan Kruk był karany za kradzież z art. 278 § 1 kk. '.repeat(n / 50),
-    (n: number) => 'wymierza mu karę 2 lat pozbawienia wolności na podstawie art. 207 § 1 kk; '.repeat(n / 70),
-    // jeden długi wiersz bez „\n”: szukanie końca wiersza tabeli nie może skanować całego tekstu
-    (n: number) => 'Pacjent ubezwłasnowolniony. '.repeat(n / 28),
-    (n: number) => 'Pacjent ubezwłasnowolniony, mandat karny. '.repeat(n / 42),
-    (n: number) => 'Pan Kruk był karany za kradzież z art. 278 § 1 kk na karę grzywny. '.repeat(n / 68),
-    (n: number) => 'Kurator był w areszcie na rozmowie, a ojciec był w areszcie, '.repeat(n / 61),
-    (n: number) => `czy ${'x '.repeat(n / 2)}był karany`,
-  ];
-  const time = (s: string): number => {
-    const t0 = performance.now();
-    redactPII(s, { types: ['DANE-SZCZEGOLNE'] });
-    return performance.now() - t0;
-  };
-  for (const shape of shapes) {
-    redactPII(shape(200), { types: ['DANE-SZCZEGOLNE'] });
-    const [t1, t4] = bestTimes(time, shape(4000), shape(16000), 6);
-    expect(t4 / t1, shape(10).slice(0, 40)).toBeLessThan(6);
-  }
-}, LIMIT_TESTU_CZASU);
+test(
+  'dane szczególne: czas liniowy przy długich odstępach i wielu trafieniach',
+  () => {
+    const shapes = [
+      (n: number) => `Pan Kruk był${' '.repeat(n)}karany za kradzież`,
+      (n: number) => `wszczęto${' '.repeat(n)}procedurę Niebieskiej Karty`,
+      (n: number) => `wymierza mu karę ${'x '.repeat(n / 2)}pozbawienia wolności`,
+      (n: number) => `| [PESEL] | ${'wyrok za kradzież, '.repeat(n / 20)}|`,
+      (n: number) => `Pan Kruk był uprzednio karany ${'x, '.repeat(n / 3)} za przestępstwo`,
+      (n: number) => `${'jest wyznania prawosławnego. '.repeat(n / 30)}`,
+      (n: number) => `Pracownik, który${' '.repeat(n)}jest członkiem związku zawodowego`,
+      (n: number) => 'Pan Kruk był karany za kradzież z art. 278 § 1 kk. '.repeat(n / 50),
+      (n: number) =>
+        'wymierza mu karę 2 lat pozbawienia wolności na podstawie art. 207 § 1 kk; '.repeat(n / 70),
+      // jeden długi wiersz bez „\n”: szukanie końca wiersza tabeli nie może skanować całego tekstu
+      (n: number) => 'Pacjent ubezwłasnowolniony. '.repeat(n / 28),
+      (n: number) => 'Pacjent ubezwłasnowolniony, mandat karny. '.repeat(n / 42),
+      (n: number) =>
+        'Pan Kruk był karany za kradzież z art. 278 § 1 kk na karę grzywny. '.repeat(n / 68),
+      (n: number) => 'Kurator był w areszcie na rozmowie, a ojciec był w areszcie, '.repeat(n / 61),
+      (n: number) => `czy ${'x '.repeat(n / 2)}był karany`,
+    ];
+    const time = (s: string): number => {
+      const t0 = performance.now();
+      redactPII(s, { types: ['DANE-SZCZEGOLNE'] });
+      return performance.now() - t0;
+    };
+    for (const shape of shapes) {
+      redactPII(shape(200), { types: ['DANE-SZCZEGOLNE'] });
+      const [t1, t4] = bestTimes(time, shape(4000), shape(16000), 6);
+      expect(t4 / t1, shape(10).slice(0, 40)).toBeLessThan(6);
+    }
+  },
+  LIMIT_TESTU_CZASU,
+);
 
 test('dane szczególne: kara spoza prawa karnego i rola z umowy albo komentarza zostają jawne', () => {
   kept([
@@ -306,37 +416,90 @@ test('dane szczególne: kara spoza prawa karnego i rola z umowy albo komentarza 
   // karalność osoby z nazwy, także przez sąd, zostaje zakryta
   masked([
     ['Pan Jan Nowak był wcześniej karany.', `Pan ${N} był ${S}.`],
-    ['Pan Jan Nowak był karany przez Sąd Rejonowy w Kutnie.', `Pan ${N} był ${S} przez Sąd Rejonowy w Kutnie.`],
-    ['Wnoszę o ograniczenie władzy rodzicielskiej ojca małoletniej Zofii.', `Wnoszę o ${S} ojca małoletniej Zofii.`],
+    [
+      'Pan Jan Nowak był karany przez Sąd Rejonowy w Kutnie.',
+      `Pan ${N} był ${S} przez Sąd Rejonowy w Kutnie.`,
+    ],
+    [
+      'Wnoszę o ograniczenie władzy rodzicielskiej ojca małoletniej Zofii.',
+      `Wnoszę o ${S} ojca małoletniej Zofii.`,
+    ],
   ]);
 });
 
 test('dane szczególne: cały czyn, cały wymiar kary z okresem próby i cała nazwa zakładu albo związku pod jedną maską', () => {
   masked([
-    ['Wywiad środowiskowy: Pan Marek Wilk był skazany na karę 2 lat pozbawienia wolności w zawieszeniu na 4 lata.', `Wywiad środowiskowy: Pan ${N} był ${S}.`],
-    ['Pan Marek Wilk był skazany na karę 2 lat pozbawienia wolności z warunkowym zawieszeniem jej wykonania na 3 lata.', `Pan ${N} był ${S}.`],
-    ['Pan Marek Wilk był skazany na karę 10 miesięcy ograniczenia wolności polegającą na wykonywaniu nieodpłatnej kontrolowanej pracy na cele społeczne.', `Pan ${N} był ${S}.`],
-    ['Były wójt gminy Dmosin został skazany na karę 2 lat pozbawienia wolności w zawieszeniu na 4 lata za przyjęcie korzyści majątkowej.', `Były wójt gminy Dmosin został ${S}.`],
-    ['Pan Marek Wilk był skazany za znęcanie się nad żoną i dziećmi (art. 207 § 1 kk) na 2 lata pozbawienia wolności.', `Pan ${N} był ${S}.`],
-    ['Pani Anna Lis była karana grzywną za wykroczenie z art. 119 k.w. (kradzież w sklepie).', `Pani ${N} była ${S}.`],
-    ['Pan Marek Wilk został skazany wyrokiem Sądu Rejonowego w Sieradzu za przestępstwo z art. 207 § 1 k.k.', `Pan ${N} został ${S}.`],
+    [
+      'Wywiad środowiskowy: Pan Marek Wilk był skazany na karę 2 lat pozbawienia wolności w zawieszeniu na 4 lata.',
+      `Wywiad środowiskowy: Pan ${N} był ${S}.`,
+    ],
+    [
+      'Pan Marek Wilk był skazany na karę 2 lat pozbawienia wolności z warunkowym zawieszeniem jej wykonania na 3 lata.',
+      `Pan ${N} był ${S}.`,
+    ],
+    [
+      'Pan Marek Wilk był skazany na karę 10 miesięcy ograniczenia wolności polegającą na wykonywaniu nieodpłatnej kontrolowanej pracy na cele społeczne.',
+      `Pan ${N} był ${S}.`,
+    ],
+    [
+      'Były wójt gminy Dmosin został skazany na karę 2 lat pozbawienia wolności w zawieszeniu na 4 lata za przyjęcie korzyści majątkowej.',
+      `Były wójt gminy Dmosin został ${S}.`,
+    ],
+    [
+      'Pan Marek Wilk był skazany za znęcanie się nad żoną i dziećmi (art. 207 § 1 kk) na 2 lata pozbawienia wolności.',
+      `Pan ${N} był ${S}.`,
+    ],
+    [
+      'Pani Anna Lis była karana grzywną za wykroczenie z art. 119 k.w. (kradzież w sklepie).',
+      `Pani ${N} była ${S}.`,
+    ],
+    [
+      'Pan Marek Wilk został skazany wyrokiem Sądu Rejonowego w Sieradzu za przestępstwo z art. 207 § 1 k.k.',
+      `Pan ${N} został ${S}.`,
+    ],
     ['Pan Marek Wilk jest osadzony w Zakładzie Karnym w Garbalinie.', `Pan ${N} jest ${S}.`],
     ['Pan Adam Kos był karany grzywną w wysokości 300 zł za kradzież.', `Pan ${N} był ${S}.`],
-    ['Pani Jolanta Lis była karana za wykroczenie z art. 51 § 1 k.w. grzywną w wysokości 500 zł.', `Pani ${N} była ${S}.`],
-    ['Oskarżonego Jana Nowaka Sąd uznał za winnym. Sąd wymierzył oskarżonemu karę 8 miesięcy pozbawienia wolności z warunkowym zawieszeniem jej wykonania na okres 2 lat próby.', `Oskarżonego ${N} Sąd uznał za winnym. Sąd wymierzył oskarżonemu ${S}.`],
-    ['Pani Sylwia Duda należy do związku zawodowego NSZZ „Solidarność” od 2010 r.', `Pani ${N} należy ${S} od 2010 r.`],
+    [
+      'Pani Jolanta Lis była karana za wykroczenie z art. 51 § 1 k.w. grzywną w wysokości 500 zł.',
+      `Pani ${N} była ${S}.`,
+    ],
+    [
+      'Oskarżonego Jana Nowaka Sąd uznał za winnym. Sąd wymierzył oskarżonemu karę 8 miesięcy pozbawienia wolności z warunkowym zawieszeniem jej wykonania na okres 2 lat próby.',
+      `Oskarżonego ${N} Sąd uznał za winnym. Sąd wymierzył oskarżonemu ${S}.`,
+    ],
+    [
+      'Pani Sylwia Duda należy do związku zawodowego NSZZ „Solidarność” od 2010 r.',
+      `Pani ${N} należy ${S} od 2010 r.`,
+    ],
   ]);
   // „i” przed nowym członem z czasownikiem nie wchodzi do opisu czynu
-  masked([['Pan Kruk był karany za kradzież i od jesieni mieszka sam.', `Pan ${N} był ${S} i od jesieni mieszka sam.`]]);
+  masked([
+    [
+      'Pan Kruk był karany za kradzież i od jesieni mieszka sam.',
+      `Pan ${N} był ${S} i od jesieni mieszka sam.`,
+    ],
+  ]);
 });
 
 test('dane szczególne: wyznanie „świadkiem Jehowy” małą literą i rodziny w pierwszej osobie liczby mnogiej', () => {
   masked([
-    ['Pan Roman Dudek jest świadkiem Jehowy i odmawia transfuzji krwi.', `Pan ${N} jest ${S} i odmawia transfuzji krwi.`],
-    ['Pan Jan Lis jest wyznania mojżeszowego, a jego żona jest świadkiem Jehowy.', `Pan ${N} jest ${S}, a jego żona jest ${S}.`],
-    ['Jesteśmy rodziną wyznania prawosławnego. Syn Kacper Lis nie chodzi na religię.', `Jesteśmy rodziną ${S}. Syn ${N} ${S}.`],
+    [
+      'Pan Roman Dudek jest świadkiem Jehowy i odmawia transfuzji krwi.',
+      `Pan ${N} jest ${S} i odmawia transfuzji krwi.`,
+    ],
+    [
+      'Pan Jan Lis jest wyznania mojżeszowego, a jego żona jest świadkiem Jehowy.',
+      `Pan ${N} jest ${S}, a jego żona jest ${S}.`,
+    ],
+    [
+      'Jesteśmy rodziną wyznania prawosławnego. Syn Kacper Lis nie chodzi na religię.',
+      `Jesteśmy rodziną ${S}. Syn ${N} ${S}.`,
+    ],
   ]);
-  kept(['Pan Jan Lis był świadkiem zdarzenia.', 'W szkole są lekcje religii wyznania prawosławnego.']);
+  kept([
+    'Pan Jan Lis był świadkiem zdarzenia.',
+    'W szkole są lekcje religii wyznania prawosławnego.',
+  ]);
 });
 
 test('dane szczególne: urząd ze znacznikiem wizyty, zbiorowość i rzecz w zakładzie karnym to wizyta, nie pobyt osadzonego', () => {
@@ -362,18 +525,33 @@ test('dane szczególne: urząd ze znacznikiem wizyty, zbiorowość i rzecz w zak
     ['Poseł Jan Nowak trafił do aresztu.', `Poseł ${N} trafił ${S}.`],
     ['Poseł jest osadzony od lipca.', `Poseł jest ${S} od lipca.`],
     ['Syn ministra przebywa w areszcie śledczym.', `Syn ministra przebywa ${S}.`],
-    ['Jan Nowak przebywa w areszcie, gdzie spotkał się z adwokatem.', `${N} przebywa ${S}, gdzie spotkał się z adwokatem.`],
+    [
+      'Jan Nowak przebywa w areszcie, gdzie spotkał się z adwokatem.',
+      `${N} przebywa ${S}, gdzie spotkał się z adwokatem.`,
+    ],
   ]);
 });
 
 test('dane szczególne: dwuwyrazowa miejscowość w nazwie zakładu karnego cała pod maską', () => {
   masked([
-    ['Ojciec dziecka, Jan Nowak, przebywa obecnie w Zakładzie Karnym w Nowym Wiśniczu od lipca 2024 r.', `Ojciec dziecka, ${N}, przebywa obecnie ${S} od lipca 2024 r.`],
-    ['Jan Nowak przebywa w Zakładzie Karnym w Strzelcach Opolskich i nie może się stawić.', `${N} przebywa ${S} i nie może się stawić.`],
-    ['Brat jest w Areszcie Śledczym w Białej Podlaskiej, skąd pisze listy.', `Brat jest ${S}, skąd pisze listy.`],
+    [
+      'Ojciec dziecka, Jan Nowak, przebywa obecnie w Zakładzie Karnym w Nowym Wiśniczu od lipca 2024 r.',
+      `Ojciec dziecka, ${N}, przebywa obecnie ${S} od lipca 2024 r.`,
+    ],
+    [
+      'Jan Nowak przebywa w Zakładzie Karnym w Strzelcach Opolskich i nie może się stawić.',
+      `${N} przebywa ${S} i nie może się stawić.`,
+    ],
+    [
+      'Brat jest w Areszcie Śledczym w Białej Podlaskiej, skąd pisze listy.',
+      `Brat jest ${S}, skąd pisze listy.`,
+    ],
     ['Ojciec przebywa w Zakładzie Karnym w Starej Wsi.', `Ojciec przebywa ${S}.`],
     // jednowyrazowa nazwa nie zjada wyrazu z nowego zdania
-    ['Jan Nowak przebywa w Zakładzie Karnym w Garbalinie. Matka pracuje.', `${N} przebywa ${S}. Matka pracuje.`],
+    [
+      'Jan Nowak przebywa w Zakładzie Karnym w Garbalinie. Matka pracuje.',
+      `${N} przebywa ${S}. Matka pracuje.`,
+    ],
   ]);
 });
 
@@ -382,24 +560,60 @@ test('dane szczególne: osoba nazwana po tytule, okres pobytu i zarzut wskazują
     // tytuł z wielkiej litery tuż przed imieniem albo samo nazwisko po tytule
     ['Poseł Jan Nowak przebywa w areszcie od marca.', `Poseł ${N} przebywa ${S} od marca.`],
     ['Radna Anna Kowalska przebywa w areszcie śledczym.', `Radna ${N} przebywa ${S}.`],
-    ['Poseł na Sejm Jan Kowalski przebywa w areszcie od marca.', `Poseł na Sejm ${N} przebywa ${S} od marca.`],
+    [
+      'Poseł na Sejm Jan Kowalski przebywa w areszcie od marca.',
+      `Poseł na Sejm ${N} przebywa ${S} od marca.`,
+    ],
     ['Radny Adam Wiśniewski przebywa w Zakładzie Karnym w Sztumie.', `Radny ${N} przebywa ${S}.`],
     ['Poseł Nowak przebywa w areszcie.', `Poseł ${N} przebywa ${S}.`],
     // okres pobytu, zatrzymanie, zarzut albo czyn po „za” przy urzędzie bez nazwiska
-    ['Burmistrz przebywa w areszcie śledczym od tygodnia, prokuratura postawiła mu zarzuty.', `Burmistrz przebywa ${S} od tygodnia, prokuratura postawiła mu zarzuty.`],
-    ['Wójt gminy przebywa w areszcie od 3 miesięcy w związku z zarzutem korupcji.', `Wójt gminy przebywa ${S} od 3 miesięcy w związku z zarzutem korupcji.`],
-    ['Starosta powiatu był w areszcie po zatrzymaniu przez CBA.', `Starosta powiatu był ${S} po zatrzymaniu przez CBA.`],
-    ['Dziennikarz był w więzieniu przez 2 lata za zniesławienie.', `Dziennikarz był ${S} przez 2 lata za zniesławienie.`],
-    ['Kierownik budowy przebywa w areszcie śledczym od 5 maja.', `Kierownik budowy przebywa ${S} od 5 maja.`],
+    [
+      'Burmistrz przebywa w areszcie śledczym od tygodnia, prokuratura postawiła mu zarzuty.',
+      `Burmistrz przebywa ${S} od tygodnia, prokuratura postawiła mu zarzuty.`,
+    ],
+    [
+      'Wójt gminy przebywa w areszcie od 3 miesięcy w związku z zarzutem korupcji.',
+      `Wójt gminy przebywa ${S} od 3 miesięcy w związku z zarzutem korupcji.`,
+    ],
+    [
+      'Starosta powiatu był w areszcie po zatrzymaniu przez CBA.',
+      `Starosta powiatu był ${S} po zatrzymaniu przez CBA.`,
+    ],
+    [
+      'Dziennikarz był w więzieniu przez 2 lata za zniesławienie.',
+      `Dziennikarz był ${S} przez 2 lata za zniesławienie.`,
+    ],
+    [
+      'Kierownik budowy przebywa w areszcie śledczym od 5 maja.',
+      `Kierownik budowy przebywa ${S} od 5 maja.`,
+    ],
     ['Radny przebywa w areszcie od tygodnia.', `Radny przebywa ${S} od tygodnia.`],
     // przedstawiciel ustawowy to rodzic, a osadzony nazwany w grupie wskazuje pobyt
-    ['Przedstawiciel ustawowy małoletniego przebywa w zakładzie karnym, dlatego wniosek złożyła babcia.', `Przedstawiciel ustawowy małoletniego przebywa ${S}, dlatego wniosek złożyła babcia.`],
-    ['Grupa przebywała w Zakładzie Karnym w Sztumie, w tym osadzony Jan Kowal.', `Grupa przebywała ${S}, w tym osadzony ${N}.`],
+    [
+      'Przedstawiciel ustawowy małoletniego przebywa w zakładzie karnym, dlatego wniosek złożyła babcia.',
+      `Przedstawiciel ustawowy małoletniego przebywa ${S}, dlatego wniosek złożyła babcia.`,
+    ],
+    [
+      'Grupa przebywała w Zakładzie Karnym w Sztumie, w tym osadzony Jan Kowal.',
+      `Grupa przebywała ${S}, w tym osadzony ${N}.`,
+    ],
     // zdarzenie za miejscem nie odblokowuje pobytu osadzonego, który nie jest urzędem
-    ['Ojciec dziecka, Paweł Struś, przebywa w Zakładzie Karnym, gdzie podpisano z nim umowę o pracę.', `Ojciec dziecka, ${N}, przebywa ${S}, gdzie podpisano z nim umowę o pracę.`],
-    ['Pan Michał Bąk był w areszcie śledczym, gdzie wręczono mu akt oskarżenia.', `Pan ${N} był ${S}, gdzie wręczono mu akt oskarżenia.`],
-    ['Konkubent przebywał w Zakładzie Karnym w Wronkach w towarzystwie kolegów z celi.', `Konkubent przebywał ${S} w towarzystwie kolegów z celi.`],
-    ['Ojciec dzieci przebywał w zakładzie karnym, gdzie odbył się konkurs plastyczny dla osadzonych.', `Ojciec dzieci przebywał ${S}, gdzie odbył się konkurs plastyczny dla osadzonych.`],
+    [
+      'Ojciec dziecka, Paweł Struś, przebywa w Zakładzie Karnym, gdzie podpisano z nim umowę o pracę.',
+      `Ojciec dziecka, ${N}, przebywa ${S}, gdzie podpisano z nim umowę o pracę.`,
+    ],
+    [
+      'Pan Michał Bąk był w areszcie śledczym, gdzie wręczono mu akt oskarżenia.',
+      `Pan ${N} był ${S}, gdzie wręczono mu akt oskarżenia.`,
+    ],
+    [
+      'Konkubent przebywał w Zakładzie Karnym w Wronkach w towarzystwie kolegów z celi.',
+      `Konkubent przebywał ${S} w towarzystwie kolegów z celi.`,
+    ],
+    [
+      'Ojciec dzieci przebywał w zakładzie karnym, gdzie odbył się konkurs plastyczny dla osadzonych.',
+      `Ojciec dzieci przebywał ${S}, gdzie odbył się konkurs plastyczny dla osadzonych.`,
+    ],
   ]);
   masked([
     // sama nazwa urzędu po tytule nie jest znacznikiem wizyty
@@ -413,34 +627,62 @@ test('dane szczególne: osoba nazwana po tytule, okres pobytu i zarzut wskazują
     // zbiorowość przez kilka dni to dalej wizyta
     'Komisja przebywała w Zakładzie Karnym w Sztumie od 5 do 7 maja.',
   ]);
-  expect(redactPII('Minister Jan Nowak był w Zakładzie Karnym w Wołowie, gdzie otworzył nową halę.').redacted).toBe(
-    `Minister ${N} był w Zakładzie Karnym w Wołowie, gdzie otworzył nową halę.`,
-  );
+  expect(
+    redactPII('Minister Jan Nowak był w Zakładzie Karnym w Wołowie, gdzie otworzył nową halę.')
+      .redacted,
+  ).toBe(`Minister ${N} był w Zakładzie Karnym w Wołowie, gdzie otworzył nową halę.`);
 });
 
 test('dane szczególne: numer zakładu i trzywyrazowa miejscowość w nazwie zakładu karnego pod maską', () => {
   masked([
-    ['Syn Kamil Nowak przebywa w Zakładzie Karnym w Nowym Mieście Lubawskim.', `Syn ${N} przebywa ${S}.`],
-    ['Syn Kamil Nowak przebywa w Areszcie Śledczym w Nowym Dworze Gdańskim od marca.', `Syn ${N} przebywa ${S} od marca.`],
-    ['Wnioskodawczyni wskazała, że syn Kamil Nowak przebywa w Zakładzie Karnym nr 2 w Strzelcach Opolskich.', `Wnioskodawczyni wskazała, że syn ${N} przebywa ${S}.`],
-    ['Brat przebywa w Zakładzie Karnym Nr 1 we Wrocławiu i pisze listy.', `Brat przebywa ${S} i pisze listy.`],
+    [
+      'Syn Kamil Nowak przebywa w Zakładzie Karnym w Nowym Mieście Lubawskim.',
+      `Syn ${N} przebywa ${S}.`,
+    ],
+    [
+      'Syn Kamil Nowak przebywa w Areszcie Śledczym w Nowym Dworze Gdańskim od marca.',
+      `Syn ${N} przebywa ${S} od marca.`,
+    ],
+    [
+      'Wnioskodawczyni wskazała, że syn Kamil Nowak przebywa w Zakładzie Karnym nr 2 w Strzelcach Opolskich.',
+      `Wnioskodawczyni wskazała, że syn ${N} przebywa ${S}.`,
+    ],
+    [
+      'Brat przebywa w Zakładzie Karnym Nr 1 we Wrocławiu i pisze listy.',
+      `Brat przebywa ${S} i pisze listy.`,
+    ],
   ]);
 });
 
 test('Regresja: zastępca i wicedyrektor to urząd, obecny pobyt urzędnika w areszcie to pobyt osadzonego', () => {
   masked([
     ['Zastępca komendanta trafił do zakładu karnego.', `Zastępca komendanta trafił ${S}.`],
-    ['Zastępca prezesa Jan Kowalski został osadzony w areszcie śledczym.', `Zastępca prezesa ${N} został ${S}.`],
+    [
+      'Zastępca prezesa Jan Kowalski został osadzony w areszcie śledczym.',
+      `Zastępca prezesa ${N} został ${S}.`,
+    ],
     ['Wicedyrektor jest osadzony w areszcie śledczym.', `Wicedyrektor jest ${S}.`],
     // obecny pobyt, nazwisko po słowie urzędu, oczekiwanie na proces i czynność procesowa za miejscem
     ['Prezes spółki przebywa w areszcie śledczym.', `Prezes spółki przebywa ${S}.`],
     ['Wójt przebywa w areszcie śledczym w Krakowie.', `Wójt przebywa ${S}.`],
     ['Kierownik budowy przebywa w areszcie śledczym.', `Kierownik budowy przebywa ${S}.`],
     ['Wójt gminy Kowalski przebywa w areszcie.', `Wójt gminy Kowalski przebywa ${S}.`],
-    ['Poseł Jan Nowak przebywa w areszcie śledczym, gdzie odbyła się jego konfrontacja ze świadkiem.', `Poseł ${N} przebywa ${S}, gdzie odbyła się jego konfrontacja ze świadkiem.`],
-    ['Poseł Jan Nowak był w areszcie śledczym, gdzie odbyło się jego przesłuchanie.', `Poseł ${N} był ${S}, gdzie odbyło się jego przesłuchanie.`],
-    ['Komendant policji przebywa w areszcie śledczym, gdzie czeka na proces.', `Komendant policji przebywa ${S}, gdzie czeka na proces.`],
-    ['Komendant policji był w areszcie śledczym, gdzie czekał na proces.', `Komendant policji był ${S}, gdzie czekał na proces.`],
+    [
+      'Poseł Jan Nowak przebywa w areszcie śledczym, gdzie odbyła się jego konfrontacja ze świadkiem.',
+      `Poseł ${N} przebywa ${S}, gdzie odbyła się jego konfrontacja ze świadkiem.`,
+    ],
+    [
+      'Poseł Jan Nowak był w areszcie śledczym, gdzie odbyło się jego przesłuchanie.',
+      `Poseł ${N} był ${S}, gdzie odbyło się jego przesłuchanie.`,
+    ],
+    [
+      'Komendant policji przebywa w areszcie śledczym, gdzie czeka na proces.',
+      `Komendant policji przebywa ${S}, gdzie czeka na proces.`,
+    ],
+    [
+      'Komendant policji był w areszcie śledczym, gdzie czekał na proces.',
+      `Komendant policji był ${S}, gdzie czekał na proces.`,
+    ],
   ]);
   kept([
     'Wicedyrektor aresztu śledczego zatwierdził plan.',
@@ -451,11 +693,26 @@ test('Regresja: zastępca i wicedyrektor to urząd, obecny pobyt urzędnika w ar
 
 test('Regresja: nazwa miejscowości zakładu karnego bez kropki nie zjada następnego zdania ani osoby', () => {
   masked([
-    ['Brat przebywa w Areszcie Śledczym w Białej Podlaskiej Sąd odmówił zwolnienia.', `Brat przebywa ${S} Sąd odmówił zwolnienia.`],
-    ['Brat przebywa w Areszcie Śledczym w Kamieniu Pomorskim Wiceminister odwiedził.', `Brat przebywa ${S} Wiceminister odwiedził.`],
-    ['Brat przebywa w Areszcie Śledczym w Strzelcach Opolskich Zakład odmówił.', `Brat przebywa ${S} Zakład odmówił.`],
-    ['Syn przebywa w Areszcie Śledczym w Białymstoku Kowalskiej Anny nie zna.', `Syn przebywa ${S} ${N} nie zna.`],
-    ['Syn przebywa w Areszcie Śledczym w Białymstoku Kowalskiej Annie przekazano list.', `Syn przebywa ${S} ${N} przekazano list.`],
+    [
+      'Brat przebywa w Areszcie Śledczym w Białej Podlaskiej Sąd odmówił zwolnienia.',
+      `Brat przebywa ${S} Sąd odmówił zwolnienia.`,
+    ],
+    [
+      'Brat przebywa w Areszcie Śledczym w Kamieniu Pomorskim Wiceminister odwiedził.',
+      `Brat przebywa ${S} Wiceminister odwiedził.`,
+    ],
+    [
+      'Brat przebywa w Areszcie Śledczym w Strzelcach Opolskich Zakład odmówił.',
+      `Brat przebywa ${S} Zakład odmówił.`,
+    ],
+    [
+      'Syn przebywa w Areszcie Śledczym w Białymstoku Kowalskiej Anny nie zna.',
+      `Syn przebywa ${S} ${N} nie zna.`,
+    ],
+    [
+      'Syn przebywa w Areszcie Śledczym w Białymstoku Kowalskiej Annie przekazano list.',
+      `Syn przebywa ${S} ${N} przekazano list.`,
+    ],
   ]);
 });
 
@@ -472,11 +729,23 @@ test('Regresja v0.50.0: urząd w podmiocie bez znacznika wizyty to pobyt osadzon
     ['Wójt gminy był w areszcie 48 godzin.', `Wójt gminy był ${S} 48 godzin.`],
     ['Prezes był w areszcie do czasu rozprawy.', `Prezes był ${S} do czasu rozprawy.`],
     // zwolnienie albo wyjście z zakładu za miejscem, areszt tymczasowy jako środek
-    ['Poseł przebywał w areszcie, a następnie został zwolniony.', `Poseł przebywał ${S}, a następnie został zwolniony.`],
+    [
+      'Poseł przebywał w areszcie, a następnie został zwolniony.',
+      `Poseł przebywał ${S}, a następnie został zwolniony.`,
+    ],
     ['Radny był w więzieniu, skąd wyszedł po roku.', `Radny był ${S}, skąd wyszedł po roku.`],
-    ['Radny był w więzieniu, a po wyjściu wrócił do rady.', `Radny był ${S}, a po wyjściu wrócił do rady.`],
-    ['Prezes spółki był w areszcie, skąd pisał listy do żony.', `Prezes spółki był ${S}, skąd pisał listy do żony.`],
-    ['Prezes był w areszcie, skąd wyszedł po wpłaceniu poręczenia.', `Prezes był ${S}, skąd wyszedł po wpłaceniu poręczenia.`],
+    [
+      'Radny był w więzieniu, a po wyjściu wrócił do rady.',
+      `Radny był ${S}, a po wyjściu wrócił do rady.`,
+    ],
+    [
+      'Prezes spółki był w areszcie, skąd pisał listy do żony.',
+      `Prezes spółki był ${S}, skąd pisał listy do żony.`,
+    ],
+    [
+      'Prezes był w areszcie, skąd wyszedł po wpłaceniu poręczenia.',
+      `Prezes był ${S}, skąd wyszedł po wpłaceniu poręczenia.`,
+    ],
     ['Radny był w areszcie tymczasowym.', `Radny był ${S} tymczasowym.`],
     // przyczyna w zdaniu podrzędnym albo po „z powodu”
     ['Komendant był w areszcie, ponieważ pobił żonę.', `Komendant był ${S}, ponieważ pobił żonę.`],
@@ -492,12 +761,24 @@ test('Regresja v0.50.0: urząd w podmiocie bez znacznika wizyty to pobyt osadzon
   ]);
   masked([
     // bez znacznika wizyty: rozmowa, plan na później, krótki pobyt, przyczyna bez czynu i sama nazwa urzędu
-    ['Starosta był w Areszcie Śledczym w Iławie, gdzie rozmawiał z osobami odpowiadającymi za organizację.', `Starosta był ${S}, gdzie rozmawiał z osobami odpowiadającymi za organizację.`],
-    ['Wojewoda był w Zakładzie Karnym w Iławie, a za tydzień odwiedzi szpital.', `Wojewoda był ${S}, a za tydzień odwiedzi szpital.`],
+    [
+      'Starosta był w Areszcie Śledczym w Iławie, gdzie rozmawiał z osobami odpowiadającymi za organizację.',
+      `Starosta był ${S}, gdzie rozmawiał z osobami odpowiadającymi za organizację.`,
+    ],
+    [
+      'Wojewoda był w Zakładzie Karnym w Iławie, a za tydzień odwiedzi szpital.',
+      `Wojewoda był ${S}, a za tydzień odwiedzi szpital.`,
+    ],
     ['Minister był w areszcie 2 dni temu.', `Minister był ${S} 2 dni temu.`],
     ['Minister był w areszcie 3 godziny.', `Minister był ${S} 3 godziny.`],
-    ['Minister był w areszcie, skąd wyszedł po godzinie.', `Minister był ${S}, skąd wyszedł po godzinie.`],
-    ['Minister był w areszcie, ponieważ chciał zobaczyć warunki.', `Minister był ${S}, ponieważ chciał zobaczyć warunki.`],
+    [
+      'Minister był w areszcie, skąd wyszedł po godzinie.',
+      `Minister był ${S}, skąd wyszedł po godzinie.`,
+    ],
+    [
+      'Minister był w areszcie, ponieważ chciał zobaczyć warunki.',
+      `Minister był ${S}, ponieważ chciał zobaczyć warunki.`,
+    ],
     ['Prezydent Lublina był w areszcie.', `Prezydent Lublina był ${S}.`],
     ['Burmistrz Gniezna był w areszcie.', `Burmistrz Gniezna był ${S}.`],
     ['Kierownik Ośrodka był w areszcie śledczym.', `Kierownik Ośrodka był ${S}.`],
@@ -506,9 +787,18 @@ test('Regresja v0.50.0: urząd w podmiocie bez znacznika wizyty to pobyt osadzon
     ['Minister Spraw Wewnętrznych był w areszcie.', `Minister Spraw Wewnętrznych był ${S}.`],
     ['Biegła Sądowa była w areszcie.', `Biegła Sądowa była ${S}.`],
     // znacznik wizyty nie odblokowuje pobytu ze znakiem osadzenia
-    ['Poseł był w areszcie przez 2 lata, gdzie spotkał się z dyrekcją.', `Poseł był ${S} przez 2 lata, gdzie spotkał się z dyrekcją.`],
-    ['Wojewoda był w areszcie, gdzie wręczono mu akt oskarżenia.', `Wojewoda był ${S}, gdzie wręczono mu akt oskarżenia.`],
-    ['Starosta był w areszcie, gdzie podpisał protokół przesłuchania.', `Starosta był ${S}, gdzie podpisał protokół przesłuchania.`],
+    [
+      'Poseł był w areszcie przez 2 lata, gdzie spotkał się z dyrekcją.',
+      `Poseł był ${S} przez 2 lata, gdzie spotkał się z dyrekcją.`,
+    ],
+    [
+      'Wojewoda był w areszcie, gdzie wręczono mu akt oskarżenia.',
+      `Wojewoda był ${S}, gdzie wręczono mu akt oskarżenia.`,
+    ],
+    [
+      'Starosta był w areszcie, gdzie podpisał protokół przesłuchania.',
+      `Starosta był ${S}, gdzie podpisał protokół przesłuchania.`,
+    ],
   ]);
   kept([
     // znacznik wizyty albo czynności urzędowej w zdaniu, także przed miejscem
@@ -528,24 +818,48 @@ test('Regresja v0.50.0: urząd w podmiocie bez znacznika wizyty to pobyt osadzon
 test('Regresja: czynność, którą wykonuje też osadzony, nie jest znacznikiem wizyty urzędu', () => {
   masked([
     // podpisanie, podziękowanie i wręczenie dotyczące sprawy osoby
-    ['Radny Jan Kowal przebywał w areszcie śledczym, gdzie podpisał pełnomocnictwo dla obrońcy.', `Radny ${N} przebywał ${S}, gdzie podpisał pełnomocnictwo dla obrońcy.`],
-    ['Burmistrz Jan Kowal był w Areszcie Śledczym w Radomiu, gdzie podpisał upoważnienie dla adwokata.', `Burmistrz ${N} był ${S}, gdzie podpisał upoważnienie dla adwokata.`],
-    ['Prezes Jan Kowal był w areszcie, gdzie podziękował rodzinie za wsparcie.', `Prezes ${N} był ${S}, gdzie podziękował rodzinie za wsparcie.`],
-    ['Wójt Jan Nowak był w Areszcie Śledczym w Kielcach, gdzie wręczono mu postanowienie prokuratora.', `Wójt ${N} był ${S}, gdzie wręczono mu postanowienie prokuratora.`],
+    [
+      'Radny Jan Kowal przebywał w areszcie śledczym, gdzie podpisał pełnomocnictwo dla obrońcy.',
+      `Radny ${N} przebywał ${S}, gdzie podpisał pełnomocnictwo dla obrońcy.`,
+    ],
+    [
+      'Burmistrz Jan Kowal był w Areszcie Śledczym w Radomiu, gdzie podpisał upoważnienie dla adwokata.',
+      `Burmistrz ${N} był ${S}, gdzie podpisał upoważnienie dla adwokata.`,
+    ],
+    [
+      'Prezes Jan Kowal był w areszcie, gdzie podziękował rodzinie za wsparcie.',
+      `Prezes ${N} był ${S}, gdzie podziękował rodzinie za wsparcie.`,
+    ],
+    [
+      'Wójt Jan Nowak był w Areszcie Śledczym w Kielcach, gdzie wręczono mu postanowienie prokuratora.',
+      `Wójt ${N} był ${S}, gdzie wręczono mu postanowienie prokuratora.`,
+    ],
     // spotkanie z jednym urzędnikiem zakładu i konwój funkcjonariuszy
     [
       'Radny Jan Kowal był w Zakładzie Karnym w Sztumie i spotkał się z dyrektorem w sprawie warunkowego przedterminowego zwolnienia.',
       `Radny ${N} był ${S} i spotkał się z dyrektorem w sprawie warunkowego przedterminowego zwolnienia.`,
     ],
-    ['Wójt Jan Kowal był w areszcie w towarzystwie funkcjonariusza, który doprowadził go na rozprawę.', `Wójt ${N} był ${S} w towarzystwie funkcjonariusza, który doprowadził go na rozprawę.`],
+    [
+      'Wójt Jan Kowal był w areszcie w towarzystwie funkcjonariusza, który doprowadził go na rozprawę.',
+      `Wójt ${N} był ${S} w towarzystwie funkcjonariusza, który doprowadził go na rozprawę.`,
+    ],
     [
       'Wójt Jan Nowak przebywał w Areszcie Śledczym w Radomiu i na rozprawę został doprowadzony w towarzystwie funkcjonariuszy.',
       `Wójt ${N} przebywał ${S} i na rozprawę został doprowadzony w towarzystwie funkcjonariuszy.`,
     ],
-    ['Burmistrz Jan Kowal przebywał w zakładzie karnym w towarzystwie funkcjonariusza.', `Burmistrz ${N} przebywał ${S} w towarzystwie funkcjonariusza.`],
+    [
+      'Burmistrz Jan Kowal przebywał w zakładzie karnym w towarzystwie funkcjonariusza.',
+      `Burmistrz ${N} przebywał ${S} w towarzystwie funkcjonariusza.`,
+    ],
     // inna dana szczególna w tym samym zdaniu przeważa znacznik wizyty
-    ['Radny Gminy przebywał w Zakładzie Karnym w Wronkach z okazji świąt, a obecnie odbywa karę.', `Radny Gminy przebywał ${S} z okazji świąt, a obecnie ${S}.`],
-    ['Wójt przebywał w Areszcie Śledczym w Poznaniu z okazji świąt, gdzie odbywał karę.', `Wójt przebywał ${S} z okazji świąt, gdzie ${S}.`],
+    [
+      'Radny Gminy przebywał w Zakładzie Karnym w Wronkach z okazji świąt, a obecnie odbywa karę.',
+      `Radny Gminy przebywał ${S} z okazji świąt, a obecnie ${S}.`,
+    ],
+    [
+      'Wójt przebywał w Areszcie Śledczym w Poznaniu z okazji świąt, gdzie odbywał karę.',
+      `Wójt przebywał ${S} z okazji świąt, gdzie ${S}.`,
+    ],
   ]);
   kept([
     // czynność gościa: bezosobowe podpisanie porozumienia, wręczenie przez gościa, spotkanie z gronem
@@ -564,15 +878,24 @@ test('dane szczególne: opieka prawna nad dorosłym ujawnia ubezwłasnowolnienie
       `Do tego brat ${N}, ${N}, ${S} od 2019 – ${N} jest jego ${S}, stąd wyjazdy do DPS.`,
     ],
     ['Jan Kowalski jest opiekunem prawnym brata.', `${N} jest ${S} brata.`],
-    ['Pani Anna Nowak jest opiekunką prawną matki, Pani Zofii Nowak.', `Pani ${N} jest ${S} matki, Pani ${N}.`],
+    [
+      'Pani Anna Nowak jest opiekunką prawną matki, Pani Zofii Nowak.',
+      `Pani ${N} jest ${S} matki, Pani ${N}.`,
+    ],
     ['Pan Adam Lis sprawuje opiekę prawną nad ojcem.', `Pan ${N} sprawuje ${S} nad ojcem.`],
     // ustanowienie opiekuna przez sąd, także w szyku odwrotnym i we wniosku
-    ['Postanowieniem z dnia 4 września 2025 r. ustanowiono opiekuna prawnego dla Jana Nowaka.', `Postanowieniem z dnia 4 września 2025 r. ${S} dla ${N}.`],
+    [
+      'Postanowieniem z dnia 4 września 2025 r. ustanowiono opiekuna prawnego dla Jana Nowaka.',
+      `Postanowieniem z dnia 4 września 2025 r. ${S} dla ${N}.`,
+    ],
     [
       'Postanowieniem Sądu Rejonowego z dnia 4 września 2025 r. na opiekuna prawnego ustanowiono wnuka, Pana Bartłomieja Gila.',
       `Postanowieniem Sądu Rejonowego z dnia 4 września 2025 r. ${S} wnuka, Pana ${N}.`,
     ],
-    ['Wnoszę o ustanowienie opiekuna prawnego dla mojego brata Piotra Rogali.', `Wnoszę o ${S} dla mojego brata ${N}.`],
+    [
+      'Wnoszę o ustanowienie opiekuna prawnego dla mojego brata Piotra Rogali.',
+      `Wnoszę o ${S} dla mojego brata ${N}.`,
+    ],
   ]);
   kept([
     // dziecko jako podopieczny albo w zdaniu, krewny, który bywa dzieckiem, sam zaimek bez znaku dorosłości
@@ -591,13 +914,28 @@ test('dane szczególne: opieka prawna nad dorosłym ujawnia ubezwłasnowolnienie
 
 test('dane szczególne: piecza zastępcza wobec konkretnego dziecka, instytucja i przepis jawne', () => {
   masked([
-    ['Postanowieniem z dnia 3 marca 2026 r. umieszczono małoletnią Zuzannę Nowak w rodzinie zastępczej.', `Postanowieniem z dnia 3 marca 2026 r. umieszczono małoletnią ${N} ${S}.`],
-    ['Małoletni Kacper Nowak przebywa w pieczy zastępczej od 2024 r.', `Małoletni ${N} przebywa ${S} od 2024 r.`],
-    ['Syn przebywa obecnie w placówce opiekuńczo-wychowawczej w Gnieźnie.', `Syn przebywa obecnie ${S} w Gnieźnie.`],
+    [
+      'Postanowieniem z dnia 3 marca 2026 r. umieszczono małoletnią Zuzannę Nowak w rodzinie zastępczej.',
+      `Postanowieniem z dnia 3 marca 2026 r. umieszczono małoletnią ${N} ${S}.`,
+    ],
+    [
+      'Małoletni Kacper Nowak przebywa w pieczy zastępczej od 2024 r.',
+      `Małoletni ${N} przebywa ${S} od 2024 r.`,
+    ],
+    [
+      'Syn przebywa obecnie w placówce opiekuńczo-wychowawczej w Gnieźnie.',
+      `Syn przebywa obecnie ${S} w Gnieźnie.`,
+    ],
     ['Córka została umieszczona w rodzinnym domu dziecka.', `Córka została umieszczona ${S}.`],
-    ['Wnioskodawczyni Beata Świerczek-Adamus pełni funkcję rodziny zastępczej.', `Wnioskodawczyni ${N} pełni funkcję ${S}.`],
+    [
+      'Wnioskodawczyni Beata Świerczek-Adamus pełni funkcję rodziny zastępczej.',
+      `Wnioskodawczyni ${N} pełni funkcję ${S}.`,
+    ],
     // komórka w wierszu tabeli z osobą
-    ['| Antoni Grzelak | 85010112345 | piecza zastępcza | 160 |', `| ${N} | [PESEL] | ${S} | 160 |`],
+    [
+      '| Antoni Grzelak | 85010112345 | piecza zastępcza | 160 |',
+      `| ${N} | [PESEL] | ${S} | 160 |`,
+    ],
   ]);
   kept([
     // statystyka, instytucja, ustawa, kryterium ustawowe, wniosek bez rozstrzygnięcia i przepis
@@ -615,12 +953,24 @@ test('dane szczególne: piecza zastępcza wobec konkretnego dziecka, instytucja 
 
 test('dane szczególne: Niebieska Karta z nazwą przed czasownikiem to zdarzenie wobec rodziny', () => {
   masked([
-    ['W marcu Niebieska Karta została założona przez dzielnicowego.', `W marcu ${S} przez dzielnicowego.`],
-    ['Procedura Niebieskiej Karty została wszczęta wobec niego w lutym.', `${S} wobec niego w lutym.`],
+    [
+      'W marcu Niebieska Karta została założona przez dzielnicowego.',
+      `W marcu ${S} przez dzielnicowego.`,
+    ],
+    [
+      'Procedura Niebieskiej Karty została wszczęta wobec niego w lutym.',
+      `${S} wobec niego w lutym.`,
+    ],
     ['Procedura „Niebieskie Karty” została zakończona w czerwcu.', `${S} w czerwcu.`],
-    ['Formularz „Niebieska Karta – A” został sporządzony przez policjanta.', `Formularz ${S} przez policjanta.`],
+    [
+      'Formularz „Niebieska Karta – A” został sporządzony przez policjanta.',
+      `Formularz ${S} przez policjanta.`,
+    ],
     // osoba między nazwą a czasownikiem zostaje dla przebiegu osób
-    ['Niebieska Karta wobec Pana Jana Kowalskiego została wszczęta 3 maja.', `${S} wobec Pana ${N} została wszczęta 3 maja.`],
+    [
+      'Niebieska Karta wobec Pana Jana Kowalskiego została wszczęta 3 maja.',
+      `${S} wobec Pana ${N} została wszczęta 3 maja.`,
+    ],
   ]);
   kept([
     'NIEBIESKA KARTA – A',
@@ -635,14 +985,29 @@ test('dane szczególne: Niebieska Karta z nazwą przed czasownikiem to zdarzenie
 
 test('Regresja: opieka prawna nad dorosłym w szyku odwrotnym, w zdaniu względnym, w dopowiedzeniu i przy „ma opiekuna”', () => {
   masked([
-    ['Opiekunem prawnym Pana Stefana Kozła jest jego córka Iwona.', `${S} Pana ${N} jest jego córka ${N}.`],
+    [
+      'Opiekunem prawnym Pana Stefana Kozła jest jego córka Iwona.',
+      `${S} Pana ${N} jest jego córka ${N}.`,
+    ],
     ['Opiekunem prawnym Pana Piotra Rogali jest jego matka.', `${S} Pana ${N} jest jego matka.`],
     ['Opiekunem prawnym Pana Jana Nowaka jest syn Piotr.', `${S} Pana ${N} jest syn ${N}.`],
-    ['Pani Maria Kowal, której opiekunem prawnym jest syn Adam, mieszka w DPS.', `Pani ${N}, której ${S} jest syn ${N}, mieszka w DPS.`],
+    [
+      'Pani Maria Kowal, której opiekunem prawnym jest syn Adam, mieszka w DPS.',
+      `Pani ${N}, której ${S} jest syn ${N}, mieszka w DPS.`,
+    ],
     ['Pan Stefan Kozieł ma ustanowionego opiekuna prawnego.', `Pan ${N} ma ustanowionego ${S}.`],
-    ['Pan Stefan Kozieł posiada opiekuna prawnego w osobie córki.', `Pan ${N} posiada ${S} w osobie córki.`],
-    ['Pan Adam Kowal – opiekun prawny Pani Marii Kowal – złożył wniosek o umieszczenie w DPS.', `Pan ${N} – ${S} Pani ${N} – złożył wniosek o umieszczenie w DPS.`],
-    ['Pan Zbigniew Kowal pełni funkcję opiekuna prawnego pani Marii Kowal.', `Pan ${N} pełni ${S} pani ${N}.`],
+    [
+      'Pan Stefan Kozieł posiada opiekuna prawnego w osobie córki.',
+      `Pan ${N} posiada ${S} w osobie córki.`,
+    ],
+    [
+      'Pan Adam Kowal – opiekun prawny Pani Marii Kowal – złożył wniosek o umieszczenie w DPS.',
+      `Pan ${N} – ${S} Pani ${N} – złożył wniosek o umieszczenie w DPS.`,
+    ],
+    [
+      'Pan Zbigniew Kowal pełni funkcję opiekuna prawnego pani Marii Kowal.',
+      `Pan ${N} pełni ${S} pani ${N}.`,
+    ],
   ]);
   kept([
     // dziecko jako podopieczny albo w zdaniu, brak znaku dorosłości, osoba ogólna
@@ -661,12 +1026,30 @@ test('Regresja: opieka prawna nad dorosłym w szyku odwrotnym, w zdaniu względn
 
 test('Regresja: piecza zastępcza w liczbie mnogiej i z bezokolicznikiem przy osobie, z rodzajem pieczy, druk z kryterium jawny', () => {
   masked([
-    ['Dzieci państwa Kowalskich zostały umieszczone w pieczy zastępczej postanowieniem Sądu Rejonowego.', `Dzieci państwa ${N} zostały umieszczone ${S} postanowieniem Sądu Rejonowego.`],
-    ['Dzieci Pani Ewy Mazur przebywają w rodzinie zastępczej.', `Dzieci Pani ${N} przebywają ${S}.`],
-    ['Dzieci: Kacper (lat 7) i Zosia (lat 4) przebywają w rodzinie zastępczej od 2024 r.', `Dzieci: ${N} (lat 7) i ${N} (lat 4) przebywają ${S} od 2024 r.`],
-    ['Sąd postanowił umieścić małoletnią Julię Kowal w rodzinie zastępczej.', `Sąd postanowił umieścić małoletnią ${N} ${S}.`],
-    ['Małoletni Kacper Nowak przebywa w rodzinnej pieczy zastępczej od 2024 r.', `Małoletni ${N} przebywa ${S} od 2024 r.`],
-    ['Małoletni Kacper Nowak przebywa w instytucjonalnej pieczy zastępczej od 2024 r.', `Małoletni ${N} przebywa ${S} od 2024 r.`],
+    [
+      'Dzieci państwa Kowalskich zostały umieszczone w pieczy zastępczej postanowieniem Sądu Rejonowego.',
+      `Dzieci państwa ${N} zostały umieszczone ${S} postanowieniem Sądu Rejonowego.`,
+    ],
+    [
+      'Dzieci Pani Ewy Mazur przebywają w rodzinie zastępczej.',
+      `Dzieci Pani ${N} przebywają ${S}.`,
+    ],
+    [
+      'Dzieci: Kacper (lat 7) i Zosia (lat 4) przebywają w rodzinie zastępczej od 2024 r.',
+      `Dzieci: ${N} (lat 7) i ${N} (lat 4) przebywają ${S} od 2024 r.`,
+    ],
+    [
+      'Sąd postanowił umieścić małoletnią Julię Kowal w rodzinie zastępczej.',
+      `Sąd postanowił umieścić małoletnią ${N} ${S}.`,
+    ],
+    [
+      'Małoletni Kacper Nowak przebywa w rodzinnej pieczy zastępczej od 2024 r.',
+      `Małoletni ${N} przebywa ${S} od 2024 r.`,
+    ],
+    [
+      'Małoletni Kacper Nowak przebywa w instytucjonalnej pieczy zastępczej od 2024 r.',
+      `Małoletni ${N} przebywa ${S} od 2024 r.`,
+    ],
   ]);
   kept([
     // liczba mnoga i bezokolicznik bez osoby, kryterium i pytanie druku, statystyka
@@ -683,8 +1066,14 @@ test('Regresja: piecza zastępcza w liczbie mnogiej i z bezokolicznikiem przy os
 
 test('Regresja: Niebieska Karta w statystyce za datą, w liczniku i w zaleceniu ogólnym jawna, przy osobie zakryta', () => {
   masked([
-    ['Wobec Pani Ewy Nowak Niebieska Karta została założona w 2024 r.', `Wobec Pani ${N} ${S} w 2024 r.`],
-    ['Wobec rodziny Nowaków Niebieska Karta została założona 3 razy.', `Wobec rodziny ${N} ${S} 3 razy.`],
+    [
+      'Wobec Pani Ewy Nowak Niebieska Karta została założona w 2024 r.',
+      `Wobec Pani ${N} ${S} w 2024 r.`,
+    ],
+    [
+      'Wobec rodziny Nowaków Niebieska Karta została założona 3 razy.',
+      `Wobec rodziny ${N} ${S} 3 razy.`,
+    ],
   ]);
   kept([
     'Niebieska Karta została założona w 2024 r. w 45 przypadkach na terenie gminy.',
@@ -700,8 +1089,14 @@ test('Regresja: Niebieska Karta w statystyce za datą, w liczniku i w zaleceniu 
 
 test('Regresja: cel wizyty w zakładzie przegrywa z silnym znakiem osadzenia podmiotu, warunkowe zwolnienie to znak osadzenia', () => {
   masked([
-    ['Poseł był w areszcie z wizytą, gdzie przedstawiono mu zarzuty.', `Poseł był ${S} z wizytą, gdzie przedstawiono mu zarzuty.`],
-    ['Jan Nowak był w areszcie na przesłuchaniu, gdzie usłyszał zarzuty.', `${N} był ${S} na przesłuchaniu, gdzie usłyszał zarzuty.`],
+    [
+      'Poseł był w areszcie z wizytą, gdzie przedstawiono mu zarzuty.',
+      `Poseł był ${S} z wizytą, gdzie przedstawiono mu zarzuty.`,
+    ],
+    [
+      'Jan Nowak był w areszcie na przesłuchaniu, gdzie usłyszał zarzuty.',
+      `${N} był ${S} na przesłuchaniu, gdzie usłyszał zarzuty.`,
+    ],
     [
       'Senator był w Zakładzie Karnym w Iławie, gdzie spotkał się z dyrekcją w sprawie warunkowego przedterminowego zwolnienia.',
       `Senator był ${S}, gdzie spotkał się z dyrekcją w sprawie warunkowego przedterminowego zwolnienia.`,
@@ -715,29 +1110,58 @@ test('Regresja: cel wizyty w zakładzie przegrywa z silnym znakiem osadzenia pod
     // liczba mnoga to temat, nie osoba
     'Senator był w Zakładzie Karnym w Iławie, gdzie spotkał się z dyrekcją w sprawie warunkowych przedterminowych zwolnień.',
   ]);
-  expect(redactPII('Matka była w areszcie na widzeniu z synem, który odbywa karę.').redacted).toBe('Matka była w areszcie na widzeniu z synem, który [DANE SZCZEGÓLNE].');
+  expect(redactPII('Matka była w areszcie na widzeniu z synem, który odbywa karę.').redacted).toBe(
+    'Matka była w areszcie na widzeniu z synem, który [DANE SZCZEGÓLNE].',
+  );
 });
 
 test('dane szczególne: karalność, piecza, NK, pozbawienie wolności, środki karne, orientacja, związek i wyznanie przy osobie', () => {
   masked([
-    ['Karalność: karany dwukrotnie, wyrokiem SR w Opolu z 2015 r. za oszustwo.', `Karalność: ${S}, wyrokiem SR w Opolu z 2015 r. ${S}.`],
-    ['Uprzednio karana: wyrokiem SR w Opolu z 2012 r. za kradzież (art. 278 § 1 kk).', `Uprzednio karana: wyrokiem SR w Opolu z 2012 r. ${S}.`],
-    ['Pan Jerzy Słoń – kara 8 mies. pozbawienia wolności w zawieszeniu na 2 lata.', `Pan ${N} – ${S}.`],
+    [
+      'Karalność: karany dwukrotnie, wyrokiem SR w Opolu z 2015 r. za oszustwo.',
+      `Karalność: ${S}, wyrokiem SR w Opolu z 2015 r. ${S}.`,
+    ],
+    [
+      'Uprzednio karana: wyrokiem SR w Opolu z 2012 r. za kradzież (art. 278 § 1 kk).',
+      `Uprzednio karana: wyrokiem SR w Opolu z 2012 r. ${S}.`,
+    ],
+    [
+      'Pan Jerzy Słoń – kara 8 mies. pozbawienia wolności w zawieszeniu na 2 lata.',
+      `Pan ${N} – ${S}.`,
+    ],
     ['Pani Ula Gil była w 2018 r. karana grzywną za kradzież.', `Pani ${N} była w 2018 r. ${S}.`],
     ['Pan Adam Kot był w roku 2019 karany grzywną.', `Pan ${N} był w roku 2019 ${S}.`],
-    ['Zosia przebywa od 3 maja 2026 r. w rodzinie zastępczej zawodowej.', `Zosia przebywa od 3 maja 2026 r. ${S}.`],
+    [
+      'Zosia przebywa od 3 maja 2026 r. w rodzinie zastępczej zawodowej.',
+      `Zosia przebywa od 3 maja 2026 r. ${S}.`,
+    ],
     ['Ojcu Pana Leona Kity ograniczono władzę rodzicielską.', `Ojcu Pana ${N} ${S}.`],
-    ['Pan Józef Zięba jest częściowo ubezwłasnowolniony, kuratorem ustanowiono jego żonę.', `Pan ${N} jest ${S}, ${S}.`],
+    [
+      'Pan Józef Zięba jest częściowo ubezwłasnowolniony, kuratorem ustanowiono jego żonę.',
+      `Pan ${N} jest ${S}, ${S}.`,
+    ],
     ['Wobec Pani Doroty Lis założona NK w marcu.', `Wobec Pani ${N} ${S} w marcu.`],
     ['Pan Igor Bąk ma założoną Niebieską Kartę.', `Pan ${N} ma ${S}.`],
     ['Pani Ala Kos jest osobą doznającą przemocy.', `Pani ${N} jest ${S}.`],
     ['Pan Adam Łoś opuścił Areszt Śledczy w Radomiu w maju.', `Pan ${N} opuścił ${S} w maju.`],
-    ['Pan Jan Nowak, osadzony w Zakładzie Karnym w Wronkach, złożył skargę.', `Pan ${N}, ${S}, złożył skargę.`],
+    [
+      'Pan Jan Nowak, osadzony w Zakładzie Karnym w Wronkach, złożył skargę.',
+      `Pan ${N}, ${S}, złożył skargę.`,
+    ],
     ['Pan Ryszard Wąs jest objęty dozorem kuratora.', `Pan ${N} jest ${S}.`],
-    ['Mężowi Pani Ewy Pawłowskiej nakazano opuszczenie mieszkania.', `Mężowi Pani ${N} nakazano ${S}.`],
+    [
+      'Mężowi Pani Ewy Pawłowskiej nakazano opuszczenie mieszkania.',
+      `Mężowi Pani ${N} nakazano ${S}.`,
+    ],
     ['Pan Oskar Lew pozostaje w związku jednopłciowym.', `Pan ${N} pozostaje ${S}.`],
-    ['Pan Leon Cis jest przewodniczącym komisji zakładowej NSZZ „Solidarność”.', `Pan ${N} jest ${S}.`],
-    ['Pani Ewa Lis, przewodnicząca zarządu regionu NSZZ „Solidarność”, odmówiła komentarza.', `Pani ${N}, ${S}, odmówiła komentarza.`],
+    [
+      'Pan Leon Cis jest przewodniczącym komisji zakładowej NSZZ „Solidarność”.',
+      `Pan ${N} jest ${S}.`,
+    ],
+    [
+      'Pani Ewa Lis, przewodnicząca zarządu regionu NSZZ „Solidarność”, odmówiła komentarza.',
+      `Pani ${N}, ${S}, odmówiła komentarza.`,
+    ],
     ['Pani Ida Wnuk, członkini OZZL, złożyła skargę.', `Pani ${N}, ${S}, złożyła skargę.`],
     ['Pan Kuba Mak należy do Kościoła Ewangelicko-Metodystycznego.', `Pan ${N} należy ${S}.`],
     ['Pani Ewa Sęk uczęszcza do zboru baptystów.', `Pani ${N} ${S}.`],
@@ -791,29 +1215,74 @@ test('dane szczególne: karalność, piecza, NK, pozbawienie wolności, środki 
 // ── Audyt poprawek seria 5, runda 1 (2026-12-06): fakt o osobie znika, przepis, statystyka i praca urzędnika zostają ──
 test('Audyt r1 poz. 1: praca, kontrola i skierowanie do pracy w ośrodku dla osób doznających przemocy to nie pobyt; pobyt osoby tak', () => {
   masked([
-    ['Pani Ewa Lis pracuje w hostelu dla osób doznających przemocy jako psycholog.', `Pani ${N} pracuje w hostelu dla osób doznających przemocy jako psycholog.`],
-    ['Pani Ewa Lis została skierowana do pracy w ośrodku dla osób doznających przemocy.', `Pani ${N} została skierowana do pracy w ośrodku dla osób doznających przemocy.`],
-    ['Pan Jan Lis, pracownik socjalny, przeprowadził wywiad w hostelu dla osób doznających przemocy w ramach kontroli standardów.', `Pan ${N}, pracownik socjalny, przeprowadził wywiad w hostelu dla osób doznających przemocy w ramach kontroli standardów.`],
-    ['Pani Ewa Lis jest zatrudniona w ośrodku dla osób doznających przemocy.', `Pani ${N} jest zatrudniona w ośrodku dla osób doznających przemocy.`],
-    ['Pani Ewa Lis przebywa w hostelu dla osób doznających przemocy od 3 marca.', `Pani ${N} przebywa ${S} od 3 marca.`],
-    ['Pani Ewa Lis wraz z dziećmi została umieszczona w hostelu dla osób doznających przemocy.', `Pani ${N} wraz z dziećmi została umieszczona ${S}.`],
+    [
+      'Pani Ewa Lis pracuje w hostelu dla osób doznających przemocy jako psycholog.',
+      `Pani ${N} pracuje w hostelu dla osób doznających przemocy jako psycholog.`,
+    ],
+    [
+      'Pani Ewa Lis została skierowana do pracy w ośrodku dla osób doznających przemocy.',
+      `Pani ${N} została skierowana do pracy w ośrodku dla osób doznających przemocy.`,
+    ],
+    [
+      'Pan Jan Lis, pracownik socjalny, przeprowadził wywiad w hostelu dla osób doznających przemocy w ramach kontroli standardów.',
+      `Pan ${N}, pracownik socjalny, przeprowadził wywiad w hostelu dla osób doznających przemocy w ramach kontroli standardów.`,
+    ],
+    [
+      'Pani Ewa Lis jest zatrudniona w ośrodku dla osób doznających przemocy.',
+      `Pani ${N} jest zatrudniona w ośrodku dla osób doznających przemocy.`,
+    ],
+    [
+      'Pani Ewa Lis przebywa w hostelu dla osób doznających przemocy od 3 marca.',
+      `Pani ${N} przebywa ${S} od 3 marca.`,
+    ],
+    [
+      'Pani Ewa Lis wraz z dziećmi została umieszczona w hostelu dla osób doznających przemocy.',
+      `Pani ${N} wraz z dziećmi została umieszczona ${S}.`,
+    ],
   ]);
 });
 test('Audyt r1 poz. 2: liczba założonych Niebieskich Kart w sprawozdaniu urzędnika to statystyka; karta wobec osoby nie', () => {
   masked([
-    ['Pan Jan Kot poinformował, że Niebieska Karta została założona w 2025 r. w 46 przypadkach.', `Pan ${N} poinformował, że Niebieska Karta została założona w 2025 r. w 46 przypadkach.`],
-    ['Pan Jan Kot, kierownik OPS, poinformował, że Niebieska Karta została założona w 2025 r. 46 razy.', `Pan ${N}, kierownik OPS, poinformował, że Niebieska Karta została założona w 2025 r. 46 razy.`],
-    ['Pan Jan Kot poinformował, że Niebieska Karta została założona przez Policję w 80% przypadków.', `Pan ${N} poinformował, że Niebieska Karta została założona przez Policję w 80% przypadków.`],
-    ['Wobec Pana Jana Kota Niebieska Karta została założona w 2025 r.', `Wobec Pana ${N} ${S} w 2025 r.`],
+    [
+      'Pan Jan Kot poinformował, że Niebieska Karta została założona w 2025 r. w 46 przypadkach.',
+      `Pan ${N} poinformował, że Niebieska Karta została założona w 2025 r. w 46 przypadkach.`,
+    ],
+    [
+      'Pan Jan Kot, kierownik OPS, poinformował, że Niebieska Karta została założona w 2025 r. 46 razy.',
+      `Pan ${N}, kierownik OPS, poinformował, że Niebieska Karta została założona w 2025 r. 46 razy.`,
+    ],
+    [
+      'Pan Jan Kot poinformował, że Niebieska Karta została założona przez Policję w 80% przypadków.',
+      `Pan ${N} poinformował, że Niebieska Karta została założona przez Policję w 80% przypadków.`,
+    ],
+    [
+      'Wobec Pana Jana Kota Niebieska Karta została założona w 2025 r.',
+      `Wobec Pana ${N} ${S} w 2025 r.`,
+    ],
   ]);
 });
 test('Audyt r1 poz. 3: „w okresie odbywania kary” w wyjaśnieniu zasady i przy grupie zostaje; okres kary osoby znika', () => {
   masked([
-    ['Pani Ewa Lis, pracownik socjalny, wyjaśniła, że w okresie odbywania kary świadczenie jest zawieszane.', `Pani ${N}, pracownik socjalny, wyjaśniła, że w okresie odbywania kary świadczenie jest zawieszane.`],
-    ['Pani Ewa Lis z Fundacji „Wolni” pomaga osobom w okresie odbywania kary w kontakcie z rodziną.', `Pani ${N} z Fundacji „Wolni” pomaga osobom w okresie odbywania kary w kontakcie z rodziną.`],
-    ['Pani Ewa Lis, kierownik działu penitencjarnego, przekazała informację o osadzonych w okresie odbywania kary.', `Pani ${N}, kierownik działu penitencjarnego, przekazała informację o osadzonych w okresie odbywania kary.`],
-    ['Pani Ewa Lis, pracownik socjalny, wyjaśniła, że w okresie odbywania kary pozbawienia wolności świadczenie jest zawieszane.', `Pani ${N}, pracownik socjalny, wyjaśniła, że w okresie odbywania kary pozbawienia wolności świadczenie jest zawieszane.`],
-    ['Pan Jan Lis w latach 2009–2012, w okresie odbywania kary pozbawienia wolności, nie kontaktował się z rodziną.', `Pan ${N} w latach 2009–2012, ${S}, nie kontaktował się z rodziną.`],
+    [
+      'Pani Ewa Lis, pracownik socjalny, wyjaśniła, że w okresie odbywania kary świadczenie jest zawieszane.',
+      `Pani ${N}, pracownik socjalny, wyjaśniła, że w okresie odbywania kary świadczenie jest zawieszane.`,
+    ],
+    [
+      'Pani Ewa Lis z Fundacji „Wolni” pomaga osobom w okresie odbywania kary w kontakcie z rodziną.',
+      `Pani ${N} z Fundacji „Wolni” pomaga osobom w okresie odbywania kary w kontakcie z rodziną.`,
+    ],
+    [
+      'Pani Ewa Lis, kierownik działu penitencjarnego, przekazała informację o osadzonych w okresie odbywania kary.',
+      `Pani ${N}, kierownik działu penitencjarnego, przekazała informację o osadzonych w okresie odbywania kary.`,
+    ],
+    [
+      'Pani Ewa Lis, pracownik socjalny, wyjaśniła, że w okresie odbywania kary pozbawienia wolności świadczenie jest zawieszane.',
+      `Pani ${N}, pracownik socjalny, wyjaśniła, że w okresie odbywania kary pozbawienia wolności świadczenie jest zawieszane.`,
+    ],
+    [
+      'Pan Jan Lis w latach 2009–2012, w okresie odbywania kary pozbawienia wolności, nie kontaktował się z rodziną.',
+      `Pan ${N} w latach 2009–2012, ${S}, nie kontaktował się z rodziną.`,
+    ],
     ['Pan Jan Lis opuścił Zakład Karny po odbyciu kary.', `Pan ${N} opuścił ${S}.`],
   ]);
 });
@@ -826,125 +1295,211 @@ test('Audyt r1 poz. 4: wymóg niekaralności kandydata z przepisu zostaje jawny'
 });
 test('Audyt r1 poz. 5: rodzina zastępcza zawodowa jako funkcja zostaje; rodzina zastępcza dla konkretnego dziecka znika', () => {
   masked([
-    ['Pani Ewa Lis pełni funkcję rodziny zastępczej zawodowej i wnosi o zwrot kosztów przejazdu na szkolenie.', `Pani ${N} pełni funkcję rodziny zastępczej zawodowej i wnosi o zwrot kosztów przejazdu na szkolenie.`],
-    ['Pani Ewa Lis pełni funkcję rodziny zastępczej niezawodowej dla wnuczki Zuzanny.', `Pani ${N} pełni funkcję ${S} dla wnuczki ${N}.`],
+    [
+      'Pani Ewa Lis pełni funkcję rodziny zastępczej zawodowej i wnosi o zwrot kosztów przejazdu na szkolenie.',
+      `Pani ${N} pełni funkcję rodziny zastępczej zawodowej i wnosi o zwrot kosztów przejazdu na szkolenie.`,
+    ],
+    [
+      'Pani Ewa Lis pełni funkcję rodziny zastępczej niezawodowej dla wnuczki Zuzanny.',
+      `Pani ${N} pełni funkcję ${S} dla wnuczki ${N}.`,
+    ],
   ]);
 });
 test('Audyt r1 poz. 6: wizyta członka komisji w ośrodku dla osób doznających przemocy to nie pobyt', () => {
   masked([
-    ['Pani Ewa Lis była w hostelu dla osób doznających przemocy z wizytą jako członek Komisji Rady Miasta.', `Pani ${N} była w hostelu dla osób doznających przemocy z wizytą jako członek Komisji Rady Miasta.`],
+    [
+      'Pani Ewa Lis była w hostelu dla osób doznających przemocy z wizytą jako członek Komisji Rady Miasta.',
+      `Pani ${N} była w hostelu dla osób doznających przemocy z wizytą jako członek Komisji Rady Miasta.`,
+    ],
   ]);
 });
 test('Audyt r1 poz. 7: pole „Karalność”, „Notowany”, „Notowania” z odpowiedzią twierdzącą albo opisem czynu znika; „nie”, „brak” i wybór zostają', () => {
   masked([
-    ['Karalność: tak (art. 207 kk – znęcanie się), wyrok SR w Kielcach 2020 r.', `Karalność: ${S}.`],
+    [
+      'Karalność: tak (art. 207 kk – znęcanie się), wyrok SR w Kielcach 2020 r.',
+      `Karalność: ${S}.`,
+    ],
     ['Karalność: karany', `Karalność: ${S}`],
     ['Uprzednio karany: tak, za kradzież', `Uprzednio karany: ${S}`],
     ['KARALNOŚĆ: KARANY ZA ROZBÓJ', `KARALNOŚĆ: ${S}`],
     ['Notowany: tak, za posiadanie środków odurzających.', `Notowany: ${S}.`],
     ['Notowania: kradzież sklepowa 2022, posiadanie narkotyków 2023', `Notowania: ${S}`],
   ]);
-  kept([
-    'Karalność: niekarany',
-    'Karalność: brak',
-    'Karalność: tak / nie',
-  ]);
+  kept(['Karalność: niekarany', 'Karalność: brak', 'Karalność: tak / nie']);
 });
 test('Audyt r1 poz. 8: sąd ograniczył albo pozbawił osobę władzy rodzicielskiej: czasownik i władza znikają, osoba zostaje dla przebiegu osób', () => {
   masked([
-    ['Sąd ograniczył Pani Katarzynie Bąk władzę rodzicielską nad synem Kacprem poprzez nadzór kuratora.', `Sąd ${S} Pani ${N} ${S} nad synem ${N} poprzez nadzór kuratora.`],
-    ['Sąd ograniczył Panu Markowi Wronie władzę rodzicielską nad córką Leną.', `Sąd ${S} Panu ${N} ${S} nad córką ${N}.`],
-    ['Sąd pozbawił Panią Edytę Kruk władzy rodzicielskiej nad synem.', `Sąd ${S} Panią ${N} ${S} nad synem.`],
+    [
+      'Sąd ograniczył Pani Katarzynie Bąk władzę rodzicielską nad synem Kacprem poprzez nadzór kuratora.',
+      `Sąd ${S} Pani ${N} ${S} nad synem ${N} poprzez nadzór kuratora.`,
+    ],
+    [
+      'Sąd ograniczył Panu Markowi Wronie władzę rodzicielską nad córką Leną.',
+      `Sąd ${S} Panu ${N} ${S} nad córką ${N}.`,
+    ],
+    [
+      'Sąd pozbawił Panią Edytę Kruk władzy rodzicielskiej nad synem.',
+      `Sąd ${S} Panią ${N} ${S} nad synem.`,
+    ],
   ]);
 });
 test('Audyt r1 poz. 9: władza rodzicielska jako stan osoby (imiesłów, „ma ograniczoną”, pole druku, dopowiedzenie)', () => {
   masked([
-    ['Ojciec dziecka, Pan Marek Wrona, jest pozbawiony praw rodzicielskich.', `Ojciec dziecka, Pan ${N}, jest ${S}.`],
-    ['Matka ma ograniczone prawa rodzicielskie, nadzór kuratora.', `Matka ma ${S}, nadzór kuratora.`],
-    ['Ojciec małoletnich, Pan Krzysztof Wrona, ma ograniczoną władzę rodzicielską.', `Ojciec małoletnich, Pan ${N}, ma ${S}.`],
+    [
+      'Ojciec dziecka, Pan Marek Wrona, jest pozbawiony praw rodzicielskich.',
+      `Ojciec dziecka, Pan ${N}, jest ${S}.`,
+    ],
+    [
+      'Matka ma ograniczone prawa rodzicielskie, nadzór kuratora.',
+      `Matka ma ${S}, nadzór kuratora.`,
+    ],
+    [
+      'Ojciec małoletnich, Pan Krzysztof Wrona, ma ograniczoną władzę rodzicielską.',
+      `Ojciec małoletnich, Pan ${N}, ma ${S}.`,
+    ],
     ['Pan Marek Wrona – władza rodzicielska zawieszona.', `Pan ${N} – ${S}.`],
     ['Władza rodzicielska: ograniczona (nadzór kuratora)', `${S} (nadzór kuratora)`],
     ['Rodzice Oliwii zostali pozbawieni władzy rodzicielskiej.', `Rodzice Oliwii zostali ${S}.`],
   ]);
-  kept([
-    'Rodzic pozbawiony praw rodzicielskich nie może być opiekunem.',
-  ]);
+  kept(['Rodzic pozbawiony praw rodzicielskich nie może być opiekunem.']);
 });
 test('Audyt r1 poz. 10: ustanowienie opiekuna prawnego dla dorosłego i „pod opieką prawną” znikają; opiekun dziecka zostaje', () => {
   masked([
     ['Sąd ustanowił dla Pani Heleny Kot opiekuna prawnego.', `Sąd ustanowił dla Pani ${N} ${S}.`],
-    ['Sąd ustanowił dla Pana Józefa Mazura opiekuna prawnego w osobie jego brata.', `Sąd ustanowił dla Pana ${N} ${S} w osobie jego brata.`],
+    [
+      'Sąd ustanowił dla Pana Józefa Mazura opiekuna prawnego w osobie jego brata.',
+      `Sąd ustanowił dla Pana ${N} ${S} w osobie jego brata.`,
+    ],
     ['Pan Edward Lis jest pod opieką prawną syna.', `Pan ${N} jest ${S} syna.`],
-    ['Pani Jadwiga Pietrzak (opiekun prawny: syn Tomasz Pietrzak) wnosi o przyznanie usług opiekuńczych.', `Pani ${N} (${S}: syn ${N}) wnosi o przyznanie usług opiekuńczych.`],
+    [
+      'Pani Jadwiga Pietrzak (opiekun prawny: syn Tomasz Pietrzak) wnosi o przyznanie usług opiekuńczych.',
+      `Pani ${N} (${S}: syn ${N}) wnosi o przyznanie usług opiekuńczych.`,
+    ],
   ]);
-  kept([
-    'Sąd ustanowił dla małoletniej Zosi opiekuna prawnego.',
-  ]);
+  kept(['Sąd ustanowił dla małoletniej Zosi opiekuna prawnego.']);
 });
 test('Audyt r1 poz. 11: „ma zakaz zbliżania się”, „ma dozór” przy osobie znikają; warunek z przepisu zostaje', () => {
   masked([
-    ['Pan Piotr Bąk ma zakaz zbliżania się do żony i dzieci.', `Pan ${N} ma ${S} do żony i dzieci.`],
-    ['Pan Piotr Bąk ma orzeczony zakaz kontaktowania się z małżonką.', `Pan ${N} ma orzeczony ${S} z małżonką.`],
+    [
+      'Pan Piotr Bąk ma zakaz zbliżania się do żony i dzieci.',
+      `Pan ${N} ma ${S} do żony i dzieci.`,
+    ],
+    [
+      'Pan Piotr Bąk ma orzeczony zakaz kontaktowania się z małżonką.',
+      `Pan ${N} ma orzeczony ${S} z małżonką.`,
+    ],
     ['Pan Piotr Bąk ma dozór elektroniczny do 2025 r.', `Pan ${N} ma ${S} do 2025 r.`],
-    ['Pan Jan Lis jest karany, ma dozór kuratora do 2025 r.', `Pan ${N} jest ${S}, ma ${S} do 2025 r.`],
-    ['Dzień dobry,\nsyn Pani Ewy Mróz, Kamil, jest teraz w areszcie, a jej mąż ma zakaz zbliżania się.', `Dzień dobry,\nsyn Pani ${N}, Kamil, jest teraz ${S}, a jej mąż ma ${S}.`],
+    [
+      'Pan Jan Lis jest karany, ma dozór kuratora do 2025 r.',
+      `Pan ${N} jest ${S}, ma ${S} do 2025 r.`,
+    ],
+    [
+      'Dzień dobry,\nsyn Pani Ewy Mróz, Kamil, jest teraz w areszcie, a jej mąż ma zakaz zbliżania się.',
+      `Dzień dobry,\nsyn Pani ${N}, Kamil, jest teraz ${S}, a jej mąż ma ${S}.`,
+    ],
   ]);
-  kept([
-    'Sprawca ma zakaz zbliżania się do pokrzywdzonej, jeżeli sąd go orzeknie.',
-  ]);
+  kept(['Sprawca ma zakaz zbliżania się do pokrzywdzonej, jeżeli sąd go orzeknie.']);
 });
 test('Audyt r1 poz. 12: komórka tabeli i wiersz CSV z karalnością albo pieczą przy osobie', () => {
   masked([
-    ['| Lp. | Imię i nazwisko | Uwagi |\n| 1 | Jan Kowal | karany, dozór kuratora |\n| 2 | Ewa Lis | NK od 2023 |', `| Lp. | Imię i nazwisko | Uwagi |\n| 1 | ${N} | ${S} |\n| 2 | ${N} | NK od 2023 |`],
-    ['Imię i nazwisko;Karalność;Uwagi\nJan Kowal;karany za kradzież 2020;brak\nEwa Lis;niekarana;w pieczy zastępczej dzieci', `Imię i nazwisko;Karalność;Uwagi\n${N};${S};brak\n${N};niekarana;${S} dzieci`],
+    [
+      '| Lp. | Imię i nazwisko | Uwagi |\n| 1 | Jan Kowal | karany, dozór kuratora |\n| 2 | Ewa Lis | NK od 2023 |',
+      `| Lp. | Imię i nazwisko | Uwagi |\n| 1 | ${N} | ${S} |\n| 2 | ${N} | NK od 2023 |`,
+    ],
+    [
+      'Imię i nazwisko;Karalność;Uwagi\nJan Kowal;karany za kradzież 2020;brak\nEwa Lis;niekarana;w pieczy zastępczej dzieci',
+      `Imię i nazwisko;Karalność;Uwagi\n${N};${S};brak\n${N};niekarana;${S} dzieci`,
+    ],
   ]);
 });
 test('Audyt r1 poz. 13: formularz „Niebieska Karta – A” wypełniony wobec osoby i procedura realizowana w rodzinie', () => {
   masked([
-    ['W stosunku do Pana Mariusza Ptaka wypełniono formularz Niebieska Karta – A w dniu 4.05.2024 r.', `W stosunku do Pana ${N} ${S} w dniu 4.05.2024 r.`],
-    ['Wobec Pana Damiana Kury sporządzono formularz „Niebieska Karta – A” po interwencji Policji.', `Wobec Pana ${N} ${S} po interwencji Policji.`],
-    ['W rodzinie Państwa Kowalskich realizowana jest procedura NK.', `W rodzinie Państwa ${N} ${S}.`],
+    [
+      'W stosunku do Pana Mariusza Ptaka wypełniono formularz Niebieska Karta – A w dniu 4.05.2024 r.',
+      `W stosunku do Pana ${N} ${S} w dniu 4.05.2024 r.`,
+    ],
+    [
+      'Wobec Pana Damiana Kury sporządzono formularz „Niebieska Karta – A” po interwencji Policji.',
+      `Wobec Pana ${N} ${S} po interwencji Policji.`,
+    ],
+    [
+      'W rodzinie Państwa Kowalskich realizowana jest procedura NK.',
+      `W rodzinie Państwa ${N} ${S}.`,
+    ],
   ]);
-  kept([
-    'Formularz „NIEBIESKA KARTA – A” wypełnia funkcjonariusz.',
-  ]);
+  kept(['Formularz „NIEBIESKA KARTA – A” wypełnia funkcjonariusz.']);
 });
 test('Audyt r1 poz. 14: „notowany przez Policję” przy osobie znika', () => {
-  masked([
-    ['Pan Jan Lis był notowany przez Policję za kradzieże.', `Pan ${N} był ${S}.`],
-  ]);
+  masked([['Pan Jan Lis był notowany przez Policję za kradzieże.', `Pan ${N} był ${S}.`]]);
 });
 test('Audyt r1 poz. 15: piecza zastępcza przy dziecku z rokiem urodzenia w wykazie', () => {
   masked([
-    ['Dziecko Maja Gil, ur. 2016, piecza zastępcza od 10.02.2023 r.', `Dziecko ${N}, ur. [DATA-URODZENIA], ${S} od 10.02.2023 r.`],
-    ['Wykaz dzieci: 1) Maja Gil, ur. 2016 – piecza zastępcza od 2023 r.', `Wykaz dzieci: 1) ${N}, ur. [DATA-URODZENIA] – ${S} od 2023 r.`],
+    [
+      'Dziecko Maja Gil, ur. 2016, piecza zastępcza od 10.02.2023 r.',
+      `Dziecko ${N}, ur. [DATA-URODZENIA], ${S} od 10.02.2023 r.`,
+    ],
+    [
+      'Wykaz dzieci: 1) Maja Gil, ur. 2016 – piecza zastępcza od 2023 r.',
+      `Wykaz dzieci: 1) ${N}, ur. [DATA-URODZENIA] – ${S} od 2023 r.`,
+    ],
   ]);
-  kept([
-    'Piecza zastępcza od 2012 r. jest zadaniem powiatu.',
-  ]);
+  kept(['Piecza zastępcza od 2012 r. jest zadaniem powiatu.']);
 });
 test('Audyt r1 poz. 17: osadzony w ZK albo AŚ z gołą nazwą miejscowości: znika cała nazwa zakładu', () => {
   masked([
-    ['Syn klientki, Marek Gil, osadzony w ZK Nowy Wiśnicz, kontakt listowny.', `Syn klientki, ${N}, ${S}, kontakt listowny.`],
+    [
+      'Syn klientki, Marek Gil, osadzony w ZK Nowy Wiśnicz, kontakt listowny.',
+      `Syn klientki, ${N}, ${S}, kontakt listowny.`,
+    ],
     ['Pan Łukasz Gil, osadzony w AŚ Kraków, wnosi o zgodę.', `Pan ${N}, ${S}, wnosi o zgodę.`],
   ]);
 });
 test('Audyt r1 poz. 18: urzędnik w rodzinie zastępczej albo placówce na wizycie, kontroli, ocenie to nie pobyt; dziecko w rodzinie zastępczej tak', () => {
   masked([
-    ['Asystent rodziny Pani Olga Lew była w rodzinie zastępczej państwa Kowalskich na wizycie monitorującej.', `Asystent rodziny Pani ${N} była w rodzinie zastępczej państwa ${N} na wizycie monitorującej.`],
-    ['Kurator Pani Ewa Bór przebywała w placówce opiekuńczo-wychowawczej w Łomży w ramach kontroli.', `Kurator Pani ${N} przebywała w placówce opiekuńczo-wychowawczej w Łomży w ramach kontroli.`],
-    ['Pracownik socjalny Pan Adam Kot przebywał w rodzinie zastępczej Pani Wiesławy Gil w celu przeprowadzenia oceny.', `Pracownik socjalny Pan ${N} przebywał w rodzinie zastępczej Pani ${N} w celu przeprowadzenia oceny.`],
-    ['Koordynator Pani Ola Kruk była w rodzinie zastępczej zawodowej w Piszu na rozmowie z rodzicami zastępczymi.', `Koordynator Pani ${N} była w rodzinie zastępczej zawodowej w Piszu na rozmowie z rodzicami zastępczymi.`],
-    ['Małoletni Jan Lis przebywa w rodzinie zastępczej od 2023 r.', `Małoletni ${N} przebywa ${S} od 2023 r.`],
+    [
+      'Asystent rodziny Pani Olga Lew była w rodzinie zastępczej państwa Kowalskich na wizycie monitorującej.',
+      `Asystent rodziny Pani ${N} była w rodzinie zastępczej państwa ${N} na wizycie monitorującej.`,
+    ],
+    [
+      'Kurator Pani Ewa Bór przebywała w placówce opiekuńczo-wychowawczej w Łomży w ramach kontroli.',
+      `Kurator Pani ${N} przebywała w placówce opiekuńczo-wychowawczej w Łomży w ramach kontroli.`,
+    ],
+    [
+      'Pracownik socjalny Pan Adam Kot przebywał w rodzinie zastępczej Pani Wiesławy Gil w celu przeprowadzenia oceny.',
+      `Pracownik socjalny Pan ${N} przebywał w rodzinie zastępczej Pani ${N} w celu przeprowadzenia oceny.`,
+    ],
+    [
+      'Koordynator Pani Ola Kruk była w rodzinie zastępczej zawodowej w Piszu na rozmowie z rodzicami zastępczymi.',
+      `Koordynator Pani ${N} była w rodzinie zastępczej zawodowej w Piszu na rozmowie z rodzicami zastępczymi.`,
+    ],
+    [
+      'Małoletni Jan Lis przebywa w rodzinie zastępczej od 2023 r.',
+      `Małoletni ${N} przebywa ${S} od 2023 r.`,
+    ],
   ]);
 });
 test('Audyt r1 poz. 19: opiekun prawny małoletniego (wiek, uczeń) zostaje; opiekun dorosłego ubezwłasnowolnionego znika', () => {
   masked([
-    ['Pani Barbara Sowa jest opiekunem prawnym swojej siostry Julii, uczennicy liceum, po śmierci rodziców.', `Pani ${N} jest opiekunem prawnym swojej siostry ${N}, uczennicy liceum, po śmierci rodziców.`],
-    ['Pani Anna Wilk jest opiekunem prawnym brata Kamila (12 lat) po śmierci rodziców.', `Pani ${N} jest opiekunem prawnym brata ${N} (12 lat) po śmierci rodziców.`],
-    ['Ojciec jest opiekunem prawnym Pana syna Kuby, ucznia kl. 5.', `Ojciec jest opiekunem prawnym Pana syna ${N}, ucznia kl. 5.`],
-    ['Pan Jan Mróz jest opiekunem prawnym Pani Zosi Mróz (lat 6) od śmierci jej matki.', `Pan ${N} jest opiekunem prawnym Pani ${N} (lat 6) od śmierci jej matki.`],
-    ['Pani Anna Wilk jest opiekunem prawnym swojego brata Kamila, który został ubezwłasnowolniony.', `Pani ${N} jest ${S} swojego brata ${N}, który został ubezwłasnowolniony.`],
+    [
+      'Pani Barbara Sowa jest opiekunem prawnym swojej siostry Julii, uczennicy liceum, po śmierci rodziców.',
+      `Pani ${N} jest opiekunem prawnym swojej siostry ${N}, uczennicy liceum, po śmierci rodziców.`,
+    ],
+    [
+      'Pani Anna Wilk jest opiekunem prawnym brata Kamila (12 lat) po śmierci rodziców.',
+      `Pani ${N} jest opiekunem prawnym brata ${N} (12 lat) po śmierci rodziców.`,
+    ],
+    [
+      'Ojciec jest opiekunem prawnym Pana syna Kuby, ucznia kl. 5.',
+      `Ojciec jest opiekunem prawnym Pana syna ${N}, ucznia kl. 5.`,
+    ],
+    [
+      'Pan Jan Mróz jest opiekunem prawnym Pani Zosi Mróz (lat 6) od śmierci jej matki.',
+      `Pan ${N} jest opiekunem prawnym Pani ${N} (lat 6) od śmierci jej matki.`,
+    ],
+    [
+      'Pani Anna Wilk jest opiekunem prawnym swojego brata Kamila, który został ubezwłasnowolniony.',
+      `Pani ${N} jest ${S} swojego brata ${N}, który został ubezwłasnowolniony.`,
+    ],
     ['Pani Anna Wilk jest opiekunem prawnym brata.', `Pani ${N} jest ${S} brata.`],
   ]);
 });
@@ -952,13 +1507,22 @@ test('Audyt r1 poz. 20: „toczy się procedura”, „jest w procedurze” i fo
   masked([
     ['Wobec Pana Adama Lisa toczy się procedura Niebieskiej Karty.', `Wobec Pana ${N} ${S}.`],
     ['Rodzina jest w procedurze Niebieskiej Karty od 2024 r.', `Rodzina jest ${S} od 2024 r.`],
-    ['Do OPS wpłynął formularz Niebieska Karta – A dotyczący rodziny Pani Marty Lis.', `Do OPS wpłynął ${S} dotyczący rodziny Pani ${N}.`],
-    ['Dzielnicowy wypełnił formularz „Niebieska Karta – A” w obecności Pani Marty Lis.', `Dzielnicowy ${S} w obecności Pani ${N}.`],
+    [
+      'Do OPS wpłynął formularz Niebieska Karta – A dotyczący rodziny Pani Marty Lis.',
+      `Do OPS wpłynął ${S} dotyczący rodziny Pani ${N}.`,
+    ],
+    [
+      'Dzielnicowy wypełnił formularz „Niebieska Karta – A” w obecności Pani Marty Lis.',
+      `Dzielnicowy ${S} w obecności Pani ${N}.`,
+    ],
   ]);
 });
 test('Audyt r1 poz. 21: „w rozumieniu” rozstrzyga o przepisie tylko bez osoby przed frazą', () => {
   masked([
-    ['Pan Adam Lis jest osobą stosującą przemoc w rodzinie w rozumieniu procedury.', `Pan ${N} jest ${S} w rozumieniu procedury.`],
+    [
+      'Pan Adam Lis jest osobą stosującą przemoc w rodzinie w rozumieniu procedury.',
+      `Pan ${N} jest ${S} w rozumieniu procedury.`,
+    ],
   ]);
   kept([
     'Osoba jest osobą stosującą przemoc w rodzinie w rozumieniu ustawy, gdy dopuszcza się przemocy.',
@@ -966,35 +1530,67 @@ test('Audyt r1 poz. 21: „w rozumieniu” rozstrzyga o przepisie tylko bez osob
 });
 test('Audyt r1 poz. 23: warunkowe przedterminowe zwolnienie osoby znika; możliwość z przepisu i temat rozmowy zostają', () => {
   masked([
-    ['Pan Adam Wróbel uzyskał warunkowe przedterminowe zwolnienie w maju 2025 r.', `Pan ${N} uzyskał ${S} w maju 2025 r.`],
-    ['Sąd Penitencjarny rozpatrzył wniosek o warunkowe przedterminowe zwolnienie Pana Adama Wróbla.', `Sąd Penitencjarny rozpatrzył wniosek o ${S} Pana ${N}.`],
-    ['Kurator zawodowy sprawuje dozór nad Panem Adamem Wróblem w okresie warunkowego przedterminowego zwolnienia.', `Kurator zawodowy sprawuje dozór nad Panem ${N} w okresie ${S}.`],
-    ['Pan Marek Wilk był w Zakładzie Karnym w Iławie na rozmowie z wychowawcą, a od marca ubiega się o warunkowe przedterminowe zwolnienie.', `Pan ${N} był ${S} na rozmowie z wychowawcą, a od marca ubiega się o ${S}.`],
+    [
+      'Pan Adam Wróbel uzyskał warunkowe przedterminowe zwolnienie w maju 2025 r.',
+      `Pan ${N} uzyskał ${S} w maju 2025 r.`,
+    ],
+    [
+      'Sąd Penitencjarny rozpatrzył wniosek o warunkowe przedterminowe zwolnienie Pana Adama Wróbla.',
+      `Sąd Penitencjarny rozpatrzył wniosek o ${S} Pana ${N}.`,
+    ],
+    [
+      'Kurator zawodowy sprawuje dozór nad Panem Adamem Wróblem w okresie warunkowego przedterminowego zwolnienia.',
+      `Kurator zawodowy sprawuje dozór nad Panem ${N} w okresie ${S}.`,
+    ],
+    [
+      'Pan Marek Wilk był w Zakładzie Karnym w Iławie na rozmowie z wychowawcą, a od marca ubiega się o warunkowe przedterminowe zwolnienie.',
+      `Pan ${N} był ${S} na rozmowie z wychowawcą, a od marca ubiega się o ${S}.`,
+    ],
   ]);
-  kept([
-    'Warunkowe przedterminowe zwolnienie jest możliwe po odbyciu połowy kary.',
-  ]);
+  kept(['Warunkowe przedterminowe zwolnienie jest możliwe po odbyciu połowy kary.']);
 });
 test('Audyt r1 poz. 24: pobyt w zakładzie karnym albo areszcie w celu odbycia kary zastępczej znika razem z celem', () => {
   masked([
-    ['Pan Jan Kowal przebywał w Areszcie Śledczym w Olsztynie w celu wykonania kary zastępczej.', `Pan ${N} przebywał ${S}.`],
-    ['Pan Jan Lis przebywał w Zakładzie Karnym w Barczewie w celu odbycia kary zastępczej za nieopłaconą grzywnę.', `Pan ${N} przebywał ${S} za nieopłaconą grzywnę.`],
-    ['Pan Marek Wilk przebywał w Zakładzie Karnym w Iławie w ramach odbywania kary.', `Pan ${N} przebywał ${S}.`],
-    ['Pan Marek Wilk przebywa w Zakładzie Karnym w Iławie w celu odbycia kary.', `Pan ${N} przebywa ${S}.`],
-    ['Pan Marek Wilk przebywał w Zakładzie Karnym w Iławie w celu przeprowadzenia szkolenia.', `Pan ${N} przebywał w Zakładzie Karnym w Iławie w celu przeprowadzenia szkolenia.`],
+    [
+      'Pan Jan Kowal przebywał w Areszcie Śledczym w Olsztynie w celu wykonania kary zastępczej.',
+      `Pan ${N} przebywał ${S}.`,
+    ],
+    [
+      'Pan Jan Lis przebywał w Zakładzie Karnym w Barczewie w celu odbycia kary zastępczej za nieopłaconą grzywnę.',
+      `Pan ${N} przebywał ${S} za nieopłaconą grzywnę.`,
+    ],
+    [
+      'Pan Marek Wilk przebywał w Zakładzie Karnym w Iławie w ramach odbywania kary.',
+      `Pan ${N} przebywał ${S}.`,
+    ],
+    [
+      'Pan Marek Wilk przebywa w Zakładzie Karnym w Iławie w celu odbycia kary.',
+      `Pan ${N} przebywa ${S}.`,
+    ],
+    [
+      'Pan Marek Wilk przebywał w Zakładzie Karnym w Iławie w celu przeprowadzenia szkolenia.',
+      `Pan ${N} przebywał w Zakładzie Karnym w Iławie w celu przeprowadzenia szkolenia.`,
+    ],
   ]);
 });
 test('Audyt r1 poz. 25: opiekun prawny przy warunku („jeżeli”, „o ile”) zostaje; przy osobie znika', () => {
   masked([
-    ['Do wniosku należy dołączyć zgodę opiekuna prawnego Pani Marii Lis, jeżeli taki został ustanowiony.', `Do wniosku należy dołączyć zgodę opiekuna prawnego Pani ${N}, jeżeli taki został ustanowiony.`],
-    ['Do wniosku należy dołączyć zgodę opiekuna prawnego Pani Marii Lis, o ile został ustanowiony.', `Do wniosku należy dołączyć zgodę opiekuna prawnego Pani ${N}, o ile został ustanowiony.`],
-    ['Pan Adam Kowal – opiekun prawny Pani Marii Kowal – złożył wniosek.', `Pan ${N} – ${S} Pani ${N} – złożył wniosek.`],
+    [
+      'Do wniosku należy dołączyć zgodę opiekuna prawnego Pani Marii Lis, jeżeli taki został ustanowiony.',
+      `Do wniosku należy dołączyć zgodę opiekuna prawnego Pani ${N}, jeżeli taki został ustanowiony.`,
+    ],
+    [
+      'Do wniosku należy dołączyć zgodę opiekuna prawnego Pani Marii Lis, o ile został ustanowiony.',
+      `Do wniosku należy dołączyć zgodę opiekuna prawnego Pani ${N}, o ile został ustanowiony.`,
+    ],
+    [
+      'Pan Adam Kowal – opiekun prawny Pani Marii Kowal – złożył wniosek.',
+      `Pan ${N} – ${S} Pani ${N} – złożył wniosek.`,
+    ],
   ]);
 });
 test('Audyt r1 poz. 26: Niebieska Karta założona dla grupy rodzin to statystyka; fakt bez grupy znika', () => {
-  masked([
-    ['Niebieska Karta została założona w maju.', `${S} w maju.`],
-  ]);
+  masked([['Niebieska Karta została założona w maju.', `${S} w maju.`]]);
   kept([
     'Na terenie gminy Niebieska Karta została założona dla rodzin z trzech sołectw.',
     'W 2025 r. Niebieska Karta została założona dla kilkunastu rodzin.',
@@ -1003,10 +1599,22 @@ test('Audyt r1 poz. 26: Niebieska Karta założona dla grupy rodzin to statystyk
 });
 test('Audyt r1 poz. 29: urzędnik albo członek rodziny w zakładzie karnym w sprawie podopiecznego, z paczką albo w pracy to nie osadzony', () => {
   masked([
-    ['Pan Jan Lis, kurator sądowy, był w Areszcie Śledczym w Olsztynie w sprawie podopiecznego.', `Pan ${N}, kurator sądowy, był w Areszcie Śledczym w Olsztynie w sprawie podopiecznego.`],
-    ['Pani Maria Wróbel była w Areszcie Śledczym w Olsztynie, aby przekazać paczkę dla syna.', `Pani ${N} była w Areszcie Śledczym w Olsztynie, aby przekazać paczkę dla syna.`],
-    ['Pan Adam Wróbel wyszedł z Zakładu Karnego w Barczewie, gdzie pracował jako strażnik.', `Pan ${N} wyszedł z Zakładu Karnego w Barczewie, gdzie pracował jako strażnik.`],
-    ['Pan Adam Wróbel wyszedł z Zakładu Karnego w Barczewie po odbyciu kary.', `Pan ${N} wyszedł ${S}.`],
+    [
+      'Pan Jan Lis, kurator sądowy, był w Areszcie Śledczym w Olsztynie w sprawie podopiecznego.',
+      `Pan ${N}, kurator sądowy, był w Areszcie Śledczym w Olsztynie w sprawie podopiecznego.`,
+    ],
+    [
+      'Pani Maria Wróbel była w Areszcie Śledczym w Olsztynie, aby przekazać paczkę dla syna.',
+      `Pani ${N} była w Areszcie Śledczym w Olsztynie, aby przekazać paczkę dla syna.`,
+    ],
+    [
+      'Pan Adam Wróbel wyszedł z Zakładu Karnego w Barczewie, gdzie pracował jako strażnik.',
+      `Pan ${N} wyszedł z Zakładu Karnego w Barczewie, gdzie pracował jako strażnik.`,
+    ],
+    [
+      'Pan Adam Wróbel wyszedł z Zakładu Karnego w Barczewie po odbyciu kary.',
+      `Pan ${N} wyszedł ${S}.`,
+    ],
   ]);
 });
 
@@ -1077,9 +1685,7 @@ test('Audyt r2 poz. 8 i 28: procedura NK w grupie rodzin albo z krotnością to 
   ]);
 });
 test('Audyt r2 poz. 9: zakaz z regulaminu pracy to nie środek karny', () => {
-  kept([
-    'Pan Jan Kot, kierowca, ma zakaz prowadzenia pojazdów służbowych bez szkolenia BHP.',
-  ]);
+  kept(['Pan Jan Kot, kierowca, ma zakaz prowadzenia pojazdów służbowych bez szkolenia BHP.']);
 });
 test('Audyt r2 poz. 26 i 27: zaprzeczona Niebieska Karta i opiekun, opiekun dla grupy osób', () => {
   kept([
@@ -1095,7 +1701,10 @@ test('Audyt r2 poz. 26 i 27: zaprzeczona Niebieska Karta i opiekun, opiekun dla 
 });
 test('Audyt r2 poz. 13: „odbywa wyrok” i „odsiaduje wyrok” jak odbywanie kary', () => {
   masked([
-    ['Pan Jan Kowal odbywa wyrok w Zakładzie Karnym w Rawiczu.', `Pan ${N} ${S} w Zakładzie Karnym w Rawiczu.`],
+    [
+      'Pan Jan Kowal odbywa wyrok w Zakładzie Karnym w Rawiczu.',
+      `Pan ${N} ${S} w Zakładzie Karnym w Rawiczu.`,
+    ],
     ['Pan Jan Kowal odbywa wyrok.', `Pan ${N} ${S}.`],
     ['Pan Jan Kowal odsiaduje wyrok 3 lat w ZK w Rawiczu.', `Pan ${N} ${S} w ZK w Rawiczu.`],
   ]);
@@ -1111,8 +1720,14 @@ test('Audyt r2 poz. 15: doznawanie przemocy, ofiara przemocy, ośrodek wsparcia 
   masked([
     ['Pani Ewa Lis doznaje przemocy ze strony męża.', `Pani ${N} ${S}.`],
     ['Pani Ewa Lis jest ofiarą przemocy domowej.', `Pani ${N} jest ${S}.`],
-    ['Pani Ewa Lis z dziećmi przebywa w Specjalistycznym Ośrodku Wsparcia dla Ofiar Przemocy w Rodzinie.', `Pani ${N} z dziećmi przebywa ${S}.`],
-    ['Pan Adam Lis uczestniczy w programie korekcyjno-edukacyjnym dla osób stosujących przemoc.', `Pan ${N} uczestniczy ${S}.`],
+    [
+      'Pani Ewa Lis z dziećmi przebywa w Specjalistycznym Ośrodku Wsparcia dla Ofiar Przemocy w Rodzinie.',
+      `Pani ${N} z dziećmi przebywa ${S}.`,
+    ],
+    [
+      'Pan Adam Lis uczestniczy w programie korekcyjno-edukacyjnym dla osób stosujących przemoc.',
+      `Pan ${N} uczestniczy ${S}.`,
+    ],
   ]);
 });
 test('Audyt r2 poz. 16: kurator osoby ubezwłasnowolnionej przy osobie', () => {
@@ -1124,63 +1739,145 @@ test('Audyt r2 poz. 16: kurator osoby ubezwłasnowolnionej przy osobie', () => {
 test('Audyt r2 poz. 17: pełna nazwa związku zawodowego i działacz związkowy', () => {
   masked([
     ['Pani Ewa Lis należy do Związku Nauczycielstwa Polskiego.', `Pani ${N} należy ${S}.`],
-    ['Pani Ewa Lis jest członkinią Ogólnopolskiego Związku Zawodowego Pielęgniarek i Położnych.', `Pani ${N} jest ${S}.`],
+    [
+      'Pani Ewa Lis jest członkinią Ogólnopolskiego Związku Zawodowego Pielęgniarek i Położnych.',
+      `Pani ${N} jest ${S}.`,
+    ],
     ['Pan Jan Kot jest działaczem NSZZ Solidarność.', `Pan ${N} jest ${S}.`],
     ['Pan Jan Kot jest działaczem związkowym.', `Pan ${N} jest ${S}.`],
     ['Pani Ewa Lis należy do związku zawodowego pielęgniarek.', `Pani ${N} należy ${S}.`],
   ]);
 });
 test('Audyt r2 poz. 18: „jest osobą transpłciową”', () => {
-  masked([
-    ['Pan Jan Kot jest osobą transpłciową.', `Pan ${N} jest ${S}.`],
-  ]);
+  masked([['Pan Jan Kot jest osobą transpłciową.', `Pan ${N} jest ${S}.`]]);
 });
 test('Audyt r2 poz. 20 i 23: placówki dla nieletnich, nazwy urzędowe wielką literą i środek wychowawczy', () => {
   masked([
-    ['Dzieci przebywają w Domu Dziecka w Gorlicach od 2023 r.', `Dzieci przebywają w Domu Dziecka w Gorlicach od 2023 r.`],
-    ['Małoletni Kacper Lis przebywa w MOW w Trzciańcu.', `Małoletni ${N} przebywa ${S} w Trzciańcu.`],
+    [
+      'Dzieci przebywają w Domu Dziecka w Gorlicach od 2023 r.',
+      `Dzieci przebywają w Domu Dziecka w Gorlicach od 2023 r.`,
+    ],
+    [
+      'Małoletni Kacper Lis przebywa w MOW w Trzciańcu.',
+      `Małoletni ${N} przebywa ${S} w Trzciańcu.`,
+    ],
     ['Kacper Lis przebywa w schronisku dla nieletnich.', `${N} przebywa ${S}.`],
-    ['Sąd zastosował wobec Kacpra Lisa środek wychowawczy w postaci nadzoru kuratora.', `Sąd zastosował wobec ${N} ${S}.`],
-    ['Małoletni Kacper Lis przebywa w Pieczy Zastępczej od 2023 r.', `Małoletni ${N} przebywa ${S} od 2023 r.`],
-    ['Małoletni Kacper Lis przebywa w Rodzinie Zastępczej Zawodowej w Bochni.', `Małoletni ${N} przebywa ${S} w Bochni.`],
-    ['Małoletni Kacper Lis został umieszczony w Pogotowiu Rodzinnym w Bochni.', `Małoletni ${N} został umieszczony ${S} w Bochni.`],
-    ['Małoletni Kacper Lis przebywa w Regionalnej Placówce Opiekuńczo-Terapeutycznej w Bochni.', `Małoletni ${N} przebywa ${S} w Bochni.`],
-    ['Małoletni Kacper Lis przebywa w Interwencyjnym Ośrodku Preadopcyjnym w Otwocku.', `Małoletni ${N} przebywa ${S} w Otwocku.`],
-    ['Małoletnia Oliwia Kruk została umieszczona w Pogotowiu Opiekuńczym w Krakowie.', `Małoletnia ${N} została umieszczona ${S} w Krakowie.`],
-    ['Małoletnia Oliwia Kruk przebywa w Wiosce Dziecięcej SOS w Siedlcach.', `Małoletnia ${N} przebywa ${S} w Siedlcach.`],
+    [
+      'Sąd zastosował wobec Kacpra Lisa środek wychowawczy w postaci nadzoru kuratora.',
+      `Sąd zastosował wobec ${N} ${S}.`,
+    ],
+    [
+      'Małoletni Kacper Lis przebywa w Pieczy Zastępczej od 2023 r.',
+      `Małoletni ${N} przebywa ${S} od 2023 r.`,
+    ],
+    [
+      'Małoletni Kacper Lis przebywa w Rodzinie Zastępczej Zawodowej w Bochni.',
+      `Małoletni ${N} przebywa ${S} w Bochni.`,
+    ],
+    [
+      'Małoletni Kacper Lis został umieszczony w Pogotowiu Rodzinnym w Bochni.',
+      `Małoletni ${N} został umieszczony ${S} w Bochni.`,
+    ],
+    [
+      'Małoletni Kacper Lis przebywa w Regionalnej Placówce Opiekuńczo-Terapeutycznej w Bochni.',
+      `Małoletni ${N} przebywa ${S} w Bochni.`,
+    ],
+    [
+      'Małoletni Kacper Lis przebywa w Interwencyjnym Ośrodku Preadopcyjnym w Otwocku.',
+      `Małoletni ${N} przebywa ${S} w Otwocku.`,
+    ],
+    [
+      'Małoletnia Oliwia Kruk została umieszczona w Pogotowiu Opiekuńczym w Krakowie.',
+      `Małoletnia ${N} została umieszczona ${S} w Krakowie.`,
+    ],
+    [
+      'Małoletnia Oliwia Kruk przebywa w Wiosce Dziecięcej SOS w Siedlcach.',
+      `Małoletnia ${N} przebywa ${S} w Siedlcach.`,
+    ],
   ]);
 });
 test('Audyt r2 poz. 24: cel pobytu w zakładzie po masce i codzienność osadzonego', () => {
   masked([
-    ['Pan Jan Lis przebywa w Areszcie Śledczym w Krakowie w celu zabezpieczenia prawidłowego toku postępowania.', `Pan ${N} przebywa ${S} w celu zabezpieczenia prawidłowego toku postępowania.`],
-    ['Pan Jan Lis przebywa w Areszcie Śledczym w Krakowie w ramach środka zapobiegawczego.', `Pan ${N} przebywa ${S} w ramach środka zapobiegawczego.`],
-    ['Pan Jan Lis przebywa w Zakładzie Karnym w Tarnowie w ramach wykonywania kary.', `Pan ${N} przebywa ${S} w ramach wykonywania kary.`],
-    ['Pan Jan Lis przebywa w Zakładzie Karnym w Tarnowie w celu wykonania orzeczonej kary.', `Pan ${N} przebywa ${S} w celu wykonania orzeczonej kary.`],
-    ['Pan Jan Lis przebywa w Zakładzie Karnym w Tarnowie w ramach kary zastępczej za nieopłaconą grzywnę.', `Pan ${N} przebywa ${S} w ramach kary zastępczej za nieopłaconą grzywnę.`],
-    ['Pan Jan Lis przebywa w Zakładzie Karnym w Tarnowie i codziennie uczestniczy w zajęciach.', `Pan ${N} przebywa ${S} i codziennie uczestniczy w zajęciach.`],
-    ['Pan Jan Lis od 2024 r. przebywa w Zakładzie Karnym w Tarnowie, w pracy jest wzorowy.', `Pan ${N} od 2024 r. przebywa ${S}, w pracy jest wzorowy.`],
+    [
+      'Pan Jan Lis przebywa w Areszcie Śledczym w Krakowie w celu zabezpieczenia prawidłowego toku postępowania.',
+      `Pan ${N} przebywa ${S} w celu zabezpieczenia prawidłowego toku postępowania.`,
+    ],
+    [
+      'Pan Jan Lis przebywa w Areszcie Śledczym w Krakowie w ramach środka zapobiegawczego.',
+      `Pan ${N} przebywa ${S} w ramach środka zapobiegawczego.`,
+    ],
+    [
+      'Pan Jan Lis przebywa w Zakładzie Karnym w Tarnowie w ramach wykonywania kary.',
+      `Pan ${N} przebywa ${S} w ramach wykonywania kary.`,
+    ],
+    [
+      'Pan Jan Lis przebywa w Zakładzie Karnym w Tarnowie w celu wykonania orzeczonej kary.',
+      `Pan ${N} przebywa ${S} w celu wykonania orzeczonej kary.`,
+    ],
+    [
+      'Pan Jan Lis przebywa w Zakładzie Karnym w Tarnowie w ramach kary zastępczej za nieopłaconą grzywnę.',
+      `Pan ${N} przebywa ${S} w ramach kary zastępczej za nieopłaconą grzywnę.`,
+    ],
+    [
+      'Pan Jan Lis przebywa w Zakładzie Karnym w Tarnowie i codziennie uczestniczy w zajęciach.',
+      `Pan ${N} przebywa ${S} i codziennie uczestniczy w zajęciach.`,
+    ],
+    [
+      'Pan Jan Lis od 2024 r. przebywa w Zakładzie Karnym w Tarnowie, w pracy jest wzorowy.',
+      `Pan ${N} od 2024 r. przebywa ${S}, w pracy jest wzorowy.`,
+    ],
   ]);
 });
 test('Audyt r2 poz. 25: zakończenie procedury NK i forma pojedyncza „objętej”', () => {
   masked([
-    ['Wobec Pana Marka Wilka w dniu 3.04.2025 r. zakończono procedurę Niebieskiej Karty w związku z ustaniem przemocy.', `Wobec Pana ${N} w dniu 3.04.2025 r. ${S} w związku z ustaniem przemocy.`],
-    ['Grupa diagnostyczno-pomocowa zakończyła procedurę Niebieskiej Karty prowadzoną wobec Pana Marka Wilka.', `Grupa diagnostyczno-pomocowa ${S} prowadzoną wobec Pana ${N}.`],
-    ['Na posiedzeniu grupy diagnostyczno-pomocowej omówiono sytuację rodziny Państwa Wilków objętej procedurą Niebieskiej Karty.', `Na posiedzeniu grupy diagnostyczno-pomocowej omówiono sytuację rodziny Państwa Wilków ${S}.`],
+    [
+      'Wobec Pana Marka Wilka w dniu 3.04.2025 r. zakończono procedurę Niebieskiej Karty w związku z ustaniem przemocy.',
+      `Wobec Pana ${N} w dniu 3.04.2025 r. ${S} w związku z ustaniem przemocy.`,
+    ],
+    [
+      'Grupa diagnostyczno-pomocowa zakończyła procedurę Niebieskiej Karty prowadzoną wobec Pana Marka Wilka.',
+      `Grupa diagnostyczno-pomocowa ${S} prowadzoną wobec Pana ${N}.`,
+    ],
+    [
+      'Na posiedzeniu grupy diagnostyczno-pomocowej omówiono sytuację rodziny Państwa Wilków objętej procedurą Niebieskiej Karty.',
+      `Na posiedzeniu grupy diagnostyczno-pomocowej omówiono sytuację rodziny Państwa Wilków ${S}.`,
+    ],
   ]);
 });
 test('Audyt r2 poz. 29: opiekun prawny dorosłego w reprezentacji, przy krewnym i w polu druku', () => {
   masked([
-    ['Pan Henryk Sowa, reprezentowany przez opiekuna prawnego Panią Beatę Sowę, wnosi o umieszczenie w DPS.', `Pan ${N}, reprezentowany przez ${S} Panią ${N}, wnosi o umieszczenie w DPS.`],
-    ['Wniosek o umieszczenie Pana Henryka Sowy w DPS złożyła jego córka, będąca opiekunem prawnym.', `Wniosek o umieszczenie Pana ${N} w DPS złożyła jego córka, będąca ${S}.`],
-    ['Pani Ewa Lis odmówiła objęcia funkcji opiekuna prawnego swojego ojca.', `Pani ${N} odmówiła objęcia funkcji ${S} swojego ojca.`],
-    ['Imię i nazwisko mieszkańca: Pan Henryk Sowa\nOpiekun prawny: Pani Beata Sowa (córka)', `Imię i nazwisko mieszkańca: Pan ${N}\n${S}: Pani ${N} (córka)`],
+    [
+      'Pan Henryk Sowa, reprezentowany przez opiekuna prawnego Panią Beatę Sowę, wnosi o umieszczenie w DPS.',
+      `Pan ${N}, reprezentowany przez ${S} Panią ${N}, wnosi o umieszczenie w DPS.`,
+    ],
+    [
+      'Wniosek o umieszczenie Pana Henryka Sowy w DPS złożyła jego córka, będąca opiekunem prawnym.',
+      `Wniosek o umieszczenie Pana ${N} w DPS złożyła jego córka, będąca ${S}.`,
+    ],
+    [
+      'Pani Ewa Lis odmówiła objęcia funkcji opiekuna prawnego swojego ojca.',
+      `Pani ${N} odmówiła objęcia funkcji ${S} swojego ojca.`,
+    ],
+    [
+      'Imię i nazwisko mieszkańca: Pan Henryk Sowa\nOpiekun prawny: Pani Beata Sowa (córka)',
+      `Imię i nazwisko mieszkańca: Pan ${N}\n${S}: Pani ${N} (córka)`,
+    ],
   ]);
 });
 test('Audyt r2 poz. 30 i 31: rodzina zastępcza jako rola przy wnuku; rodzic zastępczy to nie wychowanek', () => {
   masked([
-    ['Pani Ewa Lis wychowuje wnuka Kacpra jako rodzina zastępcza spokrewniona.', `Pani ${N} wychowuje wnuka ${N} jako ${S}.`],
-    ['Pani Halina Bąk przebywa w rodzinie zastępczej od 2019 r. jako rodzic zastępczy.', `Pani ${N} przebywa w rodzinie zastępczej od 2019 r. jako rodzic zastępczy.`],
-    ['Pan Jan Nowak przebywa w rodzinie zastępczej od 2019 r. jako wychowanek.', `Pan ${N} przebywa ${S} od 2019 r. jako wychowanek.`],
+    [
+      'Pani Ewa Lis wychowuje wnuka Kacpra jako rodzina zastępcza spokrewniona.',
+      `Pani ${N} wychowuje wnuka ${N} jako ${S}.`,
+    ],
+    [
+      'Pani Halina Bąk przebywa w rodzinie zastępczej od 2019 r. jako rodzic zastępczy.',
+      `Pani ${N} przebywa w rodzinie zastępczej od 2019 r. jako rodzic zastępczy.`,
+    ],
+    [
+      'Pan Jan Nowak przebywa w rodzinie zastępczej od 2019 r. jako wychowanek.',
+      `Pan ${N} przebywa ${S} od 2019 r. jako wychowanek.`,
+    ],
   ]);
 });
 test('Audyt r2: nowe reguły nie ruszają przepisu, warunku, zaprzeczenia ani grupy', () => {
@@ -1199,26 +1896,39 @@ test('Audyt r2: nowe reguły nie ruszają przepisu, warunku, zaprzeczenia ani gr
     'Pan Jan Kot nie ma kuratora dla osoby częściowo ubezwłasnowolnionej.',
   ]);
 });
-test('Audyt r2: nowe wzorce danych szczególnych mają czas liniowy', () => {
-  const shapes = [
-    (n: number) => 'Pani Ewa Lis doznaje przemocy ze strony męża. '.repeat(n / 46),
-    (n: number) => 'Pan Jan Kot jest członkiem Ogólnopolskiego Związku Zawodowego Pielęgniarek i Położnych. '.repeat(n / 88),
-    (n: number) => `Opiekun prawny:${' '.repeat(n)}(córka)`,
-    (n: number) => `Pan Kot ma kuratora${' '.repeat(n)}dla osoby ubezwłasnowolnionej`,
-    (n: number) => 'Sąd zastosował wobec Kacpra Lisa środek wychowawczy w postaci nadzoru kuratora. '.repeat(n / 80),
-    (n: number) => 'Małoletni Jan Lis przebywa w Regionalnej Placówce Opiekuńczo-Terapeutycznej w Bochni. '.repeat(n / 86),
-  ];
-  const time = (s: string): number => {
-    const t0 = performance.now();
-    redactPII(s, { types: ['DANE-SZCZEGOLNE'] });
-    return performance.now() - t0;
-  };
-  for (const shape of shapes) {
-    redactPII(shape(200), { types: ['DANE-SZCZEGOLNE'] });
-    const [t1, t4] = bestTimes(time, shape(4000), shape(16000), 6);
-    expect(t4 / t1, shape(10).slice(0, 40)).toBeLessThan(6);
-  }
-}, LIMIT_TESTU_CZASU);
+test(
+  'Audyt r2: nowe wzorce danych szczególnych mają czas liniowy',
+  () => {
+    const shapes = [
+      (n: number) => 'Pani Ewa Lis doznaje przemocy ze strony męża. '.repeat(n / 46),
+      (n: number) =>
+        'Pan Jan Kot jest członkiem Ogólnopolskiego Związku Zawodowego Pielęgniarek i Położnych. '.repeat(
+          n / 88,
+        ),
+      (n: number) => `Opiekun prawny:${' '.repeat(n)}(córka)`,
+      (n: number) => `Pan Kot ma kuratora${' '.repeat(n)}dla osoby ubezwłasnowolnionej`,
+      (n: number) =>
+        'Sąd zastosował wobec Kacpra Lisa środek wychowawczy w postaci nadzoru kuratora. '.repeat(
+          n / 80,
+        ),
+      (n: number) =>
+        'Małoletni Jan Lis przebywa w Regionalnej Placówce Opiekuńczo-Terapeutycznej w Bochni. '.repeat(
+          n / 86,
+        ),
+    ];
+    const time = (s: string): number => {
+      const t0 = performance.now();
+      redactPII(s, { types: ['DANE-SZCZEGOLNE'] });
+      return performance.now() - t0;
+    };
+    for (const shape of shapes) {
+      redactPII(shape(200), { types: ['DANE-SZCZEGOLNE'] });
+      const [t1, t4] = bestTimes(time, shape(4000), shape(16000), 6);
+      expect(t4 / t1, shape(10).slice(0, 40)).toBeLessThan(6);
+    }
+  },
+  LIMIT_TESTU_CZASU,
+);
 
 // Przegląd poprawek v0.50.0 (2026-12-08): pobyt w zakładzie lub placówce z odwołaniem „w którym”, „gdzie”, „w tym domu dziecka”,
 // osadzony w apozycji i po łączniku, odbywanie kary „tam”, notowany przez Policję, warunkowe przedterminowe zwolnienie,
@@ -1226,46 +1936,160 @@ test('Audyt r2: nowe wzorce danych szczególnych mają czas liniowy', () => {
 // oraz wizyty służbowe w zakładzie karnym spoza znaczników wizyty (zakryte jak w HEAD, kompromis na rzecz wycieku).
 test('dane szczególne: poprawki po przeglądzie v0.50.0 (pobyt, osadzony, NK, statystyka z osobą, wizyty służbowe)', () => {
   const cases: Array<[string, string]> = [
-    ["W 2024 r. w 45 przypadkach założono Niebieską Kartę, w tym wobec rodziny Pani Anny Nowak.", "W 2024 r. w 45 przypadkach [DANE SZCZEGÓLNE], w tym wobec rodziny Pani [IMIĘ I NAZWISKO]."], // R1
-    ["Sąd ograniczył władzę rodzicielską w 12 sprawach, w tym Pani Annie Nowak.", "Sąd [DANE SZCZEGÓLNE] w 12 sprawach, w tym Pani [IMIĘ I NAZWISKO]."], // R1
-    ["W 2024 r. 14 osób było osadzonych w areszcie.", "W 2024 r. 14 osób było osadzonych w areszcie."], // R1
-    ["Komisja odwiedziła Zakład Karny w Rawiczu, w którym przebywa Pan Tomasz Wrona.", "Komisja odwiedziła [DANE SZCZEGÓLNE], w którym przebywa Pan [IMIĘ I NAZWISKO]."], // R3
-    ["Delegacja wójta była w Areszcie Śledczym w Poznaniu, gdzie od marca przebywa Pan Adam Lis.", "Delegacja wójta była w [DANE SZCZEGÓLNE], gdzie od marca przebywa Pan [IMIĘ I NAZWISKO]."], // R3
-    ["Zastępca Dyrektora Okręgowego Służby Więziennej był w Areszcie Śledczym w Poznaniu, gdzie przebywa jego syn.", "Zastępca Dyrektora Okręgowego Służby Więziennej był w [DANE SZCZEGÓLNE], gdzie przebywa jego syn."], // R3
-    ["Delegacja Rady Gminy odwiedziła Dom Dziecka w Kole, w którym przebywa wnuk radnej Ewy Lis.", "Delegacja Rady Gminy odwiedziła [DANE SZCZEGÓLNE], w którym przebywa wnuk radnej [IMIĘ I NAZWISKO]."], // R3
-    ["Ośrodek dla ofiar przemocy, w którym od stycznia przebywa Pani Anna Mazur, mieści się przy ul. Lipowej.", "[DANE SZCZEGÓLNE], w którym od stycznia przebywa Pani [IMIĘ I NAZWISKO], mieści się przy ul. Lipowej."], // R3
-    ["Poseł Jan Kowalski był w Zakładzie Karnym we Wronkach z wizytą u brata Adama Kowalskiego, który odbywa tam karę.", "Poseł [IMIĘ I NAZWISKO] był w Zakładzie Karnym we Wronkach z wizytą u brata [IMIĘ I NAZWISKO], który [DANE SZCZEGÓLNE]."], // R4
-    ["Kurator był w zakładzie karnym w sprawie podopiecznego Jana Nowaka, osadzonego od 2022 r.", "Kurator był w zakładzie karnym w sprawie podopiecznego [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] od 2022 r."], // R4
-    ["Kurator rozmawiał z podopiecznym Janem Nowakiem, osadzonym od 2022 r.", "Kurator rozmawiał z podopiecznym [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] od 2022 r."], // R4
-    ["Poseł Jan Nowak był w Zakładzie Karnym w Rawiczu w ramach kontroli; w latach 2010–2012 odbywał tam karę.", "Poseł [IMIĘ I NAZWISKO] był w Zakładzie Karnym w Rawiczu w ramach kontroli; w latach 2010–2012 [DANE SZCZEGÓLNE]."], // R5
-    ["Wójt Jan Nowak był w Areszcie Śledczym w Krakowie z okazji świąt, a od 3 maja sam jest w nim tymczasowo aresztowany.", "Wójt [IMIĘ I NAZWISKO] był [DANE SZCZEGÓLNE] z okazji świąt, a od 3 maja sam jest [DANE SZCZEGÓLNE]."], // R5
-    ["Pani Anna Nowak była w Zakładzie Karnym w Rawiczu w sprawie podopiecznego, a jej mąż Jan Nowak jest tam osadzony.", "Pani [IMIĘ I NAZWISKO] była [DANE SZCZEGÓLNE] w sprawie podopiecznego, a jej mąż [IMIĘ I NAZWISKO] jest [DANE SZCZEGÓLNE]."], // R5
-    ["Pan Jan Nowak jest tymczasowo aresztowany od 3 maja.", "Pan [IMIĘ I NAZWISKO] jest [DANE SZCZEGÓLNE] od 3 maja."], // R5
-    ["Pan Jan Nowak był w nim osadzony w latach 2010–2012.", "Pan [IMIĘ I NAZWISKO] był [DANE SZCZEGÓLNE] w latach 2010–2012."], // R5
-    ["Pan Adam Lis pracuje w hostelu dla osób doznających przemocy, w którym sam przebywał w 2023 r.", "Pan [IMIĘ I NAZWISKO] pracuje w [DANE SZCZEGÓLNE], w którym sam przebywał w 2023 r."], // R6
-    ["Pani Ewa Mazur pracuje w Domu Dziecka nr 2 jako wychowawczyni, a jej córka Zuzanna przebywa w tym domu dziecka od 2023 r.", "Pani [IMIĘ I NAZWISKO] pracuje w Domu Dziecka nr 2 jako wychowawczyni, a jej córka [IMIĘ I NAZWISKO] przebywa [DANE SZCZEGÓLNE] od 2023 r."], // R6
-    ["Pani Ewa Mazur pracuje jako psycholog w ośrodku dla ofiar przemocy, w którym od stycznia przebywa jej siostra Anna Mazur.", "Pani [IMIĘ I NAZWISKO] pracuje jako psycholog w [DANE SZCZEGÓLNE], w którym od stycznia przebywa jej siostra [IMIĘ I NAZWISKO]."], // R6
-    ["Jej córka Zuzanna Mazur przebywa w tym domu dziecka od 2023 r.", "Jej córka [IMIĘ I NAZWISKO] przebywa [DANE SZCZEGÓLNE] od 2023 r."], // R6
-    ["Niebieska Karta nie została założona wobec Pana Kowalskiego, ale została założona wobec jego żony Ewy Kowalskiej.", "Niebieska Karta nie została założona wobec Pana [IMIĘ I NAZWISKO], ale [DANE SZCZEGÓLNE] wobec jego żony [IMIĘ I NAZWISKO]."], // R7
-    ["Procedura „Niebieskie Karty” nie została wszczęta wobec Pani Ewy Lis, ale toczy się wobec jej córki Anny Lis.", "Procedura „Niebieskie Karty” nie została wszczęta wobec Pani [IMIĘ I NAZWISKO], ale [DANE SZCZEGÓLNE] wobec jej córki [IMIĘ I NAZWISKO]."], // R7
-    ["Formularz „Niebieska Karta – A” został wypełniony wobec Pana Jana Nowaka.", "[DANE SZCZEGÓLNE] został wypełniony wobec Pana [IMIĘ I NAZWISKO]."], // R8
-    ["Formularz „Niebieska Karta – A” wypełniono 12 marca wobec Pana Jana Nowaka.", "[DANE SZCZEGÓLNE] wypełniono 12 marca wobec Pana [IMIĘ I NAZWISKO]."], // R8
-    ["Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie; Pan Jan Nowak został warunkowo przedterminowo zwolniony w maju 2024 r.", "Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie; Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] w maju 2024 r."], // R9
-    ["Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbycia reszty kary w maju 2024 r.", "Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] w maju 2024 r."], // R9
-    ["Pan Jan Nowak jest notowany przez Policję.", "Pan [IMIĘ I NAZWISKO] jest [DANE SZCZEGÓLNE]."], // R9
-    ["Pan Jan Nowak był notowany przez Policję.", "Pan [IMIĘ I NAZWISKO] był [DANE SZCZEGÓLNE]."], // R9
-    ["Pan Jan Nowak 58 razy był notowany przez Policję.", "Pan [IMIĘ I NAZWISKO] 58 razy był [DANE SZCZEGÓLNE]."], // R9
-    ["Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie.", "Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie."], // R9
-    ["Art. 77 Kodeksu karnego przewiduje warunkowe przedterminowe zwolnienie.", "Art. 77 Kodeksu karnego przewiduje warunkowe przedterminowe zwolnienie."], // R9: przepis w podmiocie, bez osoby
-    ["Sąd Penitencjarny przewiduje warunkowe przedterminowe zwolnienie Pana Jana Nowaka z dniem 5 maja.", "Sąd Penitencjarny przewiduje [DANE SZCZEGÓLNE] Pana [IMIĘ I NAZWISKO] z dniem 5 maja."], // R9: sąd, nie przepis
-    ["Postanowienie Sądu przewiduje warunkowe przedterminowe zwolnienie skazanego Jana Nowaka.", "Postanowienie Sądu przewiduje [DANE SZCZEGÓLNE] skazanego [IMIĘ I NAZWISKO]."], // R9
-    ["Plan resocjalizacji przewiduje warunkowe przedterminowe zwolnienie Jana Nowaka po odbyciu połowy kary.", "Plan resocjalizacji przewiduje [DANE SZCZEGÓLNE] [IMIĘ I NAZWISKO] [DANE SZCZEGÓLNE]."], // R9
-    ["Poseł na Sejm RP był w Zakładzie Karnym w Sztumie w ramach interwencji poselskiej.", "Poseł na Sejm RP był [DANE SZCZEGÓLNE] w ramach interwencji poselskiej."], // R15: jak w HEAD (znaczniki wizyty bez poszerzeń)
-    ["Kierownik Referatu przebywał w Areszcie Śledczym w Elblągu, gdzie przeprowadził kontrolę.", "Kierownik Referatu przebywał [DANE SZCZEGÓLNE], gdzie przeprowadził kontrolę."], // R15: jak w HEAD
-    ["Starosta był w Zakładzie Karnym w Sztumie, gdzie przekazał sprzęt sportowy.", "Starosta był [DANE SZCZEGÓLNE], gdzie przekazał sprzęt sportowy."], // R15: jak w HEAD
-    ["Burmistrz był w Zakładzie Karnym w Sztumie, gdzie omówiono zatrudnianie więźniów przy pracach porządkowych.", "Burmistrz był [DANE SZCZEGÓLNE], gdzie omówiono zatrudnianie więźniów przy pracach porządkowych."], // R15: jak w HEAD
-    ["Wójt Gminy przebywał w Areszcie Śledczym w Elblągu podczas Dnia Otwartego.", "Wójt Gminy przebywał [DANE SZCZEGÓLNE] podczas Dnia Otwartego."], // R15: jak w HEAD
-    ["Sekretarz Gminy był w Areszcie Śledczym w Elblągu w sprawie zatrudnienia skazanych.", "Sekretarz Gminy był [DANE SZCZEGÓLNE] w sprawie zatrudnienia skazanych."], // R15: jak w HEAD
+    [
+      'W 2024 r. w 45 przypadkach założono Niebieską Kartę, w tym wobec rodziny Pani Anny Nowak.',
+      'W 2024 r. w 45 przypadkach [DANE SZCZEGÓLNE], w tym wobec rodziny Pani [IMIĘ I NAZWISKO].',
+    ], // R1
+    [
+      'Sąd ograniczył władzę rodzicielską w 12 sprawach, w tym Pani Annie Nowak.',
+      'Sąd [DANE SZCZEGÓLNE] w 12 sprawach, w tym Pani [IMIĘ I NAZWISKO].',
+    ], // R1
+    [
+      'W 2024 r. 14 osób było osadzonych w areszcie.',
+      'W 2024 r. 14 osób było osadzonych w areszcie.',
+    ], // R1
+    [
+      'Komisja odwiedziła Zakład Karny w Rawiczu, w którym przebywa Pan Tomasz Wrona.',
+      'Komisja odwiedziła [DANE SZCZEGÓLNE], w którym przebywa Pan [IMIĘ I NAZWISKO].',
+    ], // R3
+    [
+      'Delegacja wójta była w Areszcie Śledczym w Poznaniu, gdzie od marca przebywa Pan Adam Lis.',
+      'Delegacja wójta była w [DANE SZCZEGÓLNE], gdzie od marca przebywa Pan [IMIĘ I NAZWISKO].',
+    ], // R3
+    [
+      'Zastępca Dyrektora Okręgowego Służby Więziennej był w Areszcie Śledczym w Poznaniu, gdzie przebywa jego syn.',
+      'Zastępca Dyrektora Okręgowego Służby Więziennej był w [DANE SZCZEGÓLNE], gdzie przebywa jego syn.',
+    ], // R3
+    [
+      'Delegacja Rady Gminy odwiedziła Dom Dziecka w Kole, w którym przebywa wnuk radnej Ewy Lis.',
+      'Delegacja Rady Gminy odwiedziła [DANE SZCZEGÓLNE], w którym przebywa wnuk radnej [IMIĘ I NAZWISKO].',
+    ], // R3
+    [
+      'Ośrodek dla ofiar przemocy, w którym od stycznia przebywa Pani Anna Mazur, mieści się przy ul. Lipowej.',
+      '[DANE SZCZEGÓLNE], w którym od stycznia przebywa Pani [IMIĘ I NAZWISKO], mieści się przy ul. Lipowej.',
+    ], // R3
+    [
+      'Poseł Jan Kowalski był w Zakładzie Karnym we Wronkach z wizytą u brata Adama Kowalskiego, który odbywa tam karę.',
+      'Poseł [IMIĘ I NAZWISKO] był w Zakładzie Karnym we Wronkach z wizytą u brata [IMIĘ I NAZWISKO], który [DANE SZCZEGÓLNE].',
+    ], // R4
+    [
+      'Kurator był w zakładzie karnym w sprawie podopiecznego Jana Nowaka, osadzonego od 2022 r.',
+      'Kurator był w zakładzie karnym w sprawie podopiecznego [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] od 2022 r.',
+    ], // R4
+    [
+      'Kurator rozmawiał z podopiecznym Janem Nowakiem, osadzonym od 2022 r.',
+      'Kurator rozmawiał z podopiecznym [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] od 2022 r.',
+    ], // R4
+    [
+      'Poseł Jan Nowak był w Zakładzie Karnym w Rawiczu w ramach kontroli; w latach 2010–2012 odbywał tam karę.',
+      'Poseł [IMIĘ I NAZWISKO] był w Zakładzie Karnym w Rawiczu w ramach kontroli; w latach 2010–2012 [DANE SZCZEGÓLNE].',
+    ], // R5
+    [
+      'Wójt Jan Nowak był w Areszcie Śledczym w Krakowie z okazji świąt, a od 3 maja sam jest w nim tymczasowo aresztowany.',
+      'Wójt [IMIĘ I NAZWISKO] był [DANE SZCZEGÓLNE] z okazji świąt, a od 3 maja sam jest [DANE SZCZEGÓLNE].',
+    ], // R5
+    [
+      'Pani Anna Nowak była w Zakładzie Karnym w Rawiczu w sprawie podopiecznego, a jej mąż Jan Nowak jest tam osadzony.',
+      'Pani [IMIĘ I NAZWISKO] była [DANE SZCZEGÓLNE] w sprawie podopiecznego, a jej mąż [IMIĘ I NAZWISKO] jest [DANE SZCZEGÓLNE].',
+    ], // R5
+    [
+      'Pan Jan Nowak jest tymczasowo aresztowany od 3 maja.',
+      'Pan [IMIĘ I NAZWISKO] jest [DANE SZCZEGÓLNE] od 3 maja.',
+    ], // R5
+    [
+      'Pan Jan Nowak był w nim osadzony w latach 2010–2012.',
+      'Pan [IMIĘ I NAZWISKO] był [DANE SZCZEGÓLNE] w latach 2010–2012.',
+    ], // R5
+    [
+      'Pan Adam Lis pracuje w hostelu dla osób doznających przemocy, w którym sam przebywał w 2023 r.',
+      'Pan [IMIĘ I NAZWISKO] pracuje w [DANE SZCZEGÓLNE], w którym sam przebywał w 2023 r.',
+    ], // R6
+    [
+      'Pani Ewa Mazur pracuje w Domu Dziecka nr 2 jako wychowawczyni, a jej córka Zuzanna przebywa w tym domu dziecka od 2023 r.',
+      'Pani [IMIĘ I NAZWISKO] pracuje w Domu Dziecka nr 2 jako wychowawczyni, a jej córka [IMIĘ I NAZWISKO] przebywa [DANE SZCZEGÓLNE] od 2023 r.',
+    ], // R6
+    [
+      'Pani Ewa Mazur pracuje jako psycholog w ośrodku dla ofiar przemocy, w którym od stycznia przebywa jej siostra Anna Mazur.',
+      'Pani [IMIĘ I NAZWISKO] pracuje jako psycholog w [DANE SZCZEGÓLNE], w którym od stycznia przebywa jej siostra [IMIĘ I NAZWISKO].',
+    ], // R6
+    [
+      'Jej córka Zuzanna Mazur przebywa w tym domu dziecka od 2023 r.',
+      'Jej córka [IMIĘ I NAZWISKO] przebywa [DANE SZCZEGÓLNE] od 2023 r.',
+    ], // R6
+    [
+      'Niebieska Karta nie została założona wobec Pana Kowalskiego, ale została założona wobec jego żony Ewy Kowalskiej.',
+      'Niebieska Karta nie została założona wobec Pana [IMIĘ I NAZWISKO], ale [DANE SZCZEGÓLNE] wobec jego żony [IMIĘ I NAZWISKO].',
+    ], // R7
+    [
+      'Procedura „Niebieskie Karty” nie została wszczęta wobec Pani Ewy Lis, ale toczy się wobec jej córki Anny Lis.',
+      'Procedura „Niebieskie Karty” nie została wszczęta wobec Pani [IMIĘ I NAZWISKO], ale [DANE SZCZEGÓLNE] wobec jej córki [IMIĘ I NAZWISKO].',
+    ], // R7
+    [
+      'Formularz „Niebieska Karta – A” został wypełniony wobec Pana Jana Nowaka.',
+      '[DANE SZCZEGÓLNE] został wypełniony wobec Pana [IMIĘ I NAZWISKO].',
+    ], // R8
+    [
+      'Formularz „Niebieska Karta – A” wypełniono 12 marca wobec Pana Jana Nowaka.',
+      '[DANE SZCZEGÓLNE] wypełniono 12 marca wobec Pana [IMIĘ I NAZWISKO].',
+    ], // R8
+    [
+      'Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie; Pan Jan Nowak został warunkowo przedterminowo zwolniony w maju 2024 r.',
+      'Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie; Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] w maju 2024 r.',
+    ], // R9
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbycia reszty kary w maju 2024 r.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] w maju 2024 r.',
+    ], // R9
+    ['Pan Jan Nowak jest notowany przez Policję.', 'Pan [IMIĘ I NAZWISKO] jest [DANE SZCZEGÓLNE].'], // R9
+    ['Pan Jan Nowak był notowany przez Policję.', 'Pan [IMIĘ I NAZWISKO] był [DANE SZCZEGÓLNE].'], // R9
+    [
+      'Pan Jan Nowak 58 razy był notowany przez Policję.',
+      'Pan [IMIĘ I NAZWISKO] 58 razy był [DANE SZCZEGÓLNE].',
+    ], // R9
+    [
+      'Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie.',
+      'Kodeks karny wykonawczy przewiduje warunkowe przedterminowe zwolnienie.',
+    ], // R9
+    [
+      'Art. 77 Kodeksu karnego przewiduje warunkowe przedterminowe zwolnienie.',
+      'Art. 77 Kodeksu karnego przewiduje warunkowe przedterminowe zwolnienie.',
+    ], // R9: przepis w podmiocie, bez osoby
+    [
+      'Sąd Penitencjarny przewiduje warunkowe przedterminowe zwolnienie Pana Jana Nowaka z dniem 5 maja.',
+      'Sąd Penitencjarny przewiduje [DANE SZCZEGÓLNE] Pana [IMIĘ I NAZWISKO] z dniem 5 maja.',
+    ], // R9: sąd, nie przepis
+    [
+      'Postanowienie Sądu przewiduje warunkowe przedterminowe zwolnienie skazanego Jana Nowaka.',
+      'Postanowienie Sądu przewiduje [DANE SZCZEGÓLNE] skazanego [IMIĘ I NAZWISKO].',
+    ], // R9
+    [
+      'Plan resocjalizacji przewiduje warunkowe przedterminowe zwolnienie Jana Nowaka po odbyciu połowy kary.',
+      'Plan resocjalizacji przewiduje [DANE SZCZEGÓLNE] [IMIĘ I NAZWISKO] [DANE SZCZEGÓLNE].',
+    ], // R9
+    [
+      'Poseł na Sejm RP był w Zakładzie Karnym w Sztumie w ramach interwencji poselskiej.',
+      'Poseł na Sejm RP był [DANE SZCZEGÓLNE] w ramach interwencji poselskiej.',
+    ], // R15: jak w HEAD (znaczniki wizyty bez poszerzeń)
+    [
+      'Kierownik Referatu przebywał w Areszcie Śledczym w Elblągu, gdzie przeprowadził kontrolę.',
+      'Kierownik Referatu przebywał [DANE SZCZEGÓLNE], gdzie przeprowadził kontrolę.',
+    ], // R15: jak w HEAD
+    [
+      'Starosta był w Zakładzie Karnym w Sztumie, gdzie przekazał sprzęt sportowy.',
+      'Starosta był [DANE SZCZEGÓLNE], gdzie przekazał sprzęt sportowy.',
+    ], // R15: jak w HEAD
+    [
+      'Burmistrz był w Zakładzie Karnym w Sztumie, gdzie omówiono zatrudnianie więźniów przy pracach porządkowych.',
+      'Burmistrz był [DANE SZCZEGÓLNE], gdzie omówiono zatrudnianie więźniów przy pracach porządkowych.',
+    ], // R15: jak w HEAD
+    [
+      'Wójt Gminy przebywał w Areszcie Śledczym w Elblągu podczas Dnia Otwartego.',
+      'Wójt Gminy przebywał [DANE SZCZEGÓLNE] podczas Dnia Otwartego.',
+    ], // R15: jak w HEAD
+    [
+      'Sekretarz Gminy był w Areszcie Śledczym w Elblągu w sprawie zatrudnienia skazanych.',
+      'Sekretarz Gminy był [DANE SZCZEGÓLNE] w sprawie zatrudnienia skazanych.',
+    ], // R15: jak w HEAD
   ];
   for (const [t, want] of cases) {
     expect(redactPII(t).redacted, t).toBe(want);
@@ -1278,19 +2102,58 @@ test('dane szczególne: poprawki po przeglądzie v0.50.0 (pobyt, osadzony, NK, s
 // pobyt w zdaniu względnym w obu szykach i z „do którego trafił”, łącznik „była” przy miejscu tylko ze znakiem pobytu.
 test('dane szczególne: kontrola poprawek przeglądu v0.50.0 (związek, statystyka, zwolnienie, pobyt)', () => {
   const cases: Array<[string, string]> = [
-    ['W negocjacjach z NSZZ „Solidarność” pracodawcę reprezentował Pan Jan Nowak, prezes zarządu spółki.', 'W negocjacjach z NSZZ „Solidarność” pracodawcę reprezentował Pan [IMIĘ I NAZWISKO], prezes zarządu spółki.'],
-    ['Na spotkaniu z ZNP gminę reprezentowała Pani Anna Lis, przewodnicząca komisji oświaty Rady Gminy.', 'Na spotkaniu z ZNP gminę reprezentowała Pani [IMIĘ I NAZWISKO], przewodnicząca komisji oświaty Rady Gminy.'],
-    ['W rozmowach z NSZZ „Solidarność” uczestniczył Pan Jan Nowak, przewodniczący zarządu oddziału związku.', 'W rozmowach z NSZZ „Solidarność” uczestniczył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] oddziału związku.'],
-    ['Pismo do NSZZ „Solidarność” złożył Pan Jan Nowak, przewodniczący komisji zakładowej w Hucie.', 'Pismo do NSZZ „Solidarność” złożył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] w Hucie.'],
-    ['Sąd ograniczył władzę rodzicielską w 12 sprawach, zestawienie przygotowała m.in. Pani Ewa Kot.', 'Sąd ograniczył władzę rodzicielską w 12 sprawach, zestawienie przygotowała m.in. Pani [IMIĘ I NAZWISKO].'],
-    ['Pan Jan Nowak został warunkowo zwolniony z opłaty skarbowej.', 'Pan [IMIĘ I NAZWISKO] został warunkowo zwolniony z opłaty skarbowej.'],
-    ['Przedsiębiorca Jan Nowak został warunkowo zwolniony z obowiązku zapłaty kary umownej.', 'Przedsiębiorca [IMIĘ I NAZWISKO] został warunkowo zwolniony z obowiązku zapłaty kary umownej.'],
-    ['Pan Jan Nowak został warunkowo zwolniony z odbycia reszty kary.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
-    ['Zakład Karny w Rawiczu, w którym Pan Jan Nowak przebywa od marca, odmówił widzenia.', '[DANE SZCZEGÓLNE], w którym Pan [IMIĘ I NAZWISKO] przebywa od marca, odmówił widzenia.'],
-    ['Zakład Karny w Rawiczu, w którym osadzony jest Pan Jan Nowak, przekazał opinię.', '[DANE SZCZEGÓLNE], w którym osadzony jest Pan [IMIĘ I NAZWISKO], przekazał opinię.'],
-    ['Zakład Karny w Rawiczu, do którego trafił Pan Jan Nowak, przekazał opinię.', '[DANE SZCZEGÓLNE], do którego trafił Pan [IMIĘ I NAZWISKO], przekazał opinię.'],
-    ['Zakład Karny w Rawiczu, w którym Pan Jan Nowak był z wizytą, przekazał podziękowania.', 'Zakład Karny w Rawiczu, w którym Pan [IMIĘ I NAZWISKO] był z wizytą, przekazał podziękowania.'],
-    ['Pani Anna Lis była w Domu Dziecka w Rawiczu z wizytą. Jej córka też była w tym domu dziecka na wycieczce.', 'Pani [IMIĘ I NAZWISKO] była w Domu Dziecka w Rawiczu z wizytą. Jej córka też była w tym domu dziecka na wycieczce.'],
+    [
+      'W negocjacjach z NSZZ „Solidarność” pracodawcę reprezentował Pan Jan Nowak, prezes zarządu spółki.',
+      'W negocjacjach z NSZZ „Solidarność” pracodawcę reprezentował Pan [IMIĘ I NAZWISKO], prezes zarządu spółki.',
+    ],
+    [
+      'Na spotkaniu z ZNP gminę reprezentowała Pani Anna Lis, przewodnicząca komisji oświaty Rady Gminy.',
+      'Na spotkaniu z ZNP gminę reprezentowała Pani [IMIĘ I NAZWISKO], przewodnicząca komisji oświaty Rady Gminy.',
+    ],
+    [
+      'W rozmowach z NSZZ „Solidarność” uczestniczył Pan Jan Nowak, przewodniczący zarządu oddziału związku.',
+      'W rozmowach z NSZZ „Solidarność” uczestniczył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] oddziału związku.',
+    ],
+    [
+      'Pismo do NSZZ „Solidarność” złożył Pan Jan Nowak, przewodniczący komisji zakładowej w Hucie.',
+      'Pismo do NSZZ „Solidarność” złożył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] w Hucie.',
+    ],
+    [
+      'Sąd ograniczył władzę rodzicielską w 12 sprawach, zestawienie przygotowała m.in. Pani Ewa Kot.',
+      'Sąd ograniczył władzę rodzicielską w 12 sprawach, zestawienie przygotowała m.in. Pani [IMIĘ I NAZWISKO].',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo zwolniony z opłaty skarbowej.',
+      'Pan [IMIĘ I NAZWISKO] został warunkowo zwolniony z opłaty skarbowej.',
+    ],
+    [
+      'Przedsiębiorca Jan Nowak został warunkowo zwolniony z obowiązku zapłaty kary umownej.',
+      'Przedsiębiorca [IMIĘ I NAZWISKO] został warunkowo zwolniony z obowiązku zapłaty kary umownej.',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo zwolniony z odbycia reszty kary.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
+    [
+      'Zakład Karny w Rawiczu, w którym Pan Jan Nowak przebywa od marca, odmówił widzenia.',
+      '[DANE SZCZEGÓLNE], w którym Pan [IMIĘ I NAZWISKO] przebywa od marca, odmówił widzenia.',
+    ],
+    [
+      'Zakład Karny w Rawiczu, w którym osadzony jest Pan Jan Nowak, przekazał opinię.',
+      '[DANE SZCZEGÓLNE], w którym osadzony jest Pan [IMIĘ I NAZWISKO], przekazał opinię.',
+    ],
+    [
+      'Zakład Karny w Rawiczu, do którego trafił Pan Jan Nowak, przekazał opinię.',
+      '[DANE SZCZEGÓLNE], do którego trafił Pan [IMIĘ I NAZWISKO], przekazał opinię.',
+    ],
+    [
+      'Zakład Karny w Rawiczu, w którym Pan Jan Nowak był z wizytą, przekazał podziękowania.',
+      'Zakład Karny w Rawiczu, w którym Pan [IMIĘ I NAZWISKO] był z wizytą, przekazał podziękowania.',
+    ],
+    [
+      'Pani Anna Lis była w Domu Dziecka w Rawiczu z wizytą. Jej córka też była w tym domu dziecka na wycieczce.',
+      'Pani [IMIĘ I NAZWISKO] była w Domu Dziecka w Rawiczu z wizytą. Jej córka też była w tym domu dziecka na wycieczce.',
+    ],
     ['Jej córka jest w tym domu dziecka od 2023 r.', 'Jej córka jest [DANE SZCZEGÓLNE] od 2023 r.'],
     ['Jej córka nadal jest w tym domu dziecka.', 'Jej córka nadal jest [DANE SZCZEGÓLNE].'],
   ];
@@ -1305,22 +2168,67 @@ test('dane szczególne: kontrola poprawek przeglądu v0.50.0 (związek, statysty
 // dalsza jednostka związku („oddziału”) tylko bez innego właściciela po niej.
 test('dane szczególne: kontrola poprawek przeglądu v0.50.0, runda naprawy 2 (pobyt, zwolnienie, związek)', () => {
   const cases: Array<[string, string]> = [
-    ['Zakład Karny w Rawiczu, w którym przebywał z wizytą wiceminister Jan Nowak, otrzymał nowe wyposażenie.', 'Zakład Karny w Rawiczu, w którym przebywał z wizytą wiceminister [IMIĘ I NAZWISKO], otrzymał nowe wyposażenie.'],
-    ['Zakład Karny w Rawiczu, gdzie przebywał Pan Jan Nowak w ramach kontroli NIK, przekazał wyjaśnienia.', 'Zakład Karny w Rawiczu, gdzie przebywał Pan [IMIĘ I NAZWISKO] w ramach kontroli NIK, przekazał wyjaśnienia.'],
-    ['Zakład Karny w Rawiczu, w którym przebywała Komisja Sejmowa, otrzymał dofinansowanie.', 'Zakład Karny w Rawiczu, w którym przebywała Komisja Sejmowa, otrzymał dofinansowanie.'],
-    ['Areszt Śledczy w Poznaniu, do którego skierowano Pana Jana Nowaka do pracy w dziale ewidencji, ogłosił nabór.', 'Areszt Śledczy w Poznaniu, do którego skierowano Pana [IMIĘ I NAZWISKO] do pracy w dziale ewidencji, ogłosił nabór.'],
-    ['Zakład Karny w Rawiczu, w którym przebywa Tomasz Wrona, odmówił widzenia.', '[DANE SZCZEGÓLNE], w którym przebywa [IMIĘ I NAZWISKO], odmówił widzenia.'],
-    ['Zakład Karny w Rawiczu, w którym przebywa Pan Tomasz Wrona, odmówił widzenia.', '[DANE SZCZEGÓLNE], w którym przebywa Pan [IMIĘ I NAZWISKO], odmówił widzenia.'],
-    ['Pan Jan Nowak został przedterminowo zwolniony z zasadniczej służby wojskowej.', 'Pan [IMIĘ I NAZWISKO] został przedterminowo zwolniony z zasadniczej służby wojskowej.'],
-    ['Pan Jan Nowak został przedterminowo zwolniony ze stanowiska dyrektora szkoły.', 'Pan [IMIĘ I NAZWISKO] został przedterminowo zwolniony ze stanowiska dyrektora szkoły.'],
-    ['Pani Anna Lis została przedterminowo zwolniona z obowiązku spłaty pożyczki.', 'Pani [IMIĘ I NAZWISKO] została przedterminowo zwolniona z obowiązku spłaty pożyczki.'],
-    ['Pan Jan Nowak został przedterminowo zwolniony w maju 2024 r.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] w maju 2024 r.'],
-    ['Pan Jan Nowak został przedterminowo zwolniony z zakładu karnego w maju 2024 r.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] w maju 2024 r.'],
-    ['W rozmowach z NSZZ „Solidarność” uczestniczył Pan Jan Nowak, członek zarządu oddziału spółki.', 'W rozmowach z NSZZ „Solidarność” uczestniczył Pan [IMIĘ I NAZWISKO], członek zarządu oddziału spółki.'],
-    ['W spotkaniu z ZNP wziął udział Pan Jan Nowak, członek zarządu oddziału powiatowego PCK.', 'W spotkaniu z ZNP wziął udział Pan [IMIĘ I NAZWISKO], członek zarządu oddziału powiatowego PCK.'],
+    [
+      'Zakład Karny w Rawiczu, w którym przebywał z wizytą wiceminister Jan Nowak, otrzymał nowe wyposażenie.',
+      'Zakład Karny w Rawiczu, w którym przebywał z wizytą wiceminister [IMIĘ I NAZWISKO], otrzymał nowe wyposażenie.',
+    ],
+    [
+      'Zakład Karny w Rawiczu, gdzie przebywał Pan Jan Nowak w ramach kontroli NIK, przekazał wyjaśnienia.',
+      'Zakład Karny w Rawiczu, gdzie przebywał Pan [IMIĘ I NAZWISKO] w ramach kontroli NIK, przekazał wyjaśnienia.',
+    ],
+    [
+      'Zakład Karny w Rawiczu, w którym przebywała Komisja Sejmowa, otrzymał dofinansowanie.',
+      'Zakład Karny w Rawiczu, w którym przebywała Komisja Sejmowa, otrzymał dofinansowanie.',
+    ],
+    [
+      'Areszt Śledczy w Poznaniu, do którego skierowano Pana Jana Nowaka do pracy w dziale ewidencji, ogłosił nabór.',
+      'Areszt Śledczy w Poznaniu, do którego skierowano Pana [IMIĘ I NAZWISKO] do pracy w dziale ewidencji, ogłosił nabór.',
+    ],
+    [
+      'Zakład Karny w Rawiczu, w którym przebywa Tomasz Wrona, odmówił widzenia.',
+      '[DANE SZCZEGÓLNE], w którym przebywa [IMIĘ I NAZWISKO], odmówił widzenia.',
+    ],
+    [
+      'Zakład Karny w Rawiczu, w którym przebywa Pan Tomasz Wrona, odmówił widzenia.',
+      '[DANE SZCZEGÓLNE], w którym przebywa Pan [IMIĘ I NAZWISKO], odmówił widzenia.',
+    ],
+    [
+      'Pan Jan Nowak został przedterminowo zwolniony z zasadniczej służby wojskowej.',
+      'Pan [IMIĘ I NAZWISKO] został przedterminowo zwolniony z zasadniczej służby wojskowej.',
+    ],
+    [
+      'Pan Jan Nowak został przedterminowo zwolniony ze stanowiska dyrektora szkoły.',
+      'Pan [IMIĘ I NAZWISKO] został przedterminowo zwolniony ze stanowiska dyrektora szkoły.',
+    ],
+    [
+      'Pani Anna Lis została przedterminowo zwolniona z obowiązku spłaty pożyczki.',
+      'Pani [IMIĘ I NAZWISKO] została przedterminowo zwolniona z obowiązku spłaty pożyczki.',
+    ],
+    [
+      'Pan Jan Nowak został przedterminowo zwolniony w maju 2024 r.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] w maju 2024 r.',
+    ],
+    [
+      'Pan Jan Nowak został przedterminowo zwolniony z zakładu karnego w maju 2024 r.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] w maju 2024 r.',
+    ],
+    [
+      'W rozmowach z NSZZ „Solidarność” uczestniczył Pan Jan Nowak, członek zarządu oddziału spółki.',
+      'W rozmowach z NSZZ „Solidarność” uczestniczył Pan [IMIĘ I NAZWISKO], członek zarządu oddziału spółki.',
+    ],
+    [
+      'W spotkaniu z ZNP wziął udział Pan Jan Nowak, członek zarządu oddziału powiatowego PCK.',
+      'W spotkaniu z ZNP wziął udział Pan [IMIĘ I NAZWISKO], członek zarządu oddziału powiatowego PCK.',
+    ],
     // runda naprawy 3: dalsza jednostka bez związku po niej i bez przymiotnika związkowego zostaje jawna (związek wcześniej w zdaniu bywa tylko stroną rozmów)
-    ['W rozmowach z NSZZ „Solidarność” uczestniczył Pan Jan Nowak, członek zarządu oddziału w Gdańsku.', 'W rozmowach z NSZZ „Solidarność” uczestniczył Pan [IMIĘ I NAZWISKO], członek zarządu oddziału w Gdańsku.'],
-    ['W spotkaniu z ZNP wziął udział Pan Jan Nowak, członek zarządu oddziału powiatowego związku.', 'W spotkaniu z ZNP wziął udział Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] oddziału powiatowego związku.'],
+    [
+      'W rozmowach z NSZZ „Solidarność” uczestniczył Pan Jan Nowak, członek zarządu oddziału w Gdańsku.',
+      'W rozmowach z NSZZ „Solidarność” uczestniczył Pan [IMIĘ I NAZWISKO], członek zarządu oddziału w Gdańsku.',
+    ],
+    [
+      'W spotkaniu z ZNP wziął udział Pan Jan Nowak, członek zarządu oddziału powiatowego związku.',
+      'W spotkaniu z ZNP wziął udział Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] oddziału powiatowego związku.',
+    ],
   ];
   for (const [t, want] of cases) {
     expect(redactPII(t).redacted, t).toBe(want);
@@ -1334,20 +2242,62 @@ test('dane szczególne: kontrola poprawek przeglądu v0.50.0, runda naprawy 2 (p
 // (związek po niej albo przymiotnik związkowy), bo związek wcześniej w zdaniu bywa tylko stroną rozmów.
 test('dane szczególne: kontrola poprawek przeglądu v0.50.0, runda naprawy 3 (zwolnienie z kary, jednostka związku)', () => {
   const cases: Array<[string, string]> = [
-    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbywania kary pozbawienia wolności.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
-    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbywania reszty kary.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
-    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z dalszego odbywania kary.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
-    ['Pan Jan Nowak został warunkowo zwolniony z odbycia pozostałej części kary.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
-    ['Pani Anna Lis została warunkowo zwolniona z odbywania kary w marcu 2024 r.', 'Pani [IMIĘ I NAZWISKO] została [DANE SZCZEGÓLNE] w marcu 2024 r.'],
-    ['Pan Jan Nowak został przedterminowo zwolniony z jednostki penitencjarnej w Rawiczu.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
-    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z jednostki penitencjarnej w Rawiczu.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
-    ['Pan Jan Nowak został warunkowo zwolniony z kary umownej.', 'Pan [IMIĘ I NAZWISKO] został warunkowo zwolniony z kary umownej.'],
-    ['Przedsiębiorca Jan Nowak został warunkowo zwolniony z obowiązku zapłaty kary umownej.', 'Przedsiębiorca [IMIĘ I NAZWISKO] został warunkowo zwolniony z obowiązku zapłaty kary umownej.'],
-    ['Pan Jan Nowak został przedterminowo zwolniony z odbywania służby wojskowej.', 'Pan [IMIĘ I NAZWISKO] został przedterminowo zwolniony z odbywania służby wojskowej.'],
-    ['W negocjacjach z NSZZ „Solidarność” stronę pracodawcy reprezentował Pan Jan Nowak, członek zarządu oddziału w Gdańsku.', 'W negocjacjach z NSZZ „Solidarność” stronę pracodawcy reprezentował Pan [IMIĘ I NAZWISKO], członek zarządu oddziału w Gdańsku.'],
-    ['W spotkaniu z ZNP wziął udział Pan Jan Nowak, członek zarządu oddziału.', 'W spotkaniu z ZNP wziął udział Pan [IMIĘ I NAZWISKO], członek zarządu oddziału.'],
-    ['W rozmowach z NSZZ „Solidarność” uczestniczył Pan Jan Nowak, członek zarządu oddziału powiatowego związku.', 'W rozmowach z NSZZ „Solidarność” uczestniczył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] oddziału powiatowego związku.'],
-    ['Pismo do NSZZ „Solidarność” złożył Pan Jan Nowak, przewodniczący komisji zakładowej.', 'Pismo do NSZZ „Solidarność” złożył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE].'],
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbywania kary pozbawienia wolności.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbywania reszty kary.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z dalszego odbywania kary.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo zwolniony z odbycia pozostałej części kary.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
+    [
+      'Pani Anna Lis została warunkowo zwolniona z odbywania kary w marcu 2024 r.',
+      'Pani [IMIĘ I NAZWISKO] została [DANE SZCZEGÓLNE] w marcu 2024 r.',
+    ],
+    [
+      'Pan Jan Nowak został przedterminowo zwolniony z jednostki penitencjarnej w Rawiczu.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z jednostki penitencjarnej w Rawiczu.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo zwolniony z kary umownej.',
+      'Pan [IMIĘ I NAZWISKO] został warunkowo zwolniony z kary umownej.',
+    ],
+    [
+      'Przedsiębiorca Jan Nowak został warunkowo zwolniony z obowiązku zapłaty kary umownej.',
+      'Przedsiębiorca [IMIĘ I NAZWISKO] został warunkowo zwolniony z obowiązku zapłaty kary umownej.',
+    ],
+    [
+      'Pan Jan Nowak został przedterminowo zwolniony z odbywania służby wojskowej.',
+      'Pan [IMIĘ I NAZWISKO] został przedterminowo zwolniony z odbywania służby wojskowej.',
+    ],
+    [
+      'W negocjacjach z NSZZ „Solidarność” stronę pracodawcy reprezentował Pan Jan Nowak, członek zarządu oddziału w Gdańsku.',
+      'W negocjacjach z NSZZ „Solidarność” stronę pracodawcy reprezentował Pan [IMIĘ I NAZWISKO], członek zarządu oddziału w Gdańsku.',
+    ],
+    [
+      'W spotkaniu z ZNP wziął udział Pan Jan Nowak, członek zarządu oddziału.',
+      'W spotkaniu z ZNP wziął udział Pan [IMIĘ I NAZWISKO], członek zarządu oddziału.',
+    ],
+    [
+      'W rozmowach z NSZZ „Solidarność” uczestniczył Pan Jan Nowak, członek zarządu oddziału powiatowego związku.',
+      'W rozmowach z NSZZ „Solidarność” uczestniczył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE] oddziału powiatowego związku.',
+    ],
+    [
+      'Pismo do NSZZ „Solidarność” złożył Pan Jan Nowak, przewodniczący komisji zakładowej.',
+      'Pismo do NSZZ „Solidarność” złożył Pan [IMIĘ I NAZWISKO], [DANE SZCZEGÓLNE].',
+    ],
   ];
   for (const [t, want] of cases) {
     expect(redactPII(t).redacted, t).toBe(want);
@@ -1360,20 +2310,59 @@ test('dane szczególne: kontrola poprawek przeglądu v0.50.0, runda naprawy 3 (z
 // samą maską, bo „[DANE SZCZEGÓLNE] 3 lat pozbawienia wolności” i „[DANE SZCZEGÓLNE] z aresztu śledczego” zdradzają fakt.
 test('dane szczególne: zwolnienie z kary z okolicznikiem, wymiarem i zakładem pod jedną maską', () => {
   const cases: Array<[string, string]> = [
-    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z dniem 5 maja 2024 r.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] z dniem 5 maja 2024 r.'],
-    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z końcem marca.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] z końcem marca.'],
-    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z uwagi na dobre sprawowanie.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] z uwagi na dobre sprawowanie.'],
-    ['Postanowieniem z dnia 3 marca 2024 r. Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbycia reszty kary 3 lat pozbawienia wolności orzeczonej wyrokiem Sądu Rejonowego w Lublinie.', 'Postanowieniem z dnia 3 marca 2024 r. Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] orzeczonej wyrokiem Sądu Rejonowego w Lublinie.'],
-    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbycia reszty kary pozbawienia wolności w wymiarze 2 lat i 6 miesięcy.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
-    ['Pan Jan Nowak został przedterminowo zwolniony z aresztu śledczego w Krakowie.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
-    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z Zakładu Karnego w Wołowie.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
-    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z ZK Wołów.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
-    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z więzienia w Rawiczu.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
-    ['Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbycia reszty kary w Zakładzie Karnym w Wołowie.', 'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].'],
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z dniem 5 maja 2024 r.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] z dniem 5 maja 2024 r.',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z końcem marca.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] z końcem marca.',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z uwagi na dobre sprawowanie.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] z uwagi na dobre sprawowanie.',
+    ],
+    [
+      'Postanowieniem z dnia 3 marca 2024 r. Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbycia reszty kary 3 lat pozbawienia wolności orzeczonej wyrokiem Sądu Rejonowego w Lublinie.',
+      'Postanowieniem z dnia 3 marca 2024 r. Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE] orzeczonej wyrokiem Sądu Rejonowego w Lublinie.',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbycia reszty kary pozbawienia wolności w wymiarze 2 lat i 6 miesięcy.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
+    [
+      'Pan Jan Nowak został przedterminowo zwolniony z aresztu śledczego w Krakowie.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z Zakładu Karnego w Wołowie.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z ZK Wołów.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z więzienia w Rawiczu.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo przedterminowo zwolniony z odbycia reszty kary w Zakładzie Karnym w Wołowie.',
+      'Pan [IMIĘ I NAZWISKO] został [DANE SZCZEGÓLNE].',
+    ],
     // przedmiot inny niż kara zostaje jawny
-    ['Pan Jan Nowak został przedterminowo zwolniony z pracy.', 'Pan [IMIĘ I NAZWISKO] został przedterminowo zwolniony z pracy.'],
-    ['Pan Jan Nowak został warunkowo zwolniony z opłaty skarbowej.', 'Pan [IMIĘ I NAZWISKO] został warunkowo zwolniony z opłaty skarbowej.'],
-    ['Skazany może zostać warunkowo przedterminowo zwolniony po odbyciu połowy kary.', 'Skazany może zostać warunkowo przedterminowo zwolniony po odbyciu połowy kary.'],
+    [
+      'Pan Jan Nowak został przedterminowo zwolniony z pracy.',
+      'Pan [IMIĘ I NAZWISKO] został przedterminowo zwolniony z pracy.',
+    ],
+    [
+      'Pan Jan Nowak został warunkowo zwolniony z opłaty skarbowej.',
+      'Pan [IMIĘ I NAZWISKO] został warunkowo zwolniony z opłaty skarbowej.',
+    ],
+    [
+      'Skazany może zostać warunkowo przedterminowo zwolniony po odbyciu połowy kary.',
+      'Skazany może zostać warunkowo przedterminowo zwolniony po odbyciu połowy kary.',
+    ],
   ];
   for (const [t, want] of cases) {
     expect(redactPII(t).redacted, t).toBe(want);

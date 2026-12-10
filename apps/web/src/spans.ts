@@ -157,7 +157,8 @@ export function alignSpans(
     }
     // Ile znaczników każdej nazwy zostało w grupie od bieżącego do przedostatniego elementu.
     const left = new Map<string, number>();
-    for (const x of group.slice(0, -1)) if ('mask' in x) left.set(x.mask, (left.get(x.mask) ?? 0) + 1);
+    for (const x of group.slice(0, -1))
+      if ('mask' in x) left.set(x.mask, (left.get(x.mask) ?? 0) + 1);
     const ptr = new Map<string, number>();
     for (let k = 0; k < group.length; k++) {
       const p = group[k];
@@ -295,7 +296,10 @@ export interface SpansHtmlOptions {
 
 /** Tekst oryginału od pozycji at, pocięty na wiersze: każdy kawałek z własną pozycją. */
 const textHtml = (text: string, at: number): string =>
-  text.replace(/[^\n]+/g, (line, i: number) => `<span data-o="${at + i}">${escapeHtml(line)}</span>`);
+  text.replace(
+    /[^\n]+/g,
+    (line, i: number) => `<span data-o="${at + i}">${escapeHtml(line)}</span>`,
+  );
 
 /**
  * HTML wyniku z zakresów, ten sam co z renderAligned (klasy .orig i del, podział na wiersze),
@@ -319,7 +323,8 @@ export function renderSpansHtml(original: string, spans: Span[], opts: SpansHtml
         .slice(s.start, s.end)
         .replace(
           /[^\n]+/g,
-          (line, at: number) => `<mark class="pii-kept" data-k="${i}"${keptAttrs}>${textHtml(line, s.start + at)}</mark>`,
+          (line, at: number) =>
+            `<mark class="pii-kept" data-k="${i}"${keptAttrs}>${textHtml(line, s.start + at)}</mark>`,
         );
       pos = s.end;
       continue;

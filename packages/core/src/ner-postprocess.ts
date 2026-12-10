@@ -78,7 +78,8 @@ export function defaultIsStopword(candidate: string): boolean {
   const w = candidate.toLowerCase().trim();
   if (!w) return true;
   for (const p of w.split(/\s+/)) {
-    if (LEGAL_ENTITY_WORDS.has(p) || NON_PERSON_CONTEXT.has(p) || NER_COMMON_NOUNS.has(p)) return true;
+    if (LEGAL_ENTITY_WORDS.has(p) || NON_PERSON_CONTEXT.has(p) || NER_COMMON_NOUNS.has(p))
+      return true;
     if (isGeoAdjective(p)) return true;
   }
   return false;
@@ -141,7 +142,11 @@ function locate(
   while (li !== -1) {
     const startPos = pos[li];
     if (startPos === 0 || !LETTER.test(text[startPos - 1])) {
-      return { rawS: startPos, rawE: pos[li + candLetters.length - 1] + 1, nextLi: li + candLetters.length };
+      return {
+        rawS: startPos,
+        rawE: pos[li + candLetters.length - 1] + 1,
+        nextLi: li + candLetters.length,
+      };
     }
     li = stream.indexOf(candLetters, li + 1);
   }

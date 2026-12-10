@@ -29,10 +29,10 @@ test('redactPIIFull z NER — scala wynik i znaleziska', async () => {
       const { text } = JSON.parse(String(init?.body));
       // symulacja spaCy: maskuje nazwisko, którego heurystyka in-process nie zna
       const redacted = String(text).replace('Bąkiewicz', '[IMIĘ I NAZWISKO]');
-      return new Response(
-        JSON.stringify({ redacted, found: [{ type: 'IMIE', count: 1 }] }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } },
-      );
+      return new Response(JSON.stringify({ redacted, found: [{ type: 'IMIE', count: 1 }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }),
   );
 
@@ -77,9 +77,12 @@ test('nerRedact — awaria HTTP zwraca null (fallback), breaker otwiera się po 
 });
 
 test('redactPIIFull — awaria NER nie obniża ochrony (wynik == in-process)', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => {
-    throw new Error('ECONNREFUSED');
-  }));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => {
+      throw new Error('ECONNREFUSED');
+    }),
+  );
   const input = 'PESEL 44051401359, Jan Kowalski';
   const full = await redactPIIFull(input, { url: 'http://127.0.0.1:9999' });
   const base = redactPII(input);
@@ -91,7 +94,9 @@ test('nerRedact — długi tekst przycięty do maxChars, ogon doklejony bez zmia
     'fetch',
     vi.fn(async (_url: string, init?: RequestInit) => {
       const { text } = JSON.parse(String(init?.body));
-      return new Response(JSON.stringify({ redacted: `<NER>${text}</NER>`, found: [] }), { status: 200 });
+      return new Response(JSON.stringify({ redacted: `<NER>${text}</NER>`, found: [] }), {
+        status: 200,
+      });
     }),
   );
   const r = await nerRedact('A'.repeat(10) + 'OGON', { url: 'http://x', maxChars: 10 });
@@ -100,7 +105,10 @@ test('nerRedact — długi tekst przycięty do maxChars, ogon doklejony bez zmia
 
 test('mergeFindings — sumuje zliczenia per typ', () => {
   const merged = mergeFindings(
-    [{ type: 'IMIE', count: 1 }, { type: 'PESEL', count: 2 }],
+    [
+      { type: 'IMIE', count: 1 },
+      { type: 'PESEL', count: 2 },
+    ],
     [{ type: 'IMIE', count: 3 }],
   );
   expect(merged.find((f) => f.type === 'IMIE')?.count).toBe(4);

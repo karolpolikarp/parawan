@@ -32,7 +32,10 @@ export interface OutputState {
  * Dopisek (annex) stoi po jednym pustym wierszu, także gdy wynik kończy się końcem wiersza.
  */
 export function finalText(s: OutputState): string {
-  const spans = s.spans && s.decisions?.length ? applyCorrections(s.original, s.spans, s.decisions).spans : s.spans;
+  const spans =
+    s.spans && s.decisions?.length
+      ? applyCorrections(s.original, s.spans, s.decisions).spans
+      : s.spans;
   const body = spans ? applySpans(s.original, spans) : s.redacted;
   const annex = s.annex?.trim();
   return annex ? `${body.replace(/[\r\n]+$/, '')}\n\n${annex}` : body;

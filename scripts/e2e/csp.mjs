@@ -90,7 +90,8 @@ export function cspProblems(policy, extra = {}) {
       // strona bez skryptu: samo 'none', bez niczego obok
       if (sources.length === 1 && sources[0] === "'none'") continue;
       for (const s of sources) {
-        if (!SHA256_SOURCE.test(s)) problems.push(`script-src: niedozwolone źródło ${s} (tylko 'sha256-…')`);
+        if (!SHA256_SOURCE.test(s))
+          problems.push(`script-src: niedozwolone źródło ${s} (tylko 'sha256-…')`);
       }
       if (!sources.length) problems.push('script-src: bez źródeł');
       continue;
@@ -105,7 +106,8 @@ export function cspProblems(policy, extra = {}) {
     }
     if (!sources.length) problems.push(`${directive}: bez źródeł`);
   }
-  if (!seen.has('script-src')) problems.push("script-src: brak (default-src 'none' zablokowałby skrypt pliku)");
+  if (!seen.has('script-src'))
+    problems.push("script-src: brak (default-src 'none' zablokowałby skrypt pliku)");
   for (const d of MUST_BE_NONE) {
     const s = seen.get(d);
     if (!s || s.join(' ') !== "'none'")
@@ -132,7 +134,11 @@ export function htmlCspProblems(html, extra = {}) {
   if (firstScript !== -1 && metas[0].index > firstScript)
     problems.push('meta CSP stoi po pierwszym <script>');
   const policy = metas[0][1].replace(/&#39;/g, "'").replace(/&quot;/g, '"');
-  const declared = policy.match(/(?:^|;)\s*script-src\s+([^;]*)/i)?.[1].trim().split(/\s+/) ?? [];
+  const declared =
+    policy
+      .match(/(?:^|;)\s*script-src\s+([^;]*)/i)?.[1]
+      .trim()
+      .split(/\s+/) ?? [];
   const actual = scriptHashes(html);
   if (declared.length === 1 && declared[0] === "'none'") {
     // script-src 'none': żaden skrypt w pliku by nie ruszył, więc żadnego nie może tam być

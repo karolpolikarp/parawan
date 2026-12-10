@@ -52,7 +52,9 @@ async function printedPages(page) {
   const pages = [];
   for (let n = 1; n <= doc.numPages; n++) {
     const content = await (await doc.getPage(n)).getTextContent();
-    pages.push(content.items.map((it) => ('str' in it ? it.str + (it.hasEOL ? '\n' : '') : '')).join(''));
+    pages.push(
+      content.items.map((it) => ('str' in it ? it.str + (it.hasEOL ? '\n' : '') : '')).join(''),
+    );
   }
   await task.destroy();
   return pages;
@@ -67,7 +69,9 @@ async function download(page, selector) {
 /** Otwiera kartę „Adnotacja i protokół” (domyślnie zwiniętą). */
 async function openCard(page) {
   await page.locator('#publikacja').waitFor({ state: 'visible' });
-  if (!(await page.locator('#publikacja').evaluate((d) => /** @type {HTMLDetailsElement} */ (d).open))) {
+  if (
+    !(await page.locator('#publikacja').evaluate((d) => /** @type {HTMLDetailsElement} */ (d).open))
+  ) {
     await page.locator('#publikacja > summary').click();
   }
 }
@@ -102,7 +106,10 @@ test('„Dołącz adnotację”: schowek, .txt, .docx po podziale strony i PDF o
     const annotation = (await page.locator('#pub-adnotacja').inputValue()).trim();
     assert.ok(annotation.startsWith(`${HEAD}\n`), annotation);
     assert.ok(annotation.includes('(Wójt Gminy Brzozowa Wola)'), annotation);
-    assert.ok(annotation.includes('imion i nazwisk') && annotation.includes('numerów PESEL'), annotation);
+    assert.ok(
+      annotation.includes('imion i nazwisk') && annotation.includes('numerów PESEL'),
+      annotation,
+    );
     // adnotacja z nazw typów: żadnej zasłoniętej wartości
     for (const v of [EXAMPLE_PESEL, EXAMPLE_NAME, EXAMPLE_OFFICIAL, EXAMPLE_EMAIL]) {
       assert.ok(!annotation.includes(v), `w adnotacji jest „${v}”`);
@@ -116,7 +123,14 @@ test('„Dołącz adnotację”: schowek, .txt, .docx po podziale strony i PDF o
     }
 
     const txt = await download(page, '#download');
-    assert.equal(txt.bytes.toString('utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'), expected, '.txt');
+    assert.equal(
+      txt.bytes
+        .toString('utf8')
+        .replace(/^\uFEFF/, '')
+        .replace(/\r\n/g, '\n'),
+      expected,
+      '.txt',
+    );
 
     const docx = await download(page, '#download-docx');
     const xml = strFromU8(unzipSync(docx.bytes)['word/document.xml']);
@@ -126,17 +140,30 @@ test('„Dołącz adnotację”: schowek, .txt, .docx po podziale strony i PDF o
     assert.ok(xml.indexOf(HEAD) > pageBreak, '.docx: adnotacja przed podziałem strony');
     // akapit z podziałem strony zaczyna adnotację, wynik zostaje bez zmian przed nim
     const paras = docxParagraphs(xml);
-    assert.deepEqual(paras, [...result.replace(/\n+$/, '').split('\n'), ...annotation.split('\n')], '.docx');
+    assert.deepEqual(
+      paras,
+      [...result.replace(/\n+$/, '').split('\n'), ...annotation.split('\n')],
+      '.docx',
+    );
 
     // druk: #print-out ma sam wynik, adnotacja w #print-annex od nowej strony
     assert.equal(await page.locator('#print-out').textContent(), result);
     assert.equal(await page.locator('#print-annex').textContent(), annotation);
     const pages = await printedPages(page);
     const annexPage = pages.findIndex((p) => p.includes(HEAD));
-    assert.ok(annexPage > 0, `PDF: adnotacja nie na osobnej stronie (${annexPage}):\n${pages.join('\n----\n')}`);
-    assert.ok(squash(pages[annexPage]).startsWith(squash(HEAD)), `PDF: strona adnotacji:\n${pages[annexPage]}`);
+    assert.ok(
+      annexPage > 0,
+      `PDF: adnotacja nie na osobnej stronie (${annexPage}):\n${pages.join('\n----\n')}`,
+    );
+    assert.ok(
+      squash(pages[annexPage]).startsWith(squash(HEAD)),
+      `PDF: strona adnotacji:\n${pages[annexPage]}`,
+    );
     assert.ok(!pages[annexPage].includes('[PESEL]'), 'PDF: wynik na stronie adnotacji');
-    assert.ok(pages.slice(0, annexPage).join('').includes('[PESEL]'), 'PDF: brak wyniku przed adnotacją');
+    assert.ok(
+      pages.slice(0, annexPage).join('').includes('[PESEL]'),
+      'PDF: brak wyniku przed adnotacją',
+    );
     assert.ok(!squash(pages.join('')).includes(EXAMPLE_PESEL), 'PDF: numer PESEL');
 
     // pole źródła i silnik bez zmian; bez „Pamiętaj” żadnego nowego klucza w localStorage
@@ -147,7 +174,13 @@ test('„Dołącz adnotację”: schowek, .txt, .docx po podziale strony i PDF o
     await page.locator('#pub-append').uncheck();
     assert.equal(await page.locator('#print-annex').textContent(), '');
     const plain = await download(page, '#download');
-    assert.equal(plain.bytes.toString('utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'), result);
+    assert.equal(
+      plain.bytes
+        .toString('utf8')
+        .replace(/^\uFEFF/, '')
+        .replace(/\r\n/g, '\n'),
+      result,
+    );
   });
 });
 
@@ -210,9 +243,15 @@ test('protokół: .txt z BOM i \\r\\n, nazwa z datą, suma SHA-256 wyniku tylko 
     assert.ok(!/[^\r]\n/.test(s), 'koniec wiersza bez \\r');
     const lines = s.replace(/^\uFEFF/, '').split('\r\n');
     assert.equal(lines[0], PROTOCOL_HEAD);
-    assert.match(lines[2], /^Narzędzie: Parawan \S+, plik otwierany lokalnie w przeglądarce, bez połączeń sieciowych$/);
+    assert.match(
+      lines[2],
+      /^Narzędzie: Parawan \S+, plik otwierany lokalnie w przeglądarce, bez połączeń sieciowych$/,
+    );
     assert.ok(lines.includes('Tryb „Rozróżniaj osoby”: wyłączony.'), s);
-    assert.ok(lines.some((l) => /^Zasłonięto: \d+ fragment/.test(l)), s);
+    assert.ok(
+      lines.some((l) => /^Zasłonięto: \d+ fragment/.test(l)),
+      s,
+    );
     assert.ok(!s.includes('SHA-256'), 'suma bez zaznaczenia');
     for (const v of [EXAMPLE_PESEL, EXAMPLE_NAME, EXAMPLE_OFFICIAL, EXAMPLE_EMAIL]) {
       assert.ok(!s.includes(v), `w protokole jest „${v}”`);
@@ -240,9 +279,16 @@ test('przegląd: licznik przy wyniku, pierwsza pozycja „Przed publikacją” p
     assert.equal(await page.locator('#mask-seen').textContent(), ` · przejrzano ${n - 1} z ${n}`);
     assert.equal(await page.locator('#pub-chk-seen').isChecked(), false, 'zaznaczone przed końcem');
     // ostatni znacznik kliknięciem: klik też liczy się do przeglądu
-    await page.locator('#output mark.pii').nth(n - 1).click();
+    await page
+      .locator('#output mark.pii')
+      .nth(n - 1)
+      .click();
     assert.equal(await page.locator('#mask-seen').textContent(), ` · przejrzano ${n} z ${n}`);
-    assert.equal(await page.locator('#pub-chk-seen').isChecked(), true, 'pierwsza pozycja nie zaznaczyła się');
+    assert.equal(
+      await page.locator('#pub-chk-seen').isChecked(),
+      true,
+      'pierwsza pozycja nie zaznaczyła się',
+    );
     assert.equal(await page.locator('#pub-chk-seen-n').textContent(), `${n} z ${n}`);
     // przełączenie widoku nie zeruje przeglądu
     await page.locator('#view-compare').click();
@@ -254,7 +300,10 @@ test('przegląd: licznik przy wyniku, pierwsza pozycja „Przed publikacją” p
     // nowy wynik liczy od zera
     await page.locator('#input').press('End');
     await page.locator('#input').pressSequentially(' Dopisek.');
-    await page.waitForFunction((m) => document.getElementById('mask-seen')?.textContent === ` · przejrzano 0 z ${m}`, n);
+    await page.waitForFunction(
+      (m) => document.getElementById('mask-seen')?.textContent === ` · przejrzano 0 z ${m}`,
+      n,
+    );
     assert.equal(await page.locator('#pub-chk-seen').isChecked(), false);
   });
 });
@@ -322,7 +371,10 @@ test('pola karty: „Wyczyść” i „Przykład” czyszczą, „Pamiętaj” z
         },
         what,
       );
-      assert.ok(!s.adnotacja.includes('Testow') && !s.adnotacja.includes('Poprawka'), `${what}: ${s.adnotacja}`);
+      assert.ok(
+        !s.adnotacja.includes('Testow') && !s.adnotacja.includes('Poprawka'),
+        `${what}: ${s.adnotacja}`,
+      );
     };
 
     await fill();
@@ -340,8 +392,14 @@ test('pola karty: „Wyczyść” i „Przykład” czyszczą, „Pamiętaj” z
     await openCard(page);
     await page.locator('#pub-remember').check();
     await fill();
-    const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('adnotacja'))) ?? 'null');
-    assert.deepEqual(stored, { pamietaj: true, organ: 'Wójt Gminy Testowo', osoba: 'Anna Testowa, inspektor' });
+    const stored = JSON.parse(
+      (await page.evaluate(() => localStorage.getItem('adnotacja'))) ?? 'null',
+    );
+    assert.deepEqual(stored, {
+      pamietaj: true,
+      organ: 'Wójt Gminy Testowo',
+      osoba: 'Anna Testowa, inspektor',
+    });
     await page.reload();
     await page.locator('#example').click();
     await openCard(page);
@@ -378,7 +436,14 @@ test('nowe pismo w polu źródła: znak sprawy, ręczna adnotacja i „Dołącz�
       await page.locator('#publikacja').waitFor({ state: 'visible' });
       // wzór adnotacji odświeża się po odłożonym przeliczeniu wyniku
       await page
-        .waitForFunction(() => !/PESEL/.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('pub-adnotacja')).value), null, { timeout: 3000 })
+        .waitForFunction(
+          () =>
+            !/PESEL/.test(
+              /** @type {HTMLTextAreaElement} */ (document.getElementById('pub-adnotacja')).value,
+            ),
+          null,
+          { timeout: 3000 },
+        )
         .catch(() => {});
       const ann = await page.locator('#pub-adnotacja').inputValue();
       assert.ok(!ann.includes('Kowalsk'), `${what}: ${ann}`);
@@ -386,11 +451,14 @@ test('nowe pismo w polu źródła: znak sprawy, ręczna adnotacja i „Dołącz�
       assert.equal(await page.locator('#pub-znak').inputValue(), '', what);
       assert.equal(await page.locator('#pub-append').isChecked(), false, what);
       assert.equal(await page.locator('#pub-reset-ann').isVisible(), false, what);
-      const lista = await page.locator('#publikacja .pub-check input').evaluateAll((els) =>
-        els.map((el) => /** @type {HTMLInputElement} */ (el).checked),
-      );
+      const lista = await page
+        .locator('#publikacja .pub-check input')
+        .evaluateAll((els) => els.map((el) => /** @type {HTMLInputElement} */ (el).checked));
       assert.deepEqual(lista, [false, false, false, false, false], what);
-      assert.ok(!(await page.locator('#print-annex').textContent())?.includes('Kowalsk'), `${what}: druk`);
+      assert.ok(
+        !(await page.locator('#print-annex').textContent())?.includes('Kowalsk'),
+        `${what}: druk`,
+      );
     };
 
     // pisanie w miejsce całego tekstu (fill zaznacza wszystko i wstawia)
@@ -420,8 +488,13 @@ test('nowe pismo w polu źródła: znak sprawy, ręczna adnotacja i „Dołącz�
     }
     // „Cofnij” po wczytaniu pliku: karta wypełniona dla pliku nie wraca z poprzednim pismem
     await page.locator('#input').fill(A);
-    await page.locator('#file-input').setInputFiles({ name: 'B.txt', mimeType: 'text/plain', buffer: Buffer.from(B) });
-    await page.waitForFunction((b) => /** @type {HTMLTextAreaElement} */ (document.getElementById('input')).value === b, B);
+    await page
+      .locator('#file-input')
+      .setInputFiles({ name: 'B.txt', mimeType: 'text/plain', buffer: Buffer.from(B) });
+    await page.waitForFunction(
+      (b) => /** @type {HTMLTextAreaElement} */ (document.getElementById('input')).value === b,
+      B,
+    );
     await openCard(page);
     await page.locator('#pub-znak').fill('GK.6220.2.2026');
     await page.locator('#pub-adnotacja').press('End');
@@ -429,10 +502,16 @@ test('nowe pismo w polu źródła: znak sprawy, ręczna adnotacja i „Dołącz�
     await page.locator('#pub-append').check();
     await page.locator('#app-note-undo').click();
     assert.equal(await page.locator('#input').inputValue(), A);
-    assert.ok(!(await page.locator('#pub-adnotacja').inputValue()).includes('Nowak'), 'po „Cofnij”');
+    assert.ok(
+      !(await page.locator('#pub-adnotacja').inputValue()).includes('Nowak'),
+      'po „Cofnij”',
+    );
     assert.equal(await page.locator('#pub-znak').inputValue(), '', 'po „Cofnij”');
     assert.equal(await page.locator('#pub-append').isChecked(), false, 'po „Cofnij”');
-    assert.ok(!(await page.locator('#print-annex').textContent())?.includes('Nowak'), 'po „Cofnij”: druk');
+    assert.ok(
+      !(await page.locator('#print-annex').textContent())?.includes('Nowak'),
+      'po „Cofnij”: druk',
+    );
   });
 });
 
@@ -440,7 +519,9 @@ test('rejestr .csv: „Dołącz adnotację” nie dopisuje jej do pobranego plik
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
     const csv = 'imie_nazwisko;pesel\nJan Kowalski;85071412358\n';
-    await page.locator('#file-input').setInputFiles({ name: 'rejestr.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+    await page
+      .locator('#file-input')
+      .setInputFiles({ name: 'rejestr.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
     await page.locator('#print-out').filter({ hasText: '[PESEL]' }).waitFor({ state: 'attached' });
     await openCard(page);
     await page.locator('#pub-append').check();
@@ -455,7 +536,11 @@ test('rejestr .csv: „Dołącz adnotację” nie dopisuje jej do pobranego plik
 test('„Pamiętaj” nie włącza się od klucza bez znacznika albo z pustymi polami', async (t) => {
   await withApp(browser, t, '?demo', async (app) => {
     const { page } = app;
-    for (const v of ['{}', '{"organ":"Obcy organ","osoba":"Ktoś"}', '{"pamietaj":true,"organ":"","osoba":" "}']) {
+    for (const v of [
+      '{}',
+      '{"organ":"Obcy organ","osoba":"Ktoś"}',
+      '{"pamietaj":true,"organ":"","osoba":" "}',
+    ]) {
       await page.evaluate((x) => localStorage.setItem('adnotacja', x), v);
       await page.reload();
       await page.locator('#example').click();
@@ -463,7 +548,11 @@ test('„Pamiętaj” nie włącza się od klucza bez znacznika albo z pustymi p
       assert.equal(await page.locator('#pub-remember').isChecked(), false, v);
       assert.equal(await page.locator('#pub-organ').inputValue(), '', v);
       await page.locator('#pub-osoba').fill('Anna Urzędniczka');
-      assert.equal(await page.evaluate(() => localStorage.getItem('adnotacja')), v, `${v}: zapis bez zgody`);
+      assert.equal(
+        await page.evaluate(() => localStorage.getItem('adnotacja')),
+        v,
+        `${v}: zapis bez zgody`,
+      );
     }
     await page.evaluate(() => localStorage.removeItem('adnotacja'));
   });
@@ -490,7 +579,10 @@ test('„Kopiuj adnotację” kopiuje treść pola; „Przywróć wzór” wraca
     }
     await page.locator('#pub-reset-ann').click();
     const restored = await page.locator('#pub-adnotacja').inputValue();
-    assert.ok(restored.includes('(Wójt Gminy Testowo)') && !restored.includes('Poprawka'), restored);
+    assert.ok(
+      restored.includes('(Wójt Gminy Testowo)') && !restored.includes('Poprawka'),
+      restored,
+    );
     assert.equal(await page.locator('#pub-reset-ann').isVisible(), false);
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'pub-adnotacja');
   });
@@ -512,7 +604,8 @@ test('Firefox: Ctrl+Z w polu źródła wraca do poprzedniego pisma i zeruje kart
   try {
     await withApp(ff, t, '', async (app) => {
       const { page } = app;
-      const A = 'Wnioskodawca: Tomasz Wierzbicki, PESEL 85071412358, zam. ul. Lipowa 5, 00-001 Warszawa.';
+      const A =
+        'Wnioskodawca: Tomasz Wierzbicki, PESEL 85071412358, zam. ul. Lipowa 5, 00-001 Warszawa.';
       const B = 'Skarżąca: Barbara Zielińska, PESEL 44051401359, tel. 600 700 800.';
       await page.locator('#input').click();
       await page.keyboard.insertText(A);
@@ -521,7 +614,9 @@ test('Firefox: Ctrl+Z w polu źródła wraca do poprzedniego pisma i zeruje kart
       await openCard(page);
       await page.locator('#pub-znak').fill('OR.1431.7.2026 Zielińska');
       await page.locator('#pub-adnotacja').press('End');
-      await page.locator('#pub-adnotacja').pressSequentially(' Dotyczy wniosku Barbary Zielińskiej.');
+      await page
+        .locator('#pub-adnotacja')
+        .pressSequentially(' Dotyczy wniosku Barbary Zielińskiej.');
       await page.locator('#pub-append').check();
       await page.locator('#input').click();
       await page.keyboard.press('Control+Z');
@@ -537,7 +632,11 @@ test('Firefox: Ctrl+Z w polu źródła wraca do poprzedniego pisma i zeruje kart
       await page.keyboard.insertText('x');
       await page.keyboard.press('Control+Z');
       assert.equal(await page.locator('#input').inputValue(), A);
-      assert.equal(await page.locator('#pub-znak').inputValue(), 'OR.1431.8.2026', 'karta wyzerowana po cofnięciu literówki');
+      assert.equal(
+        await page.locator('#pub-znak').inputValue(),
+        'OR.1431.8.2026',
+        'karta wyzerowana po cofnięciu literówki',
+      );
     });
   } finally {
     await ff.close();

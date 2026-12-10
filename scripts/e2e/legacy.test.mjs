@@ -44,7 +44,9 @@ test('stary silnik (PARAWAN_CHROMIUM): ?demo maskuje PESEL', { skip: LEGACY_SKIP
 
 // Chrome i Edge 109–123 nie mają iteracji ReadableStream, z której korzysta pdf.js 6; łatka
 // w pdf.ts ją dopisuje. Bez niej oba scenariusze PDF kończyły się błędem odczytu.
-test('stary silnik (PARAWAN_CHROMIUM): ?pdftest daje „[PDF OK]”', { skip: LEGACY_SKIP }, async (t) => {
+test('stary silnik (PARAWAN_CHROMIUM): ?pdftest daje „[PDF OK]”', {
+  skip: LEGACY_SKIP,
+}, async (t) => {
   await withApp(legacy, t, '?pdftest', async ({ page }) => {
     await page.waitForFunction(
       () => /^\[PDF (OK|FAIL)\]/.test(document.getElementById('input')?.value ?? ''),
@@ -83,7 +85,8 @@ test('stary silnik (PARAWAN_CHROMIUM): upuszczony DOCX', { skip: LEGACY_SKIP }, 
       { bytes: [...docx], type: DOCX_MIME },
     );
     const input = app.page.locator('#input');
-    for (const type of ['dragenter', 'dragover', 'drop']) await input.dispatchEvent(type, { dataTransfer });
+    for (const type of ['dragenter', 'dragover', 'drop'])
+      await input.dispatchEvent(type, { dataTransfer });
     await app.waitForOutput('[PESEL]');
     assert.match(await input.inputValue(), /Wierzbickiego/);
     const out = await resultText(app);

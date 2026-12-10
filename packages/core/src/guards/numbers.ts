@@ -3,7 +3,18 @@
 
 /** Kody walut: ciąg cyfr po nich to kwota (DOWÓD, IBAN, TELEFON). */
 export const CURRENCY_CODES = new Set([
-  'PLN', 'EUR', 'USD', 'GBP', 'CHF', 'CZK', 'SEK', 'NOK', 'DKK', 'JPY', 'UAH', 'RUB',
+  'PLN',
+  'EUR',
+  'USD',
+  'GBP',
+  'CHF',
+  'CZK',
+  'SEK',
+  'NOK',
+  'DKK',
+  'JPY',
+  'UAH',
+  'RUB',
 ]);
 /**
  * Czy tuż przed dopasowaniem stoi odwołanie do przepisu albo rejestru (art., §, poz., Dz.U., sygn.)?
@@ -14,7 +25,9 @@ export function precededByLegalRef(full: string, offset: number): boolean {
   const before = full.slice(Math.max(0, offset - 24), offset);
   // Po „regon” numer obsługuje (albo słusznie odrzuca) przebieg REGON, nie telefon.
   // „lp./porządkow…/rejestr…” to numer pozycji, „seryjn…/wersj…” numer urządzenia lub wersji.
-  return /(art\.?|§|ust\.?|pkt|poz\.?|sygn\.?|nr\s|dz\.?\s?u|regon|lp\.?|porządkow\w+|rejestr\w*|seryjn\w+|wersj\w+)\s*$/i.test(before);
+  return /(art\.?|§|ust\.?|pkt|poz\.?|sygn\.?|nr\s|dz\.?\s?u|regon|lp\.?|porządkow\w+|rejestr\w*|seryjn\w+|wersj\w+)\s*$/i.test(
+    before,
+  );
 }
 /**
  * Etykieta numeru, który nie jest telefonem („Nr seryjny:”), w tej samej linii co liczba. Celowo bez

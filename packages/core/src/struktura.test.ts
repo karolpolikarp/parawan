@@ -35,7 +35,9 @@ function sourceFiles(dir: string): string[] {
 
 const graph = new Map<string, string[]>();
 for (const file of sourceFiles(SRC)) {
-  const deps = [...readFileSync(file, 'utf8').matchAll(/from '(\.{1,2}\/[^']+)\.js'/g)].map((m) => resolve(dirname(file), `${m[1]}.ts`));
+  const deps = [...readFileSync(file, 'utf8').matchAll(/from '(\.{1,2}\/[^']+)\.js'/g)].map((m) =>
+    resolve(dirname(file), `${m[1]}.ts`),
+  );
   graph.set(file, deps);
 }
 
@@ -44,7 +46,9 @@ const ENTRYPOINTS = ['index.ts', 'ner-client.ts', 'llm-client.ts'].map((f) => jo
 
 test('moduły wewnętrzne nie importują punktu wejścia', () => {
   const entry = join(SRC, 'index.ts');
-  const offenders = [...graph].filter(([f, deps]) => !ENTRYPOINTS.includes(f) && deps.includes(entry)).map(([f]) => relative(SRC, f));
+  const offenders = [...graph]
+    .filter(([f, deps]) => !ENTRYPOINTS.includes(f) && deps.includes(entry))
+    .map(([f]) => relative(SRC, f));
   expect(offenders).toEqual([]);
 });
 

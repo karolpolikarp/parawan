@@ -1,6 +1,18 @@
 // Imię i nazwisko z heurystyk par: małżonkowie, ciągi imion, zdrobnienia, szyk „Nazwisko Imię",
 // zapis rekordu, małe litery i nazwisko panieńskie; ochrona postaci literackich.
-import { foldAsciiChar, HOMOGRAPH_SURNAMES, homographBase, isConfirmedSurname, isGeoAdjective, looksLikeSurname, NON_SURNAME_ADJ, normalizeSurnameKey, RE_PL_DIACRITIC_G, surnameBase, surnameShaped } from '../surnames.js';
+import {
+  foldAsciiChar,
+  HOMOGRAPH_SURNAMES,
+  homographBase,
+  isConfirmedSurname,
+  isGeoAdjective,
+  looksLikeSurname,
+  NON_SURNAME_ADJ,
+  normalizeSurnameKey,
+  RE_PL_DIACRITIC_G,
+  surnameBase,
+  surnameShaped,
+} from '../surnames.js';
 import { CAP_WORD, LIST_BULLET, NM_BOUND, PERSON_MASK_SRC, PL_LO, PL_UP } from '../charset.js';
 import { protectSpan, type RedactCtx } from '../context.js';
 import { FORM_LABEL_WORDS } from '../dict/forms.js';
@@ -19,13 +31,65 @@ import {
 } from '../dict/names.js';
 import { firstNameLemmas } from './person-propagate.js';
 import { POLISH_CITIES } from '../dict/places.js';
-import { afterNonPersonContext, EPONYM_HEADS, eponymFits, precededByAdminLabel, precededByEponym, RE_INSTITUTION_WORD, RE_STREET_WORD, saintWithContext } from '../guards/eponyms.js';
-import { CAPS_REVERSED_HEAD_EXCL, CAPS_ROLE_OBLIQUE, capsOrgHead, cellEndsAt, cellStartsBefore, HOMOGRAPH_PAIR_EXCL, institutionLabelBefore, LIST_HEAD_NOT_SURNAME, MAIDEN_NOT_SURNAME, ORG_HEAD_WORDS, PATRON_GEN_HEADS, personListItemAt, personSlotBefore, RE_PAST_VERB_AFTER, RE_ROLE_LABEL_BEFORE, RE_SAINT_WORD_BEFORE } from '../guards/person-context.js';
-import { columnGapBetween, headAgreesWithAdjective, LEGAL_ENTITY_WORDS, NON_NAME_LEADERS, NOUN_NAME_LEADERS, OWNER_FIRM_HEADS, PARTY_ROLE_WORDS, PROPER_NAME_HEADS, properNamePairIsPerson, RE_AFTER_PARTY_ADJ, RE_BLUE_CARD_NAME, blueCardAgrees, RE_FOLLOWED_BY_PARK, RE_NEXT_CAP_WORD_1SP, RE_VERB_1ST_PERSON, ROLE_WORDS, TITLE_WORDS } from '../guards/roles.js';
+import {
+  afterNonPersonContext,
+  EPONYM_HEADS,
+  eponymFits,
+  precededByAdminLabel,
+  precededByEponym,
+  RE_INSTITUTION_WORD,
+  RE_STREET_WORD,
+  saintWithContext,
+} from '../guards/eponyms.js';
+import {
+  CAPS_REVERSED_HEAD_EXCL,
+  CAPS_ROLE_OBLIQUE,
+  capsOrgHead,
+  cellEndsAt,
+  cellStartsBefore,
+  HOMOGRAPH_PAIR_EXCL,
+  institutionLabelBefore,
+  LIST_HEAD_NOT_SURNAME,
+  MAIDEN_NOT_SURNAME,
+  ORG_HEAD_WORDS,
+  PATRON_GEN_HEADS,
+  personListItemAt,
+  personSlotBefore,
+  RE_PAST_VERB_AFTER,
+  RE_ROLE_LABEL_BEFORE,
+  RE_SAINT_WORD_BEFORE,
+} from '../guards/person-context.js';
+import {
+  columnGapBetween,
+  headAgreesWithAdjective,
+  LEGAL_ENTITY_WORDS,
+  NON_NAME_LEADERS,
+  NOUN_NAME_LEADERS,
+  OWNER_FIRM_HEADS,
+  PARTY_ROLE_WORDS,
+  PROPER_NAME_HEADS,
+  properNamePairIsPerson,
+  RE_AFTER_PARTY_ADJ,
+  RE_BLUE_CARD_NAME,
+  blueCardAgrees,
+  RE_FOLLOWED_BY_PARK,
+  RE_NEXT_CAP_WORD_1SP,
+  RE_VERB_1ST_PERSON,
+  ROLE_WORDS,
+  TITLE_WORDS,
+} from '../guards/roles.js';
 import { RE_PATRON_ROMAN_REF_BEFORE, rynekNoNotHouse } from '../guards/address-context.js';
 import { inBiblicalSentence, KIN_SRC, SOCIAL_SRC } from '../guards/kinship.js';
 import { isPersonRoleValue, NOUN_LIKE_NAMES_IN_TITLES } from '../guards/person-values.js';
-import { RE_DECLINED_NOM_SURNAME, RE_LOWER_RUN, RE_NEXT_CAP_WORD_SP, RE_NON_PL_LETTER, RE_PAIR, RE_SPOUSES, RE_SURNAME_OBLIQUE } from '../person-patterns.js';
+import {
+  RE_DECLINED_NOM_SURNAME,
+  RE_LOWER_RUN,
+  RE_NEXT_CAP_WORD_SP,
+  RE_NON_PL_LETTER,
+  RE_PAIR,
+  RE_SPOUSES,
+  RE_SURNAME_OBLIQUE,
+} from '../person-patterns.js';
 import { splitWords } from '../util.js';
 import { RE_FUNCTION_WORD_START } from './health.js';
 
@@ -37,7 +101,8 @@ const RE_PREV_TOKEN = /(\p{L}+)\.?[ \t]*(:?)[ \t]*$/u;
 const RE_TOPONYM_PERSON_ROLE =
   /^(?:pracodawc\p{L}*|dzierżawc\p{L}*|wydzierżawiając\p{L}*|uczestnik\p{L}*|pozwan\p{L}*|powod\p{L}*|wnioskodawc\p{L}*|oskarżon\p{L}*|świadk\p{L}*|pełnomocnik\p{L}*|najemc\p{L}*|wynajmując\p{L}*|zleceniobiorc\p{L}*|zleceniodawc\p{L}*|dłużnik\p{L}*|wierzyciel\p{L}*|właściciel\p{L}*|pracownik\p{L}*|sprzedawc\p{L}*|nabywc\p{L}*|kupując\p{L}*|obywatel\p{L}*|lokator\p{L}*)$/u;
 // Dane osoby tuż za ciągiem („Kazimierz Dolny (PESEL …)", „…, ur. 03.03.1950").
-const RE_PERSON_DATA_AHEAD = /^[ \t]*(?:[,(][ \t]*)?(?:PESEL|ur\.|urodzon|zam\.|zamieszka|syn |córka )/iu;
+const RE_PERSON_DATA_AHEAD =
+  /^[ \t]*(?:[,(][ \t]*)?(?:PESEL|ur\.|urodzon|zam\.|zamieszka|syn |córka )/iu;
 // Początek wiersza albo punkt listy („1. ", „- ") przed wpisem.
 const RE_LINE_HEAD_ONLY = new RegExp(`(?:^|\\n)[ \\t]*${LIST_BULLET}$`);
 /**
@@ -46,7 +111,13 @@ const RE_LINE_HEAD_ONLY = new RegExp(`(?:^|\\n)[ \\t]*${LIST_BULLET}$`);
  * osoby wygrywa ze stoplistą: rola z dwukropkiem, „Pan/Pani", dane osoby za wpisem albo sam wpis
  * w wierszu listy. W samym wierszu imię-rzeczownik z typowej nazwy („Olimpijska Nadzieja") nie wystarcza.
  */
-function stoplistedSurnameAnchored(t: string, offset: number, m: string, w1: string, w2: string): boolean {
+function stoplistedSurnameAnchored(
+  t: string,
+  offset: number,
+  m: string,
+  w1: string,
+  w2: string,
+): boolean {
   const w1l = w1.toLowerCase();
   const w2l = w2.toLowerCase();
   if (!RE_DECLINED_NOM_SURNAME.test(w1l) || !isGeoAdjective(w1l)) return false;
@@ -59,10 +130,17 @@ function stoplistedSurnameAnchored(t: string, offset: number, m: string, w1: str
   if (label && (ROLE_WORDS.has(label) || RE_TOPONYM_PERSON_ROLE.test(label))) return true;
   if (/(?<!\p{L})(?:pan|pani|panna)[ \t]+$/iu.test(before)) return true;
   // komórka CSV/TSV w szyku „Nazwisko Imię" („1;Poleski Marek;ul. Leśna 7")
-  if (cellStartsBefore(t, offset) && /[;|\t]/.test(t.slice(Math.max(0, offset - 3), offset)) && /^[ \t]*[;|\t]/.test(t.slice(end, end + 4))) return true;
+  if (
+    cellStartsBefore(t, offset) &&
+    /[;|\t]/.test(t.slice(Math.max(0, offset - 3), offset)) &&
+    /^[ \t]*[;|\t]/.test(t.slice(end, end + 4))
+  )
+    return true;
   if (NOUN_LIKE_NAMES_IN_TITLES.has(w2l) || !RE_LINE_HEAD_ONLY.test(before)) return false;
   const after = t.slice(end, end + 40);
-  return /^[ \t]*[\r\n,;\t]/.test(after) || (end + after.length >= t.length && /^[ \t]*$/.test(after));
+  return (
+    /^[ \t]*[\r\n,;\t]/.test(after) || (end + after.length >= t.length && /^[ \t]*$/.test(after))
+  );
 }
 
 // „Nazwisko, Imię[ Imię]": przecinek bez odstępu przed nim, po nim odstęp (CSV „Kowalski,Jan"
@@ -77,12 +155,27 @@ const RE_PAIR_COMMA = new RegExp(
  * dowód nazwiska (słownik, końcówka, homograf). Sam nagłówek „Do:" dowodem nie jest: „Do: Sekretariat,
  * Ewa" zostaje.
  */
-function commaPairIsPerson(t: string, offset: number, m: string, w1: string, w2: string, w3: string | undefined): boolean {
+function commaPairIsPerson(
+  t: string,
+  offset: number,
+  m: string,
+  w1: string,
+  w2: string,
+  w3: string | undefined,
+): boolean {
   const w1l = w1.toLowerCase();
   const w2l = w2.toLowerCase();
-  if (!POLISH_FIRST_NAMES.has(w2l) || (w3 && !POLISH_FIRST_NAMES.has(w3.toLowerCase()))) return false;
+  if (!POLISH_FIRST_NAMES.has(w2l) || (w3 && !POLISH_FIRST_NAMES.has(w3.toLowerCase())))
+    return false;
   if (!cellStartsBefore(t, offset) || !cellEndsAt(t, offset + m.length)) return false;
-  if (isFirstNameLike(w1) || TITLE_WORDS.has(w1l) || ROLE_WORDS.has(w1l) || LEGAL_ENTITY_WORDS.has(w1l) || LEGAL_ENTITY_WORDS.has(w2l)) return false;
+  if (
+    isFirstNameLike(w1) ||
+    TITLE_WORDS.has(w1l) ||
+    ROLE_WORDS.has(w1l) ||
+    LEGAL_ENTITY_WORDS.has(w1l) ||
+    LEGAL_ENTITY_WORDS.has(w2l)
+  )
+    return false;
   if (isGeoAdjective(w1l) || LIST_HEAD_NOT_SURNAME.has(w1l)) return false;
   const parts = w1l.split('-');
   const proven = parts.some(surnameShaped);
@@ -99,7 +192,10 @@ function commaPairIsPerson(t: string, offset: number, m: string, w1: string, w2:
  * dałby formy „Kubie/Kubą" i każdy wyraz z wielkiej litery po „Kuba" jako nazwisko.
  */
 const PAIR_ONLY_NICKNAMES = 'Kuba|Ola|Ula|Iza|Ela|Ala|Aga|Ada|Kaja|Majka|Mati|Maks|Jasiek';
-const RE_NICK_PAIR = new RegExp(`(?<![${NM_BOUND}-])(${PAIR_ONLY_NICKNAMES})[ \\t]+(${CAP_WORD})(?![${NM_BOUND}])`, 'g');
+const RE_NICK_PAIR = new RegExp(
+  `(?<![${NM_BOUND}-])(${PAIR_ONLY_NICKNAMES})[ \\t]+(${CAP_WORD})(?![${NM_BOUND}])`,
+  'g',
+);
 /**
  * Czy „Zdrobnienie Nazwisko" to osoba? Sam homograf („Kuba Lis") bez kotwicy nie wystarcza, przymiotnik
  * odmiejscowy („Ola Polska") i kontekst ulicy czy patrona też nie. Imię za nazwiskiem („Kierunek: Kuba
@@ -107,9 +203,19 @@ const RE_NICK_PAIR = new RegExp(`(?<![${NM_BOUND}-])(${PAIR_ONLY_NICKNAMES})[ \\
  */
 function nicknamePairIsPerson(t: string, offset: number, m: string, w2: string): boolean {
   const parts = w2.toLowerCase().split('-');
-  if (parts.some((p) => LEGAL_ENTITY_WORDS.has(p) || ROLE_WORDS.has(p) || TITLE_WORDS.has(p) || isGeoAdjective(p))) return false;
+  if (
+    parts.some(
+      (p) =>
+        LEGAL_ENTITY_WORDS.has(p) || ROLE_WORDS.has(p) || TITLE_WORDS.has(p) || isGeoAdjective(p),
+    )
+  )
+    return false;
   // w nazwisku dwuczłonowym homograf obok potwierdzonego członu też jest nazwiskiem („Nowak-Lis")
-  if (!parts.some(surnameShaped) || !parts.every((p) => surnameShaped(p) || (parts.length > 1 && HOMOGRAPH_SURNAMES.has(p)))) return false;
+  if (
+    !parts.some(surnameShaped) ||
+    !parts.every((p) => surnameShaped(p) || (parts.length > 1 && HOMOGRAPH_SURNAMES.has(p)))
+  )
+    return false;
   if (precededByEponym(t, offset) || precededByAdminLabel(t, offset)) return false;
   if (afterNonPersonContext(t, offset, w2)) return false;
   const next = RE_NEXT_CAP_WORD_SP.exec(t.slice(offset + m.length, offset + m.length + 40))?.[1];
@@ -149,14 +255,17 @@ const COMPANY_TAIL_WORDS = new Set<string>(
     'energia sport'
   ).split(' '),
 );
-const RE_LEGAL_FORM_AHEAD = /^[ \t]*(?:\.[ \t]*)?(?:S\.?A\.?|[Ss][Pp]\.|[Ss]\.?[Cc]\.|S\.?K\.?A\.?|Group|Holding)(?![\p{L}])/u;
+const RE_LEGAL_FORM_AHEAD =
+  /^[ \t]*(?:\.[ \t]*)?(?:S\.?A\.?|[Ss][Pp]\.|[Ss]\.?[Cc]\.|S\.?K\.?A\.?|Group|Holding)(?![\p{L}])/u;
 // Tytuły duchowne między głową nazwy a imieniem patrona („Muzeum ks. Jerzego Popiełuszki"): głową
 // jest wyraz przed nimi.
 const RE_CLERIC_RANKS_TAIL = /(?:(?<!\p{L})(?:ks|bł|św|sw|bp|abp|kard|o)\.[ \t]*)+$/iu;
 // Głowy nazw z PATRON_GEN_HEADS, które pisane małą literą oznaczają grupę ludzi kierowaną przez osobę
 // w dopełniaczu („zespół Anny Lis”, „drużyna Jana Wróbla”). Bez „nagroda”, „fundacja”, „konkurs”:
 // te nawet małą literą częściej noszą imię patrona.
-const PEOPLE_GROUP_HEADS = new Set<string>('zespół drużyna chór orkiestra komitet hufiec koło kółko'.split(' '));
+const PEOPLE_GROUP_HEADS = new Set<string>(
+  'zespół drużyna chór orkiestra komitet hufiec koło kółko'.split(' '),
+);
 // Te z nich, które wielką literą na początku zdania, wiersza albo punktu listy („Zespół Adama Kota
 // wykonał audyt”, „- Zespół Anny Lis: 3 osoby”) też zwykle znaczą grupę roboczą. „Chór”, „Orkiestra”
 // czy „Hufiec” wielką literą to częściej nazwa własna z patronem, więc ich tu nie ma.
@@ -185,7 +294,12 @@ const GROUP_PATRON_SURNAMES_GEN = new Set<string>(
  */
 function peopleGroupHeadBefore(t: string, offset: number, parts: string[], start: number): boolean {
   let k = start + 1;
-  while (2 * k < parts.length && isFirstNameGenitive(parts[2 * k].toLowerCase()) && isFirstNameLike(parts[2 * k])) k++;
+  while (
+    2 * k < parts.length &&
+    isFirstNameGenitive(parts[2 * k].toLowerCase()) &&
+    isFirstNameLike(parts[2 * k])
+  )
+    k++;
   const surname = parts[2 * k];
   if (!surname || isFirstNameLike(surname)) return false;
   const members = surname.split('-').filter(Boolean);
@@ -204,7 +318,10 @@ function peopleGroupHeadBefore(t: string, offset: number, parts: string[], start
     return (
       WORK_GROUP_HEADS.has(head) &&
       members.every(
-        (p) => /^\p{Lu}\p{Ll}+$/u.test(p) && !GROUP_PATRON_SURNAMES_GEN.has(p.toLowerCase()) && !POLISH_CITIES.has(p.toLowerCase()),
+        (p) =>
+          /^\p{Lu}\p{Ll}+$/u.test(p) &&
+          !GROUP_PATRON_SURNAMES_GEN.has(p.toLowerCase()) &&
+          !POLISH_CITIES.has(p.toLowerCase()),
       )
     );
   }
@@ -253,7 +370,12 @@ const PUBLIC_PATRON_PAIRS_GEN = new Set<string>(
  *  z nazwiskiem: „Krzysztofa Kamila Baczyńskiego”)? */
 function knownPatronAt(parts: string[], start: number): boolean {
   let k = start + 1;
-  while (2 * k < parts.length && isFirstNameGenitive(parts[2 * k].toLowerCase()) && isFirstNameLike(parts[2 * k])) k++;
+  while (
+    2 * k < parts.length &&
+    isFirstNameGenitive(parts[2 * k].toLowerCase()) &&
+    isFirstNameLike(parts[2 * k])
+  )
+    k++;
   const surname = parts[2 * k]?.toLowerCase();
   if (!surname) return false;
   return (
@@ -275,12 +397,14 @@ function patronFirstNameAt(t: string, offset: number, parts: string[], start: nu
   // głowa nazwy w tej samej komórce: „Nagroda⇥Jana Lisa⇥Kraków" to kolumna nagrody i laureat
   const prev = /(\p{L}+)\.? +$/u.exec(before)?.[1]?.toLowerCase();
   // grupa ludzi tej osoby, a nie nazwa własna z patronem („wykonał zespół Joanny Sikory”)
-  if (prev && PEOPLE_GROUP_HEADS.has(prev) && peopleGroupHeadBefore(t, offset, parts, start)) return false;
+  if (prev && PEOPLE_GROUP_HEADS.has(prev) && peopleGroupHeadBefore(t, offset, parts, start))
+    return false;
   if (prev && PATRON_GEN_HEADS.has(prev)) return true;
   // nazwa placówki publicznej w innym przypadku, wielką literą („na Uniwersytecie Mikołaja Kopernika”,
   // „w Szkole Podstawowej Marii Konopnickiej”, „Fundacją Anny Dymnej”): imię w dopełniaczu to patron
   const prevRaw = /(\p{L}+) +$/u.exec(before)?.[1];
-  if (prevRaw && RE_PUBLIC_FACILITY_OBLIQUE.test(prevRaw) && knownPatronAt(parts, start)) return true;
+  if (prevRaw && RE_PUBLIC_FACILITY_OBLIQUE.test(prevRaw) && knownPatronAt(parts, start))
+    return true;
   const ranks = RE_CLERIC_RANKS_TAIL.exec(before);
   if (ranks) {
     const head = /(\p{L}+)\.?[ \t]+$/u.exec(before.slice(0, ranks.index))?.[1]?.toLowerCase();
@@ -295,7 +419,8 @@ function patronFirstNameAt(t: string, offset: number, parts: string[], start: nu
  */
 function maskCells(parts: string[], from: number, to: number, mask: string): string {
   let out = mask;
-  for (let i = from; i < to; i++) if (parts[2 * i + 1].includes('\t')) out += parts[2 * i + 1] + mask;
+  for (let i = from; i < to; i++)
+    if (parts[2 * i + 1].includes('\t')) out += parts[2 * i + 1] + mask;
   return out;
 }
 /** Para „W1⇥W2" zamaskowana w całości: przy tabulatorze maska w każdej komórce (patrz maskCells). */
@@ -309,9 +434,21 @@ function pairCellMask(m: string, w2: string, mask: string): string {
  * numeru wpisu („Kot Anny spał", „Król Zygmunt August") nie.
  */
 function reversedHomographAnchored(t: string, offset: number, w1l: string, w2l: string): boolean {
-  if (!POLISH_FIRST_NAMES.has(w2l) || isMaleFirstNameGenitive(w2l) || NOUN_LIKE_FIRST_NAMES.has(w2l)) return false;
+  if (
+    !POLISH_FIRST_NAMES.has(w2l) ||
+    isMaleFirstNameGenitive(w2l) ||
+    NOUN_LIKE_FIRST_NAMES.has(w2l)
+  )
+    return false;
   const hb = homographBase(w1l);
-  if (!hb || hb !== w1l || HOMOGRAPH_PAIR_EXCL.has(hb) || CAPS_REVERSED_HEAD_EXCL.has(hb) || isFirstNameLike(w1l)) return false;
+  if (
+    !hb ||
+    hb !== w1l ||
+    HOMOGRAPH_PAIR_EXCL.has(hb) ||
+    CAPS_REVERSED_HEAD_EXCL.has(hb) ||
+    isFirstNameLike(w1l)
+  )
+    return false;
   return personSlotBefore(t, offset);
 }
 // Postacie literackie znane pod imieniem z przydomkiem („Przygody Tomka Sawyera", „Kubuś Puchatek"):
@@ -330,15 +467,21 @@ const FICTIONAL_PAIRS_SRC = [
 // z samego miejsca albo modlitwy („w kościele”, „w parafii”, „po modlitwie”) tylko przed dopełniaczem
 // („Msza w kościele Marii Panny”): w innym przypadku para to zwykle podmiot zdania („W kościele Maria
 // Panna zauważyła sprawcę”). Rola osoby przed parą albo jej dane za parą („, PESEL …”) zawsze wygrywają.
-const RE_MARY_PAIR = /(?<![\p{L}\p{N}])Mar(?:ia|ii|ię|ią|yja|yi|yję|yją)[ \t]+Pann(?:a|y|ie|ę|ą|o)(?![\p{L}\p{N}])/gu;
+const RE_MARY_PAIR =
+  /(?<![\p{L}\p{N}])Mar(?:ia|ii|ię|ią|yja|yi|yję|yją)[ \t]+Pann(?:a|y|ie|ę|ą|o)(?![\p{L}\p{N}])/gu;
 const RE_MARY_ANCHOR_BEFORE =
   /(?<!\p{L})(?:(?:przenajświętsz|najświętsz|świętej|błogosławion|niepokalan|kości(?:ół|oł|el)|bazylik|parafi(?!an)|sanktuari|kaplic|katedr|wezwani|wniebowzięci|zwiastowani|narodzeni|nawiedzeni|ofiarowani|oczyszczeni|modlitw)\p{L}*|najśw\.|św\.|pw\.|p\.[ \t]*w\.)(?:[ \t]+(?:do|pw\.|p\.[ \t]*w\.|najświętszej|świętej|najśw\.|św\.))*[ \t]+$/iu;
 // Kotwica tuż przed parą, która sama wskazuje Matkę Bożą w każdym przypadku („Najświętsza Maria Panna”).
-const RE_MARY_STRONG_BEFORE = /(?<!\p{L})(?:(?:przenajświętsz|najświętsz|świętej|święta|błogosławion|niepokalan)\p{L}*|najśw\.|św\.|pw\.|p\.[ \t]*w\.)[ \t]+$/iu;
+const RE_MARY_STRONG_BEFORE =
+  /(?<!\p{L})(?:(?:przenajświętsz|najświętsz|świętej|święta|błogosławion|niepokalan)\p{L}*|najśw\.|św\.|pw\.|p\.[ \t]*w\.)[ \t]+$/iu;
 const RE_MARY_GEN = /^Mar(?:ii|yi)[ \t]+Panny$/u;
 // Każda litera z ogonkiem także w zapisie ASCII („Kubus Puchatek").
-const foldClass = (s: string): string => s.replace(RE_PL_DIACRITIC_G, (c) => `[${c}${foldAsciiChar(c)}]`);
-const RE_FICTIONAL_PAIR = new RegExp(`(?<![\\p{L}\\p{N}])(?:${FICTIONAL_PAIRS_SRC.map(foldClass).join('|')})(?![\\p{L}\\p{N}])`, 'giu');
+const foldClass = (s: string): string =>
+  s.replace(RE_PL_DIACRITIC_G, (c) => `[${c}${foldAsciiChar(c)}]`);
+const RE_FICTIONAL_PAIR = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:${FICTIONAL_PAIRS_SRC.map(foldClass).join('|')})(?![\\p{L}\\p{N}])`,
+  'giu',
+);
 // Starosta i wojewoda (też wice-) w dowolnym przypadku, potem przymiotnik w rodzaju męskim (nazwa
 // urzędu nie zmienia rodzaju: „Pani Starosta Kłodzki”). Wersaliki też, bo tak bywa w nagłówku.
 const RE_TERRITORIAL_ORGAN_ADJ =
@@ -351,8 +494,8 @@ const RE_TERRITORIAL_ORGAN_ADJ =
 // zauważonych w pismach: przymiotnik spoza stoplisty odmiejscowej, którego tu brakowało („Starosta
 // Brzozowski”, „Starosty Strzeleckiego”), zakrywał nazwę organu jako nazwisko.
 const COUNTY_HOMOGRAPH_ADJ = new Set(
+  // dolnośląskie
   (
-    // dolnośląskie
     'bolesławiecki dzierżoniowski głogowski górowski jaworski jeleniogórski kamiennogórski kłodzki legnicki lubański ' +
     'lubiński lwówecki milicki oleśnicki oławski polkowicki strzeliński średzki świdnicki trzebnicki wałbrzyski wołowski ' +
     'wrocławski ząbkowicki zgorzelecki złotoryjski ' +
@@ -411,11 +554,15 @@ const RE_STAROSTA = /^(?:wice)?staro(?:st|ś)/i;
 // Ten sam szyk z imieniem w przypadku zależnym („Starosty Makowskiego Jana”, „ze Starostą Ostrowskim
 // Adamem”), po przecinku albo w nawiasie („Starosta Dąbrowski, Tomasz,”, „(Tomasz)”) i z inicjałem
 // imienia („Starosta Makowski T.”).
-const RE_LONE_NAME_AFTER = /^(?:[ \t]{1,4}|[ \t]{0,4},[ \t]{0,4}|[ \t]{0,4}\([ \t]{0,4})(\p{Lu}\p{Ll}+)(?![\p{L}\p{N}-])(?![ \t]{1,4}\p{Lu})/u;
+const RE_LONE_NAME_AFTER =
+  /^(?:[ \t]{1,4}|[ \t]{0,4},[ \t]{0,4}|[ \t]{0,4}\([ \t]{0,4})(\p{Lu}\p{Ll}+)(?![\p{L}\p{N}-])(?![ \t]{1,4}\p{Lu})/u;
 const RE_INITIAL_AFTER = /^[ \t]{1,4}\p{Lu}\.(?![\p{L}\p{N}])/u;
 function starostaOfHomographCounty(organ: string, adj: string, after: string): boolean {
   if (!RE_STAROSTA.test(organ)) return false;
-  if (!COUNTY_HOMOGRAPH_ADJ.has(adj.toLowerCase().replace(/(sk|ck|dzk)(?:iego|iemu|im|i)$/u, '$1i'))) return false;
+  if (
+    !COUNTY_HOMOGRAPH_ADJ.has(adj.toLowerCase().replace(/(sk|ck|dzk)(?:iego|iemu|im|i)$/u, '$1i'))
+  )
+    return false;
   if (RE_INITIAL_AFTER.test(after)) return false;
   const next = RE_LONE_NAME_AFTER.exec(after)?.[1];
   return !(next && (isFirstNameLike(next) || FOREIGN_GIVEN_NAMES.has(next.toLowerCase())));
@@ -424,40 +571,73 @@ export function passProtectFictional(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;
   ctx.text = ctx.text.replace(RE_FICTIONAL_PAIR, (m, offset: number, t: string) => {
     const prev = RE_PREV_TOKEN.exec(t.slice(Math.max(0, offset - 40), offset))?.[1]?.toLowerCase();
-    if (prev && (ROLE_WORDS.has(prev) || TITLE_WORDS.has(prev) || PARTY_ROLE_WORDS.has(prev))) return m;
-    if (personSlotBefore(t, offset) || RE_PERSON_DATA_AHEAD.test(t.slice(offset + m.length, offset + m.length + 24))) return m;
+    if (prev && (ROLE_WORDS.has(prev) || TITLE_WORDS.has(prev) || PARTY_ROLE_WORDS.has(prev)))
+      return m;
+    if (
+      personSlotBefore(t, offset) ||
+      RE_PERSON_DATA_AHEAD.test(t.slice(offset + m.length, offset + m.length + 24))
+    )
+      return m;
     return protectSpan(ctx, m);
   });
   ctx.text = ctx.text.replace(RE_MARY_PAIR, (m, offset: number, t: string) => {
     const before = t.slice(Math.max(0, offset - 50), offset);
     if (!RE_MARY_ANCHOR_BEFORE.test(before)) return m;
     if (!RE_MARY_GEN.test(m) && !RE_MARY_STRONG_BEFORE.test(before)) return m;
-    if (personSlotBefore(t, offset) || RE_PERSON_DATA_AHEAD.test(t.slice(offset + m.length, offset + m.length + 24))) return m;
+    if (
+      personSlotBefore(t, offset) ||
+      RE_PERSON_DATA_AHEAD.test(t.slice(offset + m.length, offset + m.length + 24))
+    )
+      return m;
     return protectSpan(ctx, m);
   });
   // Organ terytorialny z przymiotnikiem od nazwy powiatu albo województwa („Starosta Słupski”,
   // „do Wojewody Mazowieckiego”, „przez Starostę Kłodzkiego”, „STAROSTA TARNOWSKI”): nazwa urzędu,
   // także gdy strona pisma nosi to samo nazwisko („Pan Roman Słupski … oceni Starosta Słupski”).
   // Tylko przymiotniki ze stoplisty odmiejscowej; „Sędzia Tarnowski” czy „Dyrektor Krakowski” to osoby.
-  ctx.text = ctx.text.replace(RE_TERRITORIAL_ORGAN_ADJ, (m, adj: string, offset: number, t: string) =>
-    isGeoAdjective(adj) || starostaOfHomographCounty(m, adj, t.slice(offset + m.length, offset + m.length + 40)) ? protectSpan(ctx, m) : m,
+  ctx.text = ctx.text.replace(
+    RE_TERRITORIAL_ORGAN_ADJ,
+    (m, adj: string, offset: number, t: string) =>
+      isGeoAdjective(adj) ||
+      starostaOfHomographCounty(m, adj, t.slice(offset + m.length, offset + m.length + 40))
+        ? protectSpan(ctx, m)
+        : m,
   );
   // „Niebieska Karta” to nazwa procedury: chroniona przed wszystkimi przebiegami osobowymi naraz
   // (para „Założono Niebieską”, samodzielny przymiotnik „w Niebieskiej Karcie”).
   // Nie po tytule grzecznościowym ani imieniu („Pani Niebieska karta klienta”, „Joanna Niebieska karta”):
   // tam „Niebieska” to nazwisko, a „karta” zwykły rzeczownik.
-  ctx.text = ctx.text.replace(RE_BLUE_CARD_NAME, (m, adjEnd: string, nounEnd: string, offset: number, t: string) => {
-    if (!blueCardAgrees(adjEnd, nounEnd)) return m;
-    const prev = RE_PREV_TOKEN.exec(t.slice(Math.max(0, offset - 40), offset))?.[1];
-    if (prev && (TITLE_WORDS.has(prev.toLowerCase()) || prev.toLowerCase() === 'panem' || (/^\p{Lu}/u.test(prev) && isFirstNameLike(prev)))) return m;
-    return protectSpan(ctx, m);
-  });
+  ctx.text = ctx.text.replace(
+    RE_BLUE_CARD_NAME,
+    (m, adjEnd: string, nounEnd: string, offset: number, t: string) => {
+      if (!blueCardAgrees(adjEnd, nounEnd)) return m;
+      const prev = RE_PREV_TOKEN.exec(t.slice(Math.max(0, offset - 40), offset))?.[1];
+      if (
+        prev &&
+        (TITLE_WORDS.has(prev.toLowerCase()) ||
+          prev.toLowerCase() === 'panem' ||
+          (/^\p{Lu}/u.test(prev) && isFirstNameLike(prev)))
+      )
+        return m;
+      return protectSpan(ctx, m);
+    },
+  );
 }
 // Postacie historyczne z dwoma imionami w dopełniaczu („za panowania Zygmunta Augusta"): bez kotwicy
 // osoby za parą to nie strona pisma.
-const HISTORIC_DOUBLE_NAMES_GEN = new Set<string>(
-  ['jana kazimierza', 'zygmunta augusta', 'stanisława augusta', 'jana olbrachta', 'władysława hermana', 'jana chrzciciela', 'jana nepomucena', 'jana ewangelisty', 'jana sebastiana', 'jana henryka', 'jana józefa'],
-);
+const HISTORIC_DOUBLE_NAMES_GEN = new Set<string>([
+  'jana kazimierza',
+  'zygmunta augusta',
+  'stanisława augusta',
+  'jana olbrachta',
+  'władysława hermana',
+  'jana chrzciciela',
+  'jana nepomucena',
+  'jana ewangelisty',
+  'jana sebastiana',
+  'jana henryka',
+  'jana józefa',
+]);
 // Kotwica osoby tuż za parą: data urodzenia, PESEL, adres zamieszkania, ojcostwo, wiek.
 const RE_GEN_PAIR_PERSON_AFTER =
   /^[ \t]*(?:\([ \t]*(?:ur\.|urodz|PESEL|lat[ \t]|zam\.)|,[ \t]*(?:ur\.|urodz\p{L}*|PESEL|nr[ \t]+PESEL|zam\.|zamieszka\p{L}*|syn(?:a|em)?|córk\p{L}*|lat[ \t]+\d|l\.[ \t]*\d|s\.[ \t]*\p{Lu}|c\.[ \t]*\p{Lu}|tel\.|legitymując\p{L}*|posiadając\p{L}*|nr[ \t]+dowodu|dow\.))/u;
@@ -475,15 +655,29 @@ function genPairPersonFree(t: string, at: number, end: number, pair: string): bo
   // („Wniosek Kowalskiego Stanisława Jana") maskują dalsze przebiegi w całości. Tylko gdy dalej stoi
   // drugie imię albo dwa imiona bez nazwiska; osoba z nazwiskiem w wyliczeniu („… i Tomasza Lisa") nie
   // zdejmuje maski z pary.
-  const enumNext = /^[ \t]+(?:i|oraz)[ \t]+(\p{Lu}\p{Ll}+)(?:[ \t]+(\p{Lu}\p{Ll}+))?/u.exec(t.slice(end, end + 40));
-  if (enumNext && (!isFirstNameLike(enumNext[1]) || !enumNext[2] || (isFirstNameLike(enumNext[2]) && !surnameBase(enumNext[2])))) return false;
-  const prevCap = /(\p{Lu}\p{Ll}+)[ \t]+$/u.exec(t.slice(Math.max(0, at - 30), at))?.[1]?.toLowerCase();
+  const enumNext = /^[ \t]+(?:i|oraz)[ \t]+(\p{Lu}\p{Ll}+)(?:[ \t]+(\p{Lu}\p{Ll}+))?/u.exec(
+    t.slice(end, end + 40),
+  );
+  if (
+    enumNext &&
+    (!isFirstNameLike(enumNext[1]) ||
+      !enumNext[2] ||
+      (isFirstNameLike(enumNext[2]) && !surnameBase(enumNext[2])))
+  )
+    return false;
+  const prevCap = /(\p{Lu}\p{Ll}+)[ \t]+$/u
+    .exec(t.slice(Math.max(0, at - 30), at))?.[1]
+    ?.toLowerCase();
   if (prevCap && !isFirstNameLike(prevCap) && surnameShaped(prevCap)) return false;
   if (RE_GEN_PAIR_PERSON_AFTER.test(t.slice(end, end + 30))) return true;
   if (HISTORIC_DOUBLE_NAMES_GEN.has(pair)) return false;
   const before = t.slice(Math.max(0, at - 40), at);
   // odsyłacz do pism i wydarzeń („Encyklika …", „Pielgrzymka …") tylko przy papieżu
-  if (RE_GEN_PAIR_PATRON_BEFORE.test(before) || (pair === 'jana pawła' && RE_PATRON_ROMAN_REF_BEFORE.test(before))) return false;
+  if (
+    RE_GEN_PAIR_PATRON_BEFORE.test(before) ||
+    (pair === 'jana pawła' && RE_PATRON_ROMAN_REF_BEFORE.test(before))
+  )
+    return false;
   // ulica papieża po przyimku miejsca („jestem na Jana Pawła, za rogiem")
   if (pair === 'jana pawła' && /(?<!\p{L})(?:na|w|z|ze)[ \t]+$/iu.test(before)) return false;
   const prev = /(\p{L}+)[ \t]+$/u.exec(before)?.[1]?.toLowerCase();
@@ -512,7 +706,8 @@ function givenNamesAgree(...ws: string[]): boolean {
   return !!common?.size;
 }
 /** Czy wszystkie formy imion mogą stać w podanym przypadku? */
-const givenNamesAgreeIn = (kase: string, ...ws: string[]): boolean => ws.every((w: string) => givenNameCases(w).has(kase));
+const givenNamesAgreeIn = (kase: string, ...ws: string[]): boolean =>
+  ws.every((w: string) => givenNameCases(w).has(kase));
 /**
  * Czy przed całym wyliczeniem, które kończy się na `pos`, stoi znak świętych („pw. Świętych …”,
  * „pw. Wszystkich Świętych, …”)? Cofa się po wyrazach z wielkiej litery (przez odstęp albo przecinek,
@@ -522,7 +717,9 @@ function saintsBeforeList(src: string, pos: number, floor: number): boolean {
   let p = pos;
   for (let i = 0; i < 6; i++) {
     if (saintsBefore(src, p, floor)) return true;
-    const w = capWordBefore(src, p, floor, RE_CAP_BEFORE_SPACE) ?? capWordBefore(src, p, floor, RE_CAP_BEFORE_COMMA);
+    const w =
+      capWordBefore(src, p, floor, RE_CAP_BEFORE_SPACE) ??
+      capWordBefore(src, p, floor, RE_CAP_BEFORE_COMMA);
     if (!w) return false;
     if (/^[śs]wi[eę]t(?:ych|ego|ej|ym|ymi|y|a|i|e)$/iu.test(w.word)) return true;
     p = w.at;
@@ -553,7 +750,12 @@ function patronBefore(src: string, at: number): boolean {
 // przecinek (wcześniejszy człon wyliczenia).
 const RE_CAP_BEFORE_SPACE = /(\p{Lu}\p{Ll}+)[ \t]+$/u;
 const RE_CAP_BEFORE_COMMA = /(\p{Lu}\p{Ll}+)[ \t]*,[ \t]*$/u;
-function capWordBefore(src: string, pos: number, floor: number, re: RegExp): { word: string; at: number } | null {
+function capWordBefore(
+  src: string,
+  pos: number,
+  floor: number,
+  re: RegExp,
+): { word: string; at: number } | null {
   const win = src.slice(Math.max(floor, pos - 40), pos);
   const mm = re.exec(win);
   if (!mm) return null;
@@ -620,7 +822,13 @@ function spousesReplacement(
   // osoba też ma dwa imiona w tym samym przypadku (inaczej „Jan i Anna Maria Nowak” bywa jedną osobą
   // z imieniem obok). Nie po patronie i ulicy („im. Jana Pawła i …”): tam zostaje dotychczasowy podział.
   const tail = RE_SPOUSES_TAIL.exec(src.slice(end, end + 40));
-  if (tail && isFirstNameLike(b) && isFirstNameLike(c0) && givenNamesAgree(b, c0) && !patronBefore(src, start)) {
+  if (
+    tail &&
+    isFirstNameLike(b) &&
+    isFirstNameLike(c0) &&
+    givenNamesAgree(b, c0) &&
+    !patronBefore(src, start)
+  ) {
     const d = tail[1];
     const dl = d.toLowerCase();
     if (!isFirstNameLike(d) && !LEGAL_ENTITY_WORDS.has(dl)) {
@@ -637,7 +845,11 @@ function spousesReplacement(
         !saintsBefore(src, start, 0)
       ) {
         ctx.bump('IMIE');
-        return { from: prevName.at, to: end + tail[0].length, text: `${ctx.personMask(a)}${mid}${ctx.personMask(d)}` };
+        return {
+          from: prevName.at,
+          to: end + tail[0].length,
+          text: `${ctx.personMask(a)}${mid}${ctx.personMask(d)}`,
+        };
       }
     }
   }
@@ -648,7 +860,11 @@ function spousesReplacement(
   // w tym samym przypadku co drugi człon („dla Marka i Anny Nowaków”, „Ani i Janowi Nowakom”).
   const aName = isFirstNameLike(a);
   const bName = isFirstNameLike(b);
-  if (!aName && !(pluralSurname && bName && COLLIDING_NAME_FORMS.has(al) && givenNamesAgree(...names))) return null;
+  if (
+    !aName &&
+    !(pluralSurname && bName && COLLIDING_NAME_FORMS.has(al) && givenNamesAgree(...names))
+  )
+    return null;
   if (!bName && !(pluralSurname && aName && COLLIDING_NAME_FORMS.has(bl))) return null;
   // „Marka” jako imię tylko poza nazwą z patronem („im. Jana Pawła i Marka …”)
   if ((!aName || !bName) && patronBefore(src, start)) return null;
@@ -657,8 +873,14 @@ function spousesReplacement(
   // Drugie imię pierwszej osoby w tym samym przypadku co druga osoba („Barbarze Annie i Zbigniewowi
   // Pawlakom”, „Piotrowi Janowi i Annie Nowak”): człon tego samego wyliczenia. Nie po patronie
   // („im. Jana Pawła i …”, „ul. …”): tam zostaje dotychczasowy podział.
-  const prevAgrees = !!prevName && givenNamesAgree(prevName.word, ...names) && !patronBefore(src, prevName.at);
-  if (!pluralSurname && ((isFirstNameLike(c) && !surnameBase(c)) || !POLISH_FIRST_NAMES.has(al) || isFirstNameGenitive(al))) {
+  const prevAgrees =
+    !!prevName && givenNamesAgree(prevName.word, ...names) && !patronBefore(src, prevName.at);
+  if (
+    !pluralSurname &&
+    ((isFirstNameLike(c) && !surnameBase(c)) ||
+      !POLISH_FIRST_NAMES.has(al) ||
+      isFirstNameGenitive(al))
+  ) {
     if (prevName) {
       // Przy imieniu przed parą to dwie osoby: trzeci wyraz jest drugim imieniem drugiej („córka Piotra
       // Pawła i Anny Marii") albo pierwszy człon nazwiskiem poprzedniej („Piotra Pawła i Annę Nowak").
@@ -673,7 +895,8 @@ function spousesReplacement(
   // wspólne nazwisko to ten sam klucz osoby; spójnik i odstępy zostają z tekstu
   const mask = ctx.personMask(c);
   // imię przed parą w innym przypadku zostaje do domknięcia przy masce (finalizePersons)
-  if (!pluralSurname || (prevName && !prevAgrees)) return { from: offset, to, text: `${mask}${mid}${mask}` };
+  if (!pluralSurname || (prevName && !prevAgrees))
+    return { from: offset, to, text: `${mask}${mid}${mask}` };
   // Wcześniejsze człony wyliczenia przed wspólnym nazwiskiem („Annę, Piotra i Marka Kowalskich”):
   // pojedyncze imiona w tym samym przypadku, oddzielone przecinkiem.
   let from = start;
@@ -693,7 +916,8 @@ function spousesReplacement(
     // „Pensjonat Róża,”): część wielowyrazowej nazwy, nie osobny człon wyliczenia. Formy zależne
     // („Zaprosili Annę, …”) uzgodnienie przypadka odróżnia od nazwy same.
     const lead = capWordBefore(src, at, floor, RE_CAP_BEFORE_SPACE);
-    if (lead && !isFirstNameLike(lead.word) && givenNamesAgreeIn('mian', item.word, ...names)) break;
+    if (lead && !isFirstNameLike(lead.word) && givenNamesAgreeIn('mian', item.word, ...names))
+      break;
     // Nazwa placówki przed imieniem w każdym przypadku („Fundacji Wiktorii, Anny i …”, „Hospicjum Anny,”).
     if (lead && RE_INSTITUTION_WORD.test(lead.word)) break;
     head = `${mask}${src.slice(item.at + item.word.length, from)}${head}`;
@@ -705,12 +929,25 @@ function spousesReplacement(
  * Maska wyrazów od `from` do `to` w podziale ciągu z separatorami; tekst przed i za nimi zostaje
  * (patrz maskCells).
  */
-function maskWordRange(ctx: RedactCtx, parts: string[], from: number, to: number, key: string): string {
+function maskWordRange(
+  ctx: RedactCtx,
+  parts: string[],
+  from: number,
+  to: number,
+  key: string,
+): string {
   ctx.bump('IMIE');
-  return parts.slice(0, 2 * from).join('') + maskCells(parts, from, to, ctx.personMask(key)) + parts.slice(2 * to + 1).join('');
+  return (
+    parts.slice(0, 2 * from).join('') +
+    maskCells(parts, from, to, ctx.personMask(key)) +
+    parts.slice(2 * to + 1).join('')
+  );
 }
 // Ciąg 2–4 wyrazów z wielkiej litery. Stanowy (flaga g): maskNameSequences steruje lastIndex ręcznie.
-const RE_NAME_SEQ = new RegExp(`(?<![${NM_BOUND}-])${CAP_WORD}(?:[ \\t]+${CAP_WORD}){1,3}(?![${NM_BOUND}])`, 'g');
+const RE_NAME_SEQ = new RegExp(
+  `(?<![${NM_BOUND}-])${CAP_WORD}(?:[ \\t]+${CAP_WORD}){1,3}(?![${NM_BOUND}])`,
+  'g',
+);
 // Wyraz z wielkiej litery tuż za porcją RE_NAME_SEQ w tej samej linii (wznowienie okna).
 const RE_NEXT_CAP_WORD = new RegExp(`^[ \\t]+(${CAP_WORD})(?![${NM_BOUND}])`);
 /**
@@ -720,7 +957,14 @@ const RE_NEXT_CAP_WORD = new RegExp(`^[ \\t]+(${CAP_WORD})(?![${NM_BOUND}])`);
  * wyraz w kształcie nazwiska: potwierdzony albo po roli lub tytule w prefiksie, nigdy encja prawna,
  * dopełniacz ani przymiotnik odmiejscowy.
  */
-function nameSeqTail(ctx: RedactCtx, m: string, offset: number, words: string[], parts: string[], start: number): number | null {
+function nameSeqTail(
+  ctx: RedactCtx,
+  m: string,
+  offset: number,
+  words: string[],
+  parts: string[],
+  start: number,
+): number | null {
   if (start === 0) return null;
   const first = words[start].toLowerCase();
   if (!POLISH_FIRST_NAMES.has(first) || isFirstNameGenitive(first)) return null;
@@ -729,12 +973,19 @@ function nameSeqTail(ctx: RedactCtx, m: string, offset: number, words: string[],
   const nl = nx.toLowerCase();
   const segs = nl.split('-');
   // „Sp" z „Sp. z o.o." to forma prawna, nie nazwisko
-  if (nl === 'sp' || segs.some((p) => LEGAL_ENTITY_WORDS.has(p) || isGeoAdjective(p)) || RE_SURNAME_OBLIQUE.test(nl)) return null;
+  if (
+    nl === 'sp' ||
+    segs.some((p) => LEGAL_ENTITY_WORDS.has(p) || isGeoAdjective(p)) ||
+    RE_SURNAME_OBLIQUE.test(nl)
+  )
+    return null;
   const resume = offset + parts.slice(0, 2 * start).join('').length;
   // drugie imię za oknem („… Kadr Anna Maria Kowalska"): kolejna porcja i tak rozstrzyga osobę
   if (isFirstNameLike(nx)) return resume;
   const prefix = words.slice(0, start).map((w) => w.toLowerCase());
-  const role = !NOUN_LIKE_FIRST_NAMES.has(first) && prefix.some((w) => ROLE_WORDS.has(w) || TITLE_WORDS.has(w));
+  const role =
+    !NOUN_LIKE_FIRST_NAMES.has(first) &&
+    prefix.some((w) => ROLE_WORDS.has(w) || TITLE_WORDS.has(w));
   // Za nazwą organizacji bez roli („Stowarzyszenie Przyjaciół Szkoły Adam Mickiewicz") imię
   // i nazwisko to częściej patron niż osoba. Tylko gdy ciąg zaczyna się od rodzaju organizacji, także
   // po przymiotniku („Gminny Ośrodek Kultury Stefan Żeromski"); stanowisko w dopełniaczu instytucji
@@ -759,13 +1010,27 @@ function nameSeqTail(ctx: RedactCtx, m: string, offset: number, words: string[],
  * za nazwą ulicy („ul. Długiej Jan Kowalski zasłabł") nim nie jest, więc rozstrzyga miejsce imienia.
  * Zwraca nowy początek osoby albo gotowy wynik porcji.
  */
-function startPastEponym(ctx: RedactCtx, m: string, offset: number, words: string[], parts: string[], start: number): number | string {
+function startPastEponym(
+  ctx: RedactCtx,
+  m: string,
+  offset: number,
+  words: string[],
+  parts: string[],
+  start: number,
+): number | string {
   // Ciąg od imienia patrona w dopełniaczu („W kościele św. Anny Jan Bednarz zagra"): osoba zaczyna
   // się od pierwszego imienia w mianowniku.
   let pastPatron = false;
   if (start === 0) {
     let j = 1;
-    while (j < words.length && !(POLISH_FIRST_NAMES.has(words[j].toLowerCase()) && !isFirstNameGenitive(words[j].toLowerCase()))) j++;
+    while (
+      j < words.length &&
+      !(
+        POLISH_FIRST_NAMES.has(words[j].toLowerCase()) &&
+        !isFirstNameGenitive(words[j].toLowerCase())
+      )
+    )
+      j++;
     if (j >= words.length - 1) {
       // Samo nazwisko w mianowniku za patronem przed czasownikiem albo dopowiedzeniem po przecinku
       // („W kaplicy św. Rocha Bednarz poświęcił bramę") to podmiot: patron zostaje, maska na
@@ -781,7 +1046,10 @@ function startPastEponym(ctx: RedactCtx, m: string, offset: number, words: strin
         /(?:[^aeiouyąęó]|(?:sk|ck|dzk)i)$/.test(ll) &&
         !/ej$/.test(ll) &&
         (RE_PAST_VERB_AFTER.test(after) ||
-          (/^(?:[ \t]*,[ \t]*\p{Ll}|[ \t]+\p{Ll}{3,})/u.test(after) && !POLISH_CITIES.has(ll) && !LEGAL_ENTITY_WORDS.has(ll) && !RE_STREET_WORD.test(ll)))
+          (/^(?:[ \t]*,[ \t]*\p{Ll}|[ \t]+\p{Ll}{3,})/u.test(after) &&
+            !POLISH_CITIES.has(ll) &&
+            !LEGAL_ENTITY_WORDS.has(ll) &&
+            !RE_STREET_WORD.test(ll)))
       ) {
         ctx.bump('IMIE');
         return `${parts.slice(0, -1).join('')}${ctx.personMask(last)}`;
@@ -830,7 +1098,8 @@ function cannotBeTwoGivenNames(f: string, g: string): boolean {
     // wołacz imienia żeńskiego na -u („Maju”, „Kasiu”): -u w miejsce -a
     const fem = `${g.slice(0, -1)}a`;
     const lg = [...firstNameLemmas(g), ...(POLISH_FIRST_NAMES.has(fem) ? [fem] : [])];
-    if (lf.length && lf.every(isMaleLemma) && lg.length && lg.every((l) => !isMaleLemma(l))) return true;
+    if (lf.length && lf.every(isMaleLemma) && lg.length && lg.every((l) => !isMaleLemma(l)))
+      return true;
   }
   return false;
 }
@@ -871,7 +1140,16 @@ function pairNamedElsewhere(ctx: RedactCtx, f: string, surname: string): boolean
   }
   return false;
 }
-function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, words: string[], parts: string[], start: number, k: number, at: number): string | null {
+function maskFirstNameSurnamePair(
+  ctx: RedactCtx,
+  m: string,
+  offset: number,
+  words: string[],
+  parts: string[],
+  start: number,
+  k: number,
+  at: number,
+): string | null {
   const f = words[start].toLowerCase();
   const g = words[k - 1].toLowerCase();
   const prev = RE_PREV_TOKEN.exec(ctx.text.slice(Math.max(0, at - 30), at));
@@ -879,20 +1157,31 @@ function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, wor
   // etykieta z dwukropkiem także w środku wiersza („… / Pracownik: Ewa Pawła, …")
   const anchored =
     [...words.slice(0, start).map((w) => w.toLowerCase()), prevTok].some(
-      (w) => !!w && (ROLE_WORDS.has(w) || TITLE_WORDS.has(w) || PARTY_ROLE_WORDS.has(w) || w === 'p'),
+      (w) =>
+        !!w && (ROLE_WORDS.has(w) || TITLE_WORDS.has(w) || PARTY_ROLE_WORDS.has(w) || w === 'p'),
     ) ||
     (!!prev?.[2] && prev[1].length >= 2) ||
     personSlotBefore(ctx.text, at);
   const nomF = POLISH_FIRST_NAMES.has(f) && !isFirstNameGenitive(f);
   const genF = isFirstNameGenitive(f);
-  const obliqueF = k - start === 2 && !nomF && !genF && !POLISH_FIRST_NAMES.has(f) && isFirstNameLike(f);
+  const obliqueF =
+    k - start === 2 && !nomF && !genF && !POLISH_FIRST_NAMES.has(f) && isFirstNameLike(f);
   const roleGen =
-    !!prevTok && (CAPS_ROLE_OBLIQUE.has(prevTok) || prevTok === 'powództwa' || prevTok === 'wniosku' || prevTok === 'rzecz');
-  const genFree = genF && !anchored && !roleGen && genPairPersonFree(ctx.text, at, offset + m.length, `${f} ${g}`);
+    !!prevTok &&
+    (CAPS_ROLE_OBLIQUE.has(prevTok) ||
+      prevTok === 'powództwa' ||
+      prevTok === 'wniosku' ||
+      prevTok === 'rzecz');
+  const genFree =
+    genF &&
+    !anchored &&
+    !roleGen &&
+    genPairPersonFree(ctx.text, at, offset + m.length, `${f} ${g}`);
   const capAfter = /^ +\p{Lu}/u.test(ctx.text.slice(offset + m.length, offset + m.length + 3));
   // Imię w celowniku, narzędniku albo miejscowniku i odmiana imienia z ruchomym „e" („Tomaszowi
   // Markowi", „Krzysztofowi Pawle"): drugi człon to nazwisko-homograf.
-  const obliqueHomo = obliqueF && EXTRA_NAME_FORMS.has(g) && /(?:owi|em|le)$/.test(g) && isFirstNameLike(g);
+  const obliqueHomo =
+    obliqueF && EXTRA_NAME_FORMS.has(g) && /(?:owi|em|le)$/.test(g) && isFirstNameLike(g);
   // Żeńskie imię w przypadku zależnym i męskie imię w mianowniku („z Anną Marek i Tomaszem Pawłem"):
   // żeńskie nazwisko-homograf się nie odmienia. Tylko w wyliczeniu osób albo z kotwicą, bo „Z Anną
   // Marek pojechał" to dwie osoby bez nazwisk. Wyliczenie uzgadnia przypadek: imię w mianowniku za
@@ -901,11 +1190,14 @@ function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, wor
   // Dowodem jest dopiero czasownik w liczbie mnogiej tuż za tym imieniem („… i Ola kupili”, „… i Jan
   // mieszkają”): uzgodnienie liczby wiąże oba imiona w mianowniku w jeden podmiot. Bez niego („i Ola
   // Nowak”, „i Kasia też była”, „i Ola, PESEL …”) mianownik bywa zwykłą niedbałością pisma.
-  const enumNext = /^[ \t]+(?:i|oraz)[ \t]+(\p{Lu}\p{L}*)(?:[ \t]+(\p{Ll}+))?/u.exec(ctx.text.slice(offset + m.length, offset + m.length + 60));
+  const enumNext = /^[ \t]+(?:i|oraz)[ \t]+(\p{Lu}\p{L}*)(?:[ \t]+(\p{Ll}+))?/u.exec(
+    ctx.text.slice(offset + m.length, offset + m.length + 60),
+  );
   const enumNextFirst = enumNext?.[1]?.toLowerCase();
   const enumNextNom =
     !!enumNextFirst &&
-    ((POLISH_FIRST_NAMES.has(enumNextFirst) && !isFirstNameGenitive(enumNextFirst)) || isDiminutiveName(enumNextFirst)) &&
+    ((POLISH_FIRST_NAMES.has(enumNextFirst) && !isFirstNameGenitive(enumNextFirst)) ||
+      isDiminutiveName(enumNextFirst)) &&
     !!enumNext?.[2] &&
     // męskie imię w podmiocie wymaga formy męskoosobowej („Paweł i Ola kupili”); „Marek i Kasia przyszły”
     // nie uzgadnia rodzaju, więc „Marek” jest tam nazwiskiem kobiety
@@ -923,11 +1215,17 @@ function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, wor
     // nazwisko osoby rozpoznanej już w piśmie („Anna Paweł … Annie Paweł i Ola”) wygrywa z niezgodnością
     (anchored || (!!enumNextFirst && (!enumNextNom || pairNamedElsewhere(ctx, f, words[k - 1]))));
   const genSurname =
-    (nomF || obliqueF || (genF && (anchored || roleGen || genFree))) && isMaleFirstNameGenitive(g) && !POLISH_FIRST_NAMES.has(g);
-  const romanAfter = /^[ \t]+[IVX]{1,4}(?!\p{L})/u.test(ctx.text.slice(offset + m.length, offset + m.length + 8));
+    (nomF || obliqueF || (genF && (anchored || roleGen || genFree))) &&
+    isMaleFirstNameGenitive(g) &&
+    !POLISH_FIRST_NAMES.has(g);
+  const romanAfter = /^[ \t]+[IVX]{1,4}(?!\p{L})/u.test(
+    ctx.text.slice(offset + m.length, offset + m.length + 8),
+  );
   // „Ewa, Adam i Kain” w zdaniu o postaciach biblijnych to dwa imiona
-  const twoNamesAreOnePerson = k - start === 2 && cannotBeTwoGivenNames(f, g) && !inBiblicalSentence(ctx.text, at);
-  if (!capAfter && !romanAfter && (obliqueHomo || femOblNom || genSurname || twoNamesAreOnePerson)) return maskWordRange(ctx, parts, start, k - 1, words[k - 1]);
+  const twoNamesAreOnePerson =
+    k - start === 2 && cannotBeTwoGivenNames(f, g) && !inBiblicalSentence(ctx.text, at);
+  if (!capAfter && !romanAfter && (obliqueHomo || femOblNom || genSurname || twoNamesAreOnePerson))
+    return maskWordRange(ctx, parts, start, k - 1, words[k - 1]);
   return null;
 }
 /**
@@ -935,21 +1233,38 @@ function maskFirstNameSurnamePair(ctx: RedactCtx, m: string, offset: number, wor
  * też nazwiskiem. Adres tylko, gdy para stoi sama bez kotwicy osoby („Świadek Anna Rynek 5" to
  * osoba), a za nią po spacji stoi goły numer domu; liczba po tabulatorze to sąsiednia kolumna.
  */
-function rynekAddressWithoutPerson(ctx: RedactCtx, m: string, offset: number, words: string[], start: number, k: number, at: number): boolean {
+function rynekAddressWithoutPerson(
+  ctx: RedactCtx,
+  m: string,
+  offset: number,
+  words: string[],
+  start: number,
+  k: number,
+  at: number,
+): boolean {
   const surname = words[k];
   if (
     k === words.length - 1 &&
     k - 1 === start &&
     /^(?:rynek|rynku)$/i.test(surname) &&
     // miejscowość albo wyraz spoza słownika imion (zapis bez ogonków „Jaroslaw")
-    (POLISH_CITIES.has(words[k - 1].toLowerCase()) || !POLISH_FIRST_NAMES.has(words[k - 1].toLowerCase())) &&
-    /^ +\d{1,3}[A-Za-z]?(?=[ \t]*(?:[,.;)]|$|[ \t]\p{Ll}))/u.test(ctx.text.slice(offset + m.length, offset + m.length + 12)) &&
-    !rynekNoNotHouse(ctx.text.slice(offset + m.length, offset + m.length + 40).replace(/^ +\d{1,3}[A-Za-z]?/, ''))
+    (POLISH_CITIES.has(words[k - 1].toLowerCase()) ||
+      !POLISH_FIRST_NAMES.has(words[k - 1].toLowerCase())) &&
+    /^ +\d{1,3}[A-Za-z]?(?=[ \t]*(?:[,.;)]|$|[ \t]\p{Ll}))/u.test(
+      ctx.text.slice(offset + m.length, offset + m.length + 12),
+    ) &&
+    !rynekNoNotHouse(
+      ctx.text.slice(offset + m.length, offset + m.length + 40).replace(/^ +\d{1,3}[A-Za-z]?/, ''),
+    )
   ) {
     const prev = RE_PREV_TOKEN.exec(ctx.text.slice(Math.max(0, at - 30), at));
     const pt = prev?.[1]?.toLowerCase();
     const anchored =
-      (!!pt && (ROLE_WORDS.has(pt) || TITLE_WORDS.has(pt) || PARTY_ROLE_WORDS.has(pt) || RE_TOPONYM_PERSON_ROLE.test(pt))) ||
+      (!!pt &&
+        (ROLE_WORDS.has(pt) ||
+          TITLE_WORDS.has(pt) ||
+          PARTY_ROLE_WORDS.has(pt) ||
+          RE_TOPONYM_PERSON_ROLE.test(pt))) ||
       !!prev?.[2] ||
       personSlotBefore(ctx.text, at);
     return !anchored;
@@ -961,10 +1276,19 @@ function rynekAddressWithoutPerson(ctx: RedactCtx, m: string, offset: number, wo
  * chyba że stoi przy nim rola albo tytuł („od uczestnika Kazimierza Dolnego"), drugie imię („Jan
  * Kazimierz Dolny") albo dane osoby tuż za nim („Kazimierz Dolny (PESEL …)").
  */
-function toponymWithoutPerson(ctx: RedactCtx, m: string, offset: number, words: string[], start: number, k: number): boolean {
+function toponymWithoutPerson(
+  ctx: RedactCtx,
+  m: string,
+  offset: number,
+  words: string[],
+  start: number,
+  k: number,
+): boolean {
   const surname = words[k];
   if (POLISH_CITIES.has(`${words[k - 1]} ${surname}`.toLowerCase())) {
-    const prevTok = RE_PREV_TOKEN.exec(ctx.text.slice(Math.max(0, offset - 40), offset))?.[1]?.toLowerCase();
+    const prevTok = RE_PREV_TOKEN.exec(
+      ctx.text.slice(Math.max(0, offset - 40), offset),
+    )?.[1]?.toLowerCase();
     const anchored =
       [...words.slice(0, start).map((w) => w.toLowerCase()), prevTok].some(
         (w) => !!w && (ROLE_WORDS.has(w) || TITLE_WORDS.has(w) || RE_TOPONYM_PERSON_ROLE.test(w)),
@@ -993,8 +1317,16 @@ function nameSeqMask(ctx: RedactCtx, m: string, offset: number): string | number
   if (patronFirstNameAt(ctx.text, offset, parts, start)) return m;
   const at = offset + parts.slice(0, 2 * start).join('').length;
   let k = start;
-  while (k < words.length && isFirstNameLike(words[k]) && !LEGAL_ENTITY_WORDS.has(words[k].toLowerCase())) k++;
-  if (k >= words.length && (k - start === 2 || (k - start === 3 && isFirstNameGenitive(words[start + 1].toLowerCase())))) {
+  while (
+    k < words.length &&
+    isFirstNameLike(words[k]) &&
+    !LEGAL_ENTITY_WORDS.has(words[k].toLowerCase())
+  )
+    k++;
+  if (
+    k >= words.length &&
+    (k - start === 2 || (k - start === 3 && isFirstNameGenitive(words[start + 1].toLowerCase())))
+  ) {
     const masked = maskFirstNameSurnamePair(ctx, m, offset, words, parts, start, k, at);
     if (masked !== null) return masked;
   }
@@ -1010,7 +1342,8 @@ function nameSeqMask(ctx: RedactCtx, m: string, offset: number): string | number
   if (parts[2 * k - 1].includes('\t') && !isConfirmedSurname(surname)) {
     const sl = surname.toLowerCase();
     const prev = start > 0 && parts[2 * start - 1].includes('\t') ? words[start - 1] : '';
-    if (prev && isConfirmedSurname(prev) && !TSV_NOT_SURNAME.has(prev.toLowerCase())) return maskWordRange(ctx, parts, start - 1, k - 1, prev);
+    if (prev && isConfirmedSurname(prev) && !TSV_NOT_SURNAME.has(prev.toLowerCase()))
+      return maskWordRange(ctx, parts, start - 1, k - 1, prev);
     if (isPersonRoleValue(sl)) return m;
   }
   if (toponymWithoutPerson(ctx, m, offset, words, start, k)) return m;
@@ -1037,11 +1370,15 @@ function maskNameSequences(ctx: RedactCtx): void {
 // Formy imienia, które są też słowem pospolitym („Marka”, „Ani”), w parze z nazwiskiem-homografem
 // („Marka Sowy”, „Ani Lis”): żadnego z wyrazów nie da się rozpoznać osobno, więc para potrzebuje
 // kotwicy tuż przed nią (patrz collidingHomographPairAnchored).
-const RE_COLLIDING_HOMOGRAPH_PAIR = new RegExp(`(?<![${NM_BOUND}-])(Marka|Arka|Witka|Ani)[ \t]+(${CAP_WORD})(?![${NM_BOUND}])`, 'g');
+const RE_COLLIDING_HOMOGRAPH_PAIR = new RegExp(
+  `(?<![${NM_BOUND}-])(Marka|Arka|Witka|Ani)[ \t]+(${CAP_WORD})(?![${NM_BOUND}])`,
+  'g',
+);
 // Drugi człon wyliczenia za zamaskowaną osobą („małżeństwa [OSOBA] i Marka Sowy”).
 const RE_MASK_AND_BEFORE = new RegExp(`(?:${PERSON_MASK_SRC})[ \t]+(?:i|oraz)[ \t]+$`);
 // Przyimek rządzący dopełniaczem („Pismo od Marka Sowy”, „dla Ani Lis”, „z udziałem Marka Wilka”).
-const RE_GEN_PREP_BEFORE = /(?<!\p{L})(?:od|dla|do|u|wobec|według|przeciwko|z[ \t]+udziałem)[ \t]+$/iu;
+const RE_GEN_PREP_BEFORE =
+  /(?<!\p{L})(?:od|dla|do|u|wobec|według|przeciwko|z[ \t]+udziałem)[ \t]+$/iu;
 // Rzeczownik odczasownikowy albo nazwa pisma przed osobą w dopełniaczu („Pozew Marka Gołębia”,
 // „wniosku Ani Sowy”, „akt małżeństwa”).
 const RE_DEVERBAL_BEFORE =
@@ -1066,35 +1403,60 @@ function homographGenitive(w: string, feminine: boolean): boolean {
  * („Marty Sowy i Marka Sowy”), przyimek z dopełniaczem („od Marka Sowy”) albo rzeczownik
  * odczasownikowy i nazwa pisma („Pozew Marka Gołębia”). Bez niej („Marka Sowy nie znam”) zostaje.
  */
-function collidingHomographPairAnchored(t: string, offset: number, first: string, surname: string): boolean {
+function collidingHomographPairAnchored(
+  t: string,
+  offset: number,
+  first: string,
+  surname: string,
+): boolean {
   const feminine = first === 'Ani';
   const members = surname.split('-');
   if (!members.some((p) => homographGenitive(p, feminine))) return false;
-  if (!members.every((p) => homographGenitive(p, feminine) || surnameShaped(p.toLowerCase()))) return false;
+  if (!members.every((p) => homographGenitive(p, feminine) || surnameShaped(p.toLowerCase())))
+    return false;
   const before = t.slice(Math.max(0, offset - 40), offset);
-  return RE_MASK_AND_BEFORE.test(before) || RE_GEN_PREP_BEFORE.test(before) || RE_DEVERBAL_BEFORE.test(before) || RE_WORK_GROUP_BEFORE.test(before);
+  return (
+    RE_MASK_AND_BEFORE.test(before) ||
+    RE_GEN_PREP_BEFORE.test(before) ||
+    RE_DEVERBAL_BEFORE.test(before) ||
+    RE_WORK_GROUP_BEFORE.test(before)
+  );
 }
 function maskCollidingHomographPairs(ctx: RedactCtx): void {
-  ctx.text = ctx.text.replace(RE_COLLIDING_HOMOGRAPH_PAIR, (m, w1: string, w2: string, offset: number, t: string) => {
-    if (!COLLIDING_NAME_FORMS.has(w1.toLowerCase()) || !collidingHomographPairAnchored(t, offset, w1, w2)) return m;
-    ctx.bump('IMIE');
-    return ctx.personMask(w2);
-  });
+  ctx.text = ctx.text.replace(
+    RE_COLLIDING_HOMOGRAPH_PAIR,
+    (m, w1: string, w2: string, offset: number, t: string) => {
+      if (
+        !COLLIDING_NAME_FORMS.has(w1.toLowerCase()) ||
+        !collidingHomographPairAnchored(t, offset, w1, w2)
+      )
+        return m;
+      ctx.bump('IMIE');
+      return ctx.personMask(w2);
+    },
+  );
 }
 // Zdrobnienie spoza słownika imion i potwierdzone nazwisko („[12:10] Kuba Nowak: siema"). Przed parą
 // RE_PAIR, bo ta zużywa „Napisał Kuba" i „Kowalski" zostaje sam. Nazwisko zamaskowałby też przebieg
 // samodzielny; ten krok wciąga do maski zdrobnienie.
 function maskNicknamePairs(ctx: RedactCtx): void {
-  ctx.text = ctx.text.replace(RE_NICK_PAIR, (m, _w1: string, w2: string, offset: number, t: string) => {
-    if (!nicknamePairIsPerson(t, offset, m, w2)) return m;
-    ctx.bump('IMIE');
-    return ctx.personMask(w2);
-  });
+  ctx.text = ctx.text.replace(
+    RE_NICK_PAIR,
+    (m, _w1: string, w2: string, offset: number, t: string) => {
+      if (!nicknamePairIsPerson(t, offset, m, w2)) return m;
+      ctx.bump('IMIE');
+      return ctx.personMask(w2);
+    },
+  );
 }
 // Nazwa krainy albo jednostki w przypadku zależnym przed przymiotnikiem od miejscowości („Ziemi
 // Kłodzkiej”, „Powiatu Tarnowskiego”, „Regionu Sądeckiego”). Przymiotnik musi się zgadzać z rodzajem
 // głowy: żeński po ziemi i krainie, męski po powiecie i regionie.
-const REGION_HEADS_OBLIQUE = new Set<string>('ziemi ziemię ziemią krainy krainie krainę powiatu powiecie powiatem regionu regionie regionem'.split(' '));
+const REGION_HEADS_OBLIQUE = new Set<string>(
+  'ziemi ziemię ziemią krainy krainie krainę powiatu powiecie powiatem regionu regionie regionem'.split(
+    ' ',
+  ),
+);
 const RE_REGION_ADJ_OBLIQUE = /(?:sk|ck|dzk)(?:iej|ą|iego|im|iemu)$/u;
 // Przymiotnik na -ski w przypadku zależnym (grupa 1 to końcówka przypadka).
 const RE_ADJ_OBLIQUE = /(?:sk|ck|dzk)(iego|iej|iemu|imi|im|ich|ą)$/u;
@@ -1119,7 +1481,13 @@ const PERSON_NOUN_STEMS = [...ROLE_WORDS, ...TITLE_WORDS, ...PARTY_ROLE_WORDS, .
 /** Czy wyraz to rzeczownik osobowy (rola, tytuł, strona, pokrewieństwo) w dowolnym przypadku? */
 function personNoun(w: string): boolean {
   const wl = w.toLowerCase();
-  if (TITLE_WORDS.has(wl) || ROLE_WORDS.has(wl) || PARTY_ROLE_WORDS.has(wl) || RE_KIN_OR_SOCIAL_WORD.test(w)) return true;
+  if (
+    TITLE_WORDS.has(wl) ||
+    ROLE_WORDS.has(wl) ||
+    PARTY_ROLE_WORDS.has(wl) ||
+    RE_KIN_OR_SOCIAL_WORD.test(w)
+  )
+    return true;
   return PERSON_NOUN_STEMS.some((s) => wl.startsWith(s));
 }
 /** Czy rzeczownik zgadza się w przypadku z końcówką przymiotnika na -ski? Imię, nazwisko i rzeczownik
@@ -1127,7 +1495,14 @@ function personNoun(w: string): boolean {
 function obliqueNameNoun(noun: string, ending: string): boolean {
   const nl = noun.toLowerCase();
   if (!OBLIQUE_NOUN_ENDINGS[ending].test(nl)) return false;
-  if (isFirstNameLike(nl) || isFirstNameGenitive(nl) || surnameBase(nl) || HOMOGRAPH_SURNAMES.has(nl) || looksLikeSurname(nl)) return false;
+  if (
+    isFirstNameLike(nl) ||
+    isFirstNameGenitive(nl) ||
+    surnameBase(nl) ||
+    HOMOGRAPH_SURNAMES.has(nl) ||
+    looksLikeSurname(nl)
+  )
+    return false;
   return !personNoun(noun);
 }
 // Wyraz z wielkiej litery tuż za przymiotnikiem (jedna spacja albo tabulator, bez końca wiersza).
@@ -1142,22 +1517,49 @@ const RE_MID_SENTENCE_BEFORE = /\p{Ll}[ \t]+$/u;
  * która nie jest imieniem ani rzeczownikiem osobowym („w Galerii Jurajskiej”). Głowa na początku
  * zdania („Sąsiadki Nowickiej nie było”) i wersaliki nie wystarczają.
  */
-function obliqueAdjectiveInName(ctx: RedactCtx, t: string, offset: number, m: string, w1: string, w2: string): boolean {
+function obliqueAdjectiveInName(
+  ctx: RedactCtx,
+  t: string,
+  offset: number,
+  m: string,
+  w1: string,
+  w2: string,
+): boolean {
   const w2l = w2.toLowerCase();
   const adj = RE_ADJ_OBLIQUE.exec(w2l);
-  if (!adj || surnameBase(w2l) || HOMOGRAPH_SURNAMES.has(w2l) || ctx.maskedSurnames.has(normalizeSurnameKey(w2))) return false;
+  if (
+    !adj ||
+    surnameBase(w2l) ||
+    HOMOGRAPH_SURNAMES.has(w2l) ||
+    ctx.maskedSurnames.has(normalizeSurnameKey(w2))
+  )
+    return false;
   const ending = adj[1];
   const after = t.slice(offset + m.length, offset + m.length + 60);
   const nextM = RE_NEXT_CAP_AFTER_ADJ.exec(after);
-  const midSentence = !/^\p{Lu}+$/u.test(w1) && RE_MID_SENTENCE_BEFORE.test(t.slice(Math.max(0, offset - 30), offset));
+  const midSentence =
+    !/^\p{Lu}+$/u.test(w1) &&
+    RE_MID_SENTENCE_BEFORE.test(t.slice(Math.max(0, offset - 30), offset));
   // (a) Wyraz uzgodniony za przymiotnikiem wystarcza, gdy nazwa ciągnie się dalej wyrazem z wielkiej
   // litery („Kuratorskiej Służby Sądowej”) albo głowa stoi w środku zdania; po czasowniku na początku
   // zdania („Wezwano Sosnowską Pocztą do …”) nie.
   // Zwrot, pokrewieństwo albo imię przed przymiotnikiem („Pani Sosnowskiej”, „Ciotki Sosnowskiej”,
   // „Marii Sosnowskiej”) wskazują osobę; funkcja („Dyrektor Lipskiego Szpitala”) nie.
   const w1l = w1.toLowerCase();
-  if (TITLE_WORDS.has(w1l) || /^(?:pan(?:a|u|em|ie|i|ią)?|państw(?:o|a|u|em))$/u.test(w1l) || RE_KIN_OR_SOCIAL_WORD.test(w1) || isFirstNameLike(w1l) || isFirstNameGenitive(w1l)) return false;
-  if (nextM && obliqueNameNoun(nextM[1], ending) && (midSentence || RE_NEXT_CAP_AFTER_ADJ.test(after.slice(nextM[0].length)))) return true;
+  if (
+    TITLE_WORDS.has(w1l) ||
+    /^(?:pan(?:a|u|em|ie|i|ią)?|państw(?:o|a|u|em))$/u.test(w1l) ||
+    RE_KIN_OR_SOCIAL_WORD.test(w1) ||
+    isFirstNameLike(w1l) ||
+    isFirstNameGenitive(w1l)
+  )
+    return false;
+  if (
+    nextM &&
+    obliqueNameNoun(nextM[1], ending) &&
+    (midSentence || RE_NEXT_CAP_AFTER_ADJ.test(after.slice(nextM[0].length)))
+  )
+    return true;
   return midSentence && obliqueNameNoun(w1, ending);
 }
 // Para „Wyraz Nazwisko" z nazwiskiem rozpoznanym po końcówce (-ski/-cki/-icz/-czyk) spoza słownika.
@@ -1168,7 +1570,11 @@ function maskSuffixSurnamePairs(ctx: RedactCtx): void {
     // więc „Choroba Leśniowskiego-Crohna" zostaje nazwą choroby. Przypadek i przymiotnik rozstrzyga
     // wtedy pierwszy człon („Wezwano Zielińską-Šimek").
     const hy = w2.indexOf('-');
-    const foreignSecond = hy > 0 && RE_NON_PL_LETTER.test(w2.slice(hy)) && looksLikeSurname(w2.slice(0, hy)) && !isGeoAdjective(w2);
+    const foreignSecond =
+      hy > 0 &&
+      RE_NON_PL_LETTER.test(w2.slice(hy)) &&
+      looksLikeSurname(w2.slice(0, hy)) &&
+      !isGeoAdjective(w2);
     // Strona postępowania przed przymiotnikiem ze stoplisty („Świadek Poleski zeznał"): rola wygrywa.
     // Tylko gdy dalej nie stoi nazwa z wielkiej litery („Pozwany Polski Związek …").
     const partyAdj =
@@ -1196,7 +1602,11 @@ function maskSuffixSurnamePairs(ctx: RedactCtx): void {
       // to nazwa, nie osoba. Tylko w dopełniaczu, bo w mianowniku „Objaw Kowalska" to osoba. Nazwisko
       // osoby rozpoznanej już w piśmie wygrywa z patronem mostu (patrz afterNonPersonContext).
       const knownOnBridge = w1l === 'moście' && ctx.maskedSurnames.has(normalizeSurnameKey(w2));
-      if ((EPONYM_HEADS.has(w1l) && (eponymFits(w1l, w2) || w2s !== w2)) || (w1l === 'moście' && !knownOnBridge)) return m;
+      if (
+        (EPONYM_HEADS.has(w1l) && (eponymFits(w1l, w2) || w2s !== w2)) ||
+        (w1l === 'moście' && !knownOnBridge)
+      )
+        return m;
       // przymiotnik w nazwie własnej („Zespół Kuratorskiej Służby Sądowej”, „w Galerii Jurajskiej”)
       if (w2s === w2 && obliqueAdjectiveInName(ctx, t, offset, m, w1, w2)) return m;
       ctx.bump('IMIE');
@@ -1206,7 +1616,16 @@ function maskSuffixSurnamePairs(ctx: RedactCtx): void {
   });
 }
 // Para z nazwiskiem w mianowniku: czy pierwszy wyraz zostaje przed maską, czy maska obejmuje oba.
-function nominativeSurnamePairMask(ctx: RedactCtx, m: string, w1: string, w2: string, w1l: string, kept: string, offset: number, t: string): string {
+function nominativeSurnamePairMask(
+  ctx: RedactCtx,
+  m: string,
+  w1: string,
+  w2: string,
+  w1l: string,
+  kept: string,
+  offset: number,
+  t: string,
+): string {
   if (LEGAL_ENTITY_WORDS.has(w1l)) return m; // „Nowa Ruda", „Izba …"
   // Granica komórki między wyrazami („Noc⇥Kaczyński", „Rano  Sosnowska  Oddział Wewnętrzny"):
   // sąsiednia kolumna nie tworzy z nazwiskiem nazwy własnej. Spacje liczą się od trzech albo od dwóch,
@@ -1218,7 +1637,12 @@ function nominativeSurnamePairMask(ctx: RedactCtx, m: string, w1: string, w2: st
     const headCell = kept.includes('\t') || (w1l === 'noc' && cell);
     // Przymiotnik uzgodniony z rodzajem głowy to człon nazwy („Puszcza Białowieska"); nieuzgodniony
     // („Noc Brzozowski spędził w celi") albo rzeczownik („Brama Wąsowicz") to nazwisko.
-    if (!headCell && headAgreesWithAdjective(w1l, w2.toLowerCase()) && !properNamePairIsPerson(ctx, t, offset, m, w1l, w2)) return m;
+    if (
+      !headCell &&
+      headAgreesWithAdjective(w1l, w2.toLowerCase()) &&
+      !properNamePairIsPerson(ctx, t, offset, m, w1l, w2)
+    )
+      return m;
     ctx.bump('IMIE');
     return `${kept}${ctx.personMask(w2)}`;
   }
@@ -1231,16 +1655,28 @@ function nominativeSurnamePairMask(ctx: RedactCtx, m: string, w1: string, w2: st
     // tylko w jednej frazie; po granicy komórki formy prawnej się nie szuka. Firma z nazwiskiem
     // właściciela („Dziś Gzowski Zakład Usługowy") nie robi z nazwiska przymiotnika, chyba że to
     // przymiotnik geograficzny.
-    const next = cell ? undefined : RE_NEXT_CAP_WORD_1SP.exec(t.slice(offset + m.length, offset + m.length + 60))?.[1];
+    const next = cell
+      ? undefined
+      : RE_NEXT_CAP_WORD_1SP.exec(t.slice(offset + m.length, offset + m.length + 60))?.[1];
     const nextL = next?.toLowerCase() ?? '';
-    if (next && LEGAL_ENTITY_WORDS.has(nextL) && !NOUN_NAME_LEADERS.has(w1l) && !(OWNER_FIRM_HEADS.has(nextL) && !isGeoAdjective(w2))) return m;
+    if (
+      next &&
+      LEGAL_ENTITY_WORDS.has(nextL) &&
+      !NOUN_NAME_LEADERS.has(w1l) &&
+      !(OWNER_FIRM_HEADS.has(nextL) && !isGeoAdjective(w2))
+    )
+      return m;
     ctx.bump('IMIE');
     return `${kept}${ctx.personMask(w2)}`; // „Wczoraj Kowalski", „Sąsiad Kowalski"
   }
   // Wyraz z literą spoza polskiego alfabetu („Señor Kowalski") to zwykle tytuł albo nazwa, a nie
   // rzadkie imię; znane obce imiona („José") nie. Nazwa pola albo nagłówek kolumny („Nazwisko⇥Kowalski")
   // to etykieta. W obu przypadkach wyraz zostaje przed maską.
-  if ((RE_NON_PL_LETTER.test(w1) && !FOREIGN_GIVEN_NAMES.has(w1l)) || FORM_LABEL_WORDS.has(w1l) || TABLE_HEADER_WORDS.has(w1l)) {
+  if (
+    (RE_NON_PL_LETTER.test(w1) && !FOREIGN_GIVEN_NAMES.has(w1l)) ||
+    FORM_LABEL_WORDS.has(w1l) ||
+    TABLE_HEADER_WORDS.has(w1l)
+  ) {
     ctx.bump('IMIE');
     return `${kept}${ctx.personMask(w2)}`;
   }
@@ -1259,7 +1695,15 @@ function reversedListItem(t: string, offset: number, m: string, w1: string, w2: 
   const w2l = w2.toLowerCase();
   if (!POLISH_FIRST_NAMES.has(w2l) || isFirstNameGenitive(w2l) || isFirstNameLike(w1)) return false;
   // zawód albo funkcja przed imieniem („Sporządził: Technik Jan⏎Wiśniewski”) to nie nazwisko
-  if (RE_FUNCTION_WORD_START.test(w1) || ORG_HEAD_WORDS.has(w1l) || POLISH_CITIES.has(w1l) || LIST_HEAD_NOT_SURNAME.has(w1l) || FORM_LABEL_WORDS.has(w1l) || isGeoAdjective(w1l)) return false;
+  if (
+    RE_FUNCTION_WORD_START.test(w1) ||
+    ORG_HEAD_WORDS.has(w1l) ||
+    POLISH_CITIES.has(w1l) ||
+    LIST_HEAD_NOT_SURNAME.has(w1l) ||
+    FORM_LABEL_WORDS.has(w1l) ||
+    isGeoAdjective(w1l)
+  )
+    return false;
   if (!isConfirmedSurname(w1) && !RE_UK_SURNAME.test(w1l)) return false;
   return personListItemAt(t, offset, offset + m.length);
 }
@@ -1271,7 +1715,13 @@ function maskReversedPairs(ctx: RedactCtx): void {
   ctx.text = ctx.text.replace(RE_PAIR, (m, w1: string, w2: string, offset: number, t: string) => {
     if (!isFirstNameLike(w2)) return m;
     const w1l = w1.toLowerCase();
-    if (TITLE_WORDS.has(w1l) || ROLE_WORDS.has(w1l) || LEGAL_ENTITY_WORDS.has(w1l) || LEGAL_ENTITY_WORDS.has(w2.toLowerCase())) return m;
+    if (
+      TITLE_WORDS.has(w1l) ||
+      ROLE_WORDS.has(w1l) ||
+      LEGAL_ENTITY_WORDS.has(w1l) ||
+      LEGAL_ENTITY_WORDS.has(w2.toLowerCase())
+    )
+      return m;
     // Patron instytucji w wierszu nagłówka („Do: Hospicjum im. Jana Pawła II") to nie „Nazwisko Imię"
     // adresata. Bez nagłówka para i tak zostaje, więc strażnik tylko wyrównuje oba przypadki.
     if (precededByEponym(t, offset)) return m;
@@ -1291,11 +1741,14 @@ function maskReversedPairs(ctx: RedactCtx): void {
 // Zapis rekordu „Nazwisko, Imię" jako cała komórka: wiersz listy, pole CSV, wartość XML/JSON, adresat
 // w nagłówku („To: Grabowski, Rafał <…>").
 function maskCommaPairs(ctx: RedactCtx): void {
-  ctx.text = ctx.text.replace(RE_PAIR_COMMA, (m, w1: string, w2: string, w3: string | undefined, offset: number, t: string) => {
-    if (!commaPairIsPerson(t, offset, m, w1, w2, w3)) return m;
-    ctx.bump('IMIE');
-    return ctx.personMask(w1);
-  });
+  ctx.text = ctx.text.replace(
+    RE_PAIR_COMMA,
+    (m, w1: string, w2: string, w3: string | undefined, offset: number, t: string) => {
+      if (!commaPairIsPerson(t, offset, m, w1, w2, w3)) return m;
+      ctx.bump('IMIE');
+      return ctx.personMask(w1);
+    },
+  );
 }
 // Imię i nazwisko małymi literami (czaty, e-maile, formularze).
 function maskLowercasePairs(ctx: RedactCtx): void {
@@ -1323,15 +1776,18 @@ function maskLowercasePairs(ctx: RedactCtx): void {
   });
 }
 function maskMaidenNames(ctx: RedactCtx): void {
-  ctx.text = ctx.text.replace(RE_MAIDEN_NAME, (m, first: string, domuSurname: string | undefined, genplSurname: string | undefined) => {
-    if (!isFirstNameLike(first)) return m;
-    const surname = domuSurname ?? genplSurname ?? '';
-    if (!surname || LEGAL_ENTITY_WORDS.has(surname.toLowerCase())) return m;
-    // „Anna z domu Pomocy Społecznej" to instytucja „Dom …", nie nazwisko panieńskie
-    if (domuSurname && MAIDEN_NOT_SURNAME.has(domuSurname.toLowerCase())) return m;
-    ctx.bump('IMIE');
-    return ctx.personMask(surname); // klucz: nazwisko panieńskie
-  });
+  ctx.text = ctx.text.replace(
+    RE_MAIDEN_NAME,
+    (m, first: string, domuSurname: string | undefined, genplSurname: string | undefined) => {
+      if (!isFirstNameLike(first)) return m;
+      const surname = domuSurname ?? genplSurname ?? '';
+      if (!surname || LEGAL_ENTITY_WORDS.has(surname.toLowerCase())) return m;
+      // „Anna z domu Pomocy Społecznej" to instytucja „Dom …", nie nazwisko panieńskie
+      if (domuSurname && MAIDEN_NOT_SURNAME.has(domuSurname.toLowerCase())) return m;
+      ctx.bump('IMIE');
+      return ctx.personMask(surname); // klucz: nazwisko panieńskie
+    },
+  );
 }
 export function passPersonPairs(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;

@@ -3,9 +3,21 @@
 import { isAsciiSurname, isConfirmedSurname, surnameShaped } from '../surnames.js';
 import { type RedactCtx, URL_SENTINEL_CLOSE, URL_SENTINEL_OPEN } from '../context.js';
 import { MASK } from '../types.js';
-import { FORM_LABEL_WORDS, isEmptyFormValue, isValidFormValue, RE_DATE_VALUE, RE_PROPER_WORDS } from '../dict/forms.js';
+import {
+  FORM_LABEL_WORDS,
+  isEmptyFormValue,
+  isValidFormValue,
+  RE_DATE_VALUE,
+  RE_PROPER_WORDS,
+} from '../dict/forms.js';
 import { TABLE_GENERIC_HEADERS, TSV_NOT_SURNAME } from '../dict/headers.js';
-import { isPropagatableLogin, isSystemAccount, loginUserPart, RE_BUILTIN_ACCOUNT, RE_WELL_KNOWN_ACCOUNT } from '../dict/logins.js';
+import {
+  isPropagatableLogin,
+  isSystemAccount,
+  loginUserPart,
+  RE_BUILTIN_ACCOUNT,
+  RE_WELL_KNOWN_ACCOUNT,
+} from '../dict/logins.js';
 import { isFirstNameLike } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { RE_OFFICIAL_ROLE } from '../guards/institution-address.js';
@@ -13,14 +25,29 @@ import { RE_FUNCTION_WORD_START } from './health.js';
 import { ORG_HEAD_WORDS } from '../guards/person-context.js';
 import { LEGAL_ENTITY_WORDS, ROLE_WORDS } from '../guards/roles.js';
 import { PLATE_VOIV_LETTERS, plateYearEndsList, RE_PLATE_ACRONYM_HEAD } from '../guards/plates.js';
-import { isPersonRoleValue, lowercaseNameLooksLikePerson, PERSON_CATEGORY_VALUES, RE_LOWER_NOT_SURNAME, RE_VALUE_TITLE_OR_INITIAL, SURNAME_PARTICLES } from '../guards/person-values.js';
-import { normStructKey, STRUCT_KEYS, STRUCT_KIND_TYPE, type StructKind, structKindOf } from '../struct-keys.js';
+import {
+  isPersonRoleValue,
+  lowercaseNameLooksLikePerson,
+  PERSON_CATEGORY_VALUES,
+  RE_LOWER_NOT_SURNAME,
+  RE_VALUE_TITLE_OR_INITIAL,
+  SURNAME_PARTICLES,
+} from '../guards/person-values.js';
+import {
+  normStructKey,
+  STRUCT_KEYS,
+  STRUCT_KIND_TYPE,
+  type StructKind,
+  structKindOf,
+} from '../struct-keys.js';
 import { isValidDowod, isValidIban, isValidPesel } from '../validators.js';
 import { ocrCounts, ocrDigits } from '../util.js';
 
 // Rola, która jest też częstym nazwiskiem („Marszałek", „Wójt", „Koło"): pod kluczem osoby wartość
 // z wielkiej litery to nazwisko, nie rola.
-const ROLE_HOMOGRAPH_SURNAMES = new Set<string>('marszałek wójt dziadek dziekan komornik król starosta koło kowal'.split(' '));
+const ROLE_HOMOGRAPH_SURNAMES = new Set<string>(
+  'marszałek wójt dziadek dziekan komornik król starosta koło kowal'.split(' '),
+);
 const RE_EVENT_DATA_NAME = /\sName\s*=\s*["']([\p{L}_][\p{L}\p{N}_.-]{0,40})["']/u;
 // Każdy atrybut zaczyna się literą, a wartość stoi w cudzysłowie, więc podział jest jednoznaczny.
 const RE_XML_TAG_WITH_ATTRS =
@@ -49,10 +76,18 @@ function xmlAttrNameValue(value: string, kind: StructKind): boolean {
   if (!RE_PROPER_WORDS.test(v) || RE_TABLE_REGNAL_CELL.test(v)) return false;
   const ws = v.split(/[ \t]+/);
   // nazwisko-homograf roli („nazwisko="Marszałek"") zostaje nazwiskiem jak pod kluczem „osoba"
-  if (kind === 'surname' && ws.length === 1 && ROLE_HOMOGRAPH_SURNAMES.has(ws[0].toLowerCase())) return true;
+  if (kind === 'surname' && ws.length === 1 && ROLE_HOMOGRAPH_SURNAMES.has(ws[0].toLowerCase()))
+    return true;
   return ws.every((w) => {
     const l = w.toLowerCase();
-    return !XML_ATTR_NAME_STOP.has(l) && !STRUCT_KEYS.has(normStructKey(w)) && !ROLE_WORDS.has(l) && !LEGAL_ENTITY_WORDS.has(l) && !FORM_LABEL_WORDS.has(l) && !isPersonRoleValue(l);
+    return (
+      !XML_ATTR_NAME_STOP.has(l) &&
+      !STRUCT_KEYS.has(normStructKey(w)) &&
+      !ROLE_WORDS.has(l) &&
+      !LEGAL_ENTITY_WORDS.has(l) &&
+      !FORM_LABEL_WORDS.has(l) &&
+      !isPersonRoleValue(l)
+    );
   });
 }
 /**
@@ -74,7 +109,13 @@ function structSurnameKey(ws: string[], key?: string): string {
   return surnameFirstKey ? ws[0] : last;
 }
 const STRUCT_FORM_KIND: Partial<Record<StructKind, Parameters<typeof isValidFormValue>[1]>> = {
-  first: 'name', surname: 'name', fullname: 'name', name: 'name', person: 'name', city: 'place', addr: 'addr',
+  first: 'name',
+  surname: 'name',
+  fullname: 'name',
+  name: 'name',
+  person: 'name',
+  city: 'place',
+  addr: 'addr',
 };
 // Dokumenty mają ten sam kształt wartości co w prozie: klucz jest kotwicą, a kształt chroni przed
 // „brak", „kat. B" czy numerem zamówienia pod mylącym kluczem.
@@ -107,10 +148,19 @@ function ocrValue(v: string): string {
 const OCR_SHAPED_KINDS = new Set<StructKind>(['birth', 'pesel', 'phone']);
 /** Maska wartości pod kluczem strukturalnym (XML, JSON, nagłówek tabeli); `null`, gdy wartość nie ma
  *  kształtu danego rodzaju. */
-function structMasker(ctx: RedactCtx): (kind: StructKind, value: string, key?: string) => string | null {
+function structMasker(
+  ctx: RedactCtx,
+): (kind: StructKind, value: string, key?: string) => string | null {
   return (kind: StructKind, value: string, key = ''): string | null => {
     const v = value.trim();
-    if (!v || v.length > 70 || /[[\]]/.test(v) || v.includes(URL_SENTINEL_OPEN) || v.includes(URL_SENTINEL_CLOSE)) return null;
+    if (
+      !v ||
+      v.length > 70 ||
+      /[[\]]/.test(v) ||
+      v.includes(URL_SENTINEL_OPEN) ||
+      v.includes(URL_SENTINEL_CLOSE)
+    )
+      return null;
     if (isEmptyFormValue(v)) return null;
     const type = STRUCT_KIND_TYPE[kind];
     if (!ctx.on(type)) return null;
@@ -126,12 +176,22 @@ function structMasker(ctx: RedactCtx): (kind: StructKind, value: string, key?: s
         // literami („Róża pustyni", „<osoba>prawna</osoba>") przechodzi tylko, gdy wygląda na osobę.
         const ws = v.split(/\s+/);
         // partykuła, tytuł i inicjał małą literą nie odbierają charakteru nazwy własnej („dr Gzik")
-        const proper = ws.filter((w) => !SURNAME_PARTICLES.has(w) && !(/^\p{Ll}/u.test(w) && RE_VALUE_TITLE_OR_INITIAL.test(w)));
+        const proper = ws.filter(
+          (w) =>
+            !SURNAME_PARTICLES.has(w) && !(/^\p{Ll}/u.test(w) && RE_VALUE_TITLE_OR_INITIAL.test(w)),
+        );
         if (!proper.length || !RE_PROPER_WORDS.test(proper.join(' '))) {
           // „osoba" małymi literami: jeden wyraz o kształcie nazwiska, który nie jest rolą ani
           // kategorią („gzik" tak, „prawna" nie)
           const own = proper.map((w) => w.toLowerCase());
-          if (kind === 'person' && own.length === 1 && own[0].length >= 3 && !RE_LOWER_NOT_SURNAME.test(own[0]) && !isPersonRoleValue(own[0])) break;
+          if (
+            kind === 'person' &&
+            own.length === 1 &&
+            own[0].length >= 3 &&
+            !RE_LOWER_NOT_SURNAME.test(own[0]) &&
+            !isPersonRoleValue(own[0])
+          )
+            break;
           if (!lowercaseNameLooksLikePerson(ws)) return null;
           break;
         }
@@ -139,7 +199,12 @@ function structMasker(ctx: RedactCtx): (kind: StructKind, value: string, key?: s
         // („Gzik", „KOWALSKI JAN"); odpadają kategoria („Osoba Fizyczna") i jednowyrazowa rola („Klient").
         if (kind === 'person') {
           if (ws.every((w) => PERSON_CATEGORY_VALUES.has(w.toLowerCase()))) return null;
-          if (proper.length === 1 && isPersonRoleValue(proper[0].toLowerCase()) && !ROLE_HOMOGRAPH_SURNAMES.has(proper[0].toLowerCase())) return null;
+          if (
+            proper.length === 1 &&
+            isPersonRoleValue(proper[0].toLowerCase()) &&
+            !ROLE_HOMOGRAPH_SURNAMES.has(proper[0].toLowerCase())
+          )
+            return null;
           break;
         }
         // „name" od wielkiej litery: pierwszy wyraz to imię albo ostatni to nazwisko
@@ -157,14 +222,21 @@ function structMasker(ctx: RedactCtx): (kind: StructKind, value: string, key?: s
         const user = loginUserPart(v);
         // Wbudowane konto w atrybucie AD i dziennika zdarzeń („krbtgt") to informacja z audytu, nie dana
         // osobowa. Nazwisko z wielkiej litery („Lewandowski") zostaje fazie 4, żeby dostało [OSOBA-X].
-        if (/^(?:samaccountname|targetusername|subjectusername)$/i.test(key) && (isSystemAccount(user) || (/^[A-Z][a-z]+$/.test(user) && isAsciiSurname(user)))) return null;
+        if (
+          /^(?:samaccountname|targetusername|subjectusername)$/i.test(key) &&
+          (isSystemAccount(user) || (/^[A-Z][a-z]+$/.test(user) && isAsciiSurname(user)))
+        )
+          return null;
         // ta sama wartość pada zwykle w treści obok („Konto a.kaminska zablokowane")
         if (isPropagatableLogin(user)) ctx.loginSeeds.add(user);
         break;
       }
       case 'license':
         // rok albo data uzyskania uprawnień („"prawoJazdy": "2010"") to nie numer dokumentu
-        if (/^(?:\d{1,4}|\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2})$/.test(v)) return null;
+        if (
+          /^(?:\d{1,4}|\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2})$/.test(v)
+        )
+          return null;
         break;
       case 'plate':
         if (!PLATE_VOIV_LETTERS.includes(v[0]) || !RE_PLATE_ACRONYM_HEAD.test(v)) return null;
@@ -182,7 +254,12 @@ function structMasker(ctx: RedactCtx): (kind: StructKind, value: string, key?: s
     }
     ctx.bump(type);
     // nazwisko (samo lub na końcu pełnego imienia i nazwiska) → spójna etykieta [OSOBA-X]
-    if (kind === 'surname' || kind === 'fullname' || kind === 'person' || (kind === 'name' && /\s/.test(v))) {
+    if (
+      kind === 'surname' ||
+      kind === 'fullname' ||
+      kind === 'person' ||
+      (kind === 'name' && /\s/.test(v))
+    ) {
       return ctx.personMask(structSurnameKey(v.split(/\s+/), key));
     }
     return ctx.M[type];
@@ -220,7 +297,11 @@ export function passStructured(ctx: RedactCtx): void {
       if (!kind || kind === 'name' || kind === 'person' || kind === 'login') return a;
       if (inst && INSTITUTION_OWNED_KINDS.has(kind)) return a;
       if (kind === 'addr' && RE_ADDR_WITH_POSTAL.test(value)) return a;
-      if ((kind === 'first' || kind === 'surname' || kind === 'fullname') && !xmlAttrNameValue(value, kind)) return a;
+      if (
+        (kind === 'first' || kind === 'surname' || kind === 'fullname') &&
+        !xmlAttrNameValue(value, kind)
+      )
+        return a;
       const mask = structMask(kind, value, key);
       return mask === null ? a : `${key}${eq}${q}${mask}${q}`;
     });
@@ -242,12 +323,27 @@ export function passStructured(ctx: RedactCtx): void {
 // Tabela z nagłówkiem (CSV, TSV, Markdown). Wiersz nagłówka złożony z samych nazw pól jest kotwicą
 // jak klucz JSON, ale tabelą jest dopiero taki, w którym jedna kolumna wskazuje osobę albo jej
 // dokument: „city,population" czy „id,name,category" to dane o mieście i produkcie.
-const TABLE_GATE_KINDS = new Set<StructKind>(['first', 'surname', 'fullname', 'pesel', 'birth', 'plate', 'passport', 'idcard', 'license']);
+const TABLE_GATE_KINDS = new Set<StructKind>([
+  'first',
+  'surname',
+  'fullname',
+  'pesel',
+  'birth',
+  'plate',
+  'passport',
+  'idcard',
+  'license',
+]);
 const TABLE_PERSON_KINDS = new Set<StructKind>(['first', 'surname', 'fullname', 'name', 'person']);
-const tablePersonCell = (k: StructKind | undefined): boolean => k !== undefined && TABLE_PERSON_KINDS.has(k);
+const tablePersonCell = (k: StructKind | undefined): boolean =>
+  k !== undefined && TABLE_PERSON_KINDS.has(k);
 const RE_TABLE_HEADER_CELL = /^\p{L}[\p{L}\p{N}_.\-/() ]{0,39}$/u;
-const RE_MD_RULE = /^[ \t]*(?:\|[ \t]*)?:?-{3,}:?[ \t]*\|(?:[ \t]*:?-{3,}:?[ \t]*\|)*(?:[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*)?|\|?[ \t]*)$/;
-interface TableCell { start: number; end: number }
+const RE_MD_RULE =
+  /^[ \t]*(?:\|[ \t]*)?:?-{3,}:?[ \t]*\|(?:[ \t]*:?-{3,}:?[ \t]*\|)*(?:[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*)?|\|?[ \t]*)$/;
+interface TableCell {
+  start: number;
+  end: number;
+}
 /**
  * Podział wiersza na komórki (zakresy w wierszu); cudzysłów CSV trzyma separator w środku.
  * Wiersz z „|" (Markdown albo tabela z Worda wklejona jako tekst) może mieć skrajne „|" albo nie,
@@ -303,7 +399,8 @@ function splitTableRow(line: string, delim: string): TableCell[] | null {
 // Linia siatki pod nagłówkiem tabeli tekstowej z krzyżykami („----+-------+----”). Jedna klasa znaków,
 // więc sprawdzenie jest liniowe.
 const RE_GRID_RULE = /^[-+|: \t]+$/;
-const isGridRule = (line: string | undefined): boolean => !!line && line.includes('---') && line.includes('+') && RE_GRID_RULE.test(line);
+const isGridRule = (line: string | undefined): boolean =>
+  !!line && line.includes('---') && line.includes('+') && RE_GRID_RULE.test(line);
 // Kolumna liczby porządkowej sklejona pojedynczą spacją z następną nazwą („Lp. Data/godz.”,
 // „Lp. Nazwisko i imię”) w nagłówku wyrównanym spacjami.
 const RE_ALIGNED_ORDINAL_HEAD = /^(?:L\.?p\.?|Nr|Poz\.)(?= \p{Lu})/u;
@@ -312,7 +409,11 @@ function splitAlignedHeader(header: string, cells: TableCell[]): TableCell[] {
   const first = RE_ALIGNED_ORDINAL_HEAD.exec(header.slice(cells[0].start, cells[0].end));
   if (!first) return cells;
   const cut = cells[0].start + first[0].length;
-  return [{ start: cells[0].start, end: cut }, { start: cut + 1, end: cells[0].end }, ...cells.slice(1)];
+  return [
+    { start: cells[0].start, end: cut },
+    { start: cut + 1, end: cells[0].end },
+    ...cells.slice(1),
+  ];
 }
 // Przesunięcie komórki danych w prawo względem początku nazwy kolumny, które jeszcze należy do tej kolumny.
 const ALIGN_SLACK = 2;
@@ -324,7 +425,10 @@ const ALIGN_SLACK = 2;
  * nagłówka, „(mg/l)”) albo nie daje się przypisać kolumnom. `null`, gdy wiersz ma jedną komórkę od
  * pierwszej kolumny (proza pod tabelą).
  */
-function alignedRowCells(line: string, hc: TableCell[]): { cells: TableCell[]; skip: boolean } | null {
+function alignedRowCells(
+  line: string,
+  hc: TableCell[],
+): { cells: TableCell[]; skip: boolean } | null {
   const toks: TableCell[] = [];
   const lead = /^[ \t]*/.exec(line) as RegExpExecArray;
   let start = lead[0].length;
@@ -336,7 +440,8 @@ function alignedRowCells(line: string, hc: TableCell[]): { cells: TableCell[]; s
     start = m.index + m[0].length;
   }
   let end = line.length;
-  while (end > start && (line[end - 1] === ' ' || line[end - 1] === '\t' || line[end - 1] === '\r')) end--;
+  while (end > start && (line[end - 1] === ' ' || line[end - 1] === '\t' || line[end - 1] === '\r'))
+    end--;
   if (end > start) toks.push({ start, end });
   if (!toks.length) return null;
   const colOf = (at: number): number => {
@@ -352,7 +457,8 @@ function alignedRowCells(line: string, hc: TableCell[]): { cells: TableCell[]; s
   // przypisać, więc wiersz odpada (bez maski).
   for (const t of toks) {
     const j = colOf(t.start);
-    if (j + 1 < hc.length && t.end > hc[j + 1].start + ALIGN_SLACK) return { cells: [], skip: true };
+    if (j + 1 < hc.length && t.end > hc[j + 1].start + ALIGN_SLACK)
+      return { cells: [], skip: true };
   }
   const cells: TableCell[] = hc.map((c) => {
     const at = Math.min(c.start, end);
@@ -382,7 +488,12 @@ const RE_DATE_CELL = new RegExp(`^(?:${RE_DATE_VALUE.source})$`, 'i');
  * a każda wcześniejsza niepusta komórka z rodzajem ma kształt swojej kolumny: PESEL z sumą, data pod
  * datą urodzenia, imię albo nazwisko pod kolumną osoby. Potrzebna co najmniej jedna taka komórka.
  */
-function mergeOverflowCells(line: string, cells: TableCell[], names: string[], headKinds: (StructKind | undefined)[]): TableCell[] | null {
+function mergeOverflowCells(
+  line: string,
+  cells: TableCell[],
+  names: string[],
+  headKinds: (StructKind | undefined)[],
+): TableCell[] | null {
   const n = names.length;
   if (cells.length <= n || headKinds[n - 1] !== undefined) return null;
   let confirmed = false;
@@ -405,12 +516,18 @@ function mergeOverflowCells(line: string, cells: TableCell[], names: string[], h
     confirmed = true;
   }
   if (!confirmed) return null;
-  return [...cells.slice(0, n - 1), { start: cells[n - 1].start, end: cells[cells.length - 1].end }];
+  return [
+    ...cells.slice(0, n - 1),
+    { start: cells[n - 1].start, end: cells[cells.length - 1].end },
+  ];
 }
 function rowLooksLikeHeader(values: string[]): boolean {
   const cells = values.map((v) => v.trim()).filter((v) => v);
-  if (cells.length < 2 || cells.some((v) => /\d/.test(v) || !RE_TABLE_HEADER_CELL.test(v))) return false;
-  const known = cells.filter((v) => STRUCT_KEYS.has(normStructKey(v)) || TABLE_GENERIC_HEADERS.has(v.toLowerCase())).length;
+  if (cells.length < 2 || cells.some((v) => /\d/.test(v) || !RE_TABLE_HEADER_CELL.test(v)))
+    return false;
+  const known = cells.filter(
+    (v) => STRUCT_KEYS.has(normStructKey(v)) || TABLE_GENERIC_HEADERS.has(v.toLowerCase()),
+  ).length;
   return known >= 2 && known * 2 >= cells.length;
 }
 // Biuro albo podmiot państwowy w kolumnie osoby („Sekretariat Wójta", „Skarb Państwa") to wiersz
@@ -445,11 +562,14 @@ const RE_TABLE_REGNAL_CELL =
 // Sam urząd w komórce osoby („3;Sołtys;Lubień 1;") to wiersz roli z listy obecności, bez osoby i jej
 // adresu. Para z imieniem („Jan Sołtys") dalej jest osobą.
 const TABLE_OFFICE_WORDS = new Set<string>(
-  'sołtys sołtyska starosta ławnik ławniczka radny radna skarbnik sekretarz woźny woźna kasjer kasjerka opiekun opiekunka przewodniczący przewodnicząca'.split(' '),
+  'sołtys sołtyska starosta ławnik ławniczka radny radna skarbnik sekretarz woźny woźna kasjer kasjerka opiekun opiekunka przewodniczący przewodnicząca'.split(
+    ' ',
+  ),
 );
 const tableOfficeCell = (v: string): boolean => TABLE_OFFICE_WORDS.has(v.trim().toLowerCase());
 const RE_TABLE_PROSE_PREP = /^(?:w|we|na|do|od|po|przy|dla|o|u|za|ze|pod|nad|przed|bez|oraz)$/i;
-const RE_TABLE_SUMMARY_ROW = /^[ \t]*(?:razem|suma|ogółem|łącznie|wszyscy|wszystkie|podsumowanie|stan[ \t]+na|wydruk|wygenerowano|total)(?![\p{L}])/iu;
+const RE_TABLE_SUMMARY_ROW =
+  /^[ \t]*(?:razem|suma|ogółem|łącznie|wszyscy|wszystkie|podsumowanie|stan[ \t]+na|wydruk|wygenerowano|total)(?![\p{L}])/iu;
 /**
  * Komórka osoby, która jest zdaniem, nie imieniem i nazwiskiem („Wyjazd w maju", „silny mróz"):
  * przyimek jako osobny wyraz, same małe litery z wyrazem spoza słowników imion i nazwisk (a „anna
@@ -462,7 +582,13 @@ function tableProseCell(v: string): boolean {
   if (
     ws.length >= 2 &&
     ws.every((w) => /^\p{Ll}/u.test(w)) &&
-    ws.some((w) => !SURNAME_PARTICLES.has(w) && !RE_VALUE_TITLE_OR_INITIAL.test(w) && !isFirstNameLike(w) && !isConfirmedSurname(w))
+    ws.some(
+      (w) =>
+        !SURNAME_PARTICLES.has(w) &&
+        !RE_VALUE_TITLE_OR_INITIAL.test(w) &&
+        !isFirstNameLike(w) &&
+        !isConfirmedSurname(w),
+    )
   )
     return true;
   return (
@@ -492,7 +618,8 @@ const TABLE_PERSON_HEADERS = new Set<string>(
 const RE_TABLE_FULLNAME_HEAD = /^(?:imi[eę]i?nazwisko|nazwiskoi?imi(?:[eę]|ona))\p{Ll}{3,20}$/u;
 // Kolumna miejsca zamieszkania osoby („Miejsce zamieszkania”, „Adres zameldowania”, „Zamieszkały”), tak
 // jak pole formularza o tej nazwie: wartość z numerem domu to adres, bez numeru miejscowość.
-const RE_TABLE_RESIDENCE_HEAD = /^(?:(?:miejsce|adres)(?:zamieszkania|zameldowania|pobytu|zam\.?)|zamieszka(?:ły|ła|li|łe|nie)|zameldowan[aey])$/u;
+const RE_TABLE_RESIDENCE_HEAD =
+  /^(?:(?:miejsce|adres)(?:zamieszkania|zameldowania|pobytu|zam\.?)|zamieszka(?:ły|ła|li|łe|nie)|zameldowan[aey])$/u;
 /** Rodzaj kolumny pod nagłówkiem tabeli: klucz strukturalny albo nagłówek osoby znany tylko tabeli. */
 function tableKindOf(name: string, value: string): StructKind | undefined {
   const k = structKindOf(name, value);
@@ -520,7 +647,8 @@ const RE_TABLE_CAPS_RUN = /\p{Lu}{2}/u;
 const RE_TABLE_INITIAL_SURNAME = /^\p{Lu}\.[ ]\p{Lu}[\p{L}'’‑-]*\p{L}$/u;
 // Końcówka przymiotnika albo rzeczownika zbiorowego w nazwie podmiotu i miejscowości („Wody Polskie”,
 // „Usługi Remontowe”, „Nadleśnictwo Lipno”, „Grupa Robocza”, „Pozostali Uczestnicy”).
-const RE_TABLE_ENTITY_WORD_END = /(?:owe|owy|owa|owi|cze|czy|cza|ne|ny|ni|ie|kie|ctwo|stwo|cja|cje|cji|um|ość|ości|cy|ali|eli|ona|ony|ory|óra|ska|ski|sko)$/u;
+const RE_TABLE_ENTITY_WORD_END =
+  /(?:owe|owy|owa|owi|cze|czy|cza|ne|ny|ni|ie|kie|ctwo|stwo|cja|cje|cji|um|ość|ości|cy|ali|eli|ona|ony|ory|óra|ska|ski|sko)$/u;
 /**
  * Czy wiersz ma daną, którą ma tylko człowiek: PESEL z poprawną sumą, datę w kolumnie daty
  * urodzenia albo numer dowodu z poprawną sumą. Firma, program, ulica, wydarzenie czy stanowisko
@@ -544,9 +672,19 @@ function tableRowPersonDatum(values: string[], kinds: (StructKind | undefined)[]
  * „Wyraz Wyraz” mają też firmy („Eko Trans”), programy („Czyste Powietrze”), ulice („Armii
  * Krajowej”), wydarzenia („Dzień Otwarty”) i stanowiska („Starszy Referent”).
  */
-function tableNameShapedCell(v: string, kind: StructKind | undefined, personDatum: boolean): boolean {
+function tableNameShapedCell(
+  v: string,
+  kind: StructKind | undefined,
+  personDatum: boolean,
+): boolean {
   const t = v.trim();
-  if (tableOfficeCell(t) || tableOrgCell(t) || RE_TABLE_SACRAL_CELL.test(t) || RE_TABLE_REGNAL_CELL.test(t)) return false;
+  if (
+    tableOfficeCell(t) ||
+    tableOrgCell(t) ||
+    RE_TABLE_SACRAL_CELL.test(t) ||
+    RE_TABLE_REGNAL_CELL.test(t)
+  )
+    return false;
   if (tablePositionCell(t, personDatum)) return false;
   const ws = t.split(/ +/);
   const plain = (w: string): boolean => {
@@ -566,7 +704,12 @@ function tableNameShapedCell(v: string, kind: StructKind | undefined, personDatu
   }
   if (!personDatum || (kind !== 'fullname' && kind !== 'surname' && kind !== 'first')) return false;
   // W osobnych kolumnach nazwiska i imienia („Nazwisko | Imię | PESEL”) komórka ma jeden wyraz.
-  if (ws.length < (kind === 'fullname' ? 2 : 1) || ws.length > 3 || POLISH_CITIES.has(t.toLowerCase())) return false;
+  if (
+    ws.length < (kind === 'fullname' ? 2 : 1) ||
+    ws.length > 3 ||
+    POLISH_CITIES.has(t.toLowerCase())
+  )
+    return false;
   return ws.every((w) => {
     if (!RE_TABLE_NAME_WORD.test(w) || w.length < 3 || !plain(w)) return false;
     if (isFirstNameLike(w) || isConfirmedSurname(w) || functionDerivedSurname(w)) return true;
@@ -592,13 +735,21 @@ function tablePositionCell(v: string, personDatum = false): boolean {
   if (ws.length < 2 || ws.some((w) => isFirstNameLike(w))) return false;
   const t = ws.join(' ');
   // Funkcja przed nazwiskiem ze słownika („Kurator Nowak”) to dalej osoba.
-  if (tableFunctionWord(t)) return !functionDerivedSurname(ws[0]) && !ws.slice(1).some((w) => isConfirmedSurname(w));
-  return ws.length === 2 && !isConfirmedSurname(ws[0]) && RE_TABLE_ADJ_WORD.test(ws[0].toLowerCase()) && isConfirmedSurname(ws[1]);
+  if (tableFunctionWord(t))
+    return !functionDerivedSurname(ws[0]) && !ws.slice(1).some((w) => isConfirmedSurname(w));
+  return (
+    ws.length === 2 &&
+    !isConfirmedSurname(ws[0]) &&
+    RE_TABLE_ADJ_WORD.test(ws[0].toLowerCase()) &&
+    isConfirmedSurname(ws[1])
+  );
 }
-const tableFunctionWord = (t: string): boolean => RE_OFFICIAL_ROLE.test(t) || RE_FUNCTION_WORD_START.test(t) || RE_TABLE_TRADE_START.test(t);
+const tableFunctionWord = (t: string): boolean =>
+  RE_OFFICIAL_ROLE.test(t) || RE_FUNCTION_WORD_START.test(t) || RE_TABLE_TRADE_START.test(t);
 // Przyrostek nazwiska utworzonego od rdzenia wyrazu („Wójt-owicz”, „Sołtys-ik”, „Komorni-cki”,
 // „Lekar-ski”, „Sędzi-kowski”). Odmiana samej funkcji („Wójtowi”, „Sołtysem”, „Komornika”) go nie ma.
-const RE_DERIVED_SURNAME_END = /(?:owicz|ewicz|icz|iak|ik|yk|czyk|czak|ak|uk|ski|cki|dzki|ska|cka|dzka)$/u;
+const RE_DERIVED_SURNAME_END =
+  /(?:owicz|ewicz|icz|iak|ik|yk|czyk|czak|ak|uk|ski|cki|dzki|ska|cka|dzka)$/u;
 /**
  * Nazwisko utworzone od wyrazu funkcji: wyraz z wielkiej litery, którego przyrostek nazwiska stoi
  * w całości za najkrótszym rdzeniem funkcji. „Komornik” ma „-ik” w rdzeniu „komorni-”, więc zostaje
@@ -622,11 +773,25 @@ const RE_TABLE_INITIAL = /^\p{Lu}\.$/u;
 function tableRolePersonCell(v: string): boolean {
   const ws = v.trim().split(/ +/);
   if (ws.length < 2 || ws.length > 4) return false;
-  return ws.every((w) => RE_TABLE_INITIAL.test(w) || isFirstNameLike(w) || w.split('-').every((p) => isConfirmedSurname(p) || isFirstNameLike(p)));
+  return ws.every(
+    (w) =>
+      RE_TABLE_INITIAL.test(w) ||
+      isFirstNameLike(w) ||
+      w.split('-').every((p) => isConfirmedSurname(p) || isFirstNameLike(p)),
+  );
 }
 /** Kolumna, która jest kolumną osób tylko z powodu nagłówka roli (TABLE_PERSON_HEADERS). */
-const tableRoleColumn = (name: string, value: string): boolean => !structKindOf(name, value) && TABLE_PERSON_HEADERS.has(normStructKey(name));
-interface TableRow { r: number; cells: TableCell[]; texts: string[]; values: string[]; kinds: (StructKind | undefined)[]; personOk: boolean; datum: boolean }
+const tableRoleColumn = (name: string, value: string): boolean =>
+  !structKindOf(name, value) && TABLE_PERSON_HEADERS.has(normStructKey(name));
+interface TableRow {
+  r: number;
+  cells: TableCell[];
+  texts: string[];
+  values: string[];
+  kinds: (StructKind | undefined)[];
+  personOk: boolean;
+  datum: boolean;
+}
 /**
  * Separator kolumn nagłówka. „|" ma pierwszeństwo, bo nazwa kolumny nie zawiera „|", a tabela
  * z Worda czy z czatu wklejona jako tekst ma go bez wiersza „---" i bez skrajnych kresek. Kolumny
@@ -676,9 +841,15 @@ function maskAddressOnlyTable(
 ): number {
   // sam „Kod” obok adresu to kod pocztowy
   const headKinds = names.map((n) => (normStructKey(n) === 'kod' ? 'postal' : tableKindOf(n, '')));
-  if (!headKinds.every((k) => k && ADDRESS_ONLY_KINDS.has(k)) || !headKinds.includes('addr') || !headKinds.includes('postal')) return h;
+  if (
+    !headKinds.every((k) => k && ADDRESS_ONLY_KINDS.has(k)) ||
+    !headKinds.includes('addr') ||
+    !headKinds.includes('postal')
+  )
+    return h;
   const aligned = delim === '  ';
-  let r = h + (delim === '|' && (RE_MD_RULE.test(lines[h + 1]) || isGridRule(lines[h + 1])) ? 2 : 1);
+  let r =
+    h + (delim === '|' && (RE_MD_RULE.test(lines[h + 1]) || isGridRule(lines[h + 1])) ? 2 : 1);
   let changed = false;
   for (; r < lines.length && lines[r].trim(); r++) {
     const line = lines[r];
@@ -691,7 +862,8 @@ function maskAddressOnlyTable(
     } else cells = splitTableRow(line, delim);
     if (!cells || cells.length !== hc.length) break;
     const values = cells.map((c) => unquoteCell(line.slice(c.start, c.end)));
-    if (!values.some((v, i) => headKinds[i] === 'postal' && RE_POSTAL_CELL.test(v.trim()))) continue;
+    if (!values.some((v, i) => headKinds[i] === 'postal' && RE_POSTAL_CELL.test(v.trim())))
+      continue;
     let out = '';
     let last = 0;
     cells.forEach((c, i) => {
@@ -726,11 +898,20 @@ export function passDelimitedTable(ctx: RedactCtx): void {
     if (!hc0 || hc0.length < 2) continue;
     const aligned = delim === '  ';
     const hc = aligned ? splitAlignedHeader(header, hc0) : hc0;
-    const names = hc.map((c) => header.slice(c.start, c.end).trim().replace(/^"(.*)"$/, '$1').trim());
+    const names = hc.map((c) =>
+      header
+        .slice(c.start, c.end)
+        .trim()
+        .replace(/^"(.*)"$/, '$1')
+        .trim(),
+    );
     if (!names.every((n) => RE_TABLE_HEADER_CELL.test(n) && n.split(' ').length <= 4)) continue;
     const headKinds = names.map((n) => tableKindOf(n, ''));
     const roleGateOnly = !headKinds.some((k) => TABLE_GATE_KINDS.has(k as StructKind));
-    if (roleGateOnly && !headKinds.some((k, i) => k === 'person' && TABLE_PERSON_HEADERS.has(normStructKey(names[i])))) {
+    if (
+      roleGateOnly &&
+      !headKinds.some((k, i) => k === 'person' && TABLE_PERSON_HEADERS.has(normStructKey(names[i])))
+    ) {
       const end = maskAddressOnlyTable(lines, h, delim, hc, names, structMask);
       if (end > h) {
         changed = true;
@@ -742,7 +923,8 @@ export function passDelimitedTable(ctx: RedactCtx): void {
     // imion, w której przedmiotem jest nazwa.
     if (headKinds.every((k) => !k || k === 'first' || k === 'city')) continue;
     // Wiersz „---" pod nagłówkiem (Markdown) jest opcjonalny.
-    let r = h + (delim === '|' && (RE_MD_RULE.test(lines[h + 1]) || isGridRule(lines[h + 1])) ? 2 : 1);
+    let r =
+      h + (delim === '|' && (RE_MD_RULE.test(lines[h + 1]) || isGridRule(lines[h + 1])) ? 2 : 1);
     // Najpierw cała tabela: wiersz z osobą spoza słowników potwierdza kolumna, w której inny wiersz
     // ma imię albo nazwisko ze słownika.
     const rows: TableRow[] = [];
@@ -766,7 +948,12 @@ export function passDelimitedTable(ctx: RedactCtx): void {
           // kolejny nagłówek i wiersz tabeli z kreskami kończą tabelę jak dotąd.
           const merged = delim !== '|' ? mergeOverflowCells(line, cells, names, headKinds) : null;
           if (!merged) {
-            if (delim === '|' || cells.length < 2 || rowLooksLikeHeader(cells.map((c) => unquoteCell(line.slice(c.start, c.end))))) break;
+            if (
+              delim === '|' ||
+              cells.length < 2 ||
+              rowLooksLikeHeader(cells.map((c) => unquoteCell(line.slice(c.start, c.end))))
+            )
+              break;
             continue;
           }
           cells = merged;
@@ -786,11 +973,16 @@ export function passDelimitedTable(ctx: RedactCtx): void {
       // morfologią: „Oddział⇥Kardiologia" pod „Nazwisko⇥Imię" to opis.
       const rowDatum = tableRowPersonDatum(values, kinds);
       const personOk = values.some((v, i) => {
-        if (!tablePersonCell(kinds[i]) || tableOfficeCell(v) || tablePositionCell(v, rowDatum)) return false;
+        if (!tablePersonCell(kinds[i]) || tableOfficeCell(v) || tablePositionCell(v, rowDatum))
+          return false;
         if (tableRoleColumn(names[i], v)) return tableRolePersonCell(v);
         const ws = v.trim().split(/ +/);
         // dzień albo miesiąc małą literą („Dzień Matki;maj") to kalendarz, nie nazwisko „Maj"
-        return ws.some((w) => isFirstNameLike(w) || (isConfirmedSurname(w) && !(/^\p{Ll}/u.test(w) && TSV_NOT_SURNAME.has(w))));
+        return ws.some(
+          (w) =>
+            isFirstNameLike(w) ||
+            (isConfirmedSurname(w) && !(/^\p{Ll}/u.test(w) && TSV_NOT_SURNAME.has(w))),
+        );
       });
       rows.push({ r, cells, texts, values, kinds, personOk, datum: rowDatum });
     }
@@ -802,31 +994,58 @@ export function passDelimitedTable(ctx: RedactCtx): void {
     const tableConfirmed = rows.some((row) => row.personOk);
     for (const { r: ri, cells, texts, values, kinds, personOk: dictOk, datum: rowDatum } of rows) {
       const line = lines[ri];
-      const personCells = values.flatMap((v, i) => (tablePersonCell(kinds[i]) && v.trim() && !isEmptyFormValue(v.trim()) ? [i] : []));
+      const personCells = values.flatMap((v, i) =>
+        tablePersonCell(kinds[i]) && v.trim() && !isEmptyFormValue(v.trim()) ? [i] : [],
+      );
       const datum = !dictOk && rowDatum;
-      const personOk = dictOk || ((tableConfirmed || datum) && personCells.length > 0 && personCells.every((i) => tableNameShapedCell(values[i], kinds[i], datum)));
+      const personOk =
+        dictOk ||
+        ((tableConfirmed || datum) &&
+          personCells.length > 0 &&
+          personCells.every((i) => tableNameShapedCell(values[i], kinds[i], datum)));
       // Tabela, którą otworzył tylko nagłówek roli („Najemca;Lokal;Telefon”): wiersz bez osoby to
       // podmiot, a jego telefon, NIP i adres należą do niego.
       if (roleGateOnly && !personOk) continue;
       // Wiersz instytucji („Urząd Miasta,Łódź") zostaje, ale tylko z wyrazem instytucji w komórce
       // osoby: obce imię spoza słownika („Liu Wei;Lipowa 5") nie potwierdza osoby, a jego adres dalej
       // jest daną osoby.
-      if (!personOk && values.some((v, i) => tablePersonCell(kinds[i]) && tableOrgCell(v))) continue;
+      if (!personOk && values.some((v, i) => tablePersonCell(kinds[i]) && tableOrgCell(v)))
+        continue;
       // Tak samo wiersz stanowiska („Sołtys Zalesia | 54 288 00 01”): telefon funkcji, nie osoby.
-      if (!personOk && values.some((v, i) => tablePersonCell(kinds[i]) && tablePositionCell(v, rowDatum))) continue;
-      if (values.some((v, i) => tablePersonCell(kinds[i]) && RE_TABLE_SACRAL_CELL.test(v))) continue;
+      if (
+        !personOk &&
+        values.some((v, i) => tablePersonCell(kinds[i]) && tablePositionCell(v, rowDatum))
+      )
+        continue;
+      if (values.some((v, i) => tablePersonCell(kinds[i]) && RE_TABLE_SACRAL_CELL.test(v)))
+        continue;
       // Wiersz bez osoby („Wakat;-;Warszawa") nie ma czyjego adresu. Obce imię spoza słownika dalej
       // wygląda na osobę: każda niepusta komórka osoby z wielkiej litery i bez roli.
-      const personVals = values.map((v, i) => (tablePersonCell(kinds[i]) ? v.trim() : '')).filter((v) => v && !isEmptyFormValue(v));
+      const personVals = values
+        .map((v, i) => (tablePersonCell(kinds[i]) ? v.trim() : ''))
+        .filter((v) => v && !isEmptyFormValue(v));
       const personPlausible =
         personOk ||
         personVals.some((v) => v.startsWith(MASK.IMIE) || v.startsWith('[OSOBA')) ||
-        (personVals.length > 0 && personVals.every((v) => /^\p{Lu}/u.test(v) && !tableOfficeCell(v) && !v.split(/ +/).some((w) => isPersonRoleValue(w.toLowerCase()))));
+        (personVals.length > 0 &&
+          personVals.every(
+            (v) =>
+              /^\p{Lu}/u.test(v) &&
+              !tableOfficeCell(v) &&
+              !v.split(/ +/).some((w) => isPersonRoleValue(w.toLowerCase())),
+          ));
       let out = '';
       let last = 0;
       // W trybie pseudonimów imię z osobnej kolumny dostaje pseudonim osoby z kolumny nazwiska tego
       // wiersza. Kolumna innej osoby („Imię matki") go nie dostaje.
-      const surCells = values.filter((v, i) => kinds[i] === 'surname' && !RE_TABLE_OTHER_PERSON_COL.test(names[i]) && /^\p{Lu}[\p{L}-]+$/u.test(v.trim()) && !isEmptyFormValue(v.trim()) && !isPersonRoleValue(v.trim().toLowerCase()));
+      const surCells = values.filter(
+        (v, i) =>
+          kinds[i] === 'surname' &&
+          !RE_TABLE_OTHER_PERSON_COL.test(names[i]) &&
+          /^\p{Lu}[\p{L}-]+$/u.test(v.trim()) &&
+          !isEmptyFormValue(v.trim()) &&
+          !isPersonRoleValue(v.trim().toLowerCase()),
+      );
       const rowSur = ctx.pseudonyms && surCells.length === 1 ? surCells[0].trim() : '';
       let personMask = '';
       cells.forEach((c, i) => {
@@ -836,13 +1055,32 @@ export function passDelimitedTable(ctx: RedactCtx): void {
         if (!kind) return;
         // Wyraz roli z wielkiej litery w wierszu z daną człowieka („Marszałek Wit” z datą urodzenia)
         // jest nazwiskiem.
-        const roleWord = (w: string): boolean => isPersonRoleValue(w.toLowerCase()) && !(rowDatum && /^\p{Lu}\p{Ll}/u.test(w));
-        if (tablePersonCell(kind) && (!personOk || tableOfficeCell(value) || tablePositionCell(value, rowDatum) || value.trim().split(/ +/).some((w) => roleWord(w) || STRUCT_KEYS.has(normStructKey(w))))) return;
+        const roleWord = (w: string): boolean =>
+          isPersonRoleValue(w.toLowerCase()) && !(rowDatum && /^\p{Lu}\p{Ll}/u.test(w));
+        if (
+          tablePersonCell(kind) &&
+          (!personOk ||
+            tableOfficeCell(value) ||
+            tablePositionCell(value, rowDatum) ||
+            value
+              .trim()
+              .split(/ +/)
+              .some((w) => roleWord(w) || STRUCT_KEYS.has(normStructKey(w))))
+        )
+          return;
         if (kind === 'addr' && RE_ADDR_WITH_POSTAL.test(value)) return;
-        if ((kind === 'addr' || kind === 'city') && !personPlausible && kinds.some(tablePersonCell)) return;
+        if ((kind === 'addr' || kind === 'city') && !personPlausible && kinds.some(tablePersonCell))
+          return;
         let mask = structMask(kind, value, names[i]);
         if (mask === null) return;
-        if (rowSur && kind === 'first' && !RE_TABLE_OTHER_PERSON_COL.test(names[i]) && /^\p{Lu}\p{Ll}+$/u.test(value.trim()) && mask === ctx.M.IMIE) mask = ctx.personMask(rowSur);
+        if (
+          rowSur &&
+          kind === 'first' &&
+          !RE_TABLE_OTHER_PERSON_COL.test(names[i]) &&
+          /^\p{Lu}\p{Ll}+$/u.test(value.trim()) &&
+          mask === ctx.M.IMIE
+        )
+          mask = ctx.personMask(rowSur);
         const at = c.start + raw.indexOf(value);
         out += line.slice(last, at) + mask;
         last = at + value.length;

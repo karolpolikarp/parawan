@@ -40,16 +40,22 @@ export function listZipEntries(buf: Uint8Array): ZipEntry[] {
   if (eocd < stop) throw new Error('brak końca katalogu centralnego');
   let count = v.getUint16(eocd + 10, true);
   let off = v.getUint32(eocd + 16, true);
-  if ((count === 0xffff || off === 0xffffffff) && eocd >= 20 && v.getUint32(eocd - 20, true) === 0x07064b50) {
+  if (
+    (count === 0xffff || off === 0xffffffff) &&
+    eocd >= 20 &&
+    v.getUint32(eocd - 20, true) === 0x07064b50
+  ) {
     const z64 = u64(eocd - 12); // lokalizator ZIP64 wskazuje rekord z prawdziwymi wartościami
-    if (z64 + 56 > buf.length || v.getUint32(z64, true) !== 0x06064b50) throw new Error('zły rekord ZIP64');
+    if (z64 + 56 > buf.length || v.getUint32(z64, true) !== 0x06064b50)
+      throw new Error('zły rekord ZIP64');
     count = u64(z64 + 32);
     off = u64(z64 + 48);
   }
   const decoder = new TextDecoder();
   const entries: ZipEntry[] = [];
   for (let i = 0; i < count; i++) {
-    if (off + 46 > buf.length || v.getUint32(off, true) !== 0x02014b50) throw new Error('zły wpis katalogu');
+    if (off + 46 > buf.length || v.getUint32(off, true) !== 0x02014b50)
+      throw new Error('zły wpis katalogu');
     const nameLen = v.getUint16(off + 28, true);
     const extraLen = v.getUint16(off + 30, true);
     const next = off + 46 + nameLen + extraLen + v.getUint16(off + 32, true);
@@ -119,7 +125,8 @@ function inflateCapped(data: Uint8Array, limit: number): Uint8Array {
 export function readZipEntry(buf: Uint8Array, entry: ZipEntry, limit: number): Uint8Array {
   const { method, size, originalSize, localOffset: local } = entry;
   const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-  if (local + 30 > buf.length || v.getUint32(local, true) !== 0x04034b50) throw new Error('zły nagłówek lokalny');
+  if (local + 30 > buf.length || v.getUint32(local, true) !== 0x04034b50)
+    throw new Error('zły nagłówek lokalny');
   const start = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
   if (start + size > buf.length) throw new Error('wpis poza plikiem');
   if (originalSize > limit || size > limit || size > originalSize * 1.2 + 1024) {

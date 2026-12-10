@@ -40,8 +40,14 @@ const PROFILES = {
 function version() {
   const v = JSON.parse(readFileSync(join(ROOT, 'apps/web/package.json'), 'utf8')).version;
   try {
-    const sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim();
-    const dirty = execFileSync('git', ['status', '--porcelain', '--', 'packages/core/src', 'apps/web/src'], { cwd: ROOT })
+    const sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT })
+      .toString()
+      .trim();
+    const dirty = execFileSync(
+      'git',
+      ['status', '--porcelain', '--', 'packages/core/src', 'apps/web/src'],
+      { cwd: ROOT },
+    )
       .toString()
       .trim();
     return `v${v}-${sha}${dirty ? '-dirty' : ''}`;
@@ -66,7 +72,11 @@ async function loadEngine() {
 }
 
 function runEval(dir) {
-  const r = spawnSync('python', [EVAL_PY, dir, '--gt', join(SET, 'ground_truth'), '--report', join(dir, 'raport')], { encoding: 'utf8' });
+  const r = spawnSync(
+    'python',
+    [EVAL_PY, dir, '--gt', join(SET, 'ground_truth'), '--report', join(dir, 'raport')],
+    { encoding: 'utf8' },
+  );
   if (r.status !== 0) throw new Error(`eval.py: ${r.stderr || r.stdout}`);
   const rep = JSON.parse(readFileSync(join(dir, 'raport.json'), 'utf8'));
   // eval.py uznaje za numerowane tylko znaczniki z cyfrą; etykiety [OSOBA-A] liczymy osobno.
@@ -90,7 +100,9 @@ for (const profile of profiles) {
     const dir = join(out, profile, input);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
-    const files = readdirSync(join(SET, input)).filter((n) => n.endsWith(`.${input}`)).sort();
+    const files = readdirSync(join(SET, input))
+      .filter((n) => n.endsWith(`.${input}`))
+      .sort();
     for (const name of files) {
       const buf = new Uint8Array(readFileSync(join(SET, input, name)));
       const text = input === 'docx' ? engine.extractDocxText(buf) : engine.decodeText(buf).text;

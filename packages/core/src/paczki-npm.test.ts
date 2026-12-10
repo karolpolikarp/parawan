@@ -29,17 +29,24 @@ describe('paczka parawan = anonimizator pod nazwą marki', () => {
 
   test('te same podścieżki eksportów, każda przekazuje odpowiednik z anonimizator', () => {
     expect(Object.keys(parawanPkg.exports)).toEqual(Object.keys(corePkg.exports));
-    for (const [sciezka, cel] of Object.entries(parawanPkg.exports) as [string, Record<string, string>][]) {
+    for (const [sciezka, cel] of Object.entries(parawanPkg.exports) as [
+      string,
+      Record<string, string>,
+    ][]) {
       const zrodlo = sciezka === '.' ? 'anonimizator' : `anonimizator/${sciezka.slice(2)}`;
       for (const plik of [cel.import, cel.types]) {
-        expect(readFileSync(new URL(plik, parawan), 'utf8'), plik).toContain(`export * from '${zrodlo}';`);
+        expect(readFileSync(new URL(plik, parawan), 'utf8'), plik).toContain(
+          `export * from '${zrodlo}';`,
+        );
       }
     }
   });
 
   test('LICENSE i NOTICE identyczne z rdzeniem', () => {
     for (const plik of ['LICENSE', 'NOTICE']) {
-      expect(readFileSync(new URL(plik, parawan), 'utf8'), plik).toBe(readFileSync(new URL(plik, core), 'utf8'));
+      expect(readFileSync(new URL(plik, parawan), 'utf8'), plik).toBe(
+        readFileSync(new URL(plik, core), 'utf8'),
+      );
     }
   });
 
@@ -72,7 +79,10 @@ describe('CLI: anonimizator i parawan', () => {
       [core, 'bin/anonimizator.js'],
       [parawan, 'bin/parawan.js'],
     ] as const) {
-      const linie = cli(dir, bin, ['--jsonl'], wejscie).trim().split('\n').map((l) => JSON.parse(l));
+      const linie = cli(dir, bin, ['--jsonl'], wejscie)
+        .trim()
+        .split('\n')
+        .map((l) => JSON.parse(l));
       expect(linie, bin).toEqual([
         { id: 1, redacted: 'PESEL [PESEL]', found: [{ type: 'PESEL', count: 1 }] },
         { id: null, error: expect.any(String) },

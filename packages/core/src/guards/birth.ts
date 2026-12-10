@@ -17,11 +17,14 @@ const RE_BIRTH_SUBJECT_CHILD = new RegExp(
   String.raw`${PERSON_MASK_SRC}|(?<!\p{L})(?:dziecko|dziecię|niemowlę|małoletnie|wnuczę|bliźnię)(?!\p{L})`,
   'iu',
 );
-const RE_BIRTH_SUBJECT_TWINS = /(?<!\p{L})(?:bliźnięta|bliźniaki|bliźniaczki|bliźniacy|trojaczki)(?!\p{L})/iu;
+const RE_BIRTH_SUBJECT_TWINS =
+  /(?<!\p{L})(?:bliźnięta|bliźniaki|bliźniaczki|bliźniacy|trojaczki)(?!\p{L})/iu;
 const RE_BIRTH_SUBJECT_PUBLIC =
   /(?<!\p{L})(?:patron\p{L}*|święt(?:y|a|ego|ej)|św\.|bł\.|błogosławion\p{L}*|papież\p{L}*|kardynał\p{L}*|prymas\p{L}*|znan[ya]|słynn[ya]|wybitn[ya]|sławn[ya]|król|króla|królowa|królowej|poeta|poetka|poety|pisarz|pisarka|pisarza|kompozytor|kompozytora)(?!\p{L})/iu;
-const RE_BIRTH_SUBJECT_REGNAL = /\p{Lu}\p{Ll}+[ \t]+(?:II|III|IV|VI|VII|VIII|IX|XI|XII|XIII|XIV|XV|XVI)(?![\p{L}\p{N}])/u;
-const RE_BIRTH_PATRON_PARA = /(?<!\p{L})(?:patron\p{L}*(?![ \t]*:)|nadani\p{L}*[ \t]+imienia)(?!\p{L})/iu;
+const RE_BIRTH_SUBJECT_REGNAL =
+  /\p{Lu}\p{Ll}+[ \t]+(?:II|III|IV|VI|VII|VIII|IX|XI|XII|XIII|XIV|XV|XVI)(?![\p{L}\p{N}])/u;
+const RE_BIRTH_PATRON_PARA =
+  /(?<!\p{L})(?:patron\p{L}*(?![ \t]*:)|nadani\p{L}*[ \t]+imienia)(?!\p{L})/iu;
 const RE_BIRTH_HYPOTHETICAL =
   /(?<!\p{L})(?:jeżeli|jeśli|gdyby|o[ \t]+ile|w[ \t]+przypadku,?[ \t]+gdy|przykład\p{L}*|np\.|załóżmy|przyjmijmy)(?!\p{L})/iu;
 // Podmiot ogólny tuż przed czasownikiem („Osoba, która urodziła się …”, „kto”, „nikt”) i rzeczownik
@@ -32,7 +35,14 @@ const RE_BIRTH_GENERIC_SUBJECT =
 export function birthVerbAboutPerson(kw: string, before: string): boolean {
   if (RE_BIRTH_VERB_SELF.test(kw)) return true;
   const seg0 = before.slice(-120);
-  const seg = seg0.slice(Math.max(seg0.lastIndexOf('.'), seg0.lastIndexOf('!'), seg0.lastIndexOf('?'), seg0.lastIndexOf('\n')) + 1);
+  const seg = seg0.slice(
+    Math.max(
+      seg0.lastIndexOf('.'),
+      seg0.lastIndexOf('!'),
+      seg0.lastIndexOf('?'),
+      seg0.lastIndexOf('\n'),
+    ) + 1,
+  );
   // Biogram patrona albo władcy z liczbą porządkową („Jan Paweł II urodził się …”) to nie dane strony.
   if (RE_BIRTH_SUBJECT_PUBLIC.test(seg) || RE_BIRTH_SUBJECT_REGNAL.test(seg)) return false;
   // Patron zapowiedziany wcześniej w tym samym akapicie („Patronka szkoły. Irena Sendlerowa urodziła
@@ -42,11 +52,16 @@ export function birthVerbAboutPerson(kw: string, before: string): boolean {
   // Pouczenie, przykład obliczeniowy i reguła ogólna mówią o osobie hipotetycznej
   // („Jeżeli dziecko urodziło się 1 czerwca 2026 r., …”).
   if (RE_BIRTH_HYPOTHETICAL.test(seg) || RE_BIRTH_GENERIC_SUBJECT.test(seg)) return false;
-  if (RE_BIRTH_VERB_NEUTER.test(kw)) return RE_BIRTH_SUBJECT_CHILD.test(seg) && !RE_BIRTH_SUBJECT_THING.test(seg);
+  if (RE_BIRTH_VERB_NEUTER.test(kw))
+    return RE_BIRTH_SUBJECT_CHILD.test(seg) && !RE_BIRTH_SUBJECT_THING.test(seg);
   if (RE_BIRTH_VERB_PLURAL.test(kw)) return RE_BIRTH_SUBJECT_TWINS.test(seg);
   if (!RE_BIRTH_VERB_3SG.test(kw)) return false;
   // Rzeczownik na „-ość” tuż przed czasownikiem to organizacja albo idea („Solidarność urodziła się …”).
   if (/\p{L}{2,}ość[ \t]*$/iu.test(seg)) return false;
-  const near = seg.split(/[ \t]+/).filter(Boolean).slice(-3).join(' ');
+  const near = seg
+    .split(/[ \t]+/)
+    .filter(Boolean)
+    .slice(-3)
+    .join(' ');
   return !RE_BIRTH_SUBJECT_THING.test(near);
 }

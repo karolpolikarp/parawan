@@ -19,11 +19,15 @@ const VITE = path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
 
 /** Build aplikacji do `out` i jej treść. */
 function build(out, env = {}) {
-  execFileSync(process.execPath, [VITE, 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], {
-    cwd: WEB,
-    env: { ...process.env, NODE_ENV: 'production', ...env },
-    stdio: ['ignore', 'ignore', 'inherit'],
-  });
+  execFileSync(
+    process.execPath,
+    [VITE, 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'],
+    {
+      cwd: WEB,
+      env: { ...process.env, NODE_ENV: 'production', ...env },
+      stdio: ['ignore', 'ignore', 'inherit'],
+    },
+  );
   return readFileSync(path.join(out, 'index.html'));
 }
 
@@ -36,10 +40,17 @@ test('dwa buildy z tego samego commita mają identyczną sumę SHA-256 i datę c
     // drugi build w innej strefie czasowej i z inną datą w SOURCE_DATE_EPOCH: commit wygrywa
     const b = build(path.join(tmp, 'b'), { TZ: 'Pacific/Kiritimati', SOURCE_DATE_EPOCH: '0' });
     assert.equal(sha(a), sha(b));
-    const date = execFileSync('git', ['log', '-1', '--format=%cs'], { cwd: ROOT, encoding: 'utf8' }).trim();
+    const date = execFileSync('git', ['log', '-1', '--format=%cs'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    }).trim();
     assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
     // minifikator zapisuje napis w odwrotnych apostrofach albo cudzysłowach
-    assert.match(a.toString('utf8'), new RegExp(`[\`"']${date}[\`"']`), `w pliku brak daty commita ${date}`);
+    assert.match(
+      a.toString('utf8'),
+      new RegExp(`[\`"']${date}[\`"']`),
+      `w pliku brak daty commita ${date}`,
+    );
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

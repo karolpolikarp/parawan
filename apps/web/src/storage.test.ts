@@ -56,7 +56,9 @@ test('pamięć przeglądarki tylko przez storage.ts, z kluczami z listy ALLOWED_
     if (file === './storage.ts') continue;
     // bez komentarzy, które opisują zachowanie przeglądarki nazwami tych API
     const code = src.replace(/\/\*[\s\S]*?\*\/|(^|\s)\/\/[^\n]*/g, '$1');
-    expect(code, `${file} sięga po pamięć przeglądarki z pominięciem storage.ts`).not.toMatch(direct);
+    expect(code, `${file} sięga po pamięć przeglądarki z pominięciem storage.ts`).not.toMatch(
+      direct,
+    );
   }
   // strażnik strażnika: zapis z pominięciem storage.ts zostałby wyłapany
   expect("sessionStorage.setItem('x', tekst);").toMatch(direct);

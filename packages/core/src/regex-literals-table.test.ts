@@ -4,10 +4,16 @@ import { expect, test } from 'vitest';
 // @ts-expect-error — brak pliku deklaracji dla modułu .mjs (skrypt benchmarku)
 import { buildDataset } from '../../../scripts/benchmark/dataset.mjs';
 import { redactPII } from './index';
-import { analyzedPatterns, analyzeFresh, literalTableKey, literalTableMisses } from './regex-literals';
+import {
+  analyzedPatterns,
+  analyzeFresh,
+  literalTableKey,
+  literalTableMisses,
+} from './regex-literals';
 import { LITERAL_TABLE } from './regex-literals-table';
 
-const REGEN = 'npm run build -w anonimizator && npm run gen:literals -w anonimizator && npm run build -w anonimizator';
+const REGEN =
+  'npm run build -w anonimizator && npm run gen:literals -w anonimizator && npm run build -w anonimizator';
 
 const texts: string[] = [
   'Pacjent Jan Kowalski przyjmuje metforminę, leczony z powodu cukrzycy.',

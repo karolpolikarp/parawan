@@ -1,14 +1,48 @@
 // Adresy: ulice ze skrótem i bez, ulice z patronem w dopełniaczu, adres po etykiecie zamieszkania
 // i przed kodem pocztowym, kod pocztowy bez myślnika.
 import { surnameShaped } from '../surnames.js';
-import { ADR_MASK_SRC, CAP_CITY, KOD_MASK_SRC, MONTHS_GEN, PERSON_MASK_SRC, PL_LO, PL_UP, UPPER_AHEAD } from '../charset.js';
-import { indexToLetters, INSTITUTION_STREET_CLOSE, INSTITUTION_STREET_OPEN, lettersToIndex, maskKeepPrefix, PATRON_STREET_MARK, protectSpan, RE_INSTITUTION_STREET_SENTINEL, type RedactCtx } from '../context.js';
+import {
+  ADR_MASK_SRC,
+  CAP_CITY,
+  KOD_MASK_SRC,
+  MONTHS_GEN,
+  PERSON_MASK_SRC,
+  PL_LO,
+  PL_UP,
+  UPPER_AHEAD,
+} from '../charset.js';
+import {
+  indexToLetters,
+  INSTITUTION_STREET_CLOSE,
+  INSTITUTION_STREET_OPEN,
+  lettersToIndex,
+  maskKeepPrefix,
+  PATRON_STREET_MARK,
+  protectSpan,
+  RE_INSTITUTION_STREET_SENTINEL,
+  type RedactCtx,
+} from '../context.js';
 import { isFirstNameGenitive, isFirstNameLike, POLISH_FIRST_NAMES } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { egoNameGenitive, RE_STREET_WORD, STREET_RANK_WORDS } from '../guards/eponyms.js';
-import { institutionPostalAt, institutionStreetAt, RE_VILLAGE_BEFORE_POSTAL, STREET_SRC } from '../guards/institution-address.js';
-import { ADDR_PLACE_ADJ_OK, institutionBeforeAddr, PATRON_GEN_HEADS, RE_CAPS_WORK_HEAD, RE_PERSON_MASK_BEFORE } from '../guards/person-context.js';
-import { monthAhead, RE_PATRON_ROMAN_REF_BEFORE, RE_QUANTITY_AFTER } from '../guards/address-context.js';
+import {
+  institutionPostalAt,
+  institutionStreetAt,
+  RE_VILLAGE_BEFORE_POSTAL,
+  STREET_SRC,
+} from '../guards/institution-address.js';
+import {
+  ADDR_PLACE_ADJ_OK,
+  institutionBeforeAddr,
+  PATRON_GEN_HEADS,
+  RE_CAPS_WORK_HEAD,
+  RE_PERSON_MASK_BEFORE,
+} from '../guards/person-context.js';
+import {
+  monthAhead,
+  RE_PATRON_ROMAN_REF_BEFORE,
+  RE_QUANTITY_AFTER,
+} from '../guards/address-context.js';
 import { LEGAL_ENTITY_WORDS } from '../guards/roles.js';
 import { RE_SURNAME_OBLIQUE } from '../person-patterns.js';
 import { countOf } from '../util.js';
@@ -19,7 +53,8 @@ const RE_STRONG_ADDR_LABEL =
   /(?:adres\p{L}*(?:[ \t]+\p{Ll}+){1,3}[ \t]*:|adres\p{L}*|zam\.|zamieszka\p{L}*|zameldowan\p{L}*)[ \t]*(?::[ \t]*)?(?:(?<=[ \t])(?:przy|na|w)[ \t]*)?$/iu;
 // „mieszka przy …" jest słabsze od etykiety: liczebnik za nazwą dalej bywa ilością („Mieszkał
 // w Alejach Ujazdowskich 3 miesiące"), ale proza za numerem nie odbiera adresu osobie.
-const RE_RESIDENCE_BEFORE = /(?<!\p{L})mieszka(?:ł[aoy]?|li|ją|jąc[aey]?|m|sz|my|cie)?[ \t]+(?:przy|na|w)[ \t]+$/iu;
+const RE_RESIDENCE_BEFORE =
+  /(?<!\p{L})mieszka(?:ł[aoy]?|li|ją|jąc[aey]?|m|sz|my|cie)?[ \t]+(?:przy|na|w)[ \t]+$/iu;
 // Imię i nazwisko tuż przed adresem bez etykiety („Jan Nowak, Aleje Jerozolimskie 44 tel. …") to
 // adres tej osoby, choć za numerem stoi proza. Para musi mieć imię ze słownika („Rada Miasta" odpada).
 // Dwa ostatnie wyrazy szukane skanem wstecz: regex zakończony „$" próbowałby od każdej pozycji okna.
@@ -50,7 +85,8 @@ function personPairBeforeAddr(before: string): boolean {
 // Osoba po etykiecie tuż przed adresem („Odbiorca: Jan Kowalski, ul. …") przesądza o adresie jak
 // silna etykieta. Tylko imię z nazwiskiem: miejscowość czy urząd po etykiecie („Miejsce: Warszawa,
 // plac Piłsudskiego 11 listopada") nie robią z dnia numeru domu.
-const RE_LABELED_NAME_BEFORE_ADDR = /:[ \t]*(\p{Lu}[\p{L}'’-]*(?:[ \t]+\p{Lu}[\p{L}'’-]*){1,3})[ \t]*,[ \t]*$/u;
+const RE_LABELED_NAME_BEFORE_ADDR =
+  /:[ \t]*(\p{Lu}[\p{L}'’-]*(?:[ \t]+\p{Lu}[\p{L}'’-]*){1,3})[ \t]*,[ \t]*$/u;
 function labeledPersonBeforeAddr(before: string): boolean {
   const run = RE_LABELED_NAME_BEFORE_ADDR.exec(before)?.[1];
   if (!run) return false;
@@ -65,7 +101,9 @@ const RE_HOUSE_NO_BEFORE_DATE = /^(.*[ \t]\d+[A-Za-z]?)([ \t]+\d{1,4})$/;
 const RE_HOUSE_NO_BEFORE_DATETIME =
   /^(.*[ \t]\d+[A-Za-z]?(?:\/\d+[A-Za-z]?)?)([ \t]+(?:(?:19|20)\d{2}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.(?:19|20)\d{2})(?:[ \t]+\d{1,2})?)$/;
 // Numer domu po wyrazie nazwy, a za nim kropka i wielka litera następnego zdania.
-const RE_HOUSE_NO_SENTENCE_END = new RegExp(`(?<=[${PL_LO}])[ \\t]+\\d{1,4}[A-Za-z]?(?=\\.[ \\t]+[${PL_UP}][${PL_LO}])`);
+const RE_HOUSE_NO_SENTENCE_END = new RegExp(
+  `(?<=[${PL_LO}])[ \\t]+\\d{1,4}[A-Za-z]?(?=\\.[ \\t]+[${PL_UP}][${PL_LO}])`,
+);
 // Numer domu, także zakres bez odstępów („Hoża 41-43"). Pierwszy człon zakresu najwyżej trzycyfrowy:
 // „przy ul. Okopowej 1944-1956" to lata, nie numery.
 // Litera OCR między cyframi („2l1”, „1O4”) należy do numeru: inaczej maska brała „2l”, a „1/4” zostawało.
@@ -91,7 +129,10 @@ const ADDR_UNIT_INLINE = String.raw`(?:[ \t]*\/[ \t]*${ADDR_UNIT_SLASH_NO}|(?:[ 
 const ADDR_UNIT = String.raw`(?:\s*(?:\/\s*${ADDR_UNIT_SLASH_NO}|(?:m\.?|lok\.?)\s*${ADDR_UNIT_WORD_NO})${ADDR_UNIT_END}|${ADDR_UNIT_INLINE})?(?:${ADDR_UNIT_INLINE})?`;
 // Jawny człon lokalu („/3", „m. 3", „mieszk. 5") rozstrzyga, że liczba przed nim to numer domu,
 // a nie liczebnik.
-const RE_ADDR_HAS_UNIT = new RegExp(String.raw`\d[A-Za-z]?[ \t]*\/[ \t]*\d|(?<![\p{L}])(?:m\.?|lok\.?|${ADDR_UNIT_WORD})[ \t]*\d`, 'u');
+const RE_ADDR_HAS_UNIT = new RegExp(
+  String.raw`\d[A-Za-z]?[ \t]*\/[ \t]*\d|(?<![\p{L}])(?:m\.?|lok\.?|${ADDR_UNIT_WORD})[ \t]*\d`,
+  'u',
+);
 // Łącznik małą literą przed ostatnim członem nazwy ulicy („Żwirki i Wigury", „Bitwy pod Płowcami").
 // „z/ze" nie przed narzędnikiem: „na ul. Długiej z Kowalskim 5 razy" to osoba. Nie po liczbie ani
 // numerze z literą: w „przy ul. Polnej 5 i Leśnej 7" liczba to numer domu pierwszego adresu.
@@ -113,17 +154,20 @@ const RE_QUANTITY_NOM_PL = new RegExp(
     'sklepy|domy|pokoje|pomniki|autobusy|tramwaje|ambasady|pasy|drzewa|klony|latarnie|kawiarnie|punkty)(?!\\p{L})',
   'u',
 );
-const RE_TIME_QUANTITY_AFTER = /^[ \t]+(?:minut|godzin|sekund|dni|dob|dób|lat(?!\p{L})|lata|miesi|tygodni|wiek|razy)/u;
+const RE_TIME_QUANTITY_AFTER =
+  /^[ \t]+(?:minut|godzin|sekund|dni|dob|dób|lat(?!\p{L})|lata|miesi|tygodni|wiek|razy)/u;
 // Rzeczownik z orzeczeniem w liczbie mnogiej („ul. Polnej 5 dzieci bawiły się") to podmiot, nie
 // dopełniacz po liczebniku: po liczebniku od pięciu orzeczenie stoi w liczbie pojedynczej („5 dzieci
 // bawiło się"). Nie dla miar czasu: w „przy ul. Polnej 7 lat mieszkali" orzeczenie ma inny podmiot.
-const RE_PLURAL_VERB_AFTER_NOUN = /^[ \t]+\p{Ll}+[ \t]+(?:nie[ \t]+)?(?:są|\p{Ll}{2,}(?:ją|ą|ły|li))(?!\p{L})/u;
+const RE_PLURAL_VERB_AFTER_NOUN =
+  /^[ \t]+\p{Ll}+[ \t]+(?:nie[ \t]+)?(?:są|\p{Ll}{2,}(?:ją|ą|ły|li))(?!\p{L})/u;
 function quantityAfter(m: string, rest: string): boolean {
   if (!RE_QUANTITY_AFTER.test(rest)) return false;
   const n = Number(/(\d+)\D*$/.exec(m)?.[1] ?? '0');
   const few = n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14);
   // po 2–4 liczba mnoga orzeczenia zgadza się z liczebnikiem („3 osoby mieszkają")
-  if (!few && n > 1 && RE_PLURAL_VERB_AFTER_NOUN.test(rest) && !RE_TIME_QUANTITY_AFTER.test(rest)) return false;
+  if (!few && n > 1 && RE_PLURAL_VERB_AFTER_NOUN.test(rest) && !RE_TIME_QUANTITY_AFTER.test(rest))
+    return false;
   if (!RE_QUANTITY_NOM_PL.test(rest)) return true;
   return few;
 }
@@ -138,11 +182,14 @@ const RE_TIME_AFTER = /^[:.][0-5]\d(?!\d|[.:]\d)/;
 const RE_NUMERIC_TAIL_AFTER = /^(?:[ \t]\d{3}(?!\d)|[,.]\d|[ \t]*%|x\d|\+\d)/;
 // Łącznik w nazwie ulicy: sam rok za taką nazwą to data albo wyliczenie ulic („ul. Długiej
 // i Krótkiej 2026 — harmonogram"), nie numer domu.
-const RE_ADDR_CONNECTOR_USED = new RegExp(`[ \\t](?:${ADDR_CONNECTOR_WORDS}|z|ze)[ \\t]+[${PL_UP}]`);
+const RE_ADDR_CONNECTOR_USED = new RegExp(
+  `[ \\t](?:${ADDR_CONNECTOR_WORDS}|z|ze)[ \\t]+[${PL_UP}]`,
+);
 const RE_ADDR_CONNECTOR_I = new RegExp(`[ \\t]i[ \\t]+[${PL_UP}]`);
 // Skrzyżowanie przed skrótem ulicy („na rogu ul. Mickiewicza i Słowackiego"): „X i Y" to dwie ulice,
 // a nie jedna nazwa z łącznikiem.
-const RE_CROSSING_BEFORE = /(?<!\p{L})(?:skrzyżowani\p{L}*|zbieg\p{L}*|rogu|róg|rejonie|okolic[ay]|między|pomiędzy)[ \t]+$/iu;
+const RE_CROSSING_BEFORE =
+  /(?<!\p{L})(?:skrzyżowani\p{L}*|zbieg\p{L}*|rogu|róg|rejonie|okolic[ay]|między|pomiędzy)[ \t]+$/iu;
 // Wyraz małą literą za numerem po słabym prefiksie (łącznik w nazwie, „Aleje") to proza, a liczba
 // to liczebnik („W Alejach Jerozolimskich 3 wypadki"). Adres ciągną dalej tylko miejscowość („… 16
 // w Warszawie"), kolejny numer („… 15 i 17") albo człon zapisu adresu i kontaktu („tel.", „piętro").
@@ -156,7 +203,8 @@ const RE_PROSE_AFTER_WEAK = new RegExp(
 );
 // Lokal słowem po spacji („ul. Długiej 5 lokal 12") w prozie bywa podmiotem z liczebnikiem („Przy
 // ul. Długiej 5 lokal 12 lat stał pusty"). Skrót „mieszk." i lokal po przecinku podmiotem nie bywają.
-const RE_SPACE_UNIT_TAIL = /(?<=\d[A-Za-z]?)[ \t]+(?:lokal(?:u|em)?|mieszkani(?:e|a|u|em))[ \t]*\d+[A-Za-z]?$/;
+const RE_SPACE_UNIT_TAIL =
+  /(?<=\d[A-Za-z]?)[ \t]+(?:lokal(?:u|em)?|mieszkani(?:e|a|u|em))[ \t]*\d+[A-Za-z]?$/;
 
 // Drugi człon wyliczenia za maską adresu bez „ul." musi mieć kształt nazwy ulicy: przymiotnik
 // („Leśnej") albo patron w dopełniaczu („Mickiewicza"). Rzeczownik pospolity z numerem to część
@@ -222,12 +270,12 @@ const ADDR_LABEL_VALUE_STOP = new Set<string>(
     'akta akt według wg patrz jw'
   ).split(' '),
 );
-const RE_ADDR_CITY_AFTER = /^[ \t]*,[ \t]*(?:\d{2}-\d{3}[ \t]+)?(?:(gm\.)|(\p{Lu}\p{Ll}+(?:[ \t-]\p{Lu}\p{Ll}+)?))/u;
+const RE_ADDR_CITY_AFTER =
+  /^[ \t]*,[ \t]*(?:\d{2}-\d{3}[ \t]+)?(?:(gm\.)|(\p{Lu}\p{Ll}+(?:[ \t-]\p{Lu}\p{Ll}+)?))/u;
 // Ulica z patronem w dopełniaczu bez „ul." („Jana Pawła II 14/3, Gdańsk", „Kardynała Stefana
 // Wyszyńskiego 12"): opcjonalny tytuł, imię patrona, drugie imię, człon w dopełniaczu, liczba
 // rzymska i numer domu. Środkowy wyraz też musi być dopełniaczem imienia.
-const PATRON_STREET_TITLES =
-  String.raw`Kardynała|Marszałka|Prymasa|Generała|Gen\.|Ks\.|Księdza|Biskupa|Króla|Hetmana|Prezydenta|Prof\.|Profesora|Dr\.|Doktora|Majora|Pułkownika|Rotmistrza|Kapitana|Porucznika`;
+const PATRON_STREET_TITLES = String.raw`Kardynała|Marszałka|Prymasa|Generała|Gen\.|Ks\.|Księdza|Biskupa|Króla|Hetmana|Prezydenta|Prof\.|Profesora|Dr\.|Doktora|Majora|Pułkownika|Rotmistrza|Kapitana|Porucznika`;
 // Odstępy w nazwie i przed numerem tylko spacjami: tabulator to granica komórki TSV, a liczba
 // z sąsiedniej komórki („SP nr 1⇥Jana Pawła II⇥12") to nie numer domu.
 const PATRON_STREET_NAME_SRC = String.raw`${UPPER_AHEAD}(?<![\p{L}\p{N}])(?:(?<!\.)|(?<=(?<!\p{L})im\.))(?:(?:${PATRON_STREET_TITLES}) +)?(\p{Lu}\p{Ll}+)(?: +(\p{Lu}\p{Ll}+))? +(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?)`;
@@ -261,7 +309,8 @@ const RE_PATRON_NUM_UNIT_AFTER = new RegExp(
   'iu',
 );
 // Ułamek w kontekście udziału („Udział Marii Lis 1/4”) to nie numer domu.
-const RE_SHARE_BEFORE = /(?<!\p{L})(?:udzia\p{L}*|częś\p{L}*|spad[ek]\p{L}*|przypad\p{L}*|dziedzicz\p{L}*|nabył\p{L}*|nabyła)(?!\p{L})/iu;
+const RE_SHARE_BEFORE =
+  /(?<!\p{L})(?:udzia\p{L}*|częś\p{L}*|spad[ek]\p{L}*|przypad\p{L}*|dziedzicz\p{L}*|nabył\p{L}*|nabyła)(?!\p{L})/iu;
 // Patron z liczbą rzymską i numerem domu („Jana Pawła II 5/2") to nazwa ulicy: żywa osoba nie nosi
 // liczby rzymskiej, a papież nie ma numeru domu. Za numerem koniec wiersza, zdania albo komórki,
 // separator, „w Mieście" albo miejscowość (sprawdza ją patronStreetRomanOrPerson w słowniku), a nie dalszy ciąg zdania
@@ -281,10 +330,12 @@ const RE_PATRON_ROMAN_BOUNDARY = /(?:^|[\r\n\t;,(–—"„“”«»'|]|[ \t]-)
 const RE_PATRON_STREET_TITLE_HEAD = new RegExp(String.raw`^(?:${PATRON_STREET_TITLES})[ \t]`, 'u');
 // Lokal „m."/„lok." w dopasowaniu („Tomasza Mazura 12 m. 3") to kształt adresu sam w sobie, w każdym
 // trybie. „m" bez kropki tylko z odstępem przed numerem: „48 m2" to powierzchnia.
-const RE_PATRON_STREET_FLAT = /[ \t]\d{1,4}[a-zA-Z]?[ \t]*(?:m\.[ \t]*|m[ \t]+|lok\.[ \t]*|lokal(?:u|em)?[ \t]*|mieszk\.[ \t]*)\d{1,3}[a-zA-Z]?$/i;
+const RE_PATRON_STREET_FLAT =
+  /[ \t]\d{1,4}[a-zA-Z]?[ \t]*(?:m\.[ \t]*|m[ \t]+|lok\.[ \t]*|lokal(?:u|em)?[ \t]*|mieszk\.[ \t]*)\d{1,3}[a-zA-Z]?$/i;
 // Sam ukośnik wygląda jak udział czy ocena („Ocena Tomasza Mazura 3/5"), więc wskazuje adres dopiero
 // z miejscowością za numerem. Rok po ukośniku („12/2020") to sygnatura albo numer pisma.
-const RE_PATRON_STREET_SLASH = /[ \t](\d{1,4})[a-zA-Z]?\/(?!(?:19|20)\d\d(?!\d))(\d{1,4})[a-zA-Z]?$/;
+const RE_PATRON_STREET_SLASH =
+  /[ \t](\d{1,4})[a-zA-Z]?\/(?!(?:19|20)\d\d(?!\d))(\d{1,4})[a-zA-Z]?$/;
 // Lokal „m./lok." albo ułamek niewłaściwy („30/2"): udział, ocena czy wynik osoby to ułamek właściwy
 // („1/2", „12/40"), więc licznik większy od mianownika to numer lokalu.
 function patronStreetFlatNo(m: string): boolean {
@@ -322,7 +373,9 @@ const RE_PATRON_CELL_AFTER = /^(?:"(?=[\t;,]|\r?\n|$)|(?=[\t;]))/;
 const RE_PATRON_CELL_PLACE = /^"?\p{Lu}\p{Ll}+(?:[ -]\p{Lu}\p{Ll}+)?"?$/u;
 const RE_PATRON_CELL_POSTAL = new RegExp(String.raw`^"?(?:\d{2}-\d{3}|${KOD_MASK_SRC})"?$`);
 // kod pocztowy albo jego maska za przecinkiem lub w następnym wierszu
-const RE_PATRON_POSTAL_AFTER = new RegExp(String.raw`^[ \t]*(?:,[ \t]*|\r?\n[ \t]*)(?:\d{2}-\d{3}|${KOD_MASK_SRC})`);
+const RE_PATRON_POSTAL_AFTER = new RegExp(
+  String.raw`^[ \t]*(?:,[ \t]*|\r?\n[ \t]*)(?:\d{2}-\d{3}|${KOD_MASK_SRC})`,
+);
 // Kolejna ulica w wyliczeniu za zamaskowanym adresem („Mieszkańcy [ADRES] i Jana Pawła II 7").
 const RE_PATRON_ENUM_BEFORE = new RegExp(String.raw`${ADR_MASK_SRC}[ \t]*(?:,|i|oraz)[ \t]+$`, 'u');
 // Słowo udziału, oceny albo nagrody na miejscu miejscowości (patrz patronStreetCityLead).
@@ -338,19 +391,25 @@ function patronStreetCell(before: string, tail: string): boolean {
     if (pre === undefined && /,$/.test(before)) pre = ',';
     if (post === undefined && (/^,/.test(tail) || lineEnd === 0)) post = '';
   }
-  if (pre === undefined || post === undefined || pre.endsWith('"') !== post.startsWith('"')) return false;
+  if (pre === undefined || post === undefined || pre.endsWith('"') !== post.startsWith('"'))
+    return false;
   // sąsiednia komórka za separatorem albo przed nim
   const next = /^[\t;,]([^\t;,\r\n]*)/.exec(tail.slice(post.length))?.[1];
-  const prev = /(?:^|[\t;,\r\n])([^\t;,\r\n]*)[\t;,]$/.exec(pre.endsWith('"') ? before.slice(0, -1) : before)?.[1];
+  const prev = /(?:^|[\t;,\r\n])([^\t;,\r\n]*)[\t;,]$/.exec(
+    pre.endsWith('"') ? before.slice(0, -1) : before,
+  )?.[1];
   const place = (c: string | undefined): boolean =>
-    !!c && (RE_PATRON_CELL_POSTAL.test(c.trim()) || (RE_PATRON_CELL_PLACE.test(c.trim()) && !isFirstNameLike(c.replace(/"/g, '').trim())));
+    !!c &&
+    (RE_PATRON_CELL_POSTAL.test(c.trim()) ||
+      (RE_PATRON_CELL_PLACE.test(c.trim()) && !isFirstNameLike(c.replace(/"/g, '').trim())));
   return place(next) || place(prev);
 }
 // Blok koperty bez kodu pocztowego: imię i nazwisko w wierszu wyżej, ulica z numerem w osobnym
 // wierszu, a pod nią sama miejscowość („Jan Nowak⏎Jana Pawła II 5/2⏎Lubień").
 const RE_PATRON_ENVELOPE_PREV =
   /(?:^|\n)[ \t]*((?:(?:Pan|Pani|PAN|PANI)[ \t]+)?\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?[ \t]+\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?)[ \t]*\r?\n[ \t]*$/u;
-const RE_PATRON_ENVELOPE_NEXT = /^[ \t]*\r?\n[ \t]*(\p{Lu}\p{Ll}+(?:[ -]\p{Lu}\p{Ll}+)?)[ \t]*(?:\r?\n|$)/u;
+const RE_PATRON_ENVELOPE_NEXT =
+  /^[ \t]*\r?\n[ \t]*(\p{Lu}\p{Ll}+(?:[ -]\p{Lu}\p{Ll}+)?)[ \t]*(?:\r?\n|$)/u;
 function patronStreetEnvelope(before: string, tail: string): boolean {
   const prev = RE_PATRON_ENVELOPE_PREV.exec(before)?.[1];
   const next = RE_PATRON_ENVELOPE_NEXT.exec(tail)?.[1];
@@ -358,7 +417,8 @@ function patronStreetEnvelope(before: string, tail: string): boolean {
 }
 // Miejscowość na początku wiersza i przecinek przed ulicą („Lubień, Jana Pawła II 30/2"), bez
 // udziału, oceny czy imienia przed przecinkiem.
-const RE_PATRON_CITY_LEAD = /(?:^|[\r\n])[ \t]*(\p{Lu}\p{Ll}+(?:[ -]\p{Lu}\p{Ll}+)?)[ \t]*,[ \t]*$/u;
+const RE_PATRON_CITY_LEAD =
+  /(?:^|[\r\n])[ \t]*(\p{Lu}\p{Ll}+(?:[ -]\p{Lu}\p{Ll}+)?)[ \t]*,[ \t]*$/u;
 // Bez liczby rzymskiej (tę rozstrzyga RE_PATRON_STREET_ROMAN) tylko z lokalem albo ułamkiem
 // niewłaściwym: „Kraków, Jana Kowalskiego 12" w protokole głosowania to osoba z liczbą głosów.
 function patronStreetCityLead(before: string, m: string): boolean {
@@ -369,8 +429,12 @@ function patronStreetCityLead(before: string, m: string): boolean {
 // Komórka z samą ulicą z patronem, a numer w sąsiedniej kolumnie („Ulica⇥Nr⏎Jana Pawła II⇥12"). O
 // adresie przesądza nagłówek kolumny (najwyższy wiersz bloku z tym samym separatorem) albo etykieta
 // w poprzedniej komórce. Maska obejmuje samą komórkę ulicy.
-const RE_PATRON_STREET_CELL = new RegExp(String.raw`(?<=^|[\r\n\t;])${PATRON_STREET_HEAD_SRC}(?= *(?:[\t;]|\r?\n|$))`, 'gu');
-const RE_STREET_HEADER_NAME = /^[ \t]*"?(?:ulica|ul\.|adres\p{L}*|street|address)(?:[ \t]+(?:i[ \t]+)?(?:nr|numer)\p{L}*\.?)?"?[ \t]*$/iu;
+const RE_PATRON_STREET_CELL = new RegExp(
+  String.raw`(?<=^|[\r\n\t;])${PATRON_STREET_HEAD_SRC}(?= *(?:[\t;]|\r?\n|$))`,
+  'gu',
+);
+const RE_STREET_HEADER_NAME =
+  /^[ \t]*"?(?:ulica|ul\.|adres\p{L}*|street|address)(?:[ \t]+(?:i[ \t]+)?(?:nr|numer)\p{L}*\.?)?"?[ \t]*$/iu;
 function streetHeaderAbove(t: string, offset: number): boolean {
   const ls = t.lastIndexOf('\n', offset - 1) + 1;
   const pre = t.slice(ls, offset);
@@ -408,15 +472,18 @@ const RE_STREET_WORD_BEFORE_MARK = new RegExp(STREET_WORD_BEFORE_SRC + PATRON_ST
 // Osoba, a za nią myślnik, średnik albo nawias z adresem („Jan Nowak (Jana Pawła II 5)").
 const RE_PATRON_STREET_PERSON_SEP = /[ \t]*(?:[–—;(]|[ \t]-)[ \t]*$/u;
 // Patron kaplicy czy kościoła („Kaplica św. Jana Pawła II 2") to nie adres osoby.
-const RE_PATRON_STREET_SAINT_BEFORE = /(?<!\p{L})(?:św|bł|ks|abp|bp)\.[ \t]*$|(?<!\p{L})święt\p{L}*[ \t]+$/iu;
+const RE_PATRON_STREET_SAINT_BEFORE =
+  /(?<!\p{L})(?:św|bł|ks|abp|bp)\.[ \t]*$|(?<!\p{L})święt\p{L}*[ \t]+$/iu;
 // Osoba wersalikami tuż przed ulicą („JAN NOWAK ", „NOWAK JAN⇥"): imię w mianowniku ze słownika
 // i drugi wyraz w kształcie nazwiska.
 function capsPersonPairBefore(before: string): boolean {
-  const mm = /(?:^|[^\p{L}])(\p{Lu}{2,}(?:-\p{Lu}{2,})?) +(\p{Lu}{2,}(?:-\p{Lu}{2,})?)[ \t]*$/u.exec(before);
+  const mm =
+    /(?:^|[^\p{L}])(\p{Lu}{2,}(?:-\p{Lu}{2,})?) +(\p{Lu}{2,}(?:-\p{Lu}{2,})?)[ \t]*$/u.exec(before);
   if (!mm) return false;
   const [a, b] = [mm[1].toLowerCase(), mm[2].toLowerCase()];
   const nom = (w: string): boolean => POLISH_FIRST_NAMES.has(w) && !isFirstNameGenitive(w);
-  const sur = (w: string): boolean => !isFirstNameLike(w) && !LEGAL_ENTITY_WORDS.has(w) && surnameShaped(w);
+  const sur = (w: string): boolean =>
+    !isFirstNameLike(w) && !LEGAL_ENTITY_WORDS.has(w) && surnameShaped(w);
   return (nom(a) && sur(b)) || (sur(a) && nom(b));
 }
 // Tryby ulicy z patronem: '' adres na końcu zdania albo komórki; „loose" z dalszym ciągiem zdania
@@ -445,15 +512,39 @@ function patronStreetExcluded(h: PatronStreetHit): boolean {
   // Drugie imię patrona spoza słownika („Konstantego Ildefonsa Gałczyńskiego 4 lokal 2") tylko
   // z numerem lokalu, który sam przesądza o adresie.
   const mid = wMid?.toLowerCase();
-  if (mid !== undefined && !isFirstNameGenitive(mid) && !egoNameGenitive(mid) && !(RE_PATRON_STREET_FLAT.test(m) && /(?:a|ego|i|y)$/.test(mid))) return true;
-  if (!(isFirstNameGenitive(b) || egoNameGenitive(b) || RE_SURNAME_OBLIQUE.test(b) || /(?:a|ego|ej|i|y)$/.test(b))) return true;
+  if (
+    mid !== undefined &&
+    !isFirstNameGenitive(mid) &&
+    !egoNameGenitive(mid) &&
+    !(RE_PATRON_STREET_FLAT.test(m) && /(?:a|ego|i|y)$/.test(mid))
+  )
+    return true;
+  if (
+    !(
+      isFirstNameGenitive(b) ||
+      egoNameGenitive(b) ||
+      RE_SURNAME_OBLIQUE.test(b) ||
+      /(?:a|ego|ej|i|y)$/.test(b)
+    )
+  )
+    return true;
   // Patron instytucji („Szkoła Podstawowa im. Jana Pawła II 3, Kraków") i rok zamiast numeru domu
   // („dla Jana Kowalskiego 2023, Warszawa") to nie adres: numer domu 1900–2099 jest rzadszy niż data.
-  if ((/(?<!\p{L})(?:im\.|imienia)[ \t]*$/u.test(before) && !RE_PATRON_STREET_WORD_BEFORE.test(before)) || /[ \t](?:1[89]|20)\d\d$/.test(m)) return true;
+  if (
+    (/(?<!\p{L})(?:im\.|imienia)[ \t]*$/u.test(before) &&
+      !RE_PATRON_STREET_WORD_BEFORE.test(before)) ||
+    /[ \t](?:1[89]|20)\d\d$/.test(m)
+  )
+    return true;
   // Rok po ukośniku („Rondo Adama Mickiewicza 3/2025" to uchwała) i godzina („… 10:00") to nie
   // numer domu ani lokalu.
-  if (/\/(?:19|20)\d\d$/.test(m) || /^:\d/.test(t.slice(offset + m.length, offset + m.length + 2))) return true;
-  if (RE_PATRON_STREET_SAINT_BEFORE.test(before) || (/,[ \t]*$/.test(before) && institutionBeforeAddr(before))) return true;
+  if (/\/(?:19|20)\d\d$/.test(m) || /^:\d/.test(t.slice(offset + m.length, offset + m.length + 2)))
+    return true;
+  if (
+    RE_PATRON_STREET_SAINT_BEFORE.test(before) ||
+    (/,[ \t]*$/.test(before) && institutionBeforeAddr(before))
+  )
+    return true;
   // Jednostka za numerem („… 5 egz.") albo głowa nazwy obiektu przed patronem („Pomnik Jana Pawła
   // II 3, Kraków") to nie adres. „Dom" bywa zwykłym domem osoby, więc nie przesądza.
   if (RE_PATRON_NUM_UNIT_AFTER.test(tail)) return true;
@@ -471,10 +562,13 @@ function patronStreetAnchored(h: PatronStreetHit): boolean {
     patronStreetKeyBefore(before) ||
     (patronStreetFlatNo(m) && patronStreetCell(before, tail)) ||
     (mode === '' && (patronStreetEnvelope(before, tail) || patronStreetCityLead(before, m))) ||
-    (RE_PATRON_STREET_PRZY.test(before) && !institutionBeforeAddr(before.replace(RE_PATRON_STREET_PRZY, ''))) ||
+    (RE_PATRON_STREET_PRZY.test(before) &&
+      !institutionBeforeAddr(before.replace(RE_PATRON_STREET_PRZY, ''))) ||
     (caps && RE_PATRON_STREET_CAPS_DO.test(before) && RE_PATRON_STREET_CAPS_DO_END.test(tail)) ||
     // osoba wersalikami przed ulicą, np. w wyciągu bankowym („PRZELEW OD: STEFAN GÓRSKI JÓZEFA PIŁSUDSKIEGO 101 ŁÓDŹ")
-    (caps && w1.length > 1 && (capsPersonPairBefore(before) || RE_PERSON_MASK_BEFORE.test(before))) ||
+    (caps &&
+      w1.length > 1 &&
+      (capsPersonPairBefore(before) || RE_PERSON_MASK_BEFORE.test(before))) ||
     // „NA ROGU ADAMA MICKIEWICZA 30" wersalikami to skrzyżowanie ulic; mieszany zapis w prozie nie jest kotwicą
     (caps && /(?<!\p{L})NA[ \t]+ROGU[ \t]+$/u.test(before)) ||
     RE_PATRON_STREET_WORD_BEFORE.test(before) ||
@@ -488,19 +582,31 @@ function patronStreetAnchored(h: PatronStreetHit): boolean {
 function patronStreetRomanOrPerson(ctx: RedactCtx, h: PatronStreetHit): string | null {
   const { m, w2, before, tail, headW, mode } = h;
   // wyraz z wielkiej litery za numerem tylko jako miejscowość ze słownika
-  const cityAfter = mode === 'roman' ? /^ +(\p{Lu}\p{Ll}+(?:[ -]\p{Lu}\p{Ll}+)?) *(?:[,;|\t]|\r?\n|$)/u.exec(tail) : null;
+  const cityAfter =
+    mode === 'roman'
+      ? /^ +(\p{Lu}\p{Ll}+(?:[ -]\p{Lu}\p{Ll}+)?) *(?:[,;|\t]|\r?\n|$)/u.exec(tail)
+      : null;
   if (cityAfter && !POLISH_CITIES.has(cityAfter[1].toLowerCase())) return null;
   const k = RE_PATRON_STREET_KEY.exec(before)?.[1];
   if ((k && RE_PATRON_STREET_KEY_NOT.test(k)) || institutionBeforeAddr(before)) return null;
   if (/(?<!\d)(?:1[89]|20)\d\d(?!\d)/.test(m)) return null;
   // odsyłacz w poprzedniej komórce („Pielgrzymka,Jana Pawła II 2 Kraków,1979") to opis wydarzenia
   const refCell = RE_PATRON_ROMAN_REF_BEFORE.test(before.replace(/[ \t]*[,;|\t][ \t]*$/, ' '));
-  if (mode === 'roman' && ((RE_PATRON_ROMAN_BOUNDARY.test(before) && !refCell) || personPairBeforeAddr(before))) {
+  if (
+    mode === 'roman' &&
+    ((RE_PATRON_ROMAN_BOUNDARY.test(before) && !refCell) || personPairBeforeAddr(before))
+  ) {
     return ctx.hit('ADRES');
   }
   const roman = / [IVX]{1,4} /.test(m);
   // wyraz uliczny przed patronem („Rondo Jana Pawła II 2 km") oznacza nazwę ulicy, nie osobę
-  if (RE_PATRON_ROMAN_REF_BEFORE.test(before) || (headW && RE_STREET_WORD.test(headW)) || !ctx.on('IMIE') || !(roman || isFirstNameLike(w2))) return null;
+  if (
+    RE_PATRON_ROMAN_REF_BEFORE.test(before) ||
+    (headW && RE_STREET_WORD.test(headW)) ||
+    !ctx.on('IMIE') ||
+    !(roman || isFirstNameLike(w2))
+  )
+    return null;
   const pairEnd = m.indexOf(w2) + w2.length;
   ctx.bump('IMIE');
   return ctx.personMask(w2) + m.slice(pairEnd);
@@ -518,7 +624,8 @@ function patronStreetUnanchored(ctx: RedactCtx, h: PatronStreetHit): string | nu
   }
   // Ułamek właściwy przed gołym przecinkiem CSV („1,Jana Nowaka 4/5,Kraków" pod nagłówkiem „Ocena")
   // to ocena, wynik albo udział osoby, nie numer lokalu.
-  if (RE_PATRON_STREET_SLASH.test(m) && !patronStreetFlatNo(m) && /^,(?![ \t])/.test(tail)) return null;
+  if (RE_PATRON_STREET_SLASH.test(m) && !patronStreetFlatNo(m) && /^,(?![ \t])/.test(tail))
+    return null;
   // Opis bibliograficzny („Poezje Adama Mickiewicza 2, Warszawa 1955."): tytuł dzieła przed autorem
   // albo rok wydania za miejscem, więc numer to tom, a miasto to miejsce wydania.
   if (
@@ -534,7 +641,10 @@ function patronStreetUnanchored(ctx: RedactCtx, h: PatronStreetHit): string | nu
     RE_PATRON_POSTAL_AFTER.test(tail);
   // Tytuł patrona i ukośnik wskazują adres dopiero z miejscowością za numerem: bez niej to też
   // ocena czy liczba godzin osoby („Ocena Tomasza Mazura 3/5", „Prof. Jana Nowaka 30").
-  if ((RE_PATRON_STREET_TITLE_HEAD.test(m) || RE_PATRON_STREET_SLASH.test(m)) && (cityOk || /^[ \t]+we?[ \t]+\p{Lu}/u.test(tail))) {
+  if (
+    (RE_PATRON_STREET_TITLE_HEAD.test(m) || RE_PATRON_STREET_SLASH.test(m)) &&
+    (cityOk || /^[ \t]+we?[ \t]+\p{Lu}/u.test(tail))
+  ) {
     return ctx.hit('ADRES');
   }
   const sepPerson = RE_PATRON_STREET_PERSON_SEP.exec(before);
@@ -575,27 +685,53 @@ function classifyPatronStreet(
 // Przy trzech wyrazach, z których pierwszy nie jest imieniem patrona („Anna Kowalska Jana Pawła II
 // 5"), ulicą może być para od drugiego wyrazu i dopasowanie nie może jej pochłonąć.
 function replacePatronStreets(ctx: RedactCtx, re: RegExp, mode: PatronStreetMode): void {
-  const street = (m: string, w1: string, wMid: string | undefined, w2: string, offset: number, t: string): string | null => {
+  const street = (
+    m: string,
+    w1: string,
+    wMid: string | undefined,
+    w2: string,
+    offset: number,
+    t: string,
+  ): string | null => {
     const r = classifyPatronStreet(ctx, m, w1, wMid, w2, offset, t, mode);
-    return r === ctx.M.ADRES && RE_PATRON_STREET_WORD_BEFORE.test(t.slice(Math.max(0, offset - 60), offset)) ? PATRON_STREET_MARK + r : r;
+    return r === ctx.M.ADRES &&
+      RE_PATRON_STREET_WORD_BEFORE.test(t.slice(Math.max(0, offset - 60), offset))
+      ? PATRON_STREET_MARK + r
+      : r;
   };
-  ctx.text = ctx.text.replace(re, (m, w1: string, wMid: string | undefined, w2: string, offset: number, t: string) => {
-    const r = street(m, w1, wMid, w2, offset, t);
-    if (r !== null || wMid === undefined) return r ?? m;
-    const idx = m.indexOf(wMid, m.indexOf(w1) + w1.length);
-    const r2 = street(m.slice(idx), wMid, undefined, w2, offset + idx, t);
-    return r2 === null ? m : m.slice(0, idx) + r2;
-  });
+  ctx.text = ctx.text.replace(
+    re,
+    (m, w1: string, wMid: string | undefined, w2: string, offset: number, t: string) => {
+      const r = street(m, w1, wMid, w2, offset, t);
+      if (r !== null || wMid === undefined) return r ?? m;
+      const idx = m.indexOf(wMid, m.indexOf(w1) + w1.length);
+      const r2 = street(m.slice(idx), wMid, undefined, w2, offset + idx, t);
+      return r2 === null ? m : m.slice(0, idx) + r2;
+    },
+  );
 }
 // Komórka z samą ulicą pod nagłówkiem kolumny albo po etykiecie (patrz RE_PATRON_STREET_CELL).
 function maskPatronStreetCells(ctx: RedactCtx): void {
-  ctx.text = ctx.text.replace(RE_PATRON_STREET_CELL, (m, w1: string, wMid: string | undefined, _w2: string, offset: number, t: string) => {
-    const a = w1.toLowerCase();
-    if (!(isFirstNameGenitive(a) || egoNameGenitive(a)) || (wMid !== undefined && !isFirstNameGenitive(wMid.toLowerCase()))) return m;
-    const before = t.slice(Math.max(0, offset - 60), offset);
-    if (!streetHeaderAbove(t, offset) && !RE_PATRON_STREET_LABEL.test(before) && !RE_PATRON_STREET_RESIDENCE.test(before) && !patronStreetKeyBefore(before)) return m;
-    return ctx.hit('ADRES');
-  });
+  ctx.text = ctx.text.replace(
+    RE_PATRON_STREET_CELL,
+    (m, w1: string, wMid: string | undefined, _w2: string, offset: number, t: string) => {
+      const a = w1.toLowerCase();
+      if (
+        !(isFirstNameGenitive(a) || egoNameGenitive(a)) ||
+        (wMid !== undefined && !isFirstNameGenitive(wMid.toLowerCase()))
+      )
+        return m;
+      const before = t.slice(Math.max(0, offset - 60), offset);
+      if (
+        !streetHeaderAbove(t, offset) &&
+        !RE_PATRON_STREET_LABEL.test(before) &&
+        !RE_PATRON_STREET_RESIDENCE.test(before) &&
+        !patronStreetKeyBefore(before)
+      )
+        return m;
+      return ctx.hit('ADRES');
+    },
+  );
 }
 function patronStreetWithNumber(ctx: RedactCtx): void {
   replacePatronStreets(ctx, RE_PATRON_STREET_NO, '');
@@ -613,21 +749,41 @@ function patronStreetWithNumber(ctx: RedactCtx): void {
   ctx.text = ctx.text.replace(RE_STREET_WORD_BEFORE_MARK, '').replaceAll(PATRON_STREET_MARK, '');
 }
 // Słowa zamówienia i dostawy: przy nich „zam.” to skrót „zamówienia”.
-const RE_ORDER_CONTEXT = /(?<!\p{L})(?:[Dd]ostaw\p{L}*|[Ff]aktur\p{L}*|[Tt]owar\p{L}*|[Zz]amówieni\p{L}*|szt\.|sztuk\p{L}*|kpl\.|netto|brutto)(?!\p{L})/u;
+const RE_ORDER_CONTEXT =
+  /(?<!\p{L})(?:[Dd]ostaw\p{L}*|[Ff]aktur\p{L}*|[Tt]owar\p{L}*|[Zz]amówieni\p{L}*|szt\.|sztuk\p{L}*|kpl\.|netto|brutto)(?!\p{L})/u;
 // Ulice z patronem i adres bez „ul." po etykiecie zamieszkania.
 export function passAddressAfterResidenceLabel(ctx: RedactCtx): void {
   if (!ctx.on('ADRES')) return;
   patronStreetWithNumber(ctx);
   ctx.text = ctx.text.replace(
     RE_ADDR_AFTER_LABEL,
-    (m, strong: string | undefined, weak: string | undefined, sep: string, city: string | undefined, csep: string | undefined, street: string, _sp: string, num: string, offset: number, t: string) => {
+    (
+      m,
+      strong: string | undefined,
+      weak: string | undefined,
+      sep: string,
+      city: string | undefined,
+      csep: string | undefined,
+      street: string,
+      _sp: string,
+      num: string,
+      offset: number,
+      t: string,
+    ) => {
       const w0 = street.split(/[ \t]/)[0].toLowerCase().replace(/\.$/, '');
-      if (ADDR_LABEL_VALUE_STOP.has(w0) || (LEGAL_ENTITY_WORDS.has(w0) && !ADDR_PLACE_ADJ_OK.has(w0))) return m;
+      if (
+        ADDR_LABEL_VALUE_STOP.has(w0) ||
+        (LEGAL_ENTITY_WORDS.has(w0) && !ADDR_PLACE_ADJ_OK.has(w0))
+      )
+        return m;
       if (/^(?:19|20)\d{2}$/.test(num)) return m;
       const flat = /[/-]|m\.|lok\.|[ \t]m[ \t]*\d/.test(num);
       if (weak) {
         const after = RE_ADDR_CITY_AFTER.exec(t.slice(offset + m.length, offset + m.length + 50));
-        const cityOk = (city && POLISH_CITIES.has(city.toLowerCase())) || after?.[1] || (after?.[2] && POLISH_CITIES.has(after[2].toLowerCase()));
+        const cityOk =
+          (city && POLISH_CITIES.has(city.toLowerCase())) ||
+          after?.[1] ||
+          (after?.[2] && POLISH_CITIES.has(after[2].toLowerCase()));
         // „zam.” tuż za imieniem i nazwiskiem osoby to zamieszkanie, nie zamówienie
         // („Pani Halina Grzyb, zam. Rajbrot 214”), także adres wiejski bez lokalu
         const before = t.slice(Math.max(0, offset - 60), offset);
@@ -635,9 +791,14 @@ export function passAddressAfterResidenceLabel(ctx: RedactCtx): void {
         // przywraca „zam.” znaczenie zamówienia.
         const lineStart = t.lastIndexOf('\n', offset) + 1;
         const lineEnd = t.indexOf('\n', offset);
-        const lineText = t.slice(Math.max(lineStart, offset - 120), Math.min(lineEnd < 0 ? t.length : lineEnd, offset + m.length + 60));
+        const lineText = t.slice(
+          Math.max(lineStart, offset - 120),
+          Math.min(lineEnd < 0 ? t.length : lineEnd, offset + m.length + 60),
+        );
         const personBefore =
-          weak === 'zam.' && !RE_ORDER_CONTEXT.test(lineText) && (personPairBeforeAddr(before) || labeledPersonBeforeAddr(before));
+          weak === 'zam.' &&
+          !RE_ORDER_CONTEXT.test(lineText) &&
+          (personPairBeforeAddr(before) || labeledPersonBeforeAddr(before));
         if (!flat && !cityOk && !personBefore) return m;
       } else if (!strong) return m;
       rememberPersonAddress(ctx, '', `${street} ${num}`);
@@ -648,7 +809,8 @@ export function passAddressAfterResidenceLabel(ctx: RedactCtx): void {
 
 // Wiersz bloku koperty z samym zwrotem albo z imieniem i nazwiskiem, opcjonalnie po „Pan/Pani".
 const RE_ENVELOPE_SALUTATION_LINE = /^(?:Pan|Pani|PAN|PANI|Sz\.[ \t]*P\.)$/;
-const RE_ENVELOPE_PERSON_LINE = /^(?:(?:Pan|Pani|PAN|PANI)[ \t]+)?\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?[ \t]+\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?$/u;
+const RE_ENVELOPE_PERSON_LINE =
+  /^(?:(?:Pan|Pani|PAN|PANI)[ \t]+)?\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?[ \t]+\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?$/u;
 
 // Data za numerem domu: maska obejmuje sam adres, a data zostaje; bez numeru przed datą całość jawna.
 function maskHouseBeforeDate(ctx: RedactCtx, m: string): string {
@@ -658,15 +820,30 @@ function maskHouseBeforeDate(ctx: RedactCtx, m: string): string {
 }
 // Prefiks ulicy, który w tym otoczeniu nie zaczyna adresu: rok obiektu, cytowanie, notacja
 // techniczna, tytuł wystawy.
-function streetPrefixMisleads(prefix: string, m: string, offset: number, str: string, strongLabel: boolean): boolean {
+function streetPrefixMisleads(
+  prefix: string,
+  m: string,
+  offset: number,
+  str: string,
+  strongLabel: boolean,
+): boolean {
   // Rondo, most, skwer czy bulwar z gołą liczbą 1900–2099 („Most Grunwaldzki 1910", także z „r."
   // w środku) to rok obiektu, nie numer domu.
-  if (/^(?:rond|most|skwer|bulwar)/i.test(prefix) && /[^0-9](?:19|20)\d{2}(?:[ \t]+(?:r\.|roku)[ \t]+\d+)?$/.test(m)) return true;
+  if (
+    /^(?:rond|most|skwer|bulwar)/i.test(prefix) &&
+    /[^0-9](?:19|20)\d{2}(?:[ \t]+(?:r\.|roku)[ \t]+\d+)?$/.test(m)
+  )
+    return true;
   // „Smith et al. Nature 2019" to cytowanie, nie aleja
-  if (/^al\./i.test(prefix) && /(?<!\p{L})et[ \t]+$/iu.test(str.slice(Math.max(0, offset - 4), offset))) return true;
+  if (
+    /^al\./i.test(prefix) &&
+    /(?<!\p{L})et[ \t]+$/iu.test(str.slice(Math.max(0, offset - 4), offset))
+  )
+    return true;
   // OCR „UI."/„U1." sklejone z nazwą tylko po etykiecie adresu („zam. UI.LIP0WA 14"): bez niej to
   // notacja techniczna („Zmiana w UI.Panel 2.0").
-  if (/^[Uu][I1]\.$/.test(prefix) && !/\s/.test(str[offset + prefix.length] ?? '') && !strongLabel) return true;
+  if (/^[Uu][I1]\.$/.test(prefix) && !/\s/.test(str[offset + prefix.length] ?? '') && !strongLabel)
+    return true;
   return RE_ALEJE_PLURAL.test(prefix) && RE_YEAR_TAIL.test(m);
 }
 // Liczba za nazwą ulicy jako numer domu albo liczebnik, ilość czy data w zdaniu.
@@ -684,7 +861,12 @@ function maskStreetNumberOrCount(
   const residenceBefore = RE_RESIDENCE_BEFORE.test(before.slice(-30));
   const personPair = personPairBeforeAddr(before);
   // Słaby prefiks (łącznik w nazwie, „Aleje") bez etykiety, lokalu i osoby przed adresem.
-  const weakBare = !labeled && !hasUnit && (RE_ALEJE_WEAK.test(prefix) || RE_ADDR_CONNECTOR_USED.test(m)) && !residenceBefore && !personPair;
+  const weakBare =
+    !labeled &&
+    !hasUnit &&
+    (RE_ALEJE_WEAK.test(prefix) || RE_ADDR_CONNECTOR_USED.test(m)) &&
+    !residenceBefore &&
+    !personPair;
   // Za słabym prefiksem dalszy ciąg liczby („Przebudowa ul. Polnej i Leśnej 250 000,00 zł") to kwota
   // albo termin, nie numer domu.
   if (weakBare && RE_NUMERIC_TAIL_AFTER.test(rest)) return m;
@@ -694,7 +876,8 @@ function maskStreetNumberOrCount(
   // osób rannych"), ale nie z lokalem („zam. ul. Długa 5 m. 3 lat 45"). Osoba tuż przed adresem
   // przesądza o numerze domu jak etykieta („Jan Kowalski, ul. Leśna 3 osoby"); samo „mieszka przy"
   // nie przy mierze czasu („Mieszkał w Alejach Ujazdowskich 3 miesiące").
-  const personNear = labeled || personPair || (residenceBefore && !RE_TIME_QUANTITY_AFTER.test(rest));
+  const personNear =
+    labeled || personPair || (residenceBefore && !RE_TIME_QUANTITY_AFTER.test(rest));
   if (/[ \t]\d{1,4}(?:[-–]\d{1,4})?$/.test(m) && !hasUnit && quantity) {
     if (!personNear) return maskHouseBeforeDate(ctx, m);
     // Po etykiecie pierwsza liczba zostaje numerem domu, ale druga, tuż przed rzeczownikiem
@@ -728,7 +911,13 @@ function maskStreetNumberOrCount(
     return maskHouseBeforeDate(ctx, m);
   return ctx.hit('ADRES');
 }
-function maskStreetMatch(ctx: RedactCtx, m: string, prefix: string, offset: number, str: string): string {
+function maskStreetMatch(
+  ctx: RedactCtx,
+  m: string,
+  prefix: string,
+  offset: number,
+  str: string,
+): string {
   // Kropka końca zdania po numerze domu kończy adres („przy ul. Polnej 3. Od 2 lat choruje"):
   // człon nazwy może zaczynać się cyfrą, więc dopasowanie sięgnęłoby po liczbę z następnego zdania.
   const sb = RE_HOUSE_NO_SENTENCE_END.exec(m);
@@ -779,11 +968,14 @@ const RE_STREET_ADDR = new RegExp(
   'g',
 );
 function maskStreetAddresses(ctx: RedactCtx): void {
-  ctx.text = ctx.text.replace(RE_STREET_ADDR, (m: string, prefix: string, offset: number, str: string): string => {
-    const r = maskStreetMatch(ctx, m, prefix, offset, str);
-    if (r === ctx.M.ADRES) rememberPersonAddress(ctx, prefix, m.slice(prefix.length));
-    return r;
-  });
+  ctx.text = ctx.text.replace(
+    RE_STREET_ADDR,
+    (m: string, prefix: string, offset: number, str: string): string => {
+      const r = maskStreetMatch(ctx, m, prefix, offset, str);
+      if (r === ctx.M.ADRES) rememberPersonAddress(ctx, prefix, m.slice(prefix.length));
+      return r;
+    },
+  );
 }
 
 // ——— Rozlanie adresu osoby na dalsze wzmianki w piśmie ———
@@ -797,7 +989,8 @@ interface PersonAddress {
   num: string;
 }
 const personAddresses = new WeakMap<RedactCtx, PersonAddress[]>();
-const RE_ADDR_NAME_NUM = /^[ \t]*(\p{Lu}[\p{L}.-]*(?:[ \t]+\p{Lu}[\p{L}.-]*){0,3})[ \t]+(\d{1,4}[a-zA-Z]?(?:\/\d{1,4}[a-zA-Z]?)?)(?![\d])/u;
+const RE_ADDR_NAME_NUM =
+  /^[ \t]*(\p{Lu}[\p{L}.-]*(?:[ \t]+\p{Lu}[\p{L}.-]*){0,3})[ \t]+(\d{1,4}[a-zA-Z]?(?:\/\d{1,4}[a-zA-Z]?)?)(?![\d])/u;
 function rememberPersonAddress(ctx: RedactCtx, prefix: string, rest: string): void {
   const m = RE_ADDR_NAME_NUM.exec(rest);
   if (!m || m[1].length < 4) return;
@@ -805,7 +998,11 @@ function rememberPersonAddress(ctx: RedactCtx, prefix: string, rest: string): vo
   if (!list) personAddresses.set(ctx, (list = []));
   // ten sam adres powtórzony w piśmie liczy się raz; limit trzyma czas liniowy przy długich zestawieniach
   const a = { prefix: prefix.trim(), name: m[1], num: m[2] };
-  if (list.length >= 24 || list.some((b) => b.prefix === a.prefix && b.name === a.name && b.num === a.num)) return;
+  if (
+    list.length >= 24 ||
+    list.some((b) => b.prefix === a.prefix && b.name === a.name && b.num === a.num)
+  )
+    return;
   list.push(a);
 }
 const escRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -820,7 +1017,10 @@ export function passAddressPropagate(ctx: RedactCtx): void {
     const p = prefix ? `(?:${escRe(prefix)}[ \\t]*)?` : '';
     const reps: RegExp[] = [
       // dokładne powtórzenie z numerem, z prefiksem albo bez („Przybysławice 41”, „Zamkowej 41”)
-      new RegExp(String.raw`(?<![\p{L}\p{N}.])${p}${n}[ \t]+${escRe(num)}(?![\p{L}\p{N}/])${ADDR_REPEAT_END}`, 'gu'),
+      new RegExp(
+        String.raw`(?<![\p{L}\p{N}.])${p}${n}[ \t]+${escRe(num)}(?![\p{L}\p{N}/])${ADDR_REPEAT_END}`,
+        'gu',
+      ),
     ];
     for (const re of reps) {
       ctx.text = ctx.text.replace(re, () => ctx.hit('ADRES'));
@@ -829,9 +1029,14 @@ export function passAddressPropagate(ctx: RedactCtx): void {
     // Smogorzów 29)”): sąsiad z tej samej wsi. Bez osoby tuż przed to zwykle adres instytucji we wsi
     // („Szkoła, Rajbrot 50”, „(Urząd Gminy, Lipnica 1)”), który zostaje jawny.
     if (!prefix) {
-      const re = new RegExp(String.raw`(?<![\p{L}\p{N}])${n}[ \t]+\d{1,4}[a-zA-Z]?(?:\/\d{1,4})?(?![\p{L}\p{N}/])${ADDR_REPEAT_END}`, 'gu');
+      const re = new RegExp(
+        String.raw`(?<![\p{L}\p{N}])${n}[ \t]+\d{1,4}[a-zA-Z]?(?:\/\d{1,4})?(?![\p{L}\p{N}/])${ADDR_REPEAT_END}`,
+        'gu',
+      );
       ctx.text = ctx.text.replace(re, (m: string, offset: number, t: string) =>
-        RE_NEIGHBOUR_PERSON_BEFORE.test(t.slice(Math.max(0, offset - 60), offset)) ? ctx.hit('ADRES') : m,
+        RE_NEIGHBOUR_PERSON_BEFORE.test(t.slice(Math.max(0, offset - 60), offset))
+          ? ctx.hit('ADRES')
+          : m,
       );
     }
     if (prefix) {
@@ -839,17 +1044,31 @@ export function passAddressPropagate(ctx: RedactCtx): void {
       // „przy/na” w tej samej formie („z mieszkania przy Zamkowej”, „interwencji na Kawiary”). Obiekt
       // albo roboty publiczne na tej ulicy („Remont ul. Kościuszki”, „Pomnik przy Kościuszki”) to nie
       // adres osoby.
-      const publicBefore = (offset: number, t: string): boolean => RE_STREET_PUBLIC_BEFORE.test(t.slice(Math.max(0, offset - 50), offset));
-      const re1 = new RegExp(String.raw`(?<![\p{L}\p{N}])${escRe(prefix)}[ \t]*${n}(?![\p{L}\p{N}-])(?![ \t]*\d)(?![ \t]+\p{Lu})`, 'gu');
-      ctx.text = ctx.text.replace(re1, (m: string, offset: number, t: string) => (publicBefore(offset, t) ? m : ctx.hit('ADRES')));
-      const re2 = new RegExp(String.raw`(?<![\p{L}])((?:przy|na)[ \t]+)${n}(?![\p{L}\p{N}-])(?![ \t]*\d)(?![ \t]+\p{Lu})`, 'gu');
-      ctx.text = ctx.text.replace(re2, (m: string, pre: string, offset: number, t: string) => (publicBefore(offset, t) ? m : `${pre}${ctx.hit('ADRES')}`));
+      const publicBefore = (offset: number, t: string): boolean =>
+        RE_STREET_PUBLIC_BEFORE.test(t.slice(Math.max(0, offset - 50), offset));
+      const re1 = new RegExp(
+        String.raw`(?<![\p{L}\p{N}])${escRe(prefix)}[ \t]*${n}(?![\p{L}\p{N}-])(?![ \t]*\d)(?![ \t]+\p{Lu})`,
+        'gu',
+      );
+      ctx.text = ctx.text.replace(re1, (m: string, offset: number, t: string) =>
+        publicBefore(offset, t) ? m : ctx.hit('ADRES'),
+      );
+      const re2 = new RegExp(
+        String.raw`(?<![\p{L}])((?:przy|na)[ \t]+)${n}(?![\p{L}\p{N}-])(?![ \t]*\d)(?![ \t]+\p{Lu})`,
+        'gu',
+      );
+      ctx.text = ctx.text.replace(re2, (m: string, pre: string, offset: number, t: string) =>
+        publicBefore(offset, t) ? m : `${pre}${ctx.hit('ADRES')}`,
+      );
     }
   }
 }
 // Osoba tuż przed dopowiedzeniem z adresem sąsiada: maska osoby, nawias, przecinek albo myślnik
 // i ewentualnie rola małą literą („[..] (sąsiadka, ”).
-const RE_NEIGHBOUR_PERSON_BEFORE = new RegExp(String.raw`(?:${PERSON_MASK_SRC})[ \t]*(?:[,(–—]|-)[ \t]*(?:\p{Ll}+[ \t]*,[ \t]*)?$`, 'u');
+const RE_NEIGHBOUR_PERSON_BEFORE = new RegExp(
+  String.raw`(?:${PERSON_MASK_SRC})[ \t]*(?:[,(–—]|-)[ \t]*(?:\p{Ll}+[ \t]*,[ \t]*)?$`,
+  'u',
+);
 // Obiekt publiczny albo roboty na ulicy do dwóch wyrazów przed jej nazwą („Remont ul.”, „Pomnik przy”,
 // „Rondo na”, „Przebudowa skrzyżowania przy”).
 const RE_STREET_PUBLIC_BEFORE =
@@ -867,7 +1086,8 @@ function maskSecondStreetInEnumeration(ctx: RedactCtx): void {
     RE_SECOND_STREET,
     (m: string, lead: string, offset: number, str: string) => {
       const rest = str.slice(offset + m.length, offset + m.length + 24);
-      if (RE_NUMERIC_TAIL_AFTER.test(rest) || RE_TIME_AFTER.test(rest) || monthAhead(rest)) return m;
+      if (RE_NUMERIC_TAIL_AFTER.test(rest) || RE_TIME_AFTER.test(rest) || monthAhead(rest))
+        return m;
       if (quantityAfter(m, rest)) return m;
       const accInstr = RE_SECOND_STREET_ACC_PREP.test(str.slice(Math.max(0, offset - 12), offset));
       if (!secondStreetShape(m.slice(lead.length), accInstr)) return m;
@@ -894,12 +1114,16 @@ function maskStreetBeforePostalCode(ctx: RedactCtx): void {
       // ani wieś (jak ADDR_LABEL_VALUE_STOP po etykiecie). Chyba że to wieś w bloku koperty: osoba
       // albo „Pan/Pani" w wierszu wyżej („Pan⏎Jan Kowalski⏎Pokój 12⏎46-034 Pokój") albo ta sama nazwa za kodem.
       if (!/[ \t]/.test(street) && ADDR_LABEL_VALUE_STOP.has(street.toLowerCase())) {
-        const prevLine = /(?:^|\n)([^\n]*)\r?\n[ \t]*$/.exec(str.slice(Math.max(0, offset - 80), offset))?.[1]?.trim() ?? '';
+        const prevLine =
+          /(?:^|\n)([^\n]*)\r?\n[ \t]*$/
+            .exec(str.slice(Math.max(0, offset - 80), offset))?.[1]
+            ?.trim() ?? '';
         const envelope =
           RE_ENVELOPE_SALUTATION_LINE.test(prevLine) ||
           (RE_ENVELOPE_PERSON_LINE.test(prevLine) && personPairBeforeAddr(prevLine));
         const after = str.slice(offset + m.length, offset + m.length + 40);
-        const sameName = after.startsWith(' ' + street) && !/^\p{L}/u.test(after.slice(street.length + 1));
+        const sameName =
+          after.startsWith(' ' + street) && !/^\p{L}/u.test(after.slice(street.length + 1));
         if (!envelope && !sameName) return m;
       }
       rememberPersonAddress(ctx, '', m.slice(0, m.length - sep.length - kod.length));
@@ -925,7 +1149,10 @@ export function passProtectInstitutionStreets(ctx: RedactCtx): void {
 /** Przywraca ulice siedzib po przebiegach adresu (przed kodem bez myślnika i miejscowością). */
 export function passRestoreInstitutionStreets(ctx: RedactCtx): void {
   if (!ctx.institutionStreets.length) return;
-  ctx.text = ctx.text.replace(RE_INSTITUTION_STREET_SENTINEL, (mm, letters: string) => ctx.institutionStreets[lettersToIndex(letters)] ?? mm);
+  ctx.text = ctx.text.replace(
+    RE_INSTITUTION_STREET_SENTINEL,
+    (mm, letters: string) => ctx.institutionStreets[lettersToIndex(letters)] ?? mm,
+  );
 }
 
 // ——— Adres zagraniczny osoby ———
@@ -951,8 +1178,10 @@ const RE_UK_STREET = new RegExp(
 const RE_FOREIGN_ADDR_ANCHOR =
   /(?<!\p{L})(?:[Zz]amieszka\p{L}*|[Zz]am\.|[Zz]ameldowan\p{L}*|[Mm]ieszka(?:ł[aoy]?|li|ją|m|sz|jąc[aey]?)?|[Pp]rzebywa\p{L}*|[Ww]ohnhaft|PESEL)(?!\p{L})/u;
 // Słaba kotwica: sam adres, ważny tylko przy osobie w tym samym zdaniu.
-const RE_FOREIGN_ADDR_WEAK = /(?<!\p{L})(?:[Pp]od[ \t]+adresem|[Aa]dres\p{L}*|[Aa]ddress)(?!\p{L})/u;
-const RE_FOREIGN_HONORIFIC = /(?<!\p{L})(?:Pan[ia]?|Pana|Panu|Panią|Mr|Mrs|Ms|Herr|Frau)\.?[ \t]+\p{Lu}/u;
+const RE_FOREIGN_ADDR_WEAK =
+  /(?<!\p{L})(?:[Pp]od[ \t]+adresem|[Aa]dres\p{L}*|[Aa]ddress)(?!\p{L})/u;
+const RE_FOREIGN_HONORIFIC =
+  /(?<!\p{L})(?:Pan[ia]?|Pana|Panu|Panią|Mr|Mrs|Ms|Herr|Frau)\.?[ \t]+\p{Lu}/u;
 // Firma, urząd, placówka albo wydarzenie: adres podmiotu, nie osoby.
 const RE_FOREIGN_FIRM = new RegExp(
   String.raw`(?<!\p{L})(?:GmbH|AG|KG|OHG|e\.[ \t]?V\.|Ltd|Inc|LLC|plc|S\.A\.|[Ss]p\.[ \t]*z[ \t]*o\.[ \t]*o\.|[Ss]półk\p{L}*|warehouse|Seniorenresidenz|Hotel\p{L}*|` +
@@ -964,7 +1193,13 @@ const RE_FOREIGN_FIRM = new RegExp(
 // Koniec zdania w oknie: kropka po wyrazie z co najmniej czterech liter, po cyfrze albo po masce (bez „zam.”, „ul.”).
 const RE_SENTENCE_END = /(?:\p{L}{4}|\d|\])[.!?][ \t]+(?=\p{Lu})/gu;
 export function passForeignAddress(ctx: RedactCtx): void {
-  if (!ctx.on('ADRES') || !/stra(?:ß|ss)e|str\.|weg|platz|allee|gasse|ring|damm|ufer|Road|Street|Avenue|Lane|Close|Drive|Way|Court|Gardens|Place|Terrace|Crescent/u.test(ctx.text)) return;
+  if (
+    !ctx.on('ADRES') ||
+    !/stra(?:ß|ss)e|str\.|weg|platz|allee|gasse|ring|damm|ufer|Road|Street|Avenue|Lane|Close|Drive|Way|Court|Gardens|Place|Terrace|Crescent/u.test(
+      ctx.text,
+    )
+  )
+    return;
   const onMatch = (m: string, offset: number, t: string): string => {
     // okno ograniczone (bez skanu do początku długiego wiersza): bieżący i poprzedni wiersz
     const win = t.slice(Math.max(0, offset - 240), offset);
@@ -978,7 +1213,9 @@ export function passForeignAddress(ctx: RedactCtx): void {
     for (const e of line.matchAll(RE_SENTENCE_END)) cut = (e.index ?? 0) + e[0].length;
     const before = line.slice(cut);
     const anchored =
-      RE_FOREIGN_ADDR_ANCHOR.test(before) || personPairBeforeAddr(before) || (RE_FOREIGN_ADDR_WEAK.test(before) && RE_FOREIGN_HONORIFIC.test(before));
+      RE_FOREIGN_ADDR_ANCHOR.test(before) ||
+      personPairBeforeAddr(before) ||
+      (RE_FOREIGN_ADDR_WEAK.test(before) && RE_FOREIGN_HONORIFIC.test(before));
     if (!anchored) return m;
     rememberPersonAddress(ctx, '', m);
     return ctx.hit('ADRES');
@@ -993,13 +1230,16 @@ export function passForeignAddress(ctx: RedactCtx): void {
 export function passProtectInstitutionVillages(ctx: RedactCtx): void {
   if (!ctx.on('ADRES')) return;
   const src = ctx.text;
-  ctx.text = src.replace(RE_VILLAGE_BEFORE_POSTAL, (m: string, village: string, postal: string, offset: number) => {
-    if (!institutionPostalAt(src, offset + m.length - postal.length, ctx.personProbe)) return m;
-    const num = /^[ \t]+\d{1,4}[a-zA-Z]?/u.exec(m.slice(village.length));
-    if (!num) return m;
-    const end = village.length + num[0].length;
-    return `${protectSpan(ctx, m.slice(0, end))}${m.slice(end)}`;
-  });
+  ctx.text = src.replace(
+    RE_VILLAGE_BEFORE_POSTAL,
+    (m: string, village: string, postal: string, offset: number) => {
+      if (!institutionPostalAt(src, offset + m.length - postal.length, ctx.personProbe)) return m;
+      const num = /^[ \t]+\d{1,4}[a-zA-Z]?/u.exec(m.slice(village.length));
+      if (!num) return m;
+      const end = village.length + num[0].length;
+      return `${protectSpan(ctx, m.slice(0, end))}${m.slice(end)}`;
+    },
+  );
 }
 
 export function passAddress(ctx: RedactCtx): void {
@@ -1011,7 +1251,10 @@ export function passAddress(ctx: RedactCtx): void {
 
 // Kod pocztowy bez myślnika („65048") tylko przy mocnej kotwicy: tuż za maską adresu i bezpośrednio
 // przed miejscowością (wyraz z wielkiej litery).
-const RE_POSTAL_NO_HYPHEN = new RegExp(`(${ADR_MASK_SRC}\\s*(?:,\\s*)?)(?<!\\d)\\d{5}(?!\\d)(?=[ \\t]+${CAP_CITY})`, 'g');
+const RE_POSTAL_NO_HYPHEN = new RegExp(
+  `(${ADR_MASK_SRC}\\s*(?:,\\s*)?)(?<!\\d)\\d{5}(?!\\d)(?=[ \\t]+${CAP_CITY})`,
+  'g',
+);
 export function passPostalNoHyphen(ctx: RedactCtx): void {
   if (!ctx.on('KOD-POCZTOWY')) return;
   ctx.text = ctx.text.replace(RE_POSTAL_NO_HYPHEN, maskKeepPrefix(ctx, 'KOD-POCZTOWY'));

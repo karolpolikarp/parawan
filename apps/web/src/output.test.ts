@@ -15,7 +15,9 @@ const BOM = String.fromCharCode(0xfeff);
 const boms = (s: string): number => s.split(BOM).length - 1;
 
 test('finalText: bez zakresów sam wynik maskowania', () => {
-  expect(finalText({ redacted: 'PESEL [PESEL]', original: 'PESEL 44051401359', spans: null })).toBe('PESEL [PESEL]');
+  expect(finalText({ redacted: 'PESEL [PESEL]', original: 'PESEL 44051401359', spans: null })).toBe(
+    'PESEL [PESEL]',
+  );
   expect(finalText({ redacted: '', original: '', spans: null })).toBe('');
 });
 
@@ -85,7 +87,9 @@ test('finalText: dołączona adnotacja po pustym wierszu, pusta bez zmian', () =
   expect(finalText({ ...s, annex: 'Informacja o wyłączeniu jawności' })).toBe(
     'Pan [IMIĘ I NAZWISKO].\n\nInformacja o wyłączeniu jawności',
   );
-  expect(finalText({ ...s, redacted: 'Pan [IMIĘ I NAZWISKO].\n\n', annex: 'A' })).toBe('Pan [IMIĘ I NAZWISKO].\n\nA');
+  expect(finalText({ ...s, redacted: 'Pan [IMIĘ I NAZWISKO].\n\n', annex: 'A' })).toBe(
+    'Pan [IMIĘ I NAZWISKO].\n\nA',
+  );
   expect(finalText({ ...s, annex: '  \n' })).toBe('Pan [IMIĘ I NAZWISKO].');
   expect(finalText(s)).toBe('Pan [IMIĘ I NAZWISKO].');
 });

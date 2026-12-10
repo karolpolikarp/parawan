@@ -3,7 +3,25 @@ import { expect, test } from 'vitest';
 import type { Edit } from './regex-literals';
 import { sentenceStartsOf, updateSentenceStarts } from './sentence-starts';
 
-const PIECES = ['Ala', 'ma', 'kota', 'Ś', 'ż', '[M]', '.', '!', '?', ' ', '  ', '\t', '\n', '\r\n', ', ', 'x', 'Z'];
+const PIECES = [
+  'Ala',
+  'ma',
+  'kota',
+  'Ś',
+  'ż',
+  '[M]',
+  '.',
+  '!',
+  '?',
+  ' ',
+  '  ',
+  '\t',
+  '\n',
+  '\r\n',
+  ', ',
+  'x',
+  'Z',
+];
 
 function rng(seed: number): () => number {
   let s = seed >>> 0;

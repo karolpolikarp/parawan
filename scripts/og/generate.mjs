@@ -37,7 +37,11 @@ function parawanMark(primary = '#0B3D2E', light = '#859E97') {
     `<polygon points="160,74 225,112 225,270 160,232" fill="${primary}"/>` +
     `<polygon points="225,112 290,74 290,232 225,270" fill="${light}"/>` +
     `<path d="M30 74 L95 112 L160 74 L225 112 L290 74" fill="none" stroke="${primary}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>` +
-    pole(30, 56) + pole(95, 94) + pole(160, 56) + pole(225, 94) + pole(290, 56) +
+    pole(30, 56) +
+    pole(95, 94) +
+    pole(160, 56) +
+    pole(225, 94) +
+    pole(290, 56) +
     '</svg>'
   );
 }
@@ -59,18 +63,26 @@ const haslo = indexHtml.match(/<h1>([^<]+)<\/h1>/)?.[1];
 if (!haslo) throw new Error('Brak <h1> w apps/landing/index.html');
 
 // Przód pocztówki i znaczek „0 zł” z tych samych funkcji co strona (Node 24 czyta .ts bez kompilacji).
-const { pocztowka, znaczek } = await import(pathToFileURL(path.join(root, 'apps', 'landing', 'src', 'ilustracje.ts')).href);
+const { pocztowka, znaczek } = await import(
+  pathToFileURL(path.join(root, 'apps', 'landing', 'src', 'ilustracje.ts')).href
+);
 // kadr przodu: wielki parawan, słońce i dwie sosny na wydmie; prawy skraj (sam bór) odpada
-const przod = pocztowka()
-  .replace(/^<svg viewBox="0 0 1200 800"[^>]*>/, '<svg viewBox="40 0 1160 800" width="100%" height="100%" preserveAspectRatio="xMinYMid slice" aria-hidden="true">');
+const przod = pocztowka().replace(
+  /^<svg viewBox="0 0 1200 800"[^>]*>/,
+  '<svg viewBox="40 0 1160 800" width="100%" height="100%" preserveAspectRatio="xMinYMid slice" aria-hidden="true">',
+);
 
 // Znaki kategorii, te same co na znacznikach strony (--kg w apps/landing/src/style.css).
 const ZNAK = {
-  ident: '<path fill="none" stroke="currentColor" stroke-width="1.6" d="M4.4 1 3.4 11M8.6 1l-1 10M1 4.2h10.4M.6 7.8H11"/>',
-  person: '<circle cx="6" cy="3.4" r="2.6" fill="currentColor"/><path fill="currentColor" d="M.9 11.8c0-3.2 2.2-4.9 5.1-4.9s5.1 1.7 5.1 4.9z"/>',
-  contact: '<path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M1.6 1.6h8.8c.5 0 .8.3.8.8v5.4c0 .5-.3.8-.8.8H5.4L2.6 11V8.6h-1c-.5 0-.8-.3-.8-.8V2.4c0-.5.3-.8.8-.8z"/>',
+  ident:
+    '<path fill="none" stroke="currentColor" stroke-width="1.6" d="M4.4 1 3.4 11M8.6 1l-1 10M1 4.2h10.4M.6 7.8H11"/>',
+  person:
+    '<circle cx="6" cy="3.4" r="2.6" fill="currentColor"/><path fill="currentColor" d="M.9 11.8c0-3.2 2.2-4.9 5.1-4.9s5.1 1.7 5.1 4.9z"/>',
+  contact:
+    '<path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M1.6 1.6h8.8c.5 0 .8.3.8.8v5.4c0 .5-.3.8-.8.8H5.4L2.6 11V8.6h-1c-.5 0-.8-.3-.8-.8V2.4c0-.5.3-.8.8-.8z"/>',
   fin: '<rect x=".9" y="2.6" width="10.2" height="6.8" rx=".6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="6" r="1.7" fill="currentColor"/>',
-  place: '<path fill="currentColor" fill-rule="evenodd" d="M6 .6l5.6 5H10v6H2v-6H.4zM4.9 7.6v4h2.2v-4z"/>',
+  place:
+    '<path fill="currentColor" fill-rule="evenodd" d="M6 .6l5.6 5H10v6H2v-6H.4zM4.9 7.6v4h2.2v-4z"/>',
 };
 // Paleta „u” z DESIGN.md: tekst, tło, pasek, obwódka.
 const KAT = {
@@ -148,14 +160,23 @@ async function launch() {
 await mkdir(outDir, { recursive: true });
 const browser = await launch();
 try {
-  const og = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  const og = await browser.newPage({
+    viewport: { width: 1200, height: 630 },
+    deviceScaleFactor: 1,
+  });
   await og.setContent(ogHtml, { waitUntil: 'networkidle' });
   await og.evaluate(() => document.fonts.ready);
   await writeFile(path.join(outDir, 'og.png'), await og.screenshot({ type: 'png' }));
 
-  const icon = await browser.newPage({ viewport: { width: 180, height: 180 }, deviceScaleFactor: 1 });
+  const icon = await browser.newPage({
+    viewport: { width: 180, height: 180 },
+    deviceScaleFactor: 1,
+  });
   await icon.setContent(iconHtml, { waitUntil: 'networkidle' });
-  await writeFile(path.join(outDir, 'apple-touch-icon.png'), await icon.screenshot({ type: 'png' }));
+  await writeFile(
+    path.join(outDir, 'apple-touch-icon.png'),
+    await icon.screenshot({ type: 'png' }),
+  );
 } finally {
   await browser.close();
 }

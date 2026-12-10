@@ -32,7 +32,10 @@ after(async () => {
 });
 
 async function download(page, name) {
-  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name }).click()]);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name }).click(),
+  ]);
   return readFileSync(await file.path());
 }
 
@@ -58,9 +61,15 @@ function sofficeText(docx, name) {
   return readFileSync(path.join(dir, `${name}.txt`), 'utf8');
 }
 
-const lines = (s) => s.replace(BOM_RE, '').replace(/(\r?\n)+$/, '').split(/\r?\n/);
+const lines = (s) =>
+  s
+    .replace(BOM_RE, '')
+    .replace(/(\r?\n)+$/, '')
+    .split(/\r?\n/);
 
-test('LibreOffice: tekst pobranego .docx z ?demo równa się pobranemu .txt', { skip: SKIP }, async (t) => {
+test('LibreOffice: tekst pobranego .docx z ?demo równa się pobranemu .txt', {
+  skip: SKIP,
+}, async (t) => {
   await withApp(browser, t, '?demo', async (app) => {
     await app.demoReady();
     const docx = await download(app.page, 'Pobierz .docx');
@@ -79,7 +88,9 @@ const WYKAZ =
   '2.\tŻaneta Łęcka-Ćwik\t„za” & <przeciw>\n\n' +
   'Zażółć gęślą jaźń.';
 
-test('LibreOffice: tabulatory, polskie litery i znaki XML przechodzą bez zmian', { skip: SKIP }, async (t) => {
+test('LibreOffice: tabulatory, polskie litery i znaki XML przechodzą bez zmian', {
+  skip: SKIP,
+}, async (t) => {
   await withApp(browser, t, '', async (app) => {
     await app.page.locator('#input').fill(WYKAZ);
     await app.waitForOutput('[TELEFON]');

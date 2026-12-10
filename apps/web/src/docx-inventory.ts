@@ -215,7 +215,18 @@ const CTX_OF: Record<string, HiddenCtx['kind'] | undefined> = {
  * ukryty, bo fałszywe ostrzeżenie kosztuje mniej niż przeoczone.
  */
 function countHidden(xml: string, prefixes: readonly string[], styles: HiddenStyles): number {
-  const names = ['p', 'r', 'pPr', 'rPr', 'pPrChange', 'rPrChange', 'pStyle', 'rStyle', 'vanish', 't'];
+  const names = [
+    'p',
+    'r',
+    'pPr',
+    'rPr',
+    'pPrChange',
+    'rPrChange',
+    'pStyle',
+    'rStyle',
+    'vanish',
+    't',
+  ];
   const tag = new RegExp(
     `<(/?)(${names.map((l) => wmlName(prefixes, l)).join('|')})(?=[\\s/>])([^<>]*)>`,
     'g',
@@ -435,7 +446,9 @@ export function docxInventoryNote(inv: DocxInventory | null): string {
   const out: string[] = [];
   if (list.length) {
     const alt = inv.altChunks > 0 ? ALT_CHUNK_HINT : '';
-    out.push(`Wczytano treść główną dokumentu. Parawan nie czyta: ${list.join(', ')}. ${review}${alt}`);
+    out.push(
+      `Wczytano treść główną dokumentu. Parawan nie czyta: ${list.join(', ')}. ${review}${alt}`,
+    );
   }
   if (inv.hidden > 0) {
     // Nie „został sprawdzony”: to brzmiało jak uspokojenie, a ukryte zdanie stoi w wyniku jak

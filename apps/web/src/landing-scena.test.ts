@@ -6,7 +6,13 @@ import { ICONS, wstawIkony } from '../../landing/src/icons';
 import { wstawIlustracje } from '../../landing/src/ilustracje';
 import { maski, sklad, tresciSceny, wstawScene } from '../../landing/src/scena';
 import { liczbyBenchmarku, opisyRzedow, wstawSkutecznosc } from '../../landing/src/skutecznosc';
-import { ADRES_POCZTOWKI, EXAMPLE_TEXT, MASK_TOKEN_RE, PISMO_TEXT, ZOSTAW } from '../../landing/src/tokens';
+import {
+  ADRES_POCZTOWKI,
+  EXAMPLE_TEXT,
+  MASK_TOKEN_RE,
+  PISMO_TEXT,
+  ZOSTAW,
+} from '../../landing/src/tokens';
 import { licznikKategorii } from '../../landing/src/wynik';
 
 // Treść strony liczona przy buildzie (wtyczka parawanTresc w apps/landing/vite.config.ts): scena
@@ -43,7 +49,8 @@ test('scena: każda dana zasłonięta w całości, fragmenty „na słońcu” n
     expect(redacted, z.t).toContain(z.t);
     // długi numer z pisma sceny nie wraca w przykładzie okna w innej roli (było: ten sam numer
     // jako numer faktury w scenie i numer zamówienia w „Co się stało z przykładem”)
-    for (const n of z.t.match(/\d{5,}/g) ?? []) expect(EXAMPLE_TEXT, `${z.n} ${n}`).not.toContain(n);
+    for (const n of z.t.match(/\d{5,}/g) ?? [])
+      expect(EXAMPLE_TEXT, `${z.n} ${n}`).not.toContain(n);
   }
   // w składzie liczba masek i fragmentów „na słońcu” zgadza się z wynikiem silnika
   const sk = sklad(PISMO_TEXT, redactPII, ZOSTAW);
@@ -71,19 +78,23 @@ test('pocztówka: adres zasłonięty w całości, podpis nie powtarza danych', (
   }
   const podpis = html.match(/<p class="ad-podpis">([\s\S]*?)<\/p>/)?.[1] ?? '';
   expect(podpis).not.toBe('');
-  for (const czesc of ['Tomasz', 'Kowalczyk', 'Długa', 'Kraków']) expect(podpis, czesc).not.toContain(czesc);
+  for (const czesc of ['Tomasz', 'Kowalczyk', 'Długa', 'Kraków'])
+    expect(podpis, czesc).not.toContain(czesc);
 });
 
 test('okno z tekstem bez JavaScriptu: przykład, wynik i legenda z silnika', () => {
   const out = wstawScene(html, redactPII);
   const { redacted } = redactPII(EXAMPLE_TEXT);
   const wy = out.match(/<div id="demo-output"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
-  expect([...wy.matchAll(/<mark class="pii pii-\w+">\[([^\]]+)\]<\/mark>/g)].map((m) => m[1])).toEqual(
-    [...redacted.matchAll(MASK_TOKEN_RE)].map((m) => m[1]),
-  );
+  expect(
+    [...wy.matchAll(/<mark class="pii pii-\w+">\[([^\]]+)\]<\/mark>/g)].map((m) => m[1]),
+  ).toEqual([...redacted.matchAll(MASK_TOKEN_RE)].map((m) => m[1]));
   const ile = licznikKategorii(redacted);
   const legenda = Object.fromEntries(
-    [...out.matchAll(/<b class="leg-n" data-k="(\w+)">(\d+)<\/b>/g)].map((m) => [m[1], Number(m[2])]),
+    [...out.matchAll(/<b class="leg-n" data-k="(\w+)">(\d+)<\/b>/g)].map((m) => [
+      m[1],
+      Number(m[2]),
+    ]),
   );
   expect(Object.keys(legenda).sort()).toEqual(['contact', 'fin', 'ident', 'person', 'place']);
   for (const [k, n] of Object.entries(legenda)) expect(n, k).toBe(ile[k] ?? 0);
@@ -106,7 +117,9 @@ test('skuteczność: liczby i rzędy parawanów zgodne z docs/BENCHMARK.md', () 
   expect(sekcja).toContain(`zasłonięte bez potrzeby: ${b.mustKeep - b.kept}</figcaption>`);
   // rzędy: każdy pasek to jeden fragment, błędy jako osobne kreskowane paski
   const out = wstawSkutecznosc(sekcja, benchmarkMd);
-  const svgs = [...out.matchAll(/<svg class="rzedy rz-(szer|waski)"[\s\S]*?<\/svg>/g)].map((m) => m[0]);
+  const svgs = [...out.matchAll(/<svg class="rzedy rz-(szer|waski)"[\s\S]*?<\/svg>/g)].map(
+    (m) => m[0],
+  );
   expect(svgs).toHaveLength(4);
   const o = opisyRzedow(b);
   for (const [i, svg] of svgs.entries()) {
@@ -115,7 +128,9 @@ test('skuteczność: liczby i rzędy parawanów zgodne z docs/BENCHMARK.md', () 
     expect(svg).toContain(`aria-label="${i < 2 ? o.a : o.b}"`);
     expect(svg.match(/class="p-zly"/g) ?? []).toHaveLength(zle);
     const w = Number(svg.match(/<pattern id="ds-[AB]\d+" width="(\d+)"/)?.[1]) / 2;
-    const suma = [...svg.matchAll(/<rect fill="url\(#ds-[AB]\d+\)" x="4" y="[\d.]+" width="([\d.]+)"/g)]
+    const suma = [
+      ...svg.matchAll(/<rect fill="url\(#ds-[AB]\d+\)" x="4" y="[\d.]+" width="([\d.]+)"/g),
+    ]
       .map((m) => Number(m[1]))
       .reduce((x, y) => x + y, 0);
     expect(suma / w).toBe(n);
@@ -123,7 +138,12 @@ test('skuteczność: liczby i rzędy parawanów zgodne z docs/BENCHMARK.md', () 
   // forma liczebnika zależy od liczby (1185 zielonych, 1363 zielone), więc liczona tu, nie wpisana
   const n10 = b.hit % 10;
   const n100 = b.hit % 100;
-  const zielone = b.hit === 1 ? 'zielony' : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 'zielone' : 'zielonych';
+  const zielone =
+    b.hit === 1
+      ? 'zielony'
+      : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)
+        ? 'zielone'
+        : 'zielonych';
   expect(o.a).toContain(`${b.hit} ${zielone}, czyli zasłonięt`);
   // imiesłów zgadza się z liczbą tak samo jak przymiotnik (przegląd 2026-11-26: „1532 bursztynowe,
   // czyli pozostawionych”); liczby 1, 2–4, 5+ i 22 w obu rzędach
@@ -132,13 +152,21 @@ test('skuteczność: liczby i rzędy parawanów zgodne z docs/BENCHMARK.md', () 
   expect(opis(1182, 1200, 1532, 1533).b).toBe(
     'Rzędy z 1533 pasków: 1532 bursztynowe, czyli pozostawione, i 1 jasny kreskowany, zasłonięty bez potrzeby.',
   );
-  expect(opis(1182, 1200, 1530, 1533).b).toContain('1530 bursztynowych, czyli pozostawionych, i 3 jasne kreskowane, zasłonięte bez potrzeby');
-  expect(opis(1182, 1200, 1, 2).b).toContain('1 bursztynowy, czyli pozostawiony, i 1 jasny kreskowany, zasłonięty');
+  expect(opis(1182, 1200, 1530, 1533).b).toContain(
+    '1530 bursztynowych, czyli pozostawionych, i 3 jasne kreskowane, zasłonięte bez potrzeby',
+  );
+  expect(opis(1182, 1200, 1, 2).b).toContain(
+    '1 bursztynowy, czyli pozostawiony, i 1 jasny kreskowany, zasłonięty',
+  );
   expect(opis(1182, 1200, 1, 2).a).toBe(
     'Rzędy parawanów z 1200 pasków: 1182 zielone, czyli zasłonięte, i 18 jasnych kreskowanych, czyli przepuszczonych.',
   );
-  expect(opis(1, 4, 1, 2).a).toContain('1 zielony, czyli zasłonięty, i 3 jasne kreskowane, czyli przepuszczone.');
-  expect(opis(22, 23, 1, 2).a).toContain('22 zielone, czyli zasłonięte, i 1 jasny kreskowany, czyli przepuszczony.');
+  expect(opis(1, 4, 1, 2).a).toContain(
+    '1 zielony, czyli zasłonięty, i 3 jasne kreskowane, czyli przepuszczone.',
+  );
+  expect(opis(22, 23, 1, 2).a).toContain(
+    '22 zielone, czyli zasłonięte, i 1 jasny kreskowany, czyli przepuszczony.',
+  );
   expect(() => wstawSkutecznosc('<p></p>', benchmarkMd)).toThrow(/RZEDY-A/);
 });
 
@@ -146,14 +174,19 @@ test('ilustracje i ikony wstawiane przy buildzie', () => {
   const out = wstawIkony(wstawIlustracje(html));
   // rzędy (<!--IL:RZEDY-A/B-->) wstawia wstawSkutecznosc, test wyżej
   expect(out).not.toMatch(/<!--IL:(?!RZEDY-[AB]-->)/);
-  expect(out).toMatch(/<svg viewBox="0 0 1200 800" role="img" aria-label="Pocztówka: [^"]+„Pozdrowienia znad danych”\.">/);
+  expect(out).toMatch(
+    /<svg viewBox="0 0 1200 800" role="img" aria-label="Pocztówka: [^"]+„Pozdrowienia znad danych”\.">/,
+  );
   expect(out).toContain('<symbol id="bor-dal"');
   // kabiny nad tabelą: kategorie w tej samej kolejności co wiersze tabeli, każda ze znakiem i nazwą
-  const kab = [...out.matchAll(/<li class="kab c-(\w+)"[\s\S]*?<span class="kab-n">([^<]+)<\/span>/g)].map((m) => [m[1], m[2]]);
-  const wiersze = [...out.matchAll(/<th scope="row" role="rowheader" class="c-(\w+)">[\s\S]*?<span class="tl ct-\w+">([^<·]+) ·/g)].map((m) => [
-    m[1],
-    m[2].trim(),
-  ]);
+  const kab = [
+    ...out.matchAll(/<li class="kab c-(\w+)"[\s\S]*?<span class="kab-n">([^<]+)<\/span>/g),
+  ].map((m) => [m[1], m[2]]);
+  const wiersze = [
+    ...out.matchAll(
+      /<th scope="row" role="rowheader" class="c-(\w+)">[\s\S]*?<span class="tl ct-\w+">([^<·]+) ·/g,
+    ),
+  ].map((m) => [m[1], m[2].trim()]);
   expect(kab).toEqual(wiersze);
   expect(kab).toHaveLength(5);
   // bursztyn #B9791F tylko na słońcu: w pocztówce nie ma go wcale (pasek kategorii to CSS)
@@ -170,7 +203,8 @@ test('ilustracje i ikony wstawiane przy buildzie', () => {
     expect(out.indexOf(svg), klasa).toBeGreaterThan(out.indexOf(`id="${sekcja}"`));
   }
   expect(out).not.toMatch(/<i class="gi" data-i="[^"]+"><\/i>/);
-  for (const name of Object.keys(ICONS)) expect(out).toContain(`data-i="${name}" data-done="1"><svg`);
+  for (const name of Object.keys(ICONS))
+    expect(out).toContain(`data-i="${name}" data-done="1"><svg`);
   expect(() => wstawIkony('<i class="gi" data-i="nie-ma"></i>')).toThrow(/nie-ma/);
   expect(() => wstawIlustracje('<p></p>')).toThrow(/IL:POCZTOWKA/);
 });

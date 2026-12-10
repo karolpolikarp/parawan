@@ -3,7 +3,12 @@ import { strToU8, zipSync } from 'fflate';
 import { expect, test } from 'vitest';
 import { fastestMs, LIMIT_TESTU_CZASU } from '../../../packages/core/src/pomiar-czasu';
 import { extractDocxText } from './docx';
-import { type DocxInventory, docxEmptyBodyError, docxInventoryNote, inventoryDocx } from './docx-inventory';
+import {
+  type DocxInventory,
+  docxEmptyBodyError,
+  docxInventoryNote,
+  inventoryDocx,
+} from './docx-inventory';
 import { FileReadError } from './files';
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -92,10 +97,17 @@ test('nagłówek i stopka bez tekstu (sam akapit, samo pole numeru strony) się 
   const zip = zipSync({
     'word/document.xml': doc(para('Treść.')),
     'word/header1.xml': part('hdr', '<w:p><w:pPr><w:pStyle w:val="Header"/></w:pPr></w:p>'),
-    'word/footer1.xml': part('ftr', '<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText>PAGE</w:instrText></w:r></w:p>'),
+    'word/footer1.xml': part(
+      'ftr',
+      '<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText>PAGE</w:instrText></w:r></w:p>',
+    ),
     'word/footer2.xml': part('ftr', para('   ')),
     // inny prefiks: ten nagłówek ma tekst i jako jedyny się liczy
-    'word/header2.xml': part('hdr', '<ns0:p><ns0:r><ns0:t>Znak sprawy RG.6733.1.2026</ns0:t></ns0:r></ns0:p>', 'ns0'),
+    'word/header2.xml': part(
+      'hdr',
+      '<ns0:p><ns0:r><ns0:t>Znak sprawy RG.6733.1.2026</ns0:t></ns0:r></ns0:p>',
+      'ns0',
+    ),
   });
   expect(inventoryDocx(zip).headersFooters).toBe(1);
 });
@@ -118,7 +130,8 @@ test('przypisy końcowe liczą się razem z dolnymi; pusty przypis i separatory 
 });
 
 test('ukryty tekst: sąsiednie runy to jeden fragment, w:val="0" nie ukrywa, ukryty znak akapitu się nie liczy', () => {
-  const hidden = (t: string, attrs = ''): string => `<w:r><w:rPr><w:vanish${attrs}/></w:rPr><w:t>${t}</w:t></w:r>`;
+  const hidden = (t: string, attrs = ''): string =>
+    `<w:r><w:rPr><w:vanish${attrs}/></w:rPr><w:t>${t}</w:t></w:r>`;
   const zip = zipSync({
     'word/document.xml': doc(
       `<w:p><w:pPr><w:rPr><w:vanish/></w:rPr></w:pPr><w:r><w:t>widoczny</w:t></w:r>${hidden('A')}${hidden('B')}</w:p>` +
@@ -166,14 +179,19 @@ test('ukryty stylem: styl znaku (w:rStyle) i akapitu (w:pStyle) z w:vanish, teks
 });
 
 test('ukryty stylem: dziedziczenie w:basedOn, w:val="0" w stylu i w runie, styl domyślny, pętla stylów', () => {
-  const run = (t: string, rPr = ''): string => `<w:r>${rPr ? `<w:rPr>${rPr}</w:rPr>` : ''}<w:t>${t}</w:t></w:r>`;
+  const run = (t: string, rPr = ''): string =>
+    `<w:r>${rPr ? `<w:rPr>${rPr}</w:rPr>` : ''}<w:t>${t}</w:t></w:r>`;
   // akapit ze stylem i po nim zwykły akapit, więc każdy ukryty akapit to osobny fragment
   const p = (style: string, runs: string): string =>
     `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ''}${runs}</w:p>${para('jawne')}`;
   const styles = stylesXml(
     style('paragraph', 'Baza', VANISH) +
       style('paragraph', 'Pochodny', '<w:basedOn w:val="Baza"/>') + // dziedziczy ukrycie
-      style('paragraph', 'Odkryty', '<w:basedOn w:val="Baza"/><w:rPr><w:vanish w:val="0"/></w:rPr>') +
+      style(
+        'paragraph',
+        'Odkryty',
+        '<w:basedOn w:val="Baza"/><w:rPr><w:vanish w:val="0"/></w:rPr>',
+      ) +
       style('character', 'PetlaA', '<w:basedOn w:val="PetlaB"/>') +
       style('character', 'PetlaB', '<w:basedOn w:val="PetlaA"/>') +
       style('table', 'TabelaUkryta', VANISH),
@@ -191,27 +209,35 @@ test('ukryty stylem: dziedziczenie w:basedOn, w:val="0" w stylu i w runie, styl 
   const normalHidden = stylesXml(style('paragraph', 'Normalny', VANISH, ' w:default="1"'));
   expect(count(p('', run('G')), normalHidden)).toBe(1);
   // domyślne właściwości dokumentu z ukryciem: cały tekst poza jawnym w:val="0"
-  const docDefaults = stylesXml(`<w:docDefaults><w:rPrDefault>${VANISH}</w:rPrDefault></w:docDefaults>`);
+  const docDefaults = stylesXml(
+    `<w:docDefaults><w:rPrDefault>${VANISH}</w:rPrDefault></w:docDefaults>`,
+  );
   expect(count(para('H') + run('I', '<w:vanish w:val="0"/>') + para('J'), docDefaults)).toBe(2);
 });
 
-test('ukryty tekst: uszkodzony dokument z dziesiątkami tysięcy niedomkniętych znaczników bez kosztu kwadratowego', () => {
-  const n = 40_000;
-  const body =
-    '<w:p><w:pPr><w:pStyle w:val="Ukryty"/></w:pPr><w:r><w:t>x</w:t>'.repeat(n) +
-    '</w:rPr></w:pPr>'.repeat(n) + // zamknięcia bez otwarcia
-    '</w:r>'.repeat(n) +
-    '<w:r><w:rPr><w:vanish/>'.repeat(n);
-  const zip = zipSync({
-    'word/document.xml': doc(body),
-    'word/styles.xml': stylesXml(style('paragraph', 'Ukryty', VANISH)),
-  });
-  expect(inventoryDocx(zip).hidden).toBe(1);
-  expect(fastestMs(() => inventoryDocx(zip), 1500)).toBeLessThan(1500);
-}, LIMIT_TESTU_CZASU);
+test(
+  'ukryty tekst: uszkodzony dokument z dziesiątkami tysięcy niedomkniętych znaczników bez kosztu kwadratowego',
+  () => {
+    const n = 40_000;
+    const body =
+      '<w:p><w:pPr><w:pStyle w:val="Ukryty"/></w:pPr><w:r><w:t>x</w:t>'.repeat(n) +
+      '</w:rPr></w:pPr>'.repeat(n) + // zamknięcia bez otwarcia
+      '</w:r>'.repeat(n) +
+      '<w:r><w:rPr><w:vanish/>'.repeat(n);
+    const zip = zipSync({
+      'word/document.xml': doc(body),
+      'word/styles.xml': stylesXml(style('paragraph', 'Ukryty', VANISH)),
+    });
+    expect(inventoryDocx(zip).hidden).toBe(1);
+    expect(fastestMs(() => inventoryDocx(zip), 1500)).toBeLessThan(1500);
+  },
+  LIMIT_TESTU_CZASU,
+);
 
 test('ukryty stylem: dawne formatowanie w śledzonej zmianie i znak akapitu się nie liczą, inny prefiks tak', () => {
-  const styles = stylesXml(style('character', 'Ukryty', VANISH) + style('paragraph', 'UkrytyAkapit', VANISH));
+  const styles = stylesXml(
+    style('character', 'Ukryty', VANISH) + style('paragraph', 'UkrytyAkapit', VANISH),
+  );
   const count = (body: string, s = styles): number =>
     inventoryDocx(zipSync({ 'word/document.xml': doc(body), 'word/styles.xml': s })).hidden;
   // w:rPrChange i w:pPrChange trzymają formatowanie sprzed zmiany, w:pPr/w:rPr znak końca akapitu
@@ -235,7 +261,9 @@ test('ukryty stylem: dawne formatowanie w śledzonej zmianie i znak akapitu się
     `<ns0:styles ${ns('ns0')}><ns0:style ns0:type="character" ns0:styleId="Ukryty">` +
       '<ns0:rPr><ns0:vanish/></ns0:rPr></ns0:style></ns0:styles>',
   );
-  expect(count('<w:p><w:r><w:rPr><w:rStyle w:val="Ukryty"/></w:rPr><w:t>A</w:t></w:r></w:p>', ns0)).toBe(1);
+  expect(
+    count('<w:p><w:r><w:rPr><w:rStyle w:val="Ukryty"/></w:rPr><w:t>A</w:t></w:r></w:p>', ns0),
+  ).toBe(1);
 });
 
 test('śledzone zmiany: liczą się wstawienia i usunięcia z treścią, nie znaczniki zmian akapitu', () => {
@@ -336,20 +364,24 @@ test('sam fragment wstawiony z innego pliku: błąd mówi o nim zamiast „Plik 
   );
 });
 
-test('limit: części dodatkowe mają razem ten sam limit co document.xml (bomba w wielu nagłówkach)', () => {
-  // 26 nagłówków po 2 MB spacji: każdy osobno w limicie, razem ponad 50 MB
-  const big = part('hdr', `<w:p><w:r><w:t>${' '.repeat(2 * 1024 * 1024)}x</w:t></w:r></w:p>`);
-  const files: Record<string, Uint8Array> = { 'word/document.xml': doc(para('Treść.')) };
-  for (let i = 1; i <= 26; i++) files[`word/header${i}.xml`] = big;
-  const zip = zipSync(files);
-  const ms = fastestMs(() => {
-    expect(() => inventoryDocx(zip)).toThrow(/zbyt duży albo uszkodzony/);
-    expect(() => inventoryDocx(zip)).toThrow(FileReadError);
-  }, 3000);
-  expect(ms).toBeLessThan(3000);
-  // treść główna i tak się wczytuje
-  expect(extractDocxText(zip)).toBe('Treść.');
-}, LIMIT_TESTU_CZASU);
+test(
+  'limit: części dodatkowe mają razem ten sam limit co document.xml (bomba w wielu nagłówkach)',
+  () => {
+    // 26 nagłówków po 2 MB spacji: każdy osobno w limicie, razem ponad 50 MB
+    const big = part('hdr', `<w:p><w:r><w:t>${' '.repeat(2 * 1024 * 1024)}x</w:t></w:r></w:p>`);
+    const files: Record<string, Uint8Array> = { 'word/document.xml': doc(para('Treść.')) };
+    for (let i = 1; i <= 26; i++) files[`word/header${i}.xml`] = big;
+    const zip = zipSync(files);
+    const ms = fastestMs(() => {
+      expect(() => inventoryDocx(zip)).toThrow(/zbyt duży albo uszkodzony/);
+      expect(() => inventoryDocx(zip)).toThrow(FileReadError);
+    }, 3000);
+    expect(ms).toBeLessThan(3000);
+    // treść główna i tak się wczytuje
+    expect(extractDocxText(zip)).toBe('Treść.');
+  },
+  LIMIT_TESTU_CZASU,
+);
 
 const DGM = 'http://schemas.openxmlformats.org/drawingml/2006/diagram';
 const A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
@@ -369,8 +401,12 @@ test('SmartArt: diagram z tekstem liczony po danych diagramu, pusty i sam rysune
     ),
     'word/diagrams/data1.xml': data('Przewodniczący: Wincenty Smartowski'),
     'word/diagrams/data2.xml': data('  '),
-    'word/diagrams/drawing1.xml': strToU8(`<dsp:drawing xmlns:a="${A}"><a:t>Przewodniczący: Wincenty Smartowski</a:t></dsp:drawing>`),
-    'word/diagrams/layout1.xml': strToU8(`<dgm:layoutDef xmlns:dgm="${DGM}"><dgm:title val=""/></dgm:layoutDef>`),
+    'word/diagrams/drawing1.xml': strToU8(
+      `<dsp:drawing xmlns:a="${A}"><a:t>Przewodniczący: Wincenty Smartowski</a:t></dsp:drawing>`,
+    ),
+    'word/diagrams/layout1.xml': strToU8(
+      `<dgm:layoutDef xmlns:dgm="${DGM}"><dgm:title val=""/></dgm:layoutDef>`,
+    ),
   });
   expect(inventoryDocx(zip)).toEqual({ ...ZERO, diagrams: 1 });
   expect(extractDocxText(zip)).not.toContain('Smartowski');
@@ -383,13 +419,18 @@ test('SmartArt: diagram z tekstem liczony po danych diagramu, pusty i sam rysune
 const CP = 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties';
 const DC = 'http://purl.org/dc/elements/1.1/';
 const core = (fields: string): Uint8Array =>
-  strToU8(`<cp:coreProperties xmlns:cp="${CP}" xmlns:dc="${DC}">${fields}<dc:creator>Anna Urzędnicza</dc:creator></cp:coreProperties>`);
+  strToU8(
+    `<cp:coreProperties xmlns:cp="${CP}" xmlns:dc="${DC}">${fields}<dc:creator>Anna Urzędnicza</dc:creator></cp:coreProperties>`,
+  );
 const custom = (props: [string, string][]): Uint8Array =>
   strToU8(
     '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" ' +
       'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
       props
-        .map(([name, value], i) => `<property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="${i + 2}" name="${name}">${value}</property>`)
+        .map(
+          ([name, value], i) =>
+            `<property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="${i + 2}" name="${name}">${value}</property>`,
+        )
         .join('') +
       '</Properties>',
   );
@@ -413,7 +454,9 @@ test('właściwości dokumentu: tytuł, temat, słowa kluczowe, komentarze i nie
     ]),
   });
   expect(inventoryDocx(zip)).toEqual({ ...ZERO, properties: 6 });
-  expect(docxInventoryNote(inventoryDocx(zip))).toContain('Parawan nie czyta: właściwości dokumentu (6).');
+  expect(docxInventoryNote(inventoryDocx(zip))).toContain(
+    'Parawan nie czyta: właściwości dokumentu (6).',
+  );
 });
 
 test('właściwości dokumentu: puste pola Worda, sam autor i opis z python-docx nie dają komunikatu', () => {
@@ -426,7 +469,9 @@ test('właściwości dokumentu: puste pola Worda, sam autor i opis z python-docx
   expect(inventoryDocx(word)).toEqual(ZERO);
   const pythonDocx = zipSync({
     'word/document.xml': doc(para('Treść.')),
-    'docProps/core.xml': core('<dc:title/><dc:description>generated by python-docx</dc:description>'),
+    'docProps/core.xml': core(
+      '<dc:title/><dc:description>generated by python-docx</dc:description>',
+    ),
   });
   expect(inventoryDocx(pythonDocx)).toEqual(ZERO);
   expect(docxInventoryNote(inventoryDocx(pythonDocx))).toBe('');
@@ -439,7 +484,10 @@ test('pusta treść główna: błąd wylicza części pliku zamiast „Plik jest
   const scan = zipSync({
     'word/document.xml': doc('<w:p/><w:p><w:r><w:drawing/></w:r></w:p><w:p/>'),
     'word/footer1.xml': part('ftr', para('Wnioskodawca: Celestyn Stopkowski, PESEL 02270803628')),
-    'word/comments.xml': part('comments', `<w:comment w:id="0" w:author="A">${para('Sprawdzić.')}</w:comment>`),
+    'word/comments.xml': part(
+      'comments',
+      `<w:comment w:id="0" w:author="A">${para('Sprawdzić.')}</w:comment>`,
+    ),
     'word/media/image1.png': new Uint8Array(8),
   });
   expect(extractDocxText(scan)).toBe('');
@@ -506,7 +554,8 @@ test('komunikat: przykład ze specyfikacji, tylko niezerowe pozycje', () => {
 
 test('komunikat: ukryty tekst w osobnym wierszu, z odmianą liczebnika', () => {
   const hidden = (n: number): string => docxInventoryNote({ ...ZERO, hidden: n });
-  const said = 'W polu źródła i w wyniku widać go jak zwykły tekst. Usuń go, jeśli nie ma trafić do publikacji.';
+  const said =
+    'W polu źródła i w wyniku widać go jak zwykły tekst. Usuń go, jeśli nie ma trafić do publikacji.';
   expect(hidden(1)).toBe(`Dokument ma ukryty tekst (1 fragment). ${said}`);
   expect(hidden(2)).toBe(`Dokument ma ukryty tekst (2 fragmenty). ${said}`);
   // nie uspokaja: ukryte zdanie trafia do wyniku, a „został sprawdzony” brzmiało jak „jest w porządku”

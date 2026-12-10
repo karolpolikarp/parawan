@@ -11,7 +11,13 @@ import landingMainSrc from '../../landing/src/main.ts?raw';
 import logStronaSrc from '../../landing/src/log-strona.ts?raw';
 import readmeMd from '../../../README.md?raw';
 import { ICONS as LANDING_ICONS } from '../../landing/src/icons';
-import { EXAMPLE_TEXT, MASK_TOKEN_RE, maskCategory, TYPE_MASK, typeCategory } from '../../landing/src/tokens';
+import {
+  EXAMPLE_TEXT,
+  MASK_TOKEN_RE,
+  maskCategory,
+  TYPE_MASK,
+  typeCategory,
+} from '../../landing/src/tokens';
 import { MARKERS, SUMA_BRAK, wstawWydanie, wydanieZEnv } from '../../landing/src/wydanie';
 import { PII_TOKENS } from './pii-meta';
 import { ALLOWED_KEYS } from './storage';
@@ -24,7 +30,8 @@ import { ALLOWED_KEYS } from './storage';
 const landingHtml = landingHtmlRaw.replace(/ /g, ' ');
 
 // Mapa MASK z rdzenia (typ → znacznik bez nawiasów), odczytana ze źródła: rdzeń jej nie eksportuje.
-const maskBlock = coreSrc.match(/const MASK: Record<PiiType, string> = \{([\s\S]*?)\n\};/)?.[1] ?? '';
+const maskBlock =
+  coreSrc.match(/const MASK: Record<PiiType, string> = \{([\s\S]*?)\n\};/)?.[1] ?? '';
 const CORE_MASK: Record<string, string> = Object.fromEntries(
   [...maskBlock.matchAll(/^\s*'?([A-Z-]+)'?: '\[([^\]]+)\]',\s*$/gm)].map((m) => [m[1], m[2]]),
 );
@@ -93,11 +100,17 @@ test('landing: liczba typów w nagłówku, tabeli kategorii i opisie strony', ()
   const legend = [...landingHtml.matchAll(/<span class="tl ct-(\w+)">[^<·]+· (\d+)<\/span>/g)];
   expect(Object.fromEntries(legend.map((m) => [m[1], Number(m[2])]))).toEqual(chips);
   // nagłówek sekcji, meta description i dane strukturalne
-  expect(landingHtml).toContain(`<h2>${total} ${typy(total)} polskich danych w ${legend.length} kategoriach</h2>`);
-  const meta = landingHtml.match(/name="description"\s+content="[^"(]*\(([^)]*) i (\d+) innych typów\)/);
+  expect(landingHtml).toContain(
+    `<h2>${total} ${typy(total)} polskich danych w ${legend.length} kategoriach</h2>`,
+  );
+  const meta = landingHtml.match(
+    /name="description"\s+content="[^"(]*\(([^)]*) i (\d+) innych typów\)/,
+  );
   expect(meta).toBeTruthy();
   expect((meta?.[1] ?? '').split(',').length + Number(meta?.[2])).toBe(total);
-  expect(landingHtml).toMatch(new RegExp(`"description": "[^"]*Rozpoznaje ${total} ${typy(total)} danych`));
+  expect(landingHtml).toMatch(
+    new RegExp(`"description": "[^"]*Rozpoznaje ${total} ${typy(total)} danych`),
+  );
 });
 
 test('landing: notka i liczby benchmarku zgodne z docs/BENCHMARK.md', () => {
@@ -113,7 +126,9 @@ test('landing: notka i liczby benchmarku zgodne z docs/BENCHMARK.md', () => {
   expect(row).toBeTruthy();
   const [, recall, hit, mustMask, precision, kept, mustKeep, f1] = row ?? [];
   // trzy miary w kolejności wykrywalność, trafność, F1
-  const shown = [...landingHtml.matchAll(/<td class="m-val"[^>]*>([\d,]+)%<\/td>/g)].map((m) => m[1]);
+  const shown = [...landingHtml.matchAll(/<td class="m-val"[^>]*>([\d,]+)%<\/td>/g)].map(
+    (m) => m[1],
+  );
   expect(shown).toEqual([recall, precision, f1].map((v) => v.replace('.', ',')));
   // liczby bezwzględne obok miar i liczba wycieków w „Bez ściemy”
   expect(landingHtml).toContain(`Z ${mustMask} fragmentów, które miały zniknąć, zniknęło ${hit}.`);
@@ -154,7 +169,9 @@ test('landing: obietnice zgodne z tym, jak działa Parawan', () => {
   // Parawan.html to 2 MB zminifikowanego kodu, a nie plik do przeczytania
   expect(landingHtml).not.toContain('możesz go przeczytać w całości');
   // karta płatnicza ma sumę Luhna; w numerze KSeF sprawdzany jest NIP wystawcy
-  expect(landingHtml).toMatch(/<h3>Sumy kontrolne<\/h3>\s*<p>[^<]*numer karty[^<]*numerze KSeF sprawdza NIP/);
+  expect(landingHtml).toMatch(
+    /<h3>Sumy kontrolne<\/h3>\s*<p>[^<]*numer karty[^<]*numerze KSeF sprawdza NIP/,
+  );
   // zgłoszenia na GitHubie widzi każdy: ostrzeżenie przed prawdziwymi danymi
   expect(landingHtml).toContain('Zgłoszenia są publiczne');
   // pobranie w nowej karcie zostawia pustą kartę (Firefox, Safari na iOS)
@@ -173,7 +190,9 @@ test('landing: ikony, pasek i kotwice', () => {
   const nav = block(landingHtml, /<nav class="pasek"[\s\S]*?<\/nav>/, 'pasek <nav class="pasek">');
   expect(nav).not.toContain('id="net-count"');
   expect(landingHtml.slice(landingHtml.indexOf('id="sprawdz"'))).toContain('id="net-count"');
-  expect(nav).toContain('class="btn btn-cta btn-sm pasek-pobierz" href="pobierz/Parawan.html" download>');
+  expect(nav).toContain(
+    'class="btn btn-cta btn-sm pasek-pobierz" href="pobierz/Parawan.html" download>',
+  );
   expect(nav).toContain('<a href="#dla-iod">Dla IOD i IT</a>');
   // każdy link wewnętrzny ma cel na stronie
   const ids = new Set([...landingHtml.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
@@ -198,7 +217,9 @@ test('landing: przykład z demo i przykłady w treści zgodne z silnikiem', () =
   expect(shown.map((m) => m[2])).toEqual(tokens);
   for (const [, cat, token] of shown) expect(cat, token).toBe(maskCategory(token));
   expect(zn).toContain(`Zasłonięto ${tokens.length} fragmentów:`);
-  expect(new Set(shown.map((m) => m[1])).size).toBe(new Set(found.map((f) => typeCategory(f.type))).size);
+  expect(new Set(shown.map((m) => m[1])).size).toBe(
+    new Set(found.map((f) => typeCategory(f.type))).size,
+  );
   // (c) to, co według tabeli zostało, stoi w przykładzie i w wyniku bez zmian
   const table = block(landingHtml, /<table class="zostalo">[\s\S]*?<\/table>/, 'table.zostalo');
   const stets = [...table.matchAll(/<code class="stet">([^<]*)<\/code>/g)].map((m) => textOf(m[1]));
@@ -217,11 +238,22 @@ test('landing: przykład z demo i przykłady w treści zgodne z silnikiem', () =
   }
 
   // (e) pary „zasłania / zostawia / przechodzi” w sekcji #typy
-  const typy = block(landingHtmlRaw, /<section[^>]*\bid="typy"[^>]*>[\s\S]*?<\/section>/, 'sekcja #typy');
-  const pairs = [...typy.matchAll(/<dd><code>([\s\S]*?)<\/code><span class="po">→\s<code>([\s\S]*?)<\/code><\/span><\/dd>/g)];
+  const typy = block(
+    landingHtmlRaw,
+    /<section[^>]*\bid="typy"[^>]*>[\s\S]*?<\/section>/,
+    'sekcja #typy',
+  );
+  const pairs = [
+    ...typy.matchAll(
+      /<dd><code>([\s\S]*?)<\/code><span class="po">→\s<code>([\s\S]*?)<\/code><\/span><\/dd>/g,
+    ),
+  ];
   expect(pairs.length).toBe(4);
-  for (const [, input, output] of pairs) expect(redacted(textOf(input)), textOf(input)).toBe(textOf(output));
-  const keeps = [...typy.matchAll(/<dd><code class="stet">([\s\S]*?)<\/code><\/dd>/g)].map((m) => textOf(m[1]));
+  for (const [, input, output] of pairs)
+    expect(redacted(textOf(input)), textOf(input)).toBe(textOf(output));
+  const keeps = [...typy.matchAll(/<dd><code class="stet">([\s\S]*?)<\/code><\/dd>/g)].map((m) =>
+    textOf(m[1]),
+  );
   expect(keeps.length).toBe(3);
   for (const k of keeps) expect(redacted(k), k).toBe(k);
   const leaks = [...typy.matchAll(/class="dt-err">[^<]*<\/dt><dd><code>([\s\S]*?)<\/code><\/dd>/g)];
@@ -255,7 +287,11 @@ test('landing: przykład z demo i przykłady w treści zgodne z silnikiem', () =
   // zdania z opisów metod: przykład z treści (musi stać na stronie) → oczekiwany wynik silnika
   const claims: [onPage: string, input: string, output: string][] = [
     ['(„Pawlakowi”)', 'Przekazano Pawlakowi dokumenty.', 'Przekazano [IMIĘ I NAZWISKO] dokumenty.'],
-    ['(„Bąkiewiczowi”)', 'Przekazano Bąkiewiczowi dokumenty.', 'Przekazano [IMIĘ I NAZWISKO] dokumenty.'],
+    [
+      '(„Bąkiewiczowi”)',
+      'Przekazano Bąkiewiczowi dokumenty.',
+      'Przekazano [IMIĘ I NAZWISKO] dokumenty.',
+    ],
     ['Samo imię zostaje.', 'Maria przyszła.', 'Maria przyszła.'],
     ['Z imieniem albo z „Pani” znika', 'Pani Achtelik', 'Pani [IMIĘ I NAZWISKO]'],
     ['(„zam. w Krakowie”)', 'zam. w Krakowie', 'zam. w [MIEJSCOWOŚĆ]'],
@@ -265,7 +301,11 @@ test('landing: przykład z demo i przykłady w treści zgodne z silnikiem', () =
     ['numer IMEI telefonu', 'IMEI 490154203237518', 'IMEI 490154203237518'],
     ['po „sygn.”', 'z 12.03.2019 r., sygn. II CSK 123/18', 'z 12.03.2019 r., sygn. [ZNAK-SPRAWY]'],
     ['OR-II.1431.12.2024', 'Pismo OR-II.1431.12.2024 z dnia', 'Pismo [ZNAK-SPRAWY] z dnia'],
-    ['17-znakowy</span> numer VIN', 'Samochód WVWZZZ1JZXW000001 sprzedano', 'Samochód [VIN] sprzedano'],
+    [
+      '17-znakowy</span> numer VIN',
+      'Samochód WVWZZZ1JZXW000001 sprzedano',
+      'Samochód [VIN] sprzedano',
+    ],
     // numer KSeF tylko wtedy, gdy słowo „KSeF” pada w dokumencie (bez niego zostaje reszta numeru)
     [
       'gdziekolwiek w dokumencie',
@@ -291,13 +331,13 @@ test('landing: twarde spacje po jednoliterowych wyrazach i przed „MB”', () =
     .replace(/<mark class="pii[^"]*">[\s\S]*?<\/mark>/g, ' ')
     .replace(/<[^>]+>/g, '');
   const around = (i: number): string => text.slice(Math.max(0, i - 25), i + 25);
-  const single = [...text.matchAll(/(^|[\s>(„])[aiouwzAIOUWZ] (?=\S)/g)].map((m) => around(m.index ?? 0));
+  const single = [...text.matchAll(/(^|[\s>(„])[aiouwzAIOUWZ] (?=\S)/g)].map((m) =>
+    around(m.index ?? 0),
+  );
   expect(single).toEqual([]);
   const mb = [...text.matchAll(/\d MB/g)].map((m) => around(m.index ?? 0));
   expect(mb).toEqual([]);
 });
-
-
 
 // ── L01: „Dla IOD i działu IT”, suma SHA-256, pobieranie z domeny, uczciwe ograniczenia ──
 
@@ -475,7 +515,9 @@ test('landing: „Jak sprawdzić” zachęca do zmyślonego tekstu i buduje z ta
     'sekcja #sprawdz',
   );
   // zachęta do zmyślonego tekstu, bezosobowo (wcześniej „Wklej w demo dowolny tekst…”)
-  expect(sprawdz).toContain('Po wklejeniu do okna wyżej dowolnego tekstu, najlepiej zmyślonego, i skopiowaniu wyniku');
+  expect(sprawdz).toContain(
+    'Po wklejeniu do okna wyżej dowolnego tekstu, najlepiej zmyślonego, i skopiowaniu wyniku',
+  );
   expect(sprawdz).not.toContain('własny tekst');
   expect(sprawdz).toContain(
     '<p class="kroki-pod">Prawdziwe pisma lepiej otwierać w pobranym pliku. Strona w internecie służy do próby.</p>',
@@ -487,7 +529,9 @@ test('landing: „Jak sprawdzić” zachęca do zmyślonego tekstu i buduje z ta
     'pre.polecenia',
   );
   // na wąskim ekranie blok przewija się w poziomie, więc musi przyjąć fokus z klawiatury
-  expect(pre).toMatch(/^<pre class="csp polecenia" tabindex="0" role="region" aria-label="Polecenia budowy">/);
+  expect(pre).toMatch(
+    /^<pre class="csp polecenia" tabindex="0" role="region" aria-label="Polecenia budowy">/,
+  );
   const onPage = textOf(pre.replace(MARKERS.tag, 'v{{WERSJA}}')).split('\n');
   const inDla = (dla.match(/BUDOWA Z KODU\n[\s\S]*?\n((?: {4}\S.*\n)+)/)?.[1] ?? '')
     .split('\n')
@@ -534,7 +578,9 @@ test('landing: ograniczenia dla urzędu zgodne z silnikiem', () => {
   expect(granice).toContain(
     'Parawan nie zmienia oryginalnego pliku. Autor we właściwościach, komentarze i historia zmian zostają w oryginale, więc do publikacji nadaje się nowy dokument utworzony z wyniku.',
   );
-  expect(iodSection).toContain('numeru w nietypowym zapisie i tekstu na skanach. Numeru działki celowo nie zasłania.');
+  expect(iodSection).toContain(
+    'numeru w nietypowym zapisie i tekstu na skanach. Numeru działki celowo nie zasłania.',
+  );
   expect(iodSection).not.toContain('numeru księgi wieczystej');
 });
 
@@ -582,17 +628,21 @@ const widocznyTekst = (html: string): string =>
       .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ')
       .replace(/<[^>]+>/g, ' '),
   ).replace(/\s+/g, ' ');
-const BEZ_PRZYCISKOW = (html: string): string => html.replace(/<(a|button|summary)\b[\s\S]*?<\/\1>/g, ' ');
-const ZAIMKI = /(^|[^\p{L}])(my|wy|nas|nam|nami|nasz\p{L}*|wasz\p{L}*|was|wam|ty|tobie|ciebie|cię|twój|twoj\p{L}*|twym|twych)(?!\p{L})/giu;
+const BEZ_PRZYCISKOW = (html: string): string =>
+  html.replace(/<(a|button|summary)\b[\s\S]*?<\/\1>/g, ' ');
+const ZAIMKI =
+  /(^|[^\p{L}])(my|wy|nas|nam|nami|nasz\p{L}*|wasz\p{L}*|was|wam|ty|tobie|ciebie|cię|twój|twoj\p{L}*|twym|twych)(?!\p{L})/giu;
 const CZASOWNIKI = /\p{L}+(liśmy|łyśmy|liście|łyście|łeś|łaś)(?!\p{L})/giu;
 // 2. osoba czasu teraźniejszego i przyszłego (sprawdzisz, wybierasz, zobaczysz); „Klawisz” to rzeczownik
 const DRUGA_OSOBA = /\p{L}+(isz|ysz|esz|asz)(?!\p{L})/giu;
 const DOZWOLONE = new Set(['klawisz']);
-const ROZKAZY = /(^|[^\p{L}])(wklej|wypróbuj|otwieraj|otwórz|wyłącz|wyjmij|naciśnij|przejdź|popisz|przejrzyj|wklejaj|publikuj|wyślij|wysyłaj|dodawaj|zaznacz|zasłoń|kliknij|zajrzyj|wpisz|sprawdź|pobierz)(?!\p{L})/giu;
+const ROZKAZY =
+  /(^|[^\p{L}])(wklej|wypróbuj|otwieraj|otwórz|wyłącz|wyjmij|naciśnij|przejdź|popisz|przejrzyj|wklejaj|publikuj|wyślij|wysyłaj|dodawaj|zaznacz|zasłoń|kliknij|zajrzyj|wpisz|sprawdź|pobierz)(?!\p{L})/giu;
 
 function glos(tekst: string): string[] {
   const zle = [...tekst.matchAll(ZAIMKI), ...tekst.matchAll(CZASOWNIKI)].map((m) => m[0].trim());
-  for (const m of tekst.matchAll(DRUGA_OSOBA)) if (!DOZWOLONE.has(m[0].toLowerCase())) zle.push(m[0]);
+  for (const m of tekst.matchAll(DRUGA_OSOBA))
+    if (!DOZWOLONE.has(m[0].toLowerCase())) zle.push(m[0]);
   return zle;
 }
 
@@ -605,14 +655,23 @@ test('landing: cała widoczna treść bezosobowo, bez „my”, „wy” i „Tw
   const proza = widocznyTekst(BEZ_PRZYCISKOW(landingHtmlRaw)).replace(/\u00a0/g, ' ');
   expect([...proza.matchAll(ROZKAZY)].map((m) => m[0].trim())).toEqual([]);
   // strażnik strażnika: dawne zdania wywracają test
-  expect(glos('Przeglądarka pamięta jedynie Twoje ustawienia. Sprawdzisz ją w PowerShellu. Wpisaliśmy go tu.')).toHaveLength(3);
+  expect(
+    glos(
+      'Przeglądarka pamięta jedynie Twoje ustawienia. Sprawdzisz ją w PowerShellu. Wpisaliśmy go tu.',
+    ),
+  ).toHaveLength(3);
   expect([...'Naciśnij F12 i przejdź do zakładki.'.matchAll(ROZKAZY)]).toHaveLength(2);
 });
 
 test('landing: napisy skryptu strony i podstrony /log/ bezosobowo', () => {
   // napisy w cudzysłowach z main.ts i log-strona.ts (komentarze kodu pomijamy)
   const napisy = (src: string): string =>
-    [...src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').matchAll(/(['\x60])((?:(?!\1)[^\\\n]|\\.)*)\1/g)]
+    [
+      ...src
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/^\s*\/\/.*$/gm, '')
+        .matchAll(/(['\x60])((?:(?!\1)[^\\\n]|\\.)*)\1/g),
+    ]
       .map((m) => m[2])
       .join(' ');
   for (const [nazwa, src] of [
@@ -620,7 +679,10 @@ test('landing: napisy skryptu strony i podstrony /log/ bezosobowo', () => {
     ['log-strona.ts', logStronaSrc],
   ] as const) {
     expect(glos(widocznyTekst(napisy(src))), nazwa).toEqual([]);
-    expect([...widocznyTekst(BEZ_PRZYCISKOW(napisy(src))).matchAll(ROZKAZY)].map((m) => m[0].trim()), nazwa).toEqual([]);
+    expect(
+      [...widocznyTekst(BEZ_PRZYCISKOW(napisy(src))).matchAll(ROZKAZY)].map((m) => m[0].trim()),
+      nazwa,
+    ).toEqual([]);
   }
 });
 
@@ -632,7 +694,14 @@ test('landing: bursztyn jako sygnał tylko przy „zostaje na słońcu”, zakre
   const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt((hex ?? '').slice(i, i + 2), 16) / 255);
   const max = Math.max(r, g, b);
   const d = max - Math.min(r, g, b);
-  const h = d === 0 ? 0 : max === r ? (60 * ((g - b) / d) + 360) % 360 : max === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+  const h =
+    d === 0
+      ? 0
+      : max === r
+        ? (60 * ((g - b) / d) + 360) % 360
+        : max === g
+          ? 60 * ((b - r) / d + 2)
+          : 60 * ((r - g) / d + 4);
   // odcienie od pomarańczu do żółci (bursztyn #B9791F ma ok. 35°, smuga #EBCB93 ok. 38°)
   expect(d === 0 || h < 15 || h > 65, `--marker #${hex}: odcień ${Math.round(h)}°`).toBe(true);
 });
@@ -641,15 +710,25 @@ test('landing: hasło skuteczności podaje źródło, a notka wynik na pismach o
   // przegląd 2026-11-26: 98,8% stało jako hasło bez dopisku, że to syntetyczne zdania, a notka
   // mówiła tylko „wynik może wyjść inaczej”, choć pomiar na pismach jest opisany w docs/
   const sentences = benchmarkMd.match(/Zbiór ewaluacyjny:\*\* (\d+) syntetycznych zdań/)?.[1];
-  const sekcja = block(landingHtml, /<section[^>]*\bid="skutecznosc"[^>]*>[\s\S]*?<\/section>/, '#skutecznosc');
+  const sekcja = block(
+    landingHtml,
+    /<section[^>]*\bid="skutecznosc"[^>]*>[\s\S]*?<\/section>/,
+    '#skutecznosc',
+  );
   expect(sekcja).toContain(`<p class="duza-pod">Pomiar na ${sentences} syntetycznych zdaniach.`);
   expect(sekcja).not.toContain('może wyjść inaczej');
   // liczby z ostatniej tabeli w docs/EWALUACJA-SERIA-5.md (części odłożone serii 2–5, stan przy
   // wydaniu v0.51.0; do 2026-12-09 serie 2–4 z docs/EWALUACJA-SERIA-4.md, do 2026-11-30 serie 2 i 3)
   const odl = (seria: number): string | undefined =>
-    [...ewaluacjaSeria5.matchAll(new RegExp(String.raw`\| seria ${seria}, odłożona \|[^\n]*\*\*([\d,]+)%\*\*`, 'g'))].at(-1)?.[1];
+    [
+      ...ewaluacjaSeria5.matchAll(
+        new RegExp(String.raw`\| seria ${seria}, odłożona \|[^\n]*\*\*([\d,]+)%\*\*`, 'g'),
+      ),
+    ].at(-1)?.[1];
   expect(odl(2) && odl(3) && odl(4) && odl(5)).toBeTruthy();
-  expect(sekcja).toContain(`${odl(2)}% danych w serii 2, ${odl(3)}% w serii 3, ${odl(4)}% w serii 4 i ${odl(5)}% w serii 5`);
+  expect(sekcja).toContain(
+    `${odl(2)}% danych w serii 2, ${odl(3)}% w serii 3, ${odl(4)}% w serii 4 i ${odl(5)}% w serii 5`,
+  );
   expect(sekcja).toContain('docs/EWALUACJA-SERIA-5.md');
 });
 

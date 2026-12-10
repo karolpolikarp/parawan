@@ -55,9 +55,31 @@ export function decodeText(buf: Uint8Array): DecodedText {
 }
 
 // Formaty, których nie czytamy, rozpoznawane po rozszerzeniu (sygnatury bajtów są niżej).
-const IMAGE_EXT = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'bmp', 'tif', 'tiff']);
+const IMAGE_EXT = new Set([
+  'jpg',
+  'jpeg',
+  'png',
+  'gif',
+  'webp',
+  'heic',
+  'heif',
+  'bmp',
+  'tif',
+  'tiff',
+]);
 const OFFICE_EXT = new Set([
-  'doc', 'odt', 'rtf', 'xls', 'xlsx', 'ods', 'ppt', 'pptx', 'odp', 'pages', 'numbers', 'key',
+  'doc',
+  'odt',
+  'rtf',
+  'xls',
+  'xlsx',
+  'ods',
+  'ppt',
+  'pptx',
+  'odp',
+  'pages',
+  'numbers',
+  'key',
 ]);
 
 /**

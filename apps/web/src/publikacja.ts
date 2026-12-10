@@ -46,14 +46,26 @@ export interface Basis {
 }
 
 export const BASES: readonly Basis[] = [
-  { key: 'prywatnosc', label: 'art. 5 ust. 2 u.d.i.p., prywatność osoby fizycznej', interest: 'osoby' },
-  { key: 'tajemnica', label: 'art. 5 ust. 2 u.d.i.p., tajemnica przedsiębiorcy', interest: 'przedsiebiorca' },
+  {
+    key: 'prywatnosc',
+    label: 'art. 5 ust. 2 u.d.i.p., prywatność osoby fizycznej',
+    interest: 'osoby',
+  },
+  {
+    key: 'tajemnica',
+    label: 'art. 5 ust. 2 u.d.i.p., tajemnica przedsiębiorcy',
+    interest: 'przedsiebiorca',
+  },
   {
     key: 'oswiadczenie',
     label: 'art. 24i ust. 1 ustawy o samorządzie gminnym, oświadczenie majątkowe',
     interest: 'osoby',
   },
-  { key: 'petycja', label: 'art. 8 ust. 1 w związku z art. 4 ust. 3 ustawy o petycjach', interest: 'osoby' },
+  {
+    key: 'petycja',
+    label: 'art. 8 ust. 1 w związku z art. 4 ust. 3 ustawy o petycjach',
+    interest: 'osoby',
+  },
   { key: 'inna', label: 'Inna (wpisz)', interest: 'osoby' },
 ];
 
@@ -104,7 +116,10 @@ const fragments = (n: number): string => `${n} ${plural(n, 'fragment', 'fragment
 export function zakresText(counts: Map<string, number>, opts: { withCounts: boolean }): string {
   return joinList(
     ordered(counts).map(([token, n]) => {
-      const forms = GENITIVE_LABEL[token] ?? [`danych oznaczonych [${token}]`, `danych oznaczonych [${token}]`];
+      const forms = GENITIVE_LABEL[token] ?? [
+        `danych oznaczonych [${token}]`,
+        `danych oznaczonych [${token}]`,
+      ];
       if (!opts.withCounts) return forms[1];
       return `${n === 1 ? forms[0] : forms[1]} (${fragments(n)})`;
     }),
@@ -207,7 +222,9 @@ export function buildProtocol(p: ProtocolInput): string {
   const items = ordered(p.counts);
   const total = items.reduce((s, [, n]) => s + n, 0);
   const kinds = items.length;
-  const list = items.map(([token, n]) => `${CHIP_BY_TOKEN[token]?.label ?? token} (${n})`).join(', ');
+  const list = items
+    .map(([token, n]) => `${CHIP_BY_TOKEN[token]?.label ?? token} (${n})`)
+    .join(', ');
   const masked = total
     ? `Zasłonięto: ${fragments(total)} w ${kinds} ${kinds === 1 ? 'rodzaju' : 'rodzajach'} danych: ${list}.`
     : 'Nie zasłonięto żadnego fragmentu.';
@@ -240,7 +257,10 @@ export function buildProtocol(p: ProtocolInput): string {
  * fragmentów zasłonięto ręcznie. Same liczby, bez wartości.
  */
 export function correctionLines(kept: number, masked: number): string[] {
-  return [`Zostawiono jawne ręcznie: ${fragments(kept)}.`, `Zasłonięto ręcznie: ${fragments(masked)}.`];
+  return [
+    `Zostawiono jawne ręcznie: ${fragments(kept)}.`,
+    `Zasłonięto ręcznie: ${fragments(masked)}.`,
+  ];
 }
 
 /** Suma SHA-256 tekstu (UTF-8) szesnastkowo; null, gdy przeglądarka nie daje crypto.subtle. */

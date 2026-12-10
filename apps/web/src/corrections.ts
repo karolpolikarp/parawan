@@ -44,7 +44,16 @@ export const PERSON_TOKEN = 'IMIĘ I NAZWISKO';
 const isPerson = (token: string): boolean => token === PERSON_TOKEN || token.startsWith('OSOBA-');
 
 // Typy, przy których „ta sama dana” to te same cyfry („600 700 800” i „600-700-800”).
-const NUMERIC = new Set(['PESEL', 'NIP', 'REGON', 'TELEFON', 'NR-KONTA', 'NR-KARTY', 'KRS', 'KOD-POCZTOWY']);
+const NUMERIC = new Set([
+  'PESEL',
+  'NIP',
+  'REGON',
+  'TELEFON',
+  'NR-KONTA',
+  'NR-KARTY',
+  'KRS',
+  'KOD-POCZTOWY',
+]);
 
 const WORD_CHAR = /[\p{L}\p{N}]/u;
 const isWordChar = (c: string | undefined): boolean => !!c && WORD_CHAR.test(c);
@@ -117,7 +126,13 @@ export function findOccurrences(original: string, text: string, token: string): 
   const needle = text.trim();
   if (!needle) return [];
   const found = new Map<number, number>();
-  const re = new RegExp(needle.split(/[^\S\r\n]+/).map(escapeRe).join(String.raw`[^\S\r\n]+`), 'giu');
+  const re = new RegExp(
+    needle
+      .split(/[^\S\r\n]+/)
+      .map(escapeRe)
+      .join(String.raw`[^\S\r\n]+`),
+    'giu',
+  );
   for (let m = re.exec(original); m; m = re.exec(original)) {
     const a = m.index;
     re.lastIndex = a + 1;
@@ -137,8 +152,10 @@ export function findOccurrences(original: string, text: string, token: string): 
   return [...found.entries()].sort((x, y) => x[0] - y[0]);
 }
 
-const overlaps = (s: { start: number; end: number }, a: number, b: number): boolean => a < s.end && s.start < b;
-const inside = (s: { start: number; end: number }, a: number, b: number): boolean => a <= s.start && s.end <= b;
+const overlaps = (s: { start: number; end: number }, a: number, b: number): boolean =>
+  a < s.end && s.start < b;
+const inside = (s: { start: number; end: number }, a: number, b: number): boolean =>
+  a <= s.start && s.end <= b;
 
 /**
  * Zakres w trakcie nakładania. Automatyczny ma numer `ai` w autoSpans; ręczny ma numer decyzji `by`,
@@ -173,9 +190,20 @@ export interface Corrected {
  * znacznikami; zasłonięcie wewnątrz zakresu, który już jest zasłonięty, nic nie zmienia.
  * Cofnięcie zasłonięcia (unmask) przywraca to, co zakres ręczny wchłonął, a nie odsłania automatu.
  */
-export function applyCorrections(original: string, autoSpans: Span[], decisions: Decision[]): Corrected {
-  if (!decisions.length) return { spans: autoSpans, kept: [], effects: [], by: autoSpans.map(() => -1) };
-  const autoCover = (i: number): Cover => ({ ...autoSpans[i], ai: i, by: -1, under: [], wasKept: [] });
+export function applyCorrections(
+  original: string,
+  autoSpans: Span[],
+  decisions: Decision[],
+): Corrected {
+  if (!decisions.length)
+    return { spans: autoSpans, kept: [], effects: [], by: autoSpans.map(() => -1) };
+  const autoCover = (i: number): Cover => ({
+    ...autoSpans[i],
+    ai: i,
+    by: -1,
+    under: [],
+    wasKept: [],
+  });
   let cover: Cover[] = autoSpans.map((_, i) => autoCover(i));
   const kept = new Set<number>();
   const effects: number[] = [];
@@ -220,7 +248,17 @@ export function applyCorrections(original: string, autoSpans: Span[], decisions:
       }
       cover = cover.filter((c) => !hit.includes(c));
     }
-    cover.push({ start: s, end: e, tokens: [token], gaps: [], source: 'manual', ai: -1, by, under, wasKept: restored });
+    cover.push({
+      start: s,
+      end: e,
+      tokens: [token],
+      gaps: [],
+      source: 'manual',
+      ai: -1,
+      by,
+      under,
+      wasKept: restored,
+    });
     return true;
   };
   decisions.forEach((d, i) => {
@@ -231,19 +269,29 @@ export function applyCorrections(original: string, autoSpans: Span[], decisions:
       // Zakres ręczny w miejscu decyzji albo szerszy od niego (po ponownym włączeniu typu urósł).
       const ranges = d.scope === 'here' ? [[d.start, d.end]] : d.ranges;
       const hit = cover.filter(
-        (c) => c.by >= 0 && ranges.some(([a, b]) => inside(c, a, b) || inside({ start: a, end: b }, c.start, c.end)),
+        (c) =>
+          c.by >= 0 &&
+          ranges.some(([a, b]) => inside(c, a, b) || inside({ start: a, end: b }, c.start, c.end)),
       );
       for (const c of hit) release(c);
       n = hit.length;
     } else {
-      const ranges = d.scope === 'here' ? [[d.start, d.end] as [number, number]] : findOccurrences(original, d.text, d.token);
+      const ranges =
+        d.scope === 'here'
+          ? [[d.start, d.end] as [number, number]]
+          : findOccurrences(original, d.text, d.token);
       for (const [a, b] of ranges) if (maskAt(a, b, d.token, i)) n++;
     }
     effects.push(n);
   });
   cover.sort((x, y) => x.start - y.start);
   const spans = cover.map(({ ai: _a, by: _b, under: _u, wasKept: _w, ...s }) => s as Span);
-  return { spans, kept: [...kept].sort((x, y) => x - y).map((i) => autoSpans[i]), effects, by: cover.map((c) => c.by) };
+  return {
+    spans,
+    kept: [...kept].sort((x, y) => x - y).map((i) => autoSpans[i]),
+    effects,
+    by: cover.map((c) => c.by),
+  };
 }
 
 /**
@@ -266,7 +314,9 @@ export function snapSelection(
   // („OS1W/00045123/6”, „Nowak-Kowalska”, „3.05.1958”), żeby nie zostawić jawnej końcówki numeru.
   const inWord = (i: number): boolean =>
     isWordChar(original[i]) ||
-    (/[/._-]/.test(original[i] ?? '') && isWordChar(original[i - 1]) && isWordChar(original[i + 1]));
+    (/[/._-]/.test(original[i] ?? '') &&
+      isWordChar(original[i - 1]) &&
+      isWordChar(original[i + 1]));
   for (let changed = true; changed; ) {
     changed = false;
     while (a > 0 && inWord(a - 1) && inWord(a)) {
@@ -327,12 +377,17 @@ export function afterSourceEdit(decisions: Decision[]): { decisions: Decision[];
 
 /** Zasłonięcia „wszędzie”, których tekstu nie ma w `original` (na liście poprawek z „0 miejsc”). */
 export function rulesWithoutPlace(original: string, decisions: Decision[]): number {
-  return decisions.filter((d) => d.kind === 'mask' && d.scope === 'all' && !findOccurrences(original, d.text, d.token).length)
-    .length;
+  return decisions.filter(
+    (d) =>
+      d.kind === 'mask' && d.scope === 'all' && !findOccurrences(original, d.text, d.token).length,
+  ).length;
 }
 
 /** Liczby do stopki i protokołu: odsłonięte znaczniki i fragmenty zasłonięte ręcznie. */
-export function correctionCounts(c: Pick<Corrected, 'spans' | 'kept'>): { kept: number; masked: number } {
+export function correctionCounts(c: Pick<Corrected, 'spans' | 'kept'>): {
+  kept: number;
+  masked: number;
+} {
   return {
     kept: c.kept.reduce((n, s) => n + s.tokens.length, 0),
     masked: c.spans.filter((s) => s.source === 'manual').length,

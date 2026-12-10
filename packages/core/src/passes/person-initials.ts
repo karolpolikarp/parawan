@@ -69,7 +69,8 @@ const RE_HAS_ARROW = new RegExp(ARROW, 'u');
 const RE_DEKRET_LINE = /dekret|przydziel|właściwości|przekaza|do załatwienia|do realizacji/iu;
 // Kotwice, po których stoi komórka albo organ (strzałka i pola dekretacji, przydziału i właściwości,
 // kolumny „Ref.” i „Dekretacja”): inicjały tylko osoby z pisma, zapis z kropkami nie wystarcza.
-const RE_UNIT_ANCHOR = /^(?:→|[Dd]ekret|(?:[Zz]a)?[Dd]ekretowan|[Pp]rzydziel|[Ww]g[ \t]|[Ww]edług|komórka)/u;
+const RE_UNIT_ANCHOR =
+  /^(?:→|[Dd]ekret|(?:[Zz]a)?[Dd]ekretowan|[Pp]rzydziel|[Ww]g[ \t]|[Ww]edług|komórka)/u;
 // Kotwica kolumny tabeli rozstrzyganej jak „odp.” („Odp.”, „Prowadzący”, „Referent”, „Pracownik”).
 const COL_ODP = 'odp. (kolumna)';
 // Pola metryki, w których obok pracownika stoi też jednostka prowadząca („Sprawę prowadzi: Z.G.K.
@@ -79,11 +80,14 @@ const RE_FIELD_ANCHOR = /^(?:[Ss]prawę|[Rr]eferent|[Oo]soba[ \t]+prowadząca|[P
 const RE_AFTER_UNIT_ABBR = /^\.?[ \t]*(?:$|[\n;|\t]|\(|w[ \t]+\p{Lu})/u;
 // Słowo komórki tuż przed inicjałami legendy („Kierownik Referatu GK – Jan Kowalski”): to symbol
 // komórki, nie skrót osoby.
-const RE_UNIT_WORD_END = /(?:[Ww]ydział|[Rr]eferat|[Bb]iur|[Dd]ział|[Zz]espoł|[Kk]omórk|[Ss]ekcj|[Oo]ddział)\p{L}{0,3}[ \t]+$/u;
+const RE_UNIT_WORD_END =
+  /(?:[Ww]ydział|[Rr]eferat|[Bb]iur|[Dd]ział|[Zz]espoł|[Kk]omórk|[Ss]ekcj|[Oo]ddział)\p{L}{0,3}[ \t]+$/u;
 // Po zapisie z kropkami stoi przepis („K.P.A. art. 35”, „K.C. § 2”): to skrót ustawy, nie osoba.
 const RE_AFTER_LAW = /^[ \t]*(?:,[ \t]*)?(?:art\.|§|ust\.|pkt[ \t]|\(Dz)/u;
 // Skróty kodeksów, z kropkami albo bez („K.P.A.”, „KPA”, „K.C.”).
-const LAW_CODES = new Set<string>('KPA KC KK KP KPC KPK KW KSH KRO KPW KKS KKW KPSA PPSA'.split(' '));
+const LAW_CODES = new Set<string>(
+  'KPA KC KK KP KPC KPK KW KSH KRO KPW KKS KKW KPSA PPSA'.split(' '),
+);
 // Symbol komórki w piśmie: prefiks znaku sprawy („GK.6220.1.2026”, „OR-I.1431”, „WOŚ.271”) albo
 // symbol przy nazwie komórki („Wydział Geodezji (GD)”, „Referat OR”). Zbierane raz na pismo.
 // Wzorce zaczynają się od litery, a granicę słowa przed trafieniem sprawdza kod: lookbehind na
@@ -134,11 +138,15 @@ export const ALWAYS_KEEP_INITIALS = new Set<string>(
 // Dwuliterowe skróty instytucji („US”, „UM”, „SR”, „KK”), które są też bardzo częstymi parami
 // polskich inicjałów. Zostają jawne, chyba że w piśmie jest osoba o tych inicjałach.
 const KEEP_UNLESS_PERSON = new Set<string>(
-  'PR US UM UG UW SR SO SA SN TK RP RM PL UE EU SG SW SM ŻW SP ZS LO PW UJ WZ ZG RN KK KW PS NB NN'.split(' '),
+  'PR US UM UG UW SR SO SA SN TK RP RM PL UE EU SG SW SM ŻW SP ZS LO PW UJ WZ ZG RN KK KW PS NB NN'.split(
+    ' ',
+  ),
 );
 // Badania po „wyk.” („wyk. EKG”, „badanie wyk. MR”): po tej kotwicy zawsze jawne, także przy
 // pacjencie o tych inicjałach. Po innych kotwicach rozstrzyga osoba w piśmie.
-export const INITIAL_EXAMS = new Set<string>('EKG ECG RTG USG CRP OB MR RM CT KT TK MRI EEG EMG PET OCT KTG'.split(' '));
+export const INITIAL_EXAMS = new Set<string>(
+  'EKG ECG RTG USG CRP OB MR RM CT KT TK MRI EEG EMG PET OCT KTG'.split(' '),
+);
 const RE_EXAM_ANCHOR = /^[Ww]yk(?:\.|onał)/;
 // „OK” po „odp.” bywa osobą („(odp. OK)” przy Oliwii Kubiak), po pozostałych kotwicach to status.
 const RE_ODP_ANCHOR = /^[Oo]dp/;
@@ -160,7 +168,8 @@ function personInitials(ctx: RedactCtx): Map<string, Owners> {
     if (!s.has(key)) s.set(key, surname);
   };
   const masked = (surname: string) =>
-    ctx.maskedSurnames.has(normalizeSurnameKey(surname)) || surname.split('-').some((p) => ctx.maskedSurnames.has(normalizeSurnameKey(p)));
+    ctx.maskedSurnames.has(normalizeSurnameKey(surname)) ||
+    surname.split('-').some((p) => ctx.maskedSurnames.has(normalizeSurnameKey(p)));
   const addPerson = (first: string, surname: string) => {
     const parts = surname.split('-');
     add((first[0] + parts[0][0]).toUpperCase(), surname);
@@ -218,7 +227,9 @@ export function passPersonInitialsAfterAnchor(ctx: RedactCtx): void {
   // a gdy pasuje kilka osób albo żadna, same litery („A.S.” i „AS” to ta sama osoba w jednym piśmie).
   const mask = (letters: string, owners: Owners | undefined): string => {
     ctx.bump('IMIE');
-    return ctx.personMask(owners && owners.size === 1 ? [...owners.values()][0] : `#ini-${letters}`);
+    return ctx.personMask(
+      owners && owners.size === 1 ? [...owners.values()][0] : `#ini-${letters}`,
+    );
   };
   let units: Set<string> | undefined;
   // Skrót instytucji, kodeksu albo symbol komórki z tego pisma: bez osoby w piśmie zostaje jawny.
@@ -233,12 +244,17 @@ export function passPersonInitialsAfterAnchor(ctx: RedactCtx): void {
     if (RE_ROMAN.test(letters)) return null;
     if (INITIAL_EXAMS.has(letters) && RE_EXAM_ANCHOR.test(anchor)) return null;
     const owners = (known ??= personInitials(ctx)).get(letters);
-    if (letters === 'OK') return owners && RE_ODP_ANCHOR.test(anchor) ? mask(letters, owners) : null;
+    if (letters === 'OK')
+      return owners && RE_ODP_ANCHOR.test(anchor) ? mask(letters, owners) : null;
     if (ALWAYS_KEEP_INITIALS.has(letters)) return null;
     // Po dekretacji, przydziale i właściwości oraz w kolumnie tabeli symbol komórki z tego pisma
     // („GK.6220…”, „Wydział … (GK)”) wygrywa z osobą o tych inicjałach: „Dekretacja: Burmistrz → GK”
     // przy wnioskodawcy Grzegorzu Kowalu to referat, nie on.
-    if ((RE_UNIT_ANCHOR.test(anchor) || anchor === COL_ODP) && (units ??= unitSymbols(ctx.raw)).has(letters)) return null;
+    if (
+      (RE_UNIT_ANCHOR.test(anchor) || anchor === COL_ODP) &&
+      (units ??= unitSymbols(ctx.raw)).has(letters)
+    )
+      return null;
     if (owners) return mask(letters, owners);
     // bez osoby w piśmie: po dekretacji i właściwości stoi komórka albo organ
     if (RE_UNIT_ANCHOR.test(anchor) || orgLike(letters)) return null;
@@ -248,7 +264,8 @@ export function passPersonInitialsAfterAnchor(ctx: RedactCtx): void {
     if (!RE_DOTTED_ONLY.test(tok)) return null;
     const after = ctx.text.slice(end, end + 12);
     if (RE_AFTER_DOTTED_BAD.test(after) || RE_AFTER_LAW.test(after)) return null;
-    if (letters.length > 2 && RE_FIELD_ANCHOR.test(anchor) && RE_AFTER_UNIT_ABBR.test(after)) return null;
+    if (letters.length > 2 && RE_FIELD_ANCHOR.test(anchor) && RE_AFTER_UNIT_ABBR.test(after))
+      return null;
     return mask(letters, undefined);
   };
   // Wpisy sąsiadują („(odp. AS), (odp. MK)”), więc podmiany zbieramy po pozycji, każdy token raz.
@@ -297,7 +314,11 @@ export function passPersonInitialsAfterAnchor(ctx: RedactCtx): void {
       const letters = lettersOf(tok);
       if (!(known ??= personInitials(ctx)).has(letters)) return;
       // symbol komórki: po słowie komórki („Referatu GK –”) albo symbol z tego pisma („GK.6831…”)
-      if (RE_UNIT_WORD_END.test(t.slice(Math.max(0, at - 24), at)) || (units ??= unitSymbols(ctx.raw)).has(letters)) return;
+      if (
+        RE_UNIT_WORD_END.test(t.slice(Math.max(0, at - 24), at)) ||
+        (units ??= unitSymbols(ctx.raw)).has(letters)
+      )
+        return;
       take(at, tok, 'legenda');
     };
     for (const m of t.matchAll(RE_LEGEND_FWD)) {
@@ -377,7 +398,8 @@ function scanPersonColumns(
         personal = false;
         // komórka dekretacji z rolą przed strzałką („Kierownik → MK”): inicjały po strzałce
         if (!RE_HAS_ARROW.test(val)) continue;
-        for (const t of cell.text.matchAll(RE_ARROW_INI)) hits.push([cell.start + (t.index ?? 0) + t[0].length - t[2].length, t[2]]);
+        for (const t of cell.text.matchAll(RE_ARROW_INI))
+          hits.push([cell.start + (t.index ?? 0) + t[0].length - t[2].length, t[2]]);
       }
       const anchor = kind === 'unit' || org ? 'komórka' : COL_ODP;
       for (const [pos, tok] of hits) onIni(pos, tok, anchor, personal && !org);

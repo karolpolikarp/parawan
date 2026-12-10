@@ -18,12 +18,14 @@ export function skryptyWLinii(html: string): string[] {
   const out: string[] = [];
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
     const [, attrs, body] = m;
-    if (/\bsrc\s*=/i.test(attrs)) throw new Error('parawan-csp-skrot: skrypt z atrybutem src, plik ma mieć skrypt w linii');
+    if (/\bsrc\s*=/i.test(attrs))
+      throw new Error('parawan-csp-skrot: skrypt z atrybutem src, plik ma mieć skrypt w linii');
     const type = attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i)?.[1];
     if (type && !WYKONYWALNE.test(type)) continue;
     // „<!--” i „<script” w treści przełączają parser HTML w inny stan i koniec skryptu wypadłby
     // gdzie indziej niż tu (vite-plugin-singlefile zamienia je na \x3C). Wtedy skrót byłby zły.
-    if (/<!--|<script/i.test(body)) throw new Error('parawan-csp-skrot: w treści skryptu jest „<!--” albo „<script”');
+    if (/<!--|<script/i.test(body))
+      throw new Error('parawan-csp-skrot: w treści skryptu jest „<!--” albo „<script”');
     out.push(body);
   }
   return out;
@@ -55,14 +57,19 @@ export async function wstawSkrotySkryptow(html: string): Promise<string> {
   return html.replace(meta, (_m, przed: string, polityka: string, po: string) => {
     const dyrektywy = polityka.split(/;\s*/);
     const i = dyrektywy.findIndex((d) => d.trim() === "script-src 'unsafe-inline'");
-    if (i === -1) throw new Error(`parawan-csp-skrot: w CSP brak „script-src 'unsafe-inline'” do podmiany (${polityka})`);
+    if (i === -1)
+      throw new Error(
+        `parawan-csp-skrot: w CSP brak „script-src 'unsafe-inline'” do podmiany (${polityka})`,
+      );
     dyrektywy[i] = `script-src ${skroty.join(' ')}`;
     return `${przed}${dyrektywy.join('; ')}${po}`;
   });
 }
 
 /** Tyle z typów paczki Rollupa, ile wtyczka potrzebuje (bez importu typów Vite do kodu w src). */
-type Plik = { type: 'asset'; fileName: string; source: string | Uint8Array } | { type: 'chunk'; fileName: string };
+type Plik =
+  | { type: 'asset'; fileName: string; source: string | Uint8Array }
+  | { type: 'chunk'; fileName: string };
 
 /**
  * Wtyczka Vite: ostatnia (enforce i order 'post', w tablicy po viteSingleFile), na gotowym
@@ -79,7 +86,8 @@ export function cspSkrot() {
         const html = Object.values(bundle).filter((f) => f.fileName.endsWith('.html'));
         if (!html.length) throw new Error('parawan-csp-skrot: w paczce nie ma pliku .html');
         for (const f of html) {
-          if (f.type !== 'asset') throw new Error(`parawan-csp-skrot: ${f.fileName} nie jest zasobem`);
+          if (f.type !== 'asset')
+            throw new Error(`parawan-csp-skrot: ${f.fileName} nie jest zasobem`);
           const src = typeof f.source === 'string' ? f.source : new TextDecoder().decode(f.source);
           f.source = await wstawSkrotySkryptow(src);
         }

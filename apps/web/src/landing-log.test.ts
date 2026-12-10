@@ -129,7 +129,9 @@ test('log: nagłówki, akapity specjalne i bloki kodu', () => {
   expect(mdNaHtml('```\n<b>&\n```')).toBe('<pre><code>&lt;b&gt;&amp;</code></pre>');
   // definicje odnośników (spis porównań na końcu CHANGELOG.md) nie trafiają na stronę
   expect(
-    mdNaHtml('- ostatni punkt\n\n[Unreleased]: https://github.com/a/b/compare/v1...HEAD\n[v0.1.0]: https://github.com/a/b/releases/tag/v0.1.0'),
+    mdNaHtml(
+      '- ostatni punkt\n\n[Unreleased]: https://github.com/a/b/compare/v1...HEAD\n[v0.1.0]: https://github.com/a/b/releases/tag/v0.1.0',
+    ),
   ).toBe('<ul><li>ostatni punkt</li></ul>');
   // przesunięcie poziomu i niepowtarzalne id tylko dla „##”
   const ids = new Set<string>();
@@ -182,7 +184,12 @@ test('log: złożona strona na prawdziwych plikach', () => {
     expect(html).toContain(`id="${w.id}"`);
     if (w.wersja && porownajWersje(w.wersja, ZWIJAJ_PRZED) < 0)
       // kotwica na treści w środku <details>: przeglądarka rozwija go przy wejściu z linku
-      expect(html).toMatch(new RegExp(`<details class="wersja wersja-stara"><summary>(?:(?!</details>).)*?<div class="md" id="${w.id}">`, 's'));
+      expect(html).toMatch(
+        new RegExp(
+          `<details class="wersja wersja-stara"><summary>(?:(?!</details>).)*?<div class="md" id="${w.id}">`,
+          's',
+        ),
+      );
   }
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   expect(ids.length - new Set(ids).size).toBe(0);

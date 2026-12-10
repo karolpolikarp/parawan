@@ -33,9 +33,17 @@ const NR = String.raw`(?:${ci('nr')}\.?|${ci('numer')}(?:${ciAlt(['ze', 'em', 'u
  * i maskujemy element po elemencie, aż któryś nie przejdzie `accept`. Jedno przejście po tekście:
  * dawna pętla „replace do skutku” brała po jednym elemencie na przejście i rosła kwadratowo.
  */
-function maskEnumeration(ctx: RedactCtx, type: PiiType, value: string, accept: (v: string) => boolean): void {
+function maskEnumeration(
+  ctx: RedactCtx,
+  type: PiiType,
+  value: string,
+  accept: (v: string) => boolean,
+): void {
   const sep = String.raw`[ \t]*,[ \t]*|[ \t]+(?:i|oraz)[ \t]+`;
-  const chain = new RegExp(`${escapeRe(ctx.M[type])}((?:(?:${sep})(?:${value})(?![${WORD}/]))+)`, 'g');
+  const chain = new RegExp(
+    `${escapeRe(ctx.M[type])}((?:(?:${sep})(?:${value})(?![${WORD}/]))+)`,
+    'g',
+  );
   const one = new RegExp(`(${sep})(${value})(?![${WORD}/])`, 'y');
   ctx.text = ctx.text.replace(chain, (m: string, tail: string) => {
     let out = m.slice(0, m.length - tail.length);
@@ -198,7 +206,19 @@ const PROFESSION_PERSON_CORE = String.raw`(?:${ci('architekt')}(?!${ciAlt(['ur',
  * Powiatowy”, „Architekt Miejski”, „Lekarz Wojewódzki”. Numer przy takim stanowisku należy do
  * urzędu (upoważnienie, dostęp, okólnik), chyba że obok stoi osoba z tytułem („mgr inż.”).
  */
-const OFFICE_TITLE_ADJ = ciAlt(['powiatow', 'miejsk', 'gminn', 'wojewódzk', 'krajow', 'państwow', 'główn', 'naczeln', 'okręgow', 'rejonow', 'urzędow']);
+const OFFICE_TITLE_ADJ = ciAlt([
+  'powiatow',
+  'miejsk',
+  'gminn',
+  'wojewódzk',
+  'krajow',
+  'państwow',
+  'główn',
+  'naczeln',
+  'okręgow',
+  'rejonow',
+  'urzędow',
+]);
 const PROFESSION_PERSON = String.raw`(?:${PROFESSION_PERSON_CORE}(?![${LETTER}]*[ \t]+(?:${OFFICE_TITLE_ADJ})))`;
 /** Funkcja na budowie: jej numerem jest numer uprawnień, ale wpis przy niej to pozycja w dzienniku budowy. */
 const SITE_ROLE = String.raw`(?:${ci('kierowni')}${L}[ \t]+(?:${ciAlt(['robót', 'budowy'])})|${ci('inspektor')}${L}[ \t]+${ci('nadzoru')}(?![ \t]+${ci('budowlan')}))`;
@@ -206,7 +226,9 @@ const SITE_ROLE = String.raw`(?:${ci('kierowni')}${L}[ \t]+(?:${ciAlt(['robót',
 const PROFESSION_DESCRIPTOR = `(?:${ciAlt(['budowlan', 'geodezyj', 'kwalifikac', 'zawodow', 'uprawnion', 'architekton', 'konstrukc', 'instalac', 'projektow', 'kierowani', 'rzeczoznawc'])})`;
 const RE_PROFESSION_PERSON = new RegExp(`(?<![${LETTER}])(?:${PROFESSION_PERSON}|${SITE_ROLE})`);
 const RE_PROFESSION_PERSON_ONLY = new RegExp(`(?<![${LETTER}])${PROFESSION_PERSON}`);
-const RE_PROFESSION_GAP = new RegExp(`(?<![${LETTER}])(?:${PROFESSION_PERSON}|${SITE_ROLE}|${PROFESSION_DESCRIPTOR})`);
+const RE_PROFESSION_GAP = new RegExp(
+  `(?<![${LETTER}])(?:${PROFESSION_PERSON}|${SITE_ROLE}|${PROFESSION_DESCRIPTOR})`,
+);
 /**
  * Rejestr albo lista po kotwicy wpisu mówi, czyj to numer: „do rejestru biegłych rewidentów”, „na
  * listę tłumaczy” to osoba, a „do rejestru aptek”, „rejestru placówek oświatowych”, „rejestru OSK”
@@ -217,8 +239,12 @@ const RE_REGISTER_OF = new RegExp(
   String.raw`(?<![${LETTER}])(?:${ci('rejestr')}|${ci('list')}[aęyAĘY]|${ci('liści')}[eE]|${ci('ewidencj')}|${ci('wykaz')}|${ci('spis')})${L}[ \t]+([${LETTER}]+)`,
   'g',
 );
-const RE_REGISTER_OF_PERSON = new RegExp(`^(?:${PROFESSION_PERSON}|${ciAlt(['członk', 'biegł', 'radc', 'doradc'])})`);
-const RE_REGISTER_OF_NEUTRAL = new RegExp(`^(?:${ciAlt(['pod', 'nr', 'numer', 'prowadzon', 'przez', 'w', 'we', 'z', 'ze', 'o'])})(?![${LETTER}])`);
+const RE_REGISTER_OF_PERSON = new RegExp(
+  `^(?:${PROFESSION_PERSON}|${ciAlt(['członk', 'biegł', 'radc', 'doradc'])})`,
+);
+const RE_REGISTER_OF_NEUTRAL = new RegExp(
+  `^(?:${ciAlt(['pod', 'nr', 'numer', 'prowadzon', 'przez', 'w', 'we', 'z', 'ze', 'o'])})(?![${LETTER}])`,
+);
 function registerOfOther(s: string): boolean {
   for (const x of s.matchAll(RE_REGISTER_OF)) {
     const rest = s.slice(x.index + x[0].length - x[1].length);
@@ -244,14 +270,19 @@ const RE_REGISTER_OTHER_TAIL = new RegExp(
  * „… do kontroli”. Rzeczownik spoza czynności zawodu albo nazwa rejestru podmiotów („wpis nr 1234
  * do ewidencji placówek”) zostawia numer jawny.
  */
-const RE_TAIL_DO = new RegExp(String.raw`^[ \t]*(?:,[ \t]*)?(?:${ciAlt(['do', 'dla'])})[ \t]+([${LETTER}]+)`);
-const RE_TAIL_REGISTER = new RegExp(`^(?:${ciAlt(['rejestr', 'list', 'liści', 'ewidencj', 'wykaz', 'spis'])})`);
+const RE_TAIL_DO = new RegExp(
+  String.raw`^[ \t]*(?:,[ \t]*)?(?:${ciAlt(['do', 'dla'])})[ \t]+([${LETTER}]+)`,
+);
+const RE_TAIL_REGISTER = new RegExp(
+  `^(?:${ciAlt(['rejestr', 'list', 'liści', 'ewidencj', 'wykaz', 'spis'])})`,
+);
 const RE_TAIL_SCOPE = new RegExp(
   `^(?:${ciAlt(['projektow', 'kierowan', 'wykonywan', 'wykonani', 'sporządzan', 'sprawdzan', 'szacowan', 'pełnieni', 'nadzorowan', 'prowadzeni', 'opracowywan', 'dokonywan', 'tłumacz', 'sprawowan', 'świadczeni', 'samodzieln', 'wykonawstw', 'projektowan'])})`,
 );
 function otherTail(after: string): boolean {
   if (RE_REGISTER_OTHER_TAIL.test(after)) return true;
-  if (/^[ \t]*(?:,[ \t]*)?(?:do|dla|w|we)[ \t]/i.test(after) && registerOfOther(after.slice(0, 40))) return true;
+  if (/^[ \t]*(?:,[ \t]*)?(?:do|dla|w|we)[ \t]/i.test(after) && registerOfOther(after.slice(0, 40)))
+    return true;
   const x = RE_TAIL_DO.exec(after);
   if (!x) return false;
   return !RE_TAIL_REGISTER.test(x[1]) && !RE_TAIL_SCOPE.test(x[1]);
@@ -276,7 +307,10 @@ function personRightBefore(before: string): boolean {
   const x = RE_PERSON_RIGHT_BEFORE.exec(before);
   if (!x) return false;
   const ws = [x[1], x[2]];
-  if (ws.some((w) => LEGAL_ENTITY_WORDS.has(w.toLowerCase()) || ORG_HEAD_WORDS.has(w.toLowerCase()))) return false;
+  if (
+    ws.some((w) => LEGAL_ENTITY_WORDS.has(w.toLowerCase()) || ORG_HEAD_WORDS.has(w.toLowerCase()))
+  )
+    return false;
   return ws.some((w) => isFirstNameLike(w));
 }
 
@@ -313,23 +347,42 @@ function maskRegisterNumbers(ctx: RedactCtx): void {
   let lastHit = -1;
   ctx.text = ctx.text.replace(
     RE_REGISTER,
-    (m: string, key: string, gap: string, sep: string, nr: string | undefined, val: string, at: number, all: string) => {
+    (
+      m: string,
+      key: string,
+      gap: string,
+      sep: string,
+      nr: string | undefined,
+      val: string,
+      at: number,
+      all: string,
+    ) => {
       const digitsOnly = /^\d+$/.test(val);
       if (!/\d/.test(val) || (digitsOnly && val.length > 8)) return m;
       const k = key.toLowerCase();
       const end = at + m.length;
       const memberKey = /^(?:nr|numer)\.?[ \t]+członk/.test(k);
       const listKey = /^(?:nr|numer)\.?[ \t]+(?:w|na)[ \t]/.test(k);
-      const strongKey = k.startsWith('uprawnie') || k === 'upr.' || k.startsWith('legitymacj') || k.startsWith('licencj') || memberKey;
+      const strongKey =
+        k.startsWith('uprawnie') ||
+        k === 'upr.' ||
+        k.startsWith('legitymacj') ||
+        k.startsWith('licencj') ||
+        memberKey;
       const chamberKey = k.startsWith('izb') || RE_CHAMBER_ACRONYM.test(key);
       const wpisKey = k.startsWith('wpis');
       const before = sentenceTail(windowBefore(all, at, 160));
       const after = windowAfter(all, end, 60);
       if (RE_REGISTER_OTHER_DOC.test(before) || otherTail(after)) return m;
       // „z upr. Wójta nr 12/2024” to upoważnienie urzędnika, nie numer uprawnień.
-      if (k === 'upr.' && (/(?<![a-ząćęłńóśźż])z[ \t]*$/i.test(before) || RE_CAPITALIZED.test(gap))) return m;
+      if (k === 'upr.' && (/(?<![a-ząćęłńóśźż])z[ \t]*$/i.test(before) || RE_CAPITALIZED.test(gap)))
+        return m;
       // Wpis w dzienniku budowy albo do rejestru podmiotów („do rejestru aptek”) to nie numer osoby.
-      if ((wpisKey || listKey) && (/dziennik/i.test(before) || registerOfOther(gap) || registerOfOther(after))) return m;
+      if (
+        (wpisKey || listKey) &&
+        (/dziennik/i.test(before) || registerOfOther(gap) || registerOfOther(after))
+      )
+        return m;
       // Kotwica wymaga zawodu w wierszu przed nią albo w opisie („uprawnienia budowlane”,
       // „geodeta uprawniony”, „mgr inż.”): same „uprawnienia nr 12/2024” bywają nadaniem dostępu
       // do systemu. Legitymacja studencka, licencja zawodowa i numer członkowski niosą rodzaj
@@ -341,17 +394,32 @@ function maskRegisterNumbers(ctx: RedactCtx): void {
       // Członkostwo tylko w formie jednej osoby („członek”, „członkini”, „wpisany”, „wpis na
       // listę”): forma zbiorowa („Ankieta dla członków PIIB”, „Sprawozdanie z wpisów na listę
       // KIDP”, „Raport o przynależności do OIRP”) mówi o dokumencie izby, nie o osobie.
-      const memberSeg = `${before.slice(-60).split(/[–—;|\t]/).pop()}${gap}`;
+      const memberSeg = `${before
+        .slice(-60)
+        .split(/[–—;|\t]/)
+        .pop()}${gap}`;
       const member = RE_MEMBER_ONE.test(memberSeg);
-      const prevHit = (lastHit >= 0 && lastHit > at - 160 && !all.slice(lastHit, at).includes('\n')) || before.includes(mask);
+      const prevHit =
+        (lastHit >= 0 && lastHit > at - 160 && !all.slice(lastHit, at).includes('\n')) ||
+        before.includes(mask);
       // „nr członkowski” sam nie mówi o izbie (członek OSP, spółdzielni, stowarzyszenia): bez
       // zawodu wystarcza tylko numer w kształcie rejestru izby („KL/BO/0091/03”) albo izba obok.
-      const memberSelf = memberKey && (prevHit || (!digitsOnly && /[A-ZĄĆĘŁŃÓŚŹŻ]/.test(val)) || /izb|OIIB|IARP|OIA|PIIB/i.test(`${gap}${after.slice(0, 30)}`));
-      const selfNamed = k.startsWith('legitymacj') || k.startsWith('licencj') || memberSelf || (member && RE_CHAMBER_ACRONYM.test(key));
+      const memberSelf =
+        memberKey &&
+        (prevHit ||
+          (!digitsOnly && /[A-ZĄĆĘŁŃÓŚŹŻ]/.test(val)) ||
+          /izb|OIIB|IARP|OIA|PIIB/i.test(`${gap}${after.slice(0, 30)}`));
+      const selfNamed =
+        k.startsWith('legitymacj') ||
+        k.startsWith('licencj') ||
+        memberSelf ||
+        (member && RE_CHAMBER_ACRONYM.test(key));
       if (!selfNamed) {
         const ok = wpisKey
           ? RE_PROFESSION_PERSON_ONLY.test(before)
-          : RE_PROFESSION_PERSON.test(before) || RE_PROFESSION_GAP.test(`${key}${gap}`) || (strongKey && RE_PROFESSION_AFTER.test(after));
+          : RE_PROFESSION_PERSON.test(before) ||
+            RE_PROFESSION_GAP.test(`${key}${gap}`) ||
+            (strongKey && RE_PROFESSION_AFTER.test(after));
         if (!ok) return m;
       }
       // Numer po nazwie albo skrócie izby to numer członka tylko przy członkostwie albo wpisie
@@ -363,15 +431,31 @@ function maskRegisterNumbers(ctx: RedactCtx): void {
       // Numer w kształcie dokumentu („12/2024”, „2025”) po izbie bez osoby obok to numer
       // uchwały, ankiety, okólnika czy rok, także przy słowie członkostwa („Ankieta dla członka
       // PIIB nr 2/2026”). Numer członka izby ma kod okręgu albo cztery cyfry bez roku.
-      if (chamberKey && !personNext && !prevHit && RE_DOC_NUMBER.test(val) && !hasPersonEvidence(memberSeg)) return m;
+      if (
+        chamberKey &&
+        !personNext &&
+        !prevHit &&
+        RE_DOC_NUMBER.test(val) &&
+        !hasPersonEvidence(memberSeg)
+      )
+        return m;
       // Bez „nr” (po kotwicy albo tuż przed nią: „nr wpisu 12345”) tylko numer w kształcie
       // rejestru albo cyfry zaraz po „upr.” czy po skrócie izby przy osobie; same cyfry po izbie
       // i wpisie co najmniej czterocyfrowe (numer domu, pokoju czy pozycji ma mniej).
       if (digitsOnly) {
         const nrBefore = /(?:nr|numer[a-ząćęłńóśźż]*)\.?[ \t]*$/i.test(before);
         const bare = gap === '' && /^[ \t]+$/.test(sep);
-        if (!nr && !nrBefore && !memberKey && !listKey && !(k === 'upr.' && gap === '') && !(personNext && bare)) return m;
-        if (!strongKey && !listKey && k !== 'upr.' && !k.startsWith('świadectw') && val.length < 4) return m;
+        if (
+          !nr &&
+          !nrBefore &&
+          !memberKey &&
+          !listKey &&
+          !(k === 'upr.' && gap === '') &&
+          !(personNext && bare)
+        )
+          return m;
+        if (!strongKey && !listKey && k !== 'upr.' && !k.startsWith('świadectw') && val.length < 4)
+          return m;
       }
       lastHit = end;
       return `${m.slice(0, m.length - val.length)}${ctx.hit('NR-UPRAWNIEN')}`;
@@ -392,13 +476,19 @@ const RE_DOC_NUMBER = /^(?:\d{1,4}\/(?:19|20)\d\d|(?:19|20)\d\d(?:\/\d{1,3})?)$/
  * wyrazów z wielkiej litery nie wystarcza, bo tak wygląda nazwa jednostki („Starostwo
  * Powiatowe”, „Ochotnicza Straż”).
  */
-const RE_NAME_PAIR = new RegExp(String.raw`(?<![${LETTER}])([${UPPER}][${LOWER}]+)(?:-[${UPPER}][${LOWER}]+)?[ \t]+([${UPPER}][${LOWER}]+)(?![${LETTER}])`, 'g');
+const RE_NAME_PAIR = new RegExp(
+  String.raw`(?<![${LETTER}])([${UPPER}][${LOWER}]+)(?:-[${UPPER}][${LOWER}]+)?[ \t]+([${UPPER}][${LOWER}]+)(?![${LETTER}])`,
+  'g',
+);
 const RE_PERSON_MASK = new RegExp(PERSON_MASK_SRC);
 function hasPersonEvidence(s: string): boolean {
   if (RE_PROFESSION_PERSON.test(s) || RE_PERSON_MASK.test(s)) return true;
   for (const x of s.matchAll(RE_NAME_PAIR)) {
     const ws = [x[1], x[2]];
-    if (ws.some((w) => LEGAL_ENTITY_WORDS.has(w.toLowerCase()) || ORG_HEAD_WORDS.has(w.toLowerCase()))) continue;
+    if (
+      ws.some((w) => LEGAL_ENTITY_WORDS.has(w.toLowerCase()) || ORG_HEAD_WORDS.has(w.toLowerCase()))
+    )
+      continue;
     if (ws.some((w) => isFirstNameLike(w))) return true;
   }
   return false;
@@ -425,7 +515,9 @@ function maskBuildingPermits(ctx: RedactCtx): void {
     const before = sentenceTail(windowBefore(all, at, 160));
     if (RE_DOC_WORD_BEFORE.test(before) && !/projektan/i.test(before.slice(-14))) return m;
     const after = windowAfter(all, at + m.length, 60);
-    return hasPersonEvidence(before) || RE_PROFESSION_AFTER.test(after) ? ctx.hit('NR-UPRAWNIEN') : m;
+    return hasPersonEvidence(before) || RE_PROFESSION_AFTER.test(after)
+      ? ctx.hit('NR-UPRAWNIEN')
+      : m;
   });
 }
 /**
@@ -449,7 +541,13 @@ function maskRegisterColumns(ctx: RedactCtx): void {
   for (let h = 0; h + 2 < parts.length; h += 2) {
     const header = parts[h];
     if (!RE_REG_HEADER_QUICK.test(header)) continue;
-    const delim = header.includes('\t') ? '\t' : header.includes('|') ? '|' : header.includes(';') ? ';' : '';
+    const delim = header.includes('\t')
+      ? '\t'
+      : header.includes('|')
+        ? '|'
+        : header.includes(';')
+          ? ';'
+          : '';
     if (!delim) continue;
     const names = header.split(delim);
     if (names.length < 2) continue;
@@ -506,22 +604,35 @@ export function passProfessionalNumber(ctx: RedactCtx): void {
     // Zawód w dopełniaczu z dwukropkiem („Prawo wykonywania zawodu lekarza: 1234567”) to pole
     // formularza, tak samo mocne jak „nr”.
     const field = sep.includes(':') && RE_PROFESSION_WORD.test(kw);
-    const weak = val.includes(' ') || (!/PWZ|(?<![a-ząćęłńóśźż])nr(?![a-ząćęłńóśźż])|numer/i.test(kw) && !field && !/[PA]$|\//.test(val));
+    const weak =
+      val.includes(' ') ||
+      (!/PWZ|(?<![a-ząćęłńóśźż])nr(?![a-ząćęłńóśźż])|numer/i.test(kw) &&
+        !field &&
+        !/[PA]$|\//.test(val));
     if (weak && !isValidNpwz(val)) return m;
     return `${kw}${sep}${ctx.hit('NR-UPRAWNIEN')}`;
   });
   ctx.text = ctx.text.replace(RE_PWZ_DOCTOR, (m, pre: string, num: string) =>
     isValidNpwz(num) ? `${pre}${ctx.hit('NR-UPRAWNIEN')}` : m,
   );
-  ctx.text = ctx.text.replace(RE_LAWYER, (m: string, pre: string, _num: string, at: number, all: string) =>
-    RE_BARE_ANCHOR.test(pre) && RE_DASH_TAIL.test(all.slice(at + m.length)) ? m : `${pre}${ctx.hit('NR-UPRAWNIEN')}`,
+  ctx.text = ctx.text.replace(
+    RE_LAWYER,
+    (m: string, pre: string, _num: string, at: number, all: string) =>
+      RE_BARE_ANCHOR.test(pre) && RE_DASH_TAIL.test(all.slice(at + m.length))
+        ? m
+        : `${pre}${ctx.hit('NR-UPRAWNIEN')}`,
   );
   maskRegisterColumns(ctx);
   maskRegisterNumbers(ctx);
   maskBuildingPermits(ctx);
   maskRegisterCells(ctx);
   // Kilka numerów po jednej etykiecie: PWZ z sumą albo z literą P/A, numer wpisu z kodem izby.
-  maskEnumeration(ctx, 'NR-UPRAWNIEN', String.raw`\d{7}[PA]?|${LAWYER_NUMBER}`, (v) => /^\D/.test(v) || /[PA]$/.test(v) || isValidNpwz(v));
+  maskEnumeration(
+    ctx,
+    'NR-UPRAWNIEN',
+    String.raw`\d{7}[PA]?|${LAWYER_NUMBER}`,
+    (v) => /^\D/.test(v) || /[PA]$/.test(v) || isValidNpwz(v),
+  );
 }
 
 /** Karta pobytu: seria (2 wersaliki) i 7 cyfr, np. „RP1234567”. */
@@ -586,7 +697,8 @@ function notCivilNumber(v: string): boolean {
   return to > from && to - from <= 10;
 }
 /** Inny dokument między rodzajem aktu a „nr” („akt zgonu ojca i decyzja nr 12/2020”). */
-const OTHER_DOCUMENT = /decyzj|wyrok|postanowieni|uchwał|faktur|umow|pism|wnios|sygn|spraw|repertorium|\brep\b|paszport|dowod|dowód/i;
+const OTHER_DOCUMENT =
+  /decyzj|wyrok|postanowieni|uchwał|faktur|umow|pism|wnios|sygn|spraw|repertorium|\brep\b|paszport|dowod|dowód/i;
 
 export function passCivilRecord(ctx: RedactCtx): void {
   if (!ctx.on('AKT-USC')) return;
@@ -595,20 +707,30 @@ export function passCivilRecord(ctx: RedactCtx): void {
   );
   // Rodzaj aktu i „nr aktu” rozdzielone wtrąceniem z przecinkiem („odpisu aktu urodzenia dziecka,
   // nr aktu 0612/2021”). Rodzaj aktu szukamy tylko w krótkim oknie przed „nr aktu”, w tym samym wierszu.
-  ctx.text = ctx.text.replace(RE_CIVIL_NR_AKTU, (m, kw: string, sep: string, val: string, offset: number, str: string) => {
-    if (notCivilNumber(val)) return m;
-    const before = str.slice(Math.max(0, offset - 80), offset);
-    const line = before.slice(before.lastIndexOf('\n') + 1);
-    if (!RE_CIVIL_KIND_BEFORE.test(line) || OTHER_DOCUMENT.test(line.slice(line.search(RE_CIVIL_KIND_BEFORE)))) return m;
-    return `${kw}${sep}${ctx.hit('AKT-USC')}`;
-  });
+  ctx.text = ctx.text.replace(
+    RE_CIVIL_NR_AKTU,
+    (m, kw: string, sep: string, val: string, offset: number, str: string) => {
+      if (notCivilNumber(val)) return m;
+      const before = str.slice(Math.max(0, offset - 80), offset);
+      const line = before.slice(before.lastIndexOf('\n') + 1);
+      if (
+        !RE_CIVIL_KIND_BEFORE.test(line) ||
+        OTHER_DOCUMENT.test(line.slice(line.search(RE_CIVIL_KIND_BEFORE)))
+      )
+        return m;
+      return `${kw}${sep}${ctx.hit('AKT-USC')}`;
+    },
+  );
   // Numer aktu w rejestrze stanu cywilnego ma własny kształt (gmina TERYT, „00”, AU/AM/AZ, rok,
   // numer w roku: „1661011/00/AU/1995/001061”), więc nie potrzebuje kotwicy tuż przed sobą
   // („akt otrzymał numer …”).
   ctx.text = ctx.text.replace(RE_CIVIL_REGISTRY_NUMBER, () => ctx.hit('AKT-USC'));
   maskEnumeration(ctx, 'AKT-USC', CIVIL_VALUE, (v) => !notCivilNumber(v));
 }
-const RE_CIVIL_NR_AKTU = new RegExp(String.raw`((?<![${WORD}])${NR}\s+${ci('aktu')})([\s:=-]*)(${CIVIL_VALUE})(?![${WORD}/])`, 'g');
+const RE_CIVIL_NR_AKTU = new RegExp(
+  String.raw`((?<![${WORD}])${NR}\s+${ci('aktu')})([\s:=-]*)(${CIVIL_VALUE})(?![${WORD}/])`,
+  'g',
+);
 const RE_CIVIL_KIND_BEFORE = new RegExp(
   String.raw`(?<![${WORD}])(?:${ci('akt')}\p{L}*\s+(?:${ciAlt(['urodzenia', 'małżeństwa', 'zgonu'])})|${CIVIL_STATE}|USC)(?![${WORD}])`,
   'u',

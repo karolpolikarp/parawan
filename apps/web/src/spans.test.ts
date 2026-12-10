@@ -98,10 +98,22 @@ test('dawny znacznik na końcu grupy zostaje tekstem oryginału poza zakresem', 
 
 test('dawny znacznik w środku grupy dzieli ją na dwa zakresy i nie liczy się jako wykrycie', () => {
   const cases: [string, string[], Record<string, number>][] = [
-    ['Tel. 600 700 800 [EMAIL] 44051401359', ['600 700 800', '44051401359'], { TELEFON: 1, PESEL: 1 }],
-    ['Jan Kowalski [PESEL] 600 700 800', ['Jan Kowalski', '600 700 800'], { 'IMIĘ I NAZWISKO': 1, TELEFON: 1 }],
+    [
+      'Tel. 600 700 800 [EMAIL] 44051401359',
+      ['600 700 800', '44051401359'],
+      { TELEFON: 1, PESEL: 1 },
+    ],
+    [
+      'Jan Kowalski [PESEL] 600 700 800',
+      ['Jan Kowalski', '600 700 800'],
+      { 'IMIĘ I NAZWISKO': 1, TELEFON: 1 },
+    ],
     ['PESEL 44051401359 [PESEL] 44051401359', ['44051401359', '44051401359'], { PESEL: 2 }],
-    ['Tel. 600 700 800 [EMAIL] [NIP] 44051401359', ['600 700 800', '44051401359'], { TELEFON: 1, PESEL: 1 }],
+    [
+      'Tel. 600 700 800 [EMAIL] [NIP] 44051401359',
+      ['600 700 800', '44051401359'],
+      { TELEFON: 1, PESEL: 1 },
+    ],
   ];
   for (const [original, values, counts] of cases) {
     const { redacted, found } = redactPII(original);
@@ -128,19 +140,23 @@ test('dwa jednakowe znaczniki w grupie przy jednym zastanym: null zamiast cudzej
   expect(a?.spans.map((s) => two.slice(s.start, s.end))).toEqual(['Jan Kowalski', '600 700 800']);
 });
 
-test('wklejka tabeli (grupy po trzy znaczniki) wyrównuje się w czasie liniowym', () => {
-  const row = 'Jan Kowalski\t44051401359\t600 700 123\n';
-  const masked = '[IMIĘ I NAZWISKO]\t[PESEL]\t[TELEFON]\n';
-  const small = alignSpans(row.repeat(2000), masked.repeat(2000));
-  const bigText = row.repeat(40000);
-  const bigMasked = masked.repeat(40000);
-  const big = alignSpans(bigText, bigMasked);
-  const ms = fastestMs(() => alignSpans(bigText, bigMasked), 1500);
-  expect(small?.spans).toHaveLength(2000);
-  expect(big?.spans).toHaveLength(40000);
-  // kwadratowo 40 000 wierszy to kilka sekund; liniowo dziesiątki milisekund
-  expect(ms).toBeLessThan(1500);
-}, LIMIT_TESTU_CZASU);
+test(
+  'wklejka tabeli (grupy po trzy znaczniki) wyrównuje się w czasie liniowym',
+  () => {
+    const row = 'Jan Kowalski\t44051401359\t600 700 123\n';
+    const masked = '[IMIĘ I NAZWISKO]\t[PESEL]\t[TELEFON]\n';
+    const small = alignSpans(row.repeat(2000), masked.repeat(2000));
+    const bigText = row.repeat(40000);
+    const bigMasked = masked.repeat(40000);
+    const big = alignSpans(bigText, bigMasked);
+    const ms = fastestMs(() => alignSpans(bigText, bigMasked), 1500);
+    expect(small?.spans).toHaveLength(2000);
+    expect(big?.spans).toHaveLength(40000);
+    // kwadratowo 40 000 wierszy to kilka sekund; liniowo dziesiątki milisekund
+    expect(ms).toBeLessThan(1500);
+  },
+  LIMIT_TESTU_CZASU,
+);
 
 test('tryb ścisły odmawia zamiast zgadywać', () => {
   // odcinek wyniku, którego nie ma w oryginale (np. zamieniony odstęp)
@@ -267,10 +283,22 @@ test('renderSpansHtml: fragmenty przywrócone w mark.pii-kept z pozycjami orygin
   expect(lis).toBeGreaterThan(-1);
   const kept = [spans[lis]];
   const rest = spans.filter((_, i) => i !== lis);
-  const html = renderSpansHtml(original, rest, { maskHtml, compare: false, kept, keptAttrs: ' tabindex="-1"' });
-  expect(html).toContain(`<mark class="pii-kept" data-k="0" tabindex="-1"><span data-o="${kept[0].start}">`);
+  const html = renderSpansHtml(original, rest, {
+    maskHtml,
+    compare: false,
+    kept,
+    keptAttrs: ' tabindex="-1"',
+  });
+  expect(html).toContain(
+    `<mark class="pii-kept" data-k="0" tabindex="-1"><span data-o="${kept[0].start}">`,
+  );
   for (const m of html.matchAll(/<span data-o="(\d+)">([^<]*)<\/span>/g)) {
-    const text = m[2].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    const text = m[2]
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'");
     expect(original.slice(Number(m[1]), Number(m[1]) + text.length)).toBe(text);
   }
   // tekst wyniku: przywrócony oryginał jawny, numer PESEL dalej pod znacznikiem
@@ -288,35 +316,49 @@ describe('wydajność', () => {
     return d + ((10 - (sum % 10)) % 10);
   };
 
-  test('jedna długa grupa znaczników rozdzielonych spacją: czas liniowy, nie kwadratowy', () => {
-    // 20 000 PESEL-i w jednym wierszu (240 tys. znaków, poniżej HIGHLIGHT_LIMIT) to jedna grupa.
-    // Skan fragmentu przy każdym znaczniku dawał tu ok. 1,5 s, liniowo to kilkanaście ms.
-    const text = Array.from({ length: 20000 }, (_, i) => pesel(i % 10000)).join(' ');
-    const { redacted } = redactPII(text);
-    expect(redacted.match(/\[PESEL\]/g)?.length).toBe(20000);
-    const al = alignSpans(text, redacted); // także rozgrzewka JIT
-    expect(al?.spans.length).toBe(1);
-    expect(al?.spans[0].tokens.length).toBe(20000);
-    // podwojenie danych nie może dawać czterokrotnie dłuższego czasu
-    const half = text.slice(0, text.length / 2).trim();
-    const hr = redactPII(half).redacted;
-    const time = ([t, r]: [string, string]): number => {
-      const t0 = performance.now();
-      alignSpans(t, r);
-      return performance.now() - t0;
-    };
-    const [msHalf, ms] = bestTimes(time, [half, hr], [text, redacted], (h, f) => f < 250 && f < Math.max(4 * h, 40), 1);
-    expect(ms).toBeLessThan(250);
-    expect(ms).toBeLessThan(Math.max(4 * msHalf, 40));
-  }, LIMIT_TESTU_CZASU);
+  test(
+    'jedna długa grupa znaczników rozdzielonych spacją: czas liniowy, nie kwadratowy',
+    () => {
+      // 20 000 PESEL-i w jednym wierszu (240 tys. znaków, poniżej HIGHLIGHT_LIMIT) to jedna grupa.
+      // Skan fragmentu przy każdym znaczniku dawał tu ok. 1,5 s, liniowo to kilkanaście ms.
+      const text = Array.from({ length: 20000 }, (_, i) => pesel(i % 10000)).join(' ');
+      const { redacted } = redactPII(text);
+      expect(redacted.match(/\[PESEL\]/g)?.length).toBe(20000);
+      const al = alignSpans(text, redacted); // także rozgrzewka JIT
+      expect(al?.spans.length).toBe(1);
+      expect(al?.spans[0].tokens.length).toBe(20000);
+      // podwojenie danych nie może dawać czterokrotnie dłuższego czasu
+      const half = text.slice(0, text.length / 2).trim();
+      const hr = redactPII(half).redacted;
+      const time = ([t, r]: [string, string]): number => {
+        const t0 = performance.now();
+        alignSpans(t, r);
+        return performance.now() - t0;
+      };
+      const [msHalf, ms] = bestTimes(
+        time,
+        [half, hr],
+        [text, redacted],
+        (h, f) => f < 250 && f < Math.max(4 * h, 40),
+        1,
+      );
+      expect(ms).toBeLessThan(250);
+      expect(ms).toBeLessThan(Math.max(4 * msHalf, 40));
+    },
+    LIMIT_TESTU_CZASU,
+  );
 
-  test('ten sam wiersz z zastanym znacznikiem w środku dzieli się bez skanu przy każdym znaczniku', () => {
-    const ps = Array.from({ length: 10000 }, (_, i) => pesel(i));
-    const text = `${ps.slice(0, 5000).join(' ')} [EMAIL] ${ps.slice(5000).join(' ')}`;
-    const { redacted } = redactPII(text);
-    expect(fastestMs(() => alignSpans(text, redacted), 250)).toBeLessThan(250);
-    const al = alignSpans(text, redacted);
-    expect(al?.kept).toBe(1);
-    expect(al?.spans.map((s) => s.tokens.length)).toEqual([5000, 5000]);
-  }, LIMIT_TESTU_CZASU);
+  test(
+    'ten sam wiersz z zastanym znacznikiem w środku dzieli się bez skanu przy każdym znaczniku',
+    () => {
+      const ps = Array.from({ length: 10000 }, (_, i) => pesel(i));
+      const text = `${ps.slice(0, 5000).join(' ')} [EMAIL] ${ps.slice(5000).join(' ')}`;
+      const { redacted } = redactPII(text);
+      expect(fastestMs(() => alignSpans(text, redacted), 250)).toBeLessThan(250);
+      const al = alignSpans(text, redacted);
+      expect(al?.kept).toBe(1);
+      expect(al?.spans.map((s) => s.tokens.length)).toEqual([5000, 5000]);
+    },
+    LIMIT_TESTU_CZASU,
+  );
 });

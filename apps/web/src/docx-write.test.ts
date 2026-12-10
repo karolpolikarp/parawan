@@ -30,7 +30,8 @@ const collapse = (s: string): string =>
     .filter((l) => l !== '')
     .join('\n');
 
-const TABELA = 'Lp.\tImię\tNazwisko\n1.\t[IMIĘ I NAZWISKO]\tŻółć\n\nZażółć gęślą jaźń.\n2.\t\tŚliwa';
+const TABELA =
+  'Lp.\tImię\tNazwisko\n1.\t[IMIĘ I NAZWISKO]\tŻółć\n\nZażółć gęślą jaźń.\n2.\t\tŚliwa';
 
 test('przykład z aplikacji jest w teście i ma znaczniki', () => {
   expect(EXAMPLE_TEXT).toContain('PESEL');
@@ -54,9 +55,9 @@ test('właściwości: tylko tytuł i język polski, tytuł z ucieczką', () => {
   expect(core).toContain(`<dc:title>${DOCX_DEFAULT_TITLE}</dc:title>`);
   expect(core).toContain('<dc:language>pl-PL</dc:language>');
   expect(core.match(/<dc:\w+>/g)).toEqual(['<dc:title>', '<dc:language>']);
-  expect(parts(buildDocx('a', { title: 'Odpowiedź <BIP> & "wniosek"' }))['docProps/core.xml']).toContain(
-    '<dc:title>Odpowiedź &lt;BIP&gt; &amp; &quot;wniosek&quot;</dc:title>',
-  );
+  expect(
+    parts(buildDocx('a', { title: 'Odpowiedź <BIP> & "wniosek"' }))['docProps/core.xml'],
+  ).toContain('<dc:title>Odpowiedź &lt;BIP&gt; &amp; &quot;wniosek&quot;</dc:title>');
 });
 
 test('style: Arial 11 pt, interlinia 1,15, 6 pt po akapicie, pl-PL; relacja do stylów', () => {
@@ -87,14 +88,20 @@ test('tekst wraca z dokumentu: tabulatory, polskie litery, puste wiersze, \\r\\n
 
 test('tabulator to <w:tab/>, pusty wiersz to pusty akapit', () => {
   const xml = documentXml('Lp.\tImię\n\nKoniec');
-  expect(xml).toContain('<w:t xml:space="preserve">Lp.</w:t><w:tab/><w:t xml:space="preserve">Imię</w:t>');
+  expect(xml).toContain(
+    '<w:t xml:space="preserve">Lp.</w:t><w:tab/><w:t xml:space="preserve">Imię</w:t>',
+  );
   expect(xml).toContain('</w:p><w:p/><w:p>');
 });
 
 test('znacznik w osobnym runie z pogrubieniem, reszta bez', () => {
   const xml = documentXml('PESEL: [PESEL], tel. [TELEFON] i [OSOBA-B]');
-  expect(xml).toContain('<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve">[PESEL]</w:t></w:r>');
-  expect(xml).toContain('<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve">[OSOBA-B]</w:t></w:r>');
+  expect(xml).toContain(
+    '<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve">[PESEL]</w:t></w:r>',
+  );
+  expect(xml).toContain(
+    '<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve">[OSOBA-B]</w:t></w:r>',
+  );
   expect(xml).toContain('<w:r><w:t xml:space="preserve">PESEL: </w:t></w:r>');
   // nawias kwadratowy bez znanego tokenu nie jest pogrubiany
   expect(documentXml('art. [uchylony]')).not.toContain('<w:b/>');
@@ -116,7 +123,9 @@ test('ucieczka XML i usunięte znaki spoza XML 1.0', () => {
 });
 
 test('dodatek po podziale strony, bez pustego akapitu na górze strony', () => {
-  const xml = parts(buildDocx('Treść', { appendix: ['Adnotacja', 'Data: 1.01.2026'] }))['word/document.xml'];
+  const xml = parts(buildDocx('Treść', { appendix: ['Adnotacja', 'Data: 1.01.2026'] }))[
+    'word/document.xml'
+  ];
   expect(xml).toContain(
     '<w:p><w:r><w:br w:type="page"/></w:r><w:r><w:t xml:space="preserve">Adnotacja</w:t></w:r></w:p>',
   );
@@ -126,7 +135,9 @@ test('dodatek po podziale strony, bez pustego akapitu na górze strony', () => {
 
 test('ustawienia: tylko tryb zgodności 15, bez rsid, zmiennych i szablonu', () => {
   const settings = parts(buildDocx('a'))['word/settings.xml'];
-  expect(settings).toContain('w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"');
+  expect(settings).toContain(
+    'w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"',
+  );
   expect(settings).not.toMatch(/rsid|docVars|attachedTemplate|w:proofState/);
   expect(parts(buildDocx('a'))['word/_rels/document.xml.rels']).toContain('Target="settings.xml"');
 });

@@ -70,7 +70,9 @@ test('score poniżej progu → grupa odrzucona', () => {
 
 test('score powyżej progu → maskowane', () => {
   const text = 'Zeznał Malinowski wczoraj.';
-  expect(applyNerPersons(text, [person('Malinowski', 0.9)]).redacted).toBe(`Zeznał ${MASK} wczoraj.`);
+  expect(applyNerPersons(text, [person('Malinowski', 0.9)]).redacted).toBe(
+    `Zeznał ${MASK} wczoraj.`,
+  );
 });
 
 test('konfigurowalny minScore', () => {
@@ -133,9 +135,9 @@ test('homonim domyślnie NIE jest maskowany — nawet przy bardzo wysokim score 
   expect(applyNerPersons('Wilk biegał po lesie za sarną.', [person('Wilk', 0.99)]).redacted).toBe(
     'Wilk biegał po lesie za sarną.',
   );
-  expect(applyNerPersons('Lis przemknął przez drogę tuż przed autem.', [person('Lis', 0.97)]).redacted).toBe(
-    'Lis przemknął przez drogę tuż przed autem.',
-  );
+  expect(
+    applyNerPersons('Lis przemknął przez drogę tuż przed autem.', [person('Lis', 0.97)]).redacted,
+  ).toBe('Lis przemknął przez drogę tuż przed autem.');
 });
 
 test('homonim można włączyć opcją homographMinScore (opt-in)', () => {
@@ -144,14 +146,22 @@ test('homonim można włączyć opcją homographMinScore (opt-in)', () => {
     `Orzeczenie wydał sędzia ${MASK} osobiście.`,
   );
   // poniżej progu opt-in → nie maskuj
-  expect(applyNerPersons(text, [person('Wilk', 0.85)], { homographMinScore: 0.9 }).redacted).toBe(text);
+  expect(applyNerPersons(text, [person('Wilk', 0.85)], { homographMinScore: 0.9 }).redacted).toBe(
+    text,
+  );
 });
 
 // ── Rzadkie i obce nazwiska (domena przewagi NER) ────────────────────────────
 
 test('rzadkie rodzime i obce nazwiska maskowane', () => {
   const text = 'Zeznali Achtelik, Nguyen oraz Fąfara.';
-  const r = applyNerPersons(text, [person('Achtelik'), O(','), person('Nguyen'), O('oraz'), person('Fąfara')]);
+  const r = applyNerPersons(text, [
+    person('Achtelik'),
+    O(','),
+    person('Nguyen'),
+    O('oraz'),
+    person('Fąfara'),
+  ]);
   expect(r.redacted).toBe(`Zeznali ${MASK}, ${MASK} oraz ${MASK}.`);
   expect(r.found[0].count).toBe(3);
 });
@@ -173,7 +183,9 @@ test('instytucja dwuwyrazowa (Sąd Najwyższy) NIE jest maskowana mimo etykiety 
 
 test('Uniwersytet Warszawski (dwa tokeny) — odsiany przez stoplistę', () => {
   const text = 'Uniwersytet Warszawski ogłosił nabór.';
-  expect(applyNerPersons(text, [person('Uniwersytet'), person('Warszawski', 0.95, false)]).redacted).toBe(text);
+  expect(
+    applyNerPersons(text, [person('Uniwersytet'), person('Warszawski', 0.95, false)]).redacted,
+  ).toBe(text);
 });
 
 // ── Ochrona istniejących placeholderów (idempotencja — regresja audytu) ──
@@ -209,7 +221,9 @@ test('krótki prefiks NIE rozrasta się na zwykłe słowo (mai → maila)', () =
 
 test('prefiks rozrasta się, gdy powstałe słowo JEST nazwiskiem (Gz → Gzowski)', () => {
   const text = 'Zeznał świadek Gzowski wczoraj.';
-  expect(applyNerPersons(text, [person('Gz', 0.9)]).redacted).toBe(`Zeznał świadek ${MASK} wczoraj.`);
+  expect(applyNerPersons(text, [person('Gz', 0.9)]).redacted).toBe(
+    `Zeznał świadek ${MASK} wczoraj.`,
+  );
 });
 
 test('nazwisko z apostrofem w pełni pokryte (obie części otagowane)', () => {
@@ -224,9 +238,9 @@ test('rzeczownik dokumentowy z wielkiej litery NIE jest maskowany (Sprawa/Oświa
   expect(applyNerPersons('Sprawa dotyczy zwrotu kaucji.', [person('Sprawa', 0.9)]).redacted).toBe(
     'Sprawa dotyczy zwrotu kaucji.',
   );
-  expect(applyNerPersons('Oświadczenie złożono w terminie.', [person('Oświadczenie', 0.95)]).redacted).toBe(
-    'Oświadczenie złożono w terminie.',
-  );
+  expect(
+    applyNerPersons('Oświadczenie złożono w terminie.', [person('Oświadczenie', 0.95)]).redacted,
+  ).toBe('Oświadczenie złożono w terminie.');
 });
 
 test('częsty rzeczownik przez krótki prefiks NIE jest maskowany (Kotł/Ko → Kotłownia)', () => {
@@ -255,7 +269,13 @@ test('kandydat trafiający NAJPIERW w placeholder maskuje prawdziwe późniejsze
 
 test('wiele osób → poprawne pozycje bez korupcji offsetów (podmiana od końca)', () => {
   const text = 'A Kowalski B Nowak C Wiśniewski D';
-  const r = applyNerPersons(text, [person('Kowalski'), O('B'), person('Nowak'), O('C'), person('Wiśniewski')]);
+  const r = applyNerPersons(text, [
+    person('Kowalski'),
+    O('B'),
+    person('Nowak'),
+    O('C'),
+    person('Wiśniewski'),
+  ]);
   expect(r.redacted).toBe(`A ${MASK} B ${MASK} C ${MASK} D`);
   expect(r.found[0].count).toBe(3);
 });
@@ -274,7 +294,9 @@ test('same tokeny nie-osobowe → bez zmian', () => {
 
 test('custom mask', () => {
   const text = 'Zeznał Malinowski.';
-  expect(applyNerPersons(text, [person('Malinowski')], { mask: '[OSOBA]' }).redacted).toBe('Zeznał [OSOBA].');
+  expect(applyNerPersons(text, [person('Malinowski')], { mask: '[OSOBA]' }).redacted).toBe(
+    'Zeznał [OSOBA].',
+  );
 });
 
 test('future-proof: użyj offsetów start/end gdy model je dostarczy', () => {

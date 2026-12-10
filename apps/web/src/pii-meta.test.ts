@@ -58,7 +58,10 @@ test('adnotacja: każdy token z PII_TOKENS ma GENITIVE_LABEL w obu liczbach', ()
     expect(one, token).not.toBe(many);
   }
   expect(GENITIVE_LABEL['IMIĘ I NAZWISKO']).toEqual(['imienia i nazwiska', 'imion i nazwisk']);
-  expect(GENITIVE_LABEL['NR-KONTA']).toEqual(['numeru rachunku bankowego', 'numerów rachunków bankowych']);
+  expect(GENITIVE_LABEL['NR-KONTA']).toEqual([
+    'numeru rachunku bankowego',
+    'numerów rachunków bankowych',
+  ]);
 });
 
 test('chipy: skróty zostają skrótami, reszta po polsku małą literą', () => {
@@ -78,7 +81,10 @@ test('dymek znacznika: nazwa kategorii doklejana raz, z jednego słownika', () =
   expect(maskTip('OSOBA-B').startsWith('Osoby · ')).toBe(true);
   const labels = Object.values(CAT_LABELS);
   for (const [token, meta] of Object.entries(PII_TOKENS)) {
-    expect(labels.some((l) => meta.tip.startsWith(l)), token).toBe(false);
+    expect(
+      labels.some((l) => meta.tip.startsWith(l)),
+      token,
+    ).toBe(false);
   }
 });
 
@@ -115,7 +121,11 @@ test('token i login z ikoną klucza, e-mail z kopertą', () => {
 });
 
 test('legenda: zapasowe liczby w index.html zgodne z przełącznikami', () => {
-  const found = [...webHtml.matchAll(/<span class="lg" data-cat="(\w+)"[\s\S]*?<span class="lg-n">([^<]+)<\/span>/g)];
+  const found = [
+    ...webHtml.matchAll(
+      /<span class="lg" data-cat="(\w+)"[\s\S]*?<span class="lg-n">([^<]+)<\/span>/g,
+    ),
+  ];
   const cats = Object.keys(CAT_LABELS) as Cat[];
   expect(found.map((m) => m[1]).sort()).toEqual([...cats].sort());
   for (const [, cat, text] of found) expect(text, cat).toBe(catCountLabel(cat as Cat));
@@ -126,11 +136,21 @@ test('legenda: zapasowe liczby w index.html zgodne z przełącznikami', () => {
 // [DANE] stawia tylko ręczna korekta (corrections.ts). Nie jest typem rdzenia, więc nie ma
 // przełącznika, wiersza „Co wykrywa” ani wpisu w CHIP_META, a chip „inne dane” ma osobno.
 test('znacznik ręczny [DANE]: chip „inne dane”, bez przełącznika, bez cyfr i „@”', () => {
-  expect(PII_TOKENS.DANE).toEqual({ cat: 'ident', icon: 'dane-id', tip: 'fragment zasłonięty ręcznie albo z listy' });
+  expect(PII_TOKENS.DANE).toEqual({
+    cat: 'ident',
+    icon: 'dane-id',
+    tip: 'fragment zasłonięty ręcznie albo z listy',
+  });
   expect(CHIP_BY_TOKEN.DANE.label).toBe('inne dane');
   expect(Object.values(CHIP_META).some((c) => c.token === 'DANE')).toBe(false);
   expect(MASK_GROUPS.some((g) => g.code === '[DANE]')).toBe(false);
-  expect('Księga [DANE] i [IMIĘ I NAZWISKO].'.split(MASK_TOKEN_RE)).toEqual(['Księga ', 'DANE', ' i ', 'IMIĘ I NAZWISKO', '.']);
+  expect('Księga [DANE] i [IMIĘ I NAZWISKO].'.split(MASK_TOKEN_RE)).toEqual([
+    'Księga ',
+    'DANE',
+    ' i ',
+    'IMIĘ I NAZWISKO',
+    '.',
+  ]);
   // idempotencja: znacznik bez cyfr i „@”, więc ponowny przebieg rdzenia go nie pożre
   for (const token of Object.keys(PII_TOKENS)) expect(token, token).not.toMatch(/[\d@]/);
 });

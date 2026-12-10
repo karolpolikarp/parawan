@@ -427,12 +427,32 @@ test('stopki kart źródła i wyniku na jednej wysokości, bez pustego pasa nad 
       const m = await measure();
       const at = `${width} px`;
       const gap = (p) => Math.round(p.foot - p.grip);
-      assert.equal(gap(m.src), gap(m.out), `${at}: odstęp nad stopką źródła ${gap(m.src)} px, wyniku ${gap(m.out)} px`);
-      assert.equal(m.out.line, m.src.line, `${at}: kreska i odstęp stopki wyniku ${m.out.line}, źródła ${m.src.line}`);
+      assert.equal(
+        gap(m.src),
+        gap(m.out),
+        `${at}: odstęp nad stopką źródła ${gap(m.src)} px, wyniku ${gap(m.out)} px`,
+      );
+      assert.equal(
+        m.out.line,
+        m.src.line,
+        `${at}: kreska i odstęp stopki wyniku ${m.out.line}, źródła ${m.src.line}`,
+      );
       if (aligned) {
-        assert.equal(Math.round(m.src.foot), Math.round(m.out.foot), `${at}: stopki ${m.src.foot} i ${m.out.foot}`);
-        assert.equal(Math.round(m.src.grip), Math.round(m.out.grip), `${at}: uchwyty okien ${m.src.grip} i ${m.out.grip}`);
-        assert.equal(Math.round(m.src.bottom), Math.round(m.out.bottom), `${at}: karty różnej wysokości`);
+        assert.equal(
+          Math.round(m.src.foot),
+          Math.round(m.out.foot),
+          `${at}: stopki ${m.src.foot} i ${m.out.foot}`,
+        );
+        assert.equal(
+          Math.round(m.src.grip),
+          Math.round(m.out.grip),
+          `${at}: uchwyty okien ${m.src.grip} i ${m.out.grip}`,
+        );
+        assert.equal(
+          Math.round(m.src.bottom),
+          Math.round(m.out.bottom),
+          `${at}: karty różnej wysokości`,
+        );
       }
       assert.equal(m.scroll, 0, `${at}: poziome przewijanie`);
     }

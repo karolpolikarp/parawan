@@ -73,7 +73,9 @@ export const isSystemAccount = (v: string): boolean => {
 /** Imiona bez polskich znaków („lukasz”), indeks budowany leniwie jak w isAsciiSurname. */
 let asciiFirstNames: Set<string> | null = null;
 export const isAsciiFirstName = (w: string): boolean => {
-  asciiFirstNames ??= new Set([...POLISH_FIRST_NAMES].filter((n) => !NOUN_LIKE_FIRST_NAMES.has(n)).map(foldAscii));
+  asciiFirstNames ??= new Set(
+    [...POLISH_FIRST_NAMES].filter((n) => !NOUN_LIKE_FIRST_NAMES.has(n)).map(foldAscii),
+  );
   return asciiFirstNames.has(w.toLowerCase());
 };
 /** Imię i nazwisko sklejone kropką albo podkreślnikiem („Jan.Kowalski”). */
@@ -84,7 +86,12 @@ let asciiHomographs: Set<string> | null = null;
 const isInitialHomograph = (p: string): boolean => {
   asciiHomographs ??= new Set(
     [...HOMOGRAPH_SURNAMES]
-      .filter((h) => !/^(?:piątek|sobota|niedziela|środa|kwiecień|maj|marzec|styczeń|grudzień|lipiec|sierpień)$/.test(h))
+      .filter(
+        (h) =>
+          !/^(?:piątek|sobota|niedziela|środa|kwiecień|maj|marzec|styczeń|grudzień|lipiec|sierpień)$/.test(
+            h,
+          ),
+      )
       .map(foldAscii)
       .filter((h) => h.length >= 4),
   );
@@ -104,7 +111,8 @@ const isJoinedFullName = (p: string): boolean => {
 export const isNameishPart = (p: string): boolean =>
   (p.length >= 3 && isAsciiFirstName(p)) ||
   isAsciiSurname(p) ||
-  (p.length >= 5 && (isAsciiSurname(p.slice(1)) || isAsciiSurname(p.slice(2)) || isInitialHomograph(p))) ||
+  (p.length >= 5 &&
+    (isAsciiSurname(p.slice(1)) || isAsciiSurname(p.slice(2)) || isInitialHomograph(p))) ||
   (p.length >= 7 && p.length <= 40 && isJoinedFullName(p));
 /**
  * Czy login z kotwicy pośredniej (parametr URL-a, klucz JSON/XML, ścieżka profilu, log sshd)

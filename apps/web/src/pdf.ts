@@ -8,7 +8,11 @@
  * wystarcza. Legacy build działa też w Node, więc ten moduł jest testowalny w vitest.
  */
 
-import { getDocument, InvalidPDFException, PasswordException } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import {
+  getDocument,
+  InvalidPDFException,
+  PasswordException,
+} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import * as pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
 import { FileReadError } from './files';
 
@@ -73,7 +77,9 @@ export async function extractPdfText(buf: Uint8Array): Promise<string> {
     doc = await task.promise;
   } catch (err) {
     if (err instanceof PasswordException) {
-      throw new FileReadError('Ten PDF jest zabezpieczony hasłem. Zdejmij hasło i spróbuj ponownie.');
+      throw new FileReadError(
+        'Ten PDF jest zabezpieczony hasłem. Zdejmij hasło i spróbuj ponownie.',
+      );
     }
     if (err instanceof InvalidPDFException) {
       throw new FileReadError('Nie udało się odczytać pliku: to nie wygląda na poprawny PDF.');
@@ -93,7 +99,13 @@ export async function extractPdfText(buf: Uint8Array): Promise<string> {
           parts.push(item.hasEOL ? '\n' : ' ');
         }
       }
-      pages.push(parts.join('').replace(/[ \t]+\n/g, '\n').replace(/[ \t]{2,}/g, ' ').trim());
+      pages.push(
+        parts
+          .join('')
+          .replace(/[ \t]+\n/g, '\n')
+          .replace(/[ \t]{2,}/g, ' ')
+          .trim(),
+      );
     }
     const text = pages.filter(Boolean).join('\n\n').trim();
     if (!text) {

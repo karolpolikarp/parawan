@@ -1,10 +1,27 @@
 // Faza 0: ucieczki JSON i ochrona URL-i sentinelem, z maskowaniem PII wewnątrz adresu.
 import { surnameShaped } from '../surnames.js';
 import { PL_LO, PL_UP } from '../charset.js';
-import { JSON_ESC_PUA, JSON_ESC_TO_PUA, maskKeepPrefix, RE_JSON_ESC_PUA, protectSpan, type RedactCtx } from '../context.js';
+import {
+  JSON_ESC_PUA,
+  JSON_ESC_TO_PUA,
+  maskKeepPrefix,
+  RE_JSON_ESC_PUA,
+  protectSpan,
+  type RedactCtx,
+} from '../context.js';
 import { isPersonalSegment, isPropagatableLogin } from '../dict/logins.js';
 import { POLISH_FIRST_NAMES } from '../dict/names.js';
-import { RE_EMAIL, RE_EMAIL_CHAIN, RE_EMAIL_URLENC, RE_EMAIL_URLENC_CHAIN, replaceEmails, RE_URL_USER_SEGMENT, URL_PARAM_RULES, URL_PROFILE_PATH_RULES, urlIsApiPath } from './email.js';
+import {
+  RE_EMAIL,
+  RE_EMAIL_CHAIN,
+  RE_EMAIL_URLENC,
+  RE_EMAIL_URLENC_CHAIN,
+  replaceEmails,
+  RE_URL_USER_SEGMENT,
+  URL_PARAM_RULES,
+  URL_PROFILE_PATH_RULES,
+  urlIsApiPath,
+} from './email.js';
 import { maskKsefMatch, maskKwMatch, RE_KSEF_VALUE, RE_KW_VALUE } from './kw-ksef-case.js';
 import { JWT_SRC } from './network.js';
 
@@ -92,7 +109,8 @@ export function passProtectUrls(ctx: RedactCtx): void {
       if (!ctx.on(rule.type)) continue;
       url = url.replace(rule.re, (_pm, key: string, val: string) => {
         // „?user=a.kaminska" to ten sam login co „Konto a.kaminska zablokowane" w treści
-        if (rule.type === 'LOGIN' && !val.includes('%') && isPropagatableLogin(val)) ctx.loginSeeds.add(val);
+        if (rule.type === 'LOGIN' && !val.includes('%') && isPropagatableLogin(val))
+          ctx.loginSeeds.add(val);
         return `${key}${ctx.hit(rule.type)}`;
       });
     }

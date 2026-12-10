@@ -14,11 +14,16 @@ import { fileURLToPath } from 'node:url';
 
 const [ffBin, gdBin, url, outPng] = process.argv.slice(2);
 if (!ffBin || !gdBin || !url || !outPng) {
-  console.error('Użycie: node korekta-zaznaczenie.mjs <firefox.exe> <geckodriver.exe> <adres pliku> <zrzut.png>');
+  console.error(
+    'Użycie: node korekta-zaznaczenie.mjs <firefox.exe> <geckodriver.exe> <adres pliku> <zrzut.png>',
+  );
   process.exit(1);
 }
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const DECYZJA = readFileSync(path.join(ROOT, 'apps', 'web', 'src', 'fixtures', 'urzad', 'decyzja.txt'), 'utf8');
+const DECYZJA = readFileSync(
+  path.join(ROOT, 'apps', 'web', 'src', 'fixtures', 'urzad', 'decyzja.txt'),
+  'utf8',
+);
 const port = 4444 + Math.floor(Math.random() * 1000);
 const gd = spawn(gdBin, ['--port', String(port)], { stdio: 'ignore' });
 const base = `http://127.0.0.1:${port}`;
@@ -83,7 +88,14 @@ try {
     }
   }
   const s = await call('POST', '/session', {
-    capabilities: { alwaysMatch: { 'moz:firefoxOptions': { binary: ffBin, args: ['-headless', '--width=1366', '--height=900'] } } },
+    capabilities: {
+      alwaysMatch: {
+        'moz:firefoxOptions': {
+          binary: ffBin,
+          args: ['-headless', '--width=1366', '--height=900'],
+        },
+      },
+    },
   });
   const sid = s.sessionId;
   const run = (script, args = []) => call('POST', `/session/${sid}/execute/sync`, { script, args });
@@ -126,7 +138,8 @@ try {
     );
     return r;
   };
-  const cancel = () => run(`document.getElementById('fix-cancel').click(); getSelection().removeAllRanges();`);
+  const cancel = () =>
+    run(`document.getElementById('fix-cancel').click(); getSelection().removeAllRanges();`);
 
   await call('POST', `/session/${sid}/url`, { url });
   await sleep(2500);
@@ -147,10 +160,15 @@ try {
   const kw = await formValue();
   check('środek numeru KW', kw, 'OS1W/00045123/6');
   if (kw.val) {
-    await run(`document.getElementById('fix-token').value = 'DANE'; document.getElementById('fix-apply').click();`);
+    await run(
+      `document.getElementById('fix-token').value = 'DANE'; document.getElementById('fix-apply').click();`,
+    );
     await sleep(300);
     const printed = await run(`return document.getElementById('print-out').textContent;`);
-    results.push({ próba: 'druk po zasłonięciu KW', ok: printed.includes('(księga wieczysta nr [DANE])') && !printed.includes('00045123') });
+    results.push({
+      próba: 'druk po zasłonięciu KW',
+      ok: printed.includes('(księga wieczysta nr [DANE])') && !printed.includes('00045123'),
+    });
   }
   // 2. z tekstu „Pana” w środek znacznika osoby
   await drag(...(await points(['wniosku Pana ', 8])), ['wniosku Pana ', 0.5, '[IMIĘ I NAZWISKO]']);

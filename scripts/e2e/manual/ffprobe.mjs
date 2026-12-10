@@ -9,7 +9,9 @@ import { writeFileSync } from 'node:fs';
 
 const [ffBin, gdBin, url, outPng, w = '1366', h = '768'] = process.argv.slice(2);
 if (!ffBin || !gdBin || !url || !outPng) {
-  console.error('Użycie: node ffprobe.mjs <firefox.exe> <geckodriver.exe> <url> <zrzut.png> [szer] [wys]');
+  console.error(
+    'Użycie: node ffprobe.mjs <firefox.exe> <geckodriver.exe> <url> <zrzut.png> [szer] [wys]',
+  );
   process.exit(1);
 }
 const port = 4444 + Math.floor(Math.random() * 1000);
@@ -41,7 +43,10 @@ try {
   const s = await call('POST', '/session', {
     capabilities: {
       alwaysMatch: {
-        'moz:firefoxOptions': { binary: ffBin, args: ['-headless', `--width=${w}`, `--height=${h}`] },
+        'moz:firefoxOptions': {
+          binary: ffBin,
+          args: ['-headless', `--width=${w}`, `--height=${h}`],
+        },
       },
     },
   });

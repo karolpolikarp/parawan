@@ -1,32 +1,97 @@
 // Orkiestrator redakcji: przygotowuje kontekst i woła przebiegi w ustalonej kolejności.
 import { normalizeSurnameKey } from './surnames.js';
 import { indexToLetters, type RedactCtx } from './context.js';
-import { passAddress, passAddressAfterResidenceLabel, passAddressPropagate, passForeignAddress, passPostalNoHyphen, passProtectInstitutionStreets, passProtectInstitutionVillages, passRestoreInstitutionStreets } from './passes/address.js';
+import {
+  passAddress,
+  passAddressAfterResidenceLabel,
+  passAddressPropagate,
+  passForeignAddress,
+  passPostalNoHyphen,
+  passProtectInstitutionStreets,
+  passProtectInstitutionVillages,
+  passRestoreInstitutionStreets,
+} from './passes/address.js';
 import { passBirthDate } from './passes/birth-date.js';
 import { passCity } from './passes/city.js';
-import { passDriverLicense, passIdCard, passKrs, passPassport, passPlate, passPostal } from './passes/documents.js';
+import {
+  passDriverLicense,
+  passIdCard,
+  passKrs,
+  passPassport,
+  passPlate,
+  passPostal,
+} from './passes/documents.js';
 import { passEmail } from './passes/email.js';
-import { finalizePersons, passApplyOwnMasks, passJsonRequote, passRestoreJsonEscapes, passRestoreUrls } from './passes/finalize.js';
+import {
+  finalizePersons,
+  passApplyOwnMasks,
+  passJsonRequote,
+  passRestoreJsonEscapes,
+  passRestoreUrls,
+} from './passes/finalize.js';
 import { passFlatPrintNames, passFormFields, passInlineFieldValues } from './passes/forms.js';
 import { passHealth } from './passes/health.js';
 import { hasKsefAnchor, passKsef, passKw, passZnakSprawy } from './passes/kw-ksef-case.js';
 import { passLogin } from './passes/login.js';
 import { passIp, passMac, passTokens, passVin } from './passes/network.js';
 import { passOcrDigits } from './passes/ocr.js';
-import { passAccount, passCard, passIban, passNip, passPesel, passPhone, passRegon } from './passes/numeric.js';
+import {
+  passAccount,
+  passCard,
+  passIban,
+  passNip,
+  passPesel,
+  passPhone,
+  passRegon,
+} from './passes/numeric.js';
 import { passPersonInitialsAfterAnchor } from './passes/person-initials.js';
-import { passPersonMaidenAfterMask, passPersonMixedCase, passPersonOcrMix, passPersonOcrPair, passPersonOcrTitle, passPersonParents, passPersonTsvSurnameCell } from './passes/person-caps-ocr.js';
+import {
+  passPersonMaidenAfterMask,
+  passPersonMixedCase,
+  passPersonOcrMix,
+  passPersonOcrPair,
+  passPersonOcrTitle,
+  passPersonParents,
+  passPersonTsvSurnameCell,
+} from './passes/person-caps-ocr.js';
 import { passPersonGivenInParens, passPersonKinship } from './passes/person-kin.js';
 import { passPersonPairs, passProtectFictional } from './passes/person-pairs.js';
 import { passPersonPropagate } from './passes/person-propagate.js';
 import { passPersonSpeaker } from './passes/person-speaker.js';
-import { passPersonForeignTitle, passPersonPDotName, passPersonSignature, passPersonVocative } from './passes/person-vocative.js';
-import { passPersonForeign, passPersonGivenInitial, passPersonLocalRole, passPersonNickname, passPersonVoteList, passPersonHomographAnchor, passPersonTitleAnchor, passPersonVietnamese, passPersonInitial, passPersonRoleComplement, passPersonSoloDict, passPersonSoloMorph, passPersonStrongTrigger, passPersonTrigger } from './passes/person-triggers.js';
+import {
+  passPersonForeignTitle,
+  passPersonPDotName,
+  passPersonSignature,
+  passPersonVocative,
+} from './passes/person-vocative.js';
+import {
+  passPersonForeign,
+  passPersonGivenInitial,
+  passPersonLocalRole,
+  passPersonNickname,
+  passPersonVoteList,
+  passPersonHomographAnchor,
+  passPersonTitleAnchor,
+  passPersonVietnamese,
+  passPersonInitial,
+  passPersonRoleComplement,
+  passPersonSoloDict,
+  passPersonSoloMorph,
+  passPersonStrongTrigger,
+  passPersonTrigger,
+} from './passes/person-triggers.js';
 import { passProtectJsonEscapes, passProtectUrls } from './passes/protect.js';
 import { passSensitive } from './passes/sensitive.js';
 import { passCivilRecord, passProfessionalNumber, passResidenceCard } from './passes/registers.js';
 import { passDelimitedTable, passStructured } from './passes/structured.js';
-import { HUMAN_LABEL, MASK, type PiiFinding, type PiiType, type RedactionResult, type RedactOptions } from './types.js';
+import {
+  HUMAN_LABEL,
+  MASK,
+  type PiiFinding,
+  type PiiType,
+  type RedactionResult,
+  type RedactOptions,
+} from './types.js';
 
 /**
  * Maski, z którymi biegną przebiegi, i podmiana ich na własne z options.masks. Przebiegi zawsze
@@ -35,7 +100,10 @@ import { HUMAN_LABEL, MASK, type PiiFinding, type PiiType, type RedactionResult,
  * własne maski, dostają osobny znacznik przebiegu: domyślny z U+2060 przed „]". Żaden przebieg nie
  * czyta „[NR-KONTA]" jako kotwicy, więc znacznik niczego nie zmienia w wykrywaniu.
  */
-function resolveMasks(custom: RedactOptions['masks']): { M: Record<PiiType, string>; own: Map<string, string> | null } {
+function resolveMasks(custom: RedactOptions['masks']): {
+  M: Record<PiiType, string>;
+  own: Map<string, string> | null;
+} {
   if (!custom) return { M: MASK, own: null };
   const M = { ...MASK };
   const own = new Map<string, string>();
@@ -64,7 +132,11 @@ const RE_ODD_SPACE = /[\u00A0\u2007\u202F]|\r(?=\n)/g;
  * ze zwykłymi znakami, więc redakcja biegnie na tekście znormalizowanym, a wynik dostaje z powrotem
  * oryginalne znaki poza maskami (dopasowanie wyniku do tekstu znormalizowanego odcinkami między maskami).
  */
-function redactWith(input: string, options: RedactOptions | undefined, withProbe: boolean): RedactionResult {
+function redactWith(
+  input: string,
+  options: RedactOptions | undefined,
+  withProbe: boolean,
+): RedactionResult {
   if (typeof input === 'string' && input && RE_ODD_SPACE.test(input)) {
     RE_ODD_SPACE.lastIndex = 0;
     // origAt[i] = indeks w oryginale znaku i tekstu znormalizowanego.
@@ -82,7 +154,9 @@ function redactWith(input: string, options: RedactOptions | undefined, withProbe
     }
     origAt.push(input.length);
     // przywrócenie przed własnymi maskami: dopasowanie zna maski domyślne („[…]”)
-    return redactNormalized(norm, options, withProbe, (out) => restoreOddSpaces(out, norm, input, origAt));
+    return redactNormalized(norm, options, withProbe, (out) =>
+      restoreOddSpaces(out, norm, input, origAt),
+    );
   }
   return redactNormalized(input, options, withProbe);
 }
@@ -145,7 +219,12 @@ function restoreOddSpaces(out: string, norm: string, input: string, origAt: numb
   return res;
 }
 
-function redactNormalized(input: string, options: RedactOptions | undefined, withProbe: boolean, restore?: (out: string) => string): RedactionResult {
+function redactNormalized(
+  input: string,
+  options: RedactOptions | undefined,
+  withProbe: boolean,
+  restore?: (out: string) => string,
+): RedactionResult {
   if (!input || typeof input !== 'string') {
     return { redacted: input ?? '', found: [] };
   }
@@ -177,12 +256,30 @@ function redactNormalized(input: string, options: RedactOptions | undefined, wit
     return `[OSOBA-${label}]`;
   };
 
-  const ctx: RedactCtx = { text: input, raw: input, ksefAnchor: hasKsefAnchor(input), on, bump, hit, M, personMask, pseudonyms: !!personLabels, maskedSurnames, protectedUrls: [], jsonEscapes: false, loginSeeds: new Set(), speakerNames: new Set(), institutionStreets: [] };
+  const ctx: RedactCtx = {
+    text: input,
+    raw: input,
+    ksefAnchor: hasKsefAnchor(input),
+    on,
+    bump,
+    hit,
+    M,
+    personMask,
+    pseudonyms: !!personLabels,
+    maskedSurnames,
+    protectedUrls: [],
+    jsonEscapes: false,
+    loginSeeds: new Set(),
+    speakerNames: new Set(),
+    institutionStreets: [],
+  };
   // Sonda osób dla strażnika siedziby instytucji: te same typy, bez pseudonimów i własnych masek,
   // bez kolejnej sondy w środku. Wynik zapamiętany, bo kod, ulica i miejscowość pytają o te same wiersze.
   if (withProbe) {
     const memo = new Map<string, string>();
-    const probeOptions: RedactOptions | undefined = options?.types ? { types: options.types } : undefined;
+    const probeOptions: RedactOptions | undefined = options?.types
+      ? { types: options.types }
+      : undefined;
     ctx.personProbe = (s: string): string => {
       let r = memo.get(s);
       if (r === undefined) {

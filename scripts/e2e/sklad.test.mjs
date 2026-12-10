@@ -246,8 +246,16 @@ test('strażnik składu: pdf.js większy niż .min.mjs i obcy duży data: zostaj
     embeddedDataUris(`a=${svg};`).map(([mime, body]) => [mime, body.length]),
     [['image/svg+xml', svg.length - 2 - 'data:image/svg+xml,'.length]],
   );
-  assert.notDeepEqual(dataUriProblems(one + `<script>a=${svg}</script>`, fonts), [], 'przepuszczony duży SVG');
-  assert.notDeepEqual(dataUriProblems(one + `<i style="background:url(${svg.slice(1, -1)})"></i>`, fonts), [], 'przepuszczony SVG w url()');
+  assert.notDeepEqual(
+    dataUriProblems(one + `<script>a=${svg}</script>`, fonts),
+    [],
+    'przepuszczony duży SVG',
+  );
+  assert.notDeepEqual(
+    dataUriProblems(one + `<i style="background:url(${svg.slice(1, -1)})"></i>`, fonts),
+    [],
+    'przepuszczony SVG w url()',
+  );
   // Pole „data” w zminifikowanym kodzie to nie URI.
   assert.deepEqual(embeddedDataUris(`{data:e,${'x'.repeat(5000)}}`), []);
 });

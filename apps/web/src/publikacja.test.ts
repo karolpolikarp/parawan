@@ -52,15 +52,21 @@ test('zakres: dopełniacz w liczbie pojedynczej przy 1 i mnogiej przy 2 i 5 wyst
   expect(zakresText(counts([['KOD-POCZTOWY', 12]]), { withCounts: true })).toBe(
     'kodów pocztowych (12 fragmentów)',
   );
-  expect(zakresText(counts([['TELEFON', 22]]), { withCounts: true })).toBe('numerów telefonów (22 fragmenty)');
+  expect(zakresText(counts([['TELEFON', 22]]), { withCounts: true })).toBe(
+    'numerów telefonów (22 fragmenty)',
+  );
 });
 
 // Liczba pojedyncza bez liczb mówiłaby to samo co liczba: że w piśmie jest jedna osoba.
 test('zakres bez liczb: zawsze liczba mnoga, ta sama dla 1, 2 i 5 wystąpień', () => {
   for (const n of [1, 2, 5]) {
-    expect(zakresText(counts([['IMIĘ I NAZWISKO', n]]), { withCounts: false })).toBe('imion i nazwisk');
+    expect(zakresText(counts([['IMIĘ I NAZWISKO', n]]), { withCounts: false })).toBe(
+      'imion i nazwisk',
+    );
     expect(zakresText(counts([['EMAIL', n]]), { withCounts: false })).toBe('adresów e-mail');
-    expect(zakresText(counts([['MIEJSCOWOŚĆ', n]]), { withCounts: false })).toBe('nazw miejscowości');
+    expect(zakresText(counts([['MIEJSCOWOŚĆ', n]]), { withCounts: false })).toBe(
+      'nazw miejscowości',
+    );
   }
 });
 
@@ -78,7 +84,9 @@ test('zakres: kolejność stała (osoba, adres, kontakt, numery), ostatni po „
   expect(zakresText(new Map(), { withCounts: false })).toBe('');
   // każdy token z PII_TOKENS ma własne słowa, a nie zastępczy opis
   for (const token of Object.keys(PII_TOKENS)) {
-    expect(zakresText(counts([[token, 2]]), { withCounts: false }), token).toBe(GENITIVE_LABEL[token][1]);
+    expect(zakresText(counts([[token, 2]]), { withCounts: false }), token).toBe(
+      GENITIVE_LABEL[token][1],
+    );
   }
 });
 
@@ -130,13 +138,23 @@ test('adnotacja: wzór z pól, zatwierdzenie tylko wpisane, interes przedsiębio
       'Data: 24.10.2026.',
     ].join('\n'),
   );
-  const firm = buildAnnotation(c, { ...f, basis: 'tajemnica', zatwierdzil: 'Adam Wrona, sekretarz gminy.' });
+  const firm = buildAnnotation(c, {
+    ...f,
+    basis: 'tajemnica',
+    zatwierdzil: 'Adam Wrona, sekretarz gminy.',
+  });
   expect(firm).toContain('Zatwierdził(a): Adam Wrona, sekretarz gminy.\n');
-  expect(firm).toContain('Podstawa prawna wyłączenia: art. 5 ust. 2 u.d.i.p., tajemnica przedsiębiorcy.');
+  expect(firm).toContain(
+    'Podstawa prawna wyłączenia: art. 5 ust. 2 u.d.i.p., tajemnica przedsiębiorcy.',
+  );
   expect(firm).toContain('Wyłączenia dokonano w interesie przedsiębiorcy.');
   expect(firm).not.toContain('osób fizycznych');
   // własna podstawa bez podwójnej kropki; puste pola dostają widoczne miejsce do uzupełnienia
-  const other = buildAnnotation(c, { ...EMPTY, basis: OTHER_BASIS, basisOther: 'art. 5 ust. 1 u.d.i.p.' });
+  const other = buildAnnotation(c, {
+    ...EMPTY,
+    basis: OTHER_BASIS,
+    basisOther: 'art. 5 ust. 1 u.d.i.p.',
+  });
   expect(other).toContain('Podstawa prawna wyłączenia: art. 5 ust. 1 u.d.i.p.\n');
   expect(other).toContain(`Wyłączenia dokonał(a): ${MISSING} (${MISSING}).`);
   expect(other).toContain(`Data: ${MISSING}.`);
@@ -202,16 +220,22 @@ test('protokół: wiersze z metadanych, bez nazwy pliku, z miejscem na wiersze k
   expect(pasted).toContain('Typy niezasłaniane z wyboru: brak.');
   expect(pasted).toContain('Tryb „Rozróżniaj osoby”: włączony.');
   expect(pasted).toContain('Przejrzano znaczniki: przegląd niedostępny');
-  expect(pasted).toContain(`Suma SHA-256 tekstu wyniku (UTF-8, końce wierszy LF): ${'ab'.repeat(32)}`);
+  expect(pasted).toContain(
+    `Suma SHA-256 tekstu wyniku (UTF-8, końce wierszy LF): ${'ab'.repeat(32)}`,
+  );
   expect(pasted).toContain('Zatwierdził(a): Adam Wrona.');
-  expect(buildProtocol({ ...PROTOCOL, counts: new Map() })).toContain('Nie zasłonięto żadnego fragmentu.');
+  expect(buildProtocol({ ...PROTOCOL, counts: new Map() })).toContain(
+    'Nie zasłonięto żadnego fragmentu.',
+  );
   expect(buildProtocol({ ...PROTOCOL, counts: counts([['EMAIL', 1]]) })).toContain(
     'Zasłonięto: 1 fragment w 1 rodzaju danych: e-mail (1).',
   );
 });
 
 test('sha256Hex: suma tekstu w UTF-8; bez crypto.subtle null', async () => {
-  expect(await sha256Hex('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  expect(await sha256Hex('abc')).toBe(
+    'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+  );
   expect(await sha256Hex('zażółć')).toMatch(/^[0-9a-f]{64}$/);
   const desc = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
   Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true });
@@ -229,10 +253,15 @@ const datasetUrl = new URL('../../../scripts/benchmark/dataset.mjs', import.meta
 const { buildDataset } = (await import(/* @vite-ignore */ datasetUrl)) as {
   buildDataset: () => { cases: Case[] };
 };
-const LETTERS = ['decyzja.txt', 'informacja-publiczna.txt', 'protokol-kontroli.txt'].map((name) => ({
-  id: name,
-  text: readFileSync(new URL(`./fixtures/urzad/${name}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n'),
-}));
+const LETTERS = ['decyzja.txt', 'informacja-publiczna.txt', 'protokol-kontroli.txt'].map(
+  (name) => ({
+    id: name,
+    text: readFileSync(new URL(`./fixtures/urzad/${name}`, import.meta.url), 'utf8').replace(
+      /\r\n/g,
+      '\n',
+    ),
+  }),
+);
 
 /** Wszystkie podciągi długości 4 (dłuższy niż 3 znaki zawiera któryś z nich). */
 function grams(s: string): Set<string> {
@@ -274,7 +303,13 @@ const TEMPLATE = grams(
     ),
     ...(['wklejony', 'docx', 'pdf', 'tekstowy'] as const).flatMap((source) =>
       [true, false].map((pseudonyms) =>
-        buildProtocol({ ...BLANK, source, counts: ALL, pseudonyms, reviewed: pseudonyms ? null : 0 }),
+        buildProtocol({
+          ...BLANK,
+          source,
+          counts: ALL,
+          pseudonyms,
+          reviewed: pseudonyms ? null : 0,
+        }),
       ),
     ),
     buildProtocol({ ...BLANK, counts: ONE }),
@@ -287,7 +322,8 @@ function leaksIn(outputs: string[], values: string[]): string[] {
   const out = grams(outputs.join('\n'));
   const found: string[] = [];
   for (const value of values) {
-    for (const g of grams(value)) if (out.has(g) && !TEMPLATE.has(g)) found.push(`„${g}” z „${value}”`);
+    for (const g of grams(value))
+      if (out.has(g) && !TEMPLATE.has(g)) found.push(`„${g}” z „${value}”`);
   }
   return found;
 }
@@ -309,7 +345,14 @@ test('adnotacja i protokół nie zawierają podciągu dłuższego niż 3 znaki s
       const outputs = [
         buildAnnotation(n, EMPTY),
         buildAnnotation(n, { ...EMPTY, withCounts: true }),
-        buildProtocol({ ...BLANK, chars: c.text.length, lines: c.text.split('\n').length, counts: n, pseudonyms, marks }),
+        buildProtocol({
+          ...BLANK,
+          chars: c.text.length,
+          lines: c.text.split('\n').length,
+          counts: n,
+          pseudonyms,
+          marks,
+        }),
       ];
       const values = a.spans.map((s) => c.text.slice(s.start, s.end));
       checked += values.length;
@@ -333,8 +376,14 @@ test('adnotacja i protokół nie zawierają podciągu dłuższego niż 3 znaki s
 
 // A09: protokół podaje ręczne poprawki samymi liczbami (wartości zostają na ekranie).
 test('protokół: wiersze ręcznej korekty z liczbą fragmentów', () => {
-  expect(correctionLines(1, 0)).toEqual(['Zostawiono jawne ręcznie: 1 fragment.', 'Zasłonięto ręcznie: 0 fragmentów.']);
-  expect(correctionLines(2, 5)).toEqual(['Zostawiono jawne ręcznie: 2 fragmenty.', 'Zasłonięto ręcznie: 5 fragmentów.']);
+  expect(correctionLines(1, 0)).toEqual([
+    'Zostawiono jawne ręcznie: 1 fragment.',
+    'Zasłonięto ręcznie: 0 fragmentów.',
+  ]);
+  expect(correctionLines(2, 5)).toEqual([
+    'Zostawiono jawne ręcznie: 2 fragmenty.',
+    'Zasłonięto ręcznie: 5 fragmentów.',
+  ]);
 });
 
 describe('isOtherDocument: natywne Ctrl+Z i inne pismo', () => {

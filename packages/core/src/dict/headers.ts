@@ -5,11 +5,16 @@ import { FORM_LABEL_WORDS } from './forms.js';
 const words = (s: string): string[] => s.split(' ');
 
 // Nagłówki obok kolumn osoby w tabeli osobowej, wspólne dla wiersza TSV i komórek z TAB-em.
-const PERSON_TABLE_HEADER_BASE = words('lokal uwagi funkcja podpis status rola grupa klasa termin lp');
+const PERSON_TABLE_HEADER_BASE = words(
+  'lokal uwagi funkcja podpis status rola grupa klasa termin lp',
+);
 
 /** Nagłówki kolumn spoza FORM_LABEL_WORDS, które w wierszu TSV stoją za etykietą osoby. Do bazy
  *  dochodzą kolumny kontaktu i grafiku. */
-export const TABLE_HEADER_WORDS = new Set<string>([...PERSON_TABLE_HEADER_BASE, ...words('kontakt login godzina pokój')]);
+export const TABLE_HEADER_WORDS = new Set<string>([
+  ...PERSON_TABLE_HEADER_BASE,
+  ...words('kontakt login godzina pokój'),
+]);
 
 /** Nazwy kolumn, które w nagłówku tabeli z TAB-em stoją za etykietą osobową („Nazwisko⇥Imię⇥Stanowisko").
  *  Obejmują etykiety formularza, bo komórka nagłówka bywa etykietą pola, oraz kolumny kadr i ocen. */
@@ -43,5 +48,7 @@ export const NEXT_LINE_HEADER_WORDS = new Set<string>(
 /** Homografy kalendarza i narodowości przed imieniem w grafiku czy liście („Maj⇥Anna", „Polak⇥Jan"):
  *  kolumna dnia albo obywatelstwa, nie nazwisko. */
 export const TSV_NOT_SURNAME = new Set<string>(
-  words('maj sobota piątek niedziela środa wtorek poniedziałek czwartek polak polka niemiec czech rusin litwin węgier'),
+  words(
+    'maj sobota piątek niedziela środa wtorek poniedziałek czwartek polak polka niemiec czech rusin litwin węgier',
+  ),
 );

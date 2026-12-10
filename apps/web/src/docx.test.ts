@@ -11,8 +11,7 @@ const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const W_STRICT = 'http://purl.oclc.org/ooxml/wordprocessingml/main';
 
 function makeDocx(xmlBody: string): Uint8Array {
-  const xml =
-    `<?xml version="1.0"?><w:document xmlns:w="${W}"><w:body>${xmlBody}</w:body></w:document>`;
+  const xml = `<?xml version="1.0"?><w:document xmlns:w="${W}"><w:body>${xmlBody}</w:body></w:document>`;
   return zipSync({
     'word/document.xml': strToU8(xml),
     '[Content_Types].xml': strToU8('<Types/>'),
@@ -70,12 +69,15 @@ test('twardy łącznik <w:noBreakHyphen/> staje się zwykłym „-”', () => {
 });
 
 test('łącznik miękki <w:softHyphen/> pominięty', () => {
-  const docx = makeDocx('<w:p><w:r><w:t>Kowal</w:t></w:r><w:r><w:softHyphen/></w:r><w:r><w:t>ski</w:t></w:r></w:p>');
+  const docx = makeDocx(
+    '<w:p><w:r><w:t>Kowal</w:t></w:r><w:r><w:softHyphen/></w:r><w:r><w:t>ski</w:t></w:r></w:p>',
+  );
   expect(extractDocxText(docx)).toBe('Kowalski');
 });
 
 test('pole tekstowe (mc:Choice + mc:Fallback) daje treść tylko raz', () => {
-  const box = '<w:txbxContent><w:p><w:r><w:t>Nadawca: Jan Kowalski</w:t></w:r></w:p></w:txbxContent>';
+  const box =
+    '<w:txbxContent><w:p><w:r><w:t>Nadawca: Jan Kowalski</w:t></w:r></w:p></w:txbxContent>';
   const docx = makeDocx(
     '<w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing>' +
       box +
@@ -152,7 +154,9 @@ test('document.xml deklarujący rozmiar ponad limit odrzucony bez rozpakowywania
  * pliku daje gigabajt tekstu, bez kompresowania gigabajta w teście.
  */
 function deflateBomb(prefix: string, pairs: number, suffix: string): Uint8Array {
-  const out = new Uint8Array(Math.ceil((pairs * 13 + (prefix.length + suffix.length + 1) * 8 + 20) / 8) + 1);
+  const out = new Uint8Array(
+    Math.ceil((pairs * 13 + (prefix.length + suffix.length + 1) * 8 + 20) / 8) + 1,
+  );
   let bit = 0;
   const bits = (value: number, n: number): void => {
     for (let i = 0; i < n; i++, bit++) if ((value >> i) & 1) out[bit >> 3] |= 1 << (bit & 7);
@@ -204,24 +208,28 @@ function zipWithDeflated(name: string, data: Uint8Array, originalSize: number): 
   return zip;
 }
 
-test('document.xml z fałszywym, zaniżonym rozmiarem: rozpakowanie przerwane od razu', () => {
-  const head = `<w:document xmlns:w="${W}"><w:body><w:p><w:r><w:t>Jan`;
-  const tail = 'Kowalski</w:t></w:r></w:p></w:body></w:document>';
-  // uczciwy wpis z ręcznie zbudowanym strumieniem czyta się normalnie
-  const honest = zipWithDeflated(
-    'word/document.xml',
-    deflateBomb(head, 2, tail),
-    head.length + 1 + 2 * 258 + tail.length,
-  );
-  expect(extractDocxText(honest)).toBe(`Jan${' '.repeat(1 + 2 * 258)}Kowalski`);
-  // ok. 1 GB spacji w 6,5 MB, a nagłówek deklaruje tyle, ile przepuszcza filtr proporcji
-  const bomb = deflateBomb(head, 4_000_000, tail);
-  const lying = zipWithDeflated('word/document.xml', bomb, Math.ceil(bomb.length / 1.2) + 1);
-  const ms = fastestMs(() => {
-    expect(() => extractDocxText(lying)).toThrow(/zbyt duży albo uszkodzony/);
-  }, 300);
-  expect(ms).toBeLessThan(300);
-}, LIMIT_TESTU_CZASU);
+test(
+  'document.xml z fałszywym, zaniżonym rozmiarem: rozpakowanie przerwane od razu',
+  () => {
+    const head = `<w:document xmlns:w="${W}"><w:body><w:p><w:r><w:t>Jan`;
+    const tail = 'Kowalski</w:t></w:r></w:p></w:body></w:document>';
+    // uczciwy wpis z ręcznie zbudowanym strumieniem czyta się normalnie
+    const honest = zipWithDeflated(
+      'word/document.xml',
+      deflateBomb(head, 2, tail),
+      head.length + 1 + 2 * 258 + tail.length,
+    );
+    expect(extractDocxText(honest)).toBe(`Jan${' '.repeat(1 + 2 * 258)}Kowalski`);
+    // ok. 1 GB spacji w 6,5 MB, a nagłówek deklaruje tyle, ile przepuszcza filtr proporcji
+    const bomb = deflateBomb(head, 4_000_000, tail);
+    const lying = zipWithDeflated('word/document.xml', bomb, Math.ceil(bomb.length / 1.2) + 1);
+    const ms = fastestMs(() => {
+      expect(() => extractDocxText(lying)).toThrow(/zbyt duży albo uszkodzony/);
+    }, 300);
+    expect(ms).toBeLessThan(300);
+  },
+  LIMIT_TESTU_CZASU,
+);
 
 test('wpis zapisany bez kompresji (metoda 0) też jest czytany', () => {
   const zip = zipSync(
@@ -231,33 +239,41 @@ test('wpis zapisany bez kompresji (metoda 0) też jest czytany', () => {
   expect(extractDocxText(zip)).toBe('Anna Nowak');
 });
 
-test('tysiące zagnieżdżonych albo niedomkniętych mc:Fallback i w:t: tekst w ułamku sekundy', () => {
-  const K = 60_000;
-  const nested = makeDocx(
-    '<w:p><w:r><w:t>A</w:t></w:r></w:p>' +
-      '<mc:Fallback>'.repeat(K) +
-      '<w:p><w:r><w:t>X</w:t></w:r></w:p>' +
-      '</mc:Fallback>'.repeat(K) +
-      '<w:p><w:r><w:t>B</w:t></w:r></w:p>',
-  );
-  const unclosed = makeDocx(
-    '<w:p><w:r><w:t>A</w:t></w:r></w:p>' +
-      '<mc:Fallback a'.repeat(K) +
-      '<w:t a'.repeat(K) +
-      '<w:p><w:r><w:t>B</w:t></w:r></w:p>',
-  );
-  const ms = fastestMs(() => {
-    expect(extractDocxText(nested)).toBe('A\nB');
-    expect(extractDocxText(unclosed)).toBe('A\nB');
-  }, 500);
-  expect(ms).toBeLessThan(500);
-}, LIMIT_TESTU_CZASU);
+test(
+  'tysiące zagnieżdżonych albo niedomkniętych mc:Fallback i w:t: tekst w ułamku sekundy',
+  () => {
+    const K = 60_000;
+    const nested = makeDocx(
+      '<w:p><w:r><w:t>A</w:t></w:r></w:p>' +
+        '<mc:Fallback>'.repeat(K) +
+        '<w:p><w:r><w:t>X</w:t></w:r></w:p>' +
+        '</mc:Fallback>'.repeat(K) +
+        '<w:p><w:r><w:t>B</w:t></w:r></w:p>',
+    );
+    const unclosed = makeDocx(
+      '<w:p><w:r><w:t>A</w:t></w:r></w:p>' +
+        '<mc:Fallback a'.repeat(K) +
+        '<w:t a'.repeat(K) +
+        '<w:p><w:r><w:t>B</w:t></w:r></w:p>',
+    );
+    const ms = fastestMs(() => {
+      expect(extractDocxText(nested)).toBe('A\nB');
+      expect(extractDocxText(unclosed)).toBe('A\nB');
+    }, 500);
+    expect(ms).toBeLessThan(500);
+  },
+  LIMIT_TESTU_CZASU,
+);
 
 test('document.xml z rozmiarem zaniżonym względem skompresowanego odrzucony', () => {
   // pseudolosowe cyfry słabo się kompresują: skompresowany wpis ma kilka KB
   let seed = 1;
-  const digits = Array.from({ length: 8000 }, () => ((seed = (seed * 48271) % 2147483647) % 10)).join('');
-  const zip = zipSync({ 'word/document.xml': strToU8('<w:p><w:r><w:t>' + digits + '</w:t></w:r></w:p>') });
+  const digits = Array.from({ length: 8000 }, () => (seed = (seed * 48271) % 2147483647) % 10).join(
+    '',
+  );
+  const zip = zipSync({
+    'word/document.xml': strToU8('<w:p><w:r><w:t>' + digits + '</w:t></w:r></w:p>'),
+  });
   // deklaruje 10 B po rozpakowaniu, choć skompresowany jest dużo większy: deflate tak nie umie
   centralEntry(zip, 'word/document.xml').setUint32(24, 10, true);
   expect(() => extractDocxText(zip)).toThrow(/zbyt duży albo uszkodzony/);
@@ -283,7 +299,8 @@ test('pusty akapit <w:p/> nie daje pustego wiersza: „Login:” i imię z nazwi
   // Świadome odstępstwo od pkt 2 specyfikacji A03 („<w:p/> daje \n”): z pustym wierszem rdzeń
   // zostawia jawne imię („Wnioskodawca: Jan\n\n[IMIĘ I NAZWISKO]”) i nie zasłania loginu.
   // Tak Word 365 zapisuje pusty akapit bez formatowania:
-  const empty = '<w:p w14:paraId="637B1930" w14:textId="77777777" w:rsidR="007B5933" w:rsidRDefault="007B5933"/>';
+  const empty =
+    '<w:p w14:paraId="637B1930" w14:textId="77777777" w:rsidR="007B5933" w:rsidRDefault="007B5933"/>';
   const docx = makeDocx(
     '<w:p><w:r><w:t>Login:</w:t></w:r></w:p>' +
       empty +
@@ -308,12 +325,17 @@ test('znaczniki samozamykające w akapicie (<w:pPr/>, <w:pStyle/>, <w:proofErr/>
   const text = extractDocxText(docx);
   expect(text).toBe('Na wniosek Pana Tomasza Wierzbickiego, PESEL 85071412358.');
   expect(redactPII(text).redacted).toBe('Na wniosek Pana [IMIĘ I NAZWISKO], PESEL [PESEL].');
-  const two = makeDocx('<w:p><w:pPr/><w:r><w:t>A</w:t></w:r></w:p><w:p><w:pPr/><w:r><w:t>B</w:t></w:r></w:p>');
+  const two = makeDocx(
+    '<w:p><w:pPr/><w:r><w:t>A</w:t></w:r></w:p><w:p><w:pPr/><w:r><w:t>B</w:t></w:r></w:p>',
+  );
   expect(extractDocxText(two)).toBe('A\nB');
 });
 
 /** Tabela Worda: wiersze z komórkami, każda komórka to akapity (pusty napis = pusta komórka). */
-function table(rows: string[][], emptyCell = '<w:p w:rsidR="00B51272" w:rsidRDefault="00B51272"/>'): string {
+function table(
+  rows: string[][],
+  emptyCell = '<w:p w:rsidR="00B51272" w:rsidRDefault="00B51272"/>',
+): string {
   const cell = (t: string): string =>
     '<w:tc><w:tcPr><w:tcW w:w="2268" w:type="dxa"/></w:tcPr>' +
     (t ? `<w:p><w:r><w:t>${t}</w:t></w:r></w:p>` : emptyCell) +
@@ -329,7 +351,10 @@ test('pusta komórka tabeli nie rozdziela sąsiednich: imię i login z tabeli za
   ];
   const expected = 'Imię\nDrugie imię\nNazwisko\nJan\nKowalski\nLogin:\njkowalski';
   // pusta komórka jako <w:p/> i jako akapit z formatowaniem (dawniej dawał pusty wiersz)
-  for (const empty of ['<w:p/>', '<w:p><w:pPr><w:jc w:val="center"/><w:rPr><w:b/></w:rPr></w:pPr></w:p>']) {
+  for (const empty of [
+    '<w:p/>',
+    '<w:p><w:pPr><w:jc w:val="center"/><w:rPr><w:b/></w:rPr></w:pPr></w:p>',
+  ]) {
     const text = extractDocxText(makeDocx(table(rows, empty)));
     expect(text, empty).toBe(expected);
     const { redacted } = redactPII(text);
@@ -354,7 +379,17 @@ test('pusta komórka między dwiema liczbami zostawia pusty wiersz: kwoty z tabe
     expect(redactPII(text).redacted, empty).toBe(text);
   }
   // Liczba tylko po jednej stronie: komórka znika, więc etykieta zostaje przy wartości.
-  const label = extractDocxText(makeDocx(table([['Telefon:', '', '600 700 800'], ['12', '', 'Kowalski']], right)));
+  const label = extractDocxText(
+    makeDocx(
+      table(
+        [
+          ['Telefon:', '', '600 700 800'],
+          ['12', '', 'Kowalski'],
+        ],
+        right,
+      ),
+    ),
+  );
   expect(label).toBe('Telefon:\n600 700 800\n12\nKowalski');
   // Zagnieżdżona pusta komórka między liczbami daje jeden pusty wiersz, nie kilka.
   const nested = makeDocx(
@@ -422,7 +457,11 @@ test('prefiks ns0: (i każdy inny) daje ten sam tekst co w:', () => {
 });
 
 test('przestrzeń domyślna (bez prefiksu) też jest czytana', () => {
-  const docx = docxWithRoot(`<document xmlns="${W}" xmlns:a="urn:drawing">`, '</document>', BODY(''));
+  const docx = docxWithRoot(
+    `<document xmlns="${W}" xmlns:a="urn:drawing">`,
+    '</document>',
+    BODY(''),
+  );
   expect(extractDocxText(docx)).toBe(EXPECTED);
 });
 
@@ -436,7 +475,9 @@ test('element główny w przestrzeni domyślnej, treść pod w: (i pisana raz ta
     '<body><p><r><t>Decyzja nr 5/2026.</t></r></p>' +
       '<w:p><w:r><w:t>Strona: Jan Kowalski, PESEL 44051401359</w:t></w:r></w:p></body>',
   );
-  expect(extractDocxText(mixed)).toBe('Decyzja nr 5/2026.\nStrona: Jan Kowalski, PESEL 44051401359');
+  expect(extractDocxText(mixed)).toBe(
+    'Decyzja nr 5/2026.\nStrona: Jan Kowalski, PESEL 44051401359',
+  );
 });
 
 test('pusta para <w:cr></w:cr>, <w:br></w:br>, <w:tab></w:tab> i tabulator <w:ptab/> rozdzielają wyrazy', () => {
@@ -456,7 +497,9 @@ test('pusta para <w:cr></w:cr>, <w:br></w:br>, <w:tab></w:tab> i tabulator <w:pt
   );
   expect(redactPII(text).redacted).not.toMatch(/Kowalski|Nowak|Zieliński|Wiśniewska/);
   // otwarcie bez pustego zamknięcia nie jest znakiem specjalnym, a <w:tabs> nie jest tabulatorem
-  const other = makeDocx('<w:p><w:pPr><w:tabs></w:tabs></w:pPr><w:r><w:t>A</w:t><w:br><w:t>B</w:t></w:br></w:r></w:p>');
+  const other = makeDocx(
+    '<w:p><w:pPr><w:tabs></w:tabs></w:pPr><w:r><w:t>A</w:t><w:br><w:t>B</w:t></w:br></w:r></w:p>',
+  );
   expect(extractDocxText(other)).toBe('AB');
 });
 
@@ -487,7 +530,11 @@ test('bez deklaracji WordprocessingML: komunikat o nietypowej budowie, nie „pl
   const roots: [string, string, string][] = [
     ['<ns0:document xmlns:ns0="x">', '</ns0:document>', BODY('ns0:')],
     ['<w:document>', '</w:document>', BODY('w:')],
-    ['<w:document xmlns:w="http://schemas.openxmlformats.org/drawingml/2006/main">', '</w:document>', BODY('w:')],
+    [
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/drawingml/2006/main">',
+      '</w:document>',
+      BODY('w:'),
+    ],
     ['', '', ''],
     ['<!-- niedomknięty komentarz', '', ''],
   ];
@@ -511,35 +558,43 @@ test('tekst ukryty (w:vanish) trafia do pola źródła, usunięty w śledzonej z
   expect(redactPII(text).redacted).not.toContain('Kowalski');
 });
 
-test('tysiące niedomkniętych <w:p, <w:cr i <w:tc oraz otwartych komórek: tekst w ułamku sekundy', () => {
-  const K = 60_000;
-  const docx = makeDocx(
-    '<w:p><w:r><w:t>A</w:t></w:r></w:p>' +
-      '<w:p a'.repeat(K) +
-      '<w:cr a'.repeat(K) +
-      '<w:tc a'.repeat(K) +
-      '<w:tc>'.repeat(K) +
-      '<w:p><w:r><w:t>B</w:t></w:r></w:p>',
-  );
-  const ms = fastestMs(() => {
-    expect(extractDocxText(docx)).toBe('A\nB');
-  }, 500);
-  expect(ms).toBeLessThan(500);
-}, LIMIT_TESTU_CZASU);
+test(
+  'tysiące niedomkniętych <w:p, <w:cr i <w:tc oraz otwartych komórek: tekst w ułamku sekundy',
+  () => {
+    const K = 60_000;
+    const docx = makeDocx(
+      '<w:p><w:r><w:t>A</w:t></w:r></w:p>' +
+        '<w:p a'.repeat(K) +
+        '<w:cr a'.repeat(K) +
+        '<w:tc a'.repeat(K) +
+        '<w:tc>'.repeat(K) +
+        '<w:p><w:r><w:t>B</w:t></w:r></w:p>',
+    );
+    const ms = fastestMs(() => {
+      expect(extractDocxText(docx)).toBe('A\nB');
+    }, 500);
+    expect(ms).toBeLessThan(500);
+  },
+  LIMIT_TESTU_CZASU,
+);
 
-test('tysiące pustych komórek obok siebie i zagnieżdżonych oraz niedomkniętych <w:br>: tekst w ułamku sekundy', () => {
-  const K = 30_000;
-  const cell = '<w:tc><w:p><w:pPr/></w:p></w:tc>';
-  const docx = makeDocx(
-    '<w:p><w:r><w:t>1</w:t></w:r></w:p>' +
-      `<w:tbl><w:tr>${cell.repeat(K)}</w:tr></w:tbl>` +
-      '<w:tc>'.repeat(K) +
-      '</w:tc>'.repeat(K) +
-      '<w:br a'.repeat(K) +
-      '<w:p><w:r><w:t>2</w:t></w:r></w:p>',
-  );
-  const ms = fastestMs(() => {
-    expect(extractDocxText(docx)).toBe('1\n\n2');
-  }, 500);
-  expect(ms).toBeLessThan(500);
-}, LIMIT_TESTU_CZASU);
+test(
+  'tysiące pustych komórek obok siebie i zagnieżdżonych oraz niedomkniętych <w:br>: tekst w ułamku sekundy',
+  () => {
+    const K = 30_000;
+    const cell = '<w:tc><w:p><w:pPr/></w:p></w:tc>';
+    const docx = makeDocx(
+      '<w:p><w:r><w:t>1</w:t></w:r></w:p>' +
+        `<w:tbl><w:tr>${cell.repeat(K)}</w:tr></w:tbl>` +
+        '<w:tc>'.repeat(K) +
+        '</w:tc>'.repeat(K) +
+        '<w:br a'.repeat(K) +
+        '<w:p><w:r><w:t>2</w:t></w:r></w:p>',
+    );
+    const ms = fastestMs(() => {
+      expect(extractDocxText(docx)).toBe('1\n\n2');
+    }, 500);
+    expect(ms).toBeLessThan(500);
+  },
+  LIMIT_TESTU_CZASU,
+);

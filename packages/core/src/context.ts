@@ -70,7 +70,9 @@ export const RE_URL_SENTINEL = new RegExp(`${URL_SENTINEL_OPEN}([A-Z]+)${URL_SEN
 // nie ma lewej granicy PESEL-u. Na czas detekcji litera ucieczki staje się znakiem PUA (nie litera,
 // cyfra ani biały znak), a na końcu wraca.
 export const JSON_ESC_TO_PUA: Record<string, string> = { n: '\uE00A', r: '\uE00D', t: '\uE009' };
-export const JSON_ESC_FROM_PUA: Record<string, string> = Object.fromEntries(Object.entries(JSON_ESC_TO_PUA).map(([l, c]) => [c, l]));
+export const JSON_ESC_FROM_PUA: Record<string, string> = Object.fromEntries(
+  Object.entries(JSON_ESC_TO_PUA).map(([l, c]) => [c, l]),
+);
 // Treść klasy znaków do wstawienia we wzorzec: wszystkie ucieczki i tylko te końca wiersza.
 export const JSON_ESC_PUA = `${JSON_ESC_TO_PUA.t}${JSON_ESC_TO_PUA.n}${JSON_ESC_TO_PUA.r}`;
 export const JSON_ESC_PUA_EOL = `${JSON_ESC_TO_PUA.n}${JSON_ESC_TO_PUA.r}`;
@@ -86,7 +88,10 @@ export const PATRON_STREET_MARK = '\uE0F1';
 // Ulica siedziby instytucji schowana na czas przebiegów adresu (patrz passProtectInstitutionStreets).
 export const INSTITUTION_STREET_OPEN = '\uE0F2';
 export const INSTITUTION_STREET_CLOSE = '\uE0F3';
-export const RE_INSTITUTION_STREET_SENTINEL = new RegExp(`${INSTITUTION_STREET_OPEN}([A-Z]+)${INSTITUTION_STREET_CLOSE}`, 'g');
+export const RE_INSTITUTION_STREET_SENTINEL = new RegExp(
+  `${INSTITUTION_STREET_OPEN}([A-Z]+)${INSTITUTION_STREET_CLOSE}`,
+  'g',
+);
 
 // Przebieg „etykieta + separator + wartość": grupy 1 i 2 zostają, grupa 3 idzie pod maskę typu.
 export function maskAfterLabel(ctx: RedactCtx, re: RegExp, type: PiiType): void {

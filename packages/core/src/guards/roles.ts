@@ -96,12 +96,15 @@ export const ROLE_WORDS = new Set<string>(
 // Przymiotniki urzędów spoza NON_SURNAME_ADJ i LEGAL_ENTITY_WORDS w formie bazowej („Komendant Główny”,
 // „Kurator Sądowy”, „Lekarz Powiatowy”).
 const OFFICE_ADJ = new Set<string>(
-  'główny rejonowy okręgowy apelacyjny sądowy gminny powiatowy wojewódzki krajowy generalny naczelny wojskowy skarbowy honorowy zawodowy terenowy'.split(' '),
+  'główny rejonowy okręgowy apelacyjny sądowy gminny powiatowy wojewódzki krajowy generalny naczelny wojskowy skarbowy honorowy zawodowy terenowy'.split(
+    ' ',
+  ),
 );
 // Role, po których przymiotnik od nazwy miejsca albo regionu określa urząd („Wojewoda Mazowiecki”,
 // „Komendant Wojewódzki”, „Kurator Oświaty”). Po pozostałych („Dyrektor”, „Prezes”, „Mecenas”, „Sędzia”)
 // „Krakowski” czy „Poznański” to prawie zawsze nazwisko.
-const RE_TERRITORIAL_ROLE = /^(?:wice)?(?:wojewod|starost|marsza[łl]k|komendan|kurator|prokurator|inspektor|rzeczni|konserwator)/;
+const RE_TERRITORIAL_ROLE =
+  /^(?:wice)?(?:wojewod|starost|marsza[łl]k|komendan|kurator|prokurator|inspektor|rzeczni|konserwator)/;
 // Przyrostki przymiotników funkcji w formie bazowej („Techniczny”, „Finansowy”, „Prowadzący”, „Zwyczajny”).
 // Bez -ski/-cki/-dzki: tak kończy się większość nazwisk-przymiotników.
 const RE_FUNCTION_ADJ_BASE = /(?:owy|[cz]ny|[aeo]jny|alny|ilny|ywny|ący)$/;
@@ -121,7 +124,12 @@ export function isOfficeAdjOblique(w: string, role: string): boolean {
   const base = m[1] + (/[kg]$/.test(m[1]) ? 'i' : 'y');
   if (OFFICE_ADJ.has(base) || LEGAL_ENTITY_WORDS.has(base)) return true;
   if (isGeoAdjective(base)) return RE_TERRITORIAL_ROLE.test(role.toLowerCase());
-  return base.length >= 7 && RE_FUNCTION_ADJ_BASE.test(base) && !isConfirmedSurname(w) && !isConfirmedSurname(base);
+  return (
+    base.length >= 7 &&
+    RE_FUNCTION_ADJ_BASE.test(base) &&
+    !isConfirmedSurname(w) &&
+    !isConfirmedSurname(base)
+  );
 }
 
 /**
@@ -130,7 +138,9 @@ export function isOfficeAdjOblique(w: string, role: string): boolean {
  * Marszałkiem”), więc pętla pomijania ról się na nich zatrzymuje.
  */
 export const ROLE_HOMOGRAPH_OBLIQUE = new Set<string>(
-  'wojewodzie wojewodę wojewodą staroście starostę starostą marszałkowi marszałkiem marszałku sędziemu sędzią sędzi'.split(' '),
+  'wojewodzie wojewodę wojewodą staroście starostę starostą marszałkowi marszałkiem marszałku sędziemu sędzią sędzi'.split(
+    ' ',
+  ),
 );
 
 /**
@@ -191,7 +201,9 @@ export const PROPER_NAME_HEADS = new Set<string>(
 // Wyraz z wielkiej litery za jedną spacją (strażnik nazwy instytucji w parze).
 export const RE_NEXT_CAP_WORD_1SP = new RegExp(`^ (${CAP_WORD})`);
 // Forma firmy, przed którą stoi zwykle nazwisko właściciela („Brzozowski Spółka Jawna”).
-export const OWNER_FIRM_HEADS = new Set<string>('spółka kancelaria zakład firma biuro gabinet pracownia warsztat'.split(' '));
+export const OWNER_FIRM_HEADS = new Set<string>(
+  'spółka kancelaria zakład firma biuro gabinet pracownia warsztat'.split(' '),
+);
 // Strona postępowania w mianowniku: po niej przymiotnik ze stoplisty nazwisk to nazwisko osoby.
 export const PARTY_ROLE_WORDS = new Set<string>(
   (
@@ -224,10 +236,13 @@ const RE_PERSON_PAST_VERB_AFTER =
 const RE_PERSON_VERB_COMPLEMENT =
   /^[ \t]+\p{Ll}+[ \t]*(?:[.,;:!?)]|$|\d|(?:w|we|na|o|od|do|z|ze|po|przy|za|przed|u|dla|około|ok\.|sam|sama|sami|spokojnie|wcześniej|później|wczoraj|dzisiaj|rano|wieczorem|nocą|całą|cały|całe)(?![\p{L}]))/u;
 // Grafik dyżurów: „Dzień Lisiecka, Noc Brzozowska”.
-const RE_SHIFT_LIST_BEFORE = /(?<!\p{L})(?:Dzień|Rano|Wieczorem|Popołudnie)[ \t]+\p{Lu}\p{L}+[ \t]*,[ \t]*$/u;
+const RE_SHIFT_LIST_BEFORE =
+  /(?<!\p{L})(?:Dzień|Rano|Wieczorem|Popołudnie)[ \t]+\p{Lu}\p{L}+[ \t]*,[ \t]*$/u;
 const RE_DATE_LINE_HEAD_BEFORE = /(?:^|\n)[ \t]*\d{1,2}[.:]\d{2}(?:[.:]\d{2,4})?[ \t]+$/;
 const RE_WARD_ABBR_AFTER = /^[ \t]+\p{Lu}{2,5}(?![\p{L}])/u;
-const NOC_EVENT_ADJ = new Set<string>('świętojańska kupalna sylwestrowa kryształowa muzealna wigilijna listopadowa'.split(' '));
+const NOC_EVENT_ADJ = new Set<string>(
+  'świętojańska kupalna sylwestrowa kryształowa muzealna wigilijna listopadowa'.split(' '),
+);
 // Głowy, które w piśmie bywają zwykłym dopełnieniem czynności osoby (noc w celi, pokój w hotelu,
 // zamek w drzwiach, las na sprzedaż), a nie nazwą zabytku czy miejsca.
 const PERSON_PAIR_OBJECT_HEADS = new Set<string>('noc pokój zamek las'.split(' '));
@@ -238,13 +253,21 @@ const RE_INVERTED_SUBJECT_ROLE =
 // Koniec zdania: kropka przed małą literą to skrót, nie koniec.
 const RE_SENTENCE_END = /[;!?\n]|\.(?![ \t]*\p{Ll})/u;
 /** Czy para „Głowa nazwy + przymiotnik uzgodniony” to mimo uzgodnienia osoba? */
-export function properNamePairIsPerson(ctx: RedactCtx, t: string, offset: number, m: string, w1l: string, w2: string): boolean {
+export function properNamePairIsPerson(
+  ctx: RedactCtx,
+  t: string,
+  offset: number,
+  m: string,
+  w1l: string,
+  w2: string,
+): boolean {
   const after = t.slice(offset + m.length, offset + m.length + 30);
   // forma bezosobowa to zawsze obiekt, także gdy w piśmie jest osoba o tym nazwisku („Dworzec Kaliski zamknięto”)
   if (RE_IMPERSONAL_AFTER_PAIR.test(after)) return false;
   const roomHead = PERSON_PAIR_OBJECT_HEADS.has(w1l);
   // nazwisko osoby rozpoznanej już w piśmie; przymiotnik od miejscowości przy obiekcie zostaje nazwą
-  if (ctx.maskedSurnames.has(normalizeSurnameKey(w2)) && (roomHead || !isGeoAdjective(w2))) return true;
+  if (ctx.maskedSurnames.has(normalizeSurnameKey(w2)) && (roomHead || !isGeoAdjective(w2)))
+    return true;
   // podmiot za czasownikiem osobowym, tylko przy głowie bywającej dopełnieniem czynności osoby; przy
   // kościele czy cmentarzu podmiot w szyku odwróconym stoi za okolicznikiem („Kościół Mariacki
   // odwiedził w niedzielę biskup”) albo jest domyślny
@@ -254,19 +277,29 @@ export function properNamePairIsPerson(ctx: RedactCtx, t: string, offset: number
     RE_PERSON_VERB_COMPLEMENT.test(after) &&
     !isGeoAdjective(w2) &&
     // rola jako podmiot dalej w zdaniu czyni z pary dopełnienie, czyli nazwę obiektu
-    !RE_INVERTED_SUBJECT_ROLE.test(t.slice(offset + m.length, offset + m.length + 80).split(RE_SENTENCE_END)[0])
+    !RE_INVERTED_SUBJECT_ROLE.test(
+      t.slice(offset + m.length, offset + m.length + 80).split(RE_SENTENCE_END)[0],
+    )
   )
     return true;
   // nazwa święta albo imprezy, nie dyżur („21.06 Noc Świętojańska”)
   if (w1l !== 'noc' || NOC_EVENT_ADJ.has(w2.toLowerCase())) return false;
   const before = t.slice(Math.max(0, offset - 40), offset);
-  return RE_SHIFT_LIST_BEFORE.test(before) || RE_DATE_LINE_HEAD_BEFORE.test(before) || RE_WARD_ABBR_AFTER.test(after);
+  return (
+    RE_SHIFT_LIST_BEFORE.test(before) ||
+    RE_DATE_LINE_HEAD_BEFORE.test(before) ||
+    RE_WARD_ABBR_AFTER.test(after)
+  );
 }
 // Rodzaj głów z PROPER_NAME_HEADS (pozostałe są męskie): przymiotnik-człon nazwy uzgadnia się z nim.
 const PROPER_NAME_HEADS_FEM = new Set<string>(
-  'bazylika katedra kaplica noc zatoka wyspa puszcza brama wieża bitwa wyżyna nizina kotlina pustynia ziemia kraina'.split(' '),
+  'bazylika katedra kaplica noc zatoka wyspa puszcza brama wieża bitwa wyżyna nizina kotlina pustynia ziemia kraina'.split(
+    ' ',
+  ),
 );
-const PROPER_NAME_HEADS_NEUT = new Set<string>('sanktuarium morze jezioro powstanie pojezierze'.split(' '));
+const PROPER_NAME_HEADS_NEUT = new Set<string>(
+  'sanktuarium morze jezioro powstanie pojezierze'.split(' '),
+);
 /** Czy wyraz to przymiotnik uzgodniony z rodzajem głowy nazwy („Jezioro Bielskie”)? */
 export function headAgreesWithAdjective(head: string, w: string): boolean {
   if (PROPER_NAME_HEADS_FEM.has(head)) return /(?:sk|ck|dzk)a$/.test(w);

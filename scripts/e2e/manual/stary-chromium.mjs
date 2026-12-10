@@ -28,16 +28,29 @@ const base = [
   `--virtual-time-budget=${process.env.WAIT || 25000}`,
 ];
 try {
-  const dom = spawnSync(bin, [...base, '--dump-dom', url], { encoding: 'utf8', maxBuffer: 64 << 20 });
+  const dom = spawnSync(bin, [...base, '--dump-dom', url], {
+    encoding: 'utf8',
+    maxBuffer: 64 << 20,
+  });
   if (dom.error) throw dom.error;
   const m = /<pre id="__probe"[^>]*>([\s\S]*?)<\/pre>/.exec(dom.stdout);
   const decodeHtml = (s) =>
-    s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    s
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, '&');
   console.log(m ? decodeHtml(m[1]) : '(brak sondy w DOM; czy to kopia z mkprobe2.mjs?)');
   if (dom.status !== 0) console.log(`kod wyjścia: ${dom.status}\n${dom.stderr.slice(-800)}`);
   if (png) {
-    const shot = spawnSync(bin, [...base, `--screenshot=${path.resolve(png)}`, url], { encoding: 'utf8' });
-    console.log(shot.status === 0 ? `zrzut: ${path.resolve(png)}` : `zrzut nieudany: ${shot.stderr.slice(-400)}`);
+    const shot = spawnSync(bin, [...base, `--screenshot=${path.resolve(png)}`, url], {
+      encoding: 'utf8',
+    });
+    console.log(
+      shot.status === 0
+        ? `zrzut: ${path.resolve(png)}`
+        : `zrzut nieudany: ${shot.stderr.slice(-400)}`,
+    );
   }
 } finally {
   rmSync(profile, { recursive: true, force: true });

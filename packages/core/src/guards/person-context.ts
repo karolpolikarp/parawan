@@ -12,11 +12,18 @@ export const ADDR_PLACE_ADJ_OK = new Set<string>('nowa nowe nowy stara stare sta
 export const RE_PUBLIC_FACILITY_WORD =
   /^(?:aptek\p{L}*|przychodni\p{L}*|hal[aięą]|sal[aięą]|parking\p{L}*|stadion\p{L}*|basen\p{L}*|boisk\p{L}*|kin[oaie]|kinie|poczt\p{L}*|bibliotek\p{L}*|muze\p{L}*|szpital\p{L}*|klinik\p{L}*|hospicj\p{L}*|przedszkol\p{L}*|żłob\p{L}*|liceum|gimnazj\p{L}*|hotel\p{L}*|dworz?c\p{L}*|targowisk\p{L}*|pawilon\p{L}*|cmentarz\p{L}*|kaplic\p{L}*|plebani\p{L}*|remiz\p{L}*|pływalni\p{L}*|lodowisk\p{L}*|zdrowia)$/u;
 export function institutionBeforeAddr(before: string): boolean {
-  const ws = before.replace(/[ \t]*,[ \t]*$/, '').split(/[ \t]+/).slice(-4);
+  const ws = before
+    .replace(/[ \t]*,[ \t]*$/, '')
+    .split(/[ \t]+/)
+    .slice(-4);
   const lastIdx = ws[ws.length - 1] === '' ? ws.length - 2 : ws.length - 1;
   // Obiekt publiczny tylko w bieżącym wierszu: „(sala gimnastyczna)⏎Miejsce szkolenia: Kraków, …”
   // to dopisek do poprzedniego adresu.
-  const lws = before.slice(before.lastIndexOf('\n') + 1).replace(/[ \t]*,[ \t]*$/, '').split(/[ \t]+/).slice(-4);
+  const lws = before
+    .slice(before.lastIndexOf('\n') + 1)
+    .replace(/[ \t]*,[ \t]*$/, '')
+    .split(/[ \t]+/)
+    .slice(-4);
   if (lws.some((w) => RE_PUBLIC_FACILITY_WORD.test(w.toLowerCase()))) return true;
   return ws.some((w, i) => {
     const l = w.toLowerCase().replace(/[^\p{L}]/gu, '');
@@ -59,7 +66,9 @@ export const RE_ROLE_LABEL_BEFORE = /(\p{L}+)[ \t]*:[ \t]*$/u;
  *  nazwa placówki, nie nazwisko, więc imię za przecinkiem nie tworzy z nim osoby. */
 export function institutionLabelBefore(t: string, offset: number): boolean {
   const label = RE_ROLE_LABEL_BEFORE.exec(t.slice(Math.max(0, offset - 40), offset))?.[1];
-  return !!label && (RE_INSTITUTION_WORD.test(label) || LEGAL_ENTITY_WORDS.has(label.toLowerCase()));
+  return (
+    !!label && (RE_INSTITUTION_WORD.test(label) || LEGAL_ENTITY_WORDS.has(label.toLowerCase()))
+  );
 }
 
 // Rodzaj organizacji na początku nazwy własnej („Fundacja Rozwoju …”): imię i nazwisko za nim bez
@@ -78,13 +87,16 @@ export const RE_PAST_VERB_AFTER = /^[ \t]+(?:się[ \t]+)?\p{Ll}{3,}ł[aoy]?(?!\p
 export const PATRON_GEN_HEADS = new Set<string>([
   ...PROPER_NAME_HEADS,
   ...ORG_HEAD_WORDS,
-  ...'pomnika pomniku order orderu krzyż krzyża medal medalu imienia im fundacji szkoły akademii uniwersytetu instytutu'.split(' '),
+  ...'pomnika pomniku order orderu krzyż krzyża medal medalu imienia im fundacji szkoły akademii uniwersytetu instytutu'.split(
+    ' ',
+  ),
   // „pod wezwaniem” i nadanie imienia („Parafia pw. ks. Jerzego Popiełuszki”): za nimi stoi patron
   ...'pw imieniem kult kultu kultem'.split(' '),
 ]);
 // „Świętego”, „Błogosławionej” przed imieniem, także bez ogonków. Skrótu „św.” tu nie ma, bo bywa
 // świadkiem; rozstrzyga go precededByPatron z kontekstem sakralnym.
-export const RE_SAINT_WORD_BEFORE = /(?:^|[^\p{L}])(?:[Śś]więt|[Ss]wiet|[Bb]łogosławion|[Bb]logoslawion)\p{L}*[ \t]+$/u;
+export const RE_SAINT_WORD_BEFORE =
+  /(?:^|[^\p{L}])(?:[Śś]więt|[Ss]wiet|[Bb]łogosławion|[Bb]logoslawion)\p{L}*[ \t]+$/u;
 
 // Lewa granica inicjału: przed literą nie może stać litera (także polska) ani kropka. Odcina ostatni
 // człon kropkowego skrótu („A” z „S.A.”), a ASCII \b nie zadziałałby przed „Ł.”, „Ś.”.
@@ -95,7 +107,9 @@ export const INITIAL_START = `(?<![.\\w${PL_UP}${PL_LO}])`;
  */
 export function isHonorificP(t: string, offset: number): boolean {
   if (t[offset] !== 'P') return false;
-  return /(?:(?<!\p{L})[Ss][Zz]\.|(?<!\p{L})[SsWw](?:zanown|ielmożn)\p{L}*)[ \t]+$/u.test(t.slice(Math.max(0, offset - 40), offset));
+  return /(?:(?<!\p{L})[Ss][Zz]\.|(?<!\p{L})[SsWw](?:zanown|ielmożn)\p{L}*)[ \t]+$/u.test(
+    t.slice(Math.max(0, offset - 40), offset),
+  );
 }
 
 // Łańcuch kropkowy bez spacji zakończony wielką literą z kropką („J.M.”, „Dr.J.”, „P.H.U.”).
@@ -103,21 +117,32 @@ export function isHonorificP(t: string, offset: number): boolean {
 // Powtórzenia ograniczone, żeby koszt był stały.
 export const DOT_CHAIN = `(?<![.\\w${PL_UP}${PL_LO}])((?:[${PL_UP}${PL_LO}]{1,5}\\.){1,4})([${PL_UP}])\\.`;
 // Skróty z dwóch liter, które nie są inicjałami osoby („ORLEN S.A.”).
-const DOT_CHAIN_NOT_PERSON = new Set<string>('ps pps sa sc sj sk ska bp us oo ok ad po rp ue mp op'.split(' '));
+const DOT_CHAIN_NOT_PERSON = new Set<string>(
+  'ps pps sa sc sj sk ska bp us oo ok ad po rp ue mp op'.split(' '),
+);
 // Łańcuchy, po których stoi nazwisko, a sam łańcuch zostaje: formy działalności jednoosobowej
 // („P.H.U. Wilk”) oraz „W.P.” i „Ś.P.”.
 const DOT_CHAIN_KEEP = new Set<string>(
-  ('ph phu pphu phup pphup fh fhu fhup fphu fph puh ppuh fuh pu fu pw ppw zph zphu zpuh zuh pph phpu ' +
-    'fhpu pthu wp śp').split(' '),
+  (
+    'ph phu pphu phup pphup fh fhu fhup fphu fph puh ppuh fuh pu fu pw ppw zph zphu zpuh zuh pph phpu ' +
+    'fhpu pthu wp śp'
+  ).split(' '),
 );
 // Tytuł sklejony z inicjałem („Dr.J. Kowalski”): tytuł zostaje.
-const DOT_TITLES = new Set<string>('dr mgr prof mec inż adw lek med hab ks red płk gen kpt mjr por sierż sędz r pr st apl'.split(' '));
+const DOT_TITLES = new Set<string>(
+  'dr mgr prof mec inż adw lek med hab ks red płk gen kpt mjr por sierż sędz r pr st apl'.split(
+    ' ',
+  ),
+);
 /**
  * Rodzaj łańcucha `head` + `ini.` przed nazwiskiem: 'absorb' to inicjały osoby (cała maska),
  * 'keepChain' zostawia skrót („P.H.U. [..]”), 'keepTitle' zostawia tytuł („Dr.[..]”), null to nie
  * kotwica osoby.
  */
-export function dotChainKind(head: string, ini: string): 'absorb' | 'keepChain' | 'keepTitle' | null {
+export function dotChainKind(
+  head: string,
+  ini: string,
+): 'absorb' | 'keepChain' | 'keepTitle' | null {
   const toks = head.slice(0, -1).split('.');
   const letters = (toks.join('') + ini).toLowerCase();
   if (toks.every((x) => x.length === 1 && x !== x.toLowerCase())) {
@@ -132,7 +157,9 @@ export function dotChainKind(head: string, ini: string): 'absorb' | 'keepChain' 
 // Homografy, które przy imieniu nie są nazwiskiem: dzień i miesiąc w grafiku, urząd („ANNA
 // STAROSTA”), narodowość i drugie imię („JAN MAREK”).
 export const HOMOGRAPH_PAIR_EXCL = new Set<string>(
-  'piątek sobota niedziela środa kwiecień maj marzec styczeń grudzień lipiec sierpień sołtys starosta turek czech niemiec prus cygan góral polak kalina jagoda marek'.split(' '),
+  'piątek sobota niedziela środa kwiecień maj marzec styczeń grudzień lipiec sierpień sołtys starosta turek czech niemiec prus cygan góral polak kalina jagoda marek'.split(
+    ' ',
+  ),
 );
 // Głowa tytułu utworu literackiego albo religijnego przed autorem (małymi literami po toLowerCase).
 export const RE_CAPS_WORK_HEAD =
@@ -140,15 +167,21 @@ export const RE_CAPS_WORK_HEAD =
 // Dni, miesiące i funkcje („sołtys”) na początku wiersza to częściej grafik niż nazwisko
 // („Środa Anna⏎Kowalska” to dyżur Anny Kowalskiej).
 export const LIST_HEAD_NOT_SURNAME = new Set<string>(
-  ('poniedziałek wtorek środa czwartek piątek sobota niedziela styczeń luty marzec kwiecień maj ' +
-    'czerwiec lipiec sierpień wrzesień październik listopad grudzień sołtys starosta').split(' '),
+  (
+    'poniedziałek wtorek środa czwartek piątek sobota niedziela styczeń luty marzec kwiecień maj ' +
+    'czerwiec lipiec sierpień wrzesień październik listopad grudzień sołtys starosta'
+  ).split(' '),
 );
 // Maska osoby przed wyrazem w tym samym wierszu, po odstępie albo separatorze pola („[..];Jan”).
-export const RE_PERSON_MASK_BEFORE = new RegExp(`(?:${PERSON_MASK_SRC})(?:[ \\t]+|[ \\t]*[,;|][ \\t]*)$`);
+export const RE_PERSON_MASK_BEFORE = new RegExp(
+  `(?:${PERSON_MASK_SRC})(?:[ \\t]+|[ \\t]*[,;|][ \\t]*)$`,
+);
 // Etykieta osoby albo numer wpisu tuż przed nazwiskiem („Pacjent: ", „1. "), także w środku wiersza
 // po końcu zdania. Kotwica dla nazwiska z samej morfologii albo homografu w szyku odwróconym.
-const RE_PERSON_SLOT_BEFORE = /(?:^|\n|[.;!?](?=[ \t]))[ \t]*(?:\d{1,3}[.)][ \t]*|\p{L}{2,20}(?:[ \t]\p{L}{2,20})?[ \t]*:[ \t]*)$/u;
-export const personSlotBefore = (t: string, offset: number): boolean => RE_PERSON_SLOT_BEFORE.test(t.slice(Math.max(0, offset - 45), offset));
+const RE_PERSON_SLOT_BEFORE =
+  /(?:^|\n|[.;!?](?=[ \t]))[ \t]*(?:\d{1,3}[.)][ \t]*|\p{L}{2,20}(?:[ \t]\p{L}{2,20})?[ \t]*:[ \t]*)$/u;
+export const personSlotBefore = (t: string, offset: number): boolean =>
+  RE_PERSON_SLOT_BEFORE.test(t.slice(Math.max(0, offset - 45), offset));
 // Etykieta listy osób na początku wiersza („Obecni:”, „Uczestnicy postępowania:”, „Strony:”, „Sprawdził:”,
 // „Wnioskodawca:”) i dotychczasowe pozycje listy za nią (bez dwukropka i końca wiersza).
 const RE_PERSON_LIST_LABEL = new RegExp(
@@ -158,7 +191,8 @@ const RE_PERSON_LIST_LABEL = new RegExp(
   'u',
 );
 // Początek pozycji listy: zaraz za etykietą albo za separatorem pozycji, z tytułem przed osobą („mgr”).
-const RE_LIST_ITEM_START = /(?:^|[,;]|[ \t](?:i|oraz))[ \t]*(?:(?:dr|mgr|inż|prof|hab|lek|mec|adw)\.?[ \t]+)*$/u;
+const RE_LIST_ITEM_START =
+  /(?:^|[,;]|[ \t](?:i|oraz))[ \t]*(?:(?:dr|mgr|inż|prof|hab|lek|mec|adw)\.?[ \t]+)*$/u;
 // Koniec pozycji listy: separator, spójnik, kropka końcowa albo koniec wiersza.
 const RE_LIST_ITEM_END = /^[ \t]*(?:[,;]|\r?\n|$|\.(?:[ \t]*(?:\r?\n|$))|(?:i|oraz)[ \t])/u;
 /**
@@ -190,7 +224,9 @@ export function personListItems(t: string, start: number): string[] {
     .filter(Boolean);
 }
 // Po tych głowach imię w mianowniku to tytuł władcy albo świętego („KRÓL JAN III SOBIESKI"), nie szyk odwrócony.
-export const CAPS_REVERSED_HEAD_EXCL = new Set<string>('król królowa książę księżna cesarz papież święty święta'.split(' '));
+export const CAPS_REVERSED_HEAD_EXCL = new Set<string>(
+  'król królowa książę księżna cesarz papież święty święta'.split(' '),
+);
 // Rola procesowa albo strona umowy w przypadku zależnym („W OBECNOŚCI DŁUŻNIKA JANA NOWAKA"): za nią
 // stoi osoba. ALLCAPS_TITLES zna tylko mianownik tych ról. Bez „brata/syna/siostry", bo „SCHRONISKO
 // BRATA ALBERTA CHMIELOWSKIEGO" to patron.
@@ -211,7 +247,9 @@ export const CAPS_ROLE_OBLIQUE = new Set(
 export const capsOrgHead = (w: string): boolean =>
   ORG_HEAD_WORDS.has(w) ||
   PATRON_GEN_HEADS.has(w) ||
-  (/^(?:szkoł|zespoł|zespół|uniwersyt|akademi|instytut|fundacj|stowarzysz|towarzystw|klub|teatr|muze|stadion|parafi|kości|szpital|liceum|gimnazj|przedszkol|bibliotek|galeri|ośrod|centrum)/.test(w) &&
+  (/^(?:szkoł|zespoł|zespół|uniwersyt|akademi|instytut|fundacj|stowarzysz|towarzystw|klub|teatr|muze|stadion|parafi|kości|szpital|liceum|gimnazj|przedszkol|bibliotek|galeri|ośrod|centrum)/.test(
+    w,
+  ) &&
     !/(?:n|sk|ck|ow)(?:y|a|e|i|ego|iego|ej|iej|ym|ych|emu|ą)$/.test(w));
 // Dopełnienie nazwy „Dom …" po „z domu" (instytucja, nie nazwisko panieńskie): „z Domu Dziecka",
 // „Z DOMU KULTURY". „dziecka" ma kształt nazwiska (-cka), więc sama morfologia go nie odrzuci.

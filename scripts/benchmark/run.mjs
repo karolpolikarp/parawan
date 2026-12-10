@@ -61,8 +61,16 @@ const LAYERS = [
     url: null,
     run: async (text) => redactPII(text).redacted,
   },
-  httpNerLayer('core+spacy', 'redactPIIFull() + NER spaCy pl_core_news_lg (127.0.0.1:8090)', 'http://127.0.0.1:8090'),
-  httpNerLayer('core+fastpdn', 'redactPIIFull() + NER FastPDN/HerBERT (127.0.0.1:8091)', 'http://127.0.0.1:8091'),
+  httpNerLayer(
+    'core+spacy',
+    'redactPIIFull() + NER spaCy pl_core_news_lg (127.0.0.1:8090)',
+    'http://127.0.0.1:8090',
+  ),
+  httpNerLayer(
+    'core+fastpdn',
+    'redactPIIFull() + NER FastPDN/HerBERT (127.0.0.1:8091)',
+    'http://127.0.0.1:8091',
+  ),
   {
     name: 'core+onnx (Node)',
     desc: 'redactPII() + FastPDN ONNX int8 (q8) w Node przez @huggingface/transformers, bez Dockera',
@@ -126,7 +134,9 @@ async function main() {
   const { cases } = buildDataset();
   const categories = [...new Set(cases.map((c) => c.category))];
 
-  console.log(`Benchmark anonimizatora: ${cases.length} przypadków (seed ${SEED}), core v${coreVersion}\n`);
+  console.log(
+    `Benchmark anonimizatora: ${cases.length} przypadków (seed ${SEED}), core v${coreVersion}\n`,
+  );
 
   const activeLayers = [];
   const skippedLayers = [];
@@ -136,7 +146,9 @@ async function main() {
       activeLayers.push(layer);
       continue;
     }
-    const ok = layer.probe ? await layer.probe() : await nerHealthCheck({ url: layer.url, timeoutMs: HEALTH_TIMEOUT_MS });
+    const ok = layer.probe
+      ? await layer.probe()
+      : await nerHealthCheck({ url: layer.url, timeoutMs: HEALTH_TIMEOUT_MS });
     if (ok) {
       // Pierwsze wywołanie modelu bywa wolne (ładowanie, JIT): bez rozgrzewki pomiar startowałby
       // od fałszywego timeoutu albo otwartego circuit breakera.
@@ -153,7 +165,9 @@ async function main() {
       console.log(`✔ ${layer.name}: dostępna${layer.url ? ` (${layer.url})` : ''}`);
     } else {
       skippedLayers.push(layer);
-      console.log(`✖ ${layer.name}: niedostępna${layer.url ? ` (${layer.url})` : ''}, warstwa pominięta`);
+      console.log(
+        `✖ ${layer.name}: niedostępna${layer.url ? ` (${layer.url})` : ''}, warstwa pominięta`,
+      );
     }
   }
   console.log('');
@@ -197,7 +211,9 @@ async function main() {
       changedVsCore: ner ? changedVsCore : null,
       ...scores(agg),
       agg,
-      perCategory: Object.fromEntries([...perCat.entries()].map(([cat, v]) => [cat, { ...scores(v), ...v }])),
+      perCategory: Object.fromEntries(
+        [...perCat.entries()].map(([cat, v]) => [cat, { ...scores(v), ...v }]),
+      ),
       failures,
       perCase,
     };
@@ -240,7 +256,16 @@ async function main() {
 
   writeFileSync(
     BENCHMARK_MD,
-    buildMarkdown({ startedAt, coreVersion, cases, mustMaskTotal, mustKeepTotal, categories, layerResults, skippedLayers }),
+    buildMarkdown({
+      startedAt,
+      coreVersion,
+      cases,
+      mustMaskTotal,
+      mustKeepTotal,
+      categories,
+      layerResults,
+      skippedLayers,
+    }),
     'utf8',
   );
   console.log(`Zapisano: ${BENCHMARK_MD}`);
@@ -250,9 +275,16 @@ async function main() {
     const core = layerResults[0];
     const violations = [];
     // Bez osoby-rzadkie-ner (rdzeń z założenia ich nie łapie) i negatywów (brak mustMask).
-    for (const cat of ['osoby-podstawowe', 'osoby-odmiana', 'osoby-rzadkie', 'osoby-slownik', 'strukturalne']) {
+    for (const cat of [
+      'osoby-podstawowe',
+      'osoby-odmiana',
+      'osoby-rzadkie',
+      'osoby-slownik',
+      'strukturalne',
+    ]) {
       const r = core.perCategory[cat]?.recall;
-      if (r != null && r < 1) violations.push(`recall[${cat}] = ${fmtPct(r)} < 100% (regresja detekcji)`);
+      if (r != null && r < 1)
+        violations.push(`recall[${cat}] = ${fmtPct(r)} < 100% (regresja detekcji)`);
     }
     if (core.precision !== null && core.precision < 0.98) {
       violations.push(`precision-proxy = ${fmtPct(core.precision)} < 98% (nadmaskowanie)`);
@@ -260,10 +292,14 @@ async function main() {
     for (const lr of layerResults) {
       if (lr === core) continue;
       if (lr.recall !== null && lr.recall < core.recall - 1e-9) {
-        violations.push(`${lr.name}: recall ${fmtPct(lr.recall)} < core ${fmtPct(core.recall)} (warstwa NER obniża ochronę)`);
+        violations.push(
+          `${lr.name}: recall ${fmtPct(lr.recall)} < core ${fmtPct(core.recall)} (warstwa NER obniża ochronę)`,
+        );
       }
       if (lr.precision !== null && lr.precision < core.precision - 1e-9) {
-        violations.push(`${lr.name}: precision ${fmtPct(lr.precision)} < core ${fmtPct(core.precision)} (warstwa NER nadmaskowuje)`);
+        violations.push(
+          `${lr.name}: precision ${fmtPct(lr.precision)} < core ${fmtPct(core.precision)} (warstwa NER nadmaskowuje)`,
+        );
       }
     }
     if (violations.length) {
@@ -271,7 +307,9 @@ async function main() {
       for (const v of violations) console.error('   - ' + v);
       process.exit(1);
     }
-    console.log('\n✔ Bramka benchmarku (--check): brak regresji (rdzeń w normie, warstwy NER nie obniżają ochrony).');
+    console.log(
+      '\n✔ Bramka benchmarku (--check): brak regresji (rdzeń w normie, warstwy NER nie obniżają ochrony).',
+    );
   }
 }
 
@@ -286,7 +324,16 @@ function printTable(layerResults, categories, metric) {
   }
 }
 
-function buildMarkdown({ startedAt, coreVersion, cases, mustMaskTotal, mustKeepTotal, categories, layerResults, skippedLayers }) {
+function buildMarkdown({
+  startedAt,
+  coreVersion,
+  cases,
+  mustMaskTotal,
+  mustKeepTotal,
+  categories,
+  layerResults,
+  skippedLayers,
+}) {
   const date = startedAt.toISOString().slice(0, 10);
   const perCatCount = new Map();
   for (const c of cases) perCatCount.set(c.category, (perCatCount.get(c.category) ?? 0) + 1);
@@ -298,38 +345,53 @@ function buildMarkdown({ startedAt, coreVersion, cases, mustMaskTotal, mustKeepT
   push('');
   push(`- **Data uruchomienia:** ${date}`);
   push(`- **Wersja rdzenia (\`anonimizator\`):** ${coreVersion}`);
-  push(`- **Zbiór ewaluacyjny:** ${cases.length} syntetycznych zdań (deterministyczny, seed \`${SEED}\`), ` +
-    `${mustMaskTotal} elementów do zamaskowania (mustMask), ${mustKeepTotal} elementów do zachowania (mustKeep)`);
+  push(
+    `- **Zbiór ewaluacyjny:** ${cases.length} syntetycznych zdań (deterministyczny, seed \`${SEED}\`), ` +
+      `${mustMaskTotal} elementów do zamaskowania (mustMask), ${mustKeepTotal} elementów do zachowania (mustKeep)`,
+  );
   push(`- **Reprodukcja:** \`npm run build -w anonimizator && node scripts/benchmark/run.mjs\``);
   push('');
   push(`## Metodologia`);
   push('');
   push(`Każdy przypadek testowy to zdanie z listą **mustMask** (dokładne podłańcuchy, które mają`);
-  push(`zniknąć z wyniku redakcji: PESEL-e, nazwiska w odmianie itd.) oraz **mustKeep** (podłańcuchy,`);
+  push(
+    `zniknąć z wyniku redakcji: PESEL-e, nazwiska w odmianie itd.) oraz **mustKeep** (podłańcuchy,`,
+  );
   push(`które mają zostać: numery przepisów, sygnatury akt, instytucje, homonimy nazwisk).`);
   push('');
-  push(`- **recall**: odsetek elementów mustMask nieobecnych w wyniku (miara skuteczności anonimizacji;`);
+  push(
+    `- **recall**: odsetek elementów mustMask nieobecnych w wyniku (miara skuteczności anonimizacji;`,
+  );
   push(`  element obecny w wyniku = wyciek danych osobowych);`);
-  push(`- **precision-proxy**: odsetek elementów mustKeep zachowanych w wyniku (miara nadmaskowania;`);
+  push(
+    `- **precision-proxy**: odsetek elementów mustKeep zachowanych w wyniku (miara nadmaskowania;`,
+  );
   push(`  element usunięty = fałszywy pozytyw, który psuje użyteczność tekstu).`);
   push('');
-  push(`Wszystkie identyfikatory w zbiorze mają **poprawne sumy kontrolne** policzone w generatorze`);
+  push(
+    `Wszystkie identyfikatory w zbiorze mają **poprawne sumy kontrolne** policzone w generatorze`,
+  );
   push(`(PESEL, NIP, REGON, IBAN mod-97, nr dowodu), a negatywy zawierają m.in. ciągi o celowo`);
   push(`**błędnych** sumach kontrolnych, które silnik ma zostawić w spokoju.`);
   push('');
-  push(`Liczności kategorii: ${[...perCatCount.entries()].map(([c, n]) => `${c}: ${n}`).join(', ')}.`);
+  push(
+    `Liczności kategorii: ${[...perCatCount.entries()].map(([c, n]) => `${c}: ${n}`).join(', ')}.`,
+  );
   push('');
   push(`### Warstwy`);
   push('');
   for (const lr of layerResults) push(`- **${lr.name}**: ${lr.desc}`);
   for (const sl of skippedLayers) {
-    const why = sl.skipReason ?? `usługa \`${sl.url}\` niedostępna w chwili uruchomienia (health-check)`;
+    const why =
+      sl.skipReason ?? `usługa \`${sl.url}\` niedostępna w chwili uruchomienia (health-check)`;
     push(`- **${sl.name}**: pominięta, ${why}.`);
   }
   push('');
   push(`## Wyniki`);
   push('');
-  push(`| Warstwa | Recall (łącznie) | Precision-proxy (łącznie) | F1 | Porażki (przypadki) | Czas | Wynik ≠ core |`);
+  push(
+    `| Warstwa | Recall (łącznie) | Precision-proxy (łącznie) | F1 | Porażki (przypadki) | Czas | Wynik ≠ core |`,
+  );
   push(`|---|---|---|---|---|---|---|`);
   for (const lr of layerResults) {
     push(
@@ -339,11 +401,19 @@ function buildMarkdown({ startedAt, coreVersion, cases, mustMaskTotal, mustKeepT
     );
   }
   push('');
-  push(`F1 liczone jako średnia harmoniczna recall i precision-proxy (łącznie po wszystkich kategoriach`);
-  push(`z oboma rodzajami elementów; kategoria „negatywy" nie ma recall, więc nie wchodzi do składowej recall).`);
+  push(
+    `F1 liczone jako średnia harmoniczna recall i precision-proxy (łącznie po wszystkich kategoriach`,
+  );
+  push(
+    `z oboma rodzajami elementów; kategoria „negatywy" nie ma recall, więc nie wchodzi do składowej recall).`,
+  );
   push('');
   // Kolejność tabel czytają landing.test.ts i release-docs.test.ts.
-  for (const [label, key] of [['Recall', 'recall'], ['F1', 'f1'], ['Precision-proxy', 'precision']]) {
+  for (const [label, key] of [
+    ['Recall', 'recall'],
+    ['F1', 'f1'],
+    ['Precision-proxy', 'precision'],
+  ]) {
     push(`### ${label} per kategoria`);
     push('');
     push(`| Warstwa | ${categories.join(' | ')} |`);
@@ -371,31 +441,47 @@ function buildMarkdown({ startedAt, coreVersion, cases, mustMaskTotal, mustKeepT
     const leaks = lr.failures.filter((f) => f.leaked.length > 0);
     const eats = lr.failures.filter((f) => f.eaten.length > 0);
     if (leaks.length > 0) {
-      push(`**Wycieki (przeszło ${leaks.reduce((a, f) => a + f.leaked.length, 0)} elem. w ${leaks.length} przypadkach):**`);
+      push(
+        `**Wycieki (przeszło ${leaks.reduce((a, f) => a + f.leaked.length, 0)} elem. w ${leaks.length} przypadkach):**`,
+      );
       push('');
       for (const f of leaks) {
-        push(`- \`${f.id}\` (${f.category}): przeszło ${f.leaked.map((s) => `„${s}"`).join(', ')}; tekst: _${f.text}_`);
+        push(
+          `- \`${f.id}\` (${f.category}): przeszło ${f.leaked.map((s) => `„${s}"`).join(', ')}; tekst: _${f.text}_`,
+        );
       }
       push('');
     }
     if (eats.length > 0) {
-      push(`**Nadmaskowania (zjedzono ${eats.reduce((a, f) => a + f.eaten.length, 0)} elem. w ${eats.length} przypadkach):**`);
+      push(
+        `**Nadmaskowania (zjedzono ${eats.reduce((a, f) => a + f.eaten.length, 0)} elem. w ${eats.length} przypadkach):**`,
+      );
       push('');
       for (const f of eats) {
-        push(`- \`${f.id}\` (${f.category}): zjedzono ${f.eaten.map((s) => `„${s}"`).join(', ')}; wynik: _${f.redacted}_`);
+        push(
+          `- \`${f.id}\` (${f.category}): zjedzono ${f.eaten.map((s) => `„${s}"`).join(', ')}; wynik: _${f.redacted}_`,
+        );
       }
       push('');
     }
   }
   push(`## Uwagi`);
   push('');
-  push(`- Kategoria **osoby-rzadkie-ner** to przypadki, w których rdzeń deterministyczny świadomie`);
-  push(`  dopuszcza wyciek (nazwiska bez wyzwalacza i bez sufiksu -ski/-cki/-icz/-czyk oraz obce),`);
+  push(
+    `- Kategoria **osoby-rzadkie-ner** to przypadki, w których rdzeń deterministyczny świadomie`,
+  );
+  push(
+    `  dopuszcza wyciek (nazwiska bez wyzwalacza i bez sufiksu -ski/-cki/-icz/-czyk oraz obce),`,
+  );
   push(`  więc recall rdzenia jest tu z założenia niski (bliski 0%). Ta kategoria mierzy przewagę`);
   push(`  warstwy NER: uruchom benchmark z modelem ONNX, aby zobaczyć wzrost recall bez spadku`);
   push(`  precyzji na negatywach.`);
-  push(`- Warstwę **core+onnx (Node)** aktywujesz bez Dockera: \`npm i -D @huggingface/transformers\``);
-  push(`  oraz rozpakuj model do \`scripts/benchmark/models/fastpdn/\` (albo wskaż \`ONNX_MODELS_DIR\`).`);
+  push(
+    `- Warstwę **core+onnx (Node)** aktywujesz bez Dockera: \`npm i -D @huggingface/transformers\``,
+  );
+  push(
+    `  oraz rozpakuj model do \`scripts/benchmark/models/fastpdn/\` (albo wskaż \`ONNX_MODELS_DIR\`).`,
+  );
   push(`  Bez biblioteki/modelu warstwa jest pomijana (fail-safe), a raport pokazuje tylko rdzeń.`);
   push(`- Zbiór jest w pełni syntetyczny: wszystkie dane (PESEL-e, nazwiska, adresy) zostały`);
   push(`  wygenerowane albo wymyślone; nie zawierają danych rzeczywistych osób.`);

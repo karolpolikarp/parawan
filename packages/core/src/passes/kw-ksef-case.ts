@@ -71,8 +71,10 @@ export const RE_KW_VALUE = new RegExp(
 /** Pierwsze dwie litery kodów wydziałów ksiąg wieczystych. Bez kotwicy maskujemy tylko te: sama
  *  cyfra kontrolna przepuszcza co dziesiąty kod produktu o tym kształcie („AB1C/12345678/7"). */
 const KW_COURT_PREFIXES = new Set(
-  ('BB BI BY CZ EL GD GL GW JG KA KI KN KO KR KS KZ LD LE LM LU NS OL OP OS PL PO PR PT RA RZ ' +
-    'SI SL SR SU SW SZ TB TO TR WA WL WR ZA ZG').split(' '),
+  (
+    'BB BI BY CZ EL GD GL GW JG KA KI KN KO KR KS KZ LD LE LM LU NS OL OP OS PL PO PR PT RA RZ ' +
+    'SI SL SR SU SW SZ TB TO TR WA WL WR ZA ZG'
+  ).split(' '),
 );
 /** Kotwica: „KW" jako osobny wyraz, „Kw nr", „nr kw", odmiany „księga wieczysta" (też bez ogonków
  *  i w kluczu „numerKsiegiWieczystej") i „ks. wiecz.". Bez flagi /i, bo małe „kw." to kwartał
@@ -85,7 +87,8 @@ const RE_KW_SENTENCE_END =
   /(?<!(?:\b[Nn]r|wiecz|\bks))(?<!\b[Kk][Ww](?=\.[ \t]+Nr(?!\p{L})))[.!?](?=[ \t]+[A-ZĄĆĘŁŃÓŚŹŻ])|\n[ \t]*\n/gu;
 /** Łącznik wyliczenia „KW nr A, B i C": kotwica pierwszego numeru niesie resztę. Bez tabulatora,
  *  bo w wierszu TSV następna komórka to inna kolumna, nie lista. */
-const RE_KW_LIST_GAP = /^(?:[ ,;]|\r?\n|(?:i|oraz|lub|albo|a także)(?=[ \t])|(?:[Nn]r|numer)\.?(?=[ \t:]):?)*$/;
+const RE_KW_LIST_GAP =
+  /^(?:[ ,;]|\r?\n|(?:i|oraz|lub|albo|a także)(?=[ \t])|(?:[Nn]r|numer)\.?(?=[ \t:]):?)*$/;
 /** Parametr adresu zapowiadający numer księgi („?kw=KR1P/…"). Kotwica obejmuje tylko jego wartość,
  *  nie sąsiedni parametr („&plik=ZP1A-20260315-1.pdf"). */
 const RE_KW_URL_PARAM = /[?&#;](?:kw|nr_?kw|numer_?kw|ksi[eę]g[aię]?(?:_?wieczyst\w{0,3})?)=$/i;
@@ -100,12 +103,17 @@ const RE_KW_ANCHOR_G = new RegExp(RE_KW_ANCHOR.source, 'gu');
 const ZNAK_LABEL = String.raw`znak sprawy|znak pisma|nasz znak|wasz znak|sygn\.?[ \t]*akt|sygnatura akt|sygn\.|znak(?=[ \t]*:)`;
 /** Numer KW wklejony w znak sprawy („Znak sprawy: GN.KR1P/…/4") zostawiamy passZnakSprawy, który
  *  maskuje cały znak; sam numer odsłoniłby symbol komórki. */
-const RE_KW_ZNAK_BEFORE = new RegExp(String.raw`(?:${ZNAK_LABEL})[ \t]*(?::[ \t]*)?(?:[\p{L}\d]+[.-])*$`, 'iu');
+const RE_KW_ZNAK_BEFORE = new RegExp(
+  String.raw`(?:${ZNAK_LABEL})[ \t]*(?::[ \t]*)?(?:[\p{L}\d]+[.-])*$`,
+  'iu',
+);
 
 /** Opcjonalne „nr"/„numer" przed etykietą KW w wierszu albo komórce. */
 const KW_NR_PREFIX = String.raw`(?:(?:[Nn]r|NR|[Nn]umer|NUMER)\.?[ \t]*)?`;
 /** Wiersz, który poza kotwicą zawiera tylko numerację punktu i „nr" („1. Księga wieczysta"). */
-const RE_KW_LABEL_LINE = new RegExp(String.raw`^[ \t]*(?:(?:\d{1,3}[.)]|[-*•])[ \t]*)?` + KW_NR_PREFIX + '$');
+const RE_KW_LABEL_LINE = new RegExp(
+  String.raw`^[ \t]*(?:(?:\d{1,3}[.)]|[-*•])[ \t]*)?` + KW_NR_PREFIX + '$',
+);
 const RE_KW_NR_ONLY = new RegExp(`^${KW_NR_PREFIX}$`);
 
 /** Kotwica-etykieta w oknie 40 znaków przed numerem, w tym samym zdaniu (poprzedni wiersz „KW:\n…"
@@ -114,11 +122,13 @@ function kwAnchoredBefore(text: string, offset: number): boolean {
   let win = text.slice(Math.max(0, offset - 40), offset);
   let cut = -1;
   RE_KW_SENTENCE_END.lastIndex = 0;
-  for (let m = RE_KW_SENTENCE_END.exec(win); m; m = RE_KW_SENTENCE_END.exec(win)) cut = m.index + m[0].length;
+  for (let m = RE_KW_SENTENCE_END.exec(win); m; m = RE_KW_SENTENCE_END.exec(win))
+    cut = m.index + m[0].length;
   if (cut >= 0) win = win.slice(cut);
   let end = -1;
   RE_KW_ANCHOR_G.lastIndex = 0;
-  for (let m = RE_KW_ANCHOR_G.exec(win); m; m = RE_KW_ANCHOR_G.exec(win)) end = m.index + m[0].length;
+  for (let m = RE_KW_ANCHOR_G.exec(win); m; m = RE_KW_ANCHOR_G.exec(win))
+    end = m.index + m[0].length;
   if (end >= 0 && RE_KW_ADJ_GAP.test(win.slice(end))) {
     // Przez łamanie wiersza kotwica przechodzi tylko jako etykieta: z „:", „=", „>" albo „|"
     // przed łamaniem albo gdy wiersz kotwicy to sama etykieta. „KW" na końcu zdania czy nagłówka
@@ -142,7 +152,12 @@ function kwColumnAnchored(text: string, offset: number): boolean {
   const lines = text.slice(Math.max(0, offset - 400), offset).split('\n');
   if (lines.length < 2) return false;
   const cur = lines[lines.length - 1];
-  const sep = cur.includes('\t') || lines[lines.length - 2].includes('\t') ? '\t' : cur.includes('|') ? '|' : '';
+  const sep =
+    cur.includes('\t') || lines[lines.length - 2].includes('\t')
+      ? '\t'
+      : cur.includes('|')
+        ? '|'
+        : '';
   if (!sep) return false;
   const curCells = cur.split(sep);
   if (!/^[ \t"']*$/.test(curCells[curCells.length - 1])) return false;
@@ -197,7 +212,11 @@ export function maskKwMatch(ctx: RedactCtx, inUrl = false) {
     const num = numSlash ?? numSpace ?? '';
     const before = t.slice(Math.max(0, offset - 40), offset);
     const after = t.slice(offset + m.length, offset + m.length + 2);
-    if ((/[\p{L}\d][.-]$/u.test(before) || /^\.\p{L}/u.test(after)) && RE_KW_ZNAK_BEFORE.test(before)) return m;
+    if (
+      (/[\p{L}\d][.-]$/u.test(before) || /^\.\p{L}/u.test(after)) &&
+      RE_KW_ZNAK_BEFORE.test(before)
+    )
+      return m;
     const anchored = inUrl
       ? RE_KW_URL_PARAM.test(before)
       : // Wyliczenie niesie kotwicę tylko na kod znanego sądu, nie na fakturę („KW nr KR1P/…, FV1A/…").
@@ -224,7 +243,11 @@ export function maskKwMatch(ctx: RedactCtx, inUrl = false) {
     ctx.bump('KW');
     // „KR1P 00123456 2 lokale": numer bez cyfry kontrolnej, a „2" to liczebnik z prozy. Przy
     // spacjach i złej sumie, gdy dalej stoi wyraz, cyfra zostaje w tekście (numer i tak w masce).
-    if (numSpace !== undefined && !valid && /^[ \t]+\p{L}/u.test(t.slice(offset + m.length, offset + m.length + 3))) {
+    if (
+      numSpace !== undefined &&
+      !valid &&
+      /^[ \t]+\p{L}/u.test(t.slice(offset + m.length, offset + m.length + 3))
+    ) {
       return ctx.M.KW + m.slice(m.lastIndexOf(numSpace) + numSpace.length);
     }
     return ctx.M.KW;
@@ -447,7 +470,8 @@ const RE_CAP_PAIR = /(?<!\p{L})(\p{Lu}\p{Ll}+)(?=[ \t\r\n]+\p{Lu}\p{Ll})/gu;
 /** Imię (także odmienione) przed wyrazem z wielkiej litery: osoba w okolicy sygnatury. */
 function hasPersonName(s: string): boolean {
   RE_CAP_PAIR.lastIndex = 0;
-  for (let m = RE_CAP_PAIR.exec(s); m; m = RE_CAP_PAIR.exec(s)) if (isFirstNameLike(m[1])) return true;
+  for (let m = RE_CAP_PAIR.exec(s); m; m = RE_CAP_PAIR.exec(s))
+    if (isFirstNameLike(m[1])) return true;
   return false;
 }
 /** Osoba w wycinku: zwrot do adresata, „Pani Nowak”, imię z nazwiskiem, „w sprawie Jana…”. */
@@ -473,7 +497,8 @@ function neighbourCase(s: string): boolean {
 const RE_ISSUING_COURT =
   /(?<!\p{L})(?:Sąd\p{L}*[ \t]+Najwyższ|Naczeln\p{L}*[ \t]+Sąd\p{L}*[ \t]+Administracyjn|Trybunał\p{L}*[ \t]+(?:Konstytucyjn|Sprawiedliwości)|(?:NSA|SN|TK|TSUE)(?!\p{L}))/u;
 /** Środek, który trafia do takiego sądu w sprawie osoby („wniósł kasację”, „skarga kasacyjna”). */
-const RE_SAME_COURT_REMEDY = /(?<!\p{L})(?:kasac|skarg\p{L}*[ \t]+(?:kasacyjn|konstytucyjn)|pytani\p{L}*[ \t]+prawn)/iu;
+const RE_SAME_COURT_REMEDY =
+  /(?<!\p{L})(?:kasac|skarg\p{L}*[ \t]+(?:kasacyjn|konstytucyjn)|pytani\p{L}*[ \t]+prawn)/iu;
 
 /** Kandydat na koniec zdania: kropka, wykrzyknik albo pytajnik przed wielką literą. */
 const RE_SENTENCE_STOP = /[.!?](?=[ \t\r\n]+[A-ZĄĆĘŁŃÓŚŹŻ])/gu;
@@ -483,7 +508,9 @@ const RE_SENTENCE_STOP = /[.!?](?=[ \t\r\n]+[A-ZĄĆĘŁŃÓŚŹŻ])/gu;
  */
 const ABBREV = new Set<string>(
   'art ust poz pkt lit sygn akt tj zm późn nr str tzw ww wyd red zał tys mln mld ok godz prof ' +
-    'dr hab inż mgr im ul al pl os św por zob np tj tzn cyt dot ozn sp zw ds wz cdn bm br ub'.split(' '),
+    'dr hab inż mgr im ul al pl os św por zob np tj tzn cyt dot ozn sp zw ds wz cdn bm br ub'.split(
+      ' ',
+    ),
 );
 const RE_WORD_BEFORE_DOT = /(\p{L}+)\.$/u;
 /** Pozycje końców zdań w wycinku (indeks znaku po kropce), z pominięciem skrótów. */
@@ -556,7 +583,8 @@ function isCitedRuling(t: string, offset: number, end: number, value: string): b
   const neighbours = `${wideBefore.slice(prevStart, curStart)} ${wideAfter.slice(curEnd, nextEnd)}`;
   // Nawias z „por.”/„zob.”: cytat to sam nawias.
   const paren = before.lastIndexOf('(');
-  const inParen = paren >= 0 && !before.includes(')', paren) && RE_CITE_PAREN.test(before.slice(paren));
+  const inParen =
+    paren >= 0 && !before.includes(')', paren) && RE_CITE_PAREN.test(before.slice(paren));
   if (inParen) {
     before = before.slice(paren);
     const close = after.indexOf(')');
@@ -568,7 +596,12 @@ function isCitedRuling(t: string, offset: number, end: number, value: string): b
   const thesis = RE_THESIS.exec(after);
   const afterCore = thesis ? after.slice(0, thesis.index + thesis[0].length) : after;
   const thesisText = thesis ? after.slice(thesis.index + thesis[0].length) : '';
-  if (ownCase(before) || ownCase(afterCore) || personNamed(thesisText) || RE_OWN_ROLE.test(thesisText))
+  if (
+    ownCase(before) ||
+    ownCase(afterCore) ||
+    personNamed(thesisText) ||
+    RE_OWN_ROLE.test(thesisText)
+  )
     return false;
   // Porównanie („podobnie”, „por.”, „analogicznie”) mówi o innej sprawie niż ta z pisma, więc osoba
   // ze zdania obok nie wiąże się z cytatem; w samym zdaniu z sygnaturą ślad osoby dalej zakrywa.
@@ -582,7 +615,13 @@ function isCitedRuling(t: string, offset: number, end: number, value: string): b
     !RE_PAN_NAME.test(neighbours) &&
     !RE_SAME_COURT_REMEDY.test(neighbours) &&
     !RE_ISSUING_COURT.test(neighbours);
-  if (!inParen && !citedByCourt && !RE_COMPARISON.test(`${before} ${after}`) && neighbourCase(neighbours)) return false;
+  if (
+    !inParen &&
+    !citedByCourt &&
+    !RE_COMPARISON.test(`${before} ${after}`) &&
+    neighbourCase(neighbours)
+  )
+    return false;
   // Zapowiedź cytatu i rodzaj orzeczenia szukane tylko w wierszu sygnatury i jego miękkich
   // przedłużeniach: nagłówek pisma w wierszu wyżej cytatu nie zapowiada.
   const hardB = lastMatchEnd(RE_HARD_NEWLINE, before);
