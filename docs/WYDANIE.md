@@ -52,22 +52,37 @@ w `release.yml` z szablonów w `docs/wydanie/` (`scripts/release/render-docs.mjs
    i zależność `anonimizator`). Zgodność obu paczek pilnuje `packages/core/src/paczki-npm.test.ts`.
    Do npm obie paczki wysyła przy tagu `.github/workflows/npm.yml` (job `publikacja`), najpierw
    rdzeń, potem `parawan`, przez zaufanego wydawcę npm, czyli bez tokenu npm i bez kodu 2FA.
-   Plan układa `scripts/release/npm-wersje.mjs`: wersja już obecna w rejestrze jest pomijana,
-   więc tag bez nowej wersji rdzenia kończy się zielono bez publikacji, a ponowne uruchomienie
-   po błędzie wysyła tylko brakującą paczkę. Gdy rdzeń się nie opublikuje, `parawan` nie startuje.
-   Wersja z myślnikiem (np. `0.34.0-rc.1`) dostaje znacznik `next`, `latest` zostaje bez zmian.
-   Przed tagiem z nową wersją rdzenia: konfiguracja z części „Właściciel: zaufany wydawca npm”
-   (najwyżej 2 dni wcześniej) i plan na zbudowanym rdzeniu:
+   Plan układa `scripts/release/npm-wersje.mjs`: pyta rejestr o wersję z `package.json` każdej
+   paczki i publikuje tę, której tam nie ma. O publikacji decyduje więc stan rejestru, a nie to,
+   czy tag zmienia wersję rdzenia: tag, przy którym obie wersje są już w rejestrze, kończy się
+   zielono bez publikacji, a tag samej aplikacji publikuje, gdy rejestr jest w tyle za
+   repozytorium. Ponowne uruchomienie po błędzie wysyła tylko brakującą paczkę. Gdy rdzeń się
+   nie opublikuje, `parawan` nie startuje. Wersja z myślnikiem (np. `0.34.0-rc.1`) dostaje
+   znacznik `next`, `latest` zostaje bez zmian.
+   Przed każdym tagiem plan na commicie tagu, na zbudowanym rdzeniu:
 
    ```bash
-   node scripts/release/npm-wersje.mjs           # obie paczki: publikuj
+   node scripts/release/npm-wersje.mjs           # co wyjdzie: publikuj albo pomiń
    node scripts/release/npm-wersje.mjs --proba   # plan i npm publish --dry-run, nic nie wychodzi
    ```
 
+   „pomiń” przy obu paczkach: tag niczego nie publikuje. „publikuj” przy którejś: przed tagiem
+   musi działać zaufany wydawca npm. Dopóki z CI nie wyszła żadna publikacja, oznacza to
+   konfigurację z części „Właściciel: zaufany wydawca npm” założoną najwyżej 2 dni przed tagiem.
+
+   **Pierwszy tag po scaleniu `npm.yml`** (stan z 2026-12-11; akapit do usunięcia po pierwszej
+   publikacji z CI). Rejestr ma 0.29.13, repozytorium 0.33.0. Pierwszy tag `v*`, jakikolwiek,
+   także samej aplikacji, opublikuje więc obie paczki w wersji z `package.json` na commicie tagu:
+   0.33.0 albo nowszej, jeśli wcześniej podbito wersję rdzenia. Konfigurację obu paczek trzeba
+   więc założyć najwyżej 2 dni przed tym tagiem, niezależnie od jego rodzaju. Bez niej job
+   `publikacja` padnie z ENEEDAUTH (opis w części „Właściciel: zaufany wydawca npm”), a wydanie
+   aplikacji z `release.yml` przejdzie bez zmian, bo to osobny workflow.
+
    Ta sama próba biegnie w `npm.yml` na PR, który zmienia workflow, skrypt albo manifesty
-   paczek, i ręcznie: `gh workflow run npm.yml --ref main`. Awaryjnie, gdy CI nie może
-   publikować: z komputera właściciela z 2FA `npm publish -w anonimizator`, potem
-   `npm publish -w parawan`.
+   paczek, i ręcznie: `gh workflow run npm.yml --ref main`. Próba w CI nie ma tokenu, więc npm
+   ostrzega w niej „This command requires you to be logged in … (dry-run)”. To oczekiwane.
+   Awaryjnie, gdy CI nie może publikować: z komputera właściciela z 2FA
+   `npm publish -w anonimizator`, potem `npm publish -w parawan`.
 7. Próba wydania na `main`, bez publikacji:
 
    ```bash
@@ -154,9 +169,13 @@ workflow w tym repozytorium bez tokenu npm w sekretach. Zgodę daje właściciel
 osobno dla `anonimizator` i dla `parawan`. Opis npm: https://docs.npmjs.com/trusted-publishers.
 
 **Reguła 2 dni.** Nowa konfiguracja musi doczekać się udanej publikacji w ciągu 2 dni. Inaczej
-wygasa i nie da się jej już użyć ani poprawić: trzeba ją usunąć i dodać od nowa. Dlatego
-konfiguracja powstaje tuż przed tagiem, który zmienia wersję rdzenia. Tag samej aplikacji niczego
-nie publikuje, więc konfiguracji nie potwierdzi.
+wygasa i nie da się jej już użyć ani poprawić: trzeba ją usunąć i dodać od nowa. Udana
+publikacja potwierdza konfigurację i od tej chwili reguła jej nie dotyczy. Dlatego konfiguracja
+powstaje najwyżej 2 dni przed pierwszym tagiem, przy którym plan
+(`node scripts/release/npm-wersje.mjs` na commicie tagu) pokazuje „publikuj”. Tag, przy którym
+plan pokazuje dwa razy „pomiń”, niczego nie publikuje i konfiguracji nie potwierdzi. Rodzaj tagu
+nie ma znaczenia: dopóki rejestr jest w tyle za repozytorium (2026-12-11: 0.29.13 wobec 0.33.0),
+„publikuj” pokaże każdy tag, także tag samej aplikacji.
 
 Kroki, raz dla `anonimizator` i raz dla `parawan`:
 
@@ -169,7 +188,7 @@ Kroki, raz dla `anonimizator` i raz dla `parawan`:
    - **Allowed actions**: zaznaczone `npm publish`. Konfiguracja założona po 3 września 2026
      pozwala domyślnie tylko na `npm stage publish`, a wtedy publikacja z `npm.yml` dostanie
      odmowę. `npm dist-tag` nie jest potrzebne.
-3. Zapis, potem w ciągu 2 dni tag z nową wersją rdzenia (część 1, punkty 6 i 8).
+3. Zapis, potem w ciągu 2 dni tag, przy którym plan pokazuje „publikuj” (część 1, punkty 6 i 8).
 
 Resztę wymagań npm pilnuje repozytorium: `repository.url` obu `package.json` wskazuje to
 repozytorium (test w `scripts/release/npm-wersje.test.mjs`), job `publikacja` ma
@@ -188,10 +207,29 @@ npm view parawan version
 Obie paczki mają nową wersję, a ich strony na npmjs.com pokazują pochodzenie (provenance) z tego
 repozytorium. npm dołącza je sam, bo repozytorium jest publiczne.
 
-Gdy job `publikacja` padnie z „Unable to authenticate” (`ENEEDAUTH`), konfiguracja nie zgadza się
-co do znaku z repozytorium albo nazwą pliku, nie ma w niej `npm publish` albo wygasła. Po poprawce
-`gh run rerun <id> --failed`: skrypt pyta rejestr od nowa i wysyła tylko paczkę, której tam brakuje
-(np. sam `parawan`, gdy rdzeń już wyszedł).
+Gdy job `publikacja` padnie, adnotacja błędu przebiegu kończy się częścią „OIDC: …”, a nad nią
+w logu kroku „Publikacja” jest blok „dziennik npm, wpisy o OIDC”. npm zapisuje powód nieudanej
+wymiany tokenu tylko w swoim dzienniku, nie na ekranie, więc skrypt przepisuje te wiersze
+z dziennika. Dwa przypadki:
+
+- `npm error code ENEEDAUTH` („This command requires you to be logged in to
+  https://registry.npmjs.org/”) i „OIDC: token niewymieniony (…)”: npm nie dostał tokenu i niczego
+  nie wysłał. W nawiasie jest wpis npm. „Failed token exchange request with body message: …”:
+  po dwukropku stoi odpowiedź rejestru i ona rozstrzyga. Zwykle konfiguracji tej paczki nie ma,
+  wygasła, nie zgadza się co do znaku z kontem, repozytorium albo nazwą pliku `npm.yml` albo nie
+  ma w niej `npm publish`. „Skipped because incorrect permissions for id-token”: job bez
+  `id-token: write`. To ten błąd, który dokumentacja npm opisuje jako „Unable to authenticate”
+  (ENEEDAUTH).
+- błąd przy wysyłce (wiersz z `PUT https://registry.npmjs.org/<paczka>`, np. E403 albo E404)
+  i „OIDC: token wymieniony, rejestr odrzucił samą wysyłkę paczki”: zaufany wydawca zadziałał,
+  a rejestr nie przyjął paczki. Do sprawdzenia: treść błędu npm, `npm publish` w **Allowed
+  actions** i `repository.url` w `package.json`.
+
+`npm.yml` celowo nie podaje `registry-url` w `setup-node`. Z nim w `.npmrc` stałaby zaślepka
+tokenu i nieudana wymiana kończyłaby się wysyłką z zaślepką i mylącym E404 („could not be found
+or you do not have permission”) zamiast ENEEDAUTH. Po poprawce `gh run rerun <id> --failed`:
+skrypt pyta rejestr od nowa i wysyła tylko paczkę, której tam brakuje (np. sam `parawan`, gdy
+rdzeń już wyszedł).
 
 Po pierwszej udanej publikacji z CI można w **Settings**, **Publishing access** wybrać „Require
 two-factor authentication and disallow tokens”. Zaufany wydawca działa dalej, a do publikacji nie

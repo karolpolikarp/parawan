@@ -15,7 +15,13 @@
 // sieci i 5xx po kilku próbach, kończy skrypt kodem 1: wydanie staje, zamiast zgadywać.
 // Kolejność jest stała, a wykonanie staje na pierwszym błędzie, więc `parawan` nie wyjdzie bez
 // rdzenia. Ponowne uruchomienie publikuje tylko to, czego w rejestrze brakuje.
+// O publikacji decyduje wyłącznie rejestr, a nie nazwa tagu ani to, czy tag zmienia wersję
+// rdzenia: dopóki rejestr jest w tyle za repozytorium, publikuje także tag samej aplikacji.
 // Wersja z myślnikiem (np. 0.34.0-rc.1) wychodzi z `--tag next` i nie przejmuje `latest`.
+// Powód nieudanej wymiany tokenu OIDC npm zapisuje tylko w swoim dzienniku (poziom verbose),
+// a nie na ekranie. Przy publikacji każda paczka dostaje więc własny katalog dziennika npm
+// (`npm_config_logs_dir`), a po błędzie skrypt wypisuje z niego wpisy o OIDC i dopisuje do
+// komunikatu błędu, czy npm dostał token.
 // `npm publish` biegnie z `--ignore-scripts`: build i testy robi bramka w npm.yml, a do rejestru
 // idzie dokładnie to, co ją przeszło. Dlatego przed wysyłką skrypt sprawdza, czy pliki wskazane
 // w manifeście (main, types, bin, exports) istnieją.
@@ -23,7 +29,15 @@
 // `publikuj=true|false`. Kody wyjścia: 0 dobrze, 1 błąd, 2 złe wywołanie.
 // Bez zależności (fetch z Node 20).
 import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -138,12 +152,61 @@ export function npmArgs({ nazwa, wersja }, { trial = false } = {}) {
   return args;
 }
 
+// Wiersz dziennika npm: „<numer> <poziom> <tytuł> <treść>”.
+const RE_NPM_LOG_LINE = /^\d+ ([a-z]+) (\S+) (.*)$/;
+const OIDC_EXCHANGE_PATH = '/-/npm/v1/oidc/token/exchange/';
+
 /**
- * Wykonuje plan po kolei przez `run(args)` (kod wyjścia npm). Pierwszy kod różny od 0 przerywa:
- * kolejne paczki nie startują, a wyjątek niesie w `done` to, co zdążyło się udać.
+ * Wpisy o wymianie tokenu OIDC z dzienników npm w katalogu `dir` (pliki `*.log`, które npm
+ * zapisuje pod `logs-dir` ze wszystkimi poziomami, także verbose i silly). Bierze wiersze
+ * z tytułem `oidc` i wiersze HTTP z adresem wymiany; samo „oidc” w ścieżce pliku nie wystarcza.
+ * @returns {string[]} „poziom tytuł treść” bez numeru wiersza; pusta tablica, gdy nic nie ma
+ */
+export function oidcLogLines(dir) {
+  let files;
+  try {
+    files = readdirSync(dir)
+      .filter((f) => f.endsWith('.log'))
+      .sort();
+  } catch {
+    return [];
+  }
+  const lines = [];
+  for (const file of files) {
+    for (const line of readFileSync(path.join(dir, file), 'utf8').split(/\r?\n/)) {
+      const m = RE_NPM_LOG_LINE.exec(line);
+      if (!m) continue;
+      const [, level, title, text] = m;
+      if (title === 'oidc' || (level === 'http' && text.includes(OIDC_EXCHANGE_PATH))) {
+        lines.push(`${level} ${title} ${text}`);
+      }
+    }
+  }
+  return lines;
+}
+
+/**
+ * Jedno zdanie do komunikatu błędu: czy npm dostał token z wymiany OIDC (wpisy z `oidcLogLines`).
+ * Bez tokenu npm kończy się ENEEDAUTH przed wysyłką paczki; z tokenem odmowa przyszła przy
+ * samej wysyłce (PUT).
+ */
+export function oidcVerdict(lines) {
+  if (lines.some((l) => /^[a-z]+ oidc Successfully retrieved and set token/.test(l))) {
+    return 'token wymieniony, rejestr odrzucił samą wysyłkę paczki';
+  }
+  const last = lines.filter((l) => /^[a-z]+ oidc /.test(l)).at(-1);
+  if (last) return `token niewymieniony (${last.replace(/^[a-z]+ oidc /, '')})`;
+  return 'brak wpisów o OIDC w dzienniku npm (npm nie doszedł do wymiany tokenu)';
+}
+
+/**
+ * Wykonuje plan po kolei przez `run(args, { logsDir })` (kod wyjścia npm). Pierwszy kod różny
+ * od 0 przerywa: kolejne paczki nie startują, a wyjątek niesie w `done` to, co zdążyło się
+ * udać. Z `logsRoot` każda paczka dostaje w nim własny katalog dziennika npm, a po błędzie
+ * wpisy o OIDC z tego dziennika trafiają do `log` i do komunikatu błędu.
  * @returns {Promise<string[]>} paczki, dla których `npm publish` się udał
  */
-export async function runPlan(plan, { trial = false, run, log = () => {} } = {}) {
+export async function runPlan(plan, { trial = false, run, log = () => {}, logsRoot = '' } = {}) {
   const done = [];
   for (const item of plan) {
     const id = `${item.nazwa}@${item.wersja}`;
@@ -153,10 +216,21 @@ export async function runPlan(plan, { trial = false, run, log = () => {} } = {})
     }
     const args = npmArgs(item, { trial });
     log(`> npm ${args.join(' ')}`);
-    const code = await run(args);
+    const logsDir = logsRoot ? path.join(logsRoot, item.nazwa.replace(/[^\w.@-]/g, '_')) : '';
+    if (logsDir) mkdirSync(logsDir, { recursive: true });
+    const code = await run(args, { logsDir });
     if (code !== 0) {
+      let oidc = '';
+      if (logsDir) {
+        const lines = oidcLogLines(logsDir);
+        log('dziennik npm, wpisy o OIDC (npm nie pokazuje ich na ekranie):');
+        for (const l of lines.length ? lines : ['(brak)']) log(`  ${l}`);
+        oidc = `; OIDC: ${oidcVerdict(lines)}`;
+      }
       throw Object.assign(
-        new Error(`npm ${args.join(' ')} zakończył się kodem ${code}; kolejne paczki nie startują`),
+        new Error(
+          `npm ${args.join(' ')} zakończył się kodem ${code}; kolejne paczki nie startują${oidc}`,
+        ),
         { done },
       );
     }
@@ -229,15 +303,25 @@ export function missingFiles(root, katalog) {
 const RE_SAFE_ARG = /^[\w@.\/=-]+$/;
 const WINDOWS = process.platform === 'win32';
 
-/** Uruchamia `npm` w katalogu repozytorium i zwraca kod wyjścia. */
-function runNpm(args, cwd) {
+/**
+ * Środowisko dla `npm`: `base` i, gdy podany, katalog dziennika npm. Idzie zmienną, a nie
+ * argumentem `--logs-dir`, bo ścieżka z Windows nie przeszłaby przez RE_SAFE_ARG.
+ */
+export const npmEnv = (logsDir, base = process.env) =>
+  logsDir ? { ...base, npm_config_logs_dir: logsDir } : base;
+
+/**
+ * Uruchamia `npm` w katalogu `cwd` ze środowiskiem `env` i zwraca kod wyjścia. `quiet` wycisza
+ * wyjście npm (test na lokalnym rejestrze sprawdza dziennik, nie ekran).
+ */
+export function runNpm(args, { cwd = ROOT, env = process.env, quiet = false } = {}) {
   return new Promise((resolve, reject) => {
     const bad = args.find((a) => !RE_SAFE_ARG.test(a));
     if (bad !== undefined) {
       reject(new Error(`argument npm „${bad}” ma niedozwolone znaki`));
       return;
     }
-    const opts = { cwd, stdio: ['ignore', 'inherit', 'inherit'] };
+    const opts = { cwd, env, stdio: quiet ? 'ignore' : ['ignore', 'inherit', 'inherit'] };
     const child = WINDOWS
       ? spawn(`npm ${args.join(' ')}`, { ...opts, shell: true })
       : spawn('npm', args, opts);
@@ -309,7 +393,9 @@ export async function main(argv, deps = {}) {
     root = ROOT,
     dirs = PACKAGE_DIRS,
     fetchImpl = fetch,
-    run = (args) => runNpm(args, root),
+    run = (args, { logsDir = '' } = {}) => runNpm(args, { cwd: root, env: npmEnv(logsDir) }),
+    // katalog na dzienniki npm przy publikacji; w GitHub Actions w RUNNER_TEMP
+    makeLogsRoot = () => mkdtempSync(path.join(env.RUNNER_TEMP || tmpdir(), 'npm-logi-')),
     npmVersion = readNpmVersion,
     nodeVersion = process.versions.node,
     log = (s) => console.log(s),
@@ -394,7 +480,13 @@ export async function main(argv, deps = {}) {
     }
     let done;
     try {
-      done = await runPlan(plan, { trial: mode === 'trial', run, log });
+      done = await runPlan(plan, {
+        trial: mode === 'trial',
+        run,
+        log,
+        // w próbie OIDC nie biegnie (job bez id-token), więc dziennik tylko przy publikacji
+        logsRoot: mode === 'publish' ? makeLogsRoot() : '',
+      });
     } catch (e) {
       // podsumowanie przebiegu pokazuje, co wyszło przed błędem (np. sam rdzeń)
       summary(e?.done ?? []);

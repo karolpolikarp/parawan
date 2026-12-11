@@ -1,12 +1,14 @@
 // Testy planu publikacji npm (npm-wersje.mjs). Rejestr udaje lokalny serwer HTTP, a `npm`
 // podmieniona funkcja, więc test niczego nie wysyła i nie pyta registry.npmjs.org. Tryb
 // --publikuj jest sprawdzany wyłącznie w procesie testu, z podstawionym `run`: skrypt nigdy nie
-// jest tu uruchamiany jako osobny proces z --publikuj.
+// jest tu uruchamiany jako osobny proces z --publikuj. Jeden test („prawdziwy npm…”) uruchamia
+// prawdziwe `npm publish`, ale tylko na lokalny serwer: rejestr podany w zmiennej i w
+// publishConfig, pusty .npmrc, bez żadnego tokenu, więc nawet pomyłka adresu nic nie wyśle.
 // Biegnie w npm.yml (job próby), bez zależności i przed `npm ci`:
 //   node --test scripts/release/npm-wersje.test.mjs
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -20,12 +22,16 @@ import {
   main,
   missingFiles,
   npmArgs,
+  npmEnv,
+  oidcLogLines,
+  oidcVerdict,
   PACKAGE_DIRS,
   planPublish,
   publishRefusal,
   REGISTRY,
   ROOT,
   readPackages,
+  runNpm,
   runPlan,
   toolProblems,
   versionInRegistry,
@@ -119,26 +125,30 @@ const TAG_ENV = {
 
 /**
  * `main` w procesie testu: rejestr to lokalny serwer, a `npm` to tablica `calls`
- * (`exitCodes[i]` to kod wyjścia i-tego wywołania, domyślnie 0).
+ * (`exitCodes[i]` to kod wyjścia i-tego wywołania, domyślnie 0). `logsDirs[i]` to katalog
+ * dziennika npm, który dostało i-te wywołanie (pusty napis: bez dziennika).
  */
 async function runMain(argv, { root = fixture(), env = {}, exitCodes = [], ...deps } = {}) {
   const out = [];
   const calls = [];
+  const logsDirs = [];
   const code = await main(argv, {
     env,
     root,
     fetchImpl: (url, init) => fetch(String(url).replace(REGISTRY, base), init),
-    run: async (args) => {
+    run: async (args, { logsDir } = {}) => {
       calls.push(args);
+      logsDirs.push(logsDir);
       return exitCodes[calls.length - 1] ?? 0;
     },
+    makeLogsRoot: tmp,
     npmVersion: () => '11.16.0',
     nodeVersion: '24.18.0',
     log: (s) => out.push(s),
     delayMs: 0,
     ...deps,
   });
-  return { code, out: out.join('\n'), calls };
+  return { code, out: out.join('\n'), calls, logsDirs };
 }
 
 /** Skrypt jako osobny proces, bez zmiennych GitHub Actions (test sam biegnie w Actions). */
@@ -768,4 +778,367 @@ test('npm.yml: token OIDC tylko w jobie publikacji, publikacja tylko z tagu, bez
   }
   // polecenie `npm publish` jest tylko w skrypcie, gdzie pilnuje go zamek publikacji
   assert.doesNotMatch(yml, /^\s*(?:run: )?npm (?:stage )?publish/m);
+});
+
+// ---------------------------------------------------------------------------------------------
+// O publikacji decyduje rejestr, nie rodzaj tagu
+// ---------------------------------------------------------------------------------------------
+
+/** Rejestr z dnia scalenia: 0.29.13 i zaślepka 0.0.0-stage obu paczek. */
+const registryBehind = (core = 'anonimizator', brand = 'parawan') => ({
+  ...present(core, '0.29.13'),
+  ...present(brand, '0.29.13'),
+  ...present(core, '0.0.0-stage'),
+  ...present(brand, '0.0.0-stage'),
+});
+
+test('--publikuj: tag samej aplikacji publikuje, gdy rejestr jest w tyle; decyduje rejestr, nie tag', async () => {
+  const caughtUp = { ...present('anonimizator', '0.33.0'), ...present('parawan', '0.33.0') };
+  // v0.51.1: tag samej aplikacji (rdzeń bez zmian), v0.52.0: tag z nową wersją rdzenia
+  for (const ref of ['refs/tags/v0.51.1', 'refs/tags/v0.52.0']) {
+    const env = { ...TAG_ENV, GITHUB_REF: ref };
+    serve(registryBehind());
+    const sent = await runMain(['--publikuj'], { env });
+    assert.equal(sent.code, 0, sent.out);
+    assert.deepEqual(
+      sent.calls,
+      [
+        ['publish', '-w', 'anonimizator', '--ignore-scripts'],
+        ['publish', '-w', 'parawan', '--ignore-scripts'],
+      ],
+      ref,
+    );
+    // ten sam tag po dogonieniu rejestru niczego nie wysyła
+    serve(caughtUp);
+    const skipped = await runMain(['--publikuj'], { env });
+    assert.equal(skipped.code, 0, skipped.out);
+    assert.deepEqual(skipped.calls, [], ref);
+  }
+});
+
+test('proces: rejestr z dnia scalenia (0.29.13, 0.0.0-stage) daje „publikuj” dla wersji z repozytorium', async () => {
+  const [core, parawan] = readPackages();
+  serve(registryBehind(core.nazwa, parawan.nazwa));
+  const { code, out } = await runCli('--json', '--rejestr', base);
+  assert.equal(code, 0, out);
+  assert.deepEqual(JSON.parse(out), [
+    { nazwa: core.nazwa, wersja: core.wersja, akcja: 'publikuj' },
+    { nazwa: parawan.nazwa, wersja: parawan.wersja, akcja: 'publikuj' },
+  ]);
+});
+
+test('WYDANIE.md: konfigurację zaufanego wydawcy wiąże z wynikiem planu, a nie z rodzajem tagu', () => {
+  const doc = readFileSync(path.join(ROOT, 'docs/WYDANIE.md'), 'utf8').replace(/\s+/g, ' ');
+  const start = doc.indexOf('**Reguła 2 dni.**');
+  assert.ok(start > 0, 'akapit „Reguła 2 dni”');
+  const rule = doc.slice(start, doc.indexOf('Kroki, raz dla', start));
+  assert.match(
+    rule,
+    /`node scripts\/release\/npm-wersje\.mjs` na commicie tagu\) pokazuje „publikuj”/,
+  );
+  assert.match(rule, /także tag samej aplikacji/);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Porażka wymiany tokenu OIDC: ENEEDAUTH bez wysyłki i powód z dziennika npm
+// ---------------------------------------------------------------------------------------------
+
+/** Plik dziennika npm w katalogu `dir` (format „<numer> <poziom> <tytuł> <treść>”). */
+const writeNpmLog = (dir, lines, name = '2026-12-11T10_00_00_000Z-debug-0.log') =>
+  writeFileSync(path.join(dir, name), `${lines.join('\n')}\n`);
+
+/** npm.yml bez wierszy komentarza. */
+const workflowWithoutComments = () =>
+  readFileSync(path.join(ROOT, '.github/workflows/npm.yml'), 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*#/.test(line))
+    .join('\n');
+
+test('npm.yml: setup-node bez registry-url, więc w .npmrc nie ma zaślepki tokenu', () => {
+  const yml = workflowWithoutComments();
+  const count = (needle) => yml.split(needle).length - 1;
+  assert.equal(count('uses: actions/setup-node@'), 2, 'setup-node w obu jobach');
+  // registry-url zapisuje `_authToken=${NODE_AUTH_TOKEN}`: porażka OIDC dałaby PUT z zaślepką
+  for (const banned of ['registry-url', '_authToken', 'always-auth', 'NPM_CONFIG_USERCONFIG']) {
+    assert.equal(count(banned), 0, banned);
+  }
+});
+
+test('dziennik npm: wpisy o OIDC to tytuł „oidc” i HTTP wymiany tokenu, bez numerów wierszy', () => {
+  const dir = tmp();
+  writeNpmLog(dir, [
+    '0 verbose cli /usr/local/bin/node /usr/local/lib/node_modules/npm/bin/npm-cli.js',
+    '4 silly config load:file:/home/runner/work/_temp/oidc/.npmrc',
+    '9 verbose logfile /home/runner/work/_temp/npm-logi-oidc/anonimizator/debug-0.log',
+    '12 http fetch GET 200 https://pipelines.actions.githubusercontent.com/x/idtoken?api-version=2.0&audience=npm%3Aregistry.npmjs.org 80ms',
+    '13 http fetch POST 200 https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/anonimizator 90ms',
+    '14 verbose oidc Successfully retrieved and set token',
+    'verbose oidc wiersz bez numeru to nie wpis dziennika',
+    '16 http fetch PUT 403 https://registry.npmjs.org/anonimizator 300ms',
+  ]);
+  // drugi plik tego samego przebiegu (npm dzieli duży dziennik), wiersze z CRLF
+  writeFileSync(
+    path.join(dir, '2026-12-11T10_00_00_000Z-debug-1.log'),
+    '20 silly oidc Skipped because no id_token available\r\n21 verbose exit 1\r\n',
+  );
+  writeFileSync(path.join(dir, 'notatka.txt'), '1 verbose oidc nie z pliku dziennika\n');
+  assert.deepEqual(oidcLogLines(dir), [
+    'http fetch POST 200 https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/anonimizator 90ms',
+    'verbose oidc Successfully retrieved and set token',
+    'silly oidc Skipped because no id_token available',
+  ]);
+  assert.deepEqual(oidcLogLines(path.join(dir, 'nie-ma')), []);
+  assert.deepEqual(oidcLogLines(tmp()), []);
+});
+
+test('wynik wymiany OIDC: wymieniony, niewymieniony z ostatnim wpisem npm, brak wpisów', () => {
+  assert.equal(
+    oidcVerdict([
+      'verbose oidc Successfully retrieved and set token',
+      'verbose oidc Failed to set provenance with message: brak',
+    ]),
+    'token wymieniony, rejestr odrzucił samą wysyłkę paczki',
+  );
+  assert.equal(
+    oidcVerdict([
+      'http fetch POST 404 https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/parawan 9ms',
+      'verbose oidc Failed token exchange request with body message: nie ma konfiguracji',
+    ]),
+    'token niewymieniony (Failed token exchange request with body message: nie ma konfiguracji)',
+  );
+  assert.equal(
+    oidcVerdict([
+      'silly oidc Skipped because incorrect permissions for id-token within GitHub workflow',
+    ]),
+    'token niewymieniony (Skipped because incorrect permissions for id-token within GitHub workflow)',
+  );
+  assert.equal(
+    oidcVerdict([]),
+    'brak wpisów o OIDC w dzienniku npm (npm nie doszedł do wymiany tokenu)',
+  );
+});
+
+test('wykonanie z dziennikiem: błąd npm pokazuje wpisy o OIDC tylko z dziennika tej paczki', async () => {
+  const logsRoot = tmp();
+  const dirs = [];
+  const out = [];
+  const run = async (args, { logsDir }) => {
+    dirs.push(logsDir);
+    if (args.includes('anonimizator')) {
+      writeNpmLog(logsDir, ['20 verbose oidc Successfully retrieved and set token']);
+      return 0;
+    }
+    writeNpmLog(logsDir, [
+      '4 silly config load:file:/home/runner/work/_temp/oidc/.npmrc',
+      '28 http fetch GET 200 https://registry.npmjs.org/parawan 50ms (cache skip)',
+      '29 http fetch POST 404 https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/parawan 120ms',
+      '30 verbose oidc Failed token exchange request with body message: nie ma konfiguracji',
+      '40 verbose stack Error: This command requires you to be logged in to https://registry.npmjs.org/',
+      '41 error code ENEEDAUTH',
+    ]);
+    return 1;
+  };
+  await assert.rejects(
+    runPlan(plan('publikuj', 'publikuj'), { run, log: (s) => out.push(s), logsRoot }),
+    (e) => {
+      assert.deepEqual(e.done, ['anonimizator@0.34.0']);
+      assert.equal(
+        e.message,
+        'npm publish -w parawan --ignore-scripts zakończył się kodem 1; kolejne paczki nie ' +
+          'startują; OIDC: token niewymieniony (Failed token exchange request with body ' +
+          'message: nie ma konfiguracji)',
+      );
+      return true;
+    },
+  );
+  assert.deepEqual(dirs, [path.join(logsRoot, 'anonimizator'), path.join(logsRoot, 'parawan')]);
+  // udany rdzeń nie wypisuje dziennika, a jego „Successfully…” nie miesza się z paczką parawan
+  assert.deepEqual(out.slice(out.indexOf('> npm publish -w parawan --ignore-scripts') + 1), [
+    'dziennik npm, wpisy o OIDC (npm nie pokazuje ich na ekranie):',
+    '  http fetch POST 404 https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/parawan 120ms',
+    '  verbose oidc Failed token exchange request with body message: nie ma konfiguracji',
+  ]);
+});
+
+test('wykonanie z dziennikiem: pusty dziennik daje „(brak)”, nazwa z zakresem to jeden katalog', async () => {
+  const logsRoot = tmp();
+  const out = [];
+  let seen = '';
+  const run = async (_args, { logsDir }) => {
+    seen = logsDir;
+    return 1;
+  };
+  const scoped = [{ nazwa: '@urzad/parawan', wersja: '1.0.0', akcja: 'publikuj' }];
+  await assert.rejects(runPlan(scoped, { run, log: (s) => out.push(s), logsRoot }), (e) => {
+    assert.match(
+      e.message,
+      /; OIDC: brak wpisów o OIDC w dzienniku npm \(npm nie doszedł do wymiany tokenu\)$/,
+    );
+    return true;
+  });
+  assert.equal(path.dirname(seen), logsRoot);
+  assert.equal(path.basename(seen), '@urzad_parawan');
+  assert.deepEqual(out.slice(-2), [
+    'dziennik npm, wpisy o OIDC (npm nie pokazuje ich na ekranie):',
+    '  (brak)',
+  ]);
+});
+
+test('wykonanie bez dziennika (próba): run dostaje pusty katalog, błąd bez części o OIDC', async () => {
+  const dirs = [];
+  const run = async (_args, { logsDir }) => {
+    dirs.push(logsDir);
+    return 1;
+  };
+  await assert.rejects(runPlan(plan('publikuj', 'publikuj'), { trial: true, run }), (e) => {
+    assert.equal(
+      e.message,
+      'npm publish -w anonimizator --ignore-scripts --dry-run zakończył się kodem 1; kolejne ' +
+        'paczki nie startują',
+    );
+    return true;
+  });
+  assert.deepEqual(dirs, ['']);
+});
+
+test('--publikuj: osobny katalog dziennika npm dla każdej paczki, --proba bez dziennika', async () => {
+  serve();
+  const pub = await runMain(['--publikuj'], { env: TAG_ENV });
+  assert.equal(pub.code, 0, pub.out);
+  assert.equal(pub.logsDirs.length, 2);
+  assert.notEqual(pub.logsDirs[0], pub.logsDirs[1]);
+  assert.equal(path.dirname(pub.logsDirs[0]), path.dirname(pub.logsDirs[1]));
+  assert.doesNotMatch(pub.out, /dziennik npm/);
+  serve();
+  const trial = await runMain(['--proba']);
+  assert.equal(trial.code, 0, trial.out);
+  assert.deepEqual(trial.logsDirs, ['', '']);
+});
+
+test('--publikuj: dzienniki npm w RUNNER_TEMP, katalog przekazany npm zmienną środowiska', async () => {
+  serve();
+  const runnerTemp = tmp();
+  const { code, out, logsDirs } = await runMain(['--publikuj'], {
+    env: { ...TAG_ENV, RUNNER_TEMP: runnerTemp },
+    makeLogsRoot: undefined, // domyślny katalog skryptu
+  });
+  assert.equal(code, 0, out);
+  for (const dir of logsDirs) assert.ok(dir.startsWith(path.join(runnerTemp, 'npm-logi-')), dir);
+  // środowisko npm: to samo co bazowe, z katalogiem dziennika albo bez zmian
+  const baseEnv = { PATH: '/bin', NPM_CONFIG_PROVENANCE: 'false' };
+  assert.deepEqual(npmEnv(logsDirs[0], baseEnv), { ...baseEnv, npm_config_logs_dir: logsDirs[0] });
+  assert.equal(npmEnv('', baseEnv), baseEnv);
+});
+
+test('--publikuj: porażka npm publish dopisuje do błędu wynik wymiany OIDC z dziennika', async () => {
+  serve();
+  const run = async (_args, { logsDir }) => {
+    writeNpmLog(logsDir, [
+      '30 verbose oidc Failed token exchange request with body message: nie ma konfiguracji',
+    ]);
+    return 1;
+  };
+  const { code, out } = await runMain(['--publikuj'], { env: TAG_ENV, run });
+  assert.equal(code, 1, out);
+  assert.match(
+    out,
+    /dziennik npm, wpisy o OIDC \(npm nie pokazuje ich na ekranie\):\n {2}verbose oidc Failed token exchange request with body message: nie ma konfiguracji\n/,
+  );
+  assert.match(
+    out,
+    /^::error::npm publish -w anonimizator --ignore-scripts zakończył się kodem 1; kolejne paczki nie startują; OIDC: token niewymieniony \(Failed token exchange request with body message: nie ma konfiguracji\)$/m,
+  );
+});
+
+test('prawdziwy npm: nieudana wymiana OIDC bez tokenu w .npmrc to ENEEDAUTH bez wysyłki, powód w dzienniku', {
+  timeout: 120_000,
+}, async () => {
+  // lokalny rejestr: token GitHuba wydaje, wymiany odmawia, na resztę odpowiada 404
+  const seen = [];
+  const registry = createServer((req, res) => {
+    req.resume();
+    req.on('end', () => {
+      seen.push(`${req.method} ${req.url.split('?')[0]}`);
+      res.setHeader('content-type', 'application/json');
+      if (req.url.startsWith('/token')) {
+        res.end(JSON.stringify({ value: 'naglowek.e30.podpis' }));
+        return;
+      }
+      res.statusCode = 404;
+      const exchange = req.url.startsWith('/-/npm/v1/oidc/token/exchange/');
+      res.end(
+        JSON.stringify(
+          exchange ? { message: 'brak zaufanego wydawcy (test)' } : { error: 'Not found' },
+        ),
+      );
+    });
+  });
+  await new Promise((r) => registry.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${registry.address().port}/`;
+  try {
+    const root = fixture({ corePkg: { publishConfig: { registry: url } } });
+    writeFileSync(
+      path.join(root, 'package.json'),
+      JSON.stringify({ name: 'proba-oidc', private: true, workspaces: ['packages/*'] }),
+    );
+    const work = tmp();
+    // pusty .npmrc użytkownika, czyli stan po setup-node bez registry-url
+    writeFileSync(path.join(work, 'npmrc'), '');
+    // bez zmiennych npm, tokenów i kontekstu testu z otoczenia (np. z setup-node w Actions)
+    const clean = Object.fromEntries(
+      Object.entries(process.env).filter(
+        ([k]) =>
+          !/^(npm_config_|node_auth_token$|npm_id_token$|actions_id_token_|node_test_)/i.test(k),
+      ),
+    );
+    const logsDir = path.join(work, 'logi');
+    const env = npmEnv(logsDir, {
+      ...clean,
+      GITHUB_ACTIONS: 'true',
+      ACTIONS_ID_TOKEN_REQUEST_URL: `${url}token?api-version=2.0`,
+      ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'token-zadania-testowy',
+      npm_config_userconfig: path.join(work, 'npmrc'),
+      npm_config_globalconfig: path.join(work, 'brak-npmrc'),
+      npm_config_registry: url,
+      npm_config_cache: path.join(work, 'cache'),
+      npm_config_update_notifier: 'false',
+    });
+    const code = await runNpm(npmArgs({ nazwa: 'anonimizator', wersja: '0.33.0' }), {
+      cwd: root,
+      env,
+      quiet: true,
+    });
+    assert.notEqual(code, 0);
+    assert.ok(seen.includes('GET /token'), seen.join(', '));
+    assert.ok(
+      seen.includes('POST /-/npm/v1/oidc/token/exchange/package/anonimizator'),
+      seen.join(', '),
+    );
+    assert.ok(!seen.some((s) => s.startsWith('PUT')), `bez tokenu bez wysyłki: ${seen}`);
+    const text = readdirSync(logsDir)
+      .map((f) => readFileSync(path.join(logsDir, f), 'utf8'))
+      .join('\n');
+    assert.match(text, /^\d+ error code ENEEDAUTH$/m);
+    const lines = oidcLogLines(logsDir);
+    assert.ok(
+      lines.includes(
+        'verbose oidc Failed token exchange request with body message: brak zaufanego wydawcy (test)',
+      ),
+      lines.join('\n'),
+    );
+    assert.ok(
+      lines.some((l) =>
+        /^http fetch POST 404 http:\/\/127\.0\.0\.1:\d+\/-\/npm\/v1\/oidc\/token\/exchange\/package\/anonimizator /.test(
+          l,
+        ),
+      ),
+      lines.join('\n'),
+    );
+    assert.equal(
+      oidcVerdict(lines),
+      'token niewymieniony (Failed token exchange request with body message: brak zaufanego wydawcy (test))',
+    );
+  } finally {
+    registry.close();
+  }
 });
