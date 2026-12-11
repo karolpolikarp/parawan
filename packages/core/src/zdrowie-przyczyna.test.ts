@@ -431,11 +431,195 @@ const JAWNE_STRONY_PODMIOT: string[] = [
   'W związku z COVID-19 strony oraz uczestnicy postępowania zawarli ugodę.',
 ];
 
+/**
+ * „Świadczeniobiorcy” w liczbie pojedynczej (dopełniacz, celownik, miejscownik) i forma żeńska to
+ * jedna osoba, także w luce za czasownikiem usługodawcy („Lekarz wystawił świadczeniobiorcy …”).
+ */
+const ZAKRYTE_SWIADCZENIOBIORCA_POJEDYNCZA: [string, string][] = [
+  [
+    'Świadczeniobiorcy przyznano zasiłek celowy na zakup leków w związku z leczeniem depresji.',
+    `Świadczeniobiorcy przyznano zasiłek celowy na zakup leków w związku z leczeniem ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorcy wypłacono zasiłek okresowy z powodu długotrwałej choroby nowotworowej.',
+    `Świadczeniobiorcy wypłacono zasiłek okresowy z powodu długotrwałej ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorcy wydano skierowanie do poradni zdrowia psychicznego z powodu nerwicy.',
+    `Świadczeniobiorcy wydano skierowanie do poradni zdrowia psychicznego z powodu ${Z}.`,
+  ],
+  [
+    'Stan zdrowia świadczeniobiorcy uległ pogorszeniu w związku z postępującą chorobą Parkinsona.',
+    `Stan zdrowia świadczeniobiorcy uległ pogorszeniu w związku z ${Z}.`,
+  ],
+  [
+    'Ze względu na depresję świadczeniobiorcy postępowanie zawieszono.',
+    `Ze względu na ${Z} świadczeniobiorcy postępowanie zawieszono.`,
+  ],
+  [
+    'Z uwagi na schizofrenię świadczeniobiorcy wywiad przeprowadzono w obecności opiekuna.',
+    `Z uwagi na ${Z} świadczeniobiorcy wywiad przeprowadzono w obecności opiekuna.`,
+  ],
+  [
+    'W ocenie świadczeniobiorcy pogorszenie nastąpiło w wyniku nawrotu depresji.',
+    `W ocenie świadczeniobiorcy pogorszenie nastąpiło w wyniku nawrotu ${Z}.`,
+  ],
+  [
+    'Sytuacja świadczeniobiorcy jest trudna z powodu przewlekłej choroby nerek.',
+    `Sytuacja świadczeniobiorcy jest trudna z powodu ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorcy przyznano zasiłek celowy z powodu cukrzycy.',
+    `Świadczeniobiorcy przyznano zasiłek celowy z powodu ${Z}.`,
+  ],
+  [
+    'Pan Jan Nowak złożył wniosek o zasiłek okresowy.\nZe względu na depresję świadczeniobiorcy postępowanie zawieszono do czasu uzupełnienia dokumentacji.',
+    `Pan ${N} złożył wniosek o zasiłek okresowy.\nZe względu na ${Z} świadczeniobiorcy postępowanie zawieszono do czasu uzupełnienia dokumentacji.`,
+  ],
+  [
+    'Świadczeniobiorcy w chwili złożenia wniosku przysługiwał zasiłek z powodu depresji.',
+    `Świadczeniobiorcy w chwili złożenia wniosku przysługiwał zasiłek z powodu ${Z}.`,
+  ],
+  // forma żeńska
+  [
+    'Świadczeniobiorczyni otrzymała zasiłek w związku z nerwicą.',
+    `Świadczeniobiorczyni otrzymała zasiłek w związku z ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorczynię skierowano do poradni z powodu depresji.',
+    `Świadczeniobiorczynię skierowano do poradni z powodu ${Z}.`,
+  ],
+  [
+    'Ze świadczeniobiorczynią przeprowadzono rozmowę w związku z jej uzależnieniem od alkoholu.',
+    `Ze świadczeniobiorczynią przeprowadzono rozmowę w związku z jej ${Z}.`,
+  ],
+  [
+    'Stan zdrowia świadczeniobiorczyni pogorszył się w związku z udarem.',
+    `Stan zdrowia świadczeniobiorczyni pogorszył się w związku z ${Z}.`,
+  ],
+  // celownik w luce za czasownikiem usługodawcy
+  [
+    'Lekarz wystawił świadczeniobiorcy zwolnienie lekarskie.',
+    `Lekarz wystawił świadczeniobiorcy ${Z}.`,
+  ],
+  [
+    'Lekarz wystawił świadczeniobiorczyni zwolnienie lekarskie.',
+    `Lekarz wystawił świadczeniobiorczyni ${Z}.`,
+  ],
+  [
+    'Ośrodek zapewnił świadczeniobiorcy pobyt w hospicjum.',
+    `Ośrodek zapewnił świadczeniobiorcy ${Z}.`,
+  ],
+  [
+    'Pracownik socjalny zorganizował świadczeniobiorcy transport na dializy.',
+    `Pracownik socjalny zorganizował świadczeniobiorcy transport na ${Z}.`,
+  ],
+  [
+    'PCPR dofinansował świadczeniobiorcy zakup aparatu słuchowego.',
+    `PCPR dofinansował świadczeniobiorcy zakup ${Z}.`,
+  ],
+  [
+    'Lekarz orzecznik wydał świadczeniobiorcy orzeczenie o niepełnosprawności.',
+    `Lekarz orzecznik wydał świadczeniobiorcy ${Z}.`,
+  ],
+  // pułapki: orzeczenie w liczbie mnogiej należy do innego podmiotu niż „świadczeniobiorcy”
+  [
+    'Do świadczeniobiorcy przyjechali ratownicy w związku z udarem.',
+    `Do świadczeniobiorcy przyjechali ratownicy w związku z ${Z}.`,
+  ],
+  [
+    'Opiekunowie świadczeniobiorcy przedstawili dokumentację leczenia psychiatrycznego.',
+    `Opiekunowie świadczeniobiorcy przedstawili dokumentację ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorcy lekarze wystawili zwolnienie lekarskie.',
+    `Świadczeniobiorcy lekarze wystawili ${Z}.`,
+  ],
+];
+
+/** Liczba mnoga „świadczeniobiorcy” z orzeczeniem albo imiesłowem w liczbie mnogiej zostaje grupą. */
+const JAWNE_GRUPA_MNOGA: string[] = [
+  'W 2025 r. świadczeniobiorcy z depresją odbyli 1200 wizyt.',
+  'Świadczeniobiorcy objęci programem leczenia uzależnień stanowili 5% ogółu.',
+  'Świadczeniobiorcy oczekujący na leczenie uzależnień zostali wpisani na listę.',
+  'Tabela 2.\nŚwiadczeniobiorcy z powodu depresji według wieku.',
+  'Świadczeniobiorcy z astmą\nstanowili 5% pacjentów poradni.',
+  'W poradni świadczeniobiorcy z depresją odbyli 300 wizyt.',
+  'W 2025 roku świadczeniobiorcy z cukrzycą stanowili 14% pacjentów.',
+  'Niepełnosprawni świadczeniobiorcy z chorobą Alzheimera korzystali z usług opiekuńczych.',
+];
+
+/**
+ * „Strony” w dopełniaczu: wtrącenie („więc”, „jednak”, „natomiast”, „co do”) zaraz przed orzeczeniem
+ * innego podmiotu nie kończy członu, a dopełniacz albo przymiotnik po spójniku nie jest członem podmiotu.
+ */
+const ZAKRYTE_STRONA_WTRACENIE: [string, string][] = [
+  [
+    'Z uwagi na chorobę psychiczną strony biegły więc sporządził opinię w domu.',
+    `Z uwagi na ${Z} strony biegły więc sporządził opinię w domu.`,
+  ],
+  [
+    'Z uwagi na schizofrenię strony biegły jednak sporządził opinię w domu.',
+    `Z uwagi na ${Z} strony biegły jednak sporządził opinię w domu.`,
+  ],
+  [
+    'Z uwagi na nerwicę strony biegły co do zasady sporządził opinię.',
+    `Z uwagi na ${Z} strony biegły co do zasady sporządził opinię.`,
+  ],
+  [
+    'Z uwagi na depresję strony stały kurator natomiast złożył wniosek.',
+    `Z uwagi na ${Z} strony stały kurator natomiast złożył wniosek.`,
+  ],
+  [
+    'Z uwagi na depresję strony oraz zaległe opłaty czynszowe zostały umorzone.',
+    `Z uwagi na ${Z} strony oraz zaległe opłaty czynszowe zostały umorzone.`,
+  ],
+  [
+    'Z uwagi na depresję strony i męża dzieci zostały umieszczone w pieczy.',
+    `Z uwagi na ${Z} strony i męża dzieci zostały umieszczone w pieczy.`,
+  ],
+  [
+    'Z uwagi na depresję strony oraz jej dzieci wyjechały do babci.',
+    `Z uwagi na ${Z} strony oraz jej dzieci wyjechały do babci.`,
+  ],
+  [
+    'Z uwagi na nerwicę strony i dzieci wywiad przeprowadzono w domu.',
+    `Z uwagi na ${Z} strony i dzieci wywiad przeprowadzono w domu.`,
+  ],
+];
+
+/**
+ * Obie strony jako podmiot: drugi człon podmiotu po „i”, „oraz”, „lub”, „ani”, „a także” (także osoba albo
+ * organ w liczbie pojedynczej i wtrącona data) oraz drugie zdanie po „więc”, „dlatego”, „jednak”, „na co”.
+ */
+const JAWNE_STRONY_PODMIOT_SZEREG: string[] = [
+  'W związku z COVID-19 strony oraz biegły zostali wezwani na inny termin.',
+  'W związku z COVID-19 strony i ich pełnomocniczki stawiły się w maseczkach.',
+  'W związku z COVID-19 strony oraz instytucje finansujące uzgodniły nowy harmonogram.',
+  'W związku z COVID-19 strony lub ich pełnomocnicy nie stawili się na rozprawę.',
+  'W związku z COVID-19 strony ani ich pełnomocnicy nie stawili się na rozprawę.',
+  'W związku z COVID-19 strony oraz biegli uczestniczyli w rozprawie zdalnie.',
+  'W związku z COVID-19 strony oraz ich adwokaci ustalili nowy termin.',
+  'W związku z COVID-19 strony oraz kuratorzy ustalili nowy termin.',
+  'W związku z COVID-19 strony i sąd ustalili nowy termin.',
+  'W związku z COVID-19 strony i prokurator wyrazili zgodę na mediację.',
+  'W związku z COVID-19 strony oraz ich pełnomocnicy w dniu 5 maja 2021 r. zawarli ugodę.',
+  'W związku z COVID-19 strony i ich pełnomocnicy zawrą ugodę.',
+  'W związku z COVID-19 strony a także podwykonawcy zostali poinformowani o zmianie terminu.',
+  'W związku z COVID-19 strony zawarły aneks więc termin został wydłużony.',
+  'W związku z COVID-19 strony zawarły aneks dlatego termin został wydłużony.',
+  'W związku z COVID-19 strony zawarły aneks jednak wykonawca nie dotrzymał terminu.',
+  'W związku z COVID-19 strony zawarły aneks na co zgodę wyraził Wójt Gminy.',
+  'W związku z COVID-19 strony zawarły aneks o czym poinformowano inspektora nadzoru.',
+];
+
 test.each([
   ...ZAKRYTE_PRACA,
   ...ZAKRYTE_ODBIORCA,
   ...ZAKRYTE_SWIADCZENIOBIORCA,
   ...ZAKRYTE_STRONA_DOPELNIACZ,
+  ...ZAKRYTE_SWIADCZENIOBIORCA_POJEDYNCZA,
+  ...ZAKRYTE_STRONA_WTRACENIE,
 ])('przyczyna (poprawki): choroba osoby zakryta: %s', (input, expected) => {
   expect(redactPII(input).redacted).toBe(expected);
 });
@@ -447,12 +631,14 @@ test.each(JAWNE_USLUGODAWCA_POPRAWKI)(
   },
 );
 
-test.each([...JAWNE_GRUPA, ...JAWNE_STRONY_PODMIOT])(
-  'przyczyna (poprawki): bez osoby, której dotyczy choroba, tekst bez zmian: %s',
-  (input) => {
-    expect(redactPII(input).redacted).toBe(input);
-  },
-);
+test.each([
+  ...JAWNE_GRUPA,
+  ...JAWNE_STRONY_PODMIOT,
+  ...JAWNE_GRUPA_MNOGA,
+  ...JAWNE_STRONY_PODMIOT_SZEREG,
+])('przyczyna (poprawki): bez osoby, której dotyczy choroba, tekst bez zmian: %s', (input) => {
+  expect(redactPII(input).redacted).toBe(input);
+});
 
 test('przyczyna: idempotencja wszystkich przypadków, także w trybie pseudonimów', () => {
   const wejscia = [
@@ -467,9 +653,13 @@ test('przyczyna: idempotencja wszystkich przypadków, także w trybie pseudonim�
       ...ZAKRYTE_SWIADCZENIOBIORCA,
       ...ZAKRYTE_STRONA_DOPELNIACZ,
       ...JAWNE_USLUGODAWCA_POPRAWKI,
+      ...ZAKRYTE_SWIADCZENIOBIORCA_POJEDYNCZA,
+      ...ZAKRYTE_STRONA_WTRACENIE,
     ].map(([i]) => i),
     ...JAWNE_GRUPA,
     ...JAWNE_STRONY_PODMIOT,
+    ...JAWNE_GRUPA_MNOGA,
+    ...JAWNE_STRONY_PODMIOT_SZEREG,
   ];
   const zle: string[] = [];
   for (const opcje of [undefined, { pseudonyms: true }]) {
