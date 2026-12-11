@@ -145,6 +145,13 @@ const RE_INITIAL_BEFORE_MASK = new RegExp(
 const RE_WORD_BEFORE_INITIAL = new RegExp(`(?<![${NM_BOUND}])[${PL_UP}][${PL_LO}]+[ \\t-]$`);
 // Ile takich wyrazów (członów) z rzędu sprawdza ponowione domknięcie imienia („Anna Maria Zofia K. [..]”).
 const WORDS_BEFORE_INITIAL = 3;
+// Liczba i spacja przed „Maja” („3 Maja K. [..]”): data albo nazwa ulicy, nie imię. Tylko „Maja”, jedyny
+// miesiąc wśród imion-rzeczowników („1 Wiktoria K. [..]” to numer na liście i imię), i tylko po spacji:
+// liczba przed tabulatorem to kolumna Lp. („3⇥Maja K.⇥Nowak”). Ten sam warunek ma bramka imienia przed
+// inicjałem w person-triggers.ts (closeGivenInitialSurname), więc oba miejsca rozstrzygają tak samo.
+const RE_DAY_BEFORE = /\d[ \u00a0]+$/;
+const dayBeforeMaja = (wl: string, before: string): boolean =>
+  wl === 'maja' && RE_DAY_BEFORE.test(before);
 // Inicjał nazwiska za maską („Pan [..] K. złożył”, „Pani [..] S.”, „[..] K.-W.”): przebiegi wyzwalaczy
 // („Pan”, „Dziecko”, rola) zakrywają samo imię, a litera nazwiska zostawała jawna. Bez dalszego
 // inicjału („[..] S.A.”, „[..] J. K. Rowling”) i bez litery, cyfry albo kropki tuż za kropką. Tylko jedna
@@ -543,10 +550,11 @@ function closeNameBeforeMask(ctx: RedactCtx, rawLinks: RawLinksLookup, only?: Se
           )
         )
           return m;
-        // „3 Maja [..]”, „3 Maja K. [..]”: liczba przed imieniem-rzeczownikiem to data albo nazwa ulicy
-        // (jak w passPersonGivenInitial). Także bez `only`, bo ponowny przebieg na wyniku widzi już
-        // „3 Maja [..]” bez inicjału i wciągnąłby datę do maski (wynik nie byłby idempotentny).
-        if (NOUN_LIKE_FIRST_NAMES.has(wl) && /\d[ \t]*$/.test(pre.slice(-4))) return m;
+        // „3 Maja K. [..]”: data albo nazwa ulicy, więc po wchłonięciu inicjału imię nie dochodzi do
+        // maski. Bez `only` tylko w ponownym przebiegu na wyniku (ten sam zapis stał już w wejściu):
+        // „3 Maja [..]” zostaje jak w pierwszym przebiegu, a poza tym domknięcie bez inicjału
+        // rozstrzyga jak przed zmianą („Pokój 3 Maja [..]” z maską całego „K. Wilk”).
+        if (dayBeforeMaja(wl, pre) && (only || ctx.raw.includes(m))) return m;
         // Patron ulicy, placu albo obiektu z inicjałem drugiego imienia („Plac Jana K. [..]”): bez
         // inicjału taka para zostaje jawna, więc maska samego nazwiska nie rozszerza się na imię.
         if (only && precededByEponym(t, offset)) return m;

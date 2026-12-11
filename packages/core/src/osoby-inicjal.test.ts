@@ -141,7 +141,8 @@ describe('osoba z inicjałem drugiego imienia', () => {
   });
 
   // „3 Maja [..]” w drugim przebiegu też zostaje: domknięcie imienia przed maską zna datę także bez
-  // inicjału (wcześniej ten przypadek był tu wyłączony z idempotencji).
+  // inicjału, gdy ten sam zapis stał już w wejściu (wcześniej ten przypadek był tu wyłączony
+  // z idempotencji).
   test('idempotencja K1–K5 w obu trybach', () => {
     const inputs = [...K1, ...K2, ...K3, ...K4, ...K5].map((c) => c[0]);
     const bad: string[] = [];
@@ -352,6 +353,123 @@ describe('osoba z inicjałem: poprawki po kontroli', () => {
   test('idempotencja poprawek w obu trybach', () => {
     const bad: string[] = [];
     for (const t of [...ALL.map((c) => c[0]), ...P6.map((c) => c[0])]) {
+      const once = red(t);
+      if (red(once) !== once) bad.push(`zwykły: ${t}`);
+      const onceP = pseudo(t);
+      if (pseudo(onceP) !== onceP) bad.push(`pseudonimy: ${t}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+// Runda 2 kontroli. Każdy przypadek: [wejście, tryb zwykły, pseudonimy].
+// P7: przymiotnik stanowiska za rolą to nie imię spoza słownika („Pani Dyrektor Finansowa A. Nowak”),
+// także w odmianie; zostaje poza maską jak bez inicjału. Imię spoza słownika za rolą dalej należy do
+// maski osoby.
+const P7: [string, string, string][] = [
+  [
+    'Pani Pracownik Socjalny A. Nowak przeprowadziła wywiad.',
+    'Pani Pracownik Socjalny [IMIĘ I NAZWISKO] przeprowadziła wywiad.',
+    'Pani Pracownik Socjalny [OSOBA-A] przeprowadziła wywiad.',
+  ],
+  [
+    'Pani Dyrektor Finansowa A. Nowak podpisała zarządzenie.',
+    'Pani Dyrektor Finansowa [IMIĘ I NAZWISKO] podpisała zarządzenie.',
+    'Pani Dyrektor Finansowa [OSOBA-A] podpisała zarządzenie.',
+  ],
+  [
+    'Pan Komendant Powiatowy J. Kowalski wydał polecenie.',
+    'Pan Komendant Powiatowy [IMIĘ I NAZWISKO] wydał polecenie.',
+    'Pan Komendant Powiatowy [OSOBA-A] wydał polecenie.',
+  ],
+  [
+    'Panu Dyrektorowi Finansowemu K. Nowakowi przekazano raport.',
+    'Panu Dyrektorowi Finansowemu [IMIĘ I NAZWISKO] przekazano raport.',
+    'Panu Dyrektorowi Finansowemu [OSOBA-A] przekazano raport.',
+  ],
+  [
+    'Z Panem Komendantem Powiatowym K. Nowakiem rozmawiano.',
+    'Z Panem Komendantem Powiatowym [IMIĘ I NAZWISKO] rozmawiano.',
+    'Z Panem Komendantem Powiatowym [OSOBA-A] rozmawiano.',
+  ],
+  [
+    'Pismo do Pani Kurator Społecznej K. Nowak wysłano.',
+    'Pismo do Pani Kurator Społecznej [IMIĘ I NAZWISKO] wysłano.',
+    'Pismo do Pani Kurator Społecznej [OSOBA-A] wysłano.',
+  ],
+  [
+    'Pani Dyrektor Finansowa A. Nowak podpisała. Pani Nowak potwierdziła.',
+    'Pani Dyrektor Finansowa [IMIĘ I NAZWISKO] podpisała. Pani [IMIĘ I NAZWISKO] potwierdziła.',
+    'Pani Dyrektor Finansowa [OSOBA-A] podpisała. Pani [OSOBA-A] potwierdziła.',
+  ],
+  [
+    'Pani Dyrektor Eleonora B. Wierzbicka podpisała.',
+    'Pani Dyrektor [IMIĘ I NAZWISKO] podpisała.',
+    'Pani Dyrektor [OSOBA-A] podpisała.',
+  ],
+  [
+    'Panu Dyrektorowi Eleonorze B. Wierzbickiej przekazano raport.',
+    'Panu Dyrektorowi [IMIĘ I NAZWISKO] przekazano raport.',
+    'Panu Dyrektorowi [OSOBA-A] przekazano raport.',
+  ],
+];
+// P8: imię-rzeczownik po liczbie (Lp., wyliczenie, sala, kolumna) to imię osoby. Tylko „3 Maja” po
+// spacji, kiedy inicjał wchodzi do maski dopiero w finalizePersons, zostaje jak data.
+const P8: [string, string, string][] = [
+  [
+    '1\tWiktoria A.\tWróbel\t80010112345',
+    '1\t[IMIĘ I NAZWISKO]\t80010112345',
+    '1\t[OSOBA-A]\t80010112345',
+  ],
+  [
+    'Rodzina zastępcza: 1 Wiktoria K. Wróbel, 2 Kalina M. Lis.',
+    'Rodzina zastępcza: 1 [IMIĘ I NAZWISKO], 2 [IMIĘ I NAZWISKO].',
+    'Rodzina zastępcza: 1 [OSOBA-A], 2 [OSOBA-B].',
+  ],
+  ['3\tMaja K.\tWilk', '3\t[IMIĘ I NAZWISKO]', '3\t[OSOBA-A]'],
+  ['3\tMaja K. Nowak', '3\t[IMIĘ I NAZWISKO]', '3\t[OSOBA-A]'],
+  ['Sala nr 3 Wiktoria K. Nowak', 'Sala nr 3 [IMIĘ I NAZWISKO]', 'Sala nr 3 [OSOBA-A]'],
+  [
+    '1 Wiktoria K. NOWAK złożyła wniosek.',
+    '1 [IMIĘ I NAZWISKO] złożyła wniosek.',
+    '1 [OSOBA-A] złożyła wniosek.',
+  ],
+  ['Pokój 3 Maja K. Wilk', 'Pokój 3 [IMIĘ I NAZWISKO]', 'Pokój 3 [OSOBA-A]'],
+];
+// P9: pułapki wokół zmienionych warunków, wynik jak w bazie.
+const P9: [string, string][] = [
+  [
+    'Pan Wojewoda Mazowiecki K. Nowak przyjechał.',
+    'Pan Wojewoda Mazowiecki [IMIĘ I NAZWISKO] przyjechał.',
+  ],
+  [
+    'Pan Wojewoda Kujawsko-Pomorski K. Nowak przyjechał.',
+    'Pan Wojewoda Kujawsko-Pomorski [IMIĘ I NAZWISKO] przyjechał.',
+  ],
+  [
+    'Pani Kurator Oświaty K. Nowak wizytowała szkołę.',
+    'Pani Kurator Oświaty [IMIĘ I NAZWISKO] wizytowała szkołę.',
+  ],
+  [
+    'Święto 3 Maja K. Nowak uczcił przemówieniem.',
+    'Święto 3 Maja [IMIĘ I NAZWISKO] uczcił przemówieniem.',
+  ],
+  ['Dnia 3 Maja K. Nowak przemawiał.', 'Dnia 3 Maja [IMIĘ I NAZWISKO] przemawiał.'],
+  ['Pokój 3 Maja K. Nowak', 'Pokój 3 Maja [IMIĘ I NAZWISKO]'],
+];
+
+describe('osoba z inicjałem: poprawki po 2. rundzie kontroli', () => {
+  const ALL: [string, string, string][] = [...P7, ...P8];
+  test.each(ALL)('%s', (input, expected, expectedPseudo) => {
+    expect(red(input)).toBe(expected);
+    expect(pseudo(input)).toBe(expectedPseudo);
+  });
+  test.each(P9)('pułapka: %s', (input, expected) => {
+    expect(red(input)).toBe(expected);
+  });
+  test('idempotencja w obu trybach', () => {
+    const bad: string[] = [];
+    for (const t of [...ALL.map((c) => c[0]), ...P9.map((c) => c[0])]) {
       const once = red(t);
       if (red(once) !== once) bad.push(`zwykły: ${t}`);
       const onceP = pseudo(t);

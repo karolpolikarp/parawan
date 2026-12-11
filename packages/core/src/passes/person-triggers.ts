@@ -221,10 +221,14 @@ const isColumnName = (w: string): boolean => {
  * Wierzbickiej”). RE_NAME_TRIGGER niżej i tak bierze go za osobę, a za inicjałem stoi potwierdzone
  * nazwisko, więc to imię tej samej osoby, nie druga osoba z osobną maską. Odpadają wyrazy, których
  * wyzwalacz nie bierze za osobę (podmiot, urząd, przymiotnik, imię sakralne, nazwa kolumny), oraz
- * nazwiska i miejscowości: dwa nazwiska obok siebie zostają dwiema osobami, jak dotąd.
+ * nazwiska i miejscowości: dwa nazwiska obok siebie zostają dwiema osobami, jak dotąd. `role` to wyraz
+ * roli tuż przed wyrazem, gdy splitAfterRoles ją zdjął: za rolą odpada też, jak w RE_NAME_TRIGGER,
+ * przymiotnik funkcji w dowolnym przypadku („Pani Dyrektor Finansowa”, „Panu Dyrektorowi Finansowemu”,
+ * „Pan Komendant Powiatowy”). Złożenia („Kujawsko-Pomorski”) odpadają na łączniku.
  */
-function unknownGivenAfterTrigger(w: string): boolean {
+function unknownGivenAfterTrigger(w: string, role: string | undefined): boolean {
   const l = w.toLowerCase();
+  if (role !== undefined && isOfficeAdjOblique(w, role)) return false;
   return !(
     l.includes('-') ||
     isNonPersonWord(l) ||
@@ -258,7 +262,9 @@ export function passPersonTrigger(ctx: RedactCtx): void {
       if (!given.length || given.length > 2) return m;
       if (
         !given.every(givenAfterTrigger) &&
-        !(given.length === 1 && unknownGivenAfterTrigger(given[0]))
+        !(
+          given.length === 1 && unknownGivenAfterTrigger(given[0], s > 0 ? words[s - 1] : undefined)
+        )
       )
         return m;
       const iniAt = offset + m.length - sur.length - ini.length;
@@ -1328,13 +1334,15 @@ const RE_GIVEN_INITIAL_MASK = new RegExp(
 );
 /** Imię, także dwuczłonowe z łącznikiem („Anna-Maria”, „Jana-Pawła”): każdy człon to imię. */
 const givenNameLike = (w: string): boolean => w.split('-').every((p) => isFirstNameLike(p));
-// Liczba tuż przed wyrazem: „3 Maja” to data, nie imię.
-const RE_DIGIT_BEFORE = /\d[ \t]*$/;
+// Liczba i spacja tuż przed „Maja”: „3 Maja” to data albo ulica, nie imię. Jak dayBeforeMaja
+// w finalize.ts: inne imiona-rzeczowniki po liczbie („1 Wiktoria K.”) i liczba przed tabulatorem (kolumna
+// Lp.) to numer na liście i imię.
+const RE_DAY_BEFORE = /\d[ \u00a0]+$/;
 /**
  * Czy wyraz na pozycji `offset` to imię przed inicjałem drugiego imienia (bramka obu reguł „Imię X.
  * Nazwisko”). Forma imienia, która jest też wyrazem pospolitym („Marka”, „Ani”), liczy się jak
  * w domknięciu imienia przy masce (finalizePersons): „Ani” tylko w środku zdania, bo zaczyna też
- * zdanie jako spójnik. Imię-rzeczownik po liczbie to data („3 Maja K.”).
+ * zdanie jako spójnik. „Maja” po liczbie to data („3 Maja K.”).
  */
 function givenWordBeforeInitial(name: string, offset: number, t: string): boolean {
   const nl = name.toLowerCase();
@@ -1345,10 +1353,7 @@ function givenWordBeforeInitial(name: string, offset: number, t: string): boolea
   const parts = nl.split('-');
   if (parts.some((p) => ROLE_WORDS.has(p) || TITLE_WORDS.has(p) || POLISH_CITIES.has(p)))
     return false;
-  return !(
-    parts.some((p) => NOUN_LIKE_FIRST_NAMES.has(p)) &&
-    RE_DIGIT_BEFORE.test(t.slice(Math.max(0, offset - 4), offset))
-  );
+  return !(nl === 'maja' && RE_DAY_BEFORE.test(t.slice(Math.max(0, offset - 4), offset)));
 }
 /** Patron („ul. Jana K. Nowaka”, „im. Jana K.”) albo święty przed pierwszym imieniem osoby. */
 function patronBefore(offset: number, t: string): boolean {
