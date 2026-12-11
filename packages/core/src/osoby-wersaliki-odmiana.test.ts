@@ -210,6 +210,262 @@ describe('K4: pseudonim z formy bazowej nazwiska', () => {
   });
 });
 
+// Poprawki po kontroli adwersarialnej (A–D): maska częściowa przy drugim członie nazwiska, imię-wyraz
+// pospolity w wyliczeniu osób, forma żony w mianowniku i druga wzmianka osoby z pary.
+
+describe('A: drugi człon nazwiska przy żeńskiej formie imienia spoza słownika imion', () => {
+  test('żeńskość z pary, nie od nowa ze słownika („Wiesławy” nie ma w słowniku imion)', () => {
+    onePerson([
+      ['Wniosek Wiesławy KOWALSKIEJ NOWAK rozpatrzono.', 'Wiesławy KOWALSKIEJ NOWAK'],
+      ['Wniosek Bronisławy KOWALSKIEJ – NOWAK rozpatrzono.', 'Bronisławy KOWALSKIEJ – NOWAK'],
+      ['Wniosek Jarosławy WIŚNIEWSKIEJ NOWAK rozpatrzono.', 'Jarosławy WIŚNIEWSKIEJ NOWAK'],
+      ['Wniosek Bogdany KOWALSKIEJ NOWAK rozpatrzono.', 'Bogdany KOWALSKIEJ NOWAK'],
+      [
+        'Wniosek Wiesławy KOWALSKIEJ - NOWAK rozpatrzono pozytywnie.',
+        'Wiesławy KOWALSKIEJ - NOWAK',
+      ],
+      [
+        'Na wniosek Wiesławy KOWALSKIEJ NOWAK, zam. we wsi, wszczęto postępowanie.',
+        'Wiesławy KOWALSKIEJ NOWAK',
+      ],
+      [
+        'Decyzję wydano na rzecz Mirosławy KOWALSKIEJ NOWAK\nUzasadnienie',
+        'Mirosławy KOWALSKIEJ NOWAK',
+      ],
+    ]);
+  });
+  test('drugi człon z obocznością albo w formie żony od nazwiska ze słownika', () => {
+    onePerson([
+      ['Przyznano Annie KOWALSKIEJ ZAREMBIE zasiłek.', 'Annie KOWALSKIEJ ZAREMBIE'],
+      ['Przyznano Janowi NOWAKOWI STACHURZE zasiłek.', 'Janowi NOWAKOWI STACHURZE'],
+      ['Wniosek Wiesławy NOWAK STACHURY rozpatrzono.', 'Wiesławy NOWAK STACHURY'],
+      ['Przyznano Annie KOWALSKIEJ NOWAKOWEJ zasiłek.', 'Annie KOWALSKIEJ NOWAKOWEJ'],
+      ['Rozmowa z Anną KOWALSKĄ NOWAKOWĄ odbyła się wczoraj.', 'Anną KOWALSKĄ NOWAKOWĄ'],
+    ]);
+  });
+  test('pułapki: miasto, skrótowiec, homograf, urząd i ciąg wersalików nie są drugim członem', () => {
+    masked([
+      ['Wniosek Wiesławy KOWALSKIEJ RADOM rozpatrzono.', `Wniosek ${N} RADOM rozpatrzono.`],
+      ['Przyznano Annie KOWALSKIEJ MOPS zasiłek.', `Przyznano ${N} MOPS zasiłek.`],
+      ['Przyznano Annie KOWALSKIEJ SOWIE zasiłek.', `Przyznano ${N} SOWIE zasiłek.`],
+      ['Przyznano Annie KOWALSKIEJ KRÓLOWEJ nagrodę.', `Przyznano ${N} KRÓLOWEJ nagrodę.`],
+      ['Przyznano Annie KOWALSKIEJ KOMENDZIE pismo.', `Przyznano ${N} KOMENDZIE pismo.`],
+      ['Przyznano Janowi NOWAKOWI SĄDOWI pismo.', `Przyznano ${N} SĄDOWI pismo.`],
+      ['Wniosek Wiesławy KOWALSKIEJ W SPRAWIE ZASIŁKU', `Wniosek ${N} W SPRAWIE ZASIŁKU`],
+      [
+        'Wniosek Wiesławy KOWALSKIEJ NOWAK KOWALCZYK rozpatrzono.',
+        `Wniosek ${N} NOWAK KOWALCZYK rozpatrzono.`,
+      ],
+    ]);
+    // ten sam wynik co przy imieniu ze słownika („Anny”)
+    expect(redactPII('Wniosek Anny KOWALSKIEJ NOWAK KOWALCZYK rozpatrzono.').redacted).toBe(
+      `Wniosek ${N} NOWAK KOWALCZYK rozpatrzono.`,
+    );
+  });
+});
+
+describe('B: imię-wyraz pospolity w wyliczeniu osób (sąsiad w wyliczeniu to osoba)', () => {
+  test('po przecinku za osobą, przed osobą i w łańcuchu', () => {
+    masked([
+      [
+        'Zasiłki przyznano Annie KOWALSKIEJ, Róży NOWAK oraz Janowi WÓJCIKOWI.',
+        `Zasiłki przyznano ${N}, ${N} oraz ${N}.`,
+      ],
+      [
+        'Stypendia przyznano uczennicom: Annie KOWALSKIEJ, Róży NOWAK, Wiktorii WÓJCIK.',
+        `Stypendia przyznano uczennicom: ${N}, ${N}, ${N}.`,
+      ],
+      [
+        'Wnioski Anny KOWALSKIEJ, Kaliny NOWAK i Jana WÓJCIKA rozpatrzono.',
+        `Wnioski ${N}, ${N} i ${N} rozpatrzono.`,
+      ],
+      [
+        'Przyznano: Róży NOWAK, Annie KOWALSKIEJ i Janowi WÓJCIKOWI.',
+        `Przyznano: ${N}, ${N} i ${N}.`,
+      ],
+      [
+        'Zasiłek przyznano Annie KOWALSKIEJ, Ani NOWAK oraz Janowi WÓJCIKOWI.',
+        `Zasiłek przyznano ${N}, ${N} oraz ${N}.`,
+      ],
+      [
+        'Wezwano Annę KOWALSKĄ, Różę NOWAK i Jana WÓJCIKA na rozmowę.',
+        `Wezwano ${N}, ${N} i ${N} na rozmowę.`,
+      ],
+    ]);
+    masked(
+      [
+        [
+          'Stypendia przyznano uczennicom: Annie KOWALSKIEJ, Róży NOWAK, Wiktorii WÓJCIK.',
+          `Stypendia przyznano uczennicom: ${A}, [OSOBA-B], [OSOBA-C].`,
+        ],
+      ],
+      { pseudonyms: true },
+    );
+  });
+  test('kolejne wiersze listy tej samej budowy', () => {
+    masked([
+      [
+        'Stypendium przyznano uczniom:\nRóży NOWAK – 200 zł\nKalinie KOWALSKIEJ – 200 zł\nJanowi SIKORZE – 200 zł',
+        `Stypendium przyznano uczniom:\n${N} – 200 zł\n${N} – 200 zł\n${N} – 200 zł`,
+      ],
+      [
+        'Stypendium przyznano uczniom:\r\nRóży NOWAK – 200 zł\r\nKalinie KOWALSKIEJ – 200 zł',
+        `Stypendium przyznano uczniom:\r\n${N} – 200 zł\r\n${N} – 200 zł`,
+      ],
+      [
+        'Lista nagrodzonych:\n1. Róży NOWAK – dyplom\n2. Annie KOWALSKIEJ – dyplom',
+        `Lista nagrodzonych:\n1. ${N} – dyplom\n2. ${N} – dyplom`,
+      ],
+      [
+        'Nagrody przyznano:\n- Róży NOWAK\n- Annie KOWALSKIEJ',
+        `Nagrody przyznano:\n- ${N}\n- ${N}`,
+      ],
+    ]);
+  });
+  test('pułapki: marki, nazwy, spójnik, patron, wyraz spoza słownika nazwisk', () => {
+    keep([
+      'Marka VOLVO, Marka FIAT i Marka OPEL zostały wycenione.',
+      'Ani NOWAK, Ani KOWALSKI nie przyszli.',
+      'Ani NOWAK, ani KOWALSKI nie stawili się na rozprawę.',
+      'Mają NOWAK i KOWALSKI wspólne konto.',
+    ]);
+    masked([
+      [
+        'Ogród Róży WIATRÓW, Annie KOWALSKIEJ przekazano klucze.',
+        `Ogród Róży WIATRÓW, ${N} przekazano klucze.`,
+      ],
+      [
+        'Przyznano Annie KOWALSKIEJ, Róży WIATRÓW i Janowi WÓJCIKOWI.',
+        `Przyznano ${N}, Róży WIATRÓW i ${N}.`,
+      ],
+      [
+        'Szkoła Podstawowa im. Róży NOWAK, Annie KOWALSKIEJ przyznano nagrodę.',
+        `Szkoła Podstawowa im. Róży NOWAK, ${N} przyznano nagrodę.`,
+      ],
+      ['Marka NOWAK, Annie KOWALSKIEJ przekazano pismo.', `Marka NOWAK, ${N} przekazano pismo.`],
+      ['Róży WIATRÓW\nAnnie KOWALSKIEJ', `Róży WIATRÓW\n${N}`],
+    ]);
+  });
+});
+
+describe('C: forma żony na „-owa” w mianowniku i przy „Pani”', () => {
+  test('cała osoba, także obok formy zależnej, z tym samym pseudonimem', () => {
+    onePerson([
+      ['Anna NOWAKOWA złożyła wniosek.', 'Anna NOWAKOWA'],
+      ['Anna KOWALSKA-NOWAKOWA złożyła wniosek.', 'Anna KOWALSKA-NOWAKOWA'],
+      ['Wnioskodawczyni: Anna NOWAKOWA\nPESEL nieznany', 'Anna NOWAKOWA'],
+      ['Pani NOWAKOWA złożyła wniosek.', 'NOWAKOWA'],
+      ['Panią NOWAKOWĄ wezwano na rozmowę.', 'NOWAKOWĄ'],
+      ['Pani NOWAKOWEJ doręczono pismo osobiście.', 'NOWAKOWEJ'],
+    ]);
+    masked(
+      [
+        [
+          'Anna NOWAKOWA złożyła wniosek. Przyznano Annie NOWAKOWEJ zasiłek celowy.',
+          `${A} złożyła wniosek. Przyznano ${A} zasiłek celowy.`,
+        ],
+        [
+          'Przyznano Annie NOWAKOWEJ zasiłek. NOWAKOWA Anna podziękowała.',
+          `Przyznano ${A} zasiłek. ${A} podziękowała.`,
+        ],
+        [
+          'Przyznano Barbarze WIECZORKOWEJ zasiłek. Pani Barbara WIECZORKOWA podziękowała.',
+          `Przyznano ${A} zasiłek. Pani ${A} podziękowała.`,
+        ],
+        [
+          'Szanowna Pani Anna NOWAKOWA, w odpowiedzi na wniosek Anny NOWAKOWEJ informuję.',
+          `Szanowna Pani ${A}, w odpowiedzi na wniosek ${A} informuję.`,
+        ],
+      ],
+      { pseudonyms: true },
+    );
+  });
+  test('pułapki: forma od homografu, przymiotnik, tytuł, adres', () => {
+    keep([
+      'Maria KRÓLOWA Polski',
+      'Pani KRÓLOWA przyjęła gości.',
+      'Anna KOWALOWA złożyła wniosek.',
+      'Pani KOWALOWA złożyła wniosek.',
+      'Anna DOMOWA kuchnia.',
+      'Pani ZDROWA żywność.',
+      'Pani GOTOWA do odbioru.',
+      'Maria LIPOWA 5',
+      'Pani PREZESOWA odwiedziła szkołę.',
+    ]);
+  });
+});
+
+describe('D: druga wzmianka osoby z pary w przypadku zależnym (klucz z formy bazowej)', () => {
+  test('imię w mianowniku w obu szykach i tytuł, z tym samym pseudonimem', () => {
+    masked(
+      [
+        [
+          'Przyznano Janowi DUDZIE zasiłek. Jan DUDA podziękował.',
+          `Przyznano ${A} zasiłek. ${A} podziękował.`,
+        ],
+        [
+          'Przyznano Janowi DUDZIE zasiłek. DUDA Jan podziękował.',
+          `Przyznano ${A} zasiłek. ${A} podziękował.`,
+        ],
+        [
+          'Przyznano Janowi DUDZIE zasiłek. Pan DUDA podziękował.',
+          `Przyznano ${A} zasiłek. Pan ${A} podziękował.`,
+        ],
+        [
+          'Przyznano Janowi DUDZIE zasiłek. Panu DUDZIE doręczono pismo.',
+          `Przyznano ${A} zasiłek. Panu ${A} doręczono pismo.`,
+        ],
+        [
+          'Jan DUDA złożył wniosek.\nPrzyznano Janowi DUDZIE zasiłek.',
+          `${A} złożył wniosek.\nPrzyznano ${A} zasiłek.`,
+        ],
+        [
+          'Przyznano Janowi SIKORZE zasiłek. Pan SIKORA podziękował.',
+          `Przyznano ${A} zasiłek. Pan ${A} podziękował.`,
+        ],
+        [
+          'Przyznano Janowi SIKORZE zasiłek. SIKORA Jan podziękował.',
+          `Przyznano ${A} zasiłek. ${A} podziękował.`,
+        ],
+      ],
+      { pseudonyms: true },
+    );
+  });
+  test('pułapki: bez pierwszej wzmianki, wyraz pospolity, rola, imię, ulica, firma', () => {
+    keep(['Jan DUDA podziękował.', 'Pan DUDA podziękował.']);
+    masked([
+      [
+        'Przyznano Janowi DUDZIE zasiłek. Duda góralska zabrzmiała na festynie.',
+        `Przyznano ${N} zasiłek. Duda góralska zabrzmiała na festynie.`,
+      ],
+      [
+        'Przyznano Janowi DUDZIE zasiłek. Zespół DUDA zagrał na festynie.',
+        `Przyznano ${N} zasiłek. Zespół DUDA zagrał na festynie.`,
+      ],
+      [
+        'Przyznano Janowi SIKORZE zasiłek. Pan PREZES podziękował.',
+        `Przyznano ${N} zasiłek. Pan PREZES podziękował.`,
+      ],
+      [
+        'Przyznano Janowi DUDZIE zasiłek. Pan JAN podziękował.',
+        `Przyznano ${N} zasiłek. Pan JAN podziękował.`,
+      ],
+      [
+        'Przyznano Annie SOWIE zasiłek. Pani SĘDZIA podziękowała.',
+        `Przyznano ${N} zasiłek. Pani SĘDZIA podziękowała.`,
+      ],
+      [
+        'Przyznano Janowi DUDZIE zasiłek. Ulica Jana DUDY jest zamknięta.',
+        `Przyznano ${N} zasiłek. Ulica Jana DUDY jest zamknięta.`,
+      ],
+      [
+        'Przyznano Janowi DUDZIE zasiłek. Pan DUDA SA złożył ofertę.',
+        `Przyznano ${N} zasiłek. Pan DUDA SA złożył ofertę.`,
+      ],
+    ]);
+  });
+});
+
 describe('K6 i zasada 9: wspólne eksporty bez zmian, nowe zachowanie w nowych funkcjach', () => {
   test('surnameBase, homographBase i normalizeSurnameKey dają te same wyniki co przed zmianą', () => {
     expect(surnameBase('stachurze')).toBeNull();
