@@ -15090,17 +15090,70 @@ test('zwrot i podpis: samo imię ma pseudonim jedynej pełnej osoby o tym imieni
 
 test(
   'podpis: formuła pożegnalna z długim odstępem w czasie liniowym',
-  () => {
+  async () => {
     // ten sam początek formuły co w RE_SIGNATURE; dawniej dwa sąsiednie [ 	]* z opcjonalnym przecinkiem
     // dawały czas kwadratowy (40 tys. spacji: ok. 0,5 s samego wyrażenia)
-    const time = (n: number): number => {
-      const t0 = performance.now();
-      RE_ADDRESS_ANCHOR_BEFORE.test(`Pozdrawiam${' '.repeat(n)}x`);
-      RE_ADDRESS_ANCHOR_BEFORE.test(`Pozdrawiam${' '.repeat(n)},${' '.repeat(n)}x`);
-      return performance.now() - t0;
-    };
-    time(1000); // rozgrzewka JIT
-    expect(fastestMs(() => time(40_000), 100)).toBeLessThan(100);
+    //
+    // Wyrażenie (to samo źródło i flagi) biegnie w osobnym wątku, czyli w świeżym izolacie V8.
+    // Node 20 po dużej porcji pracy rdzenia kompiluje wyrażenia bez optymalizacji (prawdopodobnie
+    // heurystyka V8 TooMuchRegExpCode: ponad 1 MB kodu wyrażeń i 16 MB pamięci wykonywalnej):
+    // po jednym przebiegu redactPII przez 370 pism z test-data świeża kopia tego wyrażenia trwa
+    // 7,9 ms zamiast 0,36 ms (z --no-regexp-optimization 9,5 ms). W procesie tego pliku literał
+    // „Pozdrawiam” jest do tego dwubajtowy, więc pomiar w tym samym wątku dawał lokalnie 36–54 ms,
+    // a na CI 102–121 ms przy progu 100. Budowa napisów to ok. 0,1 ms, więc nie ona była przyczyną.
+    // Uruchomiony sam (-t) albo na Node 24 test tego stanu nie widzi. Wzorzec kwadratowy przekracza
+    // próg w obu stanach. Napisy i rozgrzewka na pełnym rozmiarze powstają w wątku przed pomiarem,
+    // poza mierzonym oknem; fastestMs liczy też czas procesora wątku (process.cpuUsage to cały proces).
+    const { Worker } = await import('node:worker_threads');
+    // 0: wątek czeka, 1: jeden przebieg, 2: koniec
+    const stan = new Int32Array(new SharedArrayBuffer(4));
+    const watek = new Worker(
+      `const { parentPort, workerData: d } = require('node:worker_threads');
+      const re = new RegExp(d.source, d.flags);
+      const a = 'Pozdrawiam' + ' '.repeat(d.n) + 'x';
+      const b = 'Pozdrawiam' + ' '.repeat(d.n) + ',' + ' '.repeat(d.n) + 'x';
+      const stan = new Int32Array(d.stan);
+      const przebieg = () => {
+        re.test(a);
+        re.test(b);
+      };
+      przebieg();
+      parentPort.postMessage('gotowy');
+      for (;;) {
+        Atomics.wait(stan, 0, 0);
+        if (Atomics.load(stan, 0) !== 1) break;
+        przebieg();
+        Atomics.store(stan, 0, 0);
+        Atomics.notify(stan, 0);
+      }`,
+      {
+        eval: true,
+        workerData: {
+          source: RE_ADDRESS_ANCHOR_BEFORE.source,
+          flags: RE_ADDRESS_ANCHOR_BEFORE.flags,
+          n: 40_000,
+          stan: stan.buffer,
+        },
+      },
+    );
+    try {
+      await new Promise((gotowy, blad) => {
+        watek.once('message', gotowy);
+        watek.once('error', blad);
+        watek.once('exit', () => blad(new Error('wątek pomiaru skończył się przed pomiarem')));
+      });
+      // Jeden przebieg w wątku; główny wątek czeka na jego koniec (najwyżej 10 s).
+      const przebieg = (): void => {
+        Atomics.store(stan, 0, 1);
+        Atomics.notify(stan, 0);
+        Atomics.wait(stan, 0, 1, 10_000);
+      };
+      expect(fastestMs(przebieg, 100)).toBeLessThan(100);
+    } finally {
+      Atomics.store(stan, 0, 2);
+      Atomics.notify(stan, 0);
+      await watek.terminate();
+    }
     expect(
       redactPII(`Pozdrawiam${' '.repeat(3)},${' '.repeat(3)}
 Anna`).redacted,

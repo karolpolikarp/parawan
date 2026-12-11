@@ -6,13 +6,16 @@ on:
   pull_request:
 
 jobs:
+  # Aplikacja, landing, strażnicy i bramka benchmarku na Node 22 (wspierana wersja; pdfjs-dist
+  # w aplikacji wymaga 22.13+). Rdzeń jest tu tylko budowany: jego testy biegną w jobie `rdzen`
+  # na Node 20 i 24, a CLI na Node 18 sprawdza job `cli-node18`.
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
       # Bramka stylu/jakości statycznej (Biome) — łapie realne błędy (nieużyte zmienne, złe
@@ -20,7 +23,6 @@ jobs:
       - name: Lint (Biome)
         run: npm run lint
       - run: npm run build -w anonimizator
-      - run: npm run test -w anonimizator
       - run: npx tsc -p apps/web/tsconfig.json
       - run: npm run test -w anonimizator-web
       - run: npm run build -w anonimizator-web
@@ -66,13 +68,62 @@ jobs:
       - name: Bramka benchmarku (rdzeń)
         run: node scripts/benchmark/run.mjs --check
 
+  # Testy rdzenia (vitest) na dwóch wersjach Node. Node 20: najstarsza, na której biegnie vitest 4,
+  # i ta, na której wyszły kwadratowe lookbehindy ukryte przez V8 z Node 24 (testy z progiem czasu,
+  # packages/core/src/pomiar-czasu.ts). Node 24: wersja, na której testy biegną lokalnie.
+  # fail-fast wyłączony, żeby porażka na jednej wersji nie przerywała drugiej i było widać,
+  # czy błąd zależy od wersji.
+  rdzen:
+    name: rdzen (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w anonimizator
+      - run: npm run test -w anonimizator
+
+  # Test dymny CLI na Node 18: paczka deklaruje "node": ">=18" (packages/core/package.json).
+  # Vitest 4 i Vite 8 nie wspierają Node 18 (pole engines), więc dist powstaje na Node 22, a potem
+  # przełączenie na 18 bez npm ci (rdzeń nie ma zależności) i jedno wywołanie CLI ze znanym
+  # wynikiem. Łapie API spoza Node 18 w dist i w bin, nie zastępuje testów rdzenia.
+  # Node 18 bierze się z actions/node-versions (versions-manifest.json, ostatnia 18.20.8).
+  cli-node18:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w anonimizator
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 18
+      - name: CLI na Node 18
+        run: |
+          node --version
+          case "$(node --version)" in v18.*) ;; *) echo "::error::oczekiwany Node 18"; exit 1 ;; esac
+          wynik="$(echo 'Jan Kowalski, PESEL 44051401359, tel. 600 100 200' | node packages/core/bin/anonimizator.js)"
+          echo "$wynik"
+          test "$wynik" = '[IMIĘ I NAZWISKO], PESEL [PESEL], tel. [TELEFON]' \
+            || { echo "::error::CLI na Node 18 dało inny wynik"; exit 1; }
+
   # Bramka E2E na gotowym pliku: Chromium otwiera dist/index.html aplikacji i landingu przez
   # file://, a każdy test kończy się sprawdzeniem zera żądań poza plikiem, zera naruszeń CSP
   # i zera wyjątków (scripts/e2e). Tu biegnie też dostępność (a11y.test.mjs: axe WCAG 2.1 AA
   # z listą wyjątków, która może tylko maleć, klawiatura, wysoki kontrast, odstępy tekstu,
   # powiększenie 200%). Stare i inne silniki sprawdza osobno zgodnosc.yml, bez blokowania PR.
-  # Osobny job na Node 22: Node 20 nie rozwija globów w
-  # node --test i nie ma już wsparcia, a job wyżej (z bramką benchmarku) zostaje bez zmian.
+  # Osobny job (przeglądarka i Playwright) na Node 22 jak job test; `npm run e2e` podaje glob
+  # do node --test, który rozwija dopiero Node 21+.
   e2e:
     needs: test
     runs-on: ubuntu-latest
