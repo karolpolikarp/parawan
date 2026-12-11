@@ -1432,6 +1432,8 @@ const selfFrame = (whole: string, offset: number): boolean =>
  * Osoba wskazana słabiej: rola, krewny. Wystarcza tylko w zdaniu, które nie jest normatywne.
  * „Strona” to też strona internetowa i strona dokumentu („na stronie internetowej”, „na stronie 4”,
  * „Strona internetowa szpitala”), a „z drugiej strony” to zwrot, więc te układy osobą nie są.
+ * Role tylko w formach liczby pojedynczej: liczba mnoga („Świadczeniobiorcy z cukrzycą stanowili…”,
+ * „Większość świadczeniobiorców z…”) to grupa w statystyce albo nagłówku, a nie konkretna osoba.
  */
 const RE_EV_PERSON = nb(
   `(?:${[
@@ -1442,7 +1444,7 @@ const RE_EV_PERSON = nb(
     'nauczyciel(?:ka|ki|ce|kę|ką)?',
     'klient(?:ka|ki|ce|kę|ką)?',
     'podopieczn(?:y|a|ego|ej|emu|ą)',
-    'świadczeniobiorc[a-ząćęłńóśźż]*',
+    'świadczeniobiorc(?:a|ę|ą)',
     'uczestni(?:k|ka|kowi|czka|czki|czce)',
     'chłop(?:iec|ca|cu)',
     'dziewczyn(?:ka|ki|ce|kę|ką)',
@@ -1630,20 +1632,53 @@ function firstPersonIn(sentence: string, a: number, b: number, f: number): boole
  * opieki”): sam to zasiłek albo renta osoby („przyznano świadczenie z powodu nerwicy”, „korzysta ze
  * świadczeń”, nazwy świadczeń „pomocy społecznej”, „pomocy materialnej”, „opieki zdrowotnej”),
  * a „świadczenie pracy” to praca tej osoby. „Świadczeniobiorca” to odbiorca, nie usługodawca.
+ * Czasownik z dopełnieniem „pracy”, „pracę” („nie świadczy pracy z powodu depresji”) to też praca
+ * tej osoby, nie usługa.
  */
-const PROVIDES = `świadcz(?!eni(?:e|a|u|em|om|ami|ach)${NLA}|eń${NLA}|eniobior)${L}|świadczeni(?:e|a|u|em)(?=${SP4}(?:[${LO}]{1,20}(?:ych|ich|ej|ego)${SP4})?(?:usług|usługi|pomocy(?!${SP4}(?:społeczn|materialn))|opieki(?!${SP4}zdrowotn)|wsparcia|porad|poradnictwa)${NLA})`;
-const PROVIDER = `(?:zajmuj${L}|zajmował${L}|zajmie|specjalizuj${L}|specjalizował${L}|specjalist${L}|specjalizacj${L}|ekspert${L}|doświadczeni${L}|praktyk${L}|wydaj(?:e|ę|emy|ą)|wydaw${L}|wydał${L}|wyda|wystawia${L}|wystawił${L}|orzeka${L}|orzekał${L}|ufundow${L}|funduj${L}|sfinansow${L}|sfinansuj${L}|finansuj${L}|finansował${L}|dofinansow${L}|udostępni${L}|refunduj${L}|kontraktuj${L}|zakontraktow${L}|uczy|uczył${L}|wykłada${L}|szkoli${L}|prowadz${L}|prowadził${L}|oferuj${L}|zaoferow${L}|realizuj${L}|zrealizow${L}|organizuj${L}|zorganizow${L}|zapewni${L}|${PROVIDES}|udziela${L}|udzielił${L}|wspiera${L}|wsparł${L}|koordynuj${L}|nadzoruj${L})`;
-const RE_PROVIDER_REL = nb(`${PROVIDER}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,4})${SP4}$`, 'i');
+const PROVIDES = `świadcz(?!eni(?:e|a|u|em|om|ami|ach)${NLA}|eń${NLA}|eniobior)${L}${NLA}(?!${SP4}prac(?:y|ę|ą)${NLA})|świadczeni(?:e|a|u|em)(?=${SP4}(?:[${LO}]{1,20}(?:ych|ich|ej|ego)${SP4})?(?:usług|usługi|pomocy(?!${SP4}(?:społeczn|materialn))|opieki(?!${SP4}zdrowotn)|wsparcia|porad|poradnictwa)${NLA})`;
+/**
+ * Umowa usługodawcy z płatnikiem: „umowa na świadczenia (opieki zdrowotnej) w rodzaju …”, „kontrakt
+ * na świadczenia”. Znakiem jest umowa z tym dopełnieniem, a nie samo „świadczenia”, które bywa
+ * świadczeniem osoby („korzysta ze świadczeń opieki zdrowotnej w rodzaju …”).
+ */
+const CONTRACT = `(?:umow|kontrakt)${L}${SP4}na(?=${SP4}świadcze(?:ń|nia)${NLA})`;
+const PROVIDER = `(?:zajmuj${L}|zajmował${L}|zajmie|specjalizuj${L}|specjalizował${L}|specjalist${L}|specjalizacj${L}|ekspert${L}|doświadczeni${L}|praktyk${L}|wydaj(?:e|ę|emy|ą)|wydaw${L}|wydał${L}|wyda|wystawia${L}|wystawił${L}|orzeka${L}|orzekał${L}|ufundow${L}|funduj${L}|sfinansow${L}|sfinansuj${L}|finansuj${L}|finansował${L}|dofinansow${L}|udostępni${L}|refunduj${L}|kontraktuj${L}|zakontraktow${L}|uczy|uczył${L}|wykłada${L}|szkoli${L}|prowadz${L}|prowadził${L}|oferuj${L}|zaoferow${L}|realizuj${L}|zrealizow${L}|organizuj${L}|zorganizow${L}|zapewni${L}|${PROVIDES}|${CONTRACT}|udziela${L}|udzielił${L}|wspiera${L}|wsparł${L}|koordynuj${L}|nadzoruj${L})`;
+/**
+ * Dopełnienie „świadczeń”, „świadczenia” zaraz po znaku usługodawcy („udziela świadczeń opieki
+ * zdrowotnej w rodzaju …”, „umowa na świadczenia …”) nie liczy się do okna między znakiem a frazą.
+ * Osoba między czasownikiem a dopełnieniem („udzielił Pani Annie Kowalskiej świadczeń”) zostaje
+ * w odstępie, więc odbiorca w celowniku dalej jest pacjentem.
+ */
+const SERVICE_OBJ = `(?:${SP4}świadcze(?:ń|nia|nie)${NLA})?`;
+const RE_PROVIDER_REL = nb(
+  `${PROVIDER}${SERVICE_OBJ}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,4})${SP4}$`,
+  'i',
+);
 const RE_DATIVE_PERSON = nb(`(?:mu|jej|mi|mnie|im|jemu|niej|niemu)${NLA}`, 'i');
 const RE_TITLED_ANY = new RegExp(`(?:Pan|Pani)${SP}[${UP}]`);
 const RE_PROVIDER_COORD = nb(
-  `${PROVIDER}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,6})${SP4}(?:i|oraz|lub|albo)${SP4}$`,
+  `${PROVIDER}${SERVICE_OBJ}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,6})${SP4}(?:i|oraz|lub|albo)${SP4}$`,
   'i',
 );
+/**
+ * Odbiorca usługi: rzeczownik „świadczenie usług”, „świadczenia opieki” po czasowniku odbioru
+ * („wymaga świadczenia usług opiekuńczych”, „otrzymuje świadczenia opieki”, „korzysta ze świadczenia
+ * usług”, „ubiega się o świadczenie usług”), także z odbiorcą w celowniku przed rzeczownikiem
+ * („przyznano Panu Janowi Nowakowi świadczenie usług”, „przyznano jej świadczenie usług”). Osoba
+ * dostaje usługę, a nie jej udziela. Inny wyraz po czasowniku („otrzymała dotację na świadczenie
+ * usług”, „pobiera opłatę za świadczenie usług”) zostawia rzeczownik nazwą pracy usługodawcy.
+ */
+const RECEIVE = `przyzna${L}|otrzym${L}|uzysk${L}|wymaga(?:ć|ją|ł${L})?${NLA}|potrzebuj${L}|potrzebował${L}|korzyst${L}|skorzyst${L}|pobier${L}|pobrał${L}|dostaj${L}|dostał${L}|dostanie|odmówi${L}|odmawia${L}|objęt${L}|ubiega${L}${SP4}się|wnios(?:ek|ku|kuje|kował${L}|i|ła|ł|ły|li)${NLA}`;
+const RE_RECEIVER_BEFORE = new RegExp(
+  `${NOT_LETTER_BEFORE}(?:${capAlt(RECEIVE)})(?:${SP4}(?:z|ze|o))?(?:${SP4}(?:Panu|Pani|mu|jej|jemu|im|niemu|niej|[${UP}][${LO}]{1,20}(?:-[${UP}][${LO}]{1,20})?)){0,3}${SP4}$`,
+);
+const RE_SERVICE_NOUN = new RegExp(`^świadczeni(?:e|a|u|em)${NLA}`, 'i');
 const providerRel = memo(function providerRel(before: string): boolean {
   const tail = before.slice(-160);
   const m = RE_PROVIDER_REL.exec(tail) ?? RE_PROVIDER_COORD.exec(tail);
   if (!m) return false;
+  if (mtest(RE_SERVICE_NOUN, m[0]) && mtest(RE_RECEIVER_BEFORE, tail.slice(0, m.index)))
+    return false;
   const gap = m[1];
   return !(
     mtest(RE_DATIVE_PERSON, gap) ||
@@ -3248,12 +3283,45 @@ const isLeadName = (w: string): boolean =>
  * to obie strony umowy lub sporu. Czas teraźniejszy („strony postanawiają”) odrzuca wcześniej
  * RE_PLURAL_VERB, a rzeczownik na „-oły” („do szkoły”) nie jest orzeczeniem. Mianownik „strona” zaraz
  * za frazą bywa stroną umowy („w związku z COVID-19 strona zamawiająca przedłużyła termin”).
+ * Spójnik zaraz za „strony” („z uwagi na nerwicę strony oraz trudną sytuację”) kończy wyliczenie
+ * przyczyn, więc wyraz po nim nie jest orzeczeniem stron. Wyjątek to podmiot szeregowy: rzeczownik
+ * osobowy w mianowniku liczby mnogiej („pełnomocnicy”, „świadkowie”, „wierzyciele”, „rodzice”) zaraz
+ * po spójniku i orzeczenie w liczbie mnogiej najwyżej jeden wyraz dalej („strony oraz ich
+ * pełnomocnicy ustalą”, „strony oraz uczestnicy postępowania zawarli”, „strony i świadkowie nie
+ * stawili się”).
  */
 const RE_PARTY_AFTER = new RegExp(`^${SP0}strony${NLA}`, 'i');
+const PARTY_COORD = '(?:i|oraz|a|ale|lecz|albo|lub|ani)';
 const RE_PARTIES_SUBJECT = new RegExp(
-  `^${SP0}strony(?:(?:${SP4}[${LO}]{1,20}){0,3}${SP4}[${LO}]{1,20}(?<!o)ły(?:by)?|(?:${SP4}[${LO}]{2,20})?${SP4}[${LO}]{2,20}ą)${NLA}`,
+  `^${SP0}strony(?:${SP4}(?:i|oraz)(?:${SP4}ich)?${SP4}[${LO}]{2,20}(?:cy|owie|ele|ice)(?:${SP4}[${LO}]{2,20})?(?:${SP4}nie)?${SP4}[${LO}]{2,20}(?:ą|li|ły)(?:by)?|(?!${SP4}${PARTY_COORD}${NLA})(?:(?:${SP4}[${LO}]{1,20}){0,3}${SP4}[${LO}]{1,20}(?<!o)ły(?:by)?|(?:${SP4}[${LO}]{2,20})?${SP4}[${LO}]{2,20}ą))${NLA}`,
   'i',
 );
+/**
+ * Orzeczenie innego podmiotu w tym samym członie co wyraz na „-ły” albo „-ą” („strony biegły psychiatra
+ * sporządził opinię”, „strony decyzją z dnia … zawieszono postępowanie”, „strony sprawą zajmuje się
+ * kurator”, „strony cały majątek zarządzany jest”, „strony objęto pomocą”): ten wyraz to przymiotnik
+ * albo rzeczownik, a „strony” to dopełniacz przy frazie. Orzeczenie innego podmiotu to liczba pojedyncza
+ * czasu przeszłego, forma bezosobowa na „-no”, „-to”, czas teraźniejszy na „-uje” oraz „jest”,
+ * „został”, „będzie”, „może”, „musi”. Rodzaj męski na „-ał” tylko po spółgłosce, po której nie kończy
+ * się rzeczownik („wydał”, „wskazał”, „napisał”, „otrzymał”): „udział”, „materiał”, „kanał”,
+ * „kapitał” to dopełnienia orzeczenia stron („strony wzięły udział”).
+ */
+const RE_OTHER_VERB = nb(
+  `(?:jest|był|była|było|będzie|został|zostanie|może|musi|[${LO}]{2,}(?:ił|ył|ął|iła|yła|ała|ęła|iło|yło|ało|ęło)|[${LO}]{1,}(?:d|z|s|m|r|w|k|b|g|ł|ch)ał|[${LO}]{3,}(?<!świ)(?:ano|ono|ęto)|[${LO}]{2,}uje)${NLA}`,
+  'i',
+);
+/** Koniec członu dla RE_OTHER_VERB: znak przestankowy albo spójnik drugiego zdania współrzędnego. */
+const RE_PARTY_CLAUSE_END = new RegExp(`[,;:(–]|${NOT_LETTER_BEFORE}${PARTY_COORD}${NLA}`, 'i');
+/** „Strony” zaraz za frazą jako podmiot w liczbie mnogiej (obie strony umowy lub sporu). */
+const partiesSubject = memo(function partiesSubject(subTail: string): boolean {
+  const m = RE_PARTIES_SUBJECT.exec(subTail);
+  if (!m) return false;
+  // wyrazy między „strony” a orzeczeniem i reszta członu za nim, bez samego orzeczenia
+  const head = m[0].replace(/[^ \t]+$/, '');
+  const rest = subTail.slice(m[0].length);
+  const end = RE_PARTY_CLAUSE_END.exec(rest);
+  return !mtest(RE_OTHER_VERB, `${head} ${end ? rest.slice(0, end.index) : rest}`);
+});
 function eventAnchor(
   text: string,
   starts: number[],
@@ -3335,9 +3403,7 @@ function eventAnchor(
   const subText = `${sentence.slice(sa, f)} ${subTail}`;
   if (
     mtest(RE_EV_PERSON, subText) ||
-    (mtest(RE_PARTY_AFTER, subTail) &&
-      mtest(RE_EV_PERSON, subTail) &&
-      !mtest(RE_PARTIES_SUBJECT, subTail)) ||
+    (mtest(RE_PARTY_AFTER, subTail) && mtest(RE_EV_PERSON, subTail) && !partiesSubject(subTail)) ||
     mtest(RE_PERSON_THIRD, subText) ||
     mtest(RE_EV_PRONOUN, clause)
   )
