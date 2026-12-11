@@ -1623,8 +1623,16 @@ function firstPersonIn(sentence: string, a: number, b: number, f: number): boole
  * na mityngi AA”, „od lat wydaję orzeczenia”, „Mam doświadczenie w terapii uzależnień”): fraza nazywa
  * usługę albo przedmiot pracy, a nie zdarzenie z życia tej osoby. Odbiorca w celowniku między
  * czasownikiem a frazą („wystawił mu zwolnienie”, „przyznał Panu Nowakowi rentę”) zostaje pacjentem.
+ *
+ * Rdzeń „świadcz” wskazuje usługodawcę jako czasownik i imiesłów („świadczy usługi”, „świadcząca
+ * pomoc”, „usługi świadczone”) i w słowie „świadczeniodawca”. Rzeczownik „świadczenie” tylko jako
+ * nazwa czynności z dopełnieniem usługi („świadczenie usług opiekuńczych”, „świadczeniem całodobowej
+ * opieki”): sam to zasiłek albo renta osoby („przyznano świadczenie z powodu nerwicy”, „korzysta ze
+ * świadczeń”, nazwy świadczeń „pomocy społecznej”, „pomocy materialnej”, „opieki zdrowotnej”),
+ * a „świadczenie pracy” to praca tej osoby. „Świadczeniobiorca” to odbiorca, nie usługodawca.
  */
-const PROVIDER = `(?:zajmuj${L}|zajmował${L}|zajmie|specjalizuj${L}|specjalizował${L}|specjalist${L}|specjalizacj${L}|ekspert${L}|doświadczeni${L}|praktyk${L}|wydaj(?:e|ę|emy|ą)|wydaw${L}|wydał${L}|wyda|wystawia${L}|wystawił${L}|orzeka${L}|orzekał${L}|ufundow${L}|funduj${L}|sfinansow${L}|sfinansuj${L}|finansuj${L}|finansował${L}|dofinansow${L}|udostępni${L}|refunduj${L}|kontraktuj${L}|zakontraktow${L}|uczy|uczył${L}|wykłada${L}|szkoli${L}|prowadz${L}|prowadził${L}|oferuj${L}|zaoferow${L}|realizuj${L}|zrealizow${L}|organizuj${L}|zorganizow${L}|zapewni${L}|świadcz${L}|udziela${L}|udzielił${L}|wspiera${L}|wsparł${L}|koordynuj${L}|nadzoruj${L})`;
+const PROVIDES = `świadcz(?!eni(?:e|a|u|em|om|ami|ach)${NLA}|eń${NLA}|eniobior)${L}|świadczeni(?:e|a|u|em)(?=${SP4}(?:[${LO}]{1,20}(?:ych|ich|ej|ego)${SP4})?(?:usług|usługi|pomocy(?!${SP4}(?:społeczn|materialn))|opieki(?!${SP4}zdrowotn)|wsparcia|porad|poradnictwa)${NLA})`;
+const PROVIDER = `(?:zajmuj${L}|zajmował${L}|zajmie|specjalizuj${L}|specjalizował${L}|specjalist${L}|specjalizacj${L}|ekspert${L}|doświadczeni${L}|praktyk${L}|wydaj(?:e|ę|emy|ą)|wydaw${L}|wydał${L}|wyda|wystawia${L}|wystawił${L}|orzeka${L}|orzekał${L}|ufundow${L}|funduj${L}|sfinansow${L}|sfinansuj${L}|finansuj${L}|finansował${L}|dofinansow${L}|udostępni${L}|refunduj${L}|kontraktuj${L}|zakontraktow${L}|uczy|uczył${L}|wykłada${L}|szkoli${L}|prowadz${L}|prowadził${L}|oferuj${L}|zaoferow${L}|realizuj${L}|zrealizow${L}|organizuj${L}|zorganizow${L}|zapewni${L}|${PROVIDES}|udziela${L}|udzielił${L}|wspiera${L}|wsparł${L}|koordynuj${L}|nadzoruj${L})`;
 const RE_PROVIDER_REL = nb(`${PROVIDER}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,4})${SP4}$`, 'i');
 const RE_DATIVE_PERSON = nb(`(?:mu|jej|mi|mnie|im|jemu|niej|niemu)${NLA}`, 'i');
 const RE_TITLED_ANY = new RegExp(`(?:Pan|Pani)${SP}[${UP}]`);
@@ -3233,6 +3241,19 @@ const RE_CLAUSE_LEAD_NAME = new RegExp(`^[ \t„"(]*([${UP}][${LO}]{2,})${NLA}`)
 const DIMINUTIVES = new Set(Object.values(FIRST_NAME_DIMINUTIVES).flat());
 const isLeadName = (w: string): boolean =>
   isGivenName(w) || isFirstNameLike(w) || DIMINUTIVES.has(w.toLowerCase());
+/**
+ * „Strony” zaraz za frazą w dopełniaczu to strona postępowania, której dotyczy fraza („z uwagi na
+ * nerwicę strony”). Podmiot w liczbie mnogiej z orzeczeniem w czasie przeszłym albo przyszłym („w związku
+ * z COVID-19 strony zawarły aneks”, „strony nie doszły do porozumienia”, „strony ustalą nowy termin”)
+ * to obie strony umowy lub sporu. Czas teraźniejszy („strony postanawiają”) odrzuca wcześniej
+ * RE_PLURAL_VERB, a rzeczownik na „-oły” („do szkoły”) nie jest orzeczeniem. Mianownik „strona” zaraz
+ * za frazą bywa stroną umowy („w związku z COVID-19 strona zamawiająca przedłużyła termin”).
+ */
+const RE_PARTY_AFTER = new RegExp(`^${SP0}strony${NLA}`, 'i');
+const RE_PARTIES_SUBJECT = new RegExp(
+  `^${SP0}strony(?:(?:${SP4}[${LO}]{1,20}){0,3}${SP4}[${LO}]{1,20}(?<!o)ły(?:by)?|(?:${SP4}[${LO}]{2,20})?${SP4}[${LO}]{2,20}ą)${NLA}`,
+  'i',
+);
 function eventAnchor(
   text: string,
   starts: number[],
@@ -3308,9 +3329,15 @@ function eventAnchor(
   // rodzica” i „…, kontynuacja leczenia psychiatrycznego”): sekcja dotyczy osoby z druku
   if (adviceForPerson(text, from)) return true;
   // Rola, krewny i zaimek w tym samym zdaniu podrzędnym, bez samej frazy („Radna zwróciła uwagę, że…”).
-  const subText = `${sentence.slice(sa, f)} ${sentence.slice(t, sb)}`;
+  // „Strony” zaraz za frazą sprawdzane bez części sprzed niej: po wycięciu frazy przyimek staje przed
+  // „strony” („z uwagi na nerwicę strony”, „w związku z nerwicą strony”) i wygląda jak „ze strony”.
+  const subTail = sentence.slice(t, sb);
+  const subText = `${sentence.slice(sa, f)} ${subTail}`;
   if (
     mtest(RE_EV_PERSON, subText) ||
+    (mtest(RE_PARTY_AFTER, subTail) &&
+      mtest(RE_EV_PERSON, subTail) &&
+      !mtest(RE_PARTIES_SUBJECT, subTail)) ||
     mtest(RE_PERSON_THIRD, subText) ||
     mtest(RE_EV_PRONOUN, clause)
   )
