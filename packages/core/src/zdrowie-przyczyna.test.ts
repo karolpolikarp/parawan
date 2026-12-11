@@ -301,58 +301,23 @@ const ZAKRYTE_SWIADCZENIOBIORCA: [string, string][] = [
 ];
 
 /**
- * „Strony” w dopełniaczu przy frazie: za nimi przymiotnik albo rzeczownik z orzeczeniem innego
- * podmiotu („biegły psychiatra sporządził”, „decyzją … zawieszono”) albo spójnik („strony oraz …”).
+ * Stan obecny (backlog): „strony” w dopełniaczu, za którymi stoi przymiotnik albo rzeczownik
+ * z orzeczeniem innego podmiotu („biegły psychiatra sporządził”) albo spójnik („strony oraz …”). Poprawka
+ * z rund 1–2 wycofana (zawężenie zakresu zadania): wynik jak w 0f03c8a i w main, choroba jawna.
  */
-const ZAKRYTE_STRONA_DOPELNIACZ: [string, string][] = [
-  [
-    'Z uwagi na schizofrenię strony biegły psychiatra sporządził opinię w jej miejscu zamieszkania.',
-    `Z uwagi na ${Z} strony biegły psychiatra sporządził opinię w jej miejscu zamieszkania.`,
-  ],
-  [
-    'W związku z chorobą psychiczną strony biegły lekarz wydał opinię.',
-    `W związku z ${Z} strony biegły lekarz wydał opinię.`,
-  ],
-  [
-    'Z uwagi na chorobę psychiczną strony decyzją z dnia 5 maja 2025 r. zawieszono postępowanie.',
-    `Z uwagi na ${Z} strony decyzją z dnia 5 maja 2025 r. zawieszono postępowanie.`,
-  ],
-  [
-    'W związku z nerwicą strony sprawą zajmuje się kurator.',
-    `W związku z ${Z} strony sprawą zajmuje się kurator.`,
-  ],
-  [
-    'Z uwagi na depresję strony objęto pomocą jej dzieci.',
-    `Z uwagi na ${Z} strony objęto pomocą jej dzieci.`,
-  ],
-  [
-    'Z uwagi na chorobę psychiczną strony materiały sprawy przekazano biegłemu.',
-    `Z uwagi na ${Z} strony materiały sprawy przekazano biegłemu.`,
-  ],
-  [
-    'Z uwagi na depresję strony w ubiegły piątek przesłuchanie odwołano.',
-    `Z uwagi na ${Z} strony w ubiegły piątek przesłuchanie odwołano.`,
-  ],
-  [
-    'Z uwagi na chorobę Alzheimera strony cały majątek zarządzany jest przez kuratora.',
-    `Z uwagi na ${Z} strony cały majątek zarządzany jest przez kuratora.`,
-  ],
-  [
-    'Świadczenie przyznano z uwagi na nerwicę strony oraz trudną sytuację materialną.',
-    `Świadczenie przyznano z uwagi na ${Z} strony oraz trudną sytuację materialną.`,
-  ],
-  [
-    'Zasiłek przyznano z uwagi na depresję strony oraz niską emeryturę.',
-    `Zasiłek przyznano z uwagi na ${Z} strony oraz niską emeryturę.`,
-  ],
-  [
-    'Zasiłek przyznano z uwagi na depresję strony i zaległy czynsz.',
-    `Zasiłek przyznano z uwagi na ${Z} strony i zaległy czynsz.`,
-  ],
-  [
-    'Pomoc przyznano z uwagi na chorobę Alzheimera strony oraz jej stały brak dochodu.',
-    `Pomoc przyznano z uwagi na ${Z} strony oraz jej stały brak dochodu.`,
-  ],
+const STAN_OBECNY_STRONA_DOPELNIACZ: string[] = [
+  'Z uwagi na schizofrenię strony biegły psychiatra sporządził opinię w jej miejscu zamieszkania.',
+  'W związku z chorobą psychiczną strony biegły lekarz wydał opinię.',
+  'Z uwagi na chorobę psychiczną strony decyzją z dnia 5 maja 2025 r. zawieszono postępowanie.',
+  'W związku z nerwicą strony sprawą zajmuje się kurator.',
+  'Z uwagi na depresję strony objęto pomocą jej dzieci.',
+  'Z uwagi na chorobę psychiczną strony materiały sprawy przekazano biegłemu.',
+  'Z uwagi na depresję strony w ubiegły piątek przesłuchanie odwołano.',
+  'Z uwagi na chorobę Alzheimera strony cały majątek zarządzany jest przez kuratora.',
+  'Świadczenie przyznano z uwagi na nerwicę strony oraz trudną sytuację materialną.',
+  'Zasiłek przyznano z uwagi na depresję strony oraz niską emeryturę.',
+  'Zasiłek przyznano z uwagi na depresję strony i zaległy czynsz.',
+  'Pomoc przyznano z uwagi na chorobę Alzheimera strony oraz jej stały brak dochodu.',
 ];
 
 /** Usługodawca: umowa z NFZ, dopełnienie „świadczeń” po czasowniku i „świadczenie usług” za wynagrodzenie. */
@@ -410,7 +375,6 @@ const JAWNE_GRUPA: string[] = [
   'Większość świadczeniobiorców z cukrzycą to osoby po 60. roku życia.',
   'Świadczeniobiorcom z cukrzycą wydano 300 glukometrów.',
   'Świadczeniobiorcami z depresją opiekuje się pięciu psychologów.',
-  'Ze względu na COVID-19 świadczeniobiorcy byli przyjmowani zdalnie.',
 ];
 
 /** Obie strony umowy jako podmiot: dopełnienie na „-ał” i drugie zdanie po spójniku nie zmieniają podmiotu. */
@@ -537,39 +501,23 @@ const ZAKRYTE_SWIADCZENIOBIORCA_POJEDYNCZA: [string, string][] = [
   ],
 ];
 
-/** Liczba mnoga „świadczeniobiorcy” z orzeczeniem albo imiesłowem w liczbie mnogiej zostaje grupą. */
+/**
+ * Liczba mnoga „świadczeniobiorcy” na początku zdania albo wiersza (także po zaimku albo imiesłowie
+ * określającym) z orzeczeniem w liczbie mnogiej zostaje grupą.
+ */
 const JAWNE_GRUPA_MNOGA: string[] = [
-  'W 2025 r. świadczeniobiorcy z depresją odbyli 1200 wizyt.',
   'Świadczeniobiorcy objęci programem leczenia uzależnień stanowili 5% ogółu.',
   'Świadczeniobiorcy oczekujący na leczenie uzależnień zostali wpisani na listę.',
   'Tabela 2.\nŚwiadczeniobiorcy z powodu depresji według wieku.',
   'Świadczeniobiorcy z astmą\nstanowili 5% pacjentów poradni.',
-  'W poradni świadczeniobiorcy z depresją odbyli 300 wizyt.',
-  'W 2025 roku świadczeniobiorcy z cukrzycą stanowili 14% pacjentów.',
   'Niepełnosprawni świadczeniobiorcy z chorobą Alzheimera korzystali z usług opiekuńczych.',
 ];
 
 /**
- * „Strony” w dopełniaczu: wtrącenie („więc”, „jednak”, „natomiast”, „co do”) zaraz przed orzeczeniem
- * innego podmiotu nie kończy członu, a dopełniacz albo przymiotnik po spójniku nie jest członem podmiotu.
+ * „Strony” w dopełniaczu: dopełniacz albo przymiotnik po spójniku nie jest członem podmiotu (wynik jak
+ * w 0f03c8a).
  */
 const ZAKRYTE_STRONA_WTRACENIE: [string, string][] = [
-  [
-    'Z uwagi na chorobę psychiczną strony biegły więc sporządził opinię w domu.',
-    `Z uwagi na ${Z} strony biegły więc sporządził opinię w domu.`,
-  ],
-  [
-    'Z uwagi na schizofrenię strony biegły jednak sporządził opinię w domu.',
-    `Z uwagi na ${Z} strony biegły jednak sporządził opinię w domu.`,
-  ],
-  [
-    'Z uwagi na nerwicę strony biegły co do zasady sporządził opinię.',
-    `Z uwagi na ${Z} strony biegły co do zasady sporządził opinię.`,
-  ],
-  [
-    'Z uwagi na depresję strony stały kurator natomiast złożył wniosek.',
-    `Z uwagi na ${Z} strony stały kurator natomiast złożył wniosek.`,
-  ],
   [
     'Z uwagi na depresję strony oraz zaległe opłaty czynszowe zostały umorzone.',
     `Z uwagi na ${Z} strony oraz zaległe opłaty czynszowe zostały umorzone.`,
@@ -603,7 +551,6 @@ const JAWNE_STRONY_PODMIOT_SZEREG: string[] = [
   'W związku z COVID-19 strony oraz kuratorzy ustalili nowy termin.',
   'W związku z COVID-19 strony i sąd ustalili nowy termin.',
   'W związku z COVID-19 strony i prokurator wyrazili zgodę na mediację.',
-  'W związku z COVID-19 strony oraz ich pełnomocnicy w dniu 5 maja 2021 r. zawarli ugodę.',
   'W związku z COVID-19 strony i ich pełnomocnicy zawrą ugodę.',
   'W związku z COVID-19 strony a także podwykonawcy zostali poinformowani o zmianie terminu.',
   'W związku z COVID-19 strony zawarły aneks więc termin został wydłużony.',
@@ -613,13 +560,602 @@ const JAWNE_STRONY_PODMIOT_SZEREG: string[] = [
   'W związku z COVID-19 strony zawarły aneks o czym poinformowano inspektora nadzoru.',
 ];
 
+/**
+ * Stan obecny (backlog): wtrącenie („więc”, „jednak”, „natomiast”, „co do”) między „strony” w dopełniaczu
+ * a orzeczeniem innego podmiotu. Wynik jak w 0f03c8a i w main, choroba jawna.
+ */
+const STAN_OBECNY_STRONA_WTRACENIE: string[] = [
+  'Z uwagi na chorobę psychiczną strony biegły więc sporządził opinię w domu.',
+  'Z uwagi na schizofrenię strony biegły jednak sporządził opinię w domu.',
+  'Z uwagi na nerwicę strony biegły co do zasady sporządził opinię.',
+  'Z uwagi na depresję strony stały kurator natomiast złożył wniosek.',
+];
+
+/**
+ * Stan obecny (decyzja rundy 3): „świadczeniobiorcy” w środku zdania to jedna osoba, także po okoliczniku
+ * na początku („W 2025 r. świadczeniobiorcy…”), a szereg „strony oraz …” z wtrąconą datą zostaje jak
+ * w 0f03c8a. „Wszyscy” zakrywa przebieg osób, także w main.
+ */
+const STAN_OBECNY_POZYCJA: [string, string][] = [
+  [
+    'Ze względu na COVID-19 świadczeniobiorcy byli przyjmowani zdalnie.',
+    `Ze względu na ${Z} świadczeniobiorcy byli przyjmowani zdalnie.`,
+  ],
+  [
+    'W 2025 r. świadczeniobiorcy z depresją odbyli 1200 wizyt.',
+    `W 2025 r. świadczeniobiorcy z ${Z} odbyli 1200 wizyt.`,
+  ],
+  [
+    'W poradni świadczeniobiorcy z depresją odbyli 300 wizyt.',
+    `W poradni świadczeniobiorcy z ${Z} odbyli 300 wizyt.`,
+  ],
+  [
+    'W 2025 roku świadczeniobiorcy z cukrzycą stanowili 14% pacjentów.',
+    `W 2025 roku świadczeniobiorcy z ${Z} stanowili 14% pacjentów.`,
+  ],
+  [
+    'Dotychczasowi świadczeniobiorcy leczeni z powodu depresji zostali przeniesieni do innej poradni.',
+    `Dotychczasowi świadczeniobiorcy leczeni z powodu ${Z} zostali przeniesieni do innej poradni.`,
+  ],
+  [
+    'W związku z COVID-19 strony oraz ich pełnomocnicy w dniu 5 maja 2021 r. zawarli ugodę.',
+    `W związku z ${Z} strony oraz ich pełnomocnicy w dniu 5 maja 2021 r. zawarli ugodę.`,
+  ],
+  [
+    'Wszyscy świadczeniobiorcy z cukrzycą otrzymali glukometry.',
+    `${N} świadczeniobiorcy z cukrzycą otrzymali glukometry.`,
+  ],
+];
+
+// ── Runda 3: wejścia z pola „regresje” obu sprawdzeń, wynik main albo lepszy ──
+
+/**
+ * Każde wejście z regresji rund 1 i 2, także warianty w jednym wierszu i złamane końcem wiersza. Wynik
+ * jest taki jak w main; jedyny inny („Lekarz wystawił⏎świadczeniobiorcy zwolnienie lekarskie.”) zakrywa
+ * chorobę osoby, którą main zostawia jawną.
+ */
+const REGRESJE_RUND_1_2: [string, string][] = [
+  // sprawdzenie 1 regresja 1
+  [
+    'Świadczeniobiorcy przyznano zasiłek celowy na zakup leków w związku z leczeniem depresji.',
+    `Świadczeniobiorcy przyznano zasiłek celowy na zakup leków w związku z leczeniem ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorcy wypłacono zasiłek okresowy z powodu długotrwałej choroby nowotworowej.',
+    `Świadczeniobiorcy wypłacono zasiłek okresowy z powodu długotrwałej ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorcy wydano skierowanie do poradni zdrowia psychicznego z powodu nerwicy.',
+    `Świadczeniobiorcy wydano skierowanie do poradni zdrowia psychicznego z powodu ${Z}.`,
+  ],
+  [
+    'Stan zdrowia świadczeniobiorcy uległ pogorszeniu w związku z postępującą chorobą Parkinsona.',
+    `Stan zdrowia świadczeniobiorcy uległ pogorszeniu w związku z ${Z}.`,
+  ],
+  [
+    'Ze względu na depresję świadczeniobiorcy postępowanie zawieszono.',
+    `Ze względu na ${Z} świadczeniobiorcy postępowanie zawieszono.`,
+  ],
+  [
+    'Z uwagi na schizofrenię świadczeniobiorcy wywiad przeprowadzono w obecności opiekuna.',
+    `Z uwagi na ${Z} świadczeniobiorcy wywiad przeprowadzono w obecności opiekuna.`,
+  ],
+  [
+    'W ocenie świadczeniobiorcy pogorszenie nastąpiło w wyniku nawrotu depresji.',
+    `W ocenie świadczeniobiorcy pogorszenie nastąpiło w wyniku nawrotu ${Z}.`,
+  ],
+  [
+    'Sytuacja świadczeniobiorcy jest trudna z powodu przewlekłej choroby nerek.',
+    `Sytuacja świadczeniobiorcy jest trudna z powodu ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorcy przyznano zasiłek celowy z powodu cukrzycy.',
+    `Świadczeniobiorcy przyznano zasiłek celowy z powodu ${Z}.`,
+  ],
+  [
+    'Pan Jan Nowak złożył wniosek o zasiłek okresowy.\nZe względu na depresję świadczeniobiorcy postępowanie zawieszono do czasu uzupełnienia dokumentacji.',
+    `Pan ${N} złożył wniosek o zasiłek okresowy.\nZe względu na ${Z} świadczeniobiorcy postępowanie zawieszono do czasu uzupełnienia dokumentacji.`,
+  ],
+  // sprawdzenie 1 regresja 2
+  [
+    'Świadczeniobiorczyni otrzymała zasiłek w związku z nerwicą.',
+    `Świadczeniobiorczyni otrzymała zasiłek w związku z ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorczyni pobiera zasiłek stały z powodu schizofrenii.',
+    `Świadczeniobiorczyni pobiera zasiłek stały z powodu ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorczyni przyznano zasiłek celowy z uwagi na chorobę nowotworową.',
+    `Świadczeniobiorczyni przyznano zasiłek celowy z uwagi na ${Z}.`,
+  ],
+  [
+    'Stan zdrowia świadczeniobiorczyni pogorszył się w związku z udarem.',
+    `Stan zdrowia świadczeniobiorczyni pogorszył się w związku z ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorczynię skierowano do poradni z powodu depresji.',
+    `Świadczeniobiorczynię skierowano do poradni z powodu ${Z}.`,
+  ],
+  [
+    'Ze świadczeniobiorczynią przeprowadzono rozmowę w związku z jej uzależnieniem od alkoholu.',
+    `Ze świadczeniobiorczynią przeprowadzono rozmowę w związku z jej ${Z}.`,
+  ],
+  [
+    'Lekarz wystawił świadczeniobiorczyni zwolnienie lekarskie.',
+    `Lekarz wystawił świadczeniobiorczyni ${Z}.`,
+  ],
+  // sprawdzenie 1 regresja 3
+  [
+    'Lekarz wystawił świadczeniobiorcy zwolnienie lekarskie.',
+    `Lekarz wystawił świadczeniobiorcy ${Z}.`,
+  ],
+  [
+    'Ośrodek zapewnił świadczeniobiorcy pobyt w hospicjum.',
+    `Ośrodek zapewnił świadczeniobiorcy ${Z}.`,
+  ],
+  [
+    'Pracownik socjalny zorganizował świadczeniobiorcy transport na dializy.',
+    `Pracownik socjalny zorganizował świadczeniobiorcy transport na ${Z}.`,
+  ],
+  [
+    'PCPR dofinansował świadczeniobiorcy zakup aparatu słuchowego.',
+    `PCPR dofinansował świadczeniobiorcy zakup ${Z}.`,
+  ],
+  [
+    'Lekarz orzecznik wydał świadczeniobiorcy orzeczenie o niepełnosprawności.',
+    `Lekarz orzecznik wydał świadczeniobiorcy ${Z}.`,
+  ],
+  // sprawdzenie 2 regresja 1
+  [
+    'W związku z próbą samobójczą świadczeniobiorcy zostali powiadomieni członkowie rodziny.',
+    `W związku z ${Z} świadczeniobiorcy zostali powiadomieni członkowie rodziny.`,
+  ],
+  [
+    'W związku z depresją świadczeniobiorcy zostali powiadomieni opiekunowie.',
+    `W związku z ${Z} świadczeniobiorcy zostali powiadomieni opiekunowie.`,
+  ],
+  [
+    'Z powodu choroby psychicznej świadczeniobiorcy interweniowali funkcjonariusze policji.',
+    `Z powodu ${Z} świadczeniobiorcy interweniowali funkcjonariusze policji.`,
+  ],
+  [
+    'Z powodu demencji świadczeniobiorcy byli wzywani lekarze pogotowia.',
+    `Z powodu ${Z} świadczeniobiorcy byli wzywani lekarze pogotowia.`,
+  ],
+  [
+    'W związku z uzależnieniem od alkoholu świadczeniobiorcy zwrócili się o pomoc członkowie rodziny.',
+    `W związku z ${Z} świadczeniobiorcy zwrócili się o pomoc członkowie rodziny.`,
+  ],
+  [
+    'W związku z chorobą nowotworową świadczeniobiorcy zwrócili się do ośrodka sąsiedzi.',
+    `W związku z ${Z} świadczeniobiorcy zwrócili się do ośrodka sąsiedzi.`,
+  ],
+  [
+    'Z uwagi na nawrót choroby alkoholowej świadczeniobiorcy zostali poinformowani kurator i dzielnicowy.',
+    `Z uwagi na nawrót ${Z} świadczeniobiorcy zostali poinformowani kurator i dzielnicowy.`,
+  ],
+  [
+    'Ze względu na stwardnienie rozsiane świadczeniobiorcy zostali przeszkoleni opiekunowie z PCK.',
+    `Ze względu na ${Z} świadczeniobiorcy zostali przeszkoleni opiekunowie z PCK.`,
+  ],
+  [
+    'W związku z depresją świadczeniobiorcy\nzostali powiadomieni opiekunowie.',
+    `W związku z ${Z} świadczeniobiorcy\nzostali powiadomieni opiekunowie.`,
+  ],
+  // sprawdzenie 2 regresja 2
+  [
+    'Ze względu na COVID-19 rozprawę przeprowadzono zdalnie,\nponieważ pełnomocnik świadczeniobiorcy przebywał za granicą.',
+    `Ze względu na COVID-19 rozprawę przeprowadzono zdalnie,\nponieważ pełnomocnik świadczeniobiorcy przebywał za granicą.`,
+  ],
+  [
+    'W związku z COVID-19 zasiłki celowe przyznawano bez wywiadu środowiskowego,\ngdy sytuacja świadczeniobiorcy nie budziła wątpliwości.',
+    `W związku z COVID-19 zasiłki celowe przyznawano bez wywiadu środowiskowego,\ngdy sytuacja świadczeniobiorcy nie budziła wątpliwości.`,
+  ],
+  [
+    'Z uwagi na COVID-19 dokumenty przyjmowano wyłącznie drogą elektroniczną,\nchyba że świadczeniobiorcy nie miał dostępu do internetu.',
+    `Z uwagi na COVID-19 dokumenty przyjmowano wyłącznie drogą elektroniczną,\nchyba że świadczeniobiorcy nie miał dostępu do internetu.`,
+  ],
+  [
+    'Z uwagi na COVID-19 wizyty domowe były ograniczone do niezbędnego minimum,\nchyba że wymagała tego sytuacja świadczeniobiorcy.',
+    `Z uwagi na COVID-19 wizyty domowe były ograniczone do niezbędnego minimum,\nchyba że wymagała tego sytuacja świadczeniobiorcy.`,
+  ],
+  // sprawdzenie 2 regresja 3
+  [
+    'W związku z COVID-19 strony zawarły aneks do umowy\nzgodnie z którym termin został przedłużony do 30 czerwca 2021 r.',
+    `W związku z COVID-19 strony zawarły aneks do umowy\nzgodnie z którym termin został przedłużony do 30 czerwca 2021 r.`,
+  ],
+  [
+    'W związku z COVID-19 strony uzgodniły nowy harmonogram\nbo dostawa materiałów została wstrzymana.',
+    `W związku z COVID-19 strony uzgodniły nowy harmonogram\nbo dostawa materiałów została wstrzymana.`,
+  ],
+  [
+    'W związku z COVID-19 strony ustaliły\nże odbiór zostanie przeprowadzony zdalnie.',
+    `W związku z COVID-19 strony ustaliły\nże odbiór zostanie przeprowadzony zdalnie.`,
+  ],
+  [
+    'W związku z COVID-19 strony zawarły aneks\nnr 3 do umowy który został podpisany 5 maja.',
+    `W związku z COVID-19 strony zawarły aneks\nnr 3 do umowy który został podpisany 5 maja.`,
+  ],
+  [
+    'W związku z COVID-19 strony zawarły aneks do umowy\nkiedy okazało się, że dostawy są opóźnione.',
+    `W związku z COVID-19 strony zawarły aneks do umowy\nkiedy okazało się, że dostawy są opóźnione.`,
+  ],
+  // sprawdzenie 2 regresja 4
+  [
+    'W związku z COVID-19 strony i ich pełnomocnicy się nie stawili na rozprawę.',
+    `W związku z COVID-19 strony i ich pełnomocnicy się nie stawili na rozprawę.`,
+  ],
+  [
+    'W związku z COVID-19 strony i ich pełnomocnicy się nie stawili.',
+    `W związku z COVID-19 strony i ich pełnomocnicy się nie stawili.`,
+  ],
+  [
+    'W związku z COVID-19 strony oraz świadkowie się nie stawili na rozprawę.',
+    `W związku z COVID-19 strony oraz świadkowie się nie stawili na rozprawę.`,
+  ],
+  [
+    'W związku z COVID-19 strony oraz ich pełnomocnicy się stawili w maseczkach.',
+    `W związku z COVID-19 strony oraz ich pełnomocnicy się stawili w maseczkach.`,
+  ],
+  // sprawdzenie 2 regresja 5
+  [
+    'Dochód rodziny przedstawia Tabela 1. Świadczeniobiorcy przyznano zasiłek celowy z powodu cukrzycy.',
+    `Dochód rodziny przedstawia Tabela 1. Świadczeniobiorcy przyznano zasiłek celowy z powodu ${Z}.`,
+  ],
+  [
+    'Dochód rodziny przedstawia Tabela 1. Świadczeniobiorcy przyznano zasiłek celowy na leki w związku z leczeniem depresji.',
+    `Dochód rodziny przedstawia Tabela 1. Świadczeniobiorcy przyznano zasiłek celowy na leki w związku z leczeniem ${Z}.`,
+  ],
+  [
+    'Szczegóły zawiera Tabela 2. Świadczeniobiorcy przyznano zasiłek celowy z powodu cukrzycy.',
+    `Szczegóły zawiera Tabela 2. Świadczeniobiorcy przyznano zasiłek celowy z powodu ${Z}.`,
+  ],
+  [
+    'Wyliczenie dochodu zawiera Tabela 2.\nŚwiadczeniobiorcy wypłacono zasiłek okresowy z powodu długotrwałej choroby nowotworowej.',
+    `Wyliczenie dochodu zawiera Tabela 2.\nŚwiadczeniobiorcy wypłacono zasiłek okresowy z powodu długotrwałej ${Z}.`,
+  ],
+  [
+    'Tabela 2.\nŚwiadczeniobiorcy przyznano zasiłek celowy w związku z leczeniem depresji.',
+    `Tabela 2.\nŚwiadczeniobiorcy przyznano zasiłek celowy w związku z leczeniem ${Z}.`,
+  ],
+  // warianty w jednym wierszu (regresje 2.2 i 2.3) i złamane końcem wiersza
+  [
+    'Ze względu na COVID-19 rozprawę przeprowadzono zdalnie, ponieważ pełnomocnik świadczeniobiorcy przebywał za granicą.',
+    `Ze względu na COVID-19 rozprawę przeprowadzono zdalnie, ponieważ pełnomocnik świadczeniobiorcy przebywał za granicą.`,
+  ],
+  [
+    'W związku z COVID-19 zasiłki celowe przyznawano bez wywiadu środowiskowego, gdy sytuacja świadczeniobiorcy nie budziła wątpliwości.',
+    `W związku z COVID-19 zasiłki celowe przyznawano bez wywiadu środowiskowego, gdy sytuacja świadczeniobiorcy nie budziła wątpliwości.`,
+  ],
+  [
+    'Z uwagi na COVID-19 dokumenty przyjmowano wyłącznie drogą elektroniczną, chyba że świadczeniobiorcy nie miał dostępu do internetu.',
+    `Z uwagi na COVID-19 dokumenty przyjmowano wyłącznie drogą elektroniczną, chyba że świadczeniobiorcy nie miał dostępu do internetu.`,
+  ],
+  [
+    'Z uwagi na COVID-19 wizyty domowe były ograniczone do niezbędnego minimum, chyba że wymagała tego sytuacja świadczeniobiorcy.',
+    `Z uwagi na COVID-19 wizyty domowe były ograniczone do niezbędnego minimum, chyba że wymagała tego sytuacja świadczeniobiorcy.`,
+  ],
+  [
+    'W związku z COVID-19 strony zawarły aneks do umowy zgodnie z którym termin został przedłużony do 30 czerwca 2021 r.',
+    `W związku z COVID-19 strony zawarły aneks do umowy zgodnie z którym termin został przedłużony do 30 czerwca 2021 r.`,
+  ],
+  [
+    'W związku z COVID-19 strony uzgodniły nowy harmonogram bo dostawa materiałów została wstrzymana.',
+    `W związku z COVID-19 strony uzgodniły nowy harmonogram bo dostawa materiałów została wstrzymana.`,
+  ],
+  [
+    'W związku z COVID-19 strony ustaliły że odbiór zostanie przeprowadzony zdalnie.',
+    `W związku z COVID-19 strony ustaliły że odbiór zostanie przeprowadzony zdalnie.`,
+  ],
+  [
+    'W związku z COVID-19 strony zawarły aneks nr 3 do umowy który został podpisany 5 maja.',
+    `W związku z COVID-19 strony zawarły aneks nr 3 do umowy który został podpisany 5 maja.`,
+  ],
+  [
+    'W związku z COVID-19 strony zawarły aneks do umowy kiedy okazało się, że dostawy są opóźnione.',
+    `W związku z COVID-19 strony zawarły aneks do umowy kiedy okazało się, że dostawy są opóźnione.`,
+  ],
+  [
+    'W związku z COVID-19 strony i ich pełnomocnicy się nie stawili\nna rozprawę.',
+    `W związku z COVID-19 strony i ich pełnomocnicy się nie stawili\nna rozprawę.`,
+  ],
+  [
+    'W związku z COVID-19 strony i ich pełnomocnicy\nsię nie stawili na rozprawę.',
+    `W związku z COVID-19 strony i ich pełnomocnicy\nsię nie stawili na rozprawę.`,
+  ],
+  [
+    'W związku z COVID-19 strony oraz świadkowie\nsię nie stawili na rozprawę.',
+    `W związku z COVID-19 strony oraz świadkowie\nsię nie stawili na rozprawę.`,
+  ],
+  [
+    'W związku z próbą samobójczą\nświadczeniobiorcy zostali powiadomieni członkowie rodziny.',
+    `W związku z próbą samobójczą\nświadczeniobiorcy zostali powiadomieni członkowie rodziny.`,
+  ],
+  [
+    'W związku z próbą samobójczą świadczeniobiorcy\nzostali powiadomieni członkowie rodziny.',
+    `W związku z ${Z} świadczeniobiorcy\nzostali powiadomieni członkowie rodziny.`,
+  ],
+  [
+    'Z powodu choroby psychicznej świadczeniobiorcy\ninterweniowali funkcjonariusze policji.',
+    `Z powodu ${Z} świadczeniobiorcy\ninterweniowali funkcjonariusze policji.`,
+  ],
+  [
+    'Świadczeniobiorcy przyznano zasiłek celowy\nz powodu cukrzycy.',
+    `Świadczeniobiorcy przyznano zasiłek celowy\nz powodu cukrzycy.`,
+  ],
+  [
+    'Świadczeniobiorcy\nprzyznano zasiłek celowy z powodu cukrzycy.',
+    `Świadczeniobiorcy\nprzyznano zasiłek celowy z powodu ${Z}.`,
+  ],
+  [
+    'Stan zdrowia świadczeniobiorcy uległ pogorszeniu\nw związku z postępującą chorobą Parkinsona.',
+    `Stan zdrowia świadczeniobiorcy uległ pogorszeniu\nw związku z postępującą chorobą Parkinsona.`,
+  ],
+  [
+    'Stan zdrowia\nświadczeniobiorcy uległ pogorszeniu w związku z postępującą chorobą Parkinsona.',
+    `Stan zdrowia\nświadczeniobiorcy uległ pogorszeniu w związku z ${Z}.`,
+  ],
+  [
+    'Ze względu na depresję\nświadczeniobiorcy postępowanie zawieszono.',
+    `Ze względu na depresję\nświadczeniobiorcy postępowanie zawieszono.`,
+  ],
+  [
+    'Świadczeniobiorczyni otrzymała zasiłek\nw związku z nerwicą.',
+    `Świadczeniobiorczyni otrzymała zasiłek\nw związku z nerwicą.`,
+  ],
+  [
+    'Lekarz wystawił\nświadczeniobiorcy zwolnienie lekarskie.',
+    `Lekarz wystawił\nświadczeniobiorcy ${Z}.`,
+  ], // main: jawne (wyciek), gałąź zakrywa
+  [
+    'Lekarz wystawił świadczeniobiorcy\nzwolnienie lekarskie.',
+    `Lekarz wystawił świadczeniobiorcy\nzwolnienie lekarskie.`,
+  ],
+  [
+    'Dochód rodziny przedstawia Tabela 1.\nŚwiadczeniobiorcy przyznano zasiłek celowy z powodu cukrzycy.',
+    `Dochód rodziny przedstawia Tabela 1.\nŚwiadczeniobiorcy przyznano zasiłek celowy z powodu ${Z}.`,
+  ],
+];
+
+/** Pułapki rundy 3: grupa na początku zdania albo wiersza, w podpisie tabeli i w formach tylko mnogich. */
+const JAWNE_GRUPA_POCZATEK: string[] = [
+  'Świadczeniobiorcy z cukrzycą stanowią 18% podopiecznych ośrodka.',
+  'Świadczeniobiorcy leczeni z powodu depresji stanowili w 2024 r. 9% ogółu.',
+  'Świadczeniobiorcy z chorobą Alzheimera korzystają z dziennego domu pomocy.',
+  'Świadczeniobiorcy z orzeczoną niepełnosprawnością otrzymali w 2025 r. 140 skierowań.',
+  'Tabela 4. Świadczeniobiorcy z powodu schizofrenii według gmin.',
+  'Wykres 2. Świadczeniobiorcy z cukrzycą w latach 2020–2025.',
+  'Rozdział 5. Świadczeniobiorcy z zaburzeniami psychicznymi.',
+  '3. Świadczeniobiorcy z depresją korzystają z poradnictwa w punkcie konsultacyjnym.',
+  '– Świadczeniobiorcy z astmą otrzymali bezpłatne inhalatory.',
+  'Niektórzy świadczeniobiorcy ze schizofrenią korzystają ze wsparcia asystenta.',
+  'Świadczeniobiorcy, którzy chorują na depresję, mogą skorzystać z grupy wsparcia.',
+  'Świadczeniobiorcy objęci leczeniem uzależnień uczestniczą w zajęciach grupowych.',
+  'Świadczeniobiorcy z cukrzycą to głównie osoby po 60. roku życia.',
+  'Świadczeniobiorcy z nadciśnieniem i cukrzycą byli kierowani do poradni diabetologicznej.',
+  'Liczba świadczeniobiorców z depresją wzrosła o 12%.',
+  'Świadczeniobiorcom z autyzmem przyznano 40 miejsc w świetlicy.',
+  'Wśród świadczeniobiorców z chorobą nowotworową przeważają kobiety.',
+  'Świadczeniobiorcy z cukrzycą\nstanowili 14% pacjentów poradni.',
+  'Świadczeniobiorcy\nz depresją korzystają z poradni.', // main: zakryte
+  'Tabela 2.\nŚwiadczeniobiorcy z powodu depresji według wieku.',
+  'Świadczeniobiorcy z depresją – 120 osób',
+  'Świadczeniobiorcy oczekujący na leczenie z powodu udaru otrzymali nowe terminy.', // main: zakryte
+  'Pozostali świadczeniobiorcy z cukrzycą zostali skierowani do innej poradni.',
+  'Świadczeniobiorcy z depresją mają prawo do bezpłatnej konsultacji psychologa.',
+  'Świadczeniobiorcy z padaczką są kierowani do neurologa.',
+  'Sprawozdanie za 2025 r. Świadczeniobiorcy z depresją stanowili 30% ogółu.',
+  'Świadczeniobiorcy z chorobą Parkinsona uczestniczyli w rehabilitacji domowej.',
+  'Świadczeniobiorcy chorujący na stwardnienie rozsiane otrzymali dofinansowanie.',
+  'Świadczeniobiorcy z depresją oraz ich rodziny korzystają z poradnictwa.',
+];
+
+/** Pułapki rundy 3: jedna osoba (celownik, dopełniacz, forma bezosobowa, inny podmiot, liczba pojedyncza). */
+const ZAKRYTE_SWIADCZENIOBIORCA_MIEJSCE: [string, string][] = [
+  [
+    'Świadczeniobiorcy przyznano zasiłek okresowy z powodu nerwicy.',
+    `Świadczeniobiorcy przyznano zasiłek okresowy z powodu ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorcy wydano skierowanie do poradni z powodu depresji.',
+    `Świadczeniobiorcy wydano skierowanie do poradni z powodu ${Z}.`,
+  ],
+  [
+    'Stan zdrowia świadczeniobiorcy pogorszył się w związku z nawrotem depresji.',
+    `Stan zdrowia świadczeniobiorcy pogorszył się w związku z nawrotem ${Z}.`,
+  ],
+  [
+    'Pełnomocnik świadczeniobiorcy przedłożył zaświadczenie o leczeniu z powodu schizofrenii.',
+    `Pełnomocnik świadczeniobiorcy przedłożył zaświadczenie o leczeniu z powodu ${Z}.`,
+  ],
+  [
+    'Ze względu na chorobę nowotworową świadczeniobiorcy wywiad przeprowadzono w szpitalu.',
+    `Ze względu na ${Z} świadczeniobiorcy wywiad przeprowadzono w szpitalu.`,
+  ],
+  [
+    'W związku z depresją świadczeniobiorcy postępowanie zawieszono.',
+    `W związku z ${Z} świadczeniobiorcy postępowanie zawieszono.`,
+  ],
+  [
+    'Świadczeniobiorcy odmówiono zasiłku mimo nawrotu choroby alkoholowej.',
+    `Świadczeniobiorcy odmówiono zasiłku mimo nawrotu ${Z}.`,
+  ], // main: jawne
+  [
+    'Lekarz wystawił świadczeniobiorcy skierowanie z powodu astmy.',
+    `Lekarz wystawił świadczeniobiorcy skierowanie z powodu ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorczyni pobiera zasiłek z powodu cukrzycy typu 1.',
+    `Świadczeniobiorczyni pobiera zasiłek z powodu ${Z}.`,
+  ], // main: jawne
+  [
+    'Świadczeniobiorcę skierowano do poradni z powodu nerwicy.',
+    `Świadczeniobiorcę skierowano do poradni z powodu ${Z}.`,
+  ],
+  [
+    'Ze świadczeniobiorcą przeprowadzono rozmowę w związku z jego uzależnieniem od alkoholu.',
+    `Ze świadczeniobiorcą przeprowadzono rozmowę w związku z jego ${Z}.`,
+  ],
+  [
+    'Tabela 2. Świadczeniobiorcy przyznano zasiłek z powodu depresji.',
+    `Tabela 2. Świadczeniobiorcy przyznano zasiłek z powodu ${Z}.`,
+  ], // main: jawne
+  [
+    'Dochód rodziny przedstawia Tabela 1.\nŚwiadczeniobiorcy przyznano zasiłek celowy z powodu cukrzycy.',
+    `Dochód rodziny przedstawia Tabela 1.\nŚwiadczeniobiorcy przyznano zasiłek celowy z powodu ${Z}.`,
+  ],
+  [
+    '2. Świadczeniobiorcy przyznano zasiłek stały z powodu schizofrenii.',
+    `2. Świadczeniobiorcy przyznano zasiłek stały z powodu ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorcy zostało przyznane świadczenie z powodu nerwicy.',
+    `Świadczeniobiorcy zostało przyznane świadczenie z powodu ${Z}.`,
+  ], // main: jawne
+  [
+    'Świadczeniobiorcy, który od lat leczy się z powodu depresji, przyznano zasiłek celowy.',
+    `Świadczeniobiorcy, który od lat ${Z} z powodu ${Z}, przyznano zasiłek celowy.`,
+  ],
+  [
+    'Świadczeniobiorcy\nprzyznano zasiłek celowy z powodu cukrzycy.',
+    `Świadczeniobiorcy\nprzyznano zasiłek celowy z powodu ${Z}.`,
+  ],
+  [
+    'Decyzją z dnia 3 marca 2025 r. świadczeniobiorcy przyznano zasiłek z powodu nerwicy.',
+    `Decyzją z dnia 3 marca 2025 r. świadczeniobiorcy przyznano zasiłek z powodu ${Z}.`,
+  ], // main: jawne
+  [
+    'Świadczeniobiorcy brakuje środków na leki z powodu przewlekłej choroby nerek.',
+    `Świadczeniobiorcy brakuje środków na leki z powodu ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorcy lekarze zalecili rehabilitację z powodu udaru.',
+    `Świadczeniobiorcy lekarze zalecili rehabilitację z powodu ${Z}.`,
+  ],
+  [
+    'Z powodu demencji świadczeniobiorcy towarzyszyli podczas wizyty synowie.',
+    `Z powodu ${Z} świadczeniobiorcy towarzyszyli podczas wizyty synowie.`,
+  ],
+  [
+    'Opiekun świadczeniobiorcy poinformował o jego hospitalizacji z powodu zapalenia płuc.',
+    `Opiekun świadczeniobiorcy poinformował o jego hospitalizacji z powodu ${Z}.`,
+  ],
+  [
+    'Wniosek świadczeniobiorcy dotyczy zasiłku na leki w związku z leczeniem depresji.',
+    `Wniosek świadczeniobiorcy dotyczy zasiłku na leki w związku z leczeniem ${Z}.`,
+  ],
+  [
+    'Świadczeniobiorcy z depresją lekarz wystawił skierowanie do psychologa.',
+    `Świadczeniobiorcy z ${Z} lekarz wystawił skierowanie do psychologa.`,
+  ], // main: jawne
+];
+
+/**
+ * Praca osoby tylko zaprzeczona albo przerwana w liczbie pojedynczej („nie świadczyła pracy”, „nie mogła
+ * świadczyć pracy”). „Świadczy pracę przy …” i „pracownicy nie świadczyli pracy” zostają jak w main.
+ */
+const PRACA_ZAPRZECZONA: [string, string][] = [
+  [
+    'Pan Jan Nowak świadczy pracę przy leczeniu uzależnień w ośrodku w Gdańsku.',
+    `Pan ${N} świadczy pracę przy leczeniu uzależnień w ośrodku w Gdańsku.`,
+  ],
+  [
+    'Pani Anna Kowalska świadczy pracę przy dializach w stacji dializ.',
+    `Pani ${N} świadczy pracę przy dializach w stacji dializ.`,
+  ],
+  [
+    'Pani Anna Kowalska świadczy pracę jako terapeutka w programie leczenia substytucyjnego.',
+    `Pani ${N} świadczy pracę jako terapeutka w programie leczenia substytucyjnego.`,
+  ],
+  [
+    'Pracownicy nie świadczyli pracy z powodu COVID-19.',
+    `Pracownicy nie świadczyli pracy z powodu COVID-19.`,
+  ],
+  [
+    'W marcu 2020 r. pracownicy nie świadczyli pracy z powodu COVID-19.',
+    `W marcu 2020 r. pracownicy nie świadczyli pracy z powodu COVID-19.`,
+  ],
+  [
+    'Pracownica nie świadczyła pracy z powodu depresji.',
+    `Pracownica nie świadczyła pracy z powodu ${Z}.`,
+  ], // main: jawne
+  [
+    'Pani Anna Kowalska nie mogła świadczyć pracy wskutek przebytego zawału serca.',
+    `Pani ${N} nie mogła świadczyć pracy wskutek przebytego ${Z}.`,
+  ], // main: jawne
+  [
+    'Pracownik nie świadczył pracy z powodu COVID-19.',
+    `Pracownik nie świadczył pracy z powodu ${Z}.`,
+  ], // main: jawne
+];
+
+/**
+ * Obie strony jako podmiot także po złamaniu wiersza i z szeregiem w czasie teraźniejszym albo przyszłym;
+ * „strony” w dopełniaczu przy osobie dalej zakryte (narzędnik po przyimku nie jest orzeczeniem).
+ */
+const STRONY_WIERSZ_SZEREG: [string, string][] = [
+  [
+    'W związku z COVID-19 strony\nzawarły aneks do umowy.',
+    `W związku z COVID-19 strony\nzawarły aneks do umowy.`,
+  ],
+  [
+    'W związku z COVID-19 Strony\npostanawiają, co następuje:',
+    `W związku z COVID-19 Strony\npostanawiają, co następuje:`,
+  ],
+  [
+    'W związku z COVID-19 strony\nzgodnie postanawiają zmienić termin.',
+    `W związku z COVID-19 strony\nzgodnie postanawiają zmienić termin.`,
+  ],
+  [
+    'W związku z COVID-19 strony\npostanowiły zmienić termin.',
+    `W związku z COVID-19 strony\npostanowiły zmienić termin.`,
+  ],
+  [
+    'W związku z COVID-19 strony i ich pełnomocniczki\nstawiły się w maseczkach.',
+    `W związku z COVID-19 strony i ich pełnomocniczki\nstawiły się w maseczkach.`,
+  ],
+  [
+    'W związku z COVID-19 strony oraz instytucje finansujące\nuzgodniły nowy harmonogram.',
+    `W związku z COVID-19 strony oraz instytucje finansujące\nuzgodniły nowy harmonogram.`,
+  ],
+  [
+    'Z uwagi na COVID-19 strony i ich pełnomocnicy stawią się na rozprawę zdalnie.',
+    `Z uwagi na COVID-19 strony i ich pełnomocnicy stawią się na rozprawę zdalnie.`,
+  ],
+  [
+    'Z uwagi na COVID-19 strony a także ich pełnomocnicy uczestniczą w rozprawie zdalnie.',
+    `Z uwagi na COVID-19 strony a także ich pełnomocnicy uczestniczą w rozprawie zdalnie.`,
+  ],
+  [
+    'W związku z COVID-19 strony i ich pełnomocnicy są zobowiązani do zasłaniania ust i nosa.',
+    `W związku z COVID-19 strony i ich pełnomocnicy są zobowiązani do zasłaniania ust i nosa.`,
+  ],
+  [
+    'W związku z COVID-19 strony i ich pełnomocnicy będą uczestniczyć zdalnie.',
+    `W związku z COVID-19 strony i ich pełnomocnicy będą uczestniczyć zdalnie.`,
+  ],
+  [
+    'W związku z COVID-19 strony i sąd\nustalili nowy termin.',
+    `W związku z COVID-19 strony i sąd\nustalili nowy termin.`,
+  ],
+  [
+    'W związku z depresją strony i jej syna z matką kontakt jest utrudniony.',
+    `W związku z ${Z} strony i jej syna z matką kontakt jest utrudniony.`,
+  ],
+  [
+    'Zasiłek przyznano z uwagi na nerwicę strony\nna okres 3 miesięcy.',
+    `Zasiłek przyznano z uwagi na ${Z} strony\nna okres 3 miesięcy.`,
+  ], // main: jawne
+];
+
 test.each([
   ...ZAKRYTE_PRACA,
   ...ZAKRYTE_ODBIORCA,
   ...ZAKRYTE_SWIADCZENIOBIORCA,
-  ...ZAKRYTE_STRONA_DOPELNIACZ,
   ...ZAKRYTE_SWIADCZENIOBIORCA_POJEDYNCZA,
   ...ZAKRYTE_STRONA_WTRACENIE,
+  ...ZAKRYTE_SWIADCZENIOBIORCA_MIEJSCE,
 ])('przyczyna (poprawki): choroba osoby zakryta: %s', (input, expected) => {
   expect(redactPII(input).redacted).toBe(expected);
 });
@@ -636,8 +1172,27 @@ test.each([
   ...JAWNE_STRONY_PODMIOT,
   ...JAWNE_GRUPA_MNOGA,
   ...JAWNE_STRONY_PODMIOT_SZEREG,
+  ...JAWNE_GRUPA_POCZATEK,
 ])('przyczyna (poprawki): bez osoby, której dotyczy choroba, tekst bez zmian: %s', (input) => {
   expect(redactPII(input).redacted).toBe(input);
+});
+
+test.each([...REGRESJE_RUND_1_2, ...PRACA_ZAPRZECZONA, ...STRONY_WIERSZ_SZEREG])(
+  'przyczyna (runda 3): wynik main albo lepszy: %s',
+  (input, expected) => {
+    expect(redactPII(input).redacted).toBe(expected);
+  },
+);
+
+test.each([...STAN_OBECNY_STRONA_DOPELNIACZ, ...STAN_OBECNY_STRONA_WTRACENIE])(
+  'przyczyna (stan obecny, backlog): „strony” w dopełniaczu jawne jak w 0f03c8a: %s',
+  (input) => {
+    expect(redactPII(input).redacted).toBe(input);
+  },
+);
+
+test.each(STAN_OBECNY_POZYCJA)('przyczyna (stan obecny): %s', (input, expected) => {
+  expect(redactPII(input).redacted).toBe(expected);
 });
 
 test('przyczyna: idempotencja wszystkich przypadków, także w trybie pseudonimów', () => {
@@ -651,15 +1206,22 @@ test('przyczyna: idempotencja wszystkich przypadków, także w trybie pseudonim�
       ...ZAKRYTE_PRACA,
       ...ZAKRYTE_ODBIORCA,
       ...ZAKRYTE_SWIADCZENIOBIORCA,
-      ...ZAKRYTE_STRONA_DOPELNIACZ,
       ...JAWNE_USLUGODAWCA_POPRAWKI,
       ...ZAKRYTE_SWIADCZENIOBIORCA_POJEDYNCZA,
       ...ZAKRYTE_STRONA_WTRACENIE,
+      ...ZAKRYTE_SWIADCZENIOBIORCA_MIEJSCE,
+      ...REGRESJE_RUND_1_2,
+      ...PRACA_ZAPRZECZONA,
+      ...STRONY_WIERSZ_SZEREG,
+      ...STAN_OBECNY_POZYCJA,
     ].map(([i]) => i),
     ...JAWNE_GRUPA,
     ...JAWNE_STRONY_PODMIOT,
     ...JAWNE_GRUPA_MNOGA,
     ...JAWNE_STRONY_PODMIOT_SZEREG,
+    ...JAWNE_GRUPA_POCZATEK,
+    ...STAN_OBECNY_STRONA_DOPELNIACZ,
+    ...STAN_OBECNY_STRONA_WTRACENIE,
   ];
   const zle: string[] = [];
   for (const opcje of [undefined, { pseudonyms: true }]) {
