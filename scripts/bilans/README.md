@@ -52,12 +52,15 @@ z końcem wiersza, jest w starym i nowym wyniku jawny albo zakryty konkretnym zn
 | bez zmian | każdy znak wiersza zakryty tak samo (albo tak samo jawny) |
 | więcej zakryte | są znaki zakryte tylko w nowym wyniku, żadnego tylko w starym |
 | mniej zakryte | są znaki zakryte tylko w starym wyniku, żadnego tylko w nowym |
-| inny znacznik | te same znaki zakryte, ale innym znacznikiem albo inaczej pogrupowane |
+| inny znacznik | te same znaki zakryte, ale innym znacznikiem albo inaczej pogrupowane (także odstęp zakryty tylko w jednym wyniku) |
 | mieszane | w jednym wierszu coś doszło i coś ubyło |
 
 Raport ma tabelę liczb wierszy na zbiór i razem, a potem przykłady (do `--przyklady` na kategorię,
 po kolei z różnych zbiorów) w kolejności: mniej zakryte, mieszane, inny znacznik, więcej zakryte.
-Przykład to `plik:wiersz`, oryginał, stary i nowy wynik, przycięte do okolicy zmiany („…”).
+Przykład to `plik:wiersz`, oryginał, stary i nowy wynik, przycięte do okolicy zmiany („…”). Gdy
+długi wiersz ma dalej inny rodzaj zmiany (np. odsłonięcie w wierszu „mieszane” 300 znaków za
+pierwszą zmianą), przykład ma osobne okno wokół jego pierwszej kolumny, a okna rozdziela „…”.
+Każdy rodzaj zmiany, który wyznacza kategorię, jest więc w wydruku widoczny.
 Tabulator jest pokazany jako „⇥”, „»” za znacznikiem znaczy, że zakrywa też koniec wiersza, „«”
 przed znacznikiem, że zaczął się wiersz wyżej.
 
@@ -68,15 +71,32 @@ przed znacznikiem, że zaczął się wiersz wyżej.
 na początku, ostatni na końcu. Gdy znak w znak się nie da, porównanie idzie na wspólnej postaci
 odstępów (ciąg spacji, tabulatorów i twardych spacji jako jedna spacja, CRLF jako „\n”), bo starsze
 rdzenie zamieniały tabulator przy masce na spację. Cudzysłów dopisany przez rdzeń wokół maski
-w JSON-ie należy do znacznika. Napis o postaci znacznika obecny w oryginale (np. „[X]”
-w formularzu) zostaje zwykłym tekstem. Każde wyrównanie jest sprawdzane: oryginał z zakresami
+w JSON-ie należy do znacznika. Każde wyrównanie jest sprawdzane: oryginał z zakresami
 podmienionymi na znaczniki musi dać wynik.
 
+- **Znacznik z oryginału.** Napis o postaci znacznika obecny w oryginale (np. „[X]” w formularzu)
+  zostaje zwykłym tekstem, także gdy tekst tuż przed nim stoi też wewnątrz maski („Jan Kowalski [X]”
+  z maską na imię i nazwisko). Maską jest tylko wtedy, gdy inaczej wyniku nie da się ułożyć, np.
+  w piśmie już raz zanonimizowanym, w którym rdzeń zakrył napis znacznika razem z dalszym tekstem.
+  Maska nie zakrywa też samych odstępów.
+- **Odstępy przy masce.** Rdzenie sprzed v0.46.24 zwijały ciąg spacji przy masce do jednej.
+  Odstęp na brzegu maski, który w wyniku stoi obok jawnego odstępu, nie należy do maski, więc ta
+  sama redakcja z inną liczbą spacji daje „bez zmian” (wyniki różnią się tylko odstępami). Odstęp
+  zakryty tylko w jednym wyniku (jedna maska na imię i nazwisko wobec dwóch, spacja połknięta przez
+  maskę) to „inny znacznik”, a nie „więcej” ani „mniej”: spacja nie jest daną.
 - **Dwuznaczne ułożenie.** Odcinek „ ” między dwiema maskami może pasować w kilku miejscach, gdy
-  spacja jest też w zakrytym fragmencie („[IMIĘ I NAZWISKO] [DANE O ZDROWIU]”). Rozstrzyga drugi
-  wynik tego samego tekstu: odcinek stoi tam, gdzie druga wersja ma tekst jawny. Bez takiej
-  wskazówki wygrywa pierwsze możliwe miejsce; obie wersje układają się wtedy tak samo, więc kategoria
-  wiersza się nie zmienia, a wydruk przykładu i tak jest prawdziwym wynikiem rdzenia.
+  spacja jest też w zakrytym fragmencie („[IMIĘ I NAZWISKO] [DANE O ZDROWIU]”), a „\n” między
+  maskami, gdy maska obejmuje koniec wiersza. Rozstrzyga drugi wynik tego samego tekstu: wygrywa
+  całe ułożenie najbliższe drugiej wersji, a nie pierwsze pasujące miejsce każdego odcinka. Kryteria
+  po kolei: najmniej znaków oryginału (z końcem wiersza) oznaczonych inaczej niż w drugiej wersji,
+  potem najwięcej brzegów masek zgodnych z brzegiem maski drugiej wersji pod tym samym znacznikiem,
+  potem wcześniejsze miejsca. Gdy oba wyniki są dwuznaczne, ułożenia poprawiane są na zmianę, aż się
+  ustalą. Przykład z bloku adresata: stary rdzeń zakrył „Tadeusz Baran\nMalinówka 88” jednym
+  „[ADRES]”, nowy osobno nazwisko i ulicę; raport pokazuje „mniej” w wierszu nazwiska, „inny
+  znacznik” w wierszu ulicy i „bez zmian” w wierszu z kodem. Bez drugiego wyniku wygrywa pierwsze
+  możliwe miejsce. Zakresy zawsze odtwarzają wynik rdzenia, ale przy wyniku naprawdę dwuznacznym
+  (ten sam napis z dwóch różnych redakcji) przypisanie maski do wierszy może się różnić od tego,
+  co rdzeń zrobił.
 - **Błąd dopasowania.** Wynik, którego nie da się ułożyć na oryginale, nie znika z raportu po
   cichu: tekst trafia do sekcji „BŁĘDY DOPASOWANIA” z nazwą pliku i wskazaniem niepasującego
   odcinka, a kod wyjścia to 1 (raport niepełny). Tak kończy się np. porównanie v0.45.0 albo
@@ -98,5 +118,7 @@ node --test scripts/bilans/porownanie.test.mjs
 
 Testy `porownanie.mjs` działają na samych napisach, bez gita, esbuilda i `test-data`: wyrównanie
 (maska na początku i na końcu, maski obok siebie, maska przez koniec wiersza, powtórzony tekst,
-znacznik z oryginału, cudzysłów z JSON-a, inne odstępy, błąd dopasowania), każda z pięciu kategorii
-i raport.
+maska przez koniec wiersza podzielona w drugiej wersji, kryteria wyboru ułożenia, uzgadnianie obu
+wyników, znacznik z oryginału za tekstem powtórzonym w masce, cudzysłów z JSON-a, inne odstępy
+i zwinięty ciąg spacji, błąd dopasowania), każda z pięciu kategorii, odstęp zakryty tylko w jednej
+wersji, okna wydruku i raport.

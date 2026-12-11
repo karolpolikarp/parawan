@@ -63,8 +63,14 @@ const UCIECIA = [
   [2, 2],
 ];
 
-/** Ile wystąpień odcinka sprawdzić, szukając miejsca zgodnego z drugim wynikiem. */
+/**
+ * Ile wystąpień odcinka sprawdzić: miejsc zgodnych z drugim wynikiem i miejsc, za którymi stoi
+ * dosłownie następny znacznik.
+ */
 const LIMIT_KANDYDATOW = 200;
+
+/** Czy znak tekstu jest odstępem w wierszu (spacja, tabulator, twarda spacja). */
+const odstep = (tekst, i) => i >= 0 && i < tekst.length && RE_ODSTEP.test(tekst[i]);
 
 /**
  * Wspólna postać tekstu dla wyników, które nie pasują do oryginału znak w znak: ciąg odstępów to
@@ -112,68 +118,111 @@ export function podzielWynik(wynik) {
  * (pozycja w `we`, liczba znaków uciętych z początku i z końca, `wlasny`: znacznik przed odcinkiem
  * stoi w oryginale dosłownie) albo `null`, gdy się nie da.
  *
- * Każdy odcinek idzie w pierwsze wystąpienie za poprzednim (znacznik zakrywa co najmniej jeden
- * znak), ostatni na koniec tekstu. Pierwsze wystąpienie zostawia najwięcej miejsca następnym, więc
- * cofanie dotyczy tylko wyboru między kandydatami: znacznik obecny w oryginale, potem kolejne
- * pary z `uciecia`.
+ * Odcinek idzie w pierwsze wystąpienie za poprzednim (znacznik zakrywa co najmniej jeden znak),
+ * ostatni na koniec tekstu: pierwsze wystąpienie zostawia najwięcej miejsca następnym. Wyjątek to
+ * znacznik obecny w oryginale („[X]” w formularzu), który ma pierwszeństwo przed maską: gdy za
+ * pierwszym wystąpieniem odcinka nie stoi dosłownie następny znacznik, najpierw idą wystąpienia,
+ * za którymi stoi, i z nich następny odcinek może stanąć tylko tuż za znacznikiem z oryginału.
+ * Dopiero gdy żadne nie domyka ułożenia, odcinek wraca w pierwsze wystąpienie, a znacznik jest maską.
+ * Potem kolejne pary z `uciecia`; cofanie pamięta stany bez wyjścia, więc nic nie liczy się dwa razy.
+ * `scisle`: maska zakrywa choć jeden znak poza odstępami i końcami wiersza (rdzeń nie zakrywa
+ * samych odstępów) i nie zakrywa napisu własnego znacznika stojącego w oryginale, ani od początku,
+ * ani w środku (taki napis jest tekstem; maską bywa tylko wtedy, gdy rdzeń zakrył go razem
+ * z dalszym tekstem, np. w piśmie już raz zanonimizowanym).
  */
-function ulozOdcinki(we, odcinki, znaczniki, uciecia) {
+function ulozOdcinki(we, odcinki, znaczniki, uciecia, scisle) {
   const n = odcinki.length - 1;
   const stan = odcinki.map(() => null);
-  const proba = odcinki.map(() => -1);
+  const proby = odcinki.map(() => null);
   /**
-   * Stany, z których nie da się dojść do końca: numer odcinka, koniec poprzedniego i to, czy
-   * poprzedni miał ucięty koniec (wtedy znacznik przed odcinkiem nie może pochodzić z oryginału).
+   * Stany, z których nie da się dojść do końca: numer odcinka, koniec poprzedniego, to, czy
+   * poprzedni miał ucięty koniec (wtedy znacznik przed odcinkiem nie może pochodzić z oryginału),
+   * i to, czy poprzedni stoi przed znacznikiem z oryginału (wtedy tylko ten znacznik).
    */
   const martwe = new Set();
-  const klucz = (i, pop, uciety) => `${i}:${pop}:${uciety ? 1 : 0}`;
-
-  // k = 0: znacznik przed odcinkiem to napis z oryginału; k > 0: uciecia[k - 1].
-  const kandydat = (i, k, pop) => {
-    const calosc = odcinki[i];
-    if (k === 0) {
-      if (i === 0 || stan[i - 1].b > 0) return null;
-      const od = pop + znaczniki[i - 1].length;
-      if (!we.startsWith(znaczniki[i - 1], pop) || !we.startsWith(calosc, od)) return null;
-      if (i === n && od + calosc.length !== we.length) return null;
-      return { od, do: od + calosc.length, a: 0, b: 0, wlasny: true };
-    }
-    const [a, b] = uciecia[k - 1];
-    if ((a > 0 && i === 0) || (b > 0 && i === n) || a + b > calosc.length) return null;
-    const t = calosc.slice(a, calosc.length - b);
-    if (!RE_DOPISANE.test(calosc.slice(0, a)) || !RE_DOPISANE.test(calosc.slice(a + t.length))) {
-      return null;
-    }
-    let od;
-    if (i === 0) {
-      od = we.startsWith(t) ? 0 : -1;
-    } else if (i === n) {
-      od = we.length - t.length;
-      if (od < pop + 1 || !we.endsWith(t)) od = -1;
-    } else {
-      od = we.indexOf(t, pop + 1);
-    }
-    return od < 0 ? null : { od, do: od + t.length, a, b, wlasny: false };
+  const klucz = (i, k) => `${i}:${k.do}:${k.b > 0 ? 1 : 0}:${k.doZnacznika ? 1 : 0}`;
+  const wOryginale = new Map();
+  const jestWOryginale = (z) => {
+    if (!wOryginale.has(z)) wOryginale.set(z, we.includes(z));
+    return wOryginale.get(z);
   };
 
+  function* kandydaci(i) {
+    const poprzedni = i === 0 ? null : stan[i - 1];
+    const pop = poprzedni ? poprzedni.do : 0;
+    const calosc = odcinki[i];
+    // Znacznik przed odcinkiem to napis z oryginału.
+    if (poprzedni && poprzedni.b === 0) {
+      const od = pop + znaczniki[i - 1].length;
+      if (
+        we.startsWith(znaczniki[i - 1], pop) &&
+        we.startsWith(calosc, od) &&
+        (i < n || od + calosc.length === we.length)
+      ) {
+        yield { od, do: od + calosc.length, a: 0, b: 0, wlasny: true, doZnacznika: false };
+      }
+    }
+    if (poprzedni?.doZnacznika) return;
+    // Odcinek zaczyna się za znakiem `zakryty` (maska przed nim zakrywa choć jeden znak, w ścisłym
+    // ułożeniu choć jeden poza odstępami) i przed `granica` (w ścisłym ułożeniu maska kończy
+    // się, zanim obejmie cały napis własnego znacznika z oryginału).
+    let zakryty = pop;
+    let granica = we.length + 1;
+    if (scisle && poprzedni) {
+      const wlasnyNapis = we.indexOf(znaczniki[i - 1], pop);
+      if (wlasnyNapis === pop) return;
+      if (wlasnyNapis >= 0) granica = wlasnyNapis + znaczniki[i - 1].length;
+      while (zakryty < we.length && /\s/.test(we[zakryty])) zakryty++;
+    }
+    for (const [a, b] of uciecia) {
+      if ((a > 0 && i === 0) || (b > 0 && i === n) || a + b > calosc.length) continue;
+      const t = calosc.slice(a, calosc.length - b);
+      if (!RE_DOPISANE.test(calosc.slice(0, a)) || !RE_DOPISANE.test(calosc.slice(a + t.length))) {
+        continue;
+      }
+      const k = (od, doZnacznika) => ({ od, do: od + t.length, a, b, wlasny: false, doZnacznika });
+      if (i === 0) {
+        if (we.startsWith(t)) yield k(0, false);
+      } else if (i === n) {
+        const od = we.length - t.length;
+        if (od > zakryty && od < granica && we.endsWith(t)) yield k(od, false);
+      } else {
+        const od = we.indexOf(t, zakryty + 1);
+        if (od < 0 || od >= granica) continue;
+        if (b === 0 && jestWOryginale(znaczniki[i])) {
+          const wzor = t + znaczniki[i];
+          for (
+            let q = we.indexOf(wzor, od), ile = 0;
+            q >= 0 && q < granica && ile < LIMIT_KANDYDATOW;
+            q = we.indexOf(wzor, q + 1), ile++
+          ) {
+            yield k(q, true);
+          }
+        }
+        yield k(od, false);
+      }
+    }
+  }
+
   let i = 0;
+  proby[0] = kandydaci(0);
   while (i >= 0) {
-    const pop = i === 0 ? 0 : stan[i - 1].do;
     let wybrany = null;
-    while (!wybrany && proba[i] < uciecia.length) {
-      proba[i]++;
-      const k = kandydat(i, proba[i], pop);
-      if (k && !(i < n && martwe.has(klucz(i + 1, k.do, k.b > 0)))) wybrany = k;
+    for (let r = proby[i].next(); !r.done; r = proby[i].next()) {
+      if (i === n || !martwe.has(klucz(i + 1, r.value))) {
+        wybrany = r.value;
+        break;
+      }
     }
     if (!wybrany) {
-      martwe.add(klucz(i, pop, i > 0 && stan[i - 1].b > 0));
-      proba[i] = -1;
+      if (i > 0) martwe.add(klucz(i, stan[i - 1]));
       i--;
       continue;
     }
     stan[i] = wybrany;
     if (i === n) return stan;
     i++;
+    proby[i] = kandydaci(i);
   }
   return null;
 }
@@ -201,11 +250,12 @@ function gdzieNiePasuje(we, teksty) {
  * Ułożenie wyniku na oryginale: najpierw znak w znak, a gdy się nie da, na rzucie odstępów
  * i z ucinaniem znaków dopisanych przy znaczniku.
  *
- * Zwraca `{ we, mapa, uklad, znaczniki, niejednoznaczny }`. `uklad[i]` opisuje odcinek `i`:
- * `t` (tekst po ucięciu), `od` (pierwsze możliwe miejsce w `we`), `najdalej` (ostatnie miejsce,
- * przy którym reszta wyniku jeszcze się mieści), `wlasny`, `za` i `przed` (znaki dopisane za
- * znacznikiem sprzed odcinka i przed znacznikiem zza odcinka). `mapa` przelicza pozycje `we`
- * na pozycje oryginału (`null`: te same).
+ * Zwraca `{ wejscie, we, mapa, uklad, znaczniki, niejednoznaczny, scisle }`. `uklad[i]` opisuje
+ * odcinek `i`: `t` (tekst po ucięciu), `od` (miejsce w `we` z ulozOdcinki()), `najdalej` (ostatnie
+ * miejsce, przy którym reszta wyniku jeszcze się mieści), `wlasny`, `za` i `przed` (znaki dopisane
+ * za znacznikiem sprzed odcinka i przed znacznikiem zza odcinka). `mapa` przelicza pozycje `we`
+ * na pozycje oryginału (`null`: te same). `scisle`: ułożenie bez masek z samych odstępów i bez
+ * masek obejmujących napis własnego znacznika z oryginału (ulozOdcinki()).
  */
 function uloz(wejscie, wynik) {
   const { odcinki, znaczniki } = podzielWynik(wynik);
@@ -213,22 +263,35 @@ function uloz(wejscie, wynik) {
     if (wynik !== wejscie && rzut(wynik).s !== rzut(wejscie).s) {
       throw new BladDopasowania('wynik bez znaczników różni się od oryginału');
     }
-    return { we: wejscie, mapa: null, uklad: [], znaczniki, niejednoznaczny: false };
+    return { wejscie, we: wejscie, mapa: null, uklad: [], znaczniki, niejednoznaczny: false };
   }
-  let we = wejscie;
-  let mapa = null;
-  let teksty = odcinki;
-  let stan = ulozOdcinki(we, teksty, znaczniki, DOKLADNIE);
-  if (!stan) {
-    ({ s: we, mapa } = rzut(wejscie));
-    teksty = odcinki.map((o) => rzut(o).s);
-    stan = ulozOdcinki(we, teksty, znaczniki, UCIECIA);
+  const { s: rzutWe, mapa: rzutMapa } = rzut(wejscie);
+  const znakWZnak = { we: wejscie, mapa: null, teksty: odcinki, uciecia: DOKLADNIE };
+  const naRzucie = {
+    we: rzutWe,
+    mapa: rzutMapa,
+    teksty: odcinki.map((o) => rzut(o).s),
+    uciecia: UCIECIA,
+  };
+  // Najpierw ułożenie ścisłe (bez masek z samych odstępów i bez masek obejmujących napis własnego
+  // znacznika), znak w znak, potem na rzucie. Wynik starszego rdzenia, który zwinął odstępy przy
+  // „[X]”, pasuje wtedy na rzucie ze znacznikiem z oryginału, a nie znak w znak z maską „[X]”
+  // nad samą spacją albo nad nazwiskiem razem z „[X]”. Dopiero potem ułożenie bez tych warunków.
+  let stan = null;
+  let proba = null;
+  for (const scisle of [true, false]) {
+    for (const p of [znakWZnak, naRzucie]) {
+      if (proba) break;
+      stan = ulozOdcinki(p.we, p.teksty, znaczniki, p.uciecia, scisle);
+      if (stan) proba = { ...p, scisle };
+    }
   }
   if (!stan) {
     throw new BladDopasowania(
-      `tekstu między znacznikami wyniku (${znaczniki.length}) nie da się ułożyć na oryginale${gdzieNiePasuje(we, teksty)}`,
+      `tekstu między znacznikami wyniku (${znaczniki.length}) nie da się ułożyć na oryginale${gdzieNiePasuje(naRzucie.we, naRzucie.teksty)}`,
     );
   }
+  const { we, mapa, teksty, scisle } = proba;
   const uklad = stan.map((s, i) => ({
     t: teksty[i].slice(s.a, teksty[i].length - s.b),
     od: s.od,
@@ -246,59 +309,192 @@ function uloz(wejscie, wynik) {
     o.najdalej = we.lastIndexOf(o.t, uklad[i + 1].najdalej - 1 - o.t.length);
     if (o.najdalej > o.od) niejednoznaczny = true;
   }
-  return { we, mapa, uklad, znaczniki, niejednoznaczny };
+  return { wejscie, we, mapa, uklad, znaczniki, niejednoznaczny, scisle };
 }
 
-/** Funkcja `(a, b)`: czy żaden z zakresów (rosnących) nie zachodzi na `[a, b)`. */
-function wolnePoza(zakresy) {
-  return (a, b) => {
-    let lo = 0;
-    let hi = zakresy.length;
-    while (lo < hi) {
-      const m = (lo + hi) >> 1;
-      if (zakresy[m].do <= a) lo = m + 1;
-      else hi = m;
+/**
+ * Brzegi zakresu oryginału bez odstępów, które w wyniku stoją jako tekst tuż obok maski: starsze
+ * rdzenie zwijały kilka spacji przy masce do jednej, więc przy dopasowaniu znak w znak nadmiarowa
+ * spacja trafiała pod maskę. Początek `p` przesuwa się za odstępy tylko wtedy, gdy przed nim stoi
+ * jawny odstęp (`tekstPrzed`: przed maską jest tekst, a nie początek oryginału ani sąsiedni zakres),
+ * koniec cofa się tylko przed jawnym odstępem za nim. Odstęp bez odstępu obok zostaje w zakresie,
+ * bo maska go połknęła.
+ */
+function poczatekBezOdstepow(tekst, p, tekstPrzed) {
+  let a = p;
+  if (tekstPrzed && odstep(tekst, a - 1)) while (odstep(tekst, a)) a++;
+  return a;
+}
+
+function koniecBezOdstepow(tekst, p, tekstZa) {
+  let b = p;
+  if (tekstZa && odstep(tekst, b)) while (odstep(tekst, b - 1)) b--;
+  return b;
+}
+
+/** Zakres `[od, doo)` oryginału bez odstępów z brzegu; zakres z samych odstępów zostaje cały. */
+function bezOdstepowZBrzegu(tekst, od, doo, tekstPrzed, tekstZa) {
+  const a = poczatekBezOdstepow(tekst, od, tekstPrzed);
+  const b = koniecBezOdstepow(tekst, doo, tekstZa);
+  return a < b ? [a, b] : [od, doo];
+}
+
+/**
+ * Miejsca odcinków (pozycje w `we`) w ułożeniu najbliższym zakresom `inne` drugiego wyniku tego
+ * samego tekstu, programowaniem dynamicznym po wystąpieniach każdego odcinka od `od` do `najdalej`.
+ * Kryteria po kolei: najmniej znaków oryginału (z końcem wiersza) oznaczonych inaczej niż w drugim
+ * wyniku, najwięcej brzegów zakresów zgodnych z brzegiem zakresu drugiego wyniku pod tym samym
+ * znacznikiem, wcześniejsze miejsca.
+ *
+ * Koszt zakresu `[a, b)` pod znacznikiem `m` (bez stałej, wspólnej dla wszystkich ułożeń): znaki
+ * jawne w drugim wyniku dochodzą, znaki pod tym samym znacznikiem ubywają. Rozkłada się na część
+ * zależną tylko od `a` i część zależną tylko od `b`, więc najlepszy poprzednik każdego miejsca to
+ * bieżące minimum po poprzednikach, a nie przegląd wszystkich par. Wyjątek to zakres z samych
+ * odstępów (zostaje cały, nie przycięty): takich poprzedników jest kilka i liczą się wprost.
+ * W ułożeniu ścisłym zakres bez znaku spoza odstępów i końców wiersza w ogóle nie wchodzi w grę.
+ */
+function najblizszeMiejsca(ulozenie, poz, znak, inne) {
+  const { wejscie, we, uklad, znaczniki, scisle } = ulozenie;
+  const n = uklad.length - 1;
+  const dlugosc = wejscie.length;
+  // nastepnyZnak[p]: pierwsza pozycja od p ze znakiem spoza odstępów i końców wiersza.
+  let nastepnyZnak = null;
+  if (scisle) {
+    nastepnyZnak = new Int32Array(dlugosc + 1).fill(dlugosc);
+    for (let p = dlugosc - 1; p >= 0; p--) {
+      nastepnyZnak[p] = /\s/.test(wejscie[p]) ? nastepnyZnak[p + 1] : p;
     }
-    return lo === zakresy.length || zakresy[lo].od >= b;
+  }
+  const etykiety = new Array(dlugosc).fill(null);
+  for (const z of inne) etykiety.fill(z.znacznik, z.od, z.do);
+  // Dla znacznika m: r[p] = znaki [0, p) jawne w drugim wyniku minus znaki [0, p) pod m.
+  const sumy = new Map();
+  const sumyDla = (m) => {
+    if (!sumy.has(m)) {
+      const r = new Int32Array(dlugosc + 1);
+      for (let p = 0; p < dlugosc; p++) {
+        r[p + 1] = r[p] + (etykiety[p] === null ? 1 : etykiety[p] === m ? -1 : 0);
+      }
+      sumy.set(m, r);
+    }
+    return sumy.get(m);
   };
+  const poczatki = new Map(inne.map((z) => [z.od, z.znacznik]));
+  const konce = new Map(inne.map((z) => [z.do, z.znacznik]));
+  // Jeden znak różnicy waży więcej niż wszystkie zgodne brzegi razem.
+  const waga = 2 * n + 1;
+  const zPoczatku = (r, m, a) => -waga * r[a] - (poczatki.get(a) === m ? 1 : 0);
+  const zKonca = (r, m, b) => waga * r[b] - (konce.get(b) === m ? 1 : 0);
+
+  const kandydaci = uklad.map((o) => {
+    const lista = [o.od];
+    if (o.najdalej > o.od) {
+      for (
+        let q = we.indexOf(o.t, o.od + 1);
+        q >= 0 && q <= o.najdalej && lista.length < LIMIT_KANDYDATOW;
+        q = we.indexOf(o.t, q + 1)
+      ) {
+        lista.push(q);
+      }
+    }
+    return lista;
+  });
+  const najlepszy = [Float64Array.of(0)];
+  const skad = [Int32Array.of(-1)];
+  for (let i = 1; i <= n; i++) {
+    const wczesniej = najlepszy[i - 1];
+    const konceOdcinka = kandydaci[i - 1].map((p) => p + uklad[i - 1].t.length);
+    const biezace = kandydaci[i];
+    const koszt = new Float64Array(biezace.length).fill(Number.POSITIVE_INFINITY);
+    const skadTu = new Int32Array(biezace.length).fill(-1);
+    if (uklad[i].wlasny) {
+      // Odcinek stoi tuż za znacznikiem z oryginału: bez zakresu i bez kosztu.
+      const z = znaczniki[i - 1];
+      biezace.forEach((q, k) => {
+        const j = konceOdcinka.indexOf(q - z.length);
+        if (j >= 0 && we.startsWith(z, konceOdcinka[j])) {
+          koszt[k] = wczesniej[j];
+          skadTu[k] = j;
+        }
+      });
+    } else {
+      const m = znak(i);
+      const r = sumyDla(m);
+      const tekstPrzed = uklad[i - 1].t !== '';
+      const tekstZa = uklad[i].t !== '';
+      let j = 0;
+      let minimum = Number.POSITIVE_INFINITY;
+      let skadMinimum = -1;
+      biezace.forEach((q, k) => {
+        const b = poz(q);
+        // Zakres od miejsca w ciągu odstępów tuż przed b do b to same odstępy.
+        let odstepyOd = b;
+        while (odstep(wejscie, odstepyOd - 1)) odstepyOd--;
+        // Oba warunki są monotoniczne po poprzednikach i po b, więc spełniające je to początek listy.
+        const zwykly = (a) => a < odstepyOd && (!nastepnyZnak || nastepnyZnak[a] < b);
+        for (; j < konceOdcinka.length && zwykly(poz(konceOdcinka[j])); j++) {
+          const a = poczatekBezOdstepow(wejscie, poz(konceOdcinka[j]), tekstPrzed);
+          const c = wczesniej[j] + zPoczatku(r, m, a);
+          if (c < minimum) {
+            minimum = c;
+            skadMinimum = j;
+          }
+        }
+        if (skadMinimum >= 0) {
+          koszt[k] = minimum + zKonca(r, m, koniecBezOdstepow(wejscie, b, tekstZa));
+          skadTu[k] = skadMinimum;
+        }
+        if (scisle) return;
+        for (let s = j; s < konceOdcinka.length && konceOdcinka[s] < q; s++) {
+          const c = wczesniej[s] + zPoczatku(r, m, poz(konceOdcinka[s])) + zKonca(r, m, b);
+          if (c < koszt[k]) {
+            koszt[k] = c;
+            skadTu[k] = s;
+          }
+        }
+      });
+    }
+    najlepszy.push(koszt);
+    skad.push(skadTu);
+  }
+  const miejsca = new Array(n + 1);
+  let k = 0;
+  for (let i = n; i >= 0; i--) {
+    if (k < 0) return uklad.map((o) => o.od);
+    miejsca[i] = kandydaci[i][k];
+    k = skad[i][k];
+  }
+  return miejsca;
 }
 
 /**
  * Zakresy z ułożenia. Odcinek, który ma wybór miejsca („ ” między dwoma znacznikami, gdy spacja jest
- * też w zakrytym nazwisku), idzie w pierwsze możliwe. Z `inne` (zakresy drugiego wyniku tego samego
- * tekstu) idzie w pierwsze miejsce, które w drugim wyniku też jest tekstem jawnym: z możliwych
- * ułożeń wygrywa to, które mniej różni się od drugiej wersji.
+ * też w zakrytym nazwisku, albo „\n” między maskami, gdy maska drugiej wersji obejmuje koniec
+ * wiersza), bez `inne` stoi w pierwszym możliwym miejscu. Z `inne` (zakresy drugiego wyniku tego
+ * samego tekstu) wygrywa całe ułożenie najbliższe drugiej wersji (najblizszeMiejsca()), a nie
+ * pierwsze miejsce każdego odcinka z osobna.
  */
-function zakresyUkladu({ we, mapa, uklad, znaczniki }, inne) {
+function zakresyUkladu(ulozenie, inne) {
+  const { wejscie, mapa, uklad, znaczniki, niejednoznaczny } = ulozenie;
   if (uklad.length === 0) return [];
   const poz = mapa ? (i) => mapa[i] : (i) => i;
-  const wolne = inne?.length ? wolnePoza(inne) : null;
+  const znak = (i) => uklad[i - 1].przed + znaczniki[i - 1] + uklad[i].za;
+  const miejsca =
+    niejednoznaczny && inne?.length
+      ? najblizszeMiejsca(ulozenie, poz, znak, inne)
+      : uklad.map((o) => o.od);
   const zakresy = [];
-  let pop = uklad[0].t.length;
   for (let i = 1; i < uklad.length; i++) {
-    const o = uklad[i];
-    let od = o.od;
-    if (o.najdalej > o.od) {
-      if (od <= pop) od = we.indexOf(o.t, pop + 1);
-      if (wolne) {
-        let q = od;
-        for (let k = 0; q >= 0 && q <= o.najdalej && k < LIMIT_KANDYDATOW; k++) {
-          if (wolne(poz(q), poz(q + o.t.length))) {
-            od = q;
-            break;
-          }
-          q = we.indexOf(o.t, q + 1);
-        }
-      }
-    }
-    if (!o.wlasny) {
-      zakresy.push({
-        od: poz(pop),
-        do: poz(od),
-        znacznik: uklad[i - 1].przed + znaczniki[i - 1] + o.za,
-      });
-    }
-    pop = od + o.t.length;
+    if (uklad[i].wlasny) continue;
+    // Znacznik przed odcinkiem i zakrywa oryginał od końca odcinka i - 1 do początku odcinka i.
+    const [od, doo] = bezOdstepowZBrzegu(
+      wejscie,
+      poz(miejsca[i - 1] + uklad[i - 1].t.length),
+      poz(miejsca[i]),
+      uklad[i - 1].t !== '',
+      uklad[i].t !== '',
+    );
+    zakresy.push({ od, do: doo, znacznik: znak(i) });
   }
   return zakresy;
 }
@@ -408,23 +604,86 @@ function wydruk(tekst, odcinki, od, doKolumny) {
   return s + (doKolumny < tekst.length ? '…' : '');
 }
 
+/**
+ * Ten sam wiersz po redakcji w kilku oknach kolumn: każde okno jak w wydruk(), okna rozdzielone
+ * jednym „…”.
+ */
+function wydrukOkien(tekst, odcinki, okna) {
+  return okna
+    .map(([od, doKolumny], k) => {
+      const s = wydruk(tekst, odcinki, od, doKolumny);
+      return k > 0 ? s.slice(1) : s;
+    })
+    .join('');
+}
+
+/**
+ * Okna kolumn przykładu: okolica pierwszej zmiany (`margines` znaków z każdej strony, najwyżej
+ * `szerokosc` znaków) i osobne okno wokół pierwszej kolumny każdego rodzaju zmiany, który nie
+ * zmieścił się w poprzednich, żeby wydruk pokazywał wszystko, co wyznacza kategorię wiersza.
+ * Okna nachodzące na siebie albo spięte jednym zakresem (wydruk pokazałby go dwa razy) to jedno okno.
+ */
+function oknaPrzykladu(dlugosc, pierwsza, ostatnia, pierwszeRodzajow, odcinki, opcje) {
+  const { szerokosc, margines } = opcje;
+  const od = Math.max(0, pierwsza - margines);
+  const okna = [[od, Math.min(dlugosc, ostatnia + 1 + margines, od + szerokosc)]];
+  // Okno sięgające końca tekstu obejmuje też koniec wiersza (kolumnę `dlugosc`).
+  const zawiera = ([a, b], c) => c >= a && (c < b || b >= dlugosc);
+  for (const c of pierwszeRodzajow) {
+    if (c < 0 || okna.some((o) => zawiera(o, c))) continue;
+    okna.push([Math.max(0, c - margines), Math.min(dlugosc, c + 1 + margines)]);
+  }
+  okna.sort((x, y) => x[0] - y[0]);
+  const wynik = [okna[0]];
+  for (const o of okna.slice(1)) {
+    const ost = wynik[wynik.length - 1];
+    if (o[0] <= ost[1] || odcinki.some((z) => z.od < ost[1] && z.do > o[0])) {
+      ost[1] = Math.max(ost[1], o[1]);
+    } else {
+      wynik.push(o);
+    }
+  }
+  return wynik;
+}
+
+/**
+ * Rodzaj zmiany kolumny `c` wiersza, gdy oba wyniki oznaczają ją inaczej (`s`, `n`: napis znacznika
+ * albo `null`). Odstęp zakryty tylko w jednym wyniku nie jest zakryciem, tylko innym pogrupowaniem
+ * (jedna maska na dwa wyrazy albo dwie, spacja połknięta przez maskę): spacja nie jest daną.
+ */
+function rodzajZmiany(tekst, c, s, n) {
+  if (s !== null && n !== null) return 'inny';
+  if (c < tekst.length && odstep(tekst, c)) return 'inny';
+  return s === null ? 'wiecej' : 'mniej';
+}
+
 const kategoriaWiersza = (wiecej, mniej) => {
   if (wiecej && mniej) return 'mieszane';
   if (wiecej) return 'wiecej';
   return mniej ? 'mniej' : 'inny-znacznik';
 };
 
+/** Czy dwie listy zakresów są takie same. */
+const teSameZakresy = (x, y) =>
+  x.length === y.length &&
+  x.every((z, i) => z.od === y[i].od && z.do === y[i].do && z.znacznik === y[i].znacznik);
+
+/** Ile razy najwyżej poprawiać na zmianę ułożenia obu wyników, gdy któreś jest dwuznaczne. */
+const RUNDY_UZGADNIANIA = 5;
+
 /**
  * Porównuje dwa wyniki redakcji tego samego tekstu wiersz po wierszu oryginału.
  *
  * Zwraca `{ wiersze, liczby, zmiany, tylkoOdstepy }`: liczbę wierszy oryginału, liczbę wierszy
  * w każdej kategorii, listę wierszy zmienionych `{ wiersz, kategoria, oryginal, stary, nowy }`
- * (numer od 1, napisy przycięte do okolicy zmiany: `margines` znaków z każdej strony, najwyżej
- * `szerokosc` znaków oryginału) i znak, że wyniki różnią się wyłącznie odstępami.
+ * (numer od 1, napisy przycięte do okolicy zmian: `margines` znaków z każdej strony, okno pierwszej
+ * zmiany najwyżej `szerokosc` znaków oryginału, dalsze rodzaje zmian w osobnych oknach po „…”)
+ * i znak, że wyniki różnią się wyłącznie odstępami.
  *
  * Kategorie: `wiecej` to znaki zakryte tylko w nowym wyniku, `mniej` tylko w starym, `mieszane`
- * jedno i drugie w tym samym wierszu, `inny-znacznik` to te same znaki pod innym znacznikiem.
- * Koniec wiersza liczy się jak znak: znacznik, który zaczął obejmować dwa wiersze, to `wiecej`.
+ * jedno i drugie w tym samym wierszu, `inny-znacznik` to te same znaki pod innym znacznikiem albo
+ * inaczej pogrupowane (także odstęp zakryty tylko w jednym wyniku). Koniec wiersza liczy się jak
+ * znak: znacznik, który zaczął obejmować dwa wiersze, to `wiecej`.
  */
 export function porownaj(wejscie, wynikStary, wynikNowy, { szerokosc = 200, margines = 40 } = {}) {
   const wierszeTekstu = wiersze(wejscie);
@@ -439,9 +698,15 @@ export function porownaj(wejscie, wynikStary, wynikNowy, { szerokosc = 200, marg
   const ukladNowy = uloz(wejscie, wynikNowy);
   let zakresyNowe = zakresyUkladu(ukladNowy);
   if (ukladStary.niejednoznaczny || ukladNowy.niejednoznaczny) {
-    zakresyNowe = zakresyUkladu(ukladNowy, zakresyStare);
-    zakresyStare = zakresyUkladu(ukladStary, zakresyNowe);
-    zakresyNowe = zakresyUkladu(ukladNowy, zakresyStare);
+    // Na zmianę: każdy wynik w ułożeniu najbliższym obecnemu ułożeniu drugiego, aż się ustali.
+    for (let runda = 0; runda < RUNDY_UZGADNIANIA; runda++) {
+      const nowe = zakresyUkladu(ukladNowy, zakresyStare);
+      const stare = zakresyUkladu(ukladStary, nowe);
+      const ustalone = teSameZakresy(nowe, zakresyNowe) && teSameZakresy(stare, zakresyStare);
+      zakresyNowe = nowe;
+      zakresyStare = stare;
+      if (ustalone) break;
+    }
   }
   sprawdzZakresy(wejscie, wynikStary, zakresyStare);
   sprawdzZakresy(wejscie, wynikNowy, zakresyNowe);
@@ -450,8 +715,7 @@ export function porownaj(wejscie, wynikStary, wynikNowy, { szerokosc = 200, marg
   const zmiany = [];
   for (let w = 0; w < wierszeTekstu.length; w++) {
     const { tekst } = wierszeTekstu[w];
-    let wiecej = false;
-    let mniej = false;
+    const pierwszaRodzaju = { mniej: -1, wiecej: -1, inny: -1 };
     let pierwsza = -1;
     let ostatnia = -1;
     if (stare[w].length || nowe[w].length) {
@@ -459,8 +723,8 @@ export function porownaj(wejscie, wynikStary, wynikNowy, { szerokosc = 200, marg
       const kn = kolumny(tekst, nowe[w]);
       for (let c = 0; c <= tekst.length; c++) {
         if (ks[c] === kn[c]) continue;
-        if (ks[c] === null) wiecej = true;
-        else if (kn[c] === null) mniej = true;
+        const rodzaj = rodzajZmiany(tekst, c, ks[c], kn[c]);
+        if (pierwszaRodzaju[rodzaj] < 0) pierwszaRodzaju[rodzaj] = c;
         if (pierwsza < 0) pierwsza = c;
         ostatnia = c;
       }
@@ -469,16 +733,22 @@ export function porownaj(wejscie, wynikStary, wynikNowy, { szerokosc = 200, marg
       liczby['bez-zmian']++;
       continue;
     }
-    const kategoria = kategoriaWiersza(wiecej, mniej);
+    const kategoria = kategoriaWiersza(pierwszaRodzaju.wiecej >= 0, pierwszaRodzaju.mniej >= 0);
     liczby[kategoria]++;
-    const od = Math.max(0, pierwsza - margines);
-    const doKolumny = Math.min(tekst.length, ostatnia + 1 + margines, od + szerokosc);
+    const okna = oknaPrzykladu(
+      tekst.length,
+      pierwsza,
+      ostatnia,
+      Object.values(pierwszaRodzaju),
+      [...stare[w], ...nowe[w]],
+      { szerokosc, margines },
+    );
     zmiany.push({
       wiersz: w + 1,
       kategoria,
-      oryginal: wydruk(tekst, [], od, doKolumny),
-      stary: wydruk(tekst, stare[w], od, doKolumny),
-      nowy: wydruk(tekst, nowe[w], od, doKolumny),
+      oryginal: wydrukOkien(tekst, [], okna),
+      stary: wydrukOkien(tekst, stare[w], okna),
+      nowy: wydrukOkien(tekst, nowe[w], okna),
     });
   }
   if (zmiany.length === 0 && rzut(wynikStary).s !== rzut(wynikNowy).s) {

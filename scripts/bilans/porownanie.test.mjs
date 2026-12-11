@@ -88,11 +88,152 @@ test('wyrównanie: tekst po masce powtórzony w zakrytym fragmencie', () => {
   assert.equal(p.zmiany[0].nowy, nowy);
 });
 
+test('wyrównanie: maska przez koniec wiersza, którą druga wersja dzieli na dwie', () => {
+  // Blok adresata: stary rdzeń zakrył nazwisko razem z ulicą jednym [ADRES], nowy osobno.
+  const we = 'Pan\nTadeusz Baran\nMalinówka 88\n36-217 Malinówka\n';
+  const stary = 'Pan\n[ADRES]\n[KOD-POCZTOWY] [MIEJSCOWOŚĆ]\n';
+  const nowy = 'Pan\n[IMIĘ I NAZWISKO]\n[ADRES]\n[KOD-POCZTOWY] [MIEJSCOWOŚĆ]\n';
+  // „\n” za [ADRES] stoi dwa razy; wygrywa ten, przy którym granice zgadzają się z nowym wynikiem.
+  assert.deepEqual(trojki(wyrownaj(we, stary, wyrownaj(we, nowy))), [
+    [4, 30, '[ADRES]'],
+    [31, 37, '[KOD-POCZTOWY]'],
+    [38, 47, '[MIEJSCOWOŚĆ]'],
+  ]);
+  const p = porownaj(we, stary, nowy);
+  assert.deepEqual(p.liczby, liczby({ 'bez-zmian': 2, mniej: 1, 'inny-znacznik': 1 }));
+  assert.deepEqual(
+    p.zmiany.map((z) => [z.wiersz, z.kategoria, z.stary, z.nowy]),
+    [
+      [2, 'mniej', '[ADRES]»', '[IMIĘ I NAZWISKO]'],
+      [3, 'inny-znacznik', '«[ADRES]', '[ADRES]'],
+    ],
+  );
+});
+
+test('wyrównanie: przy remisie różnic wygrywają granice zgodne z drugą wersją', () => {
+  // Nowy rdzeń zakrywa imię i nazwisko jedną maską przez koniec wiersza. Oba ułożenia starego
+  // wyniku różnią się od nowego na tylu samych znakach, rozstrzyga zgodność granic.
+  const we = 'Wnioskodawca:\nPan Jan\nKowalski\nul. Polna 1\n00-950 Warszawa\n';
+  const stary = 'Wnioskodawca:\nPan Jan\nKowalski\n[ADRES]\n[KOD-POCZTOWY] [MIEJSCOWOŚĆ]\n';
+  const nowy = 'Wnioskodawca:\nPan [IMIĘ I NAZWISKO]\n[ADRES]\n[KOD-POCZTOWY] [MIEJSCOWOŚĆ]\n';
+  const p = porownaj(we, stary, nowy);
+  assert.deepEqual(p.liczby, liczby({ 'bez-zmian': 3, wiecej: 2 }));
+  assert.deepEqual(
+    p.zmiany.map((z) => [z.wiersz, z.kategoria, z.nowy]),
+    [
+      [2, 'wiecej', 'Pan [IMIĘ I NAZWISKO]»'],
+      [3, 'wiecej', '«[IMIĘ I NAZWISKO]'],
+    ],
+  );
+  const odwrotnie = porownaj(we, nowy, stary);
+  assert.deepEqual(odwrotnie.liczby, liczby({ 'bez-zmian': 3, mniej: 2 }));
+});
+
+test('wyrównanie: najpierw najmniej znaków różnych od drugiej wersji, potem granice', () => {
+  // Inny znacznik w drugiej wersji, więc granice nic nie rozstrzygają: decyduje liczba znaków.
+  const we = 'Anna i Jan i Ola mieszkają razem.';
+  const stary = '[OSOBY] i Ola mieszkają razem.';
+  const nowy = '[IMIĘ I NAZWISKO] i [IMIĘ I NAZWISKO] mieszkają razem.';
+  assert.deepEqual(trojki(wyrownaj(we, nowy, wyrownaj(we, stary))), [
+    [0, 10, '[IMIĘ I NAZWISKO]'],
+    [13, 16, '[IMIĘ I NAZWISKO]'],
+  ]);
+});
+
+test('wyrównanie: oba wyniki dwuznaczne, ułożenia uzgadniane do skutku', () => {
+  // Sztuczny tekst z powtórzeniami: pierwsze ułożenie starego wyniku prowadzi nowy w złe miejsce,
+  // dopiero druga runda znajduje ułożenie, w którym nowy wynik tylko dokłada maskę.
+  const we = 'Ewa i Ewa i i Ewa Gdańsk';
+  const wiecejZakryty = '[IMIĘ] i [MIEJSCOWOŚĆ]';
+  const mniejZakryty = '[IMIĘ] i [IMIĘ] Ewa [MIEJSCOWOŚĆ]';
+  const kategorie = (stary, nowy) => porownaj(we, stary, nowy).zmiany.map((z) => z.kategoria);
+  assert.deepEqual(kategorie(mniejZakryty, wiecejZakryty), ['wiecej']);
+  assert.deepEqual(kategorie(wiecejZakryty, mniejZakryty), ['mniej']);
+});
+
 test('wyrównanie: napis o postaci znacznika obecny w oryginale nie jest maską', () => {
   const we = 'Zgoda: [X] tak, Jan Nowak';
   const wy = 'Zgoda: [X] tak, [IMIĘ I NAZWISKO]';
   assert.deepEqual(trojki(wyrownaj(we, wy)), [[16, 25, '[IMIĘ I NAZWISKO]']]);
   assert.deepEqual(trojki(wyrownaj(we, we)), []);
+});
+
+test('wyrównanie: znacznik z oryginału za tekstem powtórzonym wewnątrz maski', () => {
+  // Spacja za maską stoi też w środku zakrytego imienia i nazwiska.
+  assert.deepEqual(
+    trojki(
+      wyrownaj('Wnioskodawca: Jan Kowalski [X] zgoda', 'Wnioskodawca: [IMIĘ I NAZWISKO] [X] zgoda'),
+    ),
+    [[14, 26, '[IMIĘ I NAZWISKO]']],
+  );
+  // Nie pierwsze wystąpienie tekstu z „[X]” za nim, tylko to, przy którym ułożenie się domyka.
+  assert.deepEqual(trojki(wyrownaj('Jan [X] Ola tak [X] Ola', '[IMIĘ I NAZWISKO] [X] Ola')), [
+    [0, 15, '[IMIĘ I NAZWISKO]'],
+  ]);
+  // Gdy żadne takie ułożenie się nie domyka, napis „[X]” z wyniku jest maską.
+  assert.deepEqual(trojki(wyrownaj('Jan [X] tak', '[IMIĘ I NAZWISKO] [X]')), [
+    [0, 3, '[IMIĘ I NAZWISKO]'],
+    [4, 11, '[X]'],
+  ]);
+  // Pismo już raz zanonimizowane: rdzeń zakrył napis znacznika razem z dalszym tekstem.
+  assert.deepEqual(
+    trojki(
+      wyrownaj(
+        'Pacjent: [IMIĘ I NAZWISKO] Kowalski, lat 40\n',
+        'Pacjent: [IMIĘ I NAZWISKO], lat 40\n',
+      ),
+    ),
+    [[9, 35, '[IMIĘ I NAZWISKO]']],
+  );
+});
+
+test('kategorie: znacznik z oryginału za maską przez koniec wiersza', () => {
+  const we = 'Pacjentka: Anna\nNowak\n[X] zgoda na kontakt\n';
+  const stary = 'Pacjentka: [IMIĘ I NAZWISKO]\n[X] zgoda na kontakt\n';
+  const nowy = 'Pacjentka: [IMIĘ I NAZWISKO]\nNowak\n[X] zgoda na kontakt\n';
+  assert.deepEqual(trojki(wyrownaj(we, stary)), [[11, 21, '[IMIĘ I NAZWISKO]']]);
+  const p = porownaj(we, stary, nowy);
+  assert.deepEqual(p.liczby, liczby({ 'bez-zmian': 1, mniej: 2 }));
+  assert.deepEqual(
+    p.zmiany.map((z) => [z.wiersz, z.kategoria, z.stary]),
+    [
+      [1, 'mniej', 'Pacjentka: [IMIĘ I NAZWISKO]»'],
+      [2, 'mniej', '«[IMIĘ I NAZWISKO]'],
+    ],
+  );
+  // Dane o zdrowiu przez dwa wiersze, pole wyboru w trzecim: w obie strony.
+  const rozpoznanie =
+    'Rozpoznanie: zaburzenia depresyjne nawracające,\nobecnie epizod umiarkowany\n' +
+    '[X] skierowanie do poradni zdrowia psychicznego\n';
+  const zakryte =
+    'Rozpoznanie: [DANE O ZDROWIU]\n[X] skierowanie do poradni zdrowia psychicznego\n';
+  const mniej = porownaj(rozpoznanie, zakryte, rozpoznanie);
+  assert.deepEqual(mniej.liczby, liczby({ 'bez-zmian': 1, mniej: 2 }));
+  assert.deepEqual(
+    mniej.zmiany.map((z) => z.wiersz),
+    [1, 2],
+  );
+  const wiecej = porownaj(rozpoznanie, rozpoznanie, zakryte);
+  assert.deepEqual(wiecej.liczby, liczby({ 'bez-zmian': 1, wiecej: 2 }));
+  // Starszy rdzeń zwinął tabulator przed „[X]”: wynik pasuje dopiero na rzucie odstępów, a „[X]”
+  // dalej jest tekstem, nie maską zakrywającą nazwisko.
+  const tab = porownaj(
+    'Pacjent: Jan Nowak\t[X] tak\n',
+    'Pacjent: [IMIĘ I NAZWISKO] [X] tak\n',
+    'Pacjent: [IMIĘ I NAZWISKO]\t[X] tak\n',
+  );
+  assert.deepEqual(tab.liczby, liczby({ 'bez-zmian': 1 }));
+  assert.equal(tab.tylkoOdstepy, true);
+  // To samo przy ciągu spacji: znak w znak dałoby „[X]” nad samą spacją i nazwisko pod „[X]\t”.
+  const spacje = 'Pacjent: Jan   [X]\tNowak\n';
+  const zwiniety = 'Pacjent: [IMIĘ] [X] [NAZWISKO]\n';
+  assert.deepEqual(trojki(wyrownaj(spacje, zwiniety)), [
+    [9, 12, '[IMIĘ]'],
+    [19, 24, '[NAZWISKO]'],
+  ]);
+  const p2 = porownaj(spacje, zwiniety, 'Pacjent: [IMIĘ]   [X]\t[NAZWISKO]\n');
+  assert.deepEqual(p2.liczby, liczby({ 'bez-zmian': 1 }));
+  assert.equal(p2.tylkoOdstepy, true);
 });
 
 test('wyrównanie: znaki dopisane przez rdzeń przy masce należą do znacznika', () => {
@@ -111,6 +252,65 @@ test('wyrównanie: inny odstęp przy masce w starszym rdzeniu to ta sama redakcj
   const p = porownaj(we, stary, nowy);
   assert.deepEqual(p.liczby, liczby({ 'bez-zmian': 1 }));
   assert.equal(p.tylkoOdstepy, true);
+});
+
+test('wyrównanie: ciąg spacji zwinięty przy masce to ta sama redakcja, w obie strony', () => {
+  const tylkoOdstepy = (we, stary, nowy) => {
+    for (const [a, b] of [
+      [stary, nowy],
+      [nowy, stary],
+    ]) {
+      const p = porownaj(we, a, b);
+      assert.deepEqual(p.liczby, liczby({ 'bez-zmian': 1 }), JSON.stringify([a, b]));
+      assert.equal(p.tylkoOdstepy, true);
+    }
+  };
+  tylkoOdstepy(
+    'Jan Kowalski  Warszawa\n',
+    '[IMIĘ I NAZWISKO] Warszawa\n',
+    '[IMIĘ I NAZWISKO]  Warszawa\n',
+  );
+  tylkoOdstepy(
+    'Hanna Zhuk          Krzysztof Pawlak\n',
+    '[IMIĘ I NAZWISKO] [IMIĘ I NAZWISKO]\n',
+    '[IMIĘ I NAZWISKO]          [IMIĘ I NAZWISKO]\n',
+  );
+  tylkoOdstepy(
+    'Najemca      Jan Kowalski\n',
+    'Najemca [IMIĘ I NAZWISKO]\n',
+    'Najemca      [IMIĘ I NAZWISKO]\n',
+  );
+  tylkoOdstepy(
+    'Jan Kowalski Warszawa\n',
+    '[IMIĘ I NAZWISKO] Warszawa\n',
+    '[IMIĘ I NAZWISKO] Warszawa\n',
+  );
+});
+
+test('kategorie: odstęp zakryty tylko w jednej wersji to inny podział, nie mniej ani więcej', () => {
+  const kategoria = (we, stary, nowy) => porownaj(we, stary, nowy).zmiany.map((z) => z.kategoria);
+  // Jedna maska na imię i nazwisko wobec dwóch: spacja między nimi jest zakryta tylko w starym.
+  assert.deepEqual(
+    kategoria(
+      'Jan Kowalski mieszka\n',
+      '[IMIĘ I NAZWISKO] mieszka\n',
+      '[IMIĘ] [NAZWISKO] mieszka\n',
+    ),
+    ['inny-znacznik'],
+  );
+  // Nowa maska połknęła odstęp przed numerem: te same dane, inny zapis.
+  assert.deepEqual(kategoria('tel.  600100200\n', 'tel.  [TELEFON]\n', 'tel.[TELEFON]\n'), [
+    'inny-znacznik',
+  ]);
+  // Prawdziwe odsłonięcie obok zwiniętego odstępu dalej jest „mniej”.
+  assert.deepEqual(
+    kategoria(
+      'Jan Kowalski  Warszawa\n',
+      '[IMIĘ I NAZWISKO]  [MIEJSCOWOŚĆ]\n',
+      '[IMIĘ I NAZWISKO] Warszawa\n',
+    ),
+    ['mniej'],
+  );
 });
 
 test('wyrównanie: wynik, którego nie da się ułożyć na oryginale, to błąd, nie pominięcie', () => {
@@ -192,6 +392,35 @@ test('wydruk: długi wiersz przycięty do okolicy zmiany', () => {
   const [z] = porownaj(we, we, nowy, { margines: 3, szerokosc: 50 }).zmiany;
   assert.equal(z.oryginal, '…aa 85010112345 bb…');
   assert.equal(z.nowy, '…aa [PESEL] bb…');
+});
+
+test('wydruk: wiersz mieszany pokazuje każdy rodzaj zmiany, także daleko od pierwszej', () => {
+  // Nowy zakrywa PESEL w kolumnie 36, ale odsłania imię i nazwisko w kolumnie 291.
+  const w = 'w'.repeat(240);
+  const we = `Leczona ${'z'.repeat(20)}, PESEL 85010112345, ${w}, Jan Kowalski.`;
+  const stary = `Leczona ${'z'.repeat(20)}, PESEL 85010112345, ${w}, [IMIĘ I NAZWISKO].`;
+  const nowy = `Leczona ${'z'.repeat(20)}, PESEL [PESEL], ${w}, Jan Kowalski.`;
+  const [z] = porownaj(we, stary, nowy).zmiany;
+  assert.equal(z.kategoria, 'mieszane');
+  assert.match(z.stary, /PESEL 85010112345, w+…w*, \[IMIĘ I NAZWISKO\]\.$/);
+  assert.match(z.nowy, /PESEL \[PESEL\], w+…w*, Jan Kowalski\.$/);
+  // Wąskie okna: osobne fragmenty rozdzielone jednym „…”.
+  const [waski] = porownaj(we, stary, nowy, { margines: 3, szerokosc: 50 }).zmiany;
+  const w34 = 'w'.repeat(34);
+  assert.equal(waski.oryginal, `…EL 85010112345, ${w34}…w, Jan …`);
+  assert.equal(waski.stary, `…EL 85010112345, ${w34}…w, [IMIĘ I NAZWISKO]…`);
+  assert.equal(waski.nowy, `…EL [PESEL], ${w34}…w, Jan …`);
+  // Maska przez oba okna łączy je w jedno.
+  const q = 'q'.repeat(80);
+  const [razem] = porownaj(
+    `aa Jan bb ${q} cc Ola dd`,
+    `aa [IMIĘ] bb ${q} cc [IMIĘ] dd`,
+    'aa [DANE] Ola dd',
+    { margines: 3, szerokosc: 50 },
+  ).zmiany;
+  assert.equal(razem.kategoria, 'mieszane');
+  assert.equal(razem.stary, `aa [IMIĘ] bb ${q} cc [IMIĘ] …`);
+  assert.equal(razem.nowy, 'aa [DANE] Ola …');
 });
 
 test('raport: liczby na zbiór i razem, przykłady do limitu, błędy z nazwą', () => {
