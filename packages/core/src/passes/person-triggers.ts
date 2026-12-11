@@ -192,10 +192,22 @@ const RE_VI_GIVEN_TAIL = new RegExp(
   'g',
 );
 const RE_LABEL_TRIGGER = /^(?:[Ii]mi[eę] i nazwisko|[Nn]azwisko:)$/;
+const NAME_TRIGGER_KW =
+  `[Nn]azywam się|[Mm]am na imię|[Ii]mię i nazwisko|[Ii]mie i nazwisko|[Nn]azwisko:|` +
+  `[Pp]anowie|[Pp]anami|[Pp]anom|[Pp]anów|[Pp]anem|[Pp]ana|[Pp]anią|[Pp]aniom|[Pp]anu|[Pp]ani|[Pp]an`;
 const RE_NAME_TRIGGER = new RegExp(
-  `\\b([Nn]azywam się|[Mm]am na imię|[Ii]mię i nazwisko|[Ii]mie i nazwisko|[Nn]azwisko:|` +
-    `[Pp]anowie|[Pp]anami|[Pp]anom|[Pp]anów|[Pp]anem|[Pp]ana|[Pp]anią|[Pp]aniom|[Pp]anu|[Pp]ani|[Pp]an)` +
-    `([ \\t:]+)(${CAP_WORD}(?:[ \\t]+${CAP_WORD})?)(?![${NM_BOUND}])`,
+  `\\b(${NAME_TRIGGER_KW})([ \\t:]+)(${CAP_WORD}(?:[ \\t]+${CAP_WORD})?)(?![${NM_BOUND}])`,
+  'g',
+);
+// Nazwisko wersalikami, także dwuczłonowe („NOWAK”, „NOWAK-KOWALSKA”).
+const CAPS_SURNAME = `[${PL_UP}]{2,}(?:-[${PL_UP}]{2,})?`;
+// Wyzwalacz, imię albo dwa (też za rolą), inicjał drugiego imienia i nazwisko („Pan Jan K. Nowak”, „Pani
+// Dyrektor Anna M. KOWALSKA”). Kandydat wyzwalacza ma najwyżej dwa wyrazy i kończy się przed inicjałem,
+// więc brał samo imię jako osobną osobę. Odstępy wewnątrz osoby to pojedyncze spacje: tabulator albo
+// kilka spacji to granica kolumny. Wołacz „Panie” tylko tutaj, resztę zwrotu bierze passPersonVocative.
+const RE_TRIGGER_GIVEN_INITIAL = new RegExp(
+  `\\b(${NAME_TRIGGER_KW}|[Pp]anie)([ \\t:]+)((?:${CAP_WORD} ){1,3})([${PL_UP}]\\. )` +
+    `(${CAP_WORD}|${CAPS_SURNAME})(?![${NM_BOUND}\\d-])`,
   'g',
 );
 /** Nazwa kolumny tabeli osobowej („Telefon”, „Stanowisko”, „Uwagi”). */
@@ -206,6 +218,24 @@ const isColumnName = (w: string): boolean => {
 /** Wyzwalacze kontekstu („Pan”, „Nazwisko:”) łapią nazwiska spoza słownika („Pan Habdank-Wojewódzki”). */
 export function passPersonTrigger(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;
+  // „Pan Jan K. Nowak”: cała osoba pod jedną maską z kluczem nazwiska. Nazwisko musi przejść tę samą
+  // bramkę co „K. Nowak” w passPersonInitial albo sprawdzenie po członach (wersaliki, złożenie); inaczej
+  // wyraz za inicjałem bywa początkiem następnego zdania („Pan Jan K. Następnie …”) i zostaje jak dotąd.
+  // Forma imienia, która jest też wyrazem („Pana Marka K. Nowaka”), za „Pan/Pani” to imię.
+  const givenAfterTrigger = (w: string): boolean =>
+    triggerGivenName(w) || COLLIDING_NAME_FORMS.has(w.toLowerCase());
+  ctx.text = ctx.text.replace(
+    RE_TRIGGER_GIVEN_INITIAL,
+    (m, kw: string, sep: string, pre: string, ini: string, sur: string, offset: number) => {
+      const { parts, words, s } = splitAfterRoles(pre.trimEnd());
+      const given = words.slice(s);
+      if (!given.length || given.length > 2 || !given.every(givenAfterTrigger)) return m;
+      const iniAt = offset + m.length - sur.length - ini.length;
+      if (!initialAnchorsSurname(ctx, sur, iniAt) && !surnameByParts(sur, false)) return m;
+      ctx.bump('IMIE');
+      return `${kw}${sep}${parts.slice(0, 2 * s).join('')}${ctx.personMask(sur)}`;
+    },
+  );
   let viTail = false;
   const onMatch = (
     m: string,
@@ -1235,12 +1265,39 @@ export function passPersonSoloMorph(ctx: RedactCtx): void {
 
 // ——— Imię albo zwrot grzecznościowy z inicjałem nazwiska („Kacpra W.”, „Pani K.”) ———
 
-// Imię z wielkiej litery i jedna wielka litera z kropką. Za inicjałem nie stoi kolejne słowo osoby
-// („Jan K. Nowak” to inicjał drugiego imienia, który bierze para) ani dalszy inicjał.
+// Imię z wielkiej litery i jedna wielka litera z kropką. Za inicjałem nie stoi kolejne słowo osoby ani
+// dalszy inicjał. „Jan K. Nowak” to inicjał drugiego imienia i ma trzy miejsca: nazwisko zakrywa przebieg
+// samodzielnego nazwiska albo passPersonInitial („K. Nowak”), a inicjał i imię dochodzą do tej maski
+// w finalizePersons (absorbInitialsAndParticles, potem ponowione closeNameBeforeMask); po „Pan/Pani”
+// całość bierze passPersonTrigger (RE_TRIGGER_GIVEN_INITIAL); nazwisko, którego tamte przebiegi nie
+// widzą (wersaliki, złożenie z homografem), bierze tutaj RE_GIVEN_INITIAL_SURNAME.
 const RE_GIVEN_INITIAL = new RegExp(
   String.raw`(?<![${NM_BOUND}.-])(${CAP_WORD})[ \t]+([${PL_UP}])\.(?![${NM_BOUND}\d]|[ \t]*[${PL_UP}]\.)`,
   'gu',
 );
+// Imię, inicjał drugiego imienia i nazwisko wersalikami albo dwuczłonowe w zwykłym zapisie („Annie M.
+// NOWAK”, „Ewa K. Wilk-Nowak”). Pojedyncze nazwisko w zwykłym zapisie ma już maskę z wcześniejszych
+// przebiegów, więc wzorzec go nie obejmuje (i nie zjada wyrazu, od którego zaczyna się następne trafienie).
+// Odstępy to pojedyncze spacje: tabulator albo koniec wiersza to granica komórki albo nagłówka.
+const RE_GIVEN_INITIAL_SURNAME = new RegExp(
+  String.raw`(?<![${NM_BOUND}.-])(${CAP_WORD}) [${PL_UP}]\. ` +
+    String.raw`(${CAPS_SURNAME}|[${NM_UP}][${NM_LO}]+-[${NM_UP}][${NM_LO}]+)(?![${NM_BOUND}\d-])`,
+  'gu',
+);
+/**
+ * Nazwisko za inicjałem sprawdzane po członach („NOWAK”, „Wilk-Nowak”, „NOWAK-KOWALSKA”): surnameBase
+ * całego złożenia zwraca null, a wersalików nie widzą przebiegi samodzielnego nazwiska. Każdy człon to
+ * nazwisko ze słownika, z morfologii albo homograf, a co najmniej jeden potwierdza słownik lub
+ * morfologia (sam homograf wersalikami, „Jan K. WILK”, bywa wyrazem nagłówka). Z `dictOnly` każdy człon
+ * musi być w słowniku nazwisk: tak przy imieniu, które jest też wyrazem pospolitym („Marka K. NOWAKA”).
+ */
+function surnameByParts(w: string, dictOnly: boolean): boolean {
+  if (isFirstNameLike(w)) return false;
+  const parts = w.toLowerCase().split('-');
+  if (parts.some((p) => p.length < 3 || isNonPersonWord(p) || isGeoAdjective(p))) return false;
+  if (dictOnly) return parts.every((p) => !!surnameBase(p));
+  return parts.every((p) => surnameShaped(p) || !!homographBase(p)) && parts.some(surnameShaped);
+}
 // Zwrot grzecznościowy z inicjałem („Pani K. twierdzi”, „u Pana W.”, „p. Z.”). „p.” nie po liczbie,
 // nie jako „p.o.” i nie po przyimku, bo „w p. A” to punkt.
 const RE_HONORIFIC_INITIAL = new RegExp(
@@ -1280,6 +1337,33 @@ function personWordAfter(t: string, end: number): boolean {
  */
 export function passPersonGivenInitial(ctx: RedactCtx): void {
   if (!ctx.on('IMIE') || !/[\p{Lu}]\./u.test(ctx.text)) return;
+  // „Przyznano Annie M. NOWAK”, „Ewa K. Wilk-Nowak”: cała osoba pod jedną maską z kluczem nazwiska.
+  // Inaczej RE_GIVEN_INITIAL niżej wziąłby „Annie M.” za imię z inicjałem nazwiska, a nazwisko zostałoby
+  // jawne. Imię przechodzi te same bramki co tam; przy imieniu, które jest też wyrazem pospolitym
+  // („Marka”, „Róża”), każdy człon nazwiska musi być w słowniku nazwisk.
+  ctx.text = ctx.text.replace(
+    RE_GIVEN_INITIAL_SURNAME,
+    (m: string, name: string, sur: string, offset: number, t: string) => {
+      const nl = name.toLowerCase();
+      if (
+        !isFirstNameLike(name) ||
+        ROLE_WORDS.has(nl) ||
+        TITLE_WORDS.has(nl) ||
+        POLISH_CITIES.has(nl)
+      )
+        return m;
+      const nounLike = NOUN_LIKE_FIRST_NAMES.has(nl);
+      if (nounLike && /\d[ \t]*$/.test(t.slice(Math.max(0, offset - 4), offset))) return m;
+      if (
+        precededByEponym(t, offset) ||
+        RE_SAINT_ABBR_NEAR.test(t.slice(Math.max(0, offset - 30), offset))
+      )
+        return m;
+      if (!surnameByParts(sur, nounLike || COLLIDING_NAME_FORMS.has(nl))) return m;
+      ctx.bump('IMIE');
+      return ctx.personMask(sur);
+    },
+  );
   ctx.text = ctx.text.replace(
     RE_GIVEN_INITIAL,
     (m: string, name: string, ini: string, offset: number, t: string) => {
