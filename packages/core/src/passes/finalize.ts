@@ -39,7 +39,7 @@ import {
   POLISH_FIRST_NAMES,
 } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
-import { isObliqueSurnameForm, precededByPatron } from '../guards/eponyms.js';
+import { isObliqueSurnameForm, precededByEponym, precededByPatron } from '../guards/eponyms.js';
 import {
   cellEndsAt,
   cellStartsBefore,
@@ -139,6 +139,19 @@ const RE_INITIAL_BEFORE_MASK = new RegExp(
   `${INITIAL_START}[${PL_UP}]\\.[ \\t]*(${PERSON_MASK_SRC})`,
   'g',
 );
+// Wyraz z wielkiej litery i jeden odstęp tuż przed inicjałem, który idzie do maski („Jan K. [..]”), albo
+// pierwszy człon imienia z łącznikiem („Anna-Maria K. [..]”: „Maria ” i „Anna-”), jak separatory
+// w RE_NAME_BEFORE_MASK.
+const RE_WORD_BEFORE_INITIAL = new RegExp(`(?<![${NM_BOUND}])[${PL_UP}][${PL_LO}]+[ \\t-]$`);
+// Ile takich wyrazów (członów) z rzędu sprawdza ponowione domknięcie imienia („Anna Maria Zofia K. [..]”).
+const WORDS_BEFORE_INITIAL = 3;
+// Liczba i spacja przed „Maja” („3 Maja K. [..]”): data albo nazwa ulicy, nie imię. Tylko „Maja”, jedyny
+// miesiąc wśród imion-rzeczowników („1 Wiktoria K. [..]” to numer na liście i imię), i tylko po spacji:
+// liczba przed tabulatorem to kolumna Lp. („3⇥Maja K.⇥Nowak”). Ten sam warunek ma bramka imienia przed
+// inicjałem w person-triggers.ts (closeGivenInitialSurname), więc oba miejsca rozstrzygają tak samo.
+const RE_DAY_BEFORE = /\d[ \u00a0]+$/;
+const dayBeforeMaja = (wl: string, before: string): boolean =>
+  wl === 'maja' && RE_DAY_BEFORE.test(before);
 // Inicjał nazwiska za maską („Pan [..] K. złożył”, „Pani [..] S.”, „[..] K.-W.”): przebiegi wyzwalaczy
 // („Pan”, „Dziecko”, rola) zakrywają samo imię, a litera nazwiska zostawała jawna. Bez dalszego
 // inicjału („[..] S.A.”, „[..] J. K. Rowling”) i bez litery, cyfry albo kropki tuż za kropką. Tylko jedna
@@ -500,12 +513,16 @@ function closeNameAfterMaskComma(ctx: RedactCtx, rawLinks: RawLinksLookup): void
 /**
  * Domknięcie w lewo: imię tuż przed maską. Nowa linia obejmuje „Jan\nWiśniewski", a bramka
  * isFirstNameLike chroni „protokół\n[OSOBA]". Dwa przebiegi, bo wciągnięte imię odsłania kolejne.
+ * Z `only` to ponowienie po wchłonięciu inicjału („Jan K. [..]” → „Jan [..]”): tylko wyrazy, które
+ * stały tuż przed wchłoniętym inicjałem (klucz: wyraz z odstępem za nim), nic poza nimi, i po jednym
+ * przebiegu na każdy z nich (do trzech imion, „Anna Maria Zofia K. [..]”).
  */
-function closeNameBeforeMask(ctx: RedactCtx, rawLinks: RawLinksLookup): void {
-  for (let pass = 0; pass < 2; pass++) {
+function closeNameBeforeMask(ctx: RedactCtx, rawLinks: RawLinksLookup, only?: Set<string>): void {
+  for (let pass = 0; pass < (only ? WORDS_BEFORE_INITIAL : 2); pass++) {
     ctx.text = ctx.text.replace(
       RE_NAME_BEFORE_MASK,
       (m, w: string, sep: string, mask: string, offset: number, t: string) => {
+        if (only && !only.has(w + sep)) return m;
         // forma imienia, która jest też słowem pospolitym („od Marka [..]", „od Ani [..]"), tylko przez
         // spację; „Ani" dodatkowo w środku zdania (przed nim mały wyraz)
         const wl = w.toLowerCase();
@@ -533,6 +550,14 @@ function closeNameBeforeMask(ctx: RedactCtx, rawLinks: RawLinksLookup): void {
           )
         )
           return m;
+        // „3 Maja K. [..]”: data albo nazwa ulicy, więc po wchłonięciu inicjału imię nie dochodzi do
+        // maski. Bez `only` tylko w ponownym przebiegu na wyniku (ten sam zapis stał już w wejściu):
+        // „3 Maja [..]” zostaje jak w pierwszym przebiegu, a poza tym domknięcie bez inicjału
+        // rozstrzyga jak przed zmianą („Pokój 3 Maja [..]” z maską całego „K. Wilk”).
+        if (dayBeforeMaja(wl, pre) && (only || ctx.raw.includes(m))) return m;
+        // Patron ulicy, placu albo obiektu z inicjałem drugiego imienia („Plac Jana K. [..]”): bez
+        // inicjału taka para zostaje jawna, więc maska samego nazwiska nie rozszerza się na imię.
+        if (only && precededByEponym(t, offset)) return m;
         // imię w sąsiedniej komórce TSV: własna maska, kolumna zostaje (patrz maskCells)
         return sep === '\t' ? `${mask}\t${mask}` : mask;
       },
@@ -614,8 +639,25 @@ function closeOcrNamesAroundMask(ctx: RedactCtx, rawLinks: RawLinksLookup): void
     },
   );
 }
-/** Inicjały i cząstki obcych nazwisk przy masce; znacznik „z d." wraca między inicjałem a łańcuchem inicjałów. */
-function absorbInitialsAndParticles(ctx: RedactCtx): void {
+/**
+ * Inicjały i cząstki obcych nazwisk przy masce; znacznik „z d." wraca między inicjałem a łańcuchem inicjałów.
+ * Zwraca wyrazy (z odstępem za nimi), które stały tuż przed inicjałem wchłoniętym do maski: po „Jan K.
+ * [..]” zostaje „Jan [..]” i tylko te wyrazy sprawdza ponowione domknięcie imienia w finalizePersons.
+ */
+function absorbInitialsAndParticles(ctx: RedactCtx): Set<string> {
+  const exposed = new Set<string>();
+  // do WORDS_BEFORE_INITIAL wyrazów („Jan Kazimierz K. [..]”), tyle ile obiegów ponowionego domknięcia
+  const noteWordsBefore = (t: string, at: number): void => {
+    let end = at;
+    for (let k = 0; k < WORDS_BEFORE_INITIAL; k++) {
+      const from = Math.max(0, end - 40);
+      const w = RE_WORD_BEFORE_INITIAL.exec(t.slice(from, end));
+      // wyraz ucięty brzegiem okna nie ma sprawdzonej lewej granicy
+      if (!w || (w.index === 0 && from > 0)) return;
+      exposed.add(w[0]);
+      end -= w[0].length;
+    }
+  };
   // Inicjał imienia przed maską („mec. J. [OSOBA-B]").
   ctx.text = ctx.text.replace(
     RE_INITIAL_BEFORE_MASK,
@@ -633,6 +675,7 @@ function absorbInitialsAndParticles(ctx: RedactCtx): void {
       // NAZWISKO]”, gdzie pierwszy przebieg zakrył tylko „P. Rogala”): rozstrzygnięcie pierwszego
       // przebiegu zostaje, inaczej wynik nie byłby idempotentny.
       if (ctx.raw.includes(m)) return m;
+      noteWordsBefore(t, offset);
       return mask;
     },
   );
@@ -641,9 +684,12 @@ function absorbInitialsAndParticles(ctx: RedactCtx): void {
   // Łańcuch inicjałów przed maską („J.K. [OSOBA-A]"); skróty (P.S., S.A.) rozstrzyga dotChainKind.
   ctx.text = ctx.text.replace(
     RE_DOT_CHAIN_BEFORE_MASK,
-    (m, head: string, ini: string, mask: string) => {
+    (m, head: string, ini: string, mask: string, offset: number, t: string) => {
       const kind = dotChainKind(head, ini);
-      if (kind === 'absorb') return mask;
+      if (kind === 'absorb') {
+        noteWordsBefore(t, offset);
+        return mask;
+      }
       if (kind === 'keepTitle') return `${head}${mask}`;
       return m;
     },
@@ -682,6 +728,7 @@ function absorbInitialsAndParticles(ctx: RedactCtx): void {
   );
   // Cząstka obcego nazwiska wieloczłonowego („[OSOBA-F] Van Anh").
   ctx.text = ctx.text.replace(RE_MASK_FOREIGN_PARTICLE, '$1');
+  return exposed;
 }
 /** Etykiety osób według kolejności pierwszego wystąpienia, dopiero gdy żadna maska już nie powstanie. */
 function relabelPersons(ctx: RedactCtx): void {
@@ -950,7 +997,12 @@ export function finalizePersons(ctx: RedactCtx): void {
   joinHyphenatedTailAfterMask(ctx);
   closeOcrNamesAroundMask(ctx, rawLinks);
   closeListEntries(ctx);
-  absorbInitialsAndParticles(ctx);
+  // „Jan K. Nowak”: nazwisko zakrył przebieg samodzielnego nazwiska, inicjał drugiego imienia idzie do
+  // maski dopiero tutaj i odsłania imię przed nią. Ponawiane jest tylko domknięcie imienia: drugi obieg
+  // wchłaniania inicjałów zabrałby literę kończącą poprzednie zdanie („na klatce B. P. Rogala”
+  // → „klatce B. [..]”) i wynik przestałby być idempotentny.
+  const exposed = absorbInitialsAndParticles(ctx);
+  if (exposed.size) closeNameBeforeMask(ctx, rawLinks, exposed);
   absorbOwnerFirmName(ctx);
   absorbAnchoredFirmName(ctx);
   relabelPersons(ctx);
