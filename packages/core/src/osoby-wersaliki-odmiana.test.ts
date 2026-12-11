@@ -346,6 +346,50 @@ describe('B: imię-wyraz pospolity w wyliczeniu osób (sąsiad w wyliczeniu to o
       ['Róży WIATRÓW\nAnnie KOWALSKIEJ', `Róży WIATRÓW\n${N}`],
     ]);
   });
+  test('pułapki: wyraz pospolity na końcu nazwy organizacji przed wyliczeniem osób', () => {
+    masked([
+      [
+        'Darowizny przekazano Stowarzyszeniu Promyk Nadziei, Annie KOWALSKIEJ oraz Janowi NOWAKOWI.',
+        `Darowizny przekazano Stowarzyszeniu Promyk Nadziei, ${N} oraz ${N}.`,
+      ],
+      [
+        'Dary przekazano Parafii Matki Bożej Nadziei, Annie KOWALSKIEJ i Janowi NOWAKOWI.',
+        `Dary przekazano Parafii Matki Bożej Nadziei, ${N} i ${N}.`,
+      ],
+      [
+        'Pomoc dla Parafii Matki Bożej Nadziei, Anny i Jana NOWAKÓW.',
+        `Pomoc dla Parafii Matki Bożej Nadziei, ${N} i ${N}.`,
+      ],
+      [
+        'Podziękowania skierowano do Fundacji Iskierka Nadziei, Anny KOWALSKIEJ i Jana NOWAKA.',
+        `Podziękowania skierowano do Fundacji Iskierka Nadziei, ${N} i ${N}.`,
+      ],
+      [
+        'Pomoc otrzymali: Klub Seniora Złotej Róży, Annie KOWALSKIEJ przyznano bon.',
+        `Pomoc otrzymali: Klub Seniora Złotej Róży, ${N} przyznano bon.`,
+      ],
+      [
+        'Wsparcia udzielono Wspólnocie Wiary i Nadziei, Annie KOWALSKIEJ oraz Janowi WÓJCIKOWI.',
+        `Wsparcia udzielono Wspólnocie Wiary i Nadziei, ${N} oraz ${N}.`,
+      ],
+      [
+        'Nagrody przekazano Kołu Gospodyń Wiejskich Kalinie, Annie KOWALSKIEJ i Janowi NOWAKOWI.',
+        `Nagrody przekazano Kołu Gospodyń Wiejskich Kalinie, ${N} i ${N}.`,
+      ],
+      [
+        'Fundacji Promyk Nadziei i Annie KOWALSKIEJ przekazano dary.',
+        `Fundacji Promyk Nadziei i ${N} przekazano dary.`,
+      ],
+    ]);
+    // pierwszy wyraz zdania i imię w tym samym przypadku przed „i" nazwy nie tworzą
+    masked([
+      ['Przyznano Róży, Annie i Janowi NOWAKOM zasiłek.', `Przyznano ${N}, ${N} i ${N} zasiłek.`],
+      [
+        'Wypłacono Kalinie, Annie KOWALSKIEJ i Janowi NOWAKOWI zasiłki.',
+        `Wypłacono ${N}, ${N} i ${N} zasiłki.`,
+      ],
+    ]);
+  });
 });
 
 describe('C: forma żony na „-owa” w mianowniku i przy „Pani”', () => {
@@ -463,6 +507,48 @@ describe('D: druga wzmianka osoby z pary w przypadku zależnym (klucz z formy ba
         `Przyznano ${N} zasiłek. Pan DUDA SA złożył ofertę.`,
       ],
     ]);
+  });
+  test('pułapki: liczba mnoga i przypadek zależny znanego nazwiska to nazwa grupy przed inną osobą', () => {
+    masked([
+      [
+        'Przyznano Janowi MAZUROWI dofinansowanie kolonii dla syna. Kierownik turnusu MAZURY Anna Kowalska potwierdziła zapisy.',
+        `Przyznano ${N} dofinansowanie kolonii dla syna. Kierownik turnusu MAZURY ${N} potwierdziła zapisy.`,
+      ],
+      [
+        'Przyznano Janowi DROZDOWI zasiłek. Wychowawczyni grupy DROZDY Maria Nowak potwierdziła obecność dziecka.',
+        `Przyznano ${N} zasiłek. Wychowawczyni grupy DROZDY ${N} potwierdziła obecność dziecka.`,
+      ],
+      [
+        'Przyznano Janowi KACZOROWI zasiłek. Zespół KACZORY Anna prowadzi w świetlicy.',
+        `Przyznano ${N} zasiłek. Zespół KACZORY Anna prowadzi w świetlicy.`,
+      ],
+      [
+        'Przyznano Janowi KRÓLOWI zasiłek. KRÓLA Anna poznała w szkole.',
+        `Przyznano ${N} zasiłek. KRÓLA Anna poznała w szkole.`,
+      ],
+      [
+        'Przyznano Janowi BARANOWI zasiłek.\nZespoły na festynie:\nBARANY\tAnna Kowalska\nGÓRALE\tJan Nowak',
+        `Przyznano ${N} zasiłek.\nZespoły na festynie:\nBARANY\t${N}\nGÓRALE\t${N}`,
+      ],
+    ]);
+    masked(
+      [
+        [
+          'Przyznano Janowi WILKOWI zasiłek. Drużynowa zastępu WILKÓW Anna Kowalska potwierdziła udział.',
+          `Przyznano ${A} zasiłek. Drużynowa zastępu WILKÓW [OSOBA-B] potwierdziła udział.`,
+        ],
+        [
+          'Przyznano Janowi WILKOWI zasiłek. Zastęp WILK Anna Kowalska prowadzi od września.',
+          `Przyznano ${A} zasiłek. Zastęp WILK [OSOBA-B] prowadzi od września.`,
+        ],
+        // dalsze imię to drugie imię tej samej osoby
+        [
+          'Przyznano Janowi DUDZIE zasiłek. DUDA Jan Paweł podziękował.',
+          `Przyznano ${A} zasiłek. ${A} podziękował.`,
+        ],
+      ],
+      { pseudonyms: true },
+    );
   });
 });
 

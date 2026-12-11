@@ -673,6 +673,23 @@ function enumGivenCases(l: string, commonOk: boolean): Set<string> {
   if (!g || (g.common && (!commonOk || l === 'ani'))) return new Set();
   return g.cases;
 }
+// Wyraz wielką literą tuż przed członem wyliczenia, sam albo z „i/oraz" między nimi.
+const RE_CAP_WORD_BEFORE_MEMBER = /(?<![\p{L}\p{N}-])(\p{Lu}\p{L}*)([ \t]+(?:i|oraz))?[ \t]+$/u;
+/**
+ * Czy człon wyliczenia od `at` kończy wielowyrazową nazwę własną: tuż przed nim (sam odstęp albo
+ * „i/oraz") stoi wyraz wielką literą w środku zdania („Stowarzyszeniu Promyk Nadziei, …", „Parafii
+ * Matki Bożej Nadziei, …", „Wspólnocie Wiary i Nadziei, …", „Kołu Gospodyń Wiejskich Kalinie, …").
+ * Pierwszy wyraz zdania („Przyznano Róży, …") i imię w tym samym przypadku przed „i" („Janowi i Róży,
+ * …") nazwy nie tworzą. Dwukropek nie zaczyna zdania („Pomoc otrzymali: Klub Seniora Złotej Róży").
+ */
+function endsProperName(t: string, at: number, cases: Set<string>): boolean {
+  const before = t.slice(Math.max(0, at - 80, t.lastIndexOf('\n', at - 1) + 1), at);
+  const m = RE_CAP_WORD_BEFORE_MEMBER.exec(before);
+  if (!m) return false;
+  if (m[2] && [...obliqueGivenCases(m[1].toLowerCase())].some((c) => cases.has(c))) return false;
+  const pre = before.slice(0, m.index).trimEnd();
+  return pre !== '' && !/[.!?]$/.test(pre);
+}
 /**
  * Wcześniejsze osoby wyliczenia przed parą „imię + NAZWISKO" w przypadku zależnym: imiona w tym samym
  * przypadku co imię pary. Zwraca odcinki do zakrycia od końca (start, koniec, pierwszy wyraz członu).
@@ -703,6 +720,12 @@ function givenEnumBefore(
     }
     if (
       !words.every((w) => [...enumGivenCases(w.toLowerCase(), commonOk)].some((c) => cases.has(c)))
+    )
+      break;
+    // forma spoza obliqueGivenCases (wyraz pospolity, „Wiesławy") na końcu nazwy własnej
+    if (
+      words.some((w) => obliqueGivenCases(w.toLowerCase()).size === 0) &&
+      endsProperName(t, at, cases)
     )
       break;
     if (precededByEponym(t, at)) break;
@@ -968,6 +991,34 @@ function knownPersonKey(ctx: RedactCtx, l: string): string | null {
   return null;
 }
 /**
+ * Czy wyraz (małymi literami, każdy człon łącznika) to mianownik liczby pojedynczej nazwiska: forma
+ * bazowa ze słownika nazwisk, homografów, odmiany na „-a" albo formy żony jest nim samym (żeńskie
+ * „-ska/-cka" przy słownikowym „-ski/-cki" też). Wyraz spoza słowników tylko bez końcówki odcinanej
+ * w kluczu (normalizeSurnameKey). Klucz osoby gubi przypadek i liczbę, więc forma mnoga albo zależna
+ * znanego nazwiska („MAZURY", „WILKÓW", „KRÓLE" po „Janowi MAZUROWI") wygląda jak druga wzmianka.
+ */
+function nominativeSurnameForm(l: string): boolean {
+  return l.split('-').every((p) => {
+    const wife = wifeFormNominative(p);
+    if (wife) return wife === p;
+    const base = homographBase(p) ?? surnameBase(p) ?? declinedASurname(p)?.base;
+    if (!base) return normalizeSurnameKey(p) === p;
+    return base === p || (/(?:sk|ck|dzk)a$/.test(p) && base === `${p.slice(0, -1)}i`);
+  });
+}
+/**
+ * Druga wzmianka osoby zakrytej już w piśmie przy imieniu w mianowniku („Jan DUDA", „DUDA Jan"): tylko
+ * mianownik liczby pojedynczej nazwiska. Liczba mnoga i przypadek zależny to tam zwykle nazwa grupy
+ * przed inną osobą („grupy DROZDY Maria Nowak", „BARANY⇥Anna Kowalska").
+ */
+const knownNominativeSurname = (ctx: RedactCtx, l: string): boolean =>
+  knownPersonKey(ctx, l) === l && nominativeSurnameForm(l);
+/** Czy tuż za `end` stoi wyraz Titlecase, który nie jest imieniem („… Anna Kowalska", nie „Jan Paweł"). */
+function capWordAfter(t: string, end: number): boolean {
+  const w = /^[ \t]+(\p{Lu}\p{Ll}+)(?![\p{L}\p{N}])/u.exec(t.slice(end, end + 40))?.[1];
+  return !!w && !isFirstNameLike(w.toLowerCase());
+}
+/**
  * Tytuł grzecznościowy przed nazwiskiem wersalikami („Panu KOWALSKIEMU"). `knownOnly`: drugi przebieg
  * po parach w przypadku zależnym, tylko dla nazwiska osoby zakrytej już w piśmie („Pan DUDA" po
  * „Janowi DUDZIE"), którego pierwszy przebieg nie rozpoznał.
@@ -1033,7 +1084,7 @@ export function passPersonMixedCase(ctx: RedactCtx): void {
       if (
         !capsSurnameConfirmed(w2l) &&
         !(w1l.endsWith('a') && capsWifeKey(w2l) === w2l) &&
-        knownPersonKey(ctx, w2l) !== w2l
+        !knownNominativeSurname(ctx, w2l)
       )
         return m;
       if (precededByEponym(t, offset) || capsStreetBefore(t, offset)) return m;
@@ -1063,8 +1114,11 @@ export function passPersonMixedCase(ctx: RedactCtx): void {
       if (w1l.split('-').some((p) => RE_SURNAME_OBLIQUE.test(p))) return m;
       // forma żony od nazwiska ze słownika i nazwisko osoby zakrytej już w piśmie stoją jak słownik
       const dictLike =
-        (w2l.endsWith('a') && capsWifeKey(w1l) === w1l) || knownPersonKey(ctx, w1l) === w1l;
+        (w2l.endsWith('a') && capsWifeKey(w1l) === w1l) || knownNominativeSurname(ctx, w1l);
       if (!capsSurnameConfirmed(w1l) && !dictLike) return m;
+      // Bez potwierdzenia słownikiem imię z dalszym wyrazem wielką literą spoza imion należy do
+      // następnej osoby, a wersaliki to nazwa grupy („Zastęp WILK Anna Kowalska" po „Janowi WILKOWI").
+      if (!capsSurnameConfirmed(w1l) && capWordAfter(t, offset + m.length)) return m;
       // sama morfologia: tylko na miejscu osoby („Pacjent: KOWALSKA Anna")
       if (
         !dictLike &&
