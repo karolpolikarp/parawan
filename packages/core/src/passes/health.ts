@@ -1432,11 +1432,6 @@ const selfFrame = (whole: string, offset: number): boolean =>
  * Osoba wskazana słabiej: rola, krewny. Wystarcza tylko w zdaniu, które nie jest normatywne.
  * „Strona” to też strona internetowa i strona dokumentu („na stronie internetowej”, „na stronie 4”,
  * „Strona internetowa szpitala”), a „z drugiej strony” to zwrot, więc te układy osobą nie są.
- * „Świadczeniobiorca” tylko w formach jednoznacznie pojedynczych („-ca”, „-cę”, „-cą”, „-co” i żeńskie
- * „świadczeniobiorczyni”, „-czynię”, „-czynią”). Formy jednoznacznie mnogie („Większość
- * świadczeniobiorców z…”, „Świadczeniobiorcom z cukrzycą wydano…”, „świadczeniobiorcami”,
- * „świadczeniobiorczynie”) to grupa, a nie konkretna osoba. „Świadczeniobiorcy”, wspólne dla liczby
- * pojedynczej i mnogiej, rozstrzyga benefGroupAt według miejsca w tekście (evPersonIn sprawdza oba).
  */
 const RE_EV_PERSON = nb(
   `(?:${[
@@ -1447,7 +1442,7 @@ const RE_EV_PERSON = nb(
     'nauczyciel(?:ka|ki|ce|kę|ką)?',
     'klient(?:ka|ki|ce|kę|ką)?',
     'podopieczn(?:y|a|ego|ej|emu|ą)',
-    'świadczeniobiorc(?:a|ę|ą|o|zyni|zynię|zynią)',
+    'świadczeniobiorc[a-ząćęłńóśźż]*',
     'uczestni(?:k|ka|kowi|czka|czki|czce)',
     'chłop(?:iec|ca|cu)',
     'dziewczyn(?:ka|ki|ce|kę|ką)',
@@ -1456,206 +1451,6 @@ const RE_EV_PERSON = nb(
   ].join('|')})${NOT_LETTER_AFTER}`,
   'i',
 );
-/**
- * „Świadczeniobiorcy” to dopełniacz, celownik i miejscownik liczby pojedynczej („stan zdrowia
- * świadczeniobiorcy”, „Świadczeniobiorcy przyznano zasiłek”, „wystawił świadczeniobiorcy zwolnienie”),
- * czyli jedna osoba, a tak samo brzmi mianownik liczby mnogiej, czyli grupa. Grupą jest tylko jako
- * podmiot na początku zdania albo wiersza (także po wypunktowaniu, numerze punktu i nagłówku „Tabela 2.”,
- * „Rozdział 3.”): gdy najbliższe orzeczenie w zdaniu jest w liczbie mnogiej („stanowili”, „otrzymali”,
- * „stanowią”, „są”, „korzystają”) i nie ma przy nim innego podmiotu, albo gdy zdanie nie ma orzeczenia
- * (podpis tabeli „Tabela 2. Świadczeniobiorcy z powodu depresji według wieku.”). Forma bezosobowa
- * („przyznano”, „wypłacono”) i orzeczenie w liczbie pojedynczej („przysługuje”, „został”) oznaczają
- * celownik albo dopełniacz jednej osoby. W każdym innym miejscu (środek zdania, po rzeczowniku, po
- * przyimku: „próbą samobójczą świadczeniobiorcy”, „pełnomocnik świadczeniobiorcy”) to jedna osoba.
- */
-const RE_BENEF_ANY = /świadczeniobiorcy/i;
-const RE_BENEF_CY = nb(`świadczeniobiorcy${NLA}`, 'gi');
-/** „Świadczeniobiorcy” za czasownikiem (luka usługodawcy w providerRel) nie stoi na początku zdania. */
-const RE_BENEF_CY_ONE = nb(`świadczeniobiorcy${NLA}`, 'i');
-const BENEF_LEN = 'świadczeniobiorcy'.length;
-/**
- * Początek wiersza przed wyrazem: odstępy, a w grupie 1 wypunktowanie, numer punktu, paragraf albo
- * nagłówek z numerem („– ”, „3. ”, „b) ”, „§ 4. ”, „Tabela 2. ”, „Rozdział 3. ”).
- */
-const RE_BENEF_LINE_HEAD = new RegExp(
-  `^[ \\t]*((?:[-–•*][ \\t]*|\\(?(?:\\d{1,3}(?:\\.\\d{1,3})*|[a-z])[.)][ \\t]*|§[ \\t]*\\d{1,3}[a-z]?\\.?[ \\t]*)?(?:(?:Tabela|Tab\\.|Wykres|Rysunek|Rys\\.|Rozdział|Zestawienie|Diagram|Załącznik)[ \\t]*(?:nr[ \\t]*)?(?:\\d{1,3}(?:\\.\\d{1,3})*|[IVX]{1,5})[ \\t]*[.:–-]?[ \\t]*)?)[„"(]?$`,
-);
-/** Koniec poprzedniego zdania w tym samym wierszu („…przedstawia Tabela 1. Świadczeniobiorcy…”). */
-const RE_BENEF_SENT_HEAD = /[.!?…:;][”"»)]?[ \t]+[„"(]?$/;
-/**
- * Koniec zdania za wyrazem: znak końca zdania przed wielką literą albo końcem wiersza i koniec wiersza,
- * po którym nie stoi mała litera. Zdanie złamane końcem wiersza („z astmą⏎stanowili”) ciągnie się dalej,
- * a „r.” przed liczbą („w 2025 r. 14%”) nie kończy zdania.
- */
-const RE_BENEF_SENT_END = new RegExp(
-  `[.!?;](?=[ \\t]*(?:\\r?\\n|$)|[ \\t]+[${UP}„"(])|\\r?\\n(?=[ \\t]*(?:\\r?\\n|$|[^${LO} \\t]))`,
-);
-const RE_BENEF_TOKEN = new RegExp(
-  `[${LETTER}]+(?:-[${LETTER}]+)*|\\d+(?:[.,]\\d+)*%?|[^\\s${LETTER}\\d]`,
-  'g',
-);
-const RE_BENEF_WORD = new RegExp(`^[${LO}]`);
-/** Przyimek: wyraz za nim jest przez niego rządzony („z cukrzycą”, „z powodu depresji”), nie jest orzeczeniem. */
-const RE_BENEF_PREP =
-  /^(?:w|we|z|ze|na|do|od|ode|po|przy|o|u|za|przed|nad|pod|między|przez|dla|bez|według|wg|wobec|wśród|spośród|ponad|poza|oprócz|około|ok|podczas|dzięki|mimo|pomimo|obok|wokół|zamiast|spoza|sprzed|spod|ku|jako)$/;
-/**
- * Rzeczownik przyimka złożonego („z powodu”, „ze względu na”, „w związku z”, „w wyniku”, „w ramach”):
- * wyraz za nim też jest rządzony („z powodu cukrzycy”), nie jest orzeczeniem ani podmiotem.
- */
-const RE_BENEF_PREP_NOUN =
-  /^(?:powodu|względu|uwagi|związku|wyniku|skutek|skutku|trakcie|ramach|celu|zakresie|przypadku|czasie|okresie|podstawie|ciągu|toku|następstwie|efekcie|sprawie|odniesieniu|stosunku|imieniu|zależności)$/;
-const benefGoverns = (w: string): boolean => RE_BENEF_PREP.test(w) || RE_BENEF_PREP_NOUN.test(w);
-/** Partykuła, spójnik szeregu i zaimek zwrotny: ani orzeczenie, ani podmiot. */
-const RE_BENEF_SKIP =
-  /^(?:nie|się|już|też|także|również|jeszcze|tylko|nawet|wciąż|nadal|często|zwykle|zazwyczaj|łącznie|razem|ponadto|natomiast|zaś|jednak|więc|zatem|i|oraz|lub|albo|czy|ani)$/;
-/** Spójnik zdania podrzędnego albo drugiego członu: koniec członu z orzeczeniem. */
-const RE_BENEF_CLAUSE_END =
-  /^(?:a|ale|lecz|i|oraz|że|iż|bo|gdyż|ponieważ|gdy|kiedy|jeśli|jeżeli|aby|żeby|choć|chociaż|który|która|które|którzy|którego|której|którym|którą|których|któremu)$/;
-/**
- * Orzeczenie w liczbie mnogiej: czas przeszły męskoosobowy („stanowili”, „byli”), czas teraźniejszy
- * („stanowią”, „korzystają”, „są”) i łącznik „to”. Rzeczownik na „-li” („w chwili”, „w skali”) nim nie jest.
- */
-const RE_BENEF_PRED_PL = new RegExp(
-  `^(?:są|będą|zostaną|mają|mogą|muszą|chcą|stanowią|należą|leżą|chodzą|mówią|robią|idą|jadą|biorą|żyją|piją|uczą|leczą|cierpią|płacą|to|[${LO}]{2,}(?:ują|ają|eją|iją|yją|oją)|(?!(?:chwili|skali|fali|sali|roli|soli|woli|kąpieli|niedzieli|pościeli|topieli|kapeli|musli|kuli|puli|doli|hali|gali)$)[${LO}]+li(?:by|śmy)?)$`,
-);
-/**
- * Orzeczenie w liczbie pojedynczej, w liczbie mnogiej niemęskoosobowej („zostały”) i bezosobowe
- * („przyznano”, „objęto”, „należy”, „można”): podmiotem nie są świadczeniobiorcy.
- */
-const RE_BENEF_PRED_OTHER = new RegExp(
-  `^(?:jest|był|była|było|będzie|zostanie|ma|może|musi|można|należy|trzeba|wolno|warto|brak|brakuje|[${LO}]{2,}uje|[${LO}]+(?:ł|ła|ło|ły)(?:by)?|(?!święto$)[${LO}]{3,}(?:ano|ono|ęto|yto|ito|uto))$`,
-);
-/**
- * Imiesłów albo przymiotnik męskoosobowy w liczbie mnogiej zaraz za wyrazem („leczeni”, „objęci”,
- * „oczekujący”, „niepełnosprawni”, „pełnoletni”): wyraz jest mianownikiem liczby mnogiej.
- */
-const RE_BENEF_MP_ATTR = new RegExp(`^[${LO}]{2,}(?:ący|eni|ani|ęci|oni|wni|tni)$`);
-/**
- * Rzeczownik męskoosobowy w mianowniku liczby mnogiej („lekarze”, „sąsiedzi”, „członkowie”,
- * „pracownicy”, „funkcjonariusze”): inny podmiot. Imiesłów na „-ący” i dopełniacz „pomocy”, „pracy” nim
- * nie są.
- */
-const RE_BENEF_OTHER_SUBJ = new RegExp(
-  `^(?!przy$)(?:[${LO}]{2,}(?:owie|rze|rzy|edzi|uci|iści|yści|usze|nci)|[${LO}]{2,}(?<![ąoa])cy|ludzie|rodzice)$`,
-);
-/**
- * Rzeczownik albo przymiotnik, który może być mianownikiem liczby mnogiej rodzaju niemęskoosobowego
- * („usługi”, „silne bóle”, „stany lękowe”, „dodatkowe wizyty”, „świadczenia”): przy orzeczeniu w czasie
- * teraźniejszym bywa podmiotem („Świadczeniobiorcy przysługują usługi”), a wtedy wyraz jest celownikiem.
- * Przysłówek na „-nie”, „-cie” („bezpłatnie”, „regularnie”) nim nie jest.
- */
-const RE_BENEF_NONMP_NP = new RegExp(
-  `^(?:[${LO}]{2,}(?:ne|we|że|cze|kie|gie|łe|te|re|le)|[${LO}]{2,}(?:ki|gi|ny|ty|wy|ry|dy|by|py|my|sy|zy)|[${LO}]{2,}(?:nia|cia))$`,
-);
-/** Inny podmiot za orzeczeniem w liczbie mnogiej, w tym samym członie („Świadczeniobiorcy pomagają sąsiedzi”). */
-function benefInverted(lc: string[], from: number, past: boolean): boolean {
-  let gov = false;
-  let first = true;
-  for (let k = from; k < lc.length; k++) {
-    const w = lc[k];
-    if (/^[,;:()–-]$/.test(w) || RE_BENEF_CLAUSE_END.test(w)) return false;
-    if (!RE_BENEF_WORD.test(w)) {
-      gov = false;
-      first = false;
-      continue;
-    }
-    if (gov) {
-      gov = benefGoverns(w);
-      continue;
-    }
-    if (RE_BENEF_PREP.test(w)) {
-      gov = true;
-      first = false;
-      continue;
-    }
-    if (RE_BENEF_SKIP.test(w)) continue;
-    if (RE_BENEF_OTHER_SUBJ.test(w)) return true;
-    // czas przeszły męskoosobowy („-li”) zgadza się tylko z podmiotem męskoosobowym, więc rzeczownik
-    // niemęskoosobowy za nim jest dopełnieniem („otrzymali nowe terminy”)
-    if (first && !past && RE_BENEF_NONMP_NP.test(w)) return true;
-    first = false;
-  }
-  return false;
-}
-/**
- * Zaimek albo imiesłów określający w mianowniku liczby mnogiej męskoosobowej („Wszyscy
- * świadczeniobiorcy”, „Niektórzy świadczeniobiorcy”, „Niepełnosprawni świadczeniobiorcy”) albo maska
- * z poprzedniego przebiegu („[IMIĘ I NAZWISKO] świadczeniobiorcy”, idempotencja) na początku zdania:
- * podmiot zaczyna się od niego.
- */
-const RE_BENEF_DET = new RegExp(
-  `(?<![${LETTER}\\]])((?:wszyscy|niektórzy|ci|tacy|inni|pozostali|tamci|nieliczni|obaj|[${LO}]{2,}(?:ący|eni|ani|ęci|oni|wni|tni))|\\[[${UP}][${UP}\\d -]*\\])[ \\t]+$`,
-  'i',
-);
-/** „Świadczeniobiorcy” w pozycji pos jako grupa: podmiot w liczbie mnogiej na początku zdania albo wiersza. */
-function benefGroupAt(text: string, pos: number): boolean {
-  const ls = text.lastIndexOf('\n', pos - 1) + 1;
-  const near = Math.max(ls, pos - 80);
-  const det = RE_BENEF_DET.exec(text.slice(near, pos));
-  const start = det ? near + det.index : pos;
-  const head = text.slice(Math.max(ls, start - 80), start);
-  const lead = start - ls <= 80 ? RE_BENEF_LINE_HEAD.exec(head) : null;
-  const capital = /^[Ś[A-ZĄĆĘŁŃÓŹŻ]/.test(det ? det[1] : text[pos]);
-  // mała litera na początku wiersza bez wypunktowania to ciąg zdania z wiersza wyżej
-  if (!(lead && (lead[1] || capital)) && !(capital && RE_BENEF_SENT_HEAD.test(head))) return false;
-  const after = text.slice(pos + BENEF_LEN, pos + BENEF_LEN + 300);
-  const cut = RE_BENEF_SENT_END.exec(after);
-  const lc = ((cut ? after.slice(0, cut.index) : after).match(RE_BENEF_TOKEN) ?? []).map((t) =>
-    t.toLowerCase(),
-  );
-  // zaimek względny zaraz za wyrazem rozstrzyga liczbę: „, którzy” grupa, „, który”, „, któremu” osoba
-  if (lc[0] === ',' && lc[1]?.startsWith('któr')) return lc[1] === 'którzy';
-  const strong = lc.length > 0 && RE_BENEF_MP_ATTR.test(lc[0]);
-  let gov = false;
-  let pp = false;
-  let other = false;
-  for (let k = 0; k < lc.length; k++) {
-    const w = lc[k];
-    if (!RE_BENEF_WORD.test(w)) {
-      gov = false;
-      continue;
-    }
-    if (gov) {
-      gov = benefGoverns(w);
-      continue;
-    }
-    if (RE_BENEF_PREP.test(w)) {
-      gov = true;
-      pp = true;
-      continue;
-    }
-    if (RE_BENEF_SKIP.test(w)) continue;
-    let plural: boolean | null = null;
-    if (RE_BENEF_PRED_PL.test(w)) plural = true;
-    else if (RE_BENEF_PRED_OTHER.test(w)) plural = false;
-    // wyraz przed „się” jest czasownikiem („leczą się”, „należy się”, „zapewnia się”)
-    else if (lc[k + 1] === 'się') plural = /(?:ą|li)$/.test(w);
-    if (plural === null) {
-      // za frazą przyimkową wyraz na „-cy” bywa dopełniaczem („z terenu dzielnicy”, „z powodu ciężkiej
-      // cukrzycy”), a nie drugim podmiotem
-      if (RE_BENEF_OTHER_SUBJ.test(w) && !(pp && w.endsWith('cy'))) other = true;
-      continue;
-    }
-    // imiesłów męskoosobowy zaraz za wyrazem przesądza mianownik liczby mnogiej
-    if (!plural || (other && !strong)) return false;
-    return strong || !benefInverted(lc, k + 1, /li(?:by|śmy)?$/.test(w));
-  }
-  // bez orzeczenia: podpis tabeli, nagłówek, wiersz zestawienia („Świadczeniobiorcy z powodu … według wieku”)
-  return strong || lc.length === 0 || !RE_BENEF_WORD.test(lc[0]) || RE_BENEF_PREP.test(lc[0]);
-}
-/** „Świadczeniobiorcy” jako jedna osoba w tekście [a, b) (każde wystąpienie rozstrzyga benefGroupAt). */
-function benefPersonIn(text: string, a: number, b: number): boolean {
-  const s = text.slice(Math.max(0, a), b);
-  if (!RE_BENEF_ANY.test(s)) return false;
-  RE_BENEF_CY.lastIndex = 0;
-  for (let m = RE_BENEF_CY.exec(s); m; m = RE_BENEF_CY.exec(s)) {
-    if (!benefGroupAt(text, Math.max(0, a) + m.index)) return true;
-  }
-  return false;
-}
-/** Osoba wskazana słabiej (RE_EV_PERSON) albo „świadczeniobiorcy” jako jedna osoba w tekście [a, b). */
-const evPersonIn = (text: string, a: number, b: number): boolean =>
-  mtest(RE_EV_PERSON, text.slice(Math.max(0, a), b)) || benefPersonIn(text, a, b);
 /**
  * Zaimek osobowy jako kotwica tylko w tym samym członie zdania co fraza: „On zwrócił uwagę, że
  * psychoterapia dla dzieci jest trudno dostępna” mówi o temacie, a nie o nim. Samo dzierżawcze
@@ -1829,71 +1624,70 @@ function firstPersonIn(sentence: string, a: number, b: number, f: number): boole
  * usługę albo przedmiot pracy, a nie zdarzenie z życia tej osoby. Odbiorca w celowniku między
  * czasownikiem a frazą („wystawił mu zwolnienie”, „przyznał Panu Nowakowi rentę”) zostaje pacjentem.
  *
- * Rdzeń „świadcz” wskazuje usługodawcę jako czasownik i imiesłów („świadczy usługi”, „świadcząca
- * pomoc”, „usługi świadczone”) i w słowie „świadczeniodawca”. Rzeczownik „świadczenie” tylko jako
- * nazwa czynności z dopełnieniem usługi („świadczenie usług opiekuńczych”, „świadczeniem całodobowej
- * opieki”): sam to zasiłek albo renta osoby („przyznano świadczenie z powodu nerwicy”, „korzysta ze
- * świadczeń”, nazwy świadczeń „pomocy społecznej”, „pomocy materialnej”, „opieki zdrowotnej”),
- * a „świadczenie pracy” to praca tej osoby. „Świadczeniobiorca” to odbiorca, nie usługodawca.
- * Zaprzeczony albo przerwany czasownik z dopełnieniem „pracy”, „pracę” w liczbie pojedynczej („nie
- * świadczy pracy z powodu depresji”, „nie może świadczyć pracy”, „przestała świadczyć pracę”) to brak
- * pracy tej osoby, nie usługa. Bez zaprzeczenia („świadczy pracę przy leczeniu uzależnień”) i w liczbie
- * mnogiej („pracownicy nie świadczyli pracy”) zostaje znakiem usługodawcy, jak dotąd.
+ * Rzeczownik „świadczenie” po czasowniku przyznania, odmowy albo pobierania i z przyimkiem przyczyny
+ * przed frazą („Przyznano Annie Kowalskiej świadczenie z powodu nerwicy”, „korzysta ze świadczeń
+ * w związku z depresją”, „otrzymał świadczenie z ZUS z powodu…”) to zasiłek albo renta tej osoby, a nie
+ * usługodawca, tak jak „zasiłek” (RE_BENEFIT_BEFORE). Wtedy rzeczownik wskazuje usługodawcę tylko
+ * z dopełnieniem usługi („przyznano świadczenie usług opiekuńczych z powodu…”, poza nazwami świadczeń
+ * „pomocy społecznej”, „pomocy materialnej”, „opieki zdrowotnej”). W każdym innym układzie i w zdaniu
+ * ze słowem „świadczeniobiorca” albo „świadczeniodawca” (każda forma) każde „świadcz…” wskazuje
+ * usługodawcę jak dotąd.
  */
-const NO_WORK = `(?<![${LETTER}])(?:nie|przesta(?:ł|ła|je)|zaprzesta(?:ł|ła))${SP4}(?:[${LO}]{2,12}(?<!ą|li|ły)${SP4})?świadcz(?:y|ył|yła|yć)${SP4}prac(?:y|ę|ą)`;
-const PROVIDES = `świadcz(?!eni(?:e|a|u|em|om|ami|ach)${NLA}|eń${NLA}|eniobior)${L}${NLA}(?!${SP4}prac(?:y|ę|ą)${NLA}(?<=${NO_WORK}))|świadczeni(?:e|a|u|em)(?=${SP4}(?:[${LO}]{1,20}(?:ych|ich|ej|ego)${SP4})?(?:usług|usługi|pomocy(?!${SP4}(?:społeczn|materialn))|opieki(?!${SP4}zdrowotn)|wsparcia|porad|poradnictwa)${NLA})`;
-/**
- * Umowa usługodawcy z płatnikiem: „umowa na świadczenia (opieki zdrowotnej) w rodzaju …”, „kontrakt
- * na świadczenia”. Znakiem jest umowa z tym dopełnieniem, a nie samo „świadczenia”, które bywa
- * świadczeniem osoby („korzysta ze świadczeń opieki zdrowotnej w rodzaju …”).
- */
-const CONTRACT = `(?:umow|kontrakt)${L}${SP4}na(?=${SP4}świadcze(?:ń|nia)${NLA})`;
-const PROVIDER = `(?:zajmuj${L}|zajmował${L}|zajmie|specjalizuj${L}|specjalizował${L}|specjalist${L}|specjalizacj${L}|ekspert${L}|doświadczeni${L}|praktyk${L}|wydaj(?:e|ę|emy|ą)|wydaw${L}|wydał${L}|wyda|wystawia${L}|wystawił${L}|orzeka${L}|orzekał${L}|ufundow${L}|funduj${L}|sfinansow${L}|sfinansuj${L}|finansuj${L}|finansował${L}|dofinansow${L}|udostępni${L}|refunduj${L}|kontraktuj${L}|zakontraktow${L}|uczy|uczył${L}|wykłada${L}|szkoli${L}|prowadz${L}|prowadził${L}|oferuj${L}|zaoferow${L}|realizuj${L}|zrealizow${L}|organizuj${L}|zorganizow${L}|zapewni${L}|${PROVIDES}|${CONTRACT}|udziela${L}|udzielił${L}|wspiera${L}|wsparł${L}|koordynuj${L}|nadzoruj${L})`;
-/**
- * Dopełnienie „świadczeń”, „świadczenia” zaraz po znaku usługodawcy („udziela świadczeń opieki
- * zdrowotnej w rodzaju …”, „umowa na świadczenia …”) nie liczy się do okna między znakiem a frazą.
- * Osoba między czasownikiem a dopełnieniem („udzielił Pani Annie Kowalskiej świadczeń”) zostaje
- * w odstępie, więc odbiorca w celowniku dalej jest pacjentem.
- */
-const SERVICE_OBJ = `(?:${SP4}świadcze(?:ń|nia|nie)${NLA})?`;
-const RE_PROVIDER_REL = nb(
-  `${PROVIDER}${SERVICE_OBJ}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,4})${SP4}$`,
-  'i',
-);
+const BENEFIT_NOUN = `(?:eni(?:e|a|u|em|om|ami|ach)|eń)${NLA}`;
+const SERVICE = `świadczeni(?:e|a|u|em)(?=${SP4}(?:[${LO}]{1,20}(?:ych|ich|ej|ego)${SP4})?(?:usług|usługi|pomocy(?!${SP4}(?:społeczn|materialn))|opieki(?!${SP4}zdrowotn)|wsparcia|porad|poradnictwa)${NLA})`;
+const providerAlt = (swiadcz: string): string =>
+  `(?:zajmuj${L}|zajmował${L}|zajmie|specjalizuj${L}|specjalizował${L}|specjalist${L}|specjalizacj${L}|ekspert${L}|doświadczeni${L}|praktyk${L}|wydaj(?:e|ę|emy|ą)|wydaw${L}|wydał${L}|wyda|wystawia${L}|wystawił${L}|orzeka${L}|orzekał${L}|ufundow${L}|funduj${L}|sfinansow${L}|sfinansuj${L}|finansuj${L}|finansował${L}|dofinansow${L}|udostępni${L}|refunduj${L}|kontraktuj${L}|zakontraktow${L}|uczy|uczył${L}|wykłada${L}|szkoli${L}|prowadz${L}|prowadził${L}|oferuj${L}|zaoferow${L}|realizuj${L}|zrealizow${L}|organizuj${L}|zorganizow${L}|zapewni${L}|${swiadcz}|udziela${L}|udzielił${L}|wspiera${L}|wsparł${L}|koordynuj${L}|nadzoruj${L})`;
+/** Znak usługodawcy i odstęp do frazy: najwyżej 4 wyrazy, a przed spójnikiem szeregu najwyżej 6. */
+const providerRes = (swiadcz: string): [RegExp, RegExp] => [
+  nb(`${providerAlt(swiadcz)}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,4})${SP4}$`, 'i'),
+  nb(
+    `${providerAlt(swiadcz)}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,6})${SP4}(?:i|oraz|lub|albo)${SP4}$`,
+    'i',
+  ),
+];
+const RE_PROVIDER = providerRes(`świadcz${L}`);
+const RE_PROVIDER_BENEFIT = providerRes(`świadcz(?!${BENEFIT_NOUN})${L}|${SERVICE}`);
 const RE_DATIVE_PERSON = nb(`(?:mu|jej|mi|mnie|im|jemu|niej|niemu)${NLA}`, 'i');
 const RE_TITLED_ANY = new RegExp(`(?:Pan|Pani)${SP}[${UP}]`);
-const RE_PROVIDER_COORD = nb(
-  `${PROVIDER}${SERVICE_OBJ}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,6})${SP4}(?:i|oraz|lub|albo)${SP4}$`,
-  'i',
-);
-/**
- * Odbiorca usługi: rzeczownik „świadczenie usług”, „świadczenia opieki” po czasowniku odbioru
- * („wymaga świadczenia usług opiekuńczych”, „otrzymuje świadczenia opieki”, „korzysta ze świadczenia
- * usług”, „ubiega się o świadczenie usług”), także z odbiorcą w celowniku przed rzeczownikiem
- * („przyznano Panu Janowi Nowakowi świadczenie usług”, „przyznano jej świadczenie usług”). Osoba
- * dostaje usługę, a nie jej udziela. Inny wyraz po czasowniku („otrzymała dotację na świadczenie
- * usług”, „pobiera opłatę za świadczenie usług”) zostawia rzeczownik nazwą pracy usługodawcy.
- */
-const RECEIVE = `przyzna${L}|otrzym${L}|uzysk${L}|wymaga(?:ć|ją|ł${L})?${NLA}|potrzebuj${L}|potrzebował${L}|korzyst${L}|skorzyst${L}|pobier${L}|pobrał${L}|dostaj${L}|dostał${L}|dostanie|odmówi${L}|odmawia${L}|objęt${L}|ubiega${L}${SP4}się|wnios(?:ek|ku|kuje|kował${L}|i|ła|ł|ły|li)${NLA}`;
-const RE_RECEIVER_BEFORE = new RegExp(
-  `${NOT_LETTER_BEFORE}(?:${capAlt(RECEIVE)})(?:${SP4}(?:z|ze|o))?(?:${SP4}(?:Panu|Pani|mu|jej|jemu|im|niemu|niej|[${UP}][${LO}]{1,20}(?:-[${UP}][${LO}]{1,20})?)){0,3}${SP4}$`,
-);
-const RE_SERVICE_NOUN = new RegExp(`^świadczeni(?:e|a|u|em)${NLA}`, 'i');
-const providerRel = memo(function providerRel(before: string): boolean {
+function providerGap(before: string, [rel, coord]: [RegExp, RegExp]): boolean {
   const tail = before.slice(-160);
-  const m = RE_PROVIDER_REL.exec(tail) ?? RE_PROVIDER_COORD.exec(tail);
+  const m = rel.exec(tail) ?? coord.exec(tail);
   if (!m) return false;
-  if (mtest(RE_SERVICE_NOUN, m[0]) && mtest(RE_RECEIVER_BEFORE, tail.slice(0, m.index)))
-    return false;
   const gap = m[1];
   return !(
     mtest(RE_DATIVE_PERSON, gap) ||
     hasPerson(gap) ||
     mtest(RE_EV_PERSON, gap) ||
-    mtest(RE_BENEF_CY_ONE, gap) ||
     mtest(RE_TITLED_ANY, gap)
   );
+}
+const providerRel = memo(function providerRel(before: string): boolean {
+  return providerGap(before, RE_PROVIDER);
 });
+const providerRelBenefit = memo(function providerRelBenefit(before: string): boolean {
+  return providerGap(before, RE_PROVIDER_BENEFIT);
+});
+/**
+ * Świadczenie osoby tuż przed frazą: forma bezosobowa przyznania, odmowy, wypłaty („przyznano”,
+ * „odmówiono”, „wypłacono”, „udzielono”) albo czasownik pobierania z osobą jako podmiotem („pobiera”,
+ * „otrzymał”, „korzysta ze”, „ubiega się o”), między nimi najwyżej trzy wyrazy odbiorcy („Przyznano Pani
+ * Annie Kowalskiej”, „przyznano mu”), potem rzeczownik i przyimek przyczyny przed frazą.
+ */
+const RECEIVE = capAlt(
+  'przyzn[a-ząćęłńóśźż]*no|odmówi[a-ząćęłńóśźż]*no|wypłac[a-ząćęłńóśźż]*no|udziel[a-ząćęłńóśźż]*no|pobiera(?:ł|ła|li|ją)?|pobrał(?:a|y|i)?|pobrali|otrzyma(?:ł|ła|li|ły)?|otrzymuj(?:e|ą)|otrzymywał(?:a)?|korzysta(?:ł|ła|li|ją)?|skorzysta(?:ł|ła|li)?|ubiega(?:ł|ła|ją)?',
+);
+const CAUSE = `(?:z${SP4}powodu|z${SP4}uwagi${SP4}na|ze${SP4}względu${SP4}na|w${SP4}związku${SP4}z|na${SP4}skutek|wskutek)${NLA}`;
+const RE_BENEFIT_BEFORE = new RegExp(
+  `${NOT_LETTER_BEFORE}(?:${RECEIVE})${NLA}(?:${SP4}(?:mu|jej|jemu|im|niemu|niej|się|[${UP}][${LETTER}]{0,20}(?:-[${UP}][${LETTER}]{1,20})?)){0,3}(?:${SP4}(?:z|ze|o))?${SP4}[Śś]wiadcz(?:eni(?:e|a|em|om|ami)|eń)${NLA}(?:${SP4}[^ \\t,.;:!?]{1,30}){0,3}?${SP4}${CAUSE}(?:${SP4}[^ \\t,.;:!?]{1,30}){0,3}${SP4}$`,
+);
+const RE_BENEF_WORD = nb('świadczenio(?:biorc|dawc)', 'i');
+/** Usługodawca przed frazą (before) w zdaniu sentence. */
+const providerIn = (sentence: string, before: string): boolean =>
+  before.includes('wiadcz') &&
+  mtest(RE_BENEFIT_BEFORE, before.slice(-160)) &&
+  !mtest(RE_BENEF_WORD, sentence)
+    ? providerRelBenefit(before)
+    : providerRel(before);
 /**
  * Grupa w liczbie mnogiej tuż po frazie („pobyt w hospicjum dla samotnych mieszkańców”, „leczenie
  * onkologiczne dzieci”, „zasiłku chorobowego dla pracowników tymczasowych”, „u dorosłych”): mowa
@@ -3483,25 +3277,6 @@ const RE_CLAUSE_LEAD_NAME = new RegExp(`^[ \t„"(]*([${UP}][${LO}]{2,})${NLA}`)
 const DIMINUTIVES = new Set(Object.values(FIRST_NAME_DIMINUTIVES).flat());
 const isLeadName = (w: string): boolean =>
   isGivenName(w) || isFirstNameLike(w) || DIMINUTIVES.has(w.toLowerCase());
-/**
- * „Strony” zaraz za frazą w dopełniaczu to strona postępowania, której dotyczy fraza („z uwagi na
- * nerwicę strony”). Podmiot w liczbie mnogiej z orzeczeniem w czasie przeszłym albo przyszłym („w związku
- * z COVID-19 strony zawarły aneks”, „strony nie doszły do porozumienia”, „strony ustalą nowy termin”)
- * to obie strony umowy lub sporu. Czas teraźniejszy („strony postanawiają”) odrzuca wcześniej
- * RE_PLURAL_VERB, a rzeczownik na „-oły” („do szkoły”) nie jest orzeczeniem. Mianownik „strona” zaraz
- * za frazą bywa stroną umowy („w związku z COVID-19 strona zamawiająca przedłużyła termin”).
- * Orzeczenie męskoosobowe na „-li” zgadza się z „strony” tylko przez drugi człon podmiotu po spójniku
- * („strony i ich pełnomocnicy się nie stawili”, „strony oraz świadkowie się nie stawili”); tak samo
- * czas teraźniejszy i przyszły za takim szeregiem („strony i ich pełnomocnicy stawią się”, „są
- * zobowiązani”). Wyraz przed orzeczeniem na „-ą” nie jest przyimkiem („i jej syna z matką” to narzędnik).
- */
-const RE_PARTY_AFTER = new RegExp(`^${SP0}strony${NLA}`, 'i');
-/** Odstęp w podmiocie „strony …”, także złamanie wiersza przed ciągiem zdania („strony⏎zawarły aneks”). */
-const PARTY_SP = '(?:[ \\t]{1,4}|[ \\t]*\\r?\\n[ \\t]*)';
-const RE_PARTIES_SUBJECT = new RegExp(
-  `^${SP0}strony(?:(?:${PARTY_SP}[${LO}]{1,20}){0,3}${PARTY_SP}[${LO}]{1,20}(?<!o)ły(?:by)?|(?:${PARTY_SP}[${LO}]{2,20})?${PARTY_SP}[${LO}]{2,20}ą|${PARTY_SP}(?:i|oraz|lub|albo|ani|a${SP4}także)(?:${PARTY_SP}[${LO}]{1,20}){0,3}${PARTY_SP}(?!(?:z|ze|przed|pod|nad|za|między|wraz)${NLA})[${LO}]{1,20}${PARTY_SP}(?:(?!(?:chwili|skali|fali|sali|roli|soli|woli|niedzieli)${NLA})[${LO}]{1,20}li(?:by)?|[${LO}]{1,20}ą))${NLA}`,
-  'i',
-);
 function eventAnchor(
   text: string,
   starts: number[],
@@ -3534,7 +3309,7 @@ function eventAnchor(
   const owner = named.some(([a]) => a >= t && a <= t + 3);
   const [ca, cb] = boundsAt(sentence, f, t, RE_CLAUSE_BREAK);
   const [sa, sb] = boundsAt(sentence, f, t, RE_SUB_BREAK);
-  if (!mtest(RE_OWNER_AFTER, after.slice(0, 40)) && providerRel(sentence.slice(sa, f)))
+  if (!mtest(RE_OWNER_AFTER, after.slice(0, 40)) && providerIn(sentence, sentence.slice(sa, f)))
     return false;
   const tight = owner || spanIn(named, ca, cb) || mtest(RE_NAMED, sentence.slice(ca, cb));
   if (tight) return true;
@@ -3577,22 +3352,9 @@ function eventAnchor(
   // rodzica” i „…, kontynuacja leczenia psychiatrycznego”): sekcja dotyczy osoby z druku
   if (adviceForPerson(text, from)) return true;
   // Rola, krewny i zaimek w tym samym zdaniu podrzędnym, bez samej frazy („Radna zwróciła uwagę, że…”).
-  // „Strony” zaraz za frazą sprawdzane bez części sprzed niej: po wycięciu frazy przyimek staje przed
-  // „strony” („z uwagi na nerwicę strony”, „w związku z nerwicą strony”) i wygląda jak „ze strony”.
-  const subTail = sentence.slice(t, sb);
-  const subText = `${sentence.slice(sa, f)} ${subTail}`;
+  const subText = `${sentence.slice(sa, f)} ${sentence.slice(t, sb)}`;
   if (
     mtest(RE_EV_PERSON, subText) ||
-    // „świadczeniobiorcy” (grupa albo osoba) rozstrzygany po miejscu w tekście
-    benefPersonIn(text, s0 + sa, s0 + f) ||
-    benefPersonIn(text, s0 + t, s0 + sb) ||
-    (mtest(RE_PARTY_AFTER, subTail) &&
-      mtest(RE_EV_PERSON, subTail) &&
-      // zdanie złamane końcem wiersza ciągnie się w następnym („strony⏎zawarły aneks”)
-      !mtest(
-        RE_PARTIES_SUBJECT,
-        sb < sentence.length ? subTail : text.slice(s0 + t, s0 + t + 160),
-      )) ||
     mtest(RE_PERSON_THIRD, subText) ||
     mtest(RE_EV_PRONOUN, clause)
   )
@@ -3695,11 +3457,8 @@ function continuesPerson(
   // w całym tekście bez końca wiersza przy każdym trafieniu dawało czas kwadratowy.
   const lo = Math.max(0, starts[i] - SPAN);
   const para = lo + text.slice(lo, starts[i]).lastIndexOf('\n', starts[i] - 2 - lo) + 1;
-  const p0 = Math.max(Math.min(para, starts[i - 1]), starts[i] - SPAN);
-  const prev = text.slice(p0, starts[i]);
-  return (
-    patientNamed(prev).length > 0 || mtest(RE_PERSON_THIRD, prev) || evPersonIn(text, p0, starts[i])
-  );
+  const prev = text.slice(Math.max(Math.min(para, starts[i - 1]), starts[i] - SPAN), starts[i]);
+  return patientNamed(prev).length > 0 || mtest(RE_PERSON_THIRD, prev) || mtest(RE_EV_PERSON, prev);
 }
 /** Leczenie przewlekłe z listy fraz: kotwica medyczna jak przy chorobie albo osoba jak przy zdarzeniu. */
 function eventOrMedical(
@@ -6555,7 +6314,7 @@ function medicalPersonContext(text: string, starts: number[], from: number, to: 
   )
     return false;
   if (
-    providerRel(sentenceHead(text, starts, from)) ||
+    providerIn(sentence, sentenceHead(text, starts, from)) ||
     eventSubject(text, starts, from, to) === 'other'
   )
     return false;
@@ -6568,8 +6327,6 @@ function medicalPersonContext(text: string, starts: number[], from: number, to: 
     namedAt(text, from, sentence).length > 0 ||
     mtest(RE_PERSON_THIRD, w) ||
     mtest(RE_EV_PERSON, w) ||
-    benefPersonIn(text, from - SPAN, from) ||
-    benefPersonIn(text, to, to + SPAN) ||
     patient
   );
 }
