@@ -324,6 +324,149 @@ test('wyrównanie: wynik, którego nie da się ułożyć na oryginale, to błąd
   );
 });
 
+/**
+ * Najkrótszy czas wywołania w milisekundach, do trzech prób: kończy przy pierwszej mieszczącej się
+ * w `limit`, więc przebieg zakłócony przez inne procesy nie przesądza o wyniku. Progi w testach
+ * niżej mają zapas kilkudziesięciokrotny wobec pomiaru; przed poprawką te same wejścia trwały
+ * sekundy.
+ */
+const najkrotszyCzas = (f, limit) => {
+  let najkrotszy = Number.POSITIVE_INFINITY;
+  for (let proba = 0; proba < 3 && najkrotszy >= limit; proba++) {
+    const t0 = performance.now();
+    f();
+    najkrotszy = Math.min(najkrotszy, performance.now() - t0);
+  }
+  return najkrotszy;
+};
+
+const LIMIT_MS = 1000;
+const polaWyboru = (ile) => 'Jan Kowalski [X] Anna Nowak [X] '.repeat(ile);
+const maskiPol = (ile) => '[IMIĘ I NAZWISKO] [X] [IMIĘ I NAZWISKO] [X] '.repeat(ile);
+
+test('wydajność: wiele „[X]” z oryginału i tabulator zwinięty w ostatnim polu', () => {
+  // Akapit z 320 polami wyboru; starszy rdzeń zamienił tabulator przed ostatnim „[X]” na spację.
+  // Ułożenie ścisłe znak w znak przeglądało tu kwadratowo wiele stanów (ok. 4 s).
+  const akapit = () =>
+    porownaj(
+      `${polaWyboru(160)}Ola Nowak\t[X]\n`,
+      `${maskiPol(160)}[IMIĘ I NAZWISKO] [X]\n`,
+      `${maskiPol(160)}[IMIĘ I NAZWISKO]\t[X]\n`,
+    );
+  const p = akapit();
+  assert.deepEqual(p.liczby, liczby({ 'bez-zmian': 1 }));
+  assert.equal(p.tylkoOdstepy, true);
+  assert.ok(najkrotszyCzas(akapit, LIMIT_MS) < LIMIT_MS);
+  // To samo jako lista obecności w 600 wierszach, tabulator w ostatnim.
+  const imiona = ['Jan', 'Anna', 'Piotr', 'Maria', 'Tomasz', 'Ewa', 'Krzysztof', 'Zofia'];
+  const nazwiska = ['Kowalski', 'Nowak', 'Wiśniewski', 'Wójcik', 'Kamińska', 'Lewandowska'];
+  let we = '';
+  for (let i = 0; i < 600; i++) we += `${imiona[i % 8]} ${nazwiska[(i * 5) % 6]} [X]\n`;
+  const wiersz = '[IMIĘ I NAZWISKO] [X]\n'.repeat(600);
+  const lista = () =>
+    porownaj(
+      `${we}Ola Nowak\t[X]\n`,
+      `${wiersz}[IMIĘ I NAZWISKO] [X]\n`,
+      `${wiersz}[IMIĘ I NAZWISKO]\t[X]\n`,
+    );
+  const l = lista();
+  assert.deepEqual(l.liczby, liczby({ 'bez-zmian': 601 }));
+  assert.equal(l.tylkoOdstepy, true);
+  assert.ok(najkrotszyCzas(lista, LIMIT_MS) < LIMIT_MS);
+});
+
+test('wydajność: wynik z wieloma „[X]”, którego nie da się ułożyć, to szybki błąd', () => {
+  // Bez sprawdzenia, czy reszta wyniku jeszcze się mieści, cofanie przeglądało wszystkie
+  // kombinacje ułożeń „[X]” (N=120: kilka sekund, N=300: ponad dwie minuty).
+  const naKoncu = () => porownaj(polaWyboru(120), `${maskiPol(120)}Z`, polaWyboru(120));
+  assert.throws(naKoncu, BladDopasowania);
+  assert.ok(najkrotszyCzas(() => assert.throws(naKoncu, BladDopasowania), LIMIT_MS) < LIMIT_MS);
+  const wSrodku = () =>
+    porownaj(
+      `${polaWyboru(120)}koniec\n`,
+      `${maskiPol(60)}Z${maskiPol(60)}koniec\n`,
+      `${polaWyboru(120)}koniec\n`,
+    );
+  assert.throws(wSrodku, /odcinek \d+ z \d+/);
+  assert.ok(najkrotszyCzas(() => assert.throws(wSrodku, BladDopasowania), LIMIT_MS) < LIMIT_MS);
+});
+
+test('wyrównanie: dwuznaczną granicę maski w tabeli rozstrzygają znaki, nie długość odstępów', () => {
+  // Kolumny tabeli wyrównane spacjami. Nowy wynik ma tylko „  ” między maskami, a ten ciąg stoi
+  // w oryginale dwa razy. Ułożenie, w którym [ADRES] połyka komórkę „O,96”, zostawiało jawne pięć
+  // spacji zgodnych ze starym wynikiem, ale przesuwało dane z jednej maski do drugiej.
+  const sprawdz = (we, stary, nowy, oczekiwane, wydrukNowego) => {
+    assert.deepEqual(
+      wyrownaj(we, nowy, wyrownaj(we, stary)).map((z) => [z.znacznik, we.slice(z.od, z.do)]),
+      oczekiwane,
+    );
+    const p = porownaj(we, stary, nowy);
+    assert.deepEqual(
+      p.zmiany.map((z) => [z.kategoria, z.stary, z.nowy]),
+      [['wiecej', stary.trimEnd(), wydrukNowego]],
+    );
+    const odwrotnie = porownaj(we, nowy, stary);
+    assert.deepEqual(
+      odwrotnie.zmiany.map((z) => [z.kategoria, z.stary]),
+      [['mniej', wydrukNowego]],
+    );
+  };
+  const wiersz = 'ul. Okulickiego 12/40  O,96     cukrzyca insulinozależna,\n';
+  const naAdres = [
+    ['[ADRES]', 'ul. Okulickiego 12/40'],
+    ['[DANE O ZDROWIU]', 'O,96     cukrzyca insulinozależna'],
+  ];
+  sprawdz(
+    wiersz,
+    '[ADRES]  O,96     cukrzyca insulinozależna,\n',
+    '[ADRES]  [DANE O ZDROWIU],\n',
+    naAdres,
+    '[ADRES]  [DANE O ZDROWIU],',
+  );
+  // Inny znacznik w starym wyniku: granice nic nie dają, decydują same znaki.
+  sprawdz(
+    wiersz,
+    '[ULICA]  O,96     cukrzyca insulinozależna,\n',
+    '[ADRES]  [DANE O ZDROWIU],\n',
+    naAdres,
+    '[ADRES]  [DANE O ZDROWIU],',
+  );
+  // Stary wynik zakrywa diagnozę: oba ułożenia różnią się od niego na tylu samych znakach,
+  // wygrywa to, w którym maski nie kończą się w połowie ciągu odstępów.
+  sprawdz(
+    'ul. Polna 1  0,96     cukrzyca\n',
+    '[ADRES]  0,96     [DANE O ZDROWIU]\n',
+    '[ADRES]  [DANE O ZDROWIU]\n',
+    [
+      ['[ADRES]', 'ul. Polna 1'],
+      ['[DANE O ZDROWIU]', '0,96     cukrzyca'],
+    ],
+    '[ADRES]  [DANE O ZDROWIU]',
+  );
+  // Stary wynik zakrywa samo imię.
+  sprawdz(
+    'KOWALSKI Jan  1,38     leżał na przystanku\n',
+    'KOWALSKI [IMIĘ I NAZWISKO]  1,38     leżał na przystanku\n',
+    '[IMIĘ I NAZWISKO]  [DANE O ZDROWIU]\n',
+    [
+      ['[IMIĘ I NAZWISKO]', 'KOWALSKI Jan'],
+      ['[DANE O ZDROWIU]', '1,38     leżał na przystanku'],
+    ],
+    '[IMIĘ I NAZWISKO]  [DANE O ZDROWIU]',
+  );
+  // Kolumny rozdzielone tabulatorami: tak samo.
+  sprawdz(
+    'Jan Kowalski\t\t0,96\t\tcukrzyca\n',
+    '[IMIĘ I NAZWISKO]\t\t0,96\t\tcukrzyca\n',
+    '[IMIĘ I NAZWISKO]\t\t[DANE O ZDROWIU]\n',
+    [
+      ['[IMIĘ I NAZWISKO]', 'Jan Kowalski'],
+      ['[DANE O ZDROWIU]', '0,96\t\tcukrzyca'],
+    ],
+    '[IMIĘ I NAZWISKO]\t\t[DANE O ZDROWIU]',
+  );
+});
+
 test('wiersze: koniec tekstu po „\\n” nie daje pustego wiersza', () => {
   assert.deepEqual(wiersze('a\nbc\n'), [
     { od: 0, tekst: 'a' },

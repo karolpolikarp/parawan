@@ -113,24 +113,82 @@ export function podzielWynik(wynik) {
   return { odcinki, znaczniki };
 }
 
+/** Wersje odcinka `i` z `n + 1` po ucięciu znaków dopisanych: `[{ a, b, t }]` w kolejności `uciecia`. */
+function wersjeOdcinka(calosc, i, n, uciecia) {
+  const wynik = [];
+  for (const [a, b] of uciecia) {
+    if ((a > 0 && i === 0) || (b > 0 && i === n) || a + b > calosc.length) continue;
+    const t = calosc.slice(a, calosc.length - b);
+    if (RE_DOPISANE.test(calosc.slice(0, a)) && RE_DOPISANE.test(calosc.slice(a + t.length))) {
+      wynik.push({ a, b, t });
+    }
+  }
+  return wynik;
+}
+
+/**
+ * Najpóźniejsze końce w ułożeniu luźnym (maska zakrywa choć jeden znak, bez warunków ułożenia
+ * ścisłego): `koniec[i]` to największy koniec odcinka `i - 1`, przy którym odcinki od `i` do końca
+ * jeszcze się mieszczą, albo -1. Liczone od końca jednym przejściem, bo w ułożeniu luźnym wcześniejszy
+ * koniec nigdy nie szkodzi: każde miejsce dostępne za późniejszym jest dostępne i za wcześniejszym,
+ * a znacznik z oryginału stoi w jednym z miejsc, które może zająć maska. Zwraca `null`, gdy wyniku
+ * nie da się ułożyć wcale (ani luźno, ani tym bardziej ściśle).
+ */
+function najpozniejszeKonce(we, odcinki, uciecia) {
+  const n = odcinki.length - 1;
+  const koniec = new Array(n + 2).fill(-1);
+  for (const { t } of wersjeOdcinka(odcinki[n], n, n, uciecia)) {
+    if (we.endsWith(t)) koniec[n] = Math.max(koniec[n], we.length - t.length - 1);
+  }
+  for (let i = n - 1; i >= 1; i--) {
+    for (const { t } of wersjeOdcinka(odcinki[i], i, n, uciecia)) {
+      const od = koniec[i + 1] - t.length;
+      if (od >= 1) koniec[i] = Math.max(koniec[i], we.lastIndexOf(t, od) - 1);
+    }
+  }
+  const poczatek = wersjeOdcinka(odcinki[0], 0, n, uciecia).some(
+    ({ t }) => we.startsWith(t) && t.length <= koniec[1],
+  );
+  return poczatek ? koniec : null;
+}
+
+/**
+ * Ile prób kandydatów na odcinek wolno zrobić ułożeniu ścisłemu, zanim uzna się je za niemożliwe
+ * (do tego stała część na krótkie wyniki). Ułożenie ścisłe nie jest monotoniczne (maska nie może
+ * objąć napisu własnego znacznika z oryginału, więc późniejszy koniec bywa lepszy), więc cofanie
+ * zostaje, a liczba stanów rośnie z kwadratem długości w powtarzalnym tekście z wieloma „[X]”,
+ * którego ściśle ułożyć się nie da. Wtedy po limicie decyduje następne ułożenie. Na korpusie
+ * (1284 teksty, pary wersji od v0.10.0 do v0.51.0, pomiar z 2026-12-11) ułożenie nie cofa się
+ * wcale: jedna próba na odcinek.
+ */
+const PROBY_SCISLE = 64;
+const PROBY_SCISLE_STALE = 4096;
+
 /**
  * Układa odcinki wyniku na tekście `we`. Zwraca dla każdego odcinka `{ od, do, a, b, wlasny }`
  * (pozycja w `we`, liczba znaków uciętych z początku i z końca, `wlasny`: znacznik przed odcinkiem
- * stoi w oryginale dosłownie) albo `null`, gdy się nie da.
+ * stoi w oryginale dosłownie) albo `null`, gdy się nie da. `koniec`: najpozniejszeKonce() dla tych
+ * samych odcinków.
  *
  * Odcinek idzie w pierwsze wystąpienie za poprzednim (znacznik zakrywa co najmniej jeden znak),
  * ostatni na koniec tekstu: pierwsze wystąpienie zostawia najwięcej miejsca następnym. Wyjątek to
  * znacznik obecny w oryginale („[X]” w formularzu), który ma pierwszeństwo przed maską: gdy za
  * pierwszym wystąpieniem odcinka nie stoi dosłownie następny znacznik, najpierw idą wystąpienia,
- * za którymi stoi, i z nich następny odcinek może stanąć tylko tuż za znacznikiem z oryginału.
- * Dopiero gdy żadne nie domyka ułożenia, odcinek wraca w pierwsze wystąpienie, a znacznik jest maską.
- * Potem kolejne pary z `uciecia`; cofanie pamięta stany bez wyjścia, więc nic nie liczy się dwa razy.
+ * za którymi stoi ten znacznik i dosłownie cały następny odcinek (on stoi wtedy tuż za znacznikiem
+ * z oryginału). Dopiero gdy żadne nie domyka ułożenia, odcinek wraca w pierwsze wystąpienie,
+ * a znacznik jest maską. Potem kolejne pary z `uciecia`.
+ *
+ * Kandydat, którego koniec wypada za `koniec`, odpada od razu: reszta wyniku już się nie zmieści.
+ * W ułożeniu luźnym to warunek dokładny, więc pierwszy kandydat, który go spełnia, prowadzi do
+ * końca i cofania nie ma. W ułożeniu ścisłym cofanie zostaje (pamięta stany bez wyjścia, więc nic
+ * nie liczy się dwa razy), ale najwyżej do PROBY_SCISLE prób na odcinek.
+ *
  * `scisle`: maska zakrywa choć jeden znak poza odstępami i końcami wiersza (rdzeń nie zakrywa
  * samych odstępów) i nie zakrywa napisu własnego znacznika stojącego w oryginale, ani od początku,
  * ani w środku (taki napis jest tekstem; maską bywa tylko wtedy, gdy rdzeń zakrył go razem
  * z dalszym tekstem, np. w piśmie już raz zanonimizowanym).
  */
-function ulozOdcinki(we, odcinki, znaczniki, uciecia, scisle) {
+function ulozOdcinki(we, odcinki, znaczniki, uciecia, scisle, koniec) {
   const n = odcinki.length - 1;
   const stan = odcinki.map(() => null);
   const proby = odcinki.map(() => null);
@@ -146,6 +204,10 @@ function ulozOdcinki(we, odcinki, znaczniki, uciecia, scisle) {
     if (!wOryginale.has(z)) wOryginale.set(z, we.includes(z));
     return wOryginale.get(z);
   };
+  const wersje = odcinki.map((o, i) => wersjeOdcinka(o, i, n, uciecia));
+  let zostaloProb = scisle
+    ? PROBY_SCISLE * odcinki.length + PROBY_SCISLE_STALE
+    : Number.POSITIVE_INFINITY;
 
   function* kandydaci(i) {
     const poprzedni = i === 0 ? null : stan[i - 1];
@@ -169,17 +231,13 @@ function ulozOdcinki(we, odcinki, znaczniki, uciecia, scisle) {
     let zakryty = pop;
     let granica = we.length + 1;
     if (scisle && poprzedni) {
-      const wlasnyNapis = we.indexOf(znaczniki[i - 1], pop);
+      const z = znaczniki[i - 1];
+      const wlasnyNapis = jestWOryginale(z) ? we.indexOf(z, pop) : -1;
       if (wlasnyNapis === pop) return;
-      if (wlasnyNapis >= 0) granica = wlasnyNapis + znaczniki[i - 1].length;
+      if (wlasnyNapis >= 0) granica = wlasnyNapis + z.length;
       while (zakryty < we.length && /\s/.test(we[zakryty])) zakryty++;
     }
-    for (const [a, b] of uciecia) {
-      if ((a > 0 && i === 0) || (b > 0 && i === n) || a + b > calosc.length) continue;
-      const t = calosc.slice(a, calosc.length - b);
-      if (!RE_DOPISANE.test(calosc.slice(0, a)) || !RE_DOPISANE.test(calosc.slice(a + t.length))) {
-        continue;
-      }
+    for (const { a, b, t } of wersje[i]) {
       const k = (od, doZnacznika) => ({ od, do: od + t.length, a, b, wlasny: false, doZnacznika });
       if (i === 0) {
         if (we.startsWith(t)) yield k(0, false);
@@ -190,13 +248,21 @@ function ulozOdcinki(we, odcinki, znaczniki, uciecia, scisle) {
         const od = we.indexOf(t, zakryty + 1);
         if (od < 0 || od >= granica) continue;
         if (b === 0 && jestWOryginale(znaczniki[i])) {
-          const wzor = t + znaczniki[i];
-          for (
-            let q = we.indexOf(wzor, od), ile = 0;
-            q >= 0 && q < granica && ile < LIMIT_KANDYDATOW;
-            q = we.indexOf(wzor, q + 1), ile++
-          ) {
-            yield k(q, true);
+          // Za odcinkiem znacznik z oryginału i tuż za nim cały następny odcinek, który musi się
+          // jeszcze zmieścić (ostatni: kończyć tekst).
+          const wzor = t + znaczniki[i] + odcinki[i + 1];
+          if (i + 1 === n) {
+            const q = we.length - wzor.length;
+            if (q >= od && q < granica && we.startsWith(wzor, q)) yield k(q, true);
+          } else {
+            const najdalej = Math.min(granica - 1, koniec[i + 2] - wzor.length);
+            for (
+              let q = we.indexOf(wzor, od), ile = 0;
+              q >= 0 && q <= najdalej && ile < LIMIT_KANDYDATOW;
+              q = we.indexOf(wzor, q + 1), ile++
+            ) {
+              yield k(q, true);
+            }
           }
         }
         yield k(od, false);
@@ -209,8 +275,16 @@ function ulozOdcinki(we, odcinki, znaczniki, uciecia, scisle) {
   while (i >= 0) {
     let wybrany = null;
     for (let r = proby[i].next(); !r.done; r = proby[i].next()) {
-      if (i === n || !martwe.has(klucz(i + 1, r.value))) {
-        wybrany = r.value;
+      if (--zostaloProb < 0) return null;
+      const k = r.value;
+      if (i === n) {
+        wybrany = k;
+        break;
+      }
+      // Znacznik z oryginału za odcinkiem: miejsce następnego sprawdził już kandydaci().
+      if (!k.doZnacznika && k.do > koniec[i + 1]) continue;
+      if (!martwe.has(klucz(i + 1, k))) {
+        wybrany = k;
         break;
       }
     }
@@ -267,22 +341,21 @@ function uloz(wejscie, wynik) {
   }
   const { s: rzutWe, mapa: rzutMapa } = rzut(wejscie);
   const znakWZnak = { we: wejscie, mapa: null, teksty: odcinki, uciecia: DOKLADNIE };
-  const naRzucie = {
-    we: rzutWe,
-    mapa: rzutMapa,
-    teksty: odcinki.map((o) => rzut(o).s),
-    uciecia: UCIECIA,
-  };
+  const tekstyRzutu = odcinki.map((o) => rzut(o).s);
+  const naRzucie = { we: rzutWe, mapa: rzutMapa, teksty: tekstyRzutu, uciecia: UCIECIA };
   // Najpierw ułożenie ścisłe (bez masek z samych odstępów i bez masek obejmujących napis własnego
   // znacznika), znak w znak, potem na rzucie. Wynik starszego rdzenia, który zwinął odstępy przy
   // „[X]”, pasuje wtedy na rzucie ze znacznikiem z oryginału, a nie znak w znak z maską „[X]”
   // nad samą spacją albo nad nazwiskiem razem z „[X]”. Dopiero potem ułożenie bez tych warunków.
+  // Postać, w której wyniku nie da się ułożyć nawet luźno, odpada bez szukania.
   let stan = null;
   let proba = null;
   for (const scisle of [true, false]) {
     for (const p of [znakWZnak, naRzucie]) {
-      if (proba) break;
-      stan = ulozOdcinki(p.we, p.teksty, znaczniki, p.uciecia, scisle);
+      if (proba) continue;
+      if (!('koniec' in p)) p.koniec = najpozniejszeKonce(p.we, p.teksty, p.uciecia);
+      if (!p.koniec) continue;
+      stan = ulozOdcinki(p.we, p.teksty, znaczniki, p.uciecia, scisle, p.koniec);
       if (stan) proba = { ...p, scisle };
     }
   }
@@ -342,9 +415,17 @@ function bezOdstepowZBrzegu(tekst, od, doo, tekstPrzed, tekstZa) {
 /**
  * Miejsca odcinków (pozycje w `we`) w ułożeniu najbliższym zakresom `inne` drugiego wyniku tego
  * samego tekstu, programowaniem dynamicznym po wystąpieniach każdego odcinka od `od` do `najdalej`.
- * Kryteria po kolei: najmniej znaków oryginału (z końcem wiersza) oznaczonych inaczej niż w drugim
- * wyniku, najwięcej brzegów zakresów zgodnych z brzegiem zakresu drugiego wyniku pod tym samym
- * znacznikiem, wcześniejsze miejsca.
+ * Kryteria po kolei:
+ * 1. najmniej znaków oryginału spoza odstępów (z końcem wiersza) oznaczonych inaczej niż w drugim
+ *    wyniku, a przy równej liczbie najwięcej brzegów zakresów zgodnych z brzegiem zakresu drugiego
+ *    wyniku pod tym samym znacznikiem;
+ * 2. najmniej odstępów uciętych z brzegów masek (bezOdstepowZBrzegu()): odcinek wyniku stoi raczej
+ *    na całym ciągu odstępów oryginału niż na jego części, bo rdzeń nie zaczyna ani nie kończy
+ *    maski odstępem;
+ * 3. najmniej odstępów oznaczonych inaczej niż w drugim wyniku;
+ * 4. wcześniejsze miejsca.
+ * Odstępy liczą się dopiero po znakach, bo spacja nie jest daną: inaczej ułożenie, w którym jawny
+ * zostaje dłuższy ciąg spacji, przesuwało granicę dwuznacznej maski o całą komórkę tabeli.
  *
  * Koszt zakresu `[a, b)` pod znacznikiem `m` (bez stałej, wspólnej dla wszystkich ułożeń): znaki
  * jawne w drugim wyniku dochodzą, znaki pod tym samym znacznikiem ubywają. Rozkłada się na część
@@ -367,24 +448,45 @@ function najblizszeMiejsca(ulozenie, poz, znak, inne) {
   }
   const etykiety = new Array(dlugosc).fill(null);
   for (const z of inne) etykiety.fill(z.znacznik, z.od, z.do);
-  // Dla znacznika m: r[p] = znaki [0, p) jawne w drugim wyniku minus znaki [0, p) pod m.
+  // Dla znacznika m sumy od początku tekstu do p: `znaki` po znakach spoza odstępów (z końcem
+  // wiersza), `odstepy` po odstępach; znak jawny w drugim wyniku +1, pod m -1, pod innym 0.
   const sumy = new Map();
   const sumyDla = (m) => {
     if (!sumy.has(m)) {
-      const r = new Int32Array(dlugosc + 1);
+      const znaki = new Int32Array(dlugosc + 1);
+      const odstepy = new Int32Array(dlugosc + 1);
       for (let p = 0; p < dlugosc; p++) {
-        r[p + 1] = r[p] + (etykiety[p] === null ? 1 : etykiety[p] === m ? -1 : 0);
+        const d = etykiety[p] === null ? 1 : etykiety[p] === m ? -1 : 0;
+        const o = odstep(wejscie, p);
+        znaki[p + 1] = znaki[p] + (o ? 0 : d);
+        odstepy[p + 1] = odstepy[p] + (o ? d : 0);
       }
-      sumy.set(m, r);
+      sumy.set(m, { znaki, odstepy });
     }
     return sumy.get(m);
   };
   const poczatki = new Map(inne.map((z) => [z.od, z.znacznik]));
   const konce = new Map(inne.map((z) => [z.do, z.znacznik]));
-  // Jeden znak różnicy waży więcej niż wszystkie zgodne brzegi razem.
-  const waga = 2 * n + 1;
-  const zPoczatku = (r, m, a) => -waga * r[a] - (poczatki.get(a) === m ? 1 : 0);
-  const zKonca = (r, m, b) => waga * r[b] - (konce.get(b) === m ? 1 : 0);
+  // Koszt to trójka porównywana po kolei: znaki spoza odstępów razem z brzegami (jeden znak waży
+  // więcej niż wszystkie zgodne brzegi razem), odstępy ucięte z brzegów masek, odstępy oznaczone
+  // inaczej. `a0`, `b0`: brzegi przed ucięciem odstępów, `a`, `b`: po nim.
+  const wagaBrzegow = 2 * n + 1;
+  const zPoczatku = (r, m, a0, a) => [
+    -wagaBrzegow * r.znaki[a] - (poczatki.get(a) === m ? 1 : 0),
+    a - a0,
+    -r.odstepy[a],
+  ];
+  const zKonca = (r, m, b0, b) => [
+    wagaBrzegow * r.znaki[b] - (konce.get(b) === m ? 1 : 0),
+    b0 - b,
+    r.odstepy[b],
+  ];
+  const suma = (x, y) => [x[0] + y[0], x[1] + y[1], x[2] + y[2]];
+  const mniejszy = (x, y) => {
+    for (let t = 0; t < 3; t++) if (x[t] !== y[t]) return x[t] < y[t];
+    return false;
+  };
+  const BRAK = [Number.POSITIVE_INFINITY, 0, 0];
 
   const kandydaci = uklad.map((o) => {
     const lista = [o.od];
@@ -399,13 +501,13 @@ function najblizszeMiejsca(ulozenie, poz, znak, inne) {
     }
     return lista;
   });
-  const najlepszy = [Float64Array.of(0)];
+  const najlepszy = [[[0, 0, 0]]];
   const skad = [Int32Array.of(-1)];
   for (let i = 1; i <= n; i++) {
     const wczesniej = najlepszy[i - 1];
     const konceOdcinka = kandydaci[i - 1].map((p) => p + uklad[i - 1].t.length);
     const biezace = kandydaci[i];
-    const koszt = new Float64Array(biezace.length).fill(Number.POSITIVE_INFINITY);
+    const koszt = biezace.map(() => BRAK);
     const skadTu = new Int32Array(biezace.length).fill(-1);
     if (uklad[i].wlasny) {
       // Odcinek stoi tuż za znacznikiem z oryginału: bez zakresu i bez kosztu.
@@ -423,7 +525,7 @@ function najblizszeMiejsca(ulozenie, poz, znak, inne) {
       const tekstPrzed = uklad[i - 1].t !== '';
       const tekstZa = uklad[i].t !== '';
       let j = 0;
-      let minimum = Number.POSITIVE_INFINITY;
+      let minimum = BRAK;
       let skadMinimum = -1;
       biezace.forEach((q, k) => {
         const b = poz(q);
@@ -433,21 +535,25 @@ function najblizszeMiejsca(ulozenie, poz, znak, inne) {
         // Oba warunki są monotoniczne po poprzednikach i po b, więc spełniające je to początek listy.
         const zwykly = (a) => a < odstepyOd && (!nastepnyZnak || nastepnyZnak[a] < b);
         for (; j < konceOdcinka.length && zwykly(poz(konceOdcinka[j])); j++) {
-          const a = poczatekBezOdstepow(wejscie, poz(konceOdcinka[j]), tekstPrzed);
-          const c = wczesniej[j] + zPoczatku(r, m, a);
-          if (c < minimum) {
+          const a0 = poz(konceOdcinka[j]);
+          const c = suma(
+            wczesniej[j],
+            zPoczatku(r, m, a0, poczatekBezOdstepow(wejscie, a0, tekstPrzed)),
+          );
+          if (mniejszy(c, minimum)) {
             minimum = c;
             skadMinimum = j;
           }
         }
         if (skadMinimum >= 0) {
-          koszt[k] = minimum + zKonca(r, m, koniecBezOdstepow(wejscie, b, tekstZa));
+          koszt[k] = suma(minimum, zKonca(r, m, b, koniecBezOdstepow(wejscie, b, tekstZa)));
           skadTu[k] = skadMinimum;
         }
         if (scisle) return;
         for (let s = j; s < konceOdcinka.length && konceOdcinka[s] < q; s++) {
-          const c = wczesniej[s] + zPoczatku(r, m, poz(konceOdcinka[s])) + zKonca(r, m, b);
-          if (c < koszt[k]) {
+          const a = poz(konceOdcinka[s]);
+          const c = suma(suma(wczesniej[s], zPoczatku(r, m, a, a)), zKonca(r, m, b, b));
+          if (mniejszy(c, koszt[k])) {
             koszt[k] = c;
             skadTu[k] = s;
           }

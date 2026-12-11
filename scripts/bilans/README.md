@@ -88,10 +88,15 @@ podmienionymi na znaczniki musi dać wynik.
   spacja jest też w zakrytym fragmencie („[IMIĘ I NAZWISKO] [DANE O ZDROWIU]”), a „\n” między
   maskami, gdy maska obejmuje koniec wiersza. Rozstrzyga drugi wynik tego samego tekstu: wygrywa
   całe ułożenie najbliższe drugiej wersji, a nie pierwsze pasujące miejsce każdego odcinka. Kryteria
-  po kolei: najmniej znaków oryginału (z końcem wiersza) oznaczonych inaczej niż w drugiej wersji,
-  potem najwięcej brzegów masek zgodnych z brzegiem maski drugiej wersji pod tym samym znacznikiem,
-  potem wcześniejsze miejsca. Gdy oba wyniki są dwuznaczne, ułożenia poprawiane są na zmianę, aż się
-  ustalą. Przykład z bloku adresata: stary rdzeń zakrył „Tadeusz Baran\nMalinówka 88” jednym
+  po kolei: najmniej znaków oryginału spoza odstępów (z końcem wiersza) oznaczonych inaczej niż
+  w drugiej wersji, potem najwięcej brzegów masek zgodnych z brzegiem maski drugiej wersji pod tym
+  samym znacznikiem, potem najmniej odstępów uciętych z brzegów masek (rdzeń nie zaczyna ani nie
+  kończy maski odstępem), potem najmniej odstępów oznaczonych inaczej, na końcu wcześniejsze
+  miejsca. Odstępy liczą się dopiero po znakach: w tabeli wyrównanej spacjami („ul. Okulickiego
+  12/40  O,96     cukrzyca”, nowy wynik „[ADRES]  [DANE O ZDROWIU]”) ułożenie, w którym „[ADRES]”
+  połyka komórkę „O,96”, zostawiałoby jawne pięć spacji zgodnych ze starym wynikiem, ale przenosiło
+  dane z jednej maski do drugiej. Gdy oba wyniki są dwuznaczne, ułożenia poprawiane są na zmianę,
+  aż się ustalą. Przykład z bloku adresata: stary rdzeń zakrył „Tadeusz Baran\nMalinówka 88” jednym
   „[ADRES]”, nowy osobno nazwisko i ulicę; raport pokazuje „mniej” w wierszu nazwiska, „inny
   znacznik” w wierszu ulicy i „bez zmian” w wierszu z kodem. Bez drugiego wyniku wygrywa pierwsze
   możliwe miejsce. Zakresy zawsze odtwarzają wynik rdzenia, ale przy wyniku naprawdę dwuznacznym
@@ -102,6 +107,15 @@ podmienionymi na znaczniki musi dać wynik.
   odcinka, a kod wyjścia to 1 (raport niepełny). Tak kończy się np. porównanie v0.45.0 albo
   v0.46.20 z nowszą wersją na zdaniu `str-96`: tamte rdzenie zmieniały wielkość liter etykiety poza
   maską („krs:” na „KRS:”). Od v0.47.0 do v0.51.0 błędów dopasowania nie ma.
+- **Czas.** Ułożenie idzie od lewej i cofa się, gdy dalszych odcinków nie da się już ułożyć. Zanim
+  zacznie, liczy od końca najpóźniejsze miejsce każdego odcinka, przy którym reszta wyniku jeszcze się
+  mieści, i od razu odrzuca kandydatów za nim; wynik, który nie mieści się wcale, jest błędem
+  dopasowania bez szukania. Ułożenie ścisłe (bez masek z samych odstępów i bez masek nad napisem
+  znacznika z oryginału) ma limit prób na odcinek, bo w długim, powtarzalnym tekście z wieloma „[X]”
+  stanów bez wyjścia jest kwadratowo wiele; po limicie decyduje ułożenie na wspólnej postaci
+  odstępów albo luźne. Na korpusie (1284 teksty, pary wersji od v0.10.0 do v0.51.0) ułożenie się nie
+  cofa, a 600 wierszy listy obecności z „[X]” i tabulatorem zwiniętym w ostatnim wierszu to kilkanaście
+  milisekund.
 - Poza zakresem: tryb pseudonimów, raport HTML, korpus ataków.
 
 ## Kod wyjścia
@@ -120,5 +134,6 @@ Testy `porownanie.mjs` działają na samych napisach, bez gita, esbuilda i `test
 (maska na początku i na końcu, maski obok siebie, maska przez koniec wiersza, powtórzony tekst,
 maska przez koniec wiersza podzielona w drugiej wersji, kryteria wyboru ułożenia, uzgadnianie obu
 wyników, znacznik z oryginału za tekstem powtórzonym w masce, cudzysłów z JSON-a, inne odstępy
-i zwinięty ciąg spacji, błąd dopasowania), każda z pięciu kategorii, odstęp zakryty tylko w jednej
-wersji, okna wydruku i raport.
+i zwinięty ciąg spacji, granica maski w tabeli wyrównanej odstępami, błąd dopasowania), każda
+z pięciu kategorii, odstęp zakryty tylko w jednej wersji, okna wydruku i raport, a także czas na
+długim tekście z wieloma „[X]” (z progiem kilkadziesiąt razy powyżej pomiaru).
