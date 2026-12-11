@@ -1,0 +1,121 @@
+name: npm
+
+# Publikacja paczek npm przez zaufanego wydawcę (OIDC): bez tokenu npm w repozytorium i bez kodu
+# 2FA przy każdym wydaniu. Tag `v*` wysyła najpierw `anonimizator` (packages/core), potem
+# `parawan` (packages/parawan). Plan układa scripts/release/npm-wersje.mjs: pyta rejestr osobno
+# o wersję z package.json każdej paczki i pomija tę, która już tam jest. O publikacji decyduje
+# więc rejestr, a nie rodzaj tagu: tag, przy którym obie wersje są już w rejestrze, kończy się
+# zielono bez `npm publish`, a każdy inny publikuje brakującą wersję, także tag samej aplikacji,
+# gdy rejestr jest w tyle za repozytorium (stan przed pierwszą publikacją z CI). Ponowne
+# uruchomienie po błędzie wysyła tylko brakującą paczkę. Gdy rdzeń się nie opublikuje,
+# `parawan` nie startuje.
+#
+# Pull request (zmiana tego pliku, skryptu albo manifestów paczek) i ręczne uruchomienie
+# (gh workflow run npm.yml --ref main) to zawsze próba: testy skryptu, bramka, plan
+# i `npm publish --dry-run`. Do rejestru nic nie trafia, a job próby nie dostaje tokenu OIDC,
+# więc npm ostrzega „This command requires you to be logged in … (dry-run)”. To oczekiwane.
+#
+# Konfiguracja po stronie npmjs.com (obie paczki, najwyżej 2 dni przed pierwszym tagiem, przy
+# którym plan pokazuje „publikuj”): docs/WYDANIE.md, „Właściciel: zaufany wydawca npm”. Nazwa
+# tego pliku (npm.yml) jest tam wpisana w polu „Workflow filename”, więc zmiana nazwy pliku
+# zrywa zaufanie. Pochodzenie paczki npm dołącza przy zaufanym wydawcy sam, bez dodatkowej flagi.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - '.github/workflows/npm.yml'
+      - 'scripts/release/npm-wersje*'
+      - 'packages/core/package.json'
+      - 'packages/parawan/**'
+  workflow_dispatch:
+
+# Domyślnie sam odczyt repozytorium. Prawo do tokenu OIDC ma tylko job `publikacja`.
+permissions:
+  contents: read
+
+jobs:
+  # Próba na pull requeście i przy ręcznym uruchomieniu. Te same kroki co publikacja, tylko
+  # na końcu `npm publish --dry-run`. Tu biegnie też test skryptu: ci.yml go nie uruchamia.
+  proba:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Token repozytorium nie zostaje w .git/config: dalsze kroki go nie potrzebują.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Node 24 z własnym npm. Bez pamięci podręcznej npm: paczka powstaje z czystej instalacji.
+      # Bez registry-url, choć ma je przykład z docs.npmjs.com/trusted-publishers. Z nim
+      # setup-node zapisuje do .npmrc `_authToken=${NODE_AUTH_TOKEN}`, a przy braku tej zmiennej
+      # npm bierze sam napis za token. Nieudana wymiana OIDC kończy się wtedy wysyłką paczki
+      # z tym napisem i mylącym E404 przy PUT zamiast ENEEDAUTH. Wymiana OIDC .npmrc nie
+      # potrzebuje, a domyślny rejestr npm to i tak registry.npmjs.org.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # Zaufany wydawca wymaga npm co najmniej 11.5.1 i Node co najmniej 22.14.0. Za stary npm
+      # kończy job tutaj, a nie odmową logowania przy samej publikacji.
+      - name: Wersja npm i Node
+        run: node scripts/release/npm-wersje.mjs --narzedzia
+      - name: Testy planu publikacji
+        run: node --test scripts/release/npm-wersje.test.mjs
+      # Instalacja bez skryptów zależności, tak samo jak w jobie z prawem do tokenu OIDC.
+      - name: Bramka (instalacja, build i testy rdzenia)
+        run: |
+          npm ci --ignore-scripts
+          npm run build -w anonimizator
+          npm run test -w anonimizator
+      - name: Próba (plan i npm publish --dry-run)
+        run: node scripts/release/npm-wersje.mjs --proba
+
+  # Publikacja wyłącznie przy pushu tagu v* w repozytorium projektu (w forku nie ma zaufanego
+  # wydawcy). Skrypt sprawdza to samo jeszcze raz przed `npm publish`.
+  publikacja:
+    if: >-
+      github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') &&
+      github.repository == 'karolpolikarp/parawan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # id-token pozwala npm pobrać krótkotrwały token OIDC; contents trzeba podać jawnie, bo
+    # uprawnienia niewymienione w jobie spadają do „none”.
+    permissions:
+      contents: read
+      id-token: write
+    # Dwa tagi wypchnięte jeden po drugim publikują po kolei, nie naraz.
+    concurrency:
+      group: npm-publikacja
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Bez registry-url (powód przy jobie `proba`): gdy wymiana OIDC się nie uda, npm kończy
+      # się ENEEDAUTH, zanim cokolwiek wyśle.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Wersja npm i Node
+        run: node scripts/release/npm-wersje.mjs --narzedzia
+      # Plan przed bramką: gdy obie wersje są już w rejestrze, kolejne kroki są pomijane
+      # i job kończy się zielono.
+      - name: Plan publikacji
+        id: plan
+        run: node scripts/release/npm-wersje.mjs
+      # Bez skryptów instalacyjnych zależności: w jobie, który może pobrać token OIDC, przy
+      # instalacji nie wykonuje się cudzy kod.
+      - name: Bramka (instalacja, build i testy rdzenia)
+        if: steps.plan.outputs.publikuj == 'true'
+        run: |
+          npm ci --ignore-scripts
+          npm run build -w anonimizator
+          npm run test -w anonimizator
+      # Skrypt układa plan od nowa i wysyła po kolei: rdzeń, potem parawan. Bez sekretów:
+      # npm sam wymienia token OIDC na jednorazowy token publikacji. Powód nieudanej wymiany
+      # npm zapisuje tylko w dzienniku, więc po błędzie skrypt wypisuje z niego wpisy o OIDC.
+      - name: Publikacja (rdzeń, potem parawan)
+        if: steps.plan.outputs.publikuj == 'true'
+        run: node scripts/release/npm-wersje.mjs --publikuj
