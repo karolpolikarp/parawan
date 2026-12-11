@@ -140,15 +140,10 @@ describe('osoba z inicjałem drugiego imienia', () => {
     expect(red(input)).toBe(expected);
   });
 
-  // „3 Maja [..]” w drugim przebiegu traci „Maja” tak samo jak przed zmianą („3 Maja Kowalski” daje
-  // „3 [..]” już w pierwszym): domknięcie imienia bez inicjału nie zna daty, poza zakresem zadania.
-  const PRE_EXISTING_NON_IDEMPOTENT = new Set([
-    'Na uroczystości 3 Maja K. Nowak wygłosił przemówienie.',
-  ]);
+  // „3 Maja [..]” w drugim przebiegu też zostaje: domknięcie imienia przed maską zna datę także bez
+  // inicjału (wcześniej ten przypadek był tu wyłączony z idempotencji).
   test('idempotencja K1–K5 w obu trybach', () => {
-    const inputs = [...K1, ...K2, ...K3, ...K4, ...K5]
-      .map((c) => c[0])
-      .filter((t) => !PRE_EXISTING_NON_IDEMPOTENT.has(t));
+    const inputs = [...K1, ...K2, ...K3, ...K4, ...K5].map((c) => c[0]);
     const bad: string[] = [];
     for (const t of inputs) {
       const once = red(t);
@@ -166,6 +161,206 @@ describe('osoba z inicjałem drugiego imienia', () => {
   });
 });
 
+// Poprawki po kontroli adwersarialnej. Każdy przypadek: [wejście, tryb zwykły, pseudonimy].
+// P1: osoba z inicjałem ma maskę, zanim biegną przebiegi zakotwiczone na masce osoby (nazwisko
+// panieńskie, rodzice, pokrewieństwo). Wcześniej zakrywał je dopiero drugi przebieg na wyniku.
+const P1: [string, string, string][] = [
+  [
+    'Anna M. NOWAK z d. KOWALSKA złożyła wniosek.',
+    '[IMIĘ I NAZWISKO] z d. [IMIĘ I NAZWISKO] złożyła wniosek.',
+    '[OSOBA-A] z d. [OSOBA-B] złożyła wniosek.',
+  ],
+  [
+    'Ewa K. Wilk-Nowak z d. Sikora złożyła wniosek.',
+    '[IMIĘ I NAZWISKO] z d. [IMIĘ I NAZWISKO] złożyła wniosek.',
+    '[OSOBA-A] z d. [OSOBA-B] złożyła wniosek.',
+  ],
+  [
+    'Przyznano Annie M. KOWALSKIEJ (z domu NOWAK) zasiłek.',
+    'Przyznano [IMIĘ I NAZWISKO] (z domu [IMIĘ I NAZWISKO]) zasiłek.',
+    'Przyznano [OSOBA-A] (z domu [OSOBA-B]) zasiłek.',
+  ],
+  [
+    'Wnioskodawczyni: Anna M. NOWAK, c. Jana i Marii, zam. w Radomiu.',
+    'Wnioskodawczyni: [IMIĘ I NAZWISKO], c. [IMIĘ I NAZWISKO] i [IMIĘ I NAZWISKO], zam. w [MIEJSCOWOŚĆ].',
+    'Wnioskodawczyni: [OSOBA-A], c. [IMIĘ I NAZWISKO] i [IMIĘ I NAZWISKO], zam. w [MIEJSCOWOŚĆ].',
+  ],
+  [
+    'Jan K. NOWAK s. Piotra i Anny, ur. 12.03.1985 r.',
+    '[IMIĘ I NAZWISKO] s. [IMIĘ I NAZWISKO] i [IMIĘ I NAZWISKO], ur. [DATA-URODZENIA] r.',
+    '[OSOBA-A] s. [IMIĘ I NAZWISKO] i [IMIĘ I NAZWISKO], ur. [DATA-URODZENIA] r.',
+  ],
+];
+// Analogi bez inicjału: wynik osoby z inicjałem jest taki sam.
+const P1_ANALOG: [string, string][] = [
+  ['Anna M. NOWAK z d. KOWALSKA złożyła wniosek.', 'Anna NOWAK z d. KOWALSKA złożyła wniosek.'],
+  [
+    'Wnioskodawczyni: Anna M. NOWAK, c. Jana i Marii, zam. w Radomiu.',
+    'Wnioskodawczyni: Anna NOWAK, c. Jana i Marii, zam. w Radomiu.',
+  ],
+];
+// P2: imię, które jest też wyrazem pospolitym (Marka, Ani, Witka, Arka, Dance), z inicjałem i nazwiskiem
+// wersalikami: każdy człon nazwiska musi być w słowniku.
+const P2: [string, string, string][] = [
+  [
+    'Wezwano Marka K. NOWAKA do złożenia wyjaśnień.',
+    'Wezwano [IMIĘ I NAZWISKO] do złożenia wyjaśnień.',
+    'Wezwano [OSOBA-A] do złożenia wyjaśnień.',
+  ],
+  [
+    'Wniosek Marka T. KOWALSKIEGO rozpatrzono.',
+    'Wniosek [IMIĘ I NAZWISKO] rozpatrzono.',
+    'Wniosek [OSOBA-A] rozpatrzono.',
+  ],
+  [
+    'Zasiłek przyznano Ani M. NOWAK w pełnej wysokości.',
+    'Zasiłek przyznano [IMIĘ I NAZWISKO] w pełnej wysokości.',
+    'Zasiłek przyznano [OSOBA-A] w pełnej wysokości.',
+  ],
+  [
+    'Wniosek Witka K. NOWAKA rozpatrzono.',
+    'Wniosek [IMIĘ I NAZWISKO] rozpatrzono.',
+    'Wniosek [OSOBA-A] rozpatrzono.',
+  ],
+  [
+    'Wniosek Arka K. NOWAKA rozpatrzono.',
+    'Wniosek [IMIĘ I NAZWISKO] rozpatrzono.',
+    'Wniosek [OSOBA-A] rozpatrzono.',
+  ],
+  [
+    'Pismo doręczono Dance K. NOWAK osobiście.',
+    'Pismo doręczono [IMIĘ I NAZWISKO] osobiście.',
+    'Pismo doręczono [OSOBA-A] osobiście.',
+  ],
+  [
+    'Wniosek Marka K. NOWAKA rozpatrzono. Marek Nowak podziękował.',
+    'Wniosek [IMIĘ I NAZWISKO] rozpatrzono. [IMIĘ I NAZWISKO] podziękował.',
+    'Wniosek [OSOBA-A] rozpatrzono. [OSOBA-A] podziękował.',
+  ],
+];
+// P3: wyraz pokrewieństwa przed osobą z inicjałem: jedna maska zamiast dwóch.
+const P3: [string, string, string][] = [
+  [
+    'Na rozprawę stawił się syn Jan K. Nowak.',
+    'Na rozprawę stawił się syn [IMIĘ I NAZWISKO].',
+    'Na rozprawę stawił się syn [OSOBA-A].',
+  ],
+  [
+    'Ze szkoły odebrała go babcia Helena W. Wiśniewska.',
+    'Ze szkoły odebrała go babcia [IMIĘ I NAZWISKO].',
+    'Ze szkoły odebrała go babcia [OSOBA-A].',
+  ],
+  [
+    'Brat Piotr S. Wiśniewski nie utrzymuje kontaktu z rodziną.',
+    'Brat [IMIĘ I NAZWISKO] nie utrzymuje kontaktu z rodziną.',
+    'Brat [OSOBA-A] nie utrzymuje kontaktu z rodziną.',
+  ],
+  [
+    'Wniosek złożyła jego żona Anna M. Kowalska.',
+    'Wniosek złożyła jego żona [IMIĘ I NAZWISKO].',
+    'Wniosek złożyła jego żona [OSOBA-A].',
+  ],
+  [
+    'Dane matki: Anna M. Kowalczyk z d. Nowak',
+    'Dane matki: [IMIĘ I NAZWISKO] z d. [IMIĘ I NAZWISKO]',
+    'Dane matki: [OSOBA-A] z d. [OSOBA-B]',
+  ],
+  [
+    'Na rozprawę stawił się syn Jan K. Nowak. Jan Nowak oświadczył, że nie zna sprawy.',
+    'Na rozprawę stawił się syn [IMIĘ I NAZWISKO]. [IMIĘ I NAZWISKO] oświadczył, że nie zna sprawy.',
+    'Na rozprawę stawił się syn [OSOBA-A]. [OSOBA-A] oświadczył, że nie zna sprawy.',
+  ],
+];
+// P4: „Pan/Pani” z imieniem spoza listy imion wyzwalacza.
+const P4: [string, string, string][] = [
+  [
+    'Według sąsiadki, Pani Eleonory B. Wierzbickiej, syn nie pomaga.',
+    'Według sąsiadki, Pani [IMIĘ I NAZWISKO], syn nie pomaga.',
+    'Według sąsiadki, Pani [OSOBA-A], syn nie pomaga.',
+  ],
+  [
+    'Pani Eleonora B. Wierzbicka złożyła wniosek.',
+    'Pani [IMIĘ I NAZWISKO] złożyła wniosek.',
+    'Pani [OSOBA-A] złożyła wniosek.',
+  ],
+];
+// P5: imię dwuczłonowe z łącznikiem.
+const P5: [string, string, string][] = [
+  [
+    'Anna-Maria K. Nowak złożyła wniosek.',
+    '[IMIĘ I NAZWISKO] złożyła wniosek.',
+    '[OSOBA-A] złożyła wniosek.',
+  ],
+  [
+    'Pan Jan-Paweł K. Nowak złożył wniosek.',
+    'Pan [IMIĘ I NAZWISKO] złożył wniosek.',
+    'Pan [OSOBA-A] złożył wniosek.',
+  ],
+  [
+    'Przyznano Annie-Marii K. NOWAK zasiłek.',
+    'Przyznano [IMIĘ I NAZWISKO] zasiłek.',
+    'Przyznano [OSOBA-A] zasiłek.',
+  ],
+  [
+    'Wniosek złożyła Anna-Maria K. Nowak. Anna-Maria Nowak potwierdziła.',
+    'Wniosek złożyła [IMIĘ I NAZWISKO]. [IMIĘ I NAZWISKO] potwierdziła.',
+    'Wniosek złożyła [OSOBA-A]. [OSOBA-A] potwierdziła.',
+  ],
+];
+// P6: pułapki wokół zmienionych warunków; wynik jak w bazie albo, przy literze i dacie przed imieniem,
+// jak przed poprawkami (litera z kropką i „3 Maja” zostają poza maską).
+const P6: [string, string][] = [
+  ['Marka K. FIAT', 'Marka K. FIAT'],
+  ['Marka T. VOLVO została wybrana.', 'Marka T. VOLVO została wybrana.'],
+  ['Róża K. WIATRÓW', '[IMIĘ I NAZWISKO]. WIATRÓW'],
+  ['Wniosek Marka K. WILKA rozpatrzono.', 'Wniosek Marka K. WILKA rozpatrzono.'],
+  ['Cena marka A. FIAT wzrosła.', 'Cena marka A. FIAT wzrosła.'],
+  ['Mecz Arka G. KORONA zakończył się remisem.', 'Mecz Arka G. KORONA zakończył się remisem.'],
+  ['Pani Dyrektor K. Nowak złożyła wniosek.', 'Pani Dyrektor [IMIĘ I NAZWISKO] złożyła wniosek.'],
+  [
+    'Pani Kierownik B. Wierzbicka złożyła wniosek.',
+    'Pani Kierownik [IMIĘ I NAZWISKO] złożyła wniosek.',
+  ],
+  ['Pan Prezes K. Nowak złożył wniosek.', 'Pan Prezes [IMIĘ I NAZWISKO] złożył wniosek.'],
+  ['pkt B. Jan K. Nowak – wnioskodawca', 'pkt B. [IMIĘ I NAZWISKO] – wnioskodawca'],
+  ['Załącznik A. Anna M. Kowalska', 'Załącznik A. [IMIĘ I NAZWISKO]'],
+  ['na klatce B. Jan K. Nowak mieszka od lat.', 'na klatce B. [IMIĘ I NAZWISKO] mieszka od lat.'],
+  [
+    'Przy ul. 3 Maja Anna K. Nowak prowadzi sklep.',
+    'Przy ul. 3 Maja [IMIĘ I NAZWISKO] prowadzi sklep.',
+  ],
+  // imię za nazwiskiem w szyku „Nazwisko Imię” to następna osoba
+  [
+    'Dziecko: Kacper W. Nowak Anna (matka) i Nowak Jan (ojciec).',
+    'Dziecko: [IMIĘ I NAZWISKO] [IMIĘ I NAZWISKO] (matka) i [IMIĘ I NAZWISKO] (ojciec).',
+  ],
+];
+
+describe('osoba z inicjałem: poprawki po kontroli', () => {
+  const ALL: [string, string, string][] = [...P1, ...P2, ...P3, ...P4, ...P5];
+  test.each(ALL)('%s', (input, expected, expectedPseudo) => {
+    expect(red(input)).toBe(expected);
+    expect(pseudo(input)).toBe(expectedPseudo);
+  });
+  test.each(P1_ANALOG)('jak analog bez inicjału: %s', (input, analog) => {
+    expect(red(input)).toBe(red(analog));
+    expect(pseudo(input)).toBe(pseudo(analog));
+  });
+  test.each(P6)('pułapka: %s', (input, expected) => {
+    expect(red(input)).toBe(expected);
+  });
+  test('idempotencja poprawek w obu trybach', () => {
+    const bad: string[] = [];
+    for (const t of [...ALL.map((c) => c[0]), ...P6.map((c) => c[0])]) {
+      const once = red(t);
+      if (red(once) !== once) bad.push(`zwykły: ${t}`);
+      const onceP = pseudo(t);
+      if (pseudo(onceP) !== onceP) bad.push(`pseudonimy: ${t}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
 // K6: poza zakresem zadania, przypięte jako stan obecny. Zmiana któregoś wyniku to osobna decyzja.
 describe('osoba z inicjałem: stan obecny poza zakresem', () => {
   const K6: [string, string][] = [
@@ -179,6 +374,12 @@ describe('osoba z inicjałem: stan obecny poza zakresem', () => {
     ['Jan K.Nowak', '[IMIĘ I NAZWISKO][IMIĘ I NAZWISKO]'],
     // litera punktu przed nazwiskiem idzie do maski jak inicjał
     ['Załącznik A. Nowak', 'Załącznik [IMIĘ I NAZWISKO]'],
+    // „Mai” (dopełniacz od „Maja”) nie ma w słowniku imion, a „małoletnia” nie jest wyzwalaczem:
+    // imię zostaje jawne jak w bazie (uzupełnienie słownika imion poza plikami zadania)
+    [
+      'Dotyczy: małoletniej Mai B. Dudek, ur. 12.03.2015 r.',
+      'Dotyczy: małoletniej Mai [IMIĘ I NAZWISKO], ur. [DATA-URODZENIA] r.',
+    ],
   ];
   test.each(K6)('K6: %s', (input, expected) => {
     expect(red(input)).toBe(expected);

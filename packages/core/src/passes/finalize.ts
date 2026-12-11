@@ -139,9 +139,11 @@ const RE_INITIAL_BEFORE_MASK = new RegExp(
   `${INITIAL_START}[${PL_UP}]\\.[ \\t]*(${PERSON_MASK_SRC})`,
   'g',
 );
-// Wyraz z wielkiej litery i jeden odstęp tuż przed inicjałem, który idzie do maski („Jan K. [..]”).
-const RE_WORD_BEFORE_INITIAL = new RegExp(`(?<![${NM_BOUND}])[${PL_UP}][${PL_LO}]+[ \\t]$`);
-// Ile takich wyrazów z rzędu sprawdza ponowione domknięcie imienia („Anna Maria Zofia K. [..]”).
+// Wyraz z wielkiej litery i jeden odstęp tuż przed inicjałem, który idzie do maski („Jan K. [..]”), albo
+// pierwszy człon imienia z łącznikiem („Anna-Maria K. [..]”: „Maria ” i „Anna-”), jak separatory
+// w RE_NAME_BEFORE_MASK.
+const RE_WORD_BEFORE_INITIAL = new RegExp(`(?<![${NM_BOUND}])[${PL_UP}][${PL_LO}]+[ \\t-]$`);
+// Ile takich wyrazów (członów) z rzędu sprawdza ponowione domknięcie imienia („Anna Maria Zofia K. [..]”).
 const WORDS_BEFORE_INITIAL = 3;
 // Inicjał nazwiska za maską („Pan [..] K. złożył”, „Pani [..] S.”, „[..] K.-W.”): przebiegi wyzwalaczy
 // („Pan”, „Dziecko”, rola) zakrywają samo imię, a litera nazwiska zostawała jawna. Bez dalszego
@@ -541,13 +543,13 @@ function closeNameBeforeMask(ctx: RedactCtx, rawLinks: RawLinksLookup, only?: Se
           )
         )
           return m;
-        if (only) {
-          // Patron ulicy, placu albo obiektu z inicjałem drugiego imienia („Plac Jana K. [..]”): bez
-          // inicjału taka para zostaje jawna, więc maska samego nazwiska nie rozszerza się na imię.
-          if (precededByEponym(t, offset)) return m;
-          // „3 Maja K. [..]”: liczba przed imieniem-rzeczownikiem to data (jak w passPersonGivenInitial)
-          if (NOUN_LIKE_FIRST_NAMES.has(wl) && /\d[ \t]*$/.test(pre.slice(-4))) return m;
-        }
+        // „3 Maja [..]”, „3 Maja K. [..]”: liczba przed imieniem-rzeczownikiem to data albo nazwa ulicy
+        // (jak w passPersonGivenInitial). Także bez `only`, bo ponowny przebieg na wyniku widzi już
+        // „3 Maja [..]” bez inicjału i wciągnąłby datę do maski (wynik nie byłby idempotentny).
+        if (NOUN_LIKE_FIRST_NAMES.has(wl) && /\d[ \t]*$/.test(pre.slice(-4))) return m;
+        // Patron ulicy, placu albo obiektu z inicjałem drugiego imienia („Plac Jana K. [..]”): bez
+        // inicjału taka para zostaje jawna, więc maska samego nazwiska nie rozszerza się na imię.
+        if (only && precededByEponym(t, offset)) return m;
         // imię w sąsiedniej komórce TSV: własna maska, kolumna zostaje (patrz maskCells)
         return sep === '\t' ? `${mask}\t${mask}` : mask;
       },
