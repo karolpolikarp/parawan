@@ -789,12 +789,13 @@ export function passAddressAfterResidenceLabel(ctx: RedactCtx): void {
         const before = t.slice(Math.max(0, offset - 60), offset);
         // Kontekst handlowy w wierszu („Odbiorca …, zam. Biurko 2, szt. 5”)
         // przywraca „zam.” znaczenie zamówienia.
-        const lineStart = t.lastIndexOf('\n', offset) + 1;
-        const lineEnd = t.indexOf('\n', offset);
-        const lineText = t.slice(
-          Math.max(lineStart, offset - 120),
-          Math.min(lineEnd < 0 ? t.length : lineEnd, offset + m.length + 60),
-        );
+        // Wiersz szukany tylko w oknie wokół dopasowania: szukanie końca wiersza w całym tekście
+        // dawało czas kwadratowy w długim tekście bez złamań wiersza.
+        const from = Math.max(0, offset - 120);
+        const to = Math.min(t.length, offset + m.length + 60);
+        const lineStart = from + t.slice(from, offset + 1).lastIndexOf('\n') + 1;
+        const lineEnd = t.slice(offset, to).indexOf('\n');
+        const lineText = t.slice(lineStart, lineEnd < 0 ? to : offset + lineEnd);
         const personBefore =
           weak === 'zam.' &&
           !RE_ORDER_CONTEXT.test(lineText) &&
