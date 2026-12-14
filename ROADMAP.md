@@ -1,6 +1,6 @@
 # Roadmapa Parawana
 
-Stan na 2026-11-27, wersja bazowa v0.49.0 (rdzeń `anonimizator` 0.31.1, w npm także jako `parawan`).
+Stan na 2026-12-14, wersja bazowa v0.52.0 (rdzeń `anonimizator` 0.34.0, w npm także jako `parawan`).
 Każda pozycja ma docelową wersję i rozmiar (S, M, L). Pozycje „Z repozytorium” wynikają z kodu,
 CHANGELOG, dokumentów i PR-ów i podają źródło; „Propozycje” to pomysły spoza tych źródeł.
 
@@ -10,6 +10,11 @@ Zasady, które tu obowiązują: precyzja ważniejsza niż nadmaskowanie, jeden s
 
 ## Teraz
 
+v0.52.0 (2026-12-14, rdzeń 0.34.0): sprint 2026-12 (`docs/SPRINT.md`). Osoba z inicjałem drugiego
+imienia („Jan K. Nowak”, „Annie M. NOWAK”) i nazwisko wersalikami w trudniejszej odmianie („Janowi
+SIKORZE”, „Annie NOWAKOWEJ”, „Marka NOWAKA”) pod jedną maską, choroba przy „świadczenie z powodu…”
+zakryta, paczki npm publikowane z CI przez zaufanego wydawcę, bilans zakrywania między wersjami
+(`scripts/bilans`), rdzeń sprawdzany w CI na Node 18, 20 i 24.
 v0.51.0 (2026-12-09, rdzeń 0.33.0): poprawki regresji z v0.50.0 (nadmaskowanie zaleceń sanepidu,
 wizyt i kierunków studiów, spowolnienie długich tabel), piąta seria pism (`docs/EWALUACJA-SERIA-5.md`),
 więcej zakrytych danych o zdrowiu i danych szczególnych, tabele z tabulatorem i CSV, REGON z wtrąceniem,
@@ -69,13 +74,12 @@ silnik podzielony na moduły z tym samym wynikiem.
    `ensureStreamIteration()` w apps/web/src/pdf.ts, zielony job chromium-109 w zgodnosc.yml.
    Źródło: c2bcd31, `.github/dependabot.yml`, apps/web/src/pdf.ts.
 
-6. **Job CI na Node 20**
+6. **Job CI na Node 20 (zrobione w v0.52.0, 2026-12-14)**
    v0.46.28 · S
-   Build i testy rdzenia oraz bramka benchmarku idą na Node 20 (`.github/workflows/ci.yml:15`),
-   który nie ma wsparcia od 30.04.2026; reszta workflow jest już na Node 22. Rdzeń deklaruje
-   `"node": ">=18"` (packages/core/package.json:60). Job z bramką celowo zostawiono na Node 20,
-   gdy E2E przechodziło na Node 22 (komentarz w ci.yml przy jobie `e2e`); tę decyzję trzeba
-   teraz rozważyć od nowa i uczciwie zapisać, co jest testowane. Źródło: `.github/workflows/ci.yml`.
+   Job `test` (build, testy aplikacji, bramka) idzie na Node 22, testy rdzenia w macierzy Node 20
+   i 24, a wiersz poleceń `anonimizator` na Node 18, najstarszej wersji z `engines`. Zostaje
+   decyzja, czy podnieść `engines` do Node 20 (Node 18 bez wsparcia od 30.04.2025).
+   Źródło: `.github/workflows/ci.yml` (PR #45).
 
 7. **REGON z długim wtrąceniem dostaje znacznik telefonu (wydane w v0.51.0, 2026-12-09)**
    rdzeń 0.29.15 · S
