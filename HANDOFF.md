@@ -1,5 +1,41 @@
 # HANDOFF
 
+## Plan sesji 2026-12-14, druga (/dalej, limit 3; bez słowa na scalenie)
+
+1. Luka „Wezwano Marka SIKORĘ” (imię-rzeczownik w bierniku, nazwisko z obocznością) na gałęzi od
+   `auto/2026-12-14-styk-inicjal-odmiana`. Gotowe: test z tym zdaniem i „Marka K. SIKORĘ” zielony,
+   korpus bez nowych różnic, commit w PR #53, albo zaparkowane z przyczyną.
+2. Próbne scalenie całego sprintu z commitem etapu scalania na `auto/2026-12-14-etap-scalania`
+   (bez scalania do `main`). Gotowe: draft PR, pełne testy, build, bramka zielone.
+3. STATUS.md zgodny z gitem (nagłówek mówi jeszcze o zadaniu 6 „tylko lokalnie”). Gotowe: poprawione.
+
+## Co zrobiono (druga sesja 2026-12-14)
+
+1. „Wezwano Marka SIKORĘ”: ZAPARKOWANE. Poprawka (homograf nazwiska przy imieniu-wyrazie w odmianie
+   zgodnej z imieniem, w środku zdania) zakrywała „Wezwano Marka SIKORĘ”, ale łamała dwa istniejące
+   testy z kryteriów sprintu: K5 zadania 2 („Wniosek Marka SIKORY/WILKA rozpatrzono” jawne) i P6
+   zadania 1 („Wniosek Marka K. WILKA” jawne). Testów nie ruszałem, zmianę cofnąłem (pytanie 3).
+2. Próbne scalenie całego sprintu z commitem etapu scalania: PR
+   https://github.com/karolpolikarp/parawan/pull/55 (draft). Weryfikacja zielona, korpus i bilans
+   wobec v0.51.0: 0 zmian. Worktree `E:\parawan-sprint\09-scalanie`.
+3. STATUS.md zgodny z gitem (nagłówek mówił o zadaniu 6 „tylko lokalnie”).
+
+## Pytania do Karola (druga sesja)
+
+3. „Wezwano Marka SIKORĘ” jawne. Plan sprintu (K5) świadomie każe zostawić imię-wyraz pospolity
+   („Marka”, „Róży”) z homografem nazwiska („SIKORY”, „WILKA”) jawne. Opcje: (a) zostawić (precyzja,
+   „Marka” bywa marką); (b) zakrywać przy biernik/celownik po czasowniku osobowym („Wezwano”,
+   „Przesłuchano”), dopełniacz po rzeczowniku („Wniosek Marka SIKORY”) dalej jawny. Rekomendacja: (b)
+   jako osobne zadanie z audytem, bo biernik po czasowniku wezwania to prawie zawsze osoba.
+4. Scalenie: zamiast 10 PR osobno można scalić sam #55 (zawiera wszystkie i commit etapu scalania).
+   Rekomendacja: tak, potem wydanie v0.52.0 według listy „Zostaje na wydanie” w opisie #55.
+
+## Następny krok (aktualny)
+
+Po słowie na scalenie: `/dalej wydanie v0.52.0 po scaleniu PR #55 (wersje, benchmark, ROADMAP,
+CLAUDE.md, komentarze Node 20, engines) według opisu #55 i docs/WYDANIE.md`. Bez słowa:
+`/dalej 1 opcja (b) z pytania 3 w HANDOFF.md` (tylko gdy Karol ją wybierze).
+
 ## Plan sesji 2026-12-14 (/dalej, limit 3)
 
 1. Zadanie 6 sprintu (Backlog 27): komenda weryfikacji z `docs/SPRINT.md`, kontrola korpusu wobec
