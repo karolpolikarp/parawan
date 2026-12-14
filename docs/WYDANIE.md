@@ -23,6 +23,12 @@ w `release.yml` z szablonów w `docs/wydanie/` (`scripts/release/render-docs.mjs
 
    Benchmark nadpisuje `docs/BENCHMARK.md` i `scripts/benchmark/results.json`. Jeśli wydanie
    nie zmienia detekcji, przywróć je: `git checkout -- docs/BENCHMARK.md scripts/benchmark/results.json`.
+   Bilans zakrywania wobec poprzedniego wydania (raport, nie bramka): sekcje „mniej zakryte”
+   i „mieszane” przeczytać w całości, każdy wiersz „mniej zakryte” wyjaśnić przed tagiem:
+
+   ```bash
+   node scripts/bilans/bilans.mjs --od <poprzedni tag> --do robocze --przyklady 20 --zapisz
+   ```
 3. Stare i inne przeglądarki: `gh workflow run zgodnosc.yml` (Chromium 109, Edge na Windows,
    Firefox, LibreOffice) i zielony wynik. Gdy workflow nie przechodzi z powodów
    infrastruktury, ręcznie skryptami z `scripts/e2e/manual/` (opis w jego `README.md`):
