@@ -12,6 +12,10 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+- **Zgłoszenie błędu prosto z karty „Ograniczenia”.** Karta ma dwa linki do gotowych szablonów
+  zgłoszeń na GitHubie („coś przeszło”, „coś zniknęło niepotrzebnie”) z przypomnieniem, że
+  zgłoszenie jest publiczne i ma zawierać zmyślony przykład.
+
 ## v0.52.0 — 2026-12-14
 
 **Osoby z inicjałem drugiego imienia i z nazwiskiem wersalikami w trudniejszej odmianie oraz choroba przy świadczeniu są zakryte; paczki npm wychodzą z CI.**

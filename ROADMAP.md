@@ -190,7 +190,7 @@ v0.46.25. Dlatego następna fala (A10, A11 i L02) przesuwa się z v0.47.1 na v0.
     z poprzednim wydaniem. Po pozycji 9 to jedno polecenie i raport w opisie wydania (raport,
     nie bramka, bo „zero regresji” tą metodą okazało się nieosiągalne).
 
-19. **Zgłoszenie błędnej maski prosto z aplikacji**
+19. **Zgłoszenie błędnej maski prosto z aplikacji (zrobione na gałęzi `auto/2026-12-14-roadmap`)**
     v0.47.x · S
     Szablony zgłoszeń ze zmyślonym przykładem już są (`.github/ISSUE_TEMPLATE/`), a strona
     prowadzi wprost do nich. W `Parawan.html` link w stopce otwiera jednak tylko listę zgłoszeń,

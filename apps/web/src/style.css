@@ -1068,6 +1068,7 @@ table .pii { cursor: default; }
 /* wyróżnienia w kartach informacyjnych — zieleń marki (także „Parawan", „Porównanie", „heurystyczne") */
 .note-b p strong { color: var(--acc); font-weight: 700; }
 .caveat-list { margin: 10px 0 0 18px; display: grid; gap: 5px; font-size: 13px; color: var(--mut); }
+.note-b p.caveat-zglos { margin-top: 10px; }
 .caveat { border-color: rgba(224, 181, 102, .38); }
 .caveat .card-h { border-bottom-color: rgba(224, 181, 102, .22); }
 .tips { list-style: none; display: grid; gap: 9px; }
