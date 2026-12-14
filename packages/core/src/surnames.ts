@@ -138,6 +138,108 @@ export function surnameBase(word: string): string | null {
   return null;
 }
 
+// Celownik i miejscownik rzeczowników na „-a" z obocznością tematu: końcówka formy i końcówka
+// mianownika („Sikorze" i sikora, „Wronie" i wrona, „Dudzie" i duda, „Sroce" i sroka, „Nodze" i noga,
+// „Musze" i mucha, „Żyle" i żyła, „Staroście" i starosta). Dłuższa końcówka mianownika stoi przed
+// krótszą („-sta" przed „-ta"), bo datLocOfANoun bierze pierwszą pasującą.
+const A_NOUN_DAT_LOC: readonly (readonly [string, string])[] = [
+  ['ście', 'sta'],
+  ['sze', 'cha'],
+  ['dzie', 'da'],
+  ['cie', 'ta'],
+  ['rze', 'ra'],
+  ['dze', 'ga'],
+  ['ce', 'ka'],
+  ['le', 'ła'],
+  ['nie', 'na'],
+  ['bie', 'ba'],
+  ['pie', 'pa'],
+  ['wie', 'wa'],
+  ['mie', 'ma'],
+  ['fie', 'fa'],
+  ['sie', 'sa'],
+  ['zie', 'za'],
+];
+// Temat stwardniały: dopełniacz, celownik i miejscownik mają to samo „-y" („Kubicy", „Zawiszy", „Róży").
+const RE_HARDENED_STEM = /(?:c|cz|sz|rz|ż|dz)$/;
+
+/**
+ * Celownik i miejscownik rzeczownika na „-a" o temacie twardym („kalina" → „kalinie", „jagoda" →
+ * „jagodzie", „sikora" → „sikorze") albo null, gdy temat jest miękki lub stwardniały (tam forma równa
+ * się dopełniaczowi: „Poli", „Róży").
+ */
+export function datLocOfANoun(nominative: string): string | null {
+  const w = nominative.toLowerCase();
+  for (const [form, nom] of A_NOUN_DAT_LOC) {
+    if (w.endsWith(nom)) return w.slice(0, -nom.length) + form;
+  }
+  return null;
+}
+
+/** Nazwisko na „-a" rozpoznane w formie odmienionej (patrz declinedASurname). */
+export interface DeclinedASurname {
+  /** mianownik ze słownika, małymi literami */
+  base: string;
+  /** ze słownika nazwisk (true) albo homograf wyrazu pospolitego (false) */
+  dict: boolean;
+  /** przypadki, w których forma może stać: „dop", „cel", „bier", „narz", „msc" */
+  cases: readonly string[];
+}
+
+/**
+ * Odmiana rzeczownikowa nazwiska na „-a" ze słownika nazwisk albo homografów („Stachura", „Zaremba",
+ * „Sikora", „Sroka"): dopełniacz „-y/-i", biernik „-ę", narzędnik „-ą" oraz celownik i miejscownik
+ * z obocznością tematu („Stachurze", „Zarembie", „Sikorze", „Wronie", „Dudzie", „Sroce", „Nodze",
+ * „Musze", „Żyle", „Kani"). Zwraca mianownik i przypadki formy albo null. surnameBase tych form nie
+ * zna wcale, a homographBase bez oboczności i bez „-i"; ich wyniki zostają bez zmian, bo czyta je
+ * kilkanaście przebiegów. O tym, czy to osoba, decyduje kotwica wywołującego.
+ */
+export function declinedASurname(word: string): DeclinedASurname | null {
+  const w = word.toLowerCase();
+  if (w.length < 4) return null;
+  const hit = (base: string, cases: readonly string[]): DeclinedASurname | null =>
+    SURNAMES.has(base)
+      ? { base, dict: true, cases }
+      : HOMOGRAPH_SURNAMES.has(base)
+        ? { base, dict: false, cases }
+        : null;
+  const stem = w.slice(0, -1);
+  const soft = ['dop', 'cel', 'msc'];
+  switch (w[w.length - 1]) {
+    case 'ą':
+      return hit(`${stem}a`, ['narz']);
+    case 'ę':
+      return hit(`${stem}a`, ['bier']);
+    case 'y':
+      if (/[kgl]$/.test(stem)) return null;
+      return hit(`${stem}a`, RE_HARDENED_STEM.test(stem) ? soft : ['dop']);
+    case 'i':
+      // po „k/g" to tylko dopełniacz („Sroki", „Nogi"), celownik ma oboczność („Sroce", „Nodze");
+      // temat miękki ma jedną formę („Cieśli", „Kani", „Czai")
+      if (/[kg]$/.test(stem)) return hit(`${stem}a`, ['dop']);
+      if (stem.endsWith('l')) return hit(`${stem}a`, soft);
+      return hit(`${stem}ia`, soft) ?? hit(`${stem}ja`, soft);
+    case 'e':
+      for (const [form, nom] of A_NOUN_DAT_LOC) {
+        if (!w.endsWith(form)) continue;
+        const found = hit(w.slice(0, -form.length) + nom, ['cel', 'msc']);
+        if (found) return found;
+      }
+  }
+  return null;
+}
+
+/**
+ * Nazwisko żony w formie na „-owa" od nazwiska ze słownika („Nowakowa", „Nowakowej", „Nowakową",
+ * z ruchomym „e": „Wieczorkowa"): zwraca mianownik tej formy („nowakowa") albo null. Tylko słownik
+ * nazwisk, bez homografów: „Królowej" i „Kowalowej" to częściej wyrazy pospolite.
+ */
+export function wifeFormNominative(word: string): string | null {
+  const m = /^(.{3,})ow(?:a|ej|ą)$/.exec(word.toLowerCase());
+  if (!m) return null;
+  return SURNAMES.has(m[1]) || SURNAMES.has(m[1].replace(NO_E, '$1e$2')) ? `${m[1]}owa` : null;
+}
+
 let asciiSurnames: Set<string> | null = null;
 /** Zapis bez polskich znaków, jak w loginach i nazwach katalogów („kamiński" → „kaminski"). */
 export const RE_PL_DIACRITIC_G = /[ąćęłńóśźż]/g;
