@@ -58,7 +58,7 @@ silnik podzielony na moduły z tym samym wynikiem.
    i `--jsonl` (z poprawnym, złym i pustym wierszem). Wydane z rdzeniem 0.29.14.
    Źródło: `packages/core/src/paczki-npm.test.ts`.
 
-4. **Publikacja paczki npm z CI**
+4. **Publikacja paczki npm z CI (zrobione w v0.52.0, 2026-12-14; `.github/workflows/npm.yml`)**
    rdzeń 0.29.15 · S
    0.29.13 (`anonimizator` i `parawan`) opublikowano ręcznie 2026-10-25 z komputera autora (2FA).
    Każde wydanie rdzenia to dwie publikacje, więc kolejne wersje lepiej wydawać z CI z `--provenance` (atestacja pochodzenia, jak przy Parawan.html) i tokenem
@@ -97,7 +97,7 @@ silnik podzielony na moduły z tym samym wynikiem.
 
 ### Propozycje
 
-9. **Korpus ataków i narzędzia bilansu w repozytorium**
+9. **Korpus ataków i narzędzia bilansu w repozytorium (bilans zrobiony w v0.52.0, `scripts/bilans/`; korpus ataków nadal poza repo)**
    v0.46.28 · M
    Bilans przed v0.46.24 (43,7 tys. miejsc lepiej, 334 gorzej) i korpus pod atak żyją tylko
    w roboczych katalogach poza repozytorium. Bez nich poprawki klas z pozycji 1 i 2 nie mają z czym się porównać.
@@ -184,7 +184,7 @@ v0.46.25. Dlatego następna fala (A10, A11 i L02) przesuwa się z v0.47.1 na v0.
     `apps/landing/src/icons.ts` to celowo przycięty podzbiór, którego pilnuje test
     `apps/web/src/landing.test.ts`.
 
-18. **Bilans względem poprzedniego tagu w liście kontrolnej wydania**
+18. **Bilans względem poprzedniego tagu w liście kontrolnej wydania (zrobione w v0.52.0, `docs/WYDANIE.md`)**
     v0.47.x · S
     `docs/WYDANIE.md` sprawdza testy, E2E i benchmark, ale nie wymaga porównania wyniku
     z poprzednim wydaniem. Po pozycji 9 to jedno polecenie i raport w opisie wydania (raport,
