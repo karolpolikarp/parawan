@@ -332,11 +332,12 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     i linki do szablonów zgłoszeń w aplikacji, reszta wycieków zdrowia przy świadczeniach, wyrok
     z wtrąconą datą, imię i nazwisko złamane końcem wiersza po roli.
     Stan 2026-12-14: zadania 1–5 jako PR #47, #48, #49, #50, #45 (CI zielone), plus #46 spoza planu.
-27. Zadanie 6 sprintu (`sprint/06-zdrowie-przyczyna`, worktree `E:\parawan-sprint\06-…`): 5 commitów,
-    bez pusha i PR. Sesja 11.12 urwała się w rundzie 4 kontroli; dokończyć kontrolę, push, PR.
-28. Styk zadań 1 i 2 (z próbnego scalenia 11.12): „Przyznano Annie M. SIKORZE” daje
-    „[OSOBA-A]. SIKORZE”, „Wezwano Marka K. SIKORĘ” jawne. Jak w `main`; naprawa po scaleniu obu.
-29. Sprzątanie worktree po scaleniu: `E:\parawan-sprint\*` (8) i 2 stare w katalogu tymczasowym
+27. Zadanie 6 sprintu: PR #52 (draft, CI zielone, 2026-12-14). Runda 4 była w ostatnim commicie,
+    sondy po nim 0 regresji wobec `main`. Skutek do backlogu: zdanie zbiorcze z osobą obok („W poradni
+    Pana X udzielono świadczeń z powodu depresji”) zakryte, jak w `main` przy „zasiłki”/„porad”.
+28. Styk zadań 1 i 2: poprawka w PR #53 (draft, zależy od #47 i #48), „Annie M. SIKORZE”,
+    „Annie M. NOWAKOWEJ” pod jedną maską. Zostało: „Wezwano Marka (K.) SIKORĘ” jawne (luka zadania 2).
+29. Sprzątanie worktree po scaleniu: `E:\parawan-sprint\*` (9, z `08-styk`) i 2 stare w katalogu tymczasowym
     sesji (`base-numery`, `base-tabele`).
 30. PR #51 Dependabota (2 aktualizacje npm), CI zielone; scalić przy etapie scalania.
 

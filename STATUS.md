@@ -38,17 +38,21 @@ Alerty Dependabota: wyłączone w repo (API 403).
 - Bramka benchmarku: brak regresji.
 - Od 10.12 w `main` tylko dokumentacja i formatowanie, kod bez zmian. TODO/FIXME: 0.
 
+## Sesja /dalej 2026-12-14
+- Zadanie 6: zweryfikowane, PR #52 (draft, CI zielone). Runda 4 kontroli była już w ostatnim
+  commicie; jej sondy po commicie 0 regresji wobec `main`.
+- Styk zadań 1 i 2 (#28): poprawka w PR #53 (draft, zależy od #47 i #48), korpus 0 różnic.
+- Zostało: etap scalania (słowo właściciela), „Wezwano Marka SIKORĘ” (luka zadania 2).
+- Ryzyko: #53 sprawdzony sondami ręcznymi, bez wieloagentowej kontroli adwersarialnej.
+
 ## Do naprawy i zrobienia
 Awarie: brak.
 
 Rozgrzebane:
-- #27 Zadanie 6 sprintu (choroba po „świadczenie z powodu…” przy osobie) · zamyka wyciek danych
-  o zdrowiu · dokończyć rundę kontroli, push, PR · waga wysoka (wyciek art. 9 RODO) · wraca przy scalaniu.
+- #27 Zadanie 6 sprintu: PR #52 (zrobione 2026-12-14, czeka na scalenie).
 - #26 Etap scalania sprintu · wydanie z 6 poprawkami i publikacją npm z CI · scalić #45, #49, #50,
   #47, #48, #46, potem 6, commit scalania (lista w `docs/SPRINT.md`) · waga wysoka · na słowo właściciela.
-- #28 Luka na styku zadań 1 i 2 · „Przyznano Annie M. SIKORZE” daje „[OSOBA-A]. SIKORZE”,
-  „Wezwano Marka K. SIKORĘ” jawne (jak w `main`, bez regresji) · naprawa po scaleniu obu gałęzi ·
-  waga średnia · w etapie scalania.
+- #28 Luka na styku zadań 1 i 2: PR #53 (zrobione 2026-12-14, czeka na #47 i #48).
 - #30 PR #51 Dependabota (2 aktualizacje npm), CI zielone · waga niska · przy scalaniu.
 
 Ryzyka i porządek:
