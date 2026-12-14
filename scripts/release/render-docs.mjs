@@ -14,7 +14,7 @@
 // Opis wydania bierze sekcję CHANGELOG.md tej wersji z linią „Pilność: …”; bez sekcji albo bez
 // tej linii skrypt kończy się błędem, bo informatyk ocenia z opisu, czy aktualizacja jest pilna.
 // Wyjątek: --proba (ręczne uruchomienie release.yml bez publikacji) wstawia wtedy zaślepkę.
-// Bez zależności, więc działa na Node 20 w CI.
+// Bez zależności, więc działa na każdej wersji Node z CI.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';

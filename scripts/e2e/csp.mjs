@@ -7,7 +7,7 @@
 // Używają go test E2E (smoke.test.mjs) i strażnik CSP w CI:
 //   node scripts/e2e/csp.mjs            sprawdza apps/web/dist i apps/landing/dist
 //   node scripts/e2e/csp.mjs web        tylko plik aplikacji
-// Moduł nie ma zależności, więc działa też w jobie CI na Node 20.
+// Moduł nie ma zależności, więc działa na każdej wersji Node z CI (18, 20, 22, 24).
 //
 // script-src nie może mieć 'unsafe-inline': dopuszczałoby każdy kod w linii, także procedurę
 // onerror wstrzykniętą z treści pisma. W gotowym pliku stoją tam tylko skróty SHA-256, a strażnik
