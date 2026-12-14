@@ -49,9 +49,40 @@ w `release.yml` z szablonów w `docs/wydanie/` (`scripts/release/render-docs.mjs
    zatrzymuje wydanie.
 6. Wersja w `apps/web/package.json` (i w `packages/core/package.json`, jeśli zmienia się rdzeń).
    Nowa wersja rdzenia to ta sama wersja w `packages/parawan/package.json` (pole `version`
-   i zależność `anonimizator`), a po wydaniu dwie publikacje w npm, najpierw rdzeń:
-   `npm publish -w anonimizator`, potem `npm publish -w parawan`. Zgodność obu paczek
-   pilnuje `packages/core/src/paczki-npm.test.ts`.
+   i zależność `anonimizator`). Zgodność obu paczek pilnuje `packages/core/src/paczki-npm.test.ts`.
+   Do npm obie paczki wysyła przy tagu `.github/workflows/npm.yml` (job `publikacja`), najpierw
+   rdzeń, potem `parawan`, przez zaufanego wydawcę npm, czyli bez tokenu npm i bez kodu 2FA.
+   Plan układa `scripts/release/npm-wersje.mjs`: pyta rejestr o wersję z `package.json` każdej
+   paczki i publikuje tę, której tam nie ma. O publikacji decyduje więc stan rejestru, a nie to,
+   czy tag zmienia wersję rdzenia: tag, przy którym obie wersje są już w rejestrze, kończy się
+   zielono bez publikacji, a tag samej aplikacji publikuje, gdy rejestr jest w tyle za
+   repozytorium. Ponowne uruchomienie po błędzie wysyła tylko brakującą paczkę. Gdy rdzeń się
+   nie opublikuje, `parawan` nie startuje. Wersja z myślnikiem (np. `0.34.0-rc.1`) dostaje
+   znacznik `next`, `latest` zostaje bez zmian.
+   Przed każdym tagiem plan na commicie tagu, na zbudowanym rdzeniu:
+
+   ```bash
+   node scripts/release/npm-wersje.mjs           # co wyjdzie: publikuj albo pomiń
+   node scripts/release/npm-wersje.mjs --proba   # plan i npm publish --dry-run, nic nie wychodzi
+   ```
+
+   „pomiń” przy obu paczkach: tag niczego nie publikuje. „publikuj” przy którejś: przed tagiem
+   musi działać zaufany wydawca npm. Dopóki z CI nie wyszła żadna publikacja, oznacza to
+   konfigurację z części „Właściciel: zaufany wydawca npm” założoną najwyżej 2 dni przed tagiem.
+
+   **Pierwszy tag po scaleniu `npm.yml`** (stan z 2026-12-11; akapit do usunięcia po pierwszej
+   publikacji z CI). Rejestr ma 0.29.13, repozytorium 0.33.0. Pierwszy tag `v*`, jakikolwiek,
+   także samej aplikacji, opublikuje więc obie paczki w wersji z `package.json` na commicie tagu:
+   0.33.0 albo nowszej, jeśli wcześniej podbito wersję rdzenia. Konfigurację obu paczek trzeba
+   więc założyć najwyżej 2 dni przed tym tagiem, niezależnie od jego rodzaju. Bez niej job
+   `publikacja` padnie z ENEEDAUTH (opis w części „Właściciel: zaufany wydawca npm”), a wydanie
+   aplikacji z `release.yml` przejdzie bez zmian, bo to osobny workflow.
+
+   Ta sama próba biegnie w `npm.yml` na PR, który zmienia workflow, skrypt albo manifesty
+   paczek, i ręcznie: `gh workflow run npm.yml --ref main`. Próba w CI nie ma tokenu, więc npm
+   ostrzega w niej „This command requires you to be logged in … (dry-run)”. To oczekiwane.
+   Awaryjnie, gdy CI nie może publikować: z komputera właściciela z 2FA
+   `npm publish -w anonimizator`, potem `npm publish -w parawan`.
 7. Próba wydania na `main`, bez publikacji:
 
    ```bash
@@ -130,6 +161,87 @@ ale ok. 15% czasu startu.
 - Zrzuty aplikacji 1366×768 i 390×844 obejrzane po buildzie.
 - Cudze, niezatwierdzone pliki w głównym katalogu roboczym
   (`packages/core/bin/anonimizator.js`, `packages/core/package.json`) zostają poza commitem.
+
+### Właściciel: zaufany wydawca npm
+
+`npm.yml` publikuje przez zaufanego wydawcę npm (OIDC): npm przyjmuje paczkę od wskazanego
+workflow w tym repozytorium bez tokenu npm w sekretach. Zgodę daje właściciel paczek na npmjs.com,
+osobno dla `anonimizator` i dla `parawan`. Opis npm: https://docs.npmjs.com/trusted-publishers.
+
+**Reguła 2 dni.** Nowa konfiguracja musi doczekać się udanej publikacji w ciągu 2 dni. Inaczej
+wygasa i nie da się jej już użyć ani poprawić: trzeba ją usunąć i dodać od nowa. Udana
+publikacja potwierdza konfigurację i od tej chwili reguła jej nie dotyczy. Dlatego konfiguracja
+powstaje najwyżej 2 dni przed pierwszym tagiem, przy którym plan
+(`node scripts/release/npm-wersje.mjs` na commicie tagu) pokazuje „publikuj”. Tag, przy którym
+plan pokazuje dwa razy „pomiń”, niczego nie publikuje i konfiguracji nie potwierdzi. Rodzaj tagu
+nie ma znaczenia: dopóki rejestr jest w tyle za repozytorium (2026-12-11: 0.29.13 wobec 0.33.0),
+„publikuj” pokaże każdy tag, także tag samej aplikacji.
+
+Kroki, raz dla `anonimizator` i raz dla `parawan`:
+
+1. npmjs.com, strona paczki, **Settings**, sekcja **Trusted Publisher**, przycisk **GitHub Actions**.
+2. Pola (npm nie sprawdza ich przy zapisie, wielkość liter ma znaczenie):
+   - **Organization or user**: `karolpolikarp`
+   - **Repository**: `parawan`
+   - **Workflow filename**: `npm.yml` (sama nazwa pliku, bez `.github/workflows/`)
+   - **Environment name**: puste (`npm.yml` nie używa środowisk GitHuba)
+   - **Allowed actions**: zaznaczone `npm publish`. Konfiguracja założona po 3 września 2026
+     pozwala domyślnie tylko na `npm stage publish`, a wtedy publikacja z `npm.yml` dostanie
+     odmowę. `npm dist-tag` nie jest potrzebne.
+3. Zapis, potem w ciągu 2 dni tag, przy którym plan pokazuje „publikuj” (część 1, punkty 6 i 8).
+
+Resztę wymagań npm pilnuje repozytorium: `repository.url` obu `package.json` wskazuje to
+repozytorium (test w `scripts/release/npm-wersje.test.mjs`), job `publikacja` ma
+`id-token: write` i biegnie na runnerze GitHuba, a pierwszy krok po instalacji Node sprawdza
+npm co najmniej 11.5.1 i Node co najmniej 22.14.0. Istniejącej konfiguracji npm nie pozwala zmienić, więc zmiana nazwy
+pliku `npm.yml` oznacza usunięcie konfiguracji i nową, znów z regułą 2 dni.
+
+Po tagu:
+
+```bash
+gh run list --workflow npm.yml -L 1
+npm view anonimizator version
+npm view parawan version
+```
+
+Obie paczki mają nową wersję, a ich strony na npmjs.com pokazują pochodzenie (provenance) z tego
+repozytorium. npm dołącza je sam, bo repozytorium jest publiczne.
+
+Gdy job `publikacja` padnie, adnotacja błędu przebiegu kończy się częścią „OIDC: …”, a nad nią
+w logu kroku „Publikacja” jest blok „dziennik npm, wpisy o OIDC”. npm zapisuje powód nieudanej
+wymiany tokenu tylko w swoim dzienniku, nie na ekranie, więc skrypt przepisuje te wiersze
+z dziennika. Dwa przypadki:
+
+- `npm error code ENEEDAUTH` („This command requires you to be logged in to
+  https://registry.npmjs.org/”) i „OIDC: token niewymieniony (…)”: npm nie dostał tokenu i niczego
+  nie wysłał. W nawiasie jest wpis npm. „Failed token exchange request with body message: …”:
+  po dwukropku stoi odpowiedź rejestru i ona rozstrzyga. Zwykle konfiguracji tej paczki nie ma,
+  wygasła, nie zgadza się co do znaku z kontem, repozytorium albo nazwą pliku `npm.yml` albo nie
+  ma w niej `npm publish`. „Skipped because incorrect permissions for id-token”: job bez
+  `id-token: write`. To ten błąd, który dokumentacja npm opisuje jako „Unable to authenticate”
+  (ENEEDAUTH).
+- błąd przy wysyłce (wiersz z `PUT https://registry.npmjs.org/<paczka>`, np. E403 albo E404)
+  i „OIDC: token wymieniony, rejestr odrzucił samą wysyłkę paczki”: zaufany wydawca zadziałał,
+  a rejestr nie przyjął paczki. Do sprawdzenia: treść błędu npm, `npm publish` w **Allowed
+  actions** i `repository.url` w `package.json`.
+
+`npm.yml` celowo nie podaje `registry-url` w `setup-node`. Z nim w `.npmrc` stałaby zaślepka
+tokenu i nieudana wymiana kończyłaby się wysyłką z zaślepką i mylącym E404 („could not be found
+or you do not have permission”) zamiast ENEEDAUTH. Po poprawce `gh run rerun <id> --failed`:
+skrypt pyta rejestr od nowa i wysyła tylko paczkę, której tam brakuje (np. sam `parawan`, gdy
+rdzeń już wyszedł).
+
+Po pierwszej udanej publikacji z CI można w **Settings**, **Publishing access** wybrać „Require
+two-factor authentication and disallow tokens”. Zaufany wydawca działa dalej, a do publikacji nie
+wystarczy już sam token npm.
+
+**Zaślepka `0.0.0-stage`.** Obie paczki mają w rejestrze wersję `0.0.0-stage` z 24 października
+2026. npm zakłada ją publicznie przy publikacji etapowej (`npm stage publish`) paczki, której
+jeszcze nie było (https://docs.npmjs.com/staged-publishing). Zostaje bez zmian: `latest` wskazuje
+prawdziwą wersję (dziś 0.29.13), a plan pyta rejestr o dokładną wersję z `package.json`, więc
+zaślepka niczego w nim nie zmienia. Nie przestawiać na nią `latest`. Gdyby miała ostrzegać przy
+instalacji, to z komputera właściciela, bo OIDC obejmuje tylko publikację i znaczniki:
+`npm deprecate anonimizator@0.0.0-stage "zaślepka npm, bez kodu"` i to samo dla `parawan`.
 
 ## 3. Po wydaniu
 
