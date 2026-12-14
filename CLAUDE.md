@@ -62,7 +62,10 @@ npm run build -w anonimizator-web                 # single-HTML → apps/web/dis
 node scripts/benchmark/run.mjs --check            # BRAMKA regresji rdzenia (używana w CI)
 ```
 
-CI (`.github/workflows/ci.yml`): build+test core → tsc web → test web → build web → bramka benchmarku.
+CI (`.github/workflows/ci.yml`): lint → build core → tsc web → test web → build web → pliki wydania
+(z testem bilansu) → landing → bramka benchmarku (job `test`, Node 22); testy rdzenia w macierzy
+Node 20 i 24, CLI na Node 18; e2e i czas startu osobno. `npm.yml`: publikacja npm przy tagu.
+Bilans zakrywania między wersjami: `node scripts/bilans/bilans.mjs --od <tag> --do robocze`.
 Release (`.github/workflows/release.yml`, tag `v*`): jeden artefakt — `Parawan.html` + `JAK-UZYC.txt`.
 
 ## Konwencje detekcji
@@ -112,8 +115,12 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-12-10)
+## Stan (2026-12-14)
 
+- 2026-12-14, przegląd `/powrot` (`STATUS.md`): produkcja v0.51.0 działa (plik = Release),
+  `main` zielone. Sprint: PR #45–#50 otwarte z zielonym CI, próbne scalenie 1–5 + #46 zielone
+  (`E:\parawan-sprint\_integracja`); zadanie 6 tylko lokalnie (Backlog 27); etap scalania czeka
+  na słowo właściciela.
 - 2026-12-10: plan sprintu (`docs/SPRINT.md`, 6 zadań na gałęziach `sprint/NN-nazwa`) i etap 0:
   gałąź handoff i PR #44 Dependabota scalone, jednorazowe formatowanie Biome (134 pliki, zbudowane
   pliki bez zmiany sumy). `biome.json` ma `files.maxSize` 2 MiB, bo `index.test.ts` po formatowaniu
@@ -212,8 +219,10 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    testowych nie ma „Tarnowsk*”. Zostaje stan z `main`: nazwisko zawsze zakryte, „Ziemia Tarnowska”
    bywa nadmaskowana. Organ terytorialny („Starosta Tarnowski”) jest jawny dzięki ogólnej regule
    z `main`. Nie wracać do reguły pod jeden wyraz (pamięć `systemowo-nie-pojedyncze-przypadki`).
-4. Publikacja npm z komputera autora (2FA): `npm login`, potem `npm publish -w anonimizator`
-   i `npm publish -w parawan`. 0.29.14–0.32.0 nie wyszły; publikować od razu 0.33.0 (v0.51.0).
+4. Publikacja npm: od v0.52.0 z CI przy tagu (`.github/workflows/npm.yml`, zaufany wydawca, PR #50).
+   Przed pierwszym tagiem właściciel zakłada zaufanego wydawcę na npmjs.com dla obu paczek, najwyżej
+   2 dni wcześniej (`docs/WYDANIE.md`, „Właściciel: zaufany wydawca npm”). W rejestrze 0.29.13;
+   pierwszy tag wyśle 0.34.0. Awaryjnie z 2FA: `npm publish -w anonimizator`, potem `-w parawan`.
    Powrót: `npm view anonimizator version`.
 5. Część „Właściciel” z `docs/WYDANIE.md` dla v0.47.0 (czytnik ekranu, Word, wydruk PDF).
 6. Opcje polityki z `docs/EWALUACJA.md` (dane firm, miejscowość, numery spraw, profile „Do pracy”
@@ -285,7 +294,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     wszystkie 3 próby `fastestMs`), wzorzec bez zmian, lokalnie Node 20 i 24 ok. 0,4 ms, ponowny
     przebieg zielony. Podejrzenie: `process.cpuUsage` liczy wszystkie wątki vitesta, więc przy
     zagłodzeniu nie ratuje pomiaru. Jeśli wróci: czas procesora wątku zamiast procesu.
-    2026-12-09: wrócił (121 ms, CI PR #44). Do zrobienia jako pierwsze (handoff 2026-12-09).
+    2026-12-09: wrócił (121 ms, CI PR #44). 2026-12-14: test w wersji stabilnej z PR #45 (sprint,
+    zadanie 5), w `main` od v0.52.0; przed nią padał dalej na Node 20 (PR #53, 109 i 171 ms).
 16. ZROBIONE lokalnie 2026-12-06 (gałąź `fix/regresje-v0.50.0`, bez commita), razem z 17–19. Regresje nadmaskowania v0.50.0: „Lekarz Weterynarii zalecił ograniczenie…”
     i „Dyrektor wyraził zgodę na leczenie…” jako `[DANE O ZDROWIU]` (`health.ts`), wizyta ministra
     w zakładzie karnym jako `[DANE SZCZEGÓLNE]` (`sensitive.ts`), „mgr Ochrony Środowiska” jako osoba
@@ -305,14 +315,17 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     maską; „Opiekun praktyk kierunku Prawo: mgr Bury” jawne (też v0.50.0); stary `RE_VISIT_AFTER`
     z `main` przepuszcza „z wizytą, gdzie przedstawiono mu zarzuty”.
 23. Formatowanie Biome: zrobione 2026-12-10 (etap 0 sprintu, osobny commit, 134 pliki). Zostało:
-    `biome format` w CI (etap scalania sprintu). Nowy kod formatować przed commitem
+    `biome format` w CI (świadomie jeszcze bez niego, komentarz w `ci.yml`). Nowy kod formatować przed commitem
     (`npx biome format --write <pliki>`).
 24. Nadmaskowanie po wycofaniu wyjątków (2026-12-08), lista z wejściami w
     `docs/KOMPROMISY-AUDYT-2026-12-08.md`: statystyka trzeźwości grupy, uwagi w wykazie prowadzących,
     zdanie-reguła („Pacjent, który…, traci…”), „9 pije nadal”, wizyta służbowa spoza znaczników HEAD,
     pracownik placówki w zdaniu względnym. Wracać tylko z regułą opartą na strukturze (np. nagłówek
     tabeli statystyki, podmiot-przepis), nie przez listy słów: każda z 5 rund kontroli łamała listy.
-25. Warianty klas z 2026-12-09 nieobjęte naprawą (stan jak w HEAD, bez pogorszenia): rola spoza listy
+25. Od v0.52.0 zrobione: „Janowi SIKORZE”, „Annie NOWAKOWEJ”, „Marka NOWAKA”, „Annie M. NOWAK”,
+    „Annie M. SIKORZE” (sprint, PR #47, #48, #53). Zostaje m.in. „ANNIE M. NOWAK” i „Wezwano Marka
+    SIKORĘ” (imię-wyraz z homografem, świadomie jawne według K5 sprintu, pytanie w HANDOFF.md).
+    Warianty klas z 2026-12-09 nieobjęte naprawą (stan jak w HEAD, bez pogorszenia): rola spoza listy
     bez komórki „Nazwisko” zaraz po imieniu („Kupujący⇥Jan⇥Telefon⇥…”), układ `Pozwany⇥Nowak⇥Imię⇥Jan`,
     wiersz z rolą przed wierszem z kwotą, miejscownik „Piotrze”, wyliczenie po etykiecie bez dwukropka
     („Świadkowie Jan, Anna i Piotr Nowakowie”), łamanie wiersza przed „i”, nazwisko WERSALIKAMI po
@@ -327,6 +340,15 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     formatowanie) zrobiony 2026-12-10, etap scalania opisany tamże. Poza sprintem, do wzięcia później: druk przed wczytaniem silnika
     i linki do szablonów zgłoszeń w aplikacji, reszta wycieków zdrowia przy świadczeniach, wyrok
     z wtrąconą datą, imię i nazwisko złamane końcem wiersza po roli.
+    Stan 2026-12-14: zadania 1–5 jako PR #47, #48, #49, #50, #45 (CI zielone), plus #46 spoza planu.
+27. Zadanie 6 sprintu: PR #52 (draft, CI zielone, 2026-12-14). Runda 4 była w ostatnim commicie,
+    sondy po nim 0 regresji wobec `main`. Skutek do backlogu: zdanie zbiorcze z osobą obok („W poradni
+    Pana X udzielono świadczeń z powodu depresji”) zakryte, jak w `main` przy „zasiłki”/„porad”.
+28. Styk zadań 1 i 2: poprawka w PR #53 (draft, zależy od #47 i #48), „Annie M. SIKORZE”,
+    „Annie M. NOWAKOWEJ” pod jedną maską. Zostało: „Wezwano Marka (K.) SIKORĘ” jawne (luka zadania 2).
+29. Sprzątanie worktree po scaleniu: `E:\parawan-sprint\*` (9, z `08-styk`) i 2 stare w katalogu tymczasowym
+    sesji (`base-numery`, `base-tabele`).
+30. PR #51 Dependabota (2 aktualizacje npm), CI zielone; scalić przy etapie scalania.
 
 ## Znane problemy
 

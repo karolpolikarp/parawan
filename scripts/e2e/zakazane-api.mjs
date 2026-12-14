@@ -10,7 +10,7 @@
 // Używają go test E2E (zakazane-api.test.mjs) i strażnik w CI, obok csp.mjs:
 //   node scripts/e2e/zakazane-api.mjs            sprawdza apps/web/dist i apps/landing/dist
 //   node scripts/e2e/zakazane-api.mjs landing    tylko stronę produktu
-// Moduł nie ma zależności, więc działa też w jobie CI na Node 20.
+// Moduł nie ma zależności, więc działa na każdej wersji Node z CI (18, 20, 22, 24).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

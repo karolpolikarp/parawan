@@ -12,6 +12,48 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+## v0.52.0 — 2026-12-14
+
+**Osoby z inicjałem drugiego imienia i z nazwiskiem wersalikami w trudniejszej odmianie oraz choroba przy świadczeniu są zakryte; paczki npm wychodzą z CI.**
+
+Pilność: pilna
+
+- **Osoba z inicjałem drugiego imienia.** „Jan K. Nowak”, „Przyznano Annie M. NOWAK zasiłek”
+  i „Ewa K. Wilk-Nowak” są zakryte jedną maską. Wcześniej zostawało jawne imię albo nazwisko,
+  a „Pan Jan K. Nowak” dostawał dwie maski. Dotyczy też zapisu po „Pan/Pani” i roli („Pan Dyrektor
+  Jan K. Nowak”), po wyrazie pokrewieństwa („syn Jan K. Nowak”), imion z łącznikiem („Anna-Maria
+  K. Nowak”) i imion, które są zwykłymi wyrazami („Marka K. NOWAKA”). Nazwisko panieńskie i imiona
+  rodziców przy takiej osobie („Anna M. NOWAK z d. KOWALSKA”, „c. Jana i Marii”) są zakryte od razu.
+  W trybie pseudonimów ta sama osoba z inicjałem i bez niego dostaje jedną etykietę. Bez zmian
+  zostają: przymiotnik stanowiska przy roli („Pani Dyrektor Finansowa”), data „3 Maja”, ulica
+  z patronem i litera punktu przed osobą.
+- **Nazwisko WERSALIKAMI w trudniejszej odmianie.** „Przyznano Janowi SIKORZE zasiłek”, „Przyznano
+  Annie NOWAKOWEJ zasiłek”, „Wniosek Marka NOWAKA rozpatrzono”, „Wniosek Róży NOWAK rozpatrzono”
+  i „Wniosek Wiesławy NOWAK rozpatrzono” zostawiały całą osobę jawną. Teraz są zakryte, także
+  z drugim członem nazwiska („Wniosek Wiesławy KOWALSKIEJ NOWAK”), z inicjałem drugiego imienia
+  („Przyznano Annie M. SIKORZE”, „Annie M. NOWAKOWEJ”), w wyliczeniu („Przyznano Róży i Annie NOWAK”)
+  i w kolejnych wierszach listy. Druga wzmianka tej osoby („Jan DUDA” po „Janowi DUDZIE”) jest
+  zakryta tak samo i dostaje ten sam pseudonim, także zapisana zwykle („Jan Sikora”). Jawne
+  zostają: nazwy i marki („Marka VOLVO”), nazwy grup i organizacji obok osób, tytuły („Modlitwa do
+  Maryi KRÓLOWEJ Polski”), instytucje („Przekazano Annie KOMENDZIE pismo”) i patroni.
+- **Choroba przy świadczeniu.** „Przyznano Annie Kowalskiej świadczenie z powodu nerwicy”, „korzysta
+  ze świadczeń w związku z depresją” i „Zasiłek przyznano z uwagi na nerwicę strony” zostawiały
+  nazwę choroby jawną. Teraz jest zakryta tak samo jak przy słowie „zasiłek”. Usługodawca
+  („świadczeniodawca terapii depresji”, „świadczy usługi opiekuńcze”), przepis i statystyka bez
+  osoby zostają jawne.
+- **Szybsze zakrywanie długich akapitów.** Tekst bez złamań wiersza z wieloma adresami po „zam.”
+  nie zwalnia już kwadratowo.
+- **Paczki npm wychodzą same przy wydaniu.** GitHub Actions publikuje przy tagu wydania najpierw
+  `anonimizator`, potem `parawan`, przez zaufanego wydawcę npm (bez tokenu i kodu 2FA). Tag
+  wysyła każdą wersję z `package.json`, której nie ma w rejestrze, więc pierwsze wydanie po tej
+  zmianie wyśle zaległą wersję rdzenia (dziś w rejestrze jest 0.29.13). Wersja z myślnikiem
+  (np. 0.34.0-rc.1) nie zmienia `latest`.
+- **Bilans zakrywania między wersjami rdzenia** (`node scripts/bilans/bilans.mjs --od v0.51.0
+  --do robocze`): 370 pism z `test-data` i 914 zdań benchmarku przez dwie wersje, raport per
+  wiersz (bez zmian, więcej zakryte, mniej zakryte, inny znacznik, mieszane). Raport, nie bramka.
+- **Sprawdzanie na wielu wersjach Node.** Testy rdzenia biegną w CI na Node 20 i 24, a wiersz
+  poleceń `anonimizator` jest sprawdzany na Node 18.
+
 ## v0.51.0 — 2026-12-09
 
 **Poprawki regresji z v0.50.0 i lepsze wykrywanie na nowej serii pism: mniej zakrytych zdań urzędowych, więcej zakrytych danych o zdrowiu i danych szczególnych, osoby w formularzach z tabulatorem, w wyliczeniach i z nazwiskiem wersalikami, szybsze długie pisma.**
@@ -3301,7 +3343,8 @@ Przegląd stabilizacyjny:
 - Opcjonalny lokalny NER (spaCy PL): usługa `services/ner` (Docker) + klient
   `anonimizator/ner` (fail-safe, circuit breaker).
 
-[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.51.0...HEAD
+[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.52.0...HEAD
+[v0.52.0]: https://github.com/karolpolikarp/parawan/compare/v0.51.0...v0.52.0
 [v0.51.0]: https://github.com/karolpolikarp/parawan/compare/v0.50.0...v0.51.0
 [v0.50.0]: https://github.com/karolpolikarp/parawan/compare/v0.49.0...v0.50.0
 [v0.49.0]: https://github.com/karolpolikarp/parawan/compare/v0.48.2...v0.49.0
