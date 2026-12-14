@@ -465,7 +465,7 @@ function maskRegisterNumbers(ctx: RedactCtx): void {
 const RE_CAPITALIZED = new RegExp(`[${UPPER}][${LOWER}]`);
 /** Jedna osoba w izbie albo na liście: „członek”, „członkini”, „członka”, „wpisany”, „wpis na listę”. */
 const RE_MEMBER_ONE = new RegExp(
-  String.raw`(?<![${LETTER}])(?:${ci('członk')}(?:${ciAlt(['ini', 'inią', 'inię', 'iem', 'owi', 'a'])})?|${ci('członek')}|${ci('wpis')}(?:${ciAlt(['any', 'ana', 'anym', 'aną', 'anego', 'anej', 'u', 'em'])})?|${ci('przynależ')}(?:${ciAlt(['y', 'ący', 'ąca', 'ącym', 'ącej'])}))(?![${LETTER}])`,
+  `(?<![${LETTER}])(?:${ci('członk')}(?:${ciAlt(['ini', 'inią', 'inię', 'iem', 'owi', 'a'])})?|${ci('członek')}|${ci('wpis')}(?:${ciAlt(['any', 'ana', 'anym', 'aną', 'anego', 'anej', 'u', 'em'])})?|${ci('przynależ')}(?:${ciAlt(['y', 'ący', 'ąca', 'ącym', 'ącej'])}))(?![${LETTER}])`,
 );
 /** Kształt numeru dokumentu albo roku: „12/2024”, „2024/05”, „2025”. */
 const RE_DOC_NUMBER = /^(?:\d{1,4}\/(?:19|20)\d\d|(?:19|20)\d\d(?:\/\d{1,3})?)$/;
@@ -532,7 +532,7 @@ function maskBuildingPermits(ctx: RedactCtx): void {
 const RE_REG_HEADER_CELL = new RegExp(
   String.raw`^[ \t]*(?:${NR}[ \t]+(?:${ci('uprawnie')}[nńNŃ]${L}(?:[ \t]+${ci('budowlan')}${L})?|${ci('upr')}\.|${ci('członk')}${L}(?:[ \t]+${ci('izb')}${L})?|${ci('ewid')}(?:\.|${ci('encyjn')}${L})[ \t]+${ci('upr')}(?:\.|${ci('awnień')}))|${ci('uprawnieni')}[aA](?:[ \t]+${ci('budowlan')}${L})?)[ \t]*(?::[ \t]*)?$`,
 );
-const RE_REG_HEADER_QUICK = new RegExp(String.raw`(?:${ci('upr')}|${ci('członk')})`);
+const RE_REG_HEADER_QUICK = new RegExp(`(?:${ci('upr')}|${ci('członk')})`);
 const RE_REG_CELL_VALUE = new RegExp(String.raw`^(?=\S*\d)(?:${REG_CODE}|\d{4,8})$`);
 function maskRegisterColumns(ctx: RedactCtx): void {
   if (!RE_REG_HEADER_QUICK.test(ctx.text) || !/[\t;|]/.test(ctx.text)) return;

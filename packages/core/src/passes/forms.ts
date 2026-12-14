@@ -1,6 +1,6 @@
 // Pola formularza („Etykieta: wartość", wartość w następnej linii, wiersze z TAB-em).
 import { foldAscii, isConfirmedSurname, normalizeSurnameKey } from '../surnames.js';
-import { type RedactCtx } from '../context.js';
+import type { RedactCtx } from '../context.js';
 import {
   FORM_FIELDS,
   FORM_LABEL_WORDS,
@@ -381,14 +381,14 @@ function maskFlatFormFields(
 // skrótu może stać w etykiecie („Data ur.:", „Nr tel.:").
 const RE_TAB_CELL_LABEL = /^[ ]*(?:\d{1,2}[.)][ ]*)?\p{L}(?:[\p{L} ()]|\.(?=[ ]*[\p{L}:])){0,40}:/u;
 // Etykieta imienia, także drugiego i imienia rodzica.
-const FIRST_NAME_LABEL_SRC = String.raw`(?:pierwsze[ ]+|drugie[ ]+)?imi[eę](?:[ ]+(?:pierwsze|drugie))?(?:[ ]+(?:ojca|matki))?`;
+const FIRST_NAME_LABEL_SRC = `(?:pierwsze[ ]+|drugie[ ]+)?imi[eę](?:[ ]+(?:pierwsze|drugie))?(?:[ ]+(?:ojca|matki))?`;
 // Etykieta bez dwukropka w osobnej komórce („Imię⇥Adam⇥Nazwisko⇥Nowak"): zamknięta lista etykiet
 // osobowych i identyfikatorów.
 const RE_TAB_BARE_LABEL = new RegExp(
   String.raw`^[ ]*(?:${FIRST_NAME_LABEL_SRC}|imiona|nazwisko(?:[ ]+(?:rodowe|panie[nń]skie))?(?:[ ]+matki)?|imi[eę][ ]+i[ ]+nazwisko|nazwisko[ ]+i[ ]+imi[eę]|data[ ]+ur(?:\.|odzenia)|miejsce[ ]+ur(?:\.|odzenia)|pesel|nip|tel(?:\.|efon)|nr[ ]+tel(?:\.|efonu)|e-?mail|adres|ulica|miejscowo[sś][cć]|kod[ ]+pocztowy|nr[ ]+dowodu|płeć|obywatelstwo)[ ]*$`,
   'iu',
 );
-const RE_TAB_FIRST_NAME_LABEL = new RegExp(String.raw`^[ ]*${FIRST_NAME_LABEL_SRC}[ ]*$`, 'iu');
+const RE_TAB_FIRST_NAME_LABEL = new RegExp(`^[ ]*${FIRST_NAME_LABEL_SRC}[ ]*$`, 'iu');
 // Etykieta własnego imienia osoby z wiersza (bez imion rodziców).
 const RE_OWN_FIRST_NAME_LABEL =
   /^(?:pierwsze[ ]+|drugie[ ]+)?imi[eę](?:[ ]+(?:pierwsze|drugie))?$/iu;
@@ -1116,10 +1116,8 @@ function labelBefore(
  * po wartości („Nadanie imienia „Józef” rondu w Krakowie”). Okna są krótkie i ograniczone. Formy
  * krótkich wyrazów są zamknięte, żeby „Halina” czy „parking” nie były patronem.
  */
-const RE_INLINE_PATRON = new RegExp(
-  String.raw`(?<!\p{L})(?:patron\p{L}*|szkoł\p{L}*|szkol\p{L}*|ulic\p{L}*|plac(?:u|em|e|ów|om)?|placówk\p{L}*|rond\p{L}*|skwer\p{L}*|park(?:u|iem|i|ów|owi)?|most(?:u|em|y|owi)?|hal(?:a|i|ę|ą)|sal(?:a|i|ę|ą)|alej\p{L}*|alei|osiedl\p{L}*|bulwar\p{L}*|stadion\p{L}*|bibliotek\p{L}*|przedszkol\p{L}*|żłob\p{L}*|ośrod\p{L}*|jednostk\p{L}*|drużyn\p{L}*|zesp[oó][lł]\p{L}*|hufc\p{L}*|budyn\p{L}*|statk\p{L}*|liceum|gimnazj\p{L}*|technikum|instytut\p{L}*|uczelni\p{L}*|kości(?:ół|oł)\p{L}*|kaplic\p{L}*|parafi\p{L}*|nagrod\p{L}*|stypendi\p{L}*|fundusz\p{L}*|fundacj\p{L}*|konkurs\p{L}*|medal\p{L}*|odznak\p{L}*|turniej\p{L}*|memoriał\p{L}*|pomnik\p{L}*|tablic\p{L}*|muze\p{L}*|teatr\p{L}*|szpital\p{L}*|hospicj\p{L}*|nosi|nosz\p{L}*)(?!\p{L})`,
-  'iu',
-);
+const RE_INLINE_PATRON =
+  /(?<!\p{L})(?:patron\p{L}*|szkoł\p{L}*|szkol\p{L}*|ulic\p{L}*|plac(?:u|em|e|ów|om)?|placówk\p{L}*|rond\p{L}*|skwer\p{L}*|park(?:u|iem|i|ów|owi)?|most(?:u|em|y|owi)?|hal(?:a|i|ę|ą)|sal(?:a|i|ę|ą)|alej\p{L}*|alei|osiedl\p{L}*|bulwar\p{L}*|stadion\p{L}*|bibliotek\p{L}*|przedszkol\p{L}*|żłob\p{L}*|ośrod\p{L}*|jednostk\p{L}*|drużyn\p{L}*|zesp[oó][lł]\p{L}*|hufc\p{L}*|budyn\p{L}*|statk\p{L}*|liceum|gimnazj\p{L}*|technikum|instytut\p{L}*|uczelni\p{L}*|kości(?:ół|oł)\p{L}*|kaplic\p{L}*|parafi\p{L}*|nagrod\p{L}*|stypendi\p{L}*|fundusz\p{L}*|fundacj\p{L}*|konkurs\p{L}*|medal\p{L}*|odznak\p{L}*|turniej\p{L}*|memoriał\p{L}*|pomnik\p{L}*|tablic\p{L}*|muze\p{L}*|teatr\p{L}*|szpital\p{L}*|hospicj\p{L}*|nosi|nosz\p{L}*)(?!\p{L})/iu;
 const RE_INLINE_CLAUSE_SEP = /[.,;:\n–—]/g;
 /** Człon zdania przed `offset`: najwyżej 50 znaków, od ostatniego przecinka, kropki albo dwukropka. */
 function clauseBefore(str: string, offset: number): string {
