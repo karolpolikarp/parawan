@@ -362,6 +362,14 @@ const RE_MIXED_FIRST_CAPS = new RegExp(
   `(?<![${NM_BOUND}-])([${PL_UP}][${PL_LO}]+)([ \\t]+)([${PL_UP}]{2,}(?:-[${PL_UP}]{2,})?)(?![${PL_UP}${PL_LO}0-9-])`,
   'g',
 );
+// Jak RE_MIXED_FIRST_CAPS, ale z inicjałem drugiego imienia między imieniem a nazwiskiem („Przyznano
+// Annie M. SIKORZE", „Wezwano Marka K. SIKORĘ"), tylko dla imienia w przypadku zależnym
+// (maskMixedObliquePairs). Inicjał z pojedynczymi spacjami, jak RE_GIVEN_INITIAL_SURNAME w
+// person-triggers.ts: tabulator albo koniec wiersza to granica komórki.
+const RE_MIXED_OBLIQUE_CAPS = new RegExp(
+  `(?<![${NM_BOUND}-])([${PL_UP}][${PL_LO}]+)([ \\t]+| [${PL_UP}]\\. )([${PL_UP}]{2,}(?:-[${PL_UP}]{2,})?)(?![${PL_UP}${PL_LO}0-9-])`,
+  'g',
+);
 const RE_MIXED_CAPS_FIRST = new RegExp(
   `(?<![${PL_UP}${PL_LO}0-9.-])([${PL_UP}]{2,}(?:-[${PL_UP}]{2,})?)([ \\t]+)([${PL_UP}][${PL_LO}]+)(?![${NM_BOUND}-])`,
   'g',
@@ -895,7 +903,7 @@ function maskMixedObliquePairs(ctx: RedactCtx): void {
   const t = ctx.text;
   const hits: ObliquePairHit[] = [];
   let last = 0;
-  for (const m of t.matchAll(RE_MIXED_FIRST_CAPS)) {
+  for (const m of t.matchAll(RE_MIXED_OBLIQUE_CAPS)) {
     const [whole, w1, , w2] = m;
     const offset = m.index ?? 0;
     const w1l = w1.toLowerCase();
