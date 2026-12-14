@@ -1,5 +1,43 @@
 # HANDOFF
 
+## Plan sesji 2026-12-14, trzecia (/dalej, limit 3; bez słowa na scalenie)
+
+1. Przygotowanie wydania v0.52.0 na gałęzi PR #55 według `docs/WYDANIE.md`: wersje (aplikacja,
+   landing 0.52.0; rdzeń i `parawan` 0.34.0), lock, benchmark i liczby w dokumentach, CHANGELOG,
+   ROADMAP. Gotowe: commit w #55, pełna bramka i e2e zielone, CI zielone. Bez tagu i bez scalania.
+2. Porządki z listy etapu scalania: CLAUDE.md (Backlog 4, 15, 23, 25, „Komendy”, opis CI),
+   komentarze o „jobie CI na Node 20”. Gotowe: commit w #55, testy zielone.
+3. HANDOFF i STATUS. Gotowe: zapisane i wypchnięte.
+
+## Co zrobiono (trzecia sesja 2026-12-14)
+
+1. Wydanie v0.52.0 przygotowane na gałęzi PR #55 (https://github.com/karolpolikarp/parawan/pull/55):
+   wersje, lock, CHANGELOG `## v0.52.0 — 2026-12-14`, benchmark, ROADMAP. Pełna bramka z
+   `docs/WYDANIE.md` zielona, e2e 194/0. Plan npm: obie paczki 0.34.0 „publikuj”.
+2. CLAUDE.md po sprincie (Backlog 4, 15, 23, 25, opis CI) i komentarze o Node w 3 skryptach, w #55.
+3. Ten plik i STATUS.md.
+
+## Pytania do Karola (trzecia sesja)
+
+5. `engines` w paczkach: `>=18` zostaje (CI sprawdza CLI na Node 18) czy `>=20` (Node 18 bez wsparcia
+   od 30.04.2025)? Rekomendacja: zostawić `>=18`, dopóki job `cli-node18` jest zielony; zmiana to
+   łamanie dla użytkowników Node 18.
+
+## Do zrobienia przez Karola (kolejno, wydanie v0.52.0)
+
+1. Słowo na scalenie PR #55 (zamyka #45–#54).
+2. npmjs.com, najwyżej 2 dni przed tagiem: zaufany wydawca dla `anonimizator` i `parawan`
+   (`docs/WYDANIE.md`, „Właściciel: zaufany wydawca npm”).
+3. Po scaleniu (Twój PC): `gh workflow run release.yml --ref main -f dry_run=true`, potem
+   `git tag -a v0.52.0 -m "Parawan 0.52.0"` i `git push origin v0.52.0` (data w CHANGELOG, jeśli inna).
+   Sprawdzenie: `npm view anonimizator version` = 0.34.0, Release v0.52.0 jako Latest.
+
+## Następny krok (aktualny)
+
+Po scaleniu #55 i tagu: `/dalej sprawdzenie wydania v0.52.0 (Release, kopia na domenie, npm),
+kalibracja kotwicy czasu startu, sprzątanie worktree (Backlog 29)`. Bez scalenia nic do zrobienia
+autonomicznie poza opcją (b) z pytania 3, jeśli zostanie wybrana.
+
 ## Plan sesji 2026-12-14, druga (/dalej, limit 3; bez słowa na scalenie)
 
 1. Luka „Wezwano Marka SIKORĘ” (imię-rzeczownik w bierniku, nazwisko z obocznością) na gałęzi od

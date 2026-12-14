@@ -2,7 +2,7 @@
 
 **Stan w jednym zdaniu:** produkcja v0.51.0 działa i plik na domenie jest bajt w bajt plikiem
 z wydania. Wszystkie zadania sprintu są w PR z weryfikacją, a próbne scalenie całości (PR #55)
-jest zielone. Scalenie czeka na słowo właściciela.
+jest zielone razem z przygotowanym wydaniem v0.52.0. Scalenie i tag czekają na właściciela.
 
 ## Co się działo
 - 10.12: plan sprintu (`docs/SPRINT.md`) i etap 0: handoff i PR #44 scalone, formatowanie Biome.
@@ -53,6 +53,11 @@ Alerty Dependabota: wyłączone w repo (API 403).
   Cofnięta, decyzja w HANDOFF.md.
 - CI #53 padło 2× na znanym teście czasu (Backlog 15), niezwiązanym ze zmianą; w #55 test jest już
   w wersji stabilnej z #45.
+
+## Sesja /dalej 2026-12-14, trzecia
+- Wydanie v0.52.0 przygotowane w PR #55 (wersje, CHANGELOG, benchmark, ROADMAP, CLAUDE.md), pełna
+  bramka i e2e zielone, CI #55 zielone przed tymi commitami. Bez tagu i bez scalania.
+- Zostało: słowo na scalenie, zaufany wydawca npm, tag (kroki w HANDOFF.md).
 
 ## Do naprawy i zrobienia
 Awarie: brak.
