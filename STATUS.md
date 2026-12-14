@@ -59,6 +59,12 @@ Alerty Dependabota: wyłączone w repo (API 403).
   bramka i e2e zielone, CI #55 zielone przed tymi commitami. Bez tagu i bez scalania.
 - Zostało: słowo na scalenie, zaufany wydawca npm, tag (kroki w HANDOFF.md).
 
+## Sesja /dalej 2026-12-14, czwarta
+- PR #56 (draft, od #55): ROADMAP, 11 ostrzeżeń lintera, linki zgłoszeń w karcie „Ograniczenia”.
+  Testy rdzenia 2228, web 348, e2e 194/0.
+- Znalezione: martwe ukośniki w `health.ts` i dwóch testach (Backlog 31), zachowanie bez zmian.
+- Odłożone: wspólne fonty (ROADMAP 17).
+
 ## Do naprawy i zrobienia
 Awarie: brak.
 

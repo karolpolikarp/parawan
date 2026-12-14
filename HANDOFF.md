@@ -1,5 +1,40 @@
 # HANDOFF
 
+## Plan sesji 2026-12-14, czwarta (/dalej, limit 8; bez słowa na scalenie)
+
+Gałąź `auto/2026-12-14-roadmap` od PR #55 (worktree `E:\parawan-sprint\09-scalanie`).
+1. ROADMAP poz. 4, 9, 18 oznaczone jako zrobione w v0.52.0. Gotowe: commit.
+2. 15 ostrzeżeń lintera usunięte bez zmiany zachowania. Gotowe: `npm run lint` bez ostrzeżeń
+   z tej listy, testy rdzenia i golden bez zmian.
+3. ROADMAP 19: dwa linki do szablonów zgłoszeń w karcie „Ograniczenia”. Gotowe: test, build,
+   zrzuty mobile i desktop.
+4. ROADMAP 17: jeden katalog fontów dla aplikacji i strony. Gotowe: build obu, strażnik składu
+   i e2e zielone, plik bajtowo równy co do fontów.
+
+## Co zrobiono (czwarta sesja 2026-12-14)
+
+PR https://github.com/karolpolikarp/parawan/pull/56 (draft, baza: gałąź #55).
+1. ROADMAP poz. 4, 9, 18 oznaczone jako zrobione w v0.52.0.
+2. 11 ostrzeżeń lintera bez zmiany zachowania. Zostały 4 (`noUselessEscapeInString`), bo to
+   prawdziwe błędy: `health.ts` `RE_OBL_NAME`/`RE_OBL_PREV` (`\d` i `\.` w zwykłym napisie znaczą
+   „d” i dowolny znak) i dwa testy w `index.test.ts`, które nie zawierają ukośnika. Backlog 31.
+3. ROADMAP 19: linki do szablonów zgłoszeń w karcie „Ograniczenia”, podkreślone po teście axe;
+   e2e 194/0, zrzuty 390 i 1440 px.
+4. ROADMAP 17 (wspólne fonty): NIE ZACZĘTE, odłożone na następną sesję (zmiana buildu obu aplikacji
+   i strażnika składu, kontekst sesji na wyczerpaniu).
+
+## Pytania do Karola (czwarta sesja)
+
+6. Backlog 31: naprawić `\d`/`\.` w `health.ts` (zmienia wykrywanie danych o zdrowiu, wymaga
+   kontroli korpusu i adwersarialnej) czy zostawić? Rekomendacja: naprawić jako osobne zadanie
+   z audytem; testy w `index.test.ts` poprawić razem z nim.
+
+## Następny krok (aktualny)
+
+Bez słowa na scalenie: `/dalej 3 ROADMAP 17 wspólne fonty na gałęzi od auto/2026-12-14-roadmap;
+Backlog 31 tylko testy index.test.ts z prawdziwym ukośnikiem`. Po scaleniu #55 i #56 i tagu:
+`/dalej sprawdzenie wydania v0.52.0, kalibracja kotwicy czasu startu, sprzątanie worktree`.
+
 ## Plan sesji 2026-12-14, trzecia (/dalej, limit 3; bez słowa na scalenie)
 
 1. Przygotowanie wydania v0.52.0 na gałęzi PR #55 według `docs/WYDANIE.md`: wersje (aplikacja,
