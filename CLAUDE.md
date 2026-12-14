@@ -112,8 +112,12 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-12-10)
+## Stan (2026-12-14)
 
+- 2026-12-14, przegląd `/powrot` (`STATUS.md`): produkcja v0.51.0 działa (plik = Release),
+  `main` zielone. Sprint: PR #45–#50 otwarte z zielonym CI, próbne scalenie 1–5 + #46 zielone
+  (`E:\parawan-sprint\_integracja`); zadanie 6 tylko lokalnie (Backlog 27); etap scalania czeka
+  na słowo właściciela.
 - 2026-12-10: plan sprintu (`docs/SPRINT.md`, 6 zadań na gałęziach `sprint/NN-nazwa`) i etap 0:
   gałąź handoff i PR #44 Dependabota scalone, jednorazowe formatowanie Biome (134 pliki, zbudowane
   pliki bez zmiany sumy). `biome.json` ma `files.maxSize` 2 MiB, bo `index.test.ts` po formatowaniu
@@ -327,6 +331,14 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     formatowanie) zrobiony 2026-12-10, etap scalania opisany tamże. Poza sprintem, do wzięcia później: druk przed wczytaniem silnika
     i linki do szablonów zgłoszeń w aplikacji, reszta wycieków zdrowia przy świadczeniach, wyrok
     z wtrąconą datą, imię i nazwisko złamane końcem wiersza po roli.
+    Stan 2026-12-14: zadania 1–5 jako PR #47, #48, #49, #50, #45 (CI zielone), plus #46 spoza planu.
+27. Zadanie 6 sprintu (`sprint/06-zdrowie-przyczyna`, worktree `E:\parawan-sprint\06-…`): 5 commitów,
+    bez pusha i PR. Sesja 11.12 urwała się w rundzie 4 kontroli; dokończyć kontrolę, push, PR.
+28. Styk zadań 1 i 2 (z próbnego scalenia 11.12): „Przyznano Annie M. SIKORZE” daje
+    „[OSOBA-A]. SIKORZE”, „Wezwano Marka K. SIKORĘ” jawne. Jak w `main`; naprawa po scaleniu obu.
+29. Sprzątanie worktree po scaleniu: `E:\parawan-sprint\*` (8) i 2 stare w katalogu tymczasowym
+    sesji (`base-numery`, `base-tabele`).
+30. PR #51 Dependabota (2 aktualizacje npm), CI zielone; scalić przy etapie scalania.
 
 ## Znane problemy
 
