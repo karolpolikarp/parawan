@@ -8,7 +8,7 @@ import {
   surnameShaped,
 } from '../surnames.js';
 import { NM_BOUND, PL_LO, PL_UP } from '../charset.js';
-import { type RedactCtx } from '../context.js';
+import type { RedactCtx } from '../context.js';
 import { FORM_LABEL_WORDS, isEmptyFormValue } from '../dict/forms.js';
 import {
   GENERIC_LOGINS,

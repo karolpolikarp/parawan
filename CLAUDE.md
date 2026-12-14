@@ -349,6 +349,13 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 29. Sprzątanie worktree po scaleniu: `E:\parawan-sprint\*` (9, z `08-styk`) i 2 stare w katalogu tymczasowym
     sesji (`base-numery`, `base-tabele`).
 30. PR #51 Dependabota (2 aktualizacje npm), CI zielone; scalić przy etapie scalania.
+31. Martwe ukośniki w napisach szablonowych (lint `noUselessEscapeInString`, 2026-12-14): w
+    `passes/health.ts` `RE_OBL_NAME` ma `(?![ \t]?\d)` (w zwykłym `...` to „d”, nie cyfra),
+    a `RE_OBL_PREV` `[${LO}]*\.?` (to „.”, dowolny znak, nie kropka). W `index.test.ts` (ok. 9534,
+    12126) napisy `'FIRMA\wilk'` i `'a"b\c'` nie zawierają ukośnika, więc test nie sprawdza
+    loginu domenowego ani ukośnika w masce. Naprawa zmienia zachowanie: `\\d`/`\\.` w health.ts
+    z kontrolą korpusu i adwersarialną, w teście `\\`. Autopoprawka Biome zachowałaby błąd, nie
+    stosować.
 
 ## Znane problemy
 

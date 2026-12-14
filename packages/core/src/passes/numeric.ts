@@ -2,7 +2,7 @@
 // Najdłuższe ciągi cyfr idą pierwsze (IBAN 26 → PESEL 11 → NIP 10 → REGON), krótsze potem.
 import { MONTHS_EN, MONTHS_GEN, PERSON_MASK_SRC } from '../charset.js';
 import { maskAfterLabel, protectSpan, type RedactCtx } from '../context.js';
-import { type PiiType } from '../types.js';
+import type { PiiType } from '../types.js';
 import { institutionIdAt } from '../guards/institution-address.js';
 import {
   institutionAccountAt,
@@ -600,7 +600,7 @@ const PHONE_CONTACT_HEAD =
   String.raw`|(?:jestem|jesteśmy|będę|będziemy|pozostaję|pozostajemy)(?:[ \t]+(?:też|także|również|zawsze))?[ \t]+(?:dostępn|osiągaln)[a-ząćęłńóśźż]*` +
   String.raw`|(?:dostępn|osiągaln)[a-ząćęłńóśźż]*[ \t]+telefonicznie` +
   String.raw`|w[ \t]+razie[ \t]+${PHONE_CONTACT_DOUBT}(?:[ \t]+(?:lub|i|albo|bądź)[ \t]+${PHONE_CONTACT_DOUBT})?` +
-  String.raw`|${PHONE_CONTACT_PERSON})`;
+  `|${PHONE_CONTACT_PERSON})`;
 // Prośba o kontakt: bezokolicznik, tryb rozkazujący albo „o kontakt" („Proszę o kontakt z …").
 const PHONE_CONTACT_REQUEST = String.raw`(?:s?kontaktowa[ćc]|s?kontaktuj(?:cie|my)?|o[ \t]+s?kontakt|(?:za)?dzwoni[ćc]|(?:za)?dzwoń(?:cie)?|telefonowa[ćc])(?![${PHONE_CONTACT_LETTER}])`;
 const PHONE_CONTACT_POD =

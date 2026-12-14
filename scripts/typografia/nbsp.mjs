@@ -15,7 +15,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const file = path.join(root, 'apps', 'landing', 'index.html');
 const NBSP = ' ';
 
-let html = await readFile(file, 'utf8');
+const html = await readFile(file, 'utf8');
 const parts = html.split(/(<[^>]+>)/);
 let inSkip = false;
 let touched = 0;

@@ -686,7 +686,7 @@ const RE_PREV_TITLED_CONJUNCT = new RegExp(
   String.raw`(?<![\p{L}\p{N}.])(?:dr|mgr|prof|inż|lek\.[ \t]*(?:med|dent|stom|wet))\.?(?:[ \t]+hab\.)?[ \t]+(?:\p{Lu}\.[ \t]*)?(?:\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?|${PERSON_MASK_SRC})$`,
   'u',
 );
-const RE_PERSON_MASK_END = new RegExp(String.raw`(?:${PERSON_MASK_SRC})$`, 'u');
+const RE_PERSON_MASK_END = new RegExp(`(?:${PERSON_MASK_SRC})$`, 'u');
 /**
  * Przyimek rządzący tytułem w miejscu offset: wprost przed nim albo przed pierwszym członem wyliczenia.
  * maskedPrev: poprzedni człon wyliczenia z tytułem jest już zakrytą osobą.

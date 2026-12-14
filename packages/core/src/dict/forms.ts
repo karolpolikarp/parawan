@@ -1,7 +1,7 @@
 // Słowniki i bramki pól formularza (etykieta → wartość).
 import { DATE_EN_SRC, MONTHS_GEN } from '../charset.js';
 import { normStructKey, STRUCT_KEYS } from '../struct-keys.js';
-import { type PiiType } from '../types.js';
+import type { PiiType } from '../types.js';
 
 // Eksporty urzędowe mają często układ „Etykieta\nWARTOŚĆ”, którego reguły prozy nie łapią.
 // Etykieta pola to mocna kotwica, ale maskujemy tylko pola osobowe: kraj, województwo, powiat

@@ -4199,8 +4199,8 @@ test('K24: konta generyczne nie rozlewają się na prozę; login przed kropką k
       'Login: [LOGIN]\nProszę poinformować [LOGIN]. Konto [LOGIN] odblokowano.',
     ],
     [
-      String.raw`Login: tkaminski` + '\n' + String.raw`Zmapowano H: na \\FS01\home$\tkaminski.`,
-      String.raw`Login: [LOGIN]` + '\n' + String.raw`Zmapowano H: na \\FS01\home$\[LOGIN].`,
+      `Login: tkaminski` + '\n' + String.raw`Zmapowano H: na \\FS01\home$\tkaminski.`,
+      `Login: [LOGIN]` + '\n' + String.raw`Zmapowano H: na \\FS01\home$\[LOGIN].`,
     ],
     [
       'Użytkownik "tkaminski" zgłosił problem. Odblokowano tkaminski.',
