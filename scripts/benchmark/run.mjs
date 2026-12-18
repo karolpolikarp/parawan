@@ -283,8 +283,10 @@ async function main() {
       'strukturalne',
     ]) {
       const r = core.perCategory[cat]?.recall;
-      if (r != null && r < 1)
-        violations.push(`recall[${cat}] = ${fmtPct(r)} < 100% (regresja detekcji)`);
+      // Zmieniona nazwa kategorii w dataset.mjs nie może po cichu wyłączyć jej progu.
+      if (r == null)
+        violations.push(`recall[${cat}]: brak kategorii w zbiorze (próg niesprawdzony)`);
+      else if (r < 1) violations.push(`recall[${cat}] = ${fmtPct(r)} < 100% (regresja detekcji)`);
     }
     if (core.precision !== null && core.precision < 0.98) {
       violations.push(`precision-proxy = ${fmtPct(core.precision)} < 98% (nadmaskowanie)`);
@@ -473,7 +475,7 @@ function buildMarkdown({
   push(
     `  dopuszcza wyciek (nazwiska bez wyzwalacza i bez sufiksu -ski/-cki/-icz/-czyk oraz obce),`,
   );
-  push(`  więc recall rdzenia jest tu z założenia niski (bliski 0%). Ta kategoria mierzy przewagę`);
+  push(`  więc recall rdzenia jest tu z założenia niski. Ta kategoria mierzy przewagę`);
   push(`  warstwy NER: uruchom benchmark z modelem ONNX, aby zobaczyć wzrost recall bez spadku`);
   push(`  precyzji na negatywach.`);
   push(
