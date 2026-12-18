@@ -3052,7 +3052,12 @@ test('DOWOD — wzór MSWiA ABS123456 i numery z poprawną sumą bez kontekstu',
 
 // ── Audyt, partia b1: czyste wyjście (tekst poza maską bez zmian) ──
 const keep = (texts: string[], opts?: Parameters<typeof redactPII>[1]): void => {
-  for (const t of texts) expect(redactPII(t, opts).redacted, t).toBe(t);
+  for (const t of texts) {
+    // redactPII oddaje wejście niebędące napisem bez zmian, więc para z masked() przeszłaby tu zawsze
+    if (typeof t !== 'string')
+      throw new TypeError(`keep: oczekiwany napis, jest ${JSON.stringify(t)}`);
+    expect(redactPII(t, opts).redacted, t).toBe(t);
+  }
 };
 test('K02: odstępy wokół maski osoby zostają co do znaku (tabulatory, wyrównanie spacjami)', () => {
   expect(redactPII('Lekarz SOR: lek. Natalia Wróbel   Pielęgniarka: Ewa Kruk').redacted).toBe(
@@ -3866,7 +3871,13 @@ test('K17 pułapki: proza, nie-JSON i wartości w cudzysłowach bez dokładania 
 
 // ── Audyt, partia b2: nadmaskowanie numerów (telefon, tablica, IBAN, login, IP, MAC, e-mail, znak) ──
 const masked = (cases: [string, string][], opts?: Parameters<typeof redactPII>[1]): void => {
-  for (const [t, want] of cases) expect(redactPII(t, opts).redacted, t).toBe(want);
+  for (const para of cases) {
+    // sam napis rozłożyłby się na dwie pierwsze litery, a trzeci element przepadłby bez śladu
+    if (!Array.isArray(para) || para.length !== 2 || para.some((x) => typeof x !== 'string'))
+      throw new TypeError(`masked: oczekiwana para napisów, jest ${JSON.stringify(para)}`);
+    const [t, want] = para;
+    expect(redactPII(t, opts).redacted, t).toBe(want);
+  }
 };
 test('K01: kolumna liczb, komórki TSV i wnętrze identyfikatora nie są telefonem', () => {
   keep([
@@ -9531,7 +9542,7 @@ test('audyt końcowy r1: login będący zwykłym wyrazem nie rozlewa się na pro
       'Login: [LOGIN]\nKonto [LOGIN] zablokowano.',
     ],
     [
-      'Login: FIRMA\wilk\nKonto FIRMA\wilk i wilk w lesie.',
+      'Login: FIRMA\\wilk\nKonto FIRMA\\wilk i wilk w lesie.',
       'Login: [LOGIN]\nKonto [LOGIN] i wilk w lesie.',
     ],
     ['Login: kasia_n\nkasia_n zgłosiła awarię.', 'Login: [LOGIN]\n[LOGIN] zgłosiła awarię.'],
@@ -12123,7 +12134,7 @@ test('regresje v0.46.24: patron WERSALIKAMI przy pomieszczeniu i dwa imiona w r�
 });
 
 test('options.masks — maska z cudzysłowem, backslashem i nową linią nie psuje JSON', () => {
-  const masks = { IMIE: 'a"b\c', PESEL: 'x\ny\tz' } as const;
+  const masks = { IMIE: 'a"b\\c', PESEL: 'x\ny\tz' } as const;
   const input = '{"opis":"Jan Kowalski, PESEL 44051401359","pesel":44051401359}';
   const out = redactPII(input, { masks }).redacted;
   expect(() => JSON.parse(out)).not.toThrow();
@@ -12753,14 +12764,14 @@ test('tytuł urzędu w odmianie: wersaliki, przymiotnik urzędu, brakujące form
     'Informacje zawarte w Niebieskiej Karcie są poufne.',
     'Zdarzenie opisano w Niebieskiej Karcie z maja.',
     'W „Niebieskiej Karcie” zapisano przebieg zdarzenia.',
+    'NIEBIESKA KARTA – A',
+  ]);
+  masked([
     // wszczęcie procedury i założenie karty to dana szczególna (nie osoba)
     ['wszczęto procedurę Niebieskiej\nKarty', S],
     ['Założono Niebieską Kartę.', `${S}.`],
     ['Wszczęto Niebieską Kartę.', `${S}.`],
     ['Sporządzono Niebieską Kartę – A.', `${S}.`],
-    'NIEBIESKA KARTA – A',
-  ]);
-  masked([
     // wersaliki: rola zostaje, nazwisko pod maską (przed poprawką zdanie wychodziło jawne)
     ['Z PANEM MINISTREM KOWALSKIM ustalono termin.', `Z PANEM MINISTREM ${N} ustalono termin.`],
     ['Z PANEM PREZESEM NOWAKIEM ustalono termin.', `Z PANEM PREZESEM ${N} ustalono termin.`],
@@ -12795,10 +12806,10 @@ test('tytuł urzędu w odmianie: regresje z weryfikacji (nazwisko-przymiotnik, h
     // przymiotnik geograficzny po roli terytorialnej
     'Rozmowa z Panem Komendantem Wojewódzkim Policji.',
     'Spotkanie z Panem Starostą odbyło się.',
-    // procedura bez tytułu ani imienia przed nią: dana szczególna, nie osoba
-    ['Wszczęto procedurę Niebieskiej Karty wobec sprawcy.', `${S} wobec sprawcy.`],
   ]);
   masked([
+    // procedura bez tytułu ani imienia przed nią: dana szczególna, nie osoba
+    ['Wszczęto procedurę Niebieskiej Karty wobec sprawcy.', `${S} wobec sprawcy.`],
     // przymiotnik od miasta po roli bez urzędu terytorialnego to nazwisko
     ['Wysłano do Pana Mecenasa Krakowskiego.', `Wysłano do Pana Mecenasa ${N}.`],
     [
