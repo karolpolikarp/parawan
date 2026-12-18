@@ -9,9 +9,14 @@
 import type { PiiFinding, RedactionResult } from './index.js';
 import { mergeFindings, redactPIIFull, type NerConfig } from './ner-client.js';
 import { createBreaker } from './breaker.js';
-import { fetchWithTimeout, okJson, positiveOr } from './http.js';
-import { MASK, PERSON_MASK } from './types.js';
-import { escapeRe } from './util.js';
+import {
+  fetchWithTimeout,
+  KNOWN_MASKS,
+  okJson,
+  positiveOr,
+  replaceCandidate,
+  textHead,
+} from './http.js';
 
 export interface LlmConfig {
   /** Bazowy URL Ollamy. Domyślnie `http://127.0.0.1:11434`. */
@@ -34,37 +39,12 @@ const MAX_CANDIDATE_LEN = 80;
 
 const PLACEHOLDER_ONLY = /^\[[^\[\]]*\]$/;
 
-// Kandydat będący fragmentem maski („PESEL", „VIN") rozbiłby ją przy zamianie. Lista idzie wprost
-// z `MASK`, więc nowy typ PII nie wymaga pamiętania o tym miejscu.
-const KNOWN_MASKS = [...new Set(Object.values(MASK))];
-
-// Fragment etykiety pseudonimu [OSOBA-X]: kawałek „[OSOBA-", dowolny ogon prefiksu z myślnikiem
+// Kandydat będący fragmentem maski („PESEL", „VIN") rozbiłby ją przy zamianie. Tak samo
+// fragment etykiety pseudonimu [OSOBA-X]: kawałek „[OSOBA-", dowolny ogon prefiksu z myślnikiem
 // i literami („SOBA-AB", „-A]") albo litery z zamykającym nawiasem („AB]").
 const OSOBA_FRAGMENT = /^(?:\[?OSOBA-|SOBA-|OBA-|BA-|A-|-)[A-Z]*\]?$|^[A-Z]+\]$/;
 const isMaskFragment = (c: string): boolean =>
   KNOWN_MASKS.some((m) => m.includes(c)) || '[OSOBA-'.includes(c) || OSOBA_FRAGMENT.test(c);
-
-// Wystąpienie kandydata, które zaczyna się albo kończy w środku znacznika, rozbiłoby go („AB”
-// w [OSOBA-AB]). Wystąpienie obejmujące cały znacznik („Jan [IMIĘ I NAZWISKO]”) jest zamieniane.
-const PLACEHOLDER_RE = new RegExp(
-  String.raw`\[OSOBA-[A-Z]+\]|${KNOWN_MASKS.map(escapeRe).join('|')}`,
-  'g',
-);
-
-function replaceCandidate(text: string, c: string): { text: string; count: number } {
-  const spans = [...text.matchAll(PLACEHOLDER_RE)].map((m) => [m.index, m.index + m[0].length]);
-  const cuts = (pos: number) => spans.some(([a, b]) => pos > a && pos < b);
-  let out = '';
-  let count = 0;
-  let last = 0;
-  for (let at = text.indexOf(c); at !== -1; at = text.indexOf(c, at + 1)) {
-    if (at < last || cuts(at) || cuts(at + c.length)) continue;
-    out += text.slice(last, at) + PERSON_MASK;
-    last = at + c.length;
-    count++;
-  }
-  return { text: out + text.slice(last), count };
-}
 
 const SYSTEM_PROMPT =
   'Jesteś detektorem danych osobowych w polskim tekście. ' +
@@ -110,12 +90,14 @@ export async function llmRedact(
   if (!config?.model || !text) return null;
 
   const url = (config.url && config.url.length > 0 ? config.url : DEFAULT_URL).replace(/\/$/, '');
-  if (breaker.isOpen(url)) return null;
 
   const timeoutMs = positiveOr(config.timeoutMs, DEFAULT_TIMEOUT_MS);
   const maxChars = positiveOr(config.maxChars, DEFAULT_MAX_CHARS);
 
-  const head = text.slice(0, maxChars);
+  const head = textHead(text, maxChars);
+  if (!head) return null;
+
+  if (breaker.isOpen(url)) return null;
 
   try {
     const data = (await fetchWithTimeout(

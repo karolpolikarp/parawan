@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { KNOWN_MASKS, replaceCandidate } from './http.js';
 import { redactPII } from './index';
 import { llmRedact, redactPIIUltra, resetLlmBreakers } from './llm-client';
 import { resetNerBreakers } from './ner-client';
+import { bestTimes, LIMIT_TESTU_CZASU } from './pomiar-czasu.js';
+import { PERSON_MASK } from './types.js';
+import { escapeRe } from './util.js';
 
 beforeEach(() => {
   resetLlmBreakers();
@@ -326,4 +330,93 @@ test('llmRedact — kandydat obejmujący początek etykiety [OSOBA-X] nie rozbij
   );
   const r = await llmRedact(text, CFG);
   expect(r?.redacted).toBe('Pan [IMIĘ I NAZWISKO] i [OSOBA-AB] podpisali. Kolejny: i [OSOBA-AB].');
+});
+
+// Wzorzec dla testu równości: każde wystąpienie porównane z każdym znacznikiem w tekście.
+function replaceCandidateNaive(text: string, c: string): { text: string; count: number } {
+  const re = new RegExp(String.raw`\[OSOBA-[A-Z]+\]|${KNOWN_MASKS.map(escapeRe).join('|')}`, 'g');
+  const spans = [...text.matchAll(re)].map((m) => [m.index, m.index + m[0].length]);
+  const cuts = (pos: number) => spans.some(([a, b]) => pos > a && pos < b);
+  let out = '';
+  let count = 0;
+  let last = 0;
+  for (let at = text.indexOf(c); at !== -1; at = text.indexOf(c, at + 1)) {
+    if (at < last || cuts(at) || cuts(at + c.length)) continue;
+    out += text.slice(last, at) + PERSON_MASK;
+    last = at + c.length;
+    count++;
+  }
+  return { text: out + text.slice(last), count };
+}
+
+test('replaceCandidate — wynik jak przy porównaniu z każdym znacznikiem (losowe teksty, stałe ziarno)', () => {
+  let seed = 20261218;
+  const rnd = (n: number): number => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return Math.floor((seed / 2 ** 32) * n);
+  };
+  const pieces = ['a', 'b', 'aa', 'A', 'AB', 'ABA', ' ', '[', ']', '-', '\n', '[OSOBA-A]'];
+  pieces.push('[OSOBA-ABAB]', '[IP]', '[PESEL]', '[IMIĘ I NAZWISKO]', '[DANE O ZDROWIU]');
+  let replaced = 0;
+  let skipped = 0;
+  for (let i = 0; i < 20_000; i++) {
+    const text = Array.from({ length: 1 + rnd(24) }, () => pieces[rnd(pieces.length)]).join('');
+    // Wycinek tekstu zaczyna się i kończy także w środku znacznika albo obejmuje ich kilka.
+    const at = rnd(text.length);
+    const c = rnd(4) ? text.slice(at, at + 1 + rnd(rnd(2) ? 4 : 30)) : pieces[rnd(6)];
+    const expected = replaceCandidateNaive(text, c);
+    const actual = replaceCandidate(text, c);
+    if (actual.text !== expected.text || actual.count !== expected.count) {
+      expect({ input: text, c, ...actual }).toEqual({ input: text, c, ...expected });
+    }
+    if (expected.count) replaced++;
+    else if (text.includes(c)) skipped++;
+  }
+  // Obie drogi faktycznie sprawdzone, a nie same teksty bez trafień.
+  expect(replaced).toBeGreaterThan(2000);
+  expect(skipped).toBeGreaterThan(2000);
+});
+
+test(
+  'replaceCandidate — czas liniowy przy wielu wystąpieniach i wielu znacznikach',
+  () => {
+    const time = (s: string): number => {
+      const t0 = performance.now();
+      replaceCandidate(s, 'ie');
+      return performance.now() - t0;
+    };
+    const text = (n: number): string => 'nie wie, gdzie jest [PESEL] i [ADRES]; '.repeat(n);
+    time(text(500)); // rozgrzewka JIT
+    const [t1, t4] = bestTimes(time, text(2000), text(8000), 6);
+    expect(t4 / t1).toBeLessThan(6);
+  },
+  LIMIT_TESTU_CZASU,
+);
+
+test('llmRedact — granica maxChars nie rozcina znacznika ani pary zastępczej', async () => {
+  const sent: string[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (_url: string, init?: RequestInit) => {
+      sent.push(JSON.parse(String(init?.body)).messages[1].content);
+      return ollamaResponse('{"pii": ["Bąk"]}');
+    }),
+  );
+  const r = await llmRedact('Pan [PESEL] Bąk', { ...CFG, maxChars: 8 });
+  expect(r?.redacted).toBe('Pan [PESEL] [IMIĘ I NAZWISKO]');
+  await llmRedact('Pan \u{1F600} Bąk', { ...CFG, maxChars: 5 });
+  expect(sent).toEqual(['Pan ', 'Pan ']);
+  // Pusty początek po cofnięciu: jak pusty tekst, bez wywołania modelu.
+  expect(await llmRedact('[PESEL] Bąk', { ...CFG, maxChars: 3 })).toBeNull();
+  expect(sent).toHaveLength(2);
+});
+
+test('redactPIIUltra — zły kształt `found` z NER: zostaje redakcja lokalna, bez wyjątku', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response('{"redacted":"x","found":5}', { status: 200 })),
+  );
+  const input = 'PESEL 44051401359, Jan Kowalski';
+  const r = await redactPIIUltra(input, { ner: { url: 'http://127.0.0.1:8090' } });
+  expect(r).toEqual(redactPII(input));
 });

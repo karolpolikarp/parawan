@@ -8,7 +8,7 @@
 
 import { redactPII, type PiiFinding, type PiiType, type RedactionResult } from './index.js';
 import { createBreaker } from './breaker.js';
-import { fetchWithTimeout, okJson, positiveOr } from './http.js';
+import { fetchWithTimeout, okJson, positiveOr, textHead } from './http.js';
 
 export interface NerConfig {
   /** Bazowy URL usługi NER, np. `http://127.0.0.1:8090`. */
@@ -33,7 +33,15 @@ export function resetNerBreakers(): void {
 
 interface NerResponse {
   redacted: string;
-  found?: PiiFinding[];
+  found?: PiiFinding[] | null;
+}
+
+/** Kształt listy znalezisk. Typ może być nieznany: usługa bywa nowsza od biblioteki. */
+function isFindings(found: unknown): found is PiiFinding[] {
+  return (
+    Array.isArray(found) &&
+    found.every((f) => typeof f?.type === 'string' && Number.isInteger(f.count) && f.count >= 0)
+  );
 }
 
 /** Scal zliczenia znalezisk z dwóch przebiegów. */
@@ -50,14 +58,15 @@ export async function nerRedact(
 ): Promise<{ redacted: string; found: PiiFinding[] } | null> {
   if (!config?.url || !text) return null;
 
-  if (breaker.isOpen(config.url)) return null;
-
   const timeoutMs = positiveOr(config.timeoutMs, DEFAULT_TIMEOUT_MS);
   const maxChars = positiveOr(config.maxChars, DEFAULT_MAX_CHARS);
 
   // NER dostaje tylko początek tekstu (latencja); ogon zostaje zamaskowany in-process.
-  const head = text.slice(0, maxChars);
-  const tail = text.slice(maxChars);
+  const head = textHead(text, maxChars);
+  const tail = text.slice(head.length);
+  if (!head) return null;
+
+  if (breaker.isOpen(config.url)) return null;
 
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -69,10 +78,13 @@ export async function nerRedact(
       timeoutMs,
       okJson,
     )) as NerResponse;
-    if (typeof data.redacted !== 'string') throw new Error('Nieprawidłowa odpowiedź NER');
+    const found = data.found ?? [];
+    if (typeof data.redacted !== 'string' || !isFindings(found)) {
+      throw new Error('Nieprawidłowa odpowiedź NER');
+    }
 
     breaker.recordSuccess(config.url);
-    return { redacted: data.redacted + tail, found: data.found ?? [] };
+    return { redacted: data.redacted + tail, found };
   } catch {
     breaker.recordFailure(config.url);
     return null;

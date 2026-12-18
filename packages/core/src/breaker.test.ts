@@ -1,6 +1,4 @@
 // Wyłącznik awaryjny usług NER/LLM: najpierw sama fabryka, potem jej podpięcie w klientach.
-// Ile wywołań naraz przechodzi w trakcie próby po 30 s, celowo tu nie jest sprawdzane: dziś
-// przechodzą wszystkie, a opis interfejsu obiecuje jedno.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createBreaker, type Breaker } from './breaker.js';
 import { llmRedact, resetLlmBreakers } from './llm-client.js';
@@ -70,6 +68,27 @@ describe('createBreaker', () => {
     expect(breaker.isOpen(A)).toBe(true);
     vi.advanceTimersByTime(1);
     expect(breaker.isOpen(A)).toBe(false);
+  });
+
+  test('w trakcie próby kolejne pytania widzą obwód otwarty', () => {
+    const breaker = createBreaker();
+    fail(breaker, A, 3);
+    vi.advanceTimersByTime(RESET_MS);
+    expect([1, 2, 3].map(() => breaker.isOpen(A))).toEqual([false, true, true]);
+    breaker.recordSuccess(A);
+    expect([1, 2, 3].map(() => breaker.isOpen(A))).toEqual([false, false, false]);
+  });
+
+  test('próba bez zapisanego wyniku: po kolejnych 30 s znów jedna próba', () => {
+    const breaker = createBreaker();
+    fail(breaker, A, 3);
+    vi.advanceTimersByTime(RESET_MS);
+    for (let i = 0; i < 3; i++) {
+      expect(breaker.isOpen(A)).toBe(false);
+      vi.advanceTimersByTime(RESET_MS - 1);
+      expect(breaker.isOpen(A)).toBe(true);
+      vi.advanceTimersByTime(1);
+    }
   });
 
   test('udana próba zamyka obwód w pełni: znów potrzeba trzech porażek', () => {
@@ -147,6 +166,25 @@ describe('wyłącznik w klientach', () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(await nerRedact(TEXT, { url: A })).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  test('nerRedact: z równoległych wywołań po 30 s do usługi idzie jedno', async () => {
+    const fetchMock = vi.fn(async () => down());
+    vi.stubGlobal('fetch', fetchMock);
+    for (let i = 0; i < 3; i++) await nerRedact(TEXT, { url: A });
+    vi.advanceTimersByTime(RESET_MS);
+    await Promise.all(Array.from({ length: 10 }, () => nerRedact(TEXT, { url: A })));
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  test('nerRedact: wywołanie z pustym początkiem tekstu nie zużywa próby', async () => {
+    const fetchMock = vi.fn(async () => down());
+    vi.stubGlobal('fetch', fetchMock);
+    for (let i = 0; i < 3; i++) await nerRedact(TEXT, { url: A });
+    vi.advanceTimersByTime(RESET_MS);
+    await nerRedact('[PESEL]', { url: A, maxChars: 3 });
+    fetchMock.mockImplementation(async () => ok());
+    expect((await nerRedact(TEXT, { url: A }))?.redacted).toBe(MASKED);
   });
 
   test('nerRedact: po 30 s działająca usługa wraca do użycia', async () => {

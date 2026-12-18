@@ -62,6 +62,9 @@ Pilność: pilna
   wejścia.
 - **Wiersz poleceń, zapis.** Nieudany zapis do `--out` daje komunikat „Błąd zapisu: …” zamiast śladu
   stosu, a zamknięty potok (`| head`) kończy program bez komunikatu. Kody wyjścia bez zmian.
+- **Klienci usług NER i LLM w paczce npm.** Zła odpowiedź usługi nie rzuca wyjątku, zostaje wynik lokalny.
+  Limit znaków nie rozcina znacznika, po przerwie w działaniu usługi idzie jedno zapytanie próbne, a długi
+  tekst z wieloma znacznikami liczy się w czasie liniowym. Plik `Parawan.html` nie używa tych klientów.
 
 ## v0.51.0 — 2026-12-09
 

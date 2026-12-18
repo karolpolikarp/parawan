@@ -108,6 +108,18 @@ describe('fetchWithTimeout', () => {
     expect(state.status).toBe('odrzucona');
   });
 
+  // setTimeout powyżej 2^31 - 1 ms odlicza 1 ms, więc „bez limitu” oznaczałoby przerwanie od razu.
+  test.each([2 ** 31, Number.MAX_SAFE_INTEGER, Number.POSITIVE_INFINITY])(
+    'limit %s ms przycięty do największego, jaki przyjmuje setTimeout',
+    async (timeoutMs) => {
+      stubFetch(async () => new Response('{}', { status: 200 }));
+      const timer = vi.spyOn(globalThis, 'setTimeout');
+      await fetchWithTimeout('http://x', {}, timeoutMs, okJson);
+      expect(timer.mock.calls.map(([, ms]) => ms)).toEqual([2_147_483_647]);
+      timer.mockRestore();
+    },
+  );
+
   test('po odpowiedzi licznik czasu jest sprzątnięty i nie przerywa żądania po fakcie', async () => {
     const fetchMock = stubFetch(async () => new Response('{}', { status: 200 }));
     let timersDuringRead = -1;
