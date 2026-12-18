@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
+import { fastestMs, LIMIT_TESTU_CZASU } from '../../../packages/core/src/pomiar-czasu';
 import { FileReadError } from './files';
-import { ensureStreamIteration, extractPdfText, PDF_ENGINE_ERROR } from './pdf';
+import { ensureStreamIteration, extractPdfText, PDF_ENGINE_ERROR, tidySpaces } from './pdf';
 import { buildMinimalPdf } from './pdf-fixture';
 
 test('wyciąga tekst z poprawnego PDF-a', async () => {
@@ -27,6 +28,43 @@ test('błędy PDF to FileReadError (UI pokazuje je wprost, bez surowych wyjątk�
   );
   await expect(extractPdfText(buildMinimalPdf(''))).rejects.toBeInstanceOf(FileReadError);
 });
+
+test('błąd PDF zachowuje pierwotny wyjątek w cause', async () => {
+  const err = await extractPdfText(new TextEncoder().encode('to nie pdf')).catch((e: unknown) => e);
+  expect(err).toBeInstanceOf(FileReadError);
+  expect((err as Error).cause).toMatchObject({ name: 'InvalidPDFException' });
+});
+
+/* ── Czyszczenie odstępów ── */
+
+test('tidySpaces: wynik taki sam jak dwa osobne wyrażenia', () => {
+  const reference = (s: string) => s.replace(/[ \t]+\n/g, '\n').replace(/[ \t]{2,}/g, ' ');
+  // stałe ziarno: zestaw ciągów jest ten sam w każdym przebiegu
+  let seed = 1;
+  const next = () => (seed = (seed * 48271) % 2147483647);
+  const alphabet = [' ', ' ', ' ', '\t', '\t', '\n', '\n', '\r', '\u00a0', 'a', 'ż'];
+  const different: string[] = [];
+  for (let i = 0; i < 20_000; i++) {
+    const s = Array.from({ length: next() % 25 }, () => alphabet[next() % alphabet.length]).join(
+      '',
+    );
+    if (tidySpaces(s) !== reference(s)) different.push(JSON.stringify(s));
+  }
+  expect(different).toEqual([]);
+  expect(tidySpaces('a \t\n\tb  c\td \n')).toBe('a\n\tb c\td\n');
+});
+
+test(
+  'tysiące pustych elementów strony (długi ciąg odstępów bez końca wiersza): ułamek sekundy',
+  () => {
+    const run = ' '.repeat(60_000);
+    const ms = fastestMs(() => {
+      expect(tidySpaces(`a${run}b`)).toBe('a b');
+    }, 100);
+    expect(ms).toBeLessThan(100);
+  },
+  LIMIT_TESTU_CZASU,
+);
 
 /* ── Iteracja strumieni w starszych przeglądarkach (Chrome i Edge 109–123) ── */
 
@@ -104,6 +142,7 @@ test('PDF bez wbudowanej iteracji strumieni: komunikat o przeglądarce, a po ła
     const err = await extractPdfText(pdf).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(FileReadError);
     expect((err as Error).message).toBe(PDF_ENGINE_ERROR);
+    expect((err as Error).cause).toBeInstanceOf(TypeError);
     expect(PDF_ENGINE_ERROR).toContain('aktualnym Edge, Chrome albo Firefoksie');
 
     expect(ensureStreamIteration()).toBe(true);

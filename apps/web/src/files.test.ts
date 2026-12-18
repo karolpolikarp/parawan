@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { redactPII } from 'anonimizator';
-import { decodeText, fileExt, looksLikePdf, unsupportedFormat } from './files';
+import { decodeText, FileReadError, fileExt, looksLikePdf, unsupportedFormat } from './files';
 
 // Niezależny koder Windows-1250: tablica odwrotna zbudowana z dekodera WHATWG (bez ręcznej mapy).
 function toCp1250(s: string): Uint8Array {
@@ -125,4 +125,13 @@ test('UTF-16 ucięty w połowie znaku: reszta tekstu czytelna, na końcu „��
 test('poprawny UTF-8 ze znakiem „�” w treści zostaje UTF-8, nie trafia do gałęzi CP1250', () => {
   const text = `Jan Kowalski \uFFFD ${PISMO}`;
   expect(decodeText(new TextEncoder().encode(text))).toEqual({ text, encoding: 'utf-8' });
+});
+
+test('FileReadError przenosi przyczynę w cause, a bez niej pola nie ma', () => {
+  const cause = new TypeError('Invalid code point');
+  const err = new FileReadError('Nie udało się odczytać pliku.', { cause });
+  expect(err.name).toBe('FileReadError');
+  expect(err.message).toBe('Nie udało się odczytać pliku.');
+  expect(err.cause).toBe(cause);
+  expect('cause' in new FileReadError('Plik jest pusty.')).toBe(false);
 });

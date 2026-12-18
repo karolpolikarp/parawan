@@ -93,7 +93,7 @@ export function docxEntries(buf: Uint8Array): ZipEntry[] {
   try {
     return listZipEntries(buf);
   } catch (err) {
-    throw err instanceof FileReadError ? err : new FileReadError(NOT_DOCX);
+    throw err instanceof FileReadError ? err : new FileReadError(NOT_DOCX, { cause: err });
   }
 }
 
@@ -102,7 +102,7 @@ export function readDocxPart(buf: Uint8Array, entry: ZipEntry, limit = MAX_XML_B
   try {
     return strFromU8(readZipEntry(buf, entry, limit));
   } catch (err) {
-    throw err instanceof FileReadError ? err : new FileReadError(NOT_DOCX);
+    throw err instanceof FileReadError ? err : new FileReadError(NOT_DOCX, { cause: err });
   }
 }
 

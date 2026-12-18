@@ -65,6 +65,16 @@ export const PDF_ENGINE_ERROR =
   'Nie udało się odczytać tekstu z tego PDF-a. Jeśli plik otwiera się w innym programie, ' +
   'otwórz Parawan w aktualnym Edge, Chrome albo Firefoksie i spróbuj ponownie.';
 
+/**
+ * Odstępy na końcach wierszy znikają, a ciąg co najmniej dwóch w środku wiersza staje się jedną
+ * spacją (pojedynczy tabulator zostaje). Jedno wyrażenie z opcjonalnym końcem wiersza zamiast
+ * `[ \t]+\n`: tamto bez końca wiersza próbowało od każdego odstępu ciągu od nowa, a strona
+ * z tysiącami pustych elementów daje właśnie taki ciąg i blokowała kartę na sekundy.
+ */
+export function tidySpaces(s: string): string {
+  return s.replace(/[ \t]+(\n?)/g, (m, eol: string) => eol || (m.length > 1 ? ' ' : m));
+}
+
 /** Wyciągnij warstwę tekstową z PDF-a. Rzuca FileReadError z polskim komunikatem. */
 export async function extractPdfText(buf: Uint8Array): Promise<string> {
   const task = getDocument({
@@ -79,12 +89,15 @@ export async function extractPdfText(buf: Uint8Array): Promise<string> {
     if (err instanceof PasswordException) {
       throw new FileReadError(
         'Ten PDF jest zabezpieczony hasłem. Zdejmij hasło i spróbuj ponownie.',
+        { cause: err },
       );
     }
     if (err instanceof InvalidPDFException) {
-      throw new FileReadError('Nie udało się odczytać pliku: to nie wygląda na poprawny PDF.');
+      throw new FileReadError('Nie udało się odczytać pliku: to nie wygląda na poprawny PDF.', {
+        cause: err,
+      });
     }
-    throw new FileReadError('Nie udało się odczytać tego pliku PDF.');
+    throw new FileReadError('Nie udało się odczytać tego pliku PDF.', { cause: err });
   }
 
   try {
@@ -99,13 +112,7 @@ export async function extractPdfText(buf: Uint8Array): Promise<string> {
           parts.push(item.hasEOL ? '\n' : ' ');
         }
       }
-      pages.push(
-        parts
-          .join('')
-          .replace(/[ \t]+\n/g, '\n')
-          .replace(/[ \t]{2,}/g, ' ')
-          .trim(),
-      );
+      pages.push(tidySpaces(parts.join('')).trim());
     }
     const text = pages.filter(Boolean).join('\n\n').trim();
     if (!text) {
@@ -117,7 +124,7 @@ export async function extractPdfText(buf: Uint8Array): Promise<string> {
     return text;
   } catch (err) {
     if (err instanceof FileReadError) throw err;
-    throw new FileReadError(PDF_ENGINE_ERROR);
+    throw new FileReadError(PDF_ENGINE_ERROR, { cause: err });
   } finally {
     // destroy żyje na loading tasku (w v6 dokument nie ma własnego destroy)
     void task.destroy();

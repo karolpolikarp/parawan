@@ -11,10 +11,14 @@
  *   ich bajty trafią do pola jako „krzaki”, z których część danych prześlizgnęłaby się jawna.
  */
 
-/** Błąd wczytywania z komunikatem po polsku, który można pokazać w interfejsie wprost. */
+/**
+ * Błąd wczytywania z komunikatem po polsku, który można pokazać w interfejsie wprost. Pierwotny
+ * wyjątek zostaje w `cause` do diagnozy w debuggerze; nie trafia na ekran ani do konsoli, bo jego
+ * treść może zawierać fragment pliku.
+ */
 export class FileReadError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'FileReadError';
   }
 }

@@ -65,6 +65,8 @@ Pilność: pilna
 - **Klienci usług NER i LLM w paczce npm.** Zła odpowiedź usługi nie rzuca wyjątku, zostaje wynik lokalny.
   Limit znaków nie rozcina znacznika, po przerwie w działaniu usługi idzie jedno zapytanie próbne, a długi
   tekst z wieloma znacznikami liczy się w czasie liniowym. Plik `Parawan.html` nie używa tych klientów.
+- **PDF z nietypowego generatora.** Strona z tysiącami pustych elementów nie zamraża już karty na kilka
+  sekund przy wczytywaniu. Odczytany tekst bez zmian.
 
 ## v0.51.0 — 2026-12-09
 
