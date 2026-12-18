@@ -163,6 +163,8 @@ test('rdzeń bez zależności, importy względne z rozszerzeniem .js', () => {
     .filter((i) => !i.specifier.endsWith('.js') || !graph.get(i.from)?.includes(target(i)))
     .map((i) => `${short(i.from)}: ${i.specifier}`);
   expect(offenders).toEqual([]);
+  // I odwrotnie: każda krawędź grafu jest na liście, więc sprawdzenie warstw niczego nie pomija.
+  expect(imports).toHaveLength([...graph.values()].flat().length);
   expect(imports.filter((i) => !graph.has(target(i))).map((i) => i.specifier)).toEqual([]);
   const pkg = JSON.parse(readFileSync(join(SRC, '../package.json'), 'utf8'));
   expect(Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies })).toEqual([]);
