@@ -5,14 +5,14 @@
  *
  *   anonimizator plik.txt                # wynik na stdout
  *   anonimizator plik.txt --out czysty.txt
- *   type dokument.txt | anonimizator     # (Windows) stdin → stdout
+ *   type dokument.txt | anonimizator     # wiersz polecenia cmd; w PowerShell plik podaje się
+ *                                        # jako argument (dlaczego: główny README repo)
  *   cat dokument.txt | anonimizator      # (Linux/macOS)
  *   anonimizator plik.txt --cicho        # bez statystyk na stderr
  *   anonimizator --jsonl --bez-tekstu    # most dla wywołań programowych, patrz niżej
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createInterface } from 'node:readline';
 import process from 'node:process';
 import { redactPII, describeFindings } from '../dist/index.js';
 
@@ -83,17 +83,22 @@ for (let i = 0; i < args.length; i++) {
   }
 }
 
+// Odbiorca może zamknąć potok przed końcem wyniku (np. `| head`): to nie awaria, więc bez komunikatu.
+process.stdout.on('error', (err) => {
+  if (err.code !== 'EPIPE') console.error(`Błąd zapisu: ${err.message}`);
+  process.exit(1);
+});
+
 if (jsonl) {
   // Proces trwały: linia JSON na wejściu = linia JSON na wyjściu, w tej samej kolejności
   // (bez kosztu startu Node przy każdym tekście).
-  const rl = createInterface({ input: process.stdin, terminal: false });
-  rl.on('line', (line) => {
+  const answer = (line) => {
     if (!line.trim()) return;
     // Zły wiersz nie może zabić procesu: odpowiedź z "error" trzyma kolejność 1:1,
     // a id oddajemy, jeśli dało się je odczytać.
     let id = null;
     try {
-      const req = JSON.parse(line);
+      const req = parseLine(line);
       id = req?.id ?? null;
       const text = req?.text ?? '';
       if (typeof text !== 'string') throw new TypeError('pole "text" musi być napisem');
@@ -103,10 +108,30 @@ if (jsonl) {
     } catch (err) {
       process.stdout.write(JSON.stringify({ id, error: err.message }) + '\n');
     }
+  };
+  // Podział własny, nie przez node:readline: readline dzieli też na U+2028 i U+2029, które są
+  // dozwolone wewnątrz napisu JSON.
+  let rest = '';
+  process.stdin.setEncoding('utf8');
+  process.stdin.on('data', (chunk) => {
+    const lines = chunk.split('\n');
+    lines[0] = rest + lines[0];
+    rest = lines.pop();
+    lines.forEach(answer);
   });
-  rl.on('close', () => process.exit(0));
+  // Bez process.exit: proces kończy się sam po wysłaniu odpowiedzi, które czekają w buforze stdout.
+  process.stdin.on('end', () => answer(rest));
 } else {
   main();
+}
+
+// Komunikat JSON.parse cytuje początek wiersza, czyli surowy tekst pisma.
+function parseLine(line) {
+  try {
+    return JSON.parse(line);
+  } catch {
+    throw new SyntaxError('wiersz nie jest poprawnym JSON-em');
+  }
 }
 
 function main() {
@@ -126,7 +151,12 @@ function main() {
   const { redacted, found } = redactPII(input, { pseudonyms });
 
   if (outPath) {
-    writeFileSync(outPath, redacted, 'utf8');
+    try {
+      writeFileSync(outPath, redacted, 'utf8');
+    } catch (err) {
+      console.error(`Błąd zapisu: ${err.message}`);
+      process.exit(1);
+    }
   } else {
     process.stdout.write(redacted);
   }

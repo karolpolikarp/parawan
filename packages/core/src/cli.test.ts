@@ -3,12 +3,34 @@
  * kody wyjścia, rozdział stdout (wynik) i stderr (komunikaty), pliki, `--out`, statystyki.
  * Zgodność z poleceniem `parawan` i złe wiersze `--jsonl` sprawdza paczki-npm.test.ts.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+
+// Uzupełnienie node-test.d.ts o `spawn`, używany tylko tutaj.
+declare module 'node:child_process' {
+  interface Odczyt {
+    setEncoding(encoding: 'utf8'): Odczyt;
+    on(zdarzenie: 'data', odbierz: (porcja: string) => void): Odczyt;
+    once(zdarzenie: 'data' | 'close', odbierz: () => void): Odczyt;
+    pause(): void;
+    resume(): void;
+    destroy(): void;
+  }
+  function spawn(
+    file: string,
+    args: readonly string[],
+    options: { cwd: string },
+  ): {
+    stdin: { write(dane: string | Uint8Array): void; end(dane?: string): void };
+    stdout: Odczyt;
+    stderr: Odczyt;
+    once(zdarzenie: 'close', odbierz: (status: number | null) => void): void;
+  };
+}
 
 const BIN = fileURLToPath(new URL('../bin/anonimizator.js', import.meta.url));
 const BOM = '\uFEFF';
@@ -29,6 +51,22 @@ const cli = (args: string[], input = '') => {
     encoding: 'utf8',
   });
   return { status, stdout, stderr };
+};
+
+/** Proces sterowany w trakcie działania: wejście w porcjach, zamknięcie potoku po stronie odbiorcy. */
+const cliNaZywo = (args: string[]) => {
+  const proces = spawn(process.execPath, [BIN, ...args], { cwd: katalog });
+  const wynik = { stdout: '', stderr: '' };
+  proces.stdout.setEncoding('utf8').on('data', (d: string) => {
+    wynik.stdout += d;
+  });
+  proces.stderr.setEncoding('utf8').on('data', (d: string) => {
+    wynik.stderr += d;
+  });
+  const koniec = new Promise<{ status: number | null } & typeof wynik>((gotowe) => {
+    proces.once('close', (status) => gotowe({ status, ...wynik }));
+  });
+  return { proces, koniec };
 };
 
 const zapisz = (nazwa: string, tresc: string) => writeFileSync(join(katalog, nazwa), tresc, 'utf8');
@@ -57,6 +95,28 @@ describe('CLI anonimizator', { timeout: 60_000 }, () => {
       expect(status).toBe(1);
       expect(stdout).toBe('');
       expect(stderr).toMatch(/^Błąd odczytu: ENOENT/);
+    });
+
+    test('błąd zapisu --out: kod 1 i komunikat bez śladu stosu', () => {
+      zapisz('pismo.txt', 'PESEL 44051401359');
+      const { status, stdout, stderr } = cli(['pismo.txt', '--out', 'nie/ma/wynik.txt']);
+      expect(status).toBe(1);
+      expect(stdout).toBe('');
+      expect(stderr).toMatch(/^Błąd zapisu: ENOENT.*\n$/);
+    });
+
+    test.each([
+      { tryb: 'plik', args: ['pismo.txt', '-q'], wejscie: '' },
+      { tryb: '--jsonl', args: ['--jsonl'], wejscie: '{"id":1,"text":"x"}\n' },
+    ])('potok zamknięty przez odbiorcę ($tryb): kod 1, pusty stderr', async (p) => {
+      zapisz('pismo.txt', 'PESEL 44051401359');
+      const { proces, koniec } = cliNaZywo(p.args);
+      await new Promise<void>((gotowe) => {
+        proces.stdout.once('close', gotowe);
+        proces.stdout.destroy();
+      });
+      proces.stdin.end(p.wejscie);
+      expect(await koniec).toEqual({ status: 1, stdout: '', stderr: '' });
     });
 
     test.each(['--help', '-h'])('%s: kod 0, pomoc na stdout', (opcja) => {
@@ -182,6 +242,82 @@ describe('CLI anonimizator', { timeout: 60_000 }, () => {
         ],
       );
       expect(odpowiedzi.map((o) => o.redacted)).toEqual(['[OSOBA-A] i [OSOBA-B]', '[OSOBA-A]']);
+    });
+
+    test.each([
+      ['U+2028', '\u2028'],
+      ['U+2029', '\u2029'],
+    ])('%s w tekście nie dzieli wiersza: jedna odpowiedź na zapytanie', (_, znak) => {
+      const { odpowiedzi } = most(
+        [],
+        [
+          { id: 1, text: `PESEL 44051401359${znak}mail a@b.pl` },
+          { id: 2, text: 'mail x@y.pl' },
+        ],
+      );
+      expect(odpowiedzi.map(({ id, redacted }) => ({ id, redacted }))).toEqual([
+        { id: 1, redacted: `PESEL [PESEL]${znak}mail [EMAIL]` },
+        { id: 2, redacted: 'mail [EMAIL]' },
+      ]);
+    });
+
+    test('CRLF, puste wiersze i ostatni wiersz bez znaku końca', () => {
+      const { status, stdout } = cli(
+        ['--jsonl'],
+        '{"id":1,"text":"a"}\r\n\r\n  \n{"id":2,"text":"b"}\n\n{"id":3,"text":"c"}',
+      );
+      expect(status).toBe(0);
+      expect(stdout).toBe(
+        [1, 2, 3].map((id) => `{"id":${id},"redacted":"${' abc'[id]}","found":[]}\n`).join(''),
+      );
+    });
+
+    test('zły wiersz: stały komunikat bez fragmentu wejścia', () => {
+      const { status, stdout } = cli(
+        ['--jsonl', '--bez-tekstu'],
+        'Jan Nowak\n{"id":1,"text":"Jan Nowak\n',
+      );
+      const blad = '{"id":null,"error":"wiersz nie jest poprawnym JSON-em"}\n';
+      expect(status).toBe(0);
+      expect(stdout).toBe(blad + blad);
+    });
+
+    test('znak wielobajtowy na granicy porcji wejścia', async () => {
+      const { proces, koniec } = cliNaZywo(['--jsonl']);
+      // Odpowiedź na pierwszy wiersz potwierdza, że proces czyta już wejście, więc kolejne bajty
+      // przychodzą osobno, a nie zebrane w potoku podczas startu.
+      await new Promise<void>((gotowe) => {
+        proces.stdout.once('data', gotowe);
+        proces.stdin.write('{"id":0,"text":""}\n');
+      });
+      for (const bajt of new TextEncoder().encode('{"id":1,"text":"żółć €😀"}\n')) {
+        proces.stdin.write(Uint8Array.of(bajt));
+        await new Promise((gotowe) => setTimeout(gotowe, 5));
+      }
+      proces.stdin.end();
+      const { status, stdout } = await koniec;
+      expect(status).toBe(0);
+      expect(stdout.split('\n')[1]).toBe('{"id":1,"redacted":"żółć €😀","found":[]}');
+    });
+
+    test('zamknięcie stdin nie ucina odpowiedzi czekających na wolnego odbiorcę', async () => {
+      const ile = 300;
+      const text = 'a '.repeat(2000);
+      const { proces, koniec } = cliNaZywo(['--jsonl']);
+      proces.stdout.pause();
+      proces.stdin.end(
+        Array.from({ length: ile }, (_, id) => JSON.stringify({ id, text })).join('\n'),
+      );
+      await new Promise((gotowe) => setTimeout(gotowe, 1500));
+      proces.stdout.resume();
+      const { status, stdout } = await koniec;
+      expect(status).toBe(0);
+      expect(
+        stdout
+          .trimEnd()
+          .split('\n')
+          .map((l: string) => JSON.parse(l).id),
+      ).toEqual(Array.from({ length: ile }, (_, id) => id));
     });
   });
 });

@@ -57,6 +57,11 @@ Pilność: pilna
   wiersz (bez zmian, więcej zakryte, mniej zakryte, inny znacznik, mieszane). Raport, nie bramka.
 - **Sprawdzanie na wielu wersjach Node.** Testy rdzenia biegną w CI na Node 20 i 24, a wiersz
   poleceń `anonimizator` jest sprawdzany na Node 18.
+- **Wiersz poleceń, tryb `--jsonl`.** Znak U+2028 albo U+2029 w tekście nie rozcina już zapytania na dwa
+  i nie przesuwa kolejnych odpowiedzi. Odpowiedź na niepoprawny JSON ma stały komunikat, bez fragmentu
+  wejścia.
+- **Wiersz poleceń, zapis.** Nieudany zapis do `--out` daje komunikat „Błąd zapisu: …” zamiast śladu
+  stosu, a zamknięty potok (`| head`) kończy program bez komunikatu. Kody wyjścia bez zmian.
 
 ## v0.51.0 — 2026-12-09
 
