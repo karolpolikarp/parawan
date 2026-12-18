@@ -6,6 +6,7 @@
 // Zapis bez tej wady: „[ \t]*(?:,[ \t]*)?” (ten sam język, ta sama kolejność prób).
 // Sonda całych wyrażeń i redactPII: scripts/perf/sonda-odstepow.mjs.
 import { expect, test } from 'vitest';
+// @ts-expect-error — brak pliku deklaracji dla modułu .mjs (skrypt benchmarku)
 import { buildDataset } from '../../../scripts/benchmark/dataset.mjs';
 import { classHits } from '../../../scripts/perf/klasa-odstepow.mjs';
 import { redactPII } from './index';

@@ -32,7 +32,8 @@ function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) return name === '__snapshots__' ? [] : sourceFiles(p);
-    return p.endsWith('.ts') && !p.endsWith('.test.ts') ? [p] : [];
+    // plik deklaracji (node-test.d.ts) nie daje kodu: opisuje tylko moduły Node dla testów
+    return p.endsWith('.ts') && !/\.(?:test|d)\.ts$/.test(p) ? [p] : [];
   });
 }
 
