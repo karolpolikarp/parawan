@@ -104,9 +104,9 @@ if (jsonl) {
       if (typeof text !== 'string') throw new TypeError('pole "text" musi być napisem');
       const { redacted, found } = redactPII(text, { pseudonyms });
       const res = omitText ? { id, found } : { id, redacted, found };
-      process.stdout.write(JSON.stringify(res) + '\n');
+      process.stdout.write(jsonLine(res));
     } catch (err) {
-      process.stdout.write(JSON.stringify({ id, error: err.message }) + '\n');
+      process.stdout.write(jsonLine({ id, error: err.message }));
     }
   };
   // Podział własny, nie przez node:readline: readline dzieli też na U+2028 i U+2029, które są
@@ -123,6 +123,16 @@ if (jsonl) {
   process.stdin.on('end', () => answer(rest));
 } else {
   main();
+}
+
+// U+0085, U+2028 i U+2029 są w JSON dozwolone, ale node:readline i Pythonowe splitlines() dzielą na nich
+// wiersze, więc u odbiorcy rozcięłyby odpowiedź. Po odczytaniu JSON-a treść jest ta sama.
+function jsonLine(value) {
+  const escaped = JSON.stringify(value).replace(
+    /[\u0085\u2028\u2029]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  );
+  return `${escaped}\n`;
 }
 
 // Komunikat JSON.parse cytuje początek wiersza, czyli surowy tekst pisma.

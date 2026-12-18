@@ -261,6 +261,14 @@ describe('CLI anonimizator', { timeout: 60_000 }, () => {
       ]);
     });
 
+    // node:readline dzieli na U+2028 i U+2029, Pythonowe splitlines() także na U+0085.
+    test('odpowiedź bez surowych znaków, na których odbiorca dzieli wiersze', () => {
+      const text = 'a\u0085b\u2028c\u2029d';
+      const { stdout } = cli(['--jsonl'], `${JSON.stringify({ id: text, text })}\n`);
+      expect(stdout).not.toMatch(/[\u0085\u2028\u2029]/);
+      expect(JSON.parse(stdout)).toEqual({ id: text, redacted: text, found: [] });
+    });
+
     test('CRLF, puste wiersze i ostatni wiersz bez znaku końca', () => {
       const { status, stdout } = cli(
         ['--jsonl'],

@@ -57,16 +57,15 @@ Pilność: pilna
   wiersz (bez zmian, więcej zakryte, mniej zakryte, inny znacznik, mieszane). Raport, nie bramka.
 - **Sprawdzanie na wielu wersjach Node.** Testy rdzenia biegną w CI na Node 20 i 24, a wiersz
   poleceń `anonimizator` jest sprawdzany na Node 18.
-- **Wiersz poleceń, tryb `--jsonl`.** Znak U+2028 albo U+2029 w tekście nie rozcina już zapytania na dwa
-  i nie przesuwa kolejnych odpowiedzi. Odpowiedź na niepoprawny JSON ma stały komunikat, bez fragmentu
+- **Wiersz poleceń, tryb `--jsonl`.** Znak U+2028 albo U+2029 w tekście nie rozcina już zapytania na dwa,
+  nie przesuwa kolejnych odpowiedzi i nie dzieli samej odpowiedzi. Wiersze rozdziela wyłącznie `\n` (CRLF
+  działa jak dotąd), samo `\r` już nie. Odpowiedź na niepoprawny JSON ma stały komunikat, bez fragmentu
   wejścia.
 - **Wiersz poleceń, zapis.** Nieudany zapis do `--out` daje komunikat „Błąd zapisu: …” zamiast śladu
   stosu, a zamknięty potok (`| head`) kończy program bez komunikatu. Kody wyjścia bez zmian.
 - **Klienci usług NER i LLM w paczce npm.** Zła odpowiedź usługi nie rzuca wyjątku, zostaje wynik lokalny.
   Limit znaków nie rozcina znacznika, po przerwie w działaniu usługi idzie jedno zapytanie próbne, a długi
   tekst z wieloma znacznikami liczy się w czasie liniowym. Plik `Parawan.html` nie używa tych klientów.
-- **PDF z nietypowego generatora.** Strona z tysiącami pustych elementów nie zamraża już karty na kilka
-  sekund przy wczytywaniu. Odczytany tekst bez zmian.
 
 ## v0.51.0 — 2026-12-09
 
