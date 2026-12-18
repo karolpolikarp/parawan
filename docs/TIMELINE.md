@@ -1,5 +1,7 @@
 # Oś czasu projektu Parawan (repo `anonimizator`)
 
+Ten plik to migawka do v0.46.25, nowsze wersje są w `CHANGELOG.md`.
+
 Stan na 2026-10-24. Źródła: `git log --all`, tagi, gałęzie lokalne i zdalne, `gh pr list`,
 `gh release list`, `gh run list` (wdrożenia strony), CHANGELOG.md. Daty commitów w czasie
 lokalnym autora (+02:00), daty wydań na GitHubie przeliczone na ten sam czas.

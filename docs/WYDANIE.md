@@ -17,6 +17,7 @@ w `release.yml` z szablonów w `docs/wydanie/` (`scripts/release/render-docs.mjs
    npx tsc -p apps/web/tsconfig.json && npm run test -w anonimizator-web
    npm run build -w anonimizator-web
    npx tsc -p apps/landing/tsconfig.json && npm run build -w parawan-landing
+   node scripts/e2e/csp.mjs && node scripts/e2e/zakazane-api.mjs
    node scripts/benchmark/run.mjs --check
    npm run e2e
    ```
@@ -53,7 +54,8 @@ w `release.yml` z szablonów w `docs/wydanie/` (`scripts/release/render-docs.mjs
    albo tekst mógł opuścić kartę). Najpierw
    to, co zmienia się dla urzędnika, potem szczegóły. Bez tej linii `render-docs.mjs`
    zatrzymuje wydanie.
-6. Wersja w `apps/web/package.json` (i w `packages/core/package.json`, jeśli zmienia się rdzeń).
+6. Wersja w `apps/web/package.json`, ta sama w `apps/landing/package.json` (stoi w stopce strony),
+   i w `packages/core/package.json`, jeśli zmienia się rdzeń.
    Nowa wersja rdzenia to ta sama wersja w `packages/parawan/package.json` (pole `version`
    i zależność `anonimizator`). Zgodność obu paczek pilnuje `packages/core/src/paczki-npm.test.ts`.
    Do npm obie paczki wysyła przy tagu `.github/workflows/npm.yml` (job `publikacja`), najpierw

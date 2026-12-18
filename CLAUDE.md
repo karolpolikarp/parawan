@@ -38,6 +38,9 @@ NIGDY zewnętrzny `<link>`. Warstwa AI (NER/LLM) mieszka w OSOBNYM repo-dodatku
     przez te funkcje, nie własny pomiar;
   - `index.ts`: tylko reeksporty publicznego API. Zbiór eksportów i graf importów (tylko w dół,
     bez cykli) pilnuje `struktura.test.ts`, a wynik `redactPII` zamraża `redact-golden.test.ts`.
+    `struktura.test.ts` zamraża też eksporty podścieżek npm (`/ner`, `/ner-postprocess`, `/llm`)
+    i kierunek warstw (wspólne ← dict ← guards ← passes ← redact ← index ← klienci AI),
+    a `stan-modulow.test.ts` sprawdza, że wynik nie zależy od wcześniejszych wywołań w tym samym procesie.
 
   `src/ner-postprocess.ts` / `src/ner-client.ts` / `src/llm-client.ts` = eksporty
   npm (`anonimizator/ner-postprocess`, `/ner`, `/llm`) — SZEW, w który wpina się dodatek AI;
@@ -47,6 +50,8 @@ NIGDY zewnętrzny `<link>`. Warstwa AI (NER/LLM) mieszka w OSOBNYM repo-dodatku
   zawsze = wersja rdzenia; pilnuje tego `packages/core/src/paczki-npm.test.ts`.
 - `apps/web/` — pakiet `anonimizator-web`. UI budowane Vite `vite-plugin-singlefile` do JEDNEGO
   samowystarczalnego `index.html`. Bez warstwy AI (wycięta w v0.45.2 — patrz CHANGELOG).
+- `apps/landing/` — pakiet `parawan-landing`: strona produktu (Vite, HTML z demo na źródłach rdzenia,
+  podstrona `/log`). Bez własnych testów: treść sprawdzają `landing*.test.ts` w `apps/web/src/`.
 - `scripts/benchmark/` — deterministyczny benchmark precision/recall/F1 (`dataset.mjs` + `run.mjs`).
   Warstwy NER w run.mjs degradują się łagodnie (health-check → skip), gdy brak usług/modelu.
 
@@ -59,7 +64,7 @@ npm run test  -w anonimizator                     # testy rdzenia (vitest)
 npx tsc -p apps/web/tsconfig.json                 # typecheck web (jak CI)
 npm run test  -w anonimizator-web                 # testy web
 npm run build -w anonimizator-web                 # single-HTML → apps/web/dist/index.html
-node scripts/benchmark/run.mjs --check            # BRAMKA regresji rdzenia (używana w CI)
+node scripts/benchmark/run.mjs --check            # BRAMKA regresji rdzenia (używana w CI); nadpisuje docs/BENCHMARK.md i scripts/benchmark/results.json, przy zmianie bez wpływu na detekcję przywrócić: git checkout -- docs/BENCHMARK.md scripts/benchmark/results.json
 ```
 
 CI (`.github/workflows/ci.yml`): lint → build core → tsc web → test web → build web → pliki wydania
@@ -85,7 +90,7 @@ Release (`.github/workflows/release.yml`, tag `v*`): jeden artefakt — `Parawan
   `TYPE_MASK` (apps/landing/src/tokens.ts) i na stronę (apps/landing/index.html: chip i liczba
   w tabeli `.kategorie` sekcji `#typy`, nazwa typu w zdaniu właściwego bloku `.metoda`, nagłówek
   sekcji, meta description i opis w JSON-LD), do tabeli w README, oraz testy (index.test.ts)
-  i przypadki benchmarku (dataset.mjs). Rozjazdy łapią pii-meta.test.ts i landing.test.ts
+  i przypadki benchmarku (dataset.mjs). Rozjazdy łapią pii-meta.test.ts i landing.test.ts (oba w apps/web/src)
   (ten drugi przepuszcza też przez `redactPII` przykład z demo i przykłady z treści landingu).
 
 ## Weryfikacja zmian w detekcji
@@ -102,7 +107,7 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
   innych plików wspólnych z listy w tym planie. Wpis podają w opisie PR, a dopisuje go etap scalania.
 - Przy wydaniu `[Unreleased]` staje się `## vX.Y.Z — data` (SemVer: PATCH poprawki, MINOR nowe
   funkcje i typy PII, MAJOR zmiana łamiąca). Podbij `version` w `apps/web/package.json`
-  i `apps/landing/package.json` (rdzeń `packages/core` ma własną numerację 0.29.x, a `packages/parawan`
+  i `apps/landing/package.json` (rdzeń `packages/core` ma własną numerację w swoim `package.json`, a `packages/parawan`
   zawsze tę samą co rdzeń; publikacja w npm: najpierw `-w anonimizator`, potem `-w parawan`), dopisz link
   porównawczy na dole CHANGELOG i utwórz tag adnotowany `vX.Y.Z`. Pełna lista: `docs/WYDANIE.md`.
 - Granica wersji = commit podbijający `version` w `apps/web/package.json`; tag stoi na ostatnim
@@ -185,8 +190,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
   64 → 2 na 358; odłożona 87,7% → 90,9%, 69 → 36. Ewaluacja serii: `node scripts/eval/run-eval.mjs
   --eval --set test-data/seria-3/robocza --profile domyslny`. Części odłożonej nie używać do strojenia.
 - Bramki pliku: sufit rozmiaru z limitu poczty Exchange (7 120 614 B), strażnik składu
-  (`scripts/e2e/sklad.test.mjs`), job CI `start` (czas startu, nieblokujący, kotwica v0.48.2 od
-  2026-11-23, Backlog 9). Opis: `docs/WYDANIE.md`, „Rozmiar i czas startu”.
+  (`scripts/e2e/sklad.test.mjs`), job CI `start` (czas startu, nieblokujący, kotwica v0.49.0 od
+  2026-11-28, Backlog 1 i 9). Opis: `docs/WYDANIE.md`, „Rozmiar i czas startu”.
 - v0.47.0 wydane 2026-11-14: tag, Release i kopia na domenie zgodne, suma
   `da65c1ec…`. Ewaluacja na 50 fikcyjnych pismach: `npm run eval`, `docs/EWALUACJA.md`
   (recall 89,2% → 99,5%, nadmiarowe 30 → 0). Rdzeń i `parawan` 0.30.0 czekają na npm
@@ -243,7 +248,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    setki miejsc). Dalej: pdf.js jako `<script type="text/plain">` (górna granica ui ×4 −494 ms, zmiana
    CSP). Ctrl+P w pierwszej sekundzie po wklejeniu drukuje bez wyniku (beforeprint nie czeka na
    rdzeń). Kotwica `scripts/perf/kalibracja.json` = v0.48.2 (2026-11-23, przeliczona z par wobec
-   v0.48.0); po ok. 10 przebiegach z CV ≤ 5% job `start` blokujący.
+   v0.48.0; od 2026-11-28 v0.49.0, patrz Backlog 1); po ok. 10 przebiegach z CV ≤ 5% job `start` blokujący.
 10. ZROBIONE lokalnie 2026-12-06: ok. 80 wzorców „odstęp, opcjonalny znak, odstęp” przepisanych
     na liniowe, wynik bez zmian. Sonda `scripts/perf/sonda-odstepow.mjs` (`--klasa` statycznie),
     strażnik `odstepy.test.ts`.

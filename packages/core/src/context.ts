@@ -58,9 +58,13 @@ export interface RedactCtx {
 }
 
 // Znaki Prywatnego Obszaru Użytku (PUA) to sentinele: bez cyfr, „@" i liter, więc żaden przebieg ich
-// nie rusza. Wszystkie są tutaj, każdy z innym kodem: U+E000/E001 URL, U+E009/E00A/E00D ucieczki JSON,
+// nie rusza. Każdy ma inny kod. Tutaj: U+E000/E001 URL, U+E009/E00A/E00D ucieczki JSON,
 // U+E0D0 „D." z „z d.", U+E0D2 wietnamskie imię, U+E0F1 znacznik ulicy z patronem, U+E0F2/E0F3
-// ulica siedziby instytucji.
+// ulica siedziby instytucji. Poza tym plikiem, tylko na czas jednego przebiegu: U+E0A7 nowa maska
+// osoby (passes/person-propagate.ts) oraz U+E0E6/E0E7 z indeksem od U+E100, zdanie wzoru
+// ukryte przed przebiegiem zdrowia (passes/health.ts). Kody URL i ulicy siedziby powtarzają literałami
+// wzorce w passes/person-propagate.ts i guards/institution-contact.ts (tam tylko URL), więc zmiana kodu
+// wymaga poprawki także w nich.
 
 export const URL_SENTINEL_OPEN = '\uE000';
 export const URL_SENTINEL_CLOSE = '\uE001';
