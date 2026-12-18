@@ -98,6 +98,8 @@ test('IBAN: litery w numerze rachunku liczą się do sumy', () => {
 test('IBAN: od 15 do 34 znaków', () => {
   // Najkrótszy i najdłuższy format krajowy: Norwegia (15) i Rosja (33).
   valid(isValidIban, ['NO9386011117947', 'RU0304452522540817810538091310419']);
+  // Górna granica: 34 znaki z poprawną resztą mod 97, żaden kraj takiej długości nie używa.
+  valid(isValidIban, ['RU1504452522540817810538091310419A']);
   // 14 i 35 znaków z poprawną resztą mod 97, więc decyduje sama długość.
   invalid(isValidIban, ['', 'NO559386011117', 'RU2404452522540817810538091310419AB']);
 });

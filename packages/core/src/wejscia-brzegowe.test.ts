@@ -1,6 +1,6 @@
 // Publiczne API na wejściach brzegowych: brak tekstu, same odstępy, końce wierszy i twarde spacje,
 // skrajne opcje. Wejście innego typu niż napis (liczba, tablica) celowo bez testu: wynik ma wtedy zły
-// typ i czeka na decyzję o API (docs/audyt/testy.md, TEST-07).
+// typ i czeka na decyzję o API.
 import { expect, test } from 'vitest';
 import {
   describeFindings,

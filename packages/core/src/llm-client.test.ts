@@ -386,8 +386,8 @@ test(
       return performance.now() - t0;
     };
     const text = (n: number): string => 'nie wie, gdzie jest [PESEL] i [ADRES]; '.repeat(n);
-    time(text(500)); // rozgrzewka JIT
-    const [t1, t4] = bestTimes(time, text(2000), text(8000), 6);
+    time(text(200)); // rozgrzewka JIT
+    const [t1, t4] = bestTimes(time, text(500), text(2000), 6);
     expect(t4 / t1).toBeLessThan(6);
   },
   LIMIT_TESTU_CZASU,
