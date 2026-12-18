@@ -38,7 +38,23 @@ const PAIRS: ReadonlyArray<
       'Pacjent: Jan Kowalski\n\nZgłasza duszność.',
       'Pacjent: [IMIĘ I NAZWISKO]\n\nZgłasza [DANE O ZDROWIU].',
     ],
-    ['Autor: Jan Kowalski\n\nZgłasza duszność.', 'Autor: [IMIĘ I NAZWISKO]\n\nZgłasza duszność.'],
+    [
+      'Adresat: Jan Kowalski\n\nZgłasza duszność.',
+      'Adresat: [IMIĘ I NAZWISKO]\n\nZgłasza duszność.',
+    ],
+  ],
+  [
+    'pole objawów w druku osoby',
+    ['PESEL: 44051401359\n\nObjawy: duszność', 'PESEL: [PESEL]\n\nObjawy: [DANE O ZDROWIU]'],
+    ['Wzór\n\nObjawy: duszność', 'Wzór\n\nObjawy: duszność'],
+  ],
+  [
+    'stan zdrowia w druku osoby',
+    [
+      'PESEL: 44051401359\n\nStan zdrowia: duszność',
+      'PESEL: [PESEL]\n\nStan zdrowia: [DANE O ZDROWIU]',
+    ],
+    ['Wzór\n\nStan zdrowia: duszność', 'Wzór\n\nStan zdrowia: duszność'],
   ],
   [
     'zalecenia w opinii o osobie i w pustym druku',
@@ -71,6 +87,17 @@ const PAIRS: ReadonlyArray<
     [
       'Wzór\n\nŚrodki karne: zakaz prowadzenia pojazdów',
       'Wzór\n\nŚrodki karne: zakaz prowadzenia pojazdów',
+    ],
+  ],
+  [
+    'inicjał osoby nazwanej w piśmie',
+    [
+      'Wnioskodawczyni: Irena Kowalczyk. Dzwoniła p. K. w sprawie syna.',
+      'Wnioskodawczyni: [IMIĘ I NAZWISKO]. Dzwoniła p. [IMIĘ I NAZWISKO] w sprawie syna.',
+    ],
+    [
+      'Wnioskodawczyni: Irena Nowak. Dzwoniła p. K. w sprawie syna.',
+      'Wnioskodawczyni: [IMIĘ I NAZWISKO]. Dzwoniła p. K. w sprawie syna.',
     ],
   ],
   [
@@ -140,10 +167,11 @@ test(
 );
 
 // Aplikacja redaguje to samo pismo od nowa po każdej zmianie ustawień, a pamięć kluczowana samym tekstem
-// nie odróżnia takich wywołań.
+// nie odróżnia takich wywołań. Wariant bez osób stoi na początku, żeby raz biegł przed pozostałymi, a raz
+// po nich: w środku pamięć z wariantu z osobami dałaby w obu kierunkach ten sam zły wynik.
 const VARIANTS: ReadonlyArray<readonly [name: string, options: RedactOptions | undefined]> = [
-  ['domyślnie', undefined],
   ['bez osób', { types: ['EMAIL', 'TELEFON', 'ADRES', 'ZDROWIE'] }],
+  ['domyślnie', undefined],
   ['etykiety osób', { pseudonyms: true }],
   ['własne maski', { masks: { IMIE: '<osoba>', ZDROWIE: '<zdrowie>' } }],
 ];
