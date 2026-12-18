@@ -55,7 +55,7 @@ test('tidySpaces: wynik taki sam jak dwa osobne wyrażenia', () => {
 });
 
 test(
-  'tysiące pustych elementów strony (długi ciąg odstępów bez końca wiersza): ułamek sekundy',
+  'tidySpaces: długi ciąg odstępów bez końca wiersza w czasie liniowym',
   () => {
     const run = ' '.repeat(60_000);
     const ms = fastestMs(() => {

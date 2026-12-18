@@ -68,8 +68,8 @@ export const PDF_ENGINE_ERROR =
 /**
  * Odstępy na końcach wierszy znikają, a ciąg co najmniej dwóch w środku wiersza staje się jedną
  * spacją (pojedynczy tabulator zostaje). Jedno wyrażenie z opcjonalnym końcem wiersza zamiast
- * `[ \t]+\n`: tamto bez końca wiersza próbowało od każdego odstępu ciągu od nowa, a strona
- * z tysiącami pustych elementów daje właśnie taki ciąg i blokowała kartę na sekundy.
+ * `[ \t]+\n`: tamto bez końca wiersza próbowało od każdego odstępu ciągu od nowa, czyli w czasie
+ * kwadratowym. pdf.js sam skleja większość odstępów, więc to zabezpieczenie, a nie naprawa zwykłego pliku.
  */
 export function tidySpaces(s: string): string {
   return s.replace(/[ \t]+(\n?)/g, (m, eol: string) => eol || (m.length > 1 ? ' ' : m));
