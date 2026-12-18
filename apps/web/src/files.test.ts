@@ -100,3 +100,29 @@ test('looksLikePdf rozpoznaje nagłówek %PDF-', () => {
   expect(looksLikePdf(new TextEncoder().encode('%PDF-1.7\n'))).toBe(true);
   expect(looksLikePdf(new TextEncoder().encode('PDF'))).toBe(false);
 });
+
+test('pusty bufor i sam BOM: pusty tekst bez wyjątku, w odpowiednim kodowaniu', () => {
+  const empty = new Uint8Array(0);
+  expect(decodeText(empty)).toEqual({ text: '', encoding: 'utf-8' });
+  expect(unsupportedFormat('pusty.txt', empty)).toBeNull();
+  expect(looksLikePdf(empty)).toBe(false);
+  expect(decodeText(Uint8Array.of(0xef, 0xbb, 0xbf))).toEqual({ text: '', encoding: 'utf-8' });
+  expect(decodeText(Uint8Array.of(0xff, 0xfe))).toEqual({ text: '', encoding: 'utf-16le' });
+  expect(decodeText(Uint8Array.of(0xfe, 0xff))).toEqual({ text: '', encoding: 'utf-16be' });
+});
+
+// Znak U+FFFD w tekście to sygnał dla loadAnyFile (main.ts): ostrzega, że maskowanie może być niepełne.
+test('UTF-16 ucięty w połowie znaku: reszta tekstu czytelna, na końcu „�”', () => {
+  for (const le of [true, false]) {
+    const bytes = toUtf16(PISMO, le);
+    expect(decodeText(bytes.subarray(0, bytes.length - 1))).toEqual({
+      text: `${PISMO.slice(0, -1)}\uFFFD`,
+      encoding: le ? 'utf-16le' : 'utf-16be',
+    });
+  }
+});
+
+test('poprawny UTF-8 ze znakiem „�” w treści zostaje UTF-8, nie trafia do gałęzi CP1250', () => {
+  const text = `Jan Kowalski \uFFFD ${PISMO}`;
+  expect(decodeText(new TextEncoder().encode(text))).toEqual({ text, encoding: 'utf-8' });
+});
