@@ -1,8 +1,8 @@
 # Status 2026-12-14 (przegląd po przerwie)
 
 **Stan w jednym zdaniu:** produkcja v0.51.0 działa i plik na domenie jest bajt w bajt plikiem
-z wydania. Sprint z 10–11.12 skończył się w 5 z 6 zadań jako otwarte PR z zielonym CI. Zadanie 6
-leży tylko lokalnie, a etap scalania czeka na słowo właściciela.
+z wydania. Wszystkie zadania sprintu są w PR z weryfikacją, a próbne scalenie całości (PR #55)
+jest zielone razem z przygotowanym wydaniem v0.52.0. Scalenie i tag czekają na właściciela.
 
 ## Co się działo
 - 10.12: plan sprintu (`docs/SPRINT.md`) i etap 0: handoff i PR #44 scalone, formatowanie Biome.
@@ -10,8 +10,8 @@ leży tylko lokalnie, a etap scalania czeka na słowo właściciela.
   poprawki i PR #45–#50 (zadania 5, 1, 2, 3, 4) oraz #46 (adres po „zam.” w czasie liniowym,
   spoza planu). CI wszystkich PR zielone. Próbne scalenie 1–5 i #46 (`E:\parawan-sprint\_integracja`):
   1394 testy zielone, golden bez zmian, bramka przechodzi, korpus 0 różnic wobec `main`.
-- Sesja 11.12 urwała się w trakcie rundy 4 kontroli zadania 6. Gałąź `sprint/06-zdrowie-przyczyna`
-  ma 5 commitów (`health.ts` i nowy test), bez pusha i bez PR. Nie wiadomo, czy runda 4 wyschła.
+- Sesja 11.12 urwała się w trakcie rundy 4 kontroli zadania 6 (stan z rana 14.12; od popołudnia
+  zadanie 6 jest w PR #52, a runda 4 okazała się już w ostatnim commicie).
 - Od 11.12 przerwa (3 dni). `main` czyste, równe `origin`, stash pusty, `[Unreleased]` pusty.
 
 ## Produkcja
@@ -44,6 +44,26 @@ Alerty Dependabota: wyłączone w repo (API 403).
 - Styk zadań 1 i 2 (#28): poprawka w PR #53 (draft, zależy od #47 i #48), korpus 0 różnic.
 - Zostało: etap scalania (słowo właściciela), „Wezwano Marka SIKORĘ” (luka zadania 2).
 - Ryzyko: #53 sprawdzony sondami ręcznymi, bez wieloagentowej kontroli adwersarialnej.
+
+## Sesja /dalej 2026-12-14, druga
+- Próbne scalenie całego sprintu (10 PR, bez konfliktów) z commitem etapu scalania: PR #55 (draft).
+  Testy rdzenia 2228 i web 347 zielone, build, bramka, lint, korpus i bilans wobec v0.51.0: 0 zmian.
+- Zaparkowane: „Wezwano Marka SIKORĘ”. Poprawka działała, ale przeczy kryterium K5 zadania 2
+  („Wniosek Marka SIKORY rozpatrzono” ma zostać jawne, imię-wyraz tylko przy nazwisku ze słownika).
+  Cofnięta, decyzja w HANDOFF.md.
+- CI #53 padło 2× na znanym teście czasu (Backlog 15), niezwiązanym ze zmianą; w #55 test jest już
+  w wersji stabilnej z #45.
+
+## Sesja /dalej 2026-12-14, trzecia
+- Wydanie v0.52.0 przygotowane w PR #55 (wersje, CHANGELOG, benchmark, ROADMAP, CLAUDE.md), pełna
+  bramka i e2e zielone, CI #55 zielone przed tymi commitami. Bez tagu i bez scalania.
+- Zostało: słowo na scalenie, zaufany wydawca npm, tag (kroki w HANDOFF.md).
+
+## Sesja /dalej 2026-12-14, czwarta
+- PR #56 (draft, od #55): ROADMAP, 11 ostrzeżeń lintera, linki zgłoszeń w karcie „Ograniczenia”.
+  Testy rdzenia 2228, web 348, e2e 194/0.
+- Znalezione: martwe ukośniki w `health.ts` i dwóch testach (Backlog 31), zachowanie bez zmian.
+- Odłożone: wspólne fonty (ROADMAP 17).
 
 ## Do naprawy i zrobienia
 Awarie: brak.
