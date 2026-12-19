@@ -121,12 +121,14 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-12-14)
+## Stan (2026-12-19)
 
-- 2026-12-14, przegląd `/powrot` (`STATUS.md`): produkcja v0.51.0 działa (plik = Release),
-  `main` zielone. Sprint: PR #45–#50 otwarte z zielonym CI, próbne scalenie 1–5 + #46 zielone
-  (`E:\parawan-sprint\_integracja`); zadanie 6 tylko lokalnie (Backlog 27); etap scalania czeka
-  na słowo właściciela.
+- 2026-12-19, audyt repozytorium (`STATUS.md`, tam stan i lista zadań): produkcja v0.51.0 działa.
+  v0.52.0 (rdzeń 0.34.0) przygotowana na lokalnej gałęzi `chore/porzadki-2026-12-19`: PR #55, #56,
+  notatki z #54, kod i testy z przeglądu 2026-12-18 i poprawka czasu wykazu z powtarzającym się
+  „Jan K.”. Scalenie i tag czekają na właściciela.
+- Raporty przeglądu 2026-12-18 (`docs/audyt/`) są tylko na lokalnej gałęzi `audyt/2026-12-18`.
+  Opisują niezałatane luki, a repo jest publiczne: nie wypychać tej gałęzi przed naprawą.
 - 2026-12-10: plan sprintu (`docs/SPRINT.md`, 6 zadań na gałęziach `sprint/NN-nazwa`) i etap 0:
   gałąź handoff i PR #44 Dependabota scalone, jednorazowe formatowanie Biome (134 pliki, zbudowane
   pliki bez zmiany sumy). `biome.json` ma `files.maxSize` 2 MiB, bo `index.test.ts` po formatowaniu
@@ -238,7 +240,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 8. Trudniejsza seria testowa: tabele, OCR, tekst angielski, inne szablony niż 10 z generatora.
    Zrobione serie 2, 3 i 4 (`docs/EWALUACJA-SERIA-2.md`, `-3.md`, `-4.md`). Seria 4 (zdrowie, 2026-11-30):
    wycieki zdrowia −59% w roboczej, tylko −10% w odłożonej. Dalej: seria 5 pod zdrowie z nowymi autorami
-   i reguły oparte na strukturze pisma, nie na słowach z pism roboczych. Zrobione lokalnie 2026-12-06:
+   i reguły oparte na strukturze pisma, nie na słowach z pism roboczych. Wydane w v0.51.0:
    OCR z wieloma numerami w wierszu ×3–6 zamiast ×20–25 (rejestr w jednej linii dalej ×14–16),
    „Pan Jan K.” bez inicjału, idempotencja (test `idempotencja.test.ts`, odłożone niesprawdzone). Seria 5 (2026-12-06, `docs/EWALUACJA-SERIA-5.md`): robocza 61,8% → 79,4%, odłożona 62,9% → 67,4%; wycieki zdrowia −46% w roboczej, −12% w odłożonej. Zostało (odrzucone w planie): objawy spoza słowników, stan funkcjonalny i sprzęt, pomiary i skale, pismo po angielsku, przemoc bez kwalifikacji, płeć partnera; to raczej zakres dodatku AI.
 9. Czas startu na słabym PC: v0.48.1 (2026-11-23) dało „gotowe” ×4 −15…−23% wobec v0.48.0.
@@ -250,7 +252,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    CSP). Ctrl+P w pierwszej sekundzie po wklejeniu drukuje bez wyniku (beforeprint nie czeka na
    rdzeń). Kotwica `scripts/perf/kalibracja.json` = v0.48.2 (2026-11-23, przeliczona z par wobec
    v0.48.0; od 2026-11-28 v0.49.0, patrz Backlog 1); po ok. 10 przebiegach z CV ≤ 5% job `start` blokujący.
-10. ZROBIONE lokalnie 2026-12-06: ok. 80 wzorców „odstęp, opcjonalny znak, odstęp” przepisanych
+10. ZROBIONE, wydane w v0.51.0: ok. 80 wzorców „odstęp, opcjonalny znak, odstęp” przepisanych
     na liniowe, wynik bez zmian. Sonda `scripts/perf/sonda-odstepow.mjs` (`--klasa` statycznie),
     strażnik `odstepy.test.ts`.
 11. ZROBIONE 2026-12-08: niestabilny e2e „obcy plik z dysku zapisuje mask-disabled=pesel”. Przyczyna
@@ -261,7 +263,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     2026-11-30 na gałęzi `feat/wykrywanie-seria-4`. Karalność i sentencja wyroku, procedura
     „Niebieskie Karty”, ubezwłasnowolnienie i władza rodzicielska, wyznanie, orientacja, związek
     zawodowy, tylko jako fakt o osobie (kotwica zdarzenia z `health.ts`, `maskAnchoredEvents`).
-    2026-12-06 lokalnie: opieka prawna nad dorosłym (tylko ze znakiem dorosłości), piecza zastępcza
+    W v0.51.0: opieka prawna nad dorosłym (tylko ze znakiem dorosłości), piecza zastępcza
     konkretnego dziecka, NK z nazwą przed czasownikiem (statystyka jawna). Zostało: opis przemocy bez
     kwalifikacji („wyzywa matkę”), apozycja bez tytułu („– opiekun prawny brata –”), „Sąd może
     umieścić dziecko Pani X w pieczy” zakryte mimo normy, gołe „NK została założona przez Policję”
@@ -302,7 +304,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     zagłodzeniu nie ratuje pomiaru. Jeśli wróci: czas procesora wątku zamiast procesu.
     2026-12-09: wrócił (121 ms, CI PR #44). 2026-12-14: test w wersji stabilnej z PR #45 (sprint,
     zadanie 5), w `main` od v0.52.0; przed nią padał dalej na Node 20 (PR #53, 109 i 171 ms).
-16. ZROBIONE lokalnie 2026-12-06 (gałąź `fix/regresje-v0.50.0`, bez commita), razem z 17–19. Regresje nadmaskowania v0.50.0: „Lekarz Weterynarii zalecił ograniczenie…”
+16. ZROBIONE, wydane w v0.51.0, razem z 17–19. Regresje nadmaskowania v0.50.0: „Lekarz Weterynarii zalecił ograniczenie…”
     i „Dyrektor wyraził zgodę na leczenie…” jako `[DANE O ZDROWIU]` (`health.ts`), wizyta ministra
     w zakładzie karnym jako `[DANE SZCZEGÓLNE]` (`sensitive.ts`), „mgr Ochrony Środowiska” jako osoba
     (`person-triggers.ts`).
@@ -311,7 +313,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 18. Maski częściowe: dwuwyrazowa miejscowość zakładu karnego („…Nowym Wiśniczu od…” zostawia
     „Wiśniczu”), telefon zagraniczny z literą OCR na końcu („66O3”), „prawo jazdy kat. b nr …” jawne.
 19. `redact-golden.test.ts` „własne maski”: ok. 2,4 s przy domyślnym limicie 5 s, pod obciążeniem pada.
-20. Gałąź `docs/handoff-2026-11-30` (3 commity docs) bez PR.
+20. ZAMKNIĘTE: gałąź `docs/handoff-2026-11-30` jest w całości w `main`.
 21. PR #44 Dependabota (zastąpił #42): scalony 2026-12-10 w etapie 0 sprintu (Biome 2.6.10,
     Playwright 1.65.2, Vite 8.4.1), `$schema` w `biome.json` podbity na 2.6.10.
 22. Częściowo zrobione 2026-12-06 (warunkowe zwolnienie, „z wizytą, gdzie przedstawiono mu
@@ -354,14 +356,16 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     „Annie M. NOWAKOWEJ” pod jedną maską. Zostało: „Wezwano Marka (K.) SIKORĘ” jawne (luka zadania 2).
 29. Sprzątanie worktree po scaleniu: `E:\parawan-sprint\*` (9, z `08-styk`) i 2 stare w katalogu tymczasowym
     sesji (`base-numery`, `base-tabele`).
-30. PR #51 Dependabota (2 aktualizacje npm), CI zielone; scalić przy etapie scalania.
+30. PR #51 Dependabota: zamknięty 2026-12-18, zmiany są w #55. Nowy PR #57 (biome, playwright, vite,
+    fflate) koliduje z #56 i ma czerwone CI przez test czasu podpisu poprawiony w #55: po scaleniu
+    v0.52.0 poprosić Dependabota o rebase.
 31. Martwe ukośniki w napisach szablonowych (lint `noUselessEscapeInString`, 2026-12-14): w
     `passes/health.ts` `RE_OBL_NAME` ma `(?![ \t]?\d)` (w zwykłym `...` to „d”, nie cyfra),
     a `RE_OBL_PREV` `[${LO}]*\.?` (to „.”, dowolny znak, nie kropka). W `index.test.ts` (ok. 9534,
-    12126) napisy `'FIRMA\wilk'` i `'a"b\c'` nie zawierają ukośnika, więc test nie sprawdza
-    loginu domenowego ani ukośnika w masce. Naprawa zmienia zachowanie: `\\d`/`\\.` w health.ts
-    z kontrolą korpusu i adwersarialną, w teście `\\`. Autopoprawka Biome zachowałaby błąd, nie
-    stosować.
+    12126) napisy `'FIRMA\wilk'` i `'a"b\c'` nie zawierały ukośnika: poprawione w przeglądzie
+    2026-12-18. Zostaje `health.ts`, zmienia wykrywanie. Samo `\\d`/`\\.` odsłania inne zdania, więc
+    potrzebny wariant z raportu `docs/audyt/jakosc-kodu.md` (lokalna gałąź `audyt/2026-12-18`),
+    z kontrolą korpusu i adwersarialną. Autopoprawka Biome zachowałaby błąd, nie stosować.
 
 ## Znane problemy
 

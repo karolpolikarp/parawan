@@ -49,7 +49,8 @@ w `release.yml` z szablonów w `docs/wydanie/` (`scripts/release/render-docs.mjs
    await b.close();"
    ```
 
-5. `CHANGELOG.md`: sekcja `## vX.Y.Z — RRRR-MM-DD` z linią `Pilność: zwykła`, `zalecana`
+5. `CHANGELOG.md`: `[Unreleased]` staje się sekcją `## vX.Y.Z — RRRR-MM-DD` z datą tagu, nad nią zostaje
+   pusta `## [Unreleased]`, a na końcu pliku dochodzi odnośnik porównania. Sekcja ma linię `Pilność: zwykła`, `zalecana`
    albo `pilna` (pilna: poprawka zamyka wyciek danych, czyli Parawan zasłania coś, co wcześniej przepuszczał,
    albo tekst mógł opuścić kartę). Najpierw
    to, co zmienia się dla urzędnika, potem szczegóły. Bez tej linii `render-docs.mjs`
@@ -78,10 +79,10 @@ w `release.yml` z szablonów w `docs/wydanie/` (`scripts/release/render-docs.mjs
    musi działać zaufany wydawca npm. Dopóki z CI nie wyszła żadna publikacja, oznacza to
    konfigurację z części „Właściciel: zaufany wydawca npm” założoną najwyżej 2 dni przed tagiem.
 
-   **Pierwszy tag po scaleniu `npm.yml`** (stan z 2026-12-11; akapit do usunięcia po pierwszej
-   publikacji z CI). Rejestr ma 0.29.13, repozytorium 0.33.0. Pierwszy tag `v*`, jakikolwiek,
+   **Pierwszy tag po scaleniu `npm.yml`** (stan z 2026-12-19; akapit do usunięcia po pierwszej
+   publikacji z CI). Rejestr ma 0.29.13, repozytorium 0.34.0. Pierwszy tag `v*`, jakikolwiek,
    także samej aplikacji, opublikuje więc obie paczki w wersji z `package.json` na commicie tagu:
-   0.33.0 albo nowszej, jeśli wcześniej podbito wersję rdzenia. Konfigurację obu paczek trzeba
+   0.34.0 albo nowszej, jeśli wcześniej podbito wersję rdzenia. Konfigurację obu paczek trzeba
    więc założyć najwyżej 2 dni przed tym tagiem, niezależnie od jego rodzaju. Bez niej job
    `publikacja` padnie z ENEEDAUTH (opis w części „Właściciel: zaufany wydawca npm”), a wydanie
    aplikacji z `release.yml` przejdzie bez zmian, bo to osobny workflow.
@@ -100,7 +101,10 @@ w `release.yml` z szablonów w `docs/wydanie/` (`scripts/release/render-docs.mjs
 
    Przebieg ma być zielony; w podsumowaniu są sumy i opis wydania, w artefakcie
    `pliki-wydania` gotowe pliki. Próba nie tworzy wydania ani atestacji.
-8. Commit z jawną listą plików (`git add <ścieżki>`, nigdy `git add -A`), adnotowany tag
+8. Scalenie na `main` i tag tego samego dnia: push na `main` ze zmianą w `apps/landing` albo
+   `ROADMAP.md` od razu wdraża stronę z numerem z manifestu, a plik do pobrania bierze się
+   z najnowszego wydania. Bez tagu strona pokazywałaby nową wersję, a dawała poprzednią.
+   Commit z jawną listą plików (`git add <ścieżki>`, nigdy `git add -A`), adnotowany tag
    `git tag -a vX.Y.Z -m "Parawan X.Y.Z"`, `git push origin main vX.Y.Z`.
 
 ### Rozmiar i czas startu
@@ -182,7 +186,7 @@ publikacja potwierdza konfigurację i od tej chwili reguła jej nie dotyczy. Dla
 powstaje najwyżej 2 dni przed pierwszym tagiem, przy którym plan
 (`node scripts/release/npm-wersje.mjs` na commicie tagu) pokazuje „publikuj”. Tag, przy którym
 plan pokazuje dwa razy „pomiń”, niczego nie publikuje i konfiguracji nie potwierdzi. Rodzaj tagu
-nie ma znaczenia: dopóki rejestr jest w tyle za repozytorium (2026-12-11: 0.29.13 wobec 0.33.0),
+nie ma znaczenia: dopóki rejestr jest w tyle za repozytorium (2026-12-19: 0.29.13 wobec 0.34.0),
 „publikuj” pokaże każdy tag, także tag samej aplikacji.
 
 Kroki, raz dla `anonimizator` i raz dla `parawan`:
