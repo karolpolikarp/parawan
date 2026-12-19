@@ -31,7 +31,7 @@ NIGDY zewnętrzny `<link>`. Warstwa AI (NER/LLM) mieszka w OSOBNYM repo-dodatku
   - `validators.ts`: sumy kontrolne; `charset.ts`, `person-patterns.ts`, `util.ts`: wspólne wzorce
     i narzędzia tekstowe; `struct-keys.ts`: klucze XML/JSON; `context.ts`: stan redakcji
     (`RedactCtx`) i sentinele PUA; `types.ts`: `PiiType`, `MASK`, `HUMAN_LABEL`, opcje;
-  - `http.ts`, `breaker.ts`: wspólne wywołania HTTP i wyłącznik awaryjny klientów NER/LLM;
+  - `http.ts`, `breaker.ts`: wspólne wywołania HTTP, praca na znacznikach i wyłącznik awaryjny klientów NER/LLM;
   - `pomiar-czasu.ts`: tylko dla testów (rdzeń i web), poza dist: `bestTimes` (minimum z pomiarów
     na przemian krótki/długi; gdy nie mieści się w progu albo proces był zagłodzony, dopomiarowanie
     czasem procesora w blokach) i `fastestMs` dla testów czasu. Każdy nowy test z progiem czasu
@@ -61,6 +61,7 @@ NIGDY zewnętrzny `<link>`. Warstwa AI (NER/LLM) mieszka w OSOBNYM repo-dodatku
 npm ci
 npm run build -w anonimizator                     # rdzeń → dist (tsc)
 npm run test  -w anonimizator                     # testy rdzenia (vitest)
+npm run typecheck -w anonimizator                 # typy rdzenia razem z testami (poza CI)
 npx tsc -p apps/web/tsconfig.json                 # typecheck web (jak CI)
 npm run test  -w anonimizator-web                 # testy web
 npm run build -w anonimizator-web                 # single-HTML → apps/web/dist/index.html

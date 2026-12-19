@@ -284,8 +284,8 @@ kończy się bez błędu.
 
 ### Uruchomienie z kodu
 
-Wymagany jest Node 20.19 lub nowszy, zalecany 22.13 lub nowszy (tyle deklaruje `pdfjs-dist`, a testy
-e2e wymagają Node 22).
+Wymagany jest Node 20.19 lub nowszy z gałęzi 20 albo 22.12 lub nowszy. Zalecany jest 22.13 lub nowszy
+(tyle deklaruje `pdfjs-dist`, a testy e2e wymagają Node 22).
 
 ```bash
 npm ci

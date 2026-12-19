@@ -54,7 +54,7 @@ w `release.yml` z szablonów w `docs/wydanie/` (`scripts/release/render-docs.mjs
    albo tekst mógł opuścić kartę). Najpierw
    to, co zmienia się dla urzędnika, potem szczegóły. Bez tej linii `render-docs.mjs`
    zatrzymuje wydanie.
-6. Wersja w `apps/web/package.json`, ta sama w `apps/landing/package.json` (stoi w stopce strony),
+6. Wersja w `apps/web/package.json`, ta sama w `apps/landing/package.json` (wiersz „Wersja” w metryczce pliku na stronie),
    i w `packages/core/package.json`, jeśli zmienia się rdzeń.
    Nowa wersja rdzenia to ta sama wersja w `packages/parawan/package.json` (pole `version`
    i zależność `anonimizator`). Zgodność obu paczek pilnuje `packages/core/src/paczki-npm.test.ts`.
