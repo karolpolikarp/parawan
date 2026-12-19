@@ -124,9 +124,9 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 ## Stan (2026-12-19)
 
 - 2026-12-19, audyt repozytorium (`STATUS.md`, tam stan i lista zadań): produkcja v0.51.0 działa.
-  v0.52.0 (rdzeń 0.34.0) przygotowana na lokalnej gałęzi `chore/porzadki-2026-12-19`: PR #55, #56,
+  v0.52.0 (rdzeń 0.34.0) przygotowana na gałęzi `chore/porzadki-2026-12-19` (wypchnięta, bez PR): PR #55, #56,
   notatki z #54, kod i testy z przeglądu 2026-12-18 i poprawka czasu wykazu z powtarzającym się
-  „Jan K.”. Scalenie i tag czekają na właściciela.
+  „Jan K.”. Scalenie i tag czekają na właściciela. Handoff: `HANDOFF.md`.
 - Raporty przeglądu 2026-12-18 (`docs/audyt/`) są tylko na lokalnej gałęzi `audyt/2026-12-18`.
   Opisują niezałatane luki, a repo jest publiczne: nie wypychać tej gałęzi przed naprawą.
 - 2026-12-10: plan sprintu (`docs/SPRINT.md`, 6 zadań na gałęziach `sprint/NN-nazwa`) i etap 0:
@@ -366,6 +366,12 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     2026-12-18. Zostaje `health.ts`, zmienia wykrywanie. Samo `\\d`/`\\.` odsłania inne zdania, więc
     potrzebny wariant z raportu `docs/audyt/jakosc-kodu.md` (lokalna gałąź `audyt/2026-12-18`),
     z kontrolą korpusu i adwersarialną. Autopoprawka Biome zachowałaby błąd, nie stosować.
+32. Pozycje 2–4 z `docs/audyt/STATUS.md` (lokalna gałąź `audyt/2026-12-18`, nie wypychać przed naprawą):
+    po wydaniu v0.52.0, do v0.52.1. Pozostałe decyzje z tego pliku (5–9) po nich.
+33. `npm run typecheck -w anonimizator` w CI (dziś tylko lokalnie) i akcja `softprops/action-gh-release`
+    przypięta do SHA zamiast ruchomego tagu.
+34. Ochrona `main` i tagów `v*`: dziś brak, a tag od v0.52.0 publikuje w npm bez zatwierdzenia. Włączenie
+    reguły za zgodą właściciela.
 
 ## Znane problemy
 

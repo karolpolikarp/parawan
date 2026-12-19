@@ -1,7 +1,7 @@
 # Status 2026-12-19 (audyt repozytorium)
 
 **Stan w jednym zdaniu:** produkcja v0.51.0 działa, a v0.52.0 jest przygotowana w całości na jednej
-gałęzi i czeka na wypchnięcie, scalenie i tag.
+gałęzi i czeka na PR, zielone CI, scalenie i tag.
 
 Poprzednie przeglądy są w historii tego pliku (`git log -p STATUS.md`).
 
@@ -20,7 +20,7 @@ Projekt nie używa Raspberry Pi, Vercela ani bazy. Niewypchniętych zmian z inny
 
 - **Wydane:** wszystko do v0.51.0 (2026-12-09).
 - **W `main`, niewydane:** dokumentacja, formatowanie Biome i PR #44, bez zmian dla użytkownika.
-- **Gotowe do wydania jako v0.52.0:** gałąź `chore/porzadki-2026-12-19`. Zawiera PR #55 (a w nim
+- **Gotowe do wydania jako v0.52.0:** gałąź `chore/porzadki-2026-12-19` (wypchnięta, bez PR i CI). Zawiera PR #55 (a w nim
   #45–#50, #52, #53 i zmiany z zamkniętego #51), #56, notatki z #54, kod, testy i dokumentację
   z przeglądu 2026-12-18 oraz dwie poprawki z 2026-12-19: czas wykazu z powtarzającym się „Jan K.”
   (8000 wierszy ok. 0,3 s zamiast 4 s) i kontrolę typów testów.
@@ -36,8 +36,8 @@ Projekt nie używa Raspberry Pi, Vercela ani bazy. Niewypchniętych zmian z inny
    `audyt/2026-12-18`. Każda osobno, z testami i kontrolą adwersarialną, najlepiej w v0.52.1.
 3. **Po wydaniu:** zamknięcie PR zawartych w wydaniu, rebase PR #57 Dependabota, kotwica czasu startu,
    sprzątanie gałęzi i worktree (Backlog 14 i 29, po zgodzie właściciela).
-4. **CI:** kontrola typów rdzenia (`npm run typecheck -w anonimizator`) i `biome format` (Backlog 23).
-5. **Ochrona `main` i tagów `v*`**: dziś brak, a tag publikuje w npm bez zatwierdzenia.
+4. **CI:** kontrola typów rdzenia (`npm run typecheck -w anonimizator`) i `biome format` (Backlog 23 i 33).
+5. **Ochrona `main` i tagów `v*`**: dziś brak, a tag publikuje w npm bez zatwierdzenia (Backlog 34).
 6. **Nadmaskowanie w zdaniu z liczbą osób i świadczeniem** (Backlog 27): przyjęte jako znane
    ograniczenie, `main` robi to samo przy słowie „zasiłek”.
 7. **Wspólne fonty aplikacji i strony** (ROADMAP poz. 17) i REGON z długim wtrąceniem (poz. 7).
