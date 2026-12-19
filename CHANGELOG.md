@@ -46,7 +46,8 @@ Pilność: pilna
   („świadczeniodawca terapii depresji”, „świadczy usługi opiekuńcze”), przepis i statystyka bez
   osoby zostają jawne.
 - **Szybsze zakrywanie długich akapitów.** Tekst bez złamań wiersza z wieloma adresami po „zam.”
-  nie zwalnia już kwadratowo.
+  nie zwalnia już kwadratowo. Także długi wykaz, w którym powtarza się to samo imię z inicjałem
+  („Jan K. Nowak” w każdym wierszu), liczy się w czasie liniowym.
 - **Paczki npm wychodzą same przy wydaniu.** GitHub Actions publikuje przy tagu wydania najpierw
   `anonimizator`, potem `parawan`, przez zaufanego wydawcę npm (bez tokenu i kodu 2FA). Tag
   wysyła każdą wersję z `package.json`, której nie ma w rejestrze, więc pierwsze wydanie po tej

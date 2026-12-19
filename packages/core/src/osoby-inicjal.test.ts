@@ -5,6 +5,7 @@
 // „Annie M.” za całą osobę. Kluczem pseudonimu jest nazwisko.
 import { describe, expect, test } from 'vitest';
 import { redactPII } from './index';
+import { bestTimes, LIMIT_TESTU_CZASU } from './pomiar-czasu';
 
 const P = { pseudonyms: true } as const;
 const red = (t: string): string => redactPII(t).redacted;
@@ -505,3 +506,26 @@ describe('osoba z inicjałem: stan obecny poza zakresem', () => {
   // Cała osoba wersalikami z inicjałem zostaje dziś jawna; wersaliki po imieniu to zakres zadania 2.
   test.todo('K6: „ANNIE M. NOWAK” (cała osoba wersalikami z inicjałem) do zakrycia');
 });
+
+// Sprawdzenie, czy maska zakrywa samo nazwisko, przeglądało całe wejście osobno dla każdego wiersza
+// z tą samą parą „Jan K.”: 8000 wierszy ok. 4 s zamiast 0,3 s.
+test(
+  'wykaz z tą samą parą „Imię X.” w każdym wierszu w czasie liniowym',
+  () => {
+    const wykaz = (n: number): string =>
+      Array.from({ length: n }, (_, i) => `${i + 1}. Jan K. Nowak, wniosek rozpatrzono.`).join(
+        '\n',
+      );
+    const time = (s: string): number => {
+      const t0 = performance.now();
+      redactPII(s);
+      return performance.now() - t0;
+    };
+    expect(red(wykaz(2))).toBe(
+      '1. [IMIĘ I NAZWISKO], wniosek rozpatrzono.\n2. [IMIĘ I NAZWISKO], wniosek rozpatrzono.',
+    );
+    const [t1, t4] = bestTimes(time, wykaz(2000), wykaz(8000), 6);
+    expect(t4 / t1).toBeLessThan(6);
+  },
+  LIMIT_TESTU_CZASU,
+);

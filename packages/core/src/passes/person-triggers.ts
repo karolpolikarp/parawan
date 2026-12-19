@@ -1391,15 +1391,26 @@ function leftOfPersonSafe(t: string, at: number): boolean {
  * Czy maska za „Imię X. ” zakrywa w wejściu samo nazwisko. Para w szyku „Nazwisko Imię” następnej osoby
  * („Dziecko: Kacper W. Nowak Anna (matka)”) też stoi za inicjałem, ale imię za nazwiskiem zniknęło pod
  * maską: wtedy imię i inicjał przed nią należą do innej osoby. `lead` to imiona z inicjałem, `after`
- * tekst za maską.
+ * tekst za maską, `namesAfter` pamięta wynik przejrzenia wejścia dla każdego `lead`: wykaz z tą samą
+ * parą „Jan K.” w każdym wierszu przeglądałby wejście od początku przy każdym wierszu (koszt kwadratowy).
  */
-function maskIsSurnameOnly(ctx: RedactCtx, lead: string, after: string): boolean {
-  const raw = ctx.raw;
-  for (let i = raw.indexOf(lead); i !== -1; i = raw.indexOf(lead, i + 1)) {
-    const at = i + lead.length;
-    const nx = RE_WORD_THEN_CAP_WORD.exec(raw.slice(at, at + 60));
-    if (nx && givenNameLike(nx[1]) && !after.startsWith(` ${nx[1]}`)) return false;
+function maskIsSurnameOnly(
+  raw: string,
+  namesAfter: Map<string, Set<string>>,
+  lead: string,
+  after: string,
+): boolean {
+  let names = namesAfter.get(lead);
+  if (!names) {
+    names = new Set();
+    for (let i = raw.indexOf(lead); i !== -1; i = raw.indexOf(lead, i + 1)) {
+      const at = i + lead.length;
+      const nx = RE_WORD_THEN_CAP_WORD.exec(raw.slice(at, at + 60));
+      if (nx && givenNameLike(nx[1])) names.add(nx[1]);
+    }
+    namesAfter.set(lead, names);
   }
+  for (const name of names) if (!after.startsWith(` ${name}`)) return false;
   return true;
 }
 // Wyraz (nazwisko w wejściu) i za nim wyraz z wielkiej litery.
@@ -1427,6 +1438,7 @@ function closeGivenInitialSurname(ctx: RedactCtx): void {
     },
   );
   // „Jan K. [..]”: imię i inicjał wchodzą do maski nazwiska, która zostaje (klucz z nazwiska).
+  const namesAfter = new Map<string, Set<string>>();
   ctx.text = ctx.text.replace(
     RE_GIVEN_INITIAL_MASK,
     (m: string, head: string, mask: string, offset: number, t: string) => {
@@ -1442,7 +1454,12 @@ function closeGivenInitialSurname(ctx: RedactCtx): void {
         return m;
       const end = offset + m.length;
       if (
-        !maskIsSurnameOnly(ctx, m.slice(wordAt(k) - offset, -mask.length), t.slice(end, end + 30))
+        !maskIsSurnameOnly(
+          ctx.raw,
+          namesAfter,
+          m.slice(wordAt(k) - offset, -mask.length),
+          t.slice(end, end + 30),
+        )
       )
         return m;
       return `${parts.slice(0, 2 * k).join('')}${mask}`;
