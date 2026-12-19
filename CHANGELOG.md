@@ -10,13 +10,11 @@ w podglądzie Markdowna to spis adresów, a nie linki w nagłówkach. Tagi v0.41
 v0.46.11, v0.46.14, v0.46.15, v0.46.17 i v0.46.21 dodano wstecznie 2026-10-25; porównania z nimi
 działają na GitHubie od chwili wypchnięcia tagów.
 
+Kontrola z historią git (2026-12-18): 93 wersje i 93 tagi, daty i odnośniki zgodne, bez luk. Na 17
+tagach (v0.1.1 do v0.9.1, v0.46.11 i v0.46.14) `apps/web/package.json` ma inną wersję niż tag; wpisy
+liczą się według tagów. Format pliku jest własny, starsze wpisy zostają bez zmian.
+
 ## [Unreleased]
-
-- **Zgłoszenie błędu prosto z karty „Ograniczenia”.** Karta ma dwa linki do gotowych szablonów
-  zgłoszeń na GitHubie („coś przeszło”, „coś zniknęło niepotrzebnie”) z przypomnieniem, że
-  zgłoszenie jest publiczne i ma zawierać zmyślony przykład.
-
-## v0.52.0 — 2026-12-14
 
 **Osoby z inicjałem drugiego imienia i z nazwiskiem wersalikami w trudniejszej odmianie oraz choroba przy świadczeniu są zakryte; paczki npm wychodzą z CI.**
 
@@ -34,24 +32,26 @@ Pilność: pilna
 - **Nazwisko WERSALIKAMI w trudniejszej odmianie.** „Przyznano Janowi SIKORZE zasiłek”, „Przyznano
   Annie NOWAKOWEJ zasiłek”, „Wniosek Marka NOWAKA rozpatrzono”, „Wniosek Róży NOWAK rozpatrzono”
   i „Wniosek Wiesławy NOWAK rozpatrzono” zostawiały całą osobę jawną. Teraz są zakryte, także
-  z drugim członem nazwiska („Wniosek Wiesławy KOWALSKIEJ NOWAK”), z inicjałem drugiego imienia
+  z drugim członem nazwiska („Wniosek Wiesławy KOWALSKIEJ NOWAK rozpatrzono”), z inicjałem drugiego imienia
   („Przyznano Annie M. SIKORZE”, „Annie M. NOWAKOWEJ”), w wyliczeniu („Przyznano Róży i Annie NOWAK”)
   i w kolejnych wierszach listy. Druga wzmianka tej osoby („Jan DUDA” po „Janowi DUDZIE”) jest
   zakryta tak samo i dostaje ten sam pseudonim, także zapisana zwykle („Jan Sikora”). Jawne
   zostają: nazwy i marki („Marka VOLVO”), nazwy grup i organizacji obok osób, tytuły („Modlitwa do
   Maryi KRÓLOWEJ Polski”), instytucje („Przekazano Annie KOMENDZIE pismo”) i patroni.
-- **Choroba przy świadczeniu.** „Przyznano Annie Kowalskiej świadczenie z powodu nerwicy”, „korzysta
-  ze świadczeń w związku z depresją” i „Zasiłek przyznano z uwagi na nerwicę strony” zostawiały
-  nazwę choroby jawną. Teraz jest zakryta tak samo jak przy słowie „zasiłek”. Usługodawca
-  („świadczeniodawca terapii depresji”, „świadczy usługi opiekuńcze”), przepis i statystyka bez
-  osoby zostają jawne.
+- **Choroba przy świadczeniu.** „Przyznano Annie Kowalskiej świadczenie z powodu nerwicy” i „Pan Nowak
+  korzysta ze świadczeń w związku z depresją” zostawiały nazwę choroby jawną. Teraz jest zakryta tak
+  samo jak przy słowie „zasiłek”. Usługodawca („świadczeniodawca terapii depresji”, „świadczy usługi
+  opiekuńcze”), przepis i statystyka bez osoby zostają jawne.
+- **Zgłoszenie błędu prosto z karty „Ograniczenia”.** Karta ma dwa linki do gotowych szablonów
+  zgłoszeń na GitHubie („coś przeszło”, „coś zniknęło niepotrzebnie”) z przypomnieniem, że
+  zgłoszenie jest publiczne i ma zawierać zmyślony przykład.
 - **Szybsze zakrywanie długich akapitów.** Tekst bez złamań wiersza z wieloma adresami po „zam.”
   nie zwalnia już kwadratowo. Także długi wykaz, w którym powtarza się to samo imię z inicjałem
   („Jan K. Nowak” w każdym wierszu), liczy się w czasie liniowym.
 - **Paczki npm wychodzą same przy wydaniu.** GitHub Actions publikuje przy tagu wydania najpierw
   `anonimizator`, potem `parawan`, przez zaufanego wydawcę npm (bez tokenu i kodu 2FA). Tag
-  wysyła każdą wersję z `package.json`, której nie ma w rejestrze, więc pierwsze wydanie po tej
-  zmianie wyśle zaległą wersję rdzenia (dziś w rejestrze jest 0.29.13). Wersja z myślnikiem
+  wysyła każdą wersję z `package.json`, której nie ma w rejestrze, więc po 0.29.13
+  następną wersją w npm jest 0.34.0 (0.29.14–0.33.0 nie były publikowane). Wersja z myślnikiem
   (np. 0.34.0-rc.1) nie zmienia `latest`.
 - **Bilans zakrywania między wersjami rdzenia** (`node scripts/bilans/bilans.mjs --od v0.51.0
   --do robocze`): 370 pism z `test-data` i 914 zdań benchmarku przez dwie wersje, raport per
@@ -64,7 +64,7 @@ Pilność: pilna
   wejścia.
 - **Wiersz poleceń, zapis.** Nieudany zapis do `--out` daje komunikat „Błąd zapisu: …” zamiast śladu
   stosu, a zamknięty potok (`| head`) kończy program bez komunikatu. Kody wyjścia bez zmian.
-- **Klienci usług NER i LLM w paczce npm.** Zła odpowiedź usługi nie rzuca wyjątku, zostaje wynik lokalny.
+- **Klienci usług NER i LLM w paczce npm.** Odpowiedź w złym formacie nie rzuca wyjątku, zostaje wynik lokalny.
   Limit znaków nie rozcina znacznika, po przerwie w działaniu usługi idzie jedno zapytanie próbne, a długi
   tekst z wieloma znacznikami liczy się w czasie liniowym. Plik `Parawan.html` nie używa tych klientów.
 
@@ -3357,8 +3357,7 @@ Przegląd stabilizacyjny:
 - Opcjonalny lokalny NER (spaCy PL): usługa `services/ner` (Docker) + klient
   `anonimizator/ner` (fail-safe, circuit breaker).
 
-[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.52.0...HEAD
-[v0.52.0]: https://github.com/karolpolikarp/parawan/compare/v0.51.0...v0.52.0
+[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.51.0...HEAD
 [v0.51.0]: https://github.com/karolpolikarp/parawan/compare/v0.50.0...v0.51.0
 [v0.50.0]: https://github.com/karolpolikarp/parawan/compare/v0.49.0...v0.50.0
 [v0.49.0]: https://github.com/karolpolikarp/parawan/compare/v0.48.2...v0.49.0
