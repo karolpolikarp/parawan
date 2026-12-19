@@ -45,4 +45,13 @@ declare module 'node:child_process' {
   ): { status: number | null; stdout: string; stderr: string };
 }
 
+declare module 'node:worker_threads' {
+  export class Worker {
+    constructor(code: string, options: { eval: true; workerData: unknown });
+    once(event: 'message' | 'exit', listener: (value: unknown) => void): this;
+    once(event: 'error', listener: (error: Error) => void): this;
+    terminate(): Promise<number>;
+  }
+}
+
 declare const process: { readonly execPath: string };
