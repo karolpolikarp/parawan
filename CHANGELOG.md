@@ -16,6 +16,10 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Dwa inicjały ze spacją.** „J. K. Nowak” daje jeden znacznik osoby, na początku wiersza i w zdaniu
+  („Wniosek złożył J. K. Nowak”). Wcześniej pierwszy inicjał zostawał jawny. Poza znacznikiem dalej
+  zostają: litera punktu listy („A. J. Nowak”, a niżej „B. …”), oznaczenie („Załącznik A.”, „na klatce
+  B.”), formy „S.A.” i „Sp. J.” oraz zwrot „Sz. P.”.
 - **Dane z niewidocznym znakiem w środku.** Tekst kopiowany ze strony WWW, z PDF albo z Worda miewa
   w środku numeru lub nazwiska znak, którego nie widać: miękki łącznik, znak zerowej szerokości, znacznik
   kierunku pisma. Taki PESEL, telefon, e-mail, numer konta albo koniec nazwiska zostawał jawny, także

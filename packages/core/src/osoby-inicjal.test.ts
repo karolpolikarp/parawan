@@ -480,11 +480,143 @@ describe('osoba z inicjałem: poprawki po 2. rundzie kontroli', () => {
   });
 });
 
+// Inicjały ze spacją („J. K. Nowak”): wszystkie w jednej masce, w wierszu i w zdaniu. Każdy przypadek:
+// [wejście, tryb zwykły, pseudonimy].
+const DWA: [string, string, string][] = [
+  ['J. K. Nowak', '[IMIĘ I NAZWISKO]', '[OSOBA-A]'],
+  ['A. J. Nowak', '[IMIĘ I NAZWISKO]', '[OSOBA-A]'],
+  [
+    'Oskarżonego S. K. Nowaka skazano.',
+    'Oskarżonego [IMIĘ I NAZWISKO] skazano.',
+    'Oskarżonego [OSOBA-A] skazano.',
+  ],
+  ['Świadek W. P. Nowak zeznał.', 'Świadek [IMIĘ I NAZWISKO] zeznał.', 'Świadek [OSOBA-A] zeznał.'],
+  [
+    'Właściciel lokalu J. K. Nowak złożył wniosek.',
+    'Właściciel lokalu [IMIĘ I NAZWISKO] złożył wniosek.',
+    'Właściciel lokalu [OSOBA-A] złożył wniosek.',
+  ],
+  [
+    'Pielęgniarka oddziałowa A. M. Kowalska potwierdziła.',
+    'Pielęgniarka oddziałowa [IMIĘ I NAZWISKO] potwierdziła.',
+    'Pielęgniarka oddziałowa [OSOBA-A] potwierdziła.',
+  ],
+  [
+    'W dniu 05.03.2024 A. M. Kowalska złożyła wniosek.',
+    'W dniu 05.03.2024 [IMIĘ I NAZWISKO] złożyła wniosek.',
+    'W dniu 05.03.2024 [OSOBA-A] złożyła wniosek.',
+  ],
+  ['Wniosek złożył J. K. Nowak.', 'Wniosek złożył [IMIĘ I NAZWISKO].', 'Wniosek złożył [OSOBA-A].'],
+  [
+    'Wniosek J. K. Nowaka rozpatrzono.',
+    'Wniosek [IMIĘ I NAZWISKO] rozpatrzono.',
+    'Wniosek [OSOBA-A] rozpatrzono.',
+  ],
+  ['Pan S. K. Nowak zeznał.', 'Pan [IMIĘ I NAZWISKO] zeznał.', 'Pan [OSOBA-A] zeznał.'],
+  ['1. J. K. Nowak', '1. [IMIĘ I NAZWISKO]', '1. [OSOBA-A]'],
+  [
+    'J. K. Nowak złożył wniosek. Jan Nowak potwierdził.',
+    '[IMIĘ I NAZWISKO] złożył wniosek. [IMIĘ I NAZWISKO] potwierdził.',
+    '[OSOBA-A] złożył wniosek. [OSOBA-A] potwierdził.',
+  ],
+  // podpisy pod sobą to nie lista, także gdy dwie litery przypadkiem są kolejne
+  [
+    'J. K. Nowak\nA. B. Kowalska\nZ. Z. Lewandowski',
+    '[IMIĘ I NAZWISKO]\n[IMIĘ I NAZWISKO]\n[IMIĘ I NAZWISKO]',
+    '[OSOBA-A]\n[OSOBA-B]\n[OSOBA-C]',
+  ],
+  ['J. K. Nowak\nK. M. Kowalska', '[IMIĘ I NAZWISKO]\n[IMIĘ I NAZWISKO]', '[OSOBA-A]\n[OSOBA-B]'],
+  // podpis pod zamkniętą listą nie jest jej punktem
+  [
+    'A. Żądanie\nB. Uzasadnienie\nC. Koszty\nB. J. Nowak',
+    'A. Żądanie\nB. Uzasadnienie\nC. Koszty\n[IMIĘ I NAZWISKO]',
+    'A. Żądanie\nB. Uzasadnienie\nC. Koszty\n[OSOBA-A]',
+  ],
+];
+// Litera, która nie należy do osoby, zostaje poza maską.
+const DWA_PULAPKI: [string, string][] = [
+  // punkt listy liter
+  ['A. J. Nowak\nB. K. Kowalska', 'A. [IMIĘ I NAZWISKO]\nB. [IMIĘ I NAZWISKO]'],
+  [
+    'A. J. Nowak złożył wniosek.\nDalszy opis.\n\nB. Uzasadnienie',
+    'A. [IMIĘ I NAZWISKO] złożył wniosek.\nDalszy opis.\n\nB. Uzasadnienie',
+  ],
+  [
+    'A. Żądanie\nB. J. K. Nowak wnosi\nC. Koszty',
+    'A. Żądanie\nB. [IMIĘ I NAZWISKO] wnosi\nC. Koszty',
+  ],
+  [
+    'D. J. Nowak\nE. K. Kowalska\nF. L. Lewandowski',
+    'D. [IMIĘ I NAZWISKO]\nE. [IMIĘ I NAZWISKO]\nF. [IMIĘ I NAZWISKO]',
+  ],
+  ['I. J. Nowak\nII. Uzasadnienie', 'I. [IMIĘ I NAZWISKO]\nII. Uzasadnienie'],
+  ['{"a":"A. J. Nowak\\nB. K. Kowalska"}', '{"a":"A. [IMIĘ I NAZWISKO]\\nB. [IMIĘ I NAZWISKO]"}'],
+  // cytat, formy prawne, zwroty i skróty
+  ['Jak pisała J. K. Rowling, magia istnieje.', 'Jak pisała J. K. Rowling, magia istnieje.'],
+  ['Budmax S.A. J. Nowak', 'Budmax S.A. [IMIĘ I NAZWISKO]'],
+  ['Budmax S. A. J. Nowak', 'Budmax S. A. [IMIĘ I NAZWISKO]'],
+  ['Budmax Sp. J. K. Nowak', 'Budmax Sp. J. [IMIĘ I NAZWISKO]'],
+  ['Sz. P. J. K. Nowak', 'Sz. P. [IMIĘ I NAZWISKO]'],
+  ['Sz. P. Nowak', 'Sz. P. [IMIĘ I NAZWISKO]'],
+  ['W. P. J. Nowak', 'W. P. [IMIĘ I NAZWISKO]'],
+  ['P. S. Nowak dzwonił.', 'P. [IMIĘ I NAZWISKO] dzwonił.'],
+  // oznaczenie z literą na końcu zdania
+  ['Załącznik A. J. Nowak', 'Załącznik A. [IMIĘ I NAZWISKO]'],
+  ['Uczeń klasy 3 B. J. Nowak zeznał.', 'Uczeń klasy 3 B. [IMIĘ I NAZWISKO] zeznał.'],
+  ['Uczeń kl. IV B. J. Nowak zeznał.', 'Uczeń kl. IV B. [IMIĘ I NAZWISKO] zeznał.'],
+  ['Uczeń klasy ósmej A. J. Nowak zeznał.', 'Uczeń klasy ósmej A. [IMIĘ I NAZWISKO] zeznał.'],
+  ['Było to w pokoju B. J. Nowak zeszła.', 'Było to w pokoju B. [IMIĘ I NAZWISKO] zeszła.'],
+  // lista z punktorem i za etykietą
+  ['- A. J. Nowak\n- B. K. Kowalska', '- A. [IMIĘ I NAZWISKO]\n- B. [IMIĘ I NAZWISKO]'],
+  ['Obecni: A. J. Nowak\nB. K. Kowalska', 'Obecni: A. [IMIĘ I NAZWISKO]\nB. [IMIĘ I NAZWISKO]'],
+  // trzy litery i więcej: skrót przed osobą, wynik jak dotąd
+  ['Na podstawie K. P. A. J. Nowak wnosi.', 'Na podstawie K. P. A. [IMIĘ I NAZWISKO] wnosi.'],
+  ['Budmax S. K. A. J. Nowak podpisał.', 'Budmax S. K. A. [IMIĘ I NAZWISKO] podpisał.'],
+  ['ORLEN S. A. Nowak', 'ORLEN S. [IMIĘ I NAZWISKO]'],
+  ['J. K. M. Nowak', 'J. K. [IMIĘ I NAZWISKO]'],
+  // kolumna z literą
+  ['A.\tJ. Nowak', 'A.\t[IMIĘ I NAZWISKO]'],
+];
+
+describe('inicjały ze spacją przed nazwiskiem', () => {
+  test.each(DWA)('%s', (input, expected, expectedPseudo) => {
+    expect(red(input)).toBe(expected);
+    expect(pseudo(input)).toBe(expectedPseudo);
+  });
+  test.each(DWA_PULAPKI)('pułapka: %s', (input, expected) => {
+    expect(red(input)).toBe(expected);
+  });
+  test('idempotencja w obu trybach', () => {
+    for (const [t] of [...DWA, ...DWA_PULAPKI]) {
+      const once = red(t);
+      expect(red(once), t).toBe(once);
+      const onceP = pseudo(t);
+      expect(pseudo(onceP), t).toBe(onceP);
+    }
+  });
+  test(
+    'długi wykaz w czasie liniowym',
+    () => {
+      const wykaz = (n: number): string =>
+        Array.from(
+          { length: n },
+          (_, i) => `${String.fromCharCode(65 + (i % 26))}. J. Nowak, wniosek ${i}.`,
+        ).join('\n');
+      const time = (s: string): number => {
+        const t0 = performance.now();
+        redactPII(s);
+        return performance.now() - t0;
+      };
+      const [t1, t4] = bestTimes(time, wykaz(1000), wykaz(4000), 6);
+      expect(t4 / t1).toBeLessThan(6);
+    },
+    LIMIT_TESTU_CZASU,
+  );
+});
+
 // K6: poza zakresem zadania, przypięte jako stan obecny. Zmiana któregoś wyniku to osobna decyzja.
 describe('osoba z inicjałem: stan obecny poza zakresem', () => {
   const K6: [string, string][] = [
-    // dwa inicjały ze spacją: pierwszy zostaje jawny
-    ['J. K. Nowak', 'J. [IMIĘ I NAZWISKO]'],
     // patron po „im.” z inicjałem: częściowa maska (bez inicjału para zostaje jawna)
     ['Szkoła im. Jana K. Nowaka', 'Szkoła im. Jana [IMIĘ I NAZWISKO]'],
     // koniec wiersza między inicjałem a nazwiskiem: dwie maski

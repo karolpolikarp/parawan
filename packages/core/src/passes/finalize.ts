@@ -40,6 +40,7 @@ import {
 } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { isObliqueSurnameForm, precededByEponym, precededByPatron } from '../guards/eponyms.js';
+import { initialsOutsidePerson, listPointOffsets } from '../guards/initial-chain.js';
 import {
   cellEndsAt,
   cellStartsBefore,
@@ -135,8 +136,10 @@ const RE_NAME_BEFORE_MASK = new RegExp(
   `(?<![${NM_BOUND}])([${PL_UP}][${PL_LO}]+)([ \\t\\n_.-]|\\\\${JSON_ESC_TO_PUA.t})(${PERSON_MASK_SRC})`,
   'g',
 );
+// Jeden inicjał albo ciąg do czterech rozdzielonych spacją („J. K. [..]”). Między inicjałami tylko jedna
+// spacja: tabulator albo kilka spacji to granica kolumn („A.⇥J. Nowak”).
 const RE_INITIAL_BEFORE_MASK = new RegExp(
-  `${INITIAL_START}[${PL_UP}]\\.[ \\t]*(${PERSON_MASK_SRC})`,
+  `${INITIAL_START}([${PL_UP}]\\.(?: [${PL_UP}]\\.){0,3})[ \\t]*(${PERSON_MASK_SRC})`,
   'g',
 );
 // Wyraz z wielkiej litery i jeden odstęp tuż przed inicjałem, który idzie do maski („Jan K. [..]”), albo
@@ -658,10 +661,24 @@ function absorbInitialsAndParticles(ctx: RedactCtx): Set<string> {
       end -= w[0].length;
     }
   };
-  // Inicjał imienia przed maską („mec. J. [OSOBA-B]").
+  let points: Set<number> | undefined;
+  // Inicjał imienia przed maską („mec. J. [OSOBA-B]"), także kilka ze spacją („J. K. [OSOBA-B]”).
   ctx.text = ctx.text.replace(
     RE_INITIAL_BEFORE_MASK,
-    (m, mask: string, offset: number, t: string) => {
+    (m, chain: string, mask: string, offset: number, t: string) => {
+      if (chain.length > 2) {
+        if (ctx.raw.includes(m)) return m; // ponowny przebieg, jak niżej
+        const letters = chain.replace(/[. ]/g, '');
+        const kept = initialsOutsidePerson(
+          t,
+          offset,
+          letters,
+          () => (points ??= listPointOffsets(t)),
+        );
+        if (kept) return `${chain.slice(0, 3 * kept)}${mask}`;
+        noteWordsBefore(t, offset);
+        return mask;
+      }
       // na początku wiersza to punkt wyliczenia („A. Jan Kowalski zeznał"); ucieczka „\n" w JSON-ie
       // (znak PUA z passProtectJsonEscapes) też zaczyna wiersz
       let i = offset - 1;
