@@ -125,8 +125,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 - v0.52.0 wydane 2026-12-22 (PR #58, tag na 067f80e, Release i kopia na domenie zgodne, suma dd120b71…).
   Publikacja npm 0.34.0 z CI padła: ENEEDAUTH, „OIDC token exchange error - package not found” (npm nie
-  widzi pasującego zaufanego wydawcy). W rejestrze dalej 0.29.13. Po poprawce na npmjs.com:
-  `gh run rerun 51036762555 --failed` (Backlog 4). Kotwica czasu startu dalej v0.49.0.
+  widzi pasującego zaufanego wydawcy). W rejestrze dalej 0.29.13, odłożone (Backlog 4). Kotwica czasu startu dalej v0.49.0.
 - 2026-12-19, audyt repozytorium (`STATUS.md`, tam stan i lista zadań): produkcja v0.51.0 działa.
   v0.52.0 (rdzeń 0.34.0) przygotowana na gałęzi `chore/porzadki-2026-12-19` (wypchnięta, bez PR): PR #55, #56,
   notatki z #54, kod i testy z przeglądu 2026-12-18 i poprawka czasu wykazu z powtarzającym się
@@ -236,6 +235,11 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    2 dni wcześniej (`docs/WYDANIE.md`, „Właściciel: zaufany wydawca npm”). W rejestrze 0.29.13;
    pierwszy tag wyśle 0.34.0. Awaryjnie z 2FA: `npm publish -w anonimizator`, potem `-w parawan`.
    Powrót: `npm view anonimizator version`.
+   2026-12-22: ODŁOŻONE decyzją właściciela. 4 próby z CI przy tagu v0.52.0 padły („package not found”),
+   repozytorium sprawdzone i zgodne, wpis na npmjs.com niesprawdzony. Powrót: `npm login`,
+   `npx -y npm@11.21.3 trust list anonimizator` i `parawan` (ma być `karolpolikarp/parawan`, `npm.yml`, bez
+   środowiska, prawo do publikacji), nowy wpis i w ciągu 2 dni `gh run rerun 51036762555 --failed` (GitHub
+   pozwala na to 30 dni od przebiegu, potem zostaje następny tag). Do tego czasu job `npm` przy tagu będzie czerwony.
 5. Część „Właściciel” z `docs/WYDANIE.md` dla v0.47.0 (czytnik ekranu, Word, wydruk PDF).
 6. Opcje polityki z `docs/EWALUACJA.md` (dane firm, miejscowość, numery spraw, profile „Do pracy”
    i „Do publikacji”, osobne pseudonimy małżonków o tym samym nazwisku).
