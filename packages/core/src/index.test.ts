@@ -8424,6 +8424,51 @@ test('b6 §8 p.8: logi sshd, PAM i sudo — użytkownik jako [LOGIN], konta syst
   ]);
 });
 
+test('pole CN podpisu, certyfikatu i wpisu katalogu: login osoby jako [LOGIN]', () => {
+  const cases: [string, string][] = [
+    ['CN=akowalski', `CN=${LG}`],
+    ['CN=akowalski,OU=Kadry,DC=firma,DC=local', `CN=${LG},OU=Kadry,DC=firma,DC=local`],
+    ['/O=Firma/CN=akowalski', `/O=Firma/CN=${LG}`],
+    ['CN = jnowak\nO = Firma', `CN = ${LG}\nO = Firma`],
+    ['cn=a.kowalska,ou=people,dc=firma,dc=pl', `cn=${LG},ou=people,dc=firma,dc=pl`],
+    ['Podmiot: CN="jkowalski2", O=Firma', `Podmiot: CN="${LG}", O=Firma`],
+    ['CN=adm_kowalski,OU=IT', `CN=${LG},OU=IT`],
+    ['CN=AKOWALSKI,OU=IT', `CN=${LG},OU=IT`],
+    ['CN=u12345,OU=Kadry', `CN=${LG},OU=Kadry`],
+    ['Certyfikat CN=akowalski wygasł w maju.', `Certyfikat CN=${LG} wygasł w maju.`],
+    // ta sama wartość w dalszym tekście
+    ['CN=akowalski,OU=Kadry\nBlokada konta akowalski.', `CN=${LG},OU=Kadry\nBlokada konta ${LG}.`],
+    // imię i nazwisko zostają przy etykiecie osoby
+    ['CN=Adam Kowalski', 'CN=[IMIĘ I NAZWISKO]'],
+    ['CN=Adam Kowalski,OU=Kadry,DC=firma', 'CN=[IMIĘ I NAZWISKO],OU=Kadry,DC=firma'],
+    ['CN=Jan.Kowalski,OU=Kadry', 'CN=[IMIĘ I NAZWISKO],OU=Kadry'],
+  ];
+  masked(cases);
+  for (const [, out] of cases) expect(redactPII(out).redacted).toBe(out);
+});
+test('pole CN: domeny, konta systemowe, grupy, komputery, firmy i wystawcy zostają jawne', () => {
+  keep([
+    'CN=www.firma.pl',
+    'CN=kowalski.pl,O=Firma',
+    'CN=mail.nowak.com.pl',
+    'CN=kowalski.online',
+    'CN=Administrator,CN=Users,DC=firma,DC=local',
+    'CN=Domain Admins,CN=Users,DC=firma,DC=local',
+    'CN=krbtgt,CN=Users,DC=firma,DC=local',
+    'CN=Kadry,OU=Grupy,DC=firma,DC=local',
+    'CN=R3,O=Lets Encrypt,C=US',
+    'CN=Certum Domain Validation CA SHA2,O=Unizeto Technologies S.A.,C=PL',
+    'CN=DigiCert,O=DigiCert Inc',
+    'CN=kowalski-DC01-CA,DC=firma,DC=local',
+    'CN=nowak-transport,O=Firma',
+    'CN=kowalski transport',
+    'CN=NOWAK - BUD',
+    'CN=DC01,OU=Domain Controllers,DC=firma,DC=local',
+    'CN=AKOWALSKI-PC,CN=Computers,DC=firma,DC=local',
+    'Kod CN=84713000, laptop',
+  ]);
+});
+
 // ── Etap b6: poprawki po weryfikacji (runda 1) ──
 test('b6 fix1: słaba etykieta „Alias"/„Konto AD" bierze tylko uchwyt osoby i nie rozlewa zwykłych wyrazów', () => {
   keep([

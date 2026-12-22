@@ -135,6 +135,39 @@ const RE_LOG_USER: RegExp[] = [
   ),
   new RegExp(String.raw`(\bsudo:[ \t]+)${LOG_USER}(?=[ \t]+:[ \t])`, 'g'),
 ];
+// Pole CN certyfikatu, podpisu albo wpisu katalogu („CN=akowalski,OU=Kadry", „/O=Firma/CN=akowalski",
+// „CN = akowalski"). Wartość to jeden token; nazwa z odstępem („Adam Kowalski", „Domain Admins")
+// ma dalszy ciąg po spacji i sprawdza ją isCnLogin.
+const RE_CN_FIELD =
+  /((?<![\p{L}\p{N}_.-])CN[ \t]{0,3}=[ \t]{0,3}(?:\\?["'„”])?)([A-Za-z][A-Za-z0-9._-]{1,62}[A-Za-z0-9])(?![\p{L}\p{N}_@*-]|\.[\p{L}\p{N}])/giu;
+/** Za wartością CN kończy się pole: separator, koniec wiersza, nawias albo następny atrybut. */
+const RE_CN_FIELD_END = /^(?:[ \t]{0,8}(?:[^\p{L}\p{N} \t&–-]|$)|[ \t]{1,8}[A-Za-z]{1,20}[ \t]?=)/u;
+/** Człon obok nazwiska, który znaczy konto tej samej osoby („adm_kowalski", „jkowalski.ext"). */
+const RE_ACCOUNT_AFFIX = /^(?:adm|admin|ext|zew)$/i;
+/** Dwuliterowy człon przed nazwiskiem, który znaczy komputer albo urząd certyfikacji, nie inicjały. */
+const RE_HOST_PREFIX = /^(?:pc|nb|ws|dc|vm|ca)$/i;
+/**
+ * Czy wartość CN to login osoby? W tym polu stoją też domeny, komputery, grupy, firmy i wystawcy,
+ * często z nazwiskiem w środku („kowalski.pl", „AKOWALSKI-PC", „nowak-transport", „kowalski-CA"),
+ * więc samo nazwisko nie wystarcza: każdy inny człon musi być imieniem, inicjałem albo dopiskiem konta.
+ */
+function isCnLogin(val: string, after: string): boolean {
+  if (!isPersonalSegment(val) || RE_DOMAIN_LIKE.test(val)) return false;
+  // Dalszy ciąg po spacji: nazwa opisowa albo zdanie („CN=akowalski wygasł"), więc tylko pewny uchwyt.
+  if (!RE_CN_FIELD_END.test(after) && !(/^[a-z]/.test(val) && isPropagatableLogin(val)))
+    return false;
+  const parts = val.match(/[A-Za-z]+/g) ?? [];
+  const first = parts.findIndex(isNameishPart);
+  // Bez nazwiska tylko litera z numerem („u12345"); „R3", „DC01", „SRV01" to wystawca i serwery.
+  if (first < 0) return /^[A-Za-z]\d{4,}$/.test(val);
+  return parts.every(
+    (p, i) =>
+      p.length === 1 ||
+      isNameishPart(p) ||
+      RE_ACCOUNT_AFFIX.test(p) ||
+      (p.length === 2 && i < first && !RE_HOST_PREFIX.test(p)),
+  );
+}
 /** Plik wprost w katalogu domowym („/home/index.html"), nie konto. */
 const RE_FILE_EXT = /\.(?:html?|php|aspx?|jsp|txt|log|sh|conf|cfg|ini|json|xml|zip|tar|gz)$/i;
 /**
@@ -173,6 +206,17 @@ function maskAnchoredLogins(ctx: RedactCtx): void {
     if (ctx.text.includes('\\\\')) ctx.text = ctx.text.replace(RE_UNC_HOME, mask(true));
   }
   for (const re of RE_LOG_USER) ctx.text = ctx.text.replace(re, mask(false));
+  ctx.text = ctx.text.replace(
+    RE_CN_FIELD,
+    (m: string, pre: string, val: string, offset: number, t: string): string => {
+      const end = offset + m.length;
+      if (!isCnLogin(val, t.slice(end, end + 32))) return m;
+      // „CN=Jan.Kowalski" i „CN=Kowalska" maskuje faza 4 z etykietą osoby
+      if (RE_DOTTED_PERSON.test(val) || isBareAsciiSurname(val)) return m;
+      if (isPropagatableLogin(val)) ctx.loginSeeds.add(val);
+      return `${pre}${ctx.hit('LOGIN')}`;
+    },
+  );
 }
 /**
  * Znany login w zapamiętanym URL-u, tylko jako cały segment ścieżki albo wartość parametru

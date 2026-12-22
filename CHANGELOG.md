@@ -12,6 +12,11 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+- **Login w polu CN podpisu, certyfikatu i wpisu katalogu.** „CN=akowalski”,
+  „CN=akowalski,OU=Kadry,DC=firma,DC=local” i „/O=Firma/CN=akowalski” dostają znacznik `[LOGIN]`,
+  a „CN=Adam Kowalski” jak dotąd znacznik osoby. Domeny („CN=www.firma.pl”), konta systemowe i grupy
+  („CN=Administrator”, „CN=Domain Admins”), nazwy firm i wystawcy certyfikatów zostają jawne.
+
 ## v0.51.0 — 2026-12-09
 
 **Poprawki regresji z v0.50.0 i lepsze wykrywanie na nowej serii pism: mniej zakrytych zdań urzędowych, więcej zakrytych danych o zdrowiu i danych szczególnych, osoby w formularzach z tabulatorem, w wyliczeniach i z nazwiskiem wersalikami, szybsze długie pisma.**
