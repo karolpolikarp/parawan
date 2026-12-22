@@ -16,6 +16,11 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Osoba wersalikami z inicjałem drugiego imienia.** „Przyznano ANNIE M. NOWAK zasiłek”, „ANNA M.
+  KOWALSKA-NOWAK” i „PANU JANOWI K. NOWAKOWI” są zakryte jedną maską, w mianowniku i w odmianie.
+  Wcześniej cały zapis zostawał jawny. W trybie pseudonimów osoba ma tę samą etykietę co w zwykłym
+  zapisie („Anna Nowak”). Warunki są takie jak dla „ANNA NOWAK”: nagłówki, instytucje, patroni i ulice
+  wersalikami zostają jawne, a tabulator i koniec wiersza nie łączą imienia z nazwiskiem.
 - **Dane z niewidocznym znakiem w środku.** Tekst kopiowany ze strony WWW, z PDF albo z Worda miewa
   w środku numeru lub nazwiska znak, którego nie widać: miękki łącznik, znak zerowej szerokości, znacznik
   kierunku pisma. Taki PESEL, telefon, e-mail, numer konta albo koniec nazwiska zostawał jawny, także

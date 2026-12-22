@@ -343,7 +343,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     pracownik placówki w zdaniu względnym. Wracać tylko z regułą opartą na strukturze (np. nagłówek
     tabeli statystyki, podmiot-przepis), nie przez listy słów: każda z 5 rund kontroli łamała listy.
 25. Od v0.52.0 zrobione: „Janowi SIKORZE”, „Annie NOWAKOWEJ”, „Marka NOWAKA”, „Annie M. NOWAK”,
-    „Annie M. SIKORZE” (sprint, PR #47, #48, #53). Zostaje m.in. „ANNIE M. NOWAK” i „Wezwano Marka
+    „Annie M. SIKORZE” (sprint, PR #47, #48, #53). „ANNIE M. NOWAK” (cała osoba wersalikami z inicjałem) zrobione 2026-12-22. Zostaje m.in. „Wezwano Marka
     SIKORĘ” (imię-wyraz z homografem, świadomie jawne według K5 sprintu, pytanie w HANDOFF.md).
     Warianty klas z 2026-12-09 nieobjęte naprawą (stan jak w HEAD, bez pogorszenia): rola spoza listy
     bez komórki „Nazwisko” zaraz po imieniu („Kupujący⇥Jan⇥Telefon⇥…”), układ `Pozwany⇥Nowak⇥Imię⇥Jan`,

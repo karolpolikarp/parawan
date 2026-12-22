@@ -503,8 +503,113 @@ describe('osoba z inicjałem: stan obecny poza zakresem', () => {
   test.each(K6)('K6: %s', (input, expected) => {
     expect(red(input)).toBe(expected);
   });
-  // Cała osoba wersalikami z inicjałem zostaje dziś jawna; wersaliki po imieniu to zakres zadania 2.
-  test.todo('K6: „ANNIE M. NOWAK” (cała osoba wersalikami z inicjałem) do zakrycia');
+});
+
+// K7: cała osoba wersalikami z inicjałem („ANNIE M. NOWAK”), na tych samych warunkach co para bez
+// inicjału (passPersonOcrPair i passPersonOcrTitle). Każdy przypadek: [wejście, tryb zwykły, pseudonimy].
+describe('osoba wersalikami z inicjałem drugiego imienia', () => {
+  const K7: [string, string, string][] = [
+    [
+      'Przyznano ANNIE M. NOWAK zasiłek.',
+      'Przyznano [IMIĘ I NAZWISKO] zasiłek.',
+      'Przyznano [OSOBA-A] zasiłek.',
+    ],
+    [
+      'ANNA M. NOWAK złożyła wniosek.',
+      '[IMIĘ I NAZWISKO] złożyła wniosek.',
+      '[OSOBA-A] złożyła wniosek.',
+    ],
+    [
+      'Wniosek JANA K. KOWALSKIEGO rozpatrzono.',
+      'Wniosek [IMIĘ I NAZWISKO] rozpatrzono.',
+      'Wniosek [OSOBA-A] rozpatrzono.',
+    ],
+    [
+      'Przyznano JANOWI K. KOWALSKIEMU zasiłek.',
+      'Przyznano [IMIĘ I NAZWISKO] zasiłek.',
+      'Przyznano [OSOBA-A] zasiłek.',
+    ],
+    [
+      'Rozmowa z JANEM K. NOWAKIEM trwała.',
+      'Rozmowa z [IMIĘ I NAZWISKO] trwała.',
+      'Rozmowa z [OSOBA-A] trwała.',
+    ],
+    ['ANNA M. KOWALSKA-NOWAK', '[IMIĘ I NAZWISKO]', '[OSOBA-A]'],
+    ['JAN MICHAŁ K. NOWAK', '[IMIĘ I NAZWISKO]', '[OSOBA-A]'],
+    ['ANNA M. SADURSKA', '[IMIĘ I NAZWISKO]', '[OSOBA-A]'],
+    [
+      'DECYZJA DLA ANNY M. KOWALSKIEJ W SPRAWIE ZASIŁKU',
+      'DECYZJA DLA [IMIĘ I NAZWISKO] W SPRAWIE ZASIŁKU',
+      'DECYZJA DLA [OSOBA-A] W SPRAWIE ZASIŁKU',
+    ],
+    [
+      'PANI ANNA M. WIŚNIEWSKA-LIS złożyła wniosek.',
+      'PANI [IMIĘ I NAZWISKO] złożyła wniosek.',
+      'PANI [OSOBA-A] złożyła wniosek.',
+    ],
+    ['MAREK K. WILK, zam.', '[IMIĘ I NAZWISKO], zam.', '[OSOBA-A], zam.'],
+    [
+      'ANNA M. NOWAK z d. KOWALSKA złożyła wniosek.',
+      '[IMIĘ I NAZWISKO] z d. [IMIĘ I NAZWISKO] złożyła wniosek.',
+      '[OSOBA-A] z d. [OSOBA-B] złożyła wniosek.',
+    ],
+    // ta sama osoba zapisana zwykle, z inicjałem i bez: ta sama etykieta
+    [
+      'Przyznano ANNIE M. NOWAK zasiłek. Anna Nowak podziękowała. Anna M. Nowak odebrała decyzję.',
+      'Przyznano [IMIĘ I NAZWISKO] zasiłek. [IMIĘ I NAZWISKO] podziękowała. [IMIĘ I NAZWISKO] odebrała decyzję.',
+      'Przyznano [OSOBA-A] zasiłek. [OSOBA-A] podziękowała. [OSOBA-A] odebrała decyzję.',
+    ],
+    [
+      'JAN K. WILK i ANNA M. NOWAK. Jan Wilk potwierdził.',
+      '[IMIĘ I NAZWISKO] i [IMIĘ I NAZWISKO]. [IMIĘ I NAZWISKO] potwierdził.',
+      '[OSOBA-A] i [OSOBA-B]. [OSOBA-A] potwierdził.',
+    ],
+  ];
+  // Pułapki: tekst zostaje bez zmian.
+  const K7_JAWNE: string[] = [
+    // nagłówek pisma: kropka po inicjale kończy skrót osoby, dalej stoi wyraz nagłówka
+    'DECYZJA NR A. ZASIŁEK STAŁY',
+    'UCZEŃ JAN K. ZAJĘCIA ODWOŁANE',
+    'SPRAWA JANA K. DECYZJA ODMOWNA',
+    'JAN K. INWALIDZKI WÓZEK',
+    'JAN K. MAŁŻEŃSKA WSPÓLNOŚĆ MAJĄTKOWA',
+    // instytucja, obiekt i patron
+    'SZKOŁA PODSTAWOWA IM. JANA K. NOWAKA',
+    'ZESPÓŁ SZKÓŁ JANA K. NOWAKA W ŁODZI',
+    'UNIWERSYTET ADAMA B. MICKIEWICZA',
+    'POMNIK JANA K. NOWAKA',
+    'PUCHAR JANA K. NOWAKA',
+    'W SOBOTĘ SALA ADAMA B. MICKIEWICZA 12 KRAKÓW',
+    'LIST ADAMA B. MICKIEWICZA DO SEJMU',
+    // ulica i odcinek drogi
+    'ULICA ADAMA B. MICKIEWICZA',
+    'RONDO JANA K. NOWAKA',
+    'DZIAŁKA PRZY JANA K. NOWAKA 5',
+    'REMONT DROGI OD JANA K. NOWAKA DO TADEUSZA B. KOŚCIUSZKI',
+    // imię równe wyrazowi pospolitemu i wyraz, który nie jest nazwiskiem
+    'MARKA M. FIAT',
+    'JAN K. SĄD',
+    // tabulator, koniec wiersza i odwrócony szyk nie łączą pary
+    'JAN K.\tNOWAK',
+    'JAN\tK. NOWAK',
+    'JAN K.\nNOWAK',
+    'NOWAK J. ANNA',
+  ];
+  test.each(K7)('K7: %s', (input, expected, expectedPseudo) => {
+    expect(red(input)).toBe(expected);
+    expect(pseudo(input)).toBe(expectedPseudo);
+  });
+  test.each(K7_JAWNE)('K7 (pułapka): %s', (input) => {
+    expect(red(input)).toBe(input);
+  });
+  test('idempotencja K7 w obu trybach', () => {
+    for (const [t] of K7) {
+      const once = red(t);
+      expect(red(once)).toBe(once);
+      const onceP = pseudo(t);
+      expect(pseudo(onceP)).toBe(onceP);
+    }
+  });
 });
 
 // Sprawdzenie, czy maska zakrywa samo nazwisko, przeglądało całe wejście osobno dla każdego wiersza
