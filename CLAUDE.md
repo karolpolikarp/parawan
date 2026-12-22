@@ -21,6 +21,8 @@ NIGDY zewnętrzny `<link>`. Warstwa AI (NER/LLM) mieszka w OSOBNYM repo-dodatku
   - `redact.ts`: orkiestrator `redactPII()`, kolejność przebiegów i podstawianie własnych masek;
   - `passes/*.ts`: przebiegi według rodzaju danych (numeric, email, network, forms, address, city,
     person-*, finalize…);
+  - `passes/input-normalize.ts`: normalizacja wejścia przed przebiegami (odstępy, końce wiersza, znaki
+    niewidoczne, NFD) i przywracanie oryginalnych znaków poza maskami;
   - `guards/*.ts`: strażniki kontekstu wspólne dla kilku przebiegów;
   - `dict/*.ts` i `surnames.ts`: słowniki (imiona, miejscowości, pola formularzy, konta, nagłówki
     kolumn) oraz nazwiska z morfologią;
@@ -376,6 +378,9 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     końcówki. Bilans na 1284 tekstach bez różnic. Wchodzi do v0.52.0.
 32. Pozycje 2–4 z `docs/audyt/STATUS.md` (lokalna gałąź `audyt/2026-12-18`, nie wypychać przed naprawą):
     po wydaniu v0.52.0, do v0.52.1. Pozostałe decyzje z tego pliku (5–9) po nich.
+    Pozycja 2 ZROBIONA 2026-12-22 (gałąź `overlord/wyciek-z-przegladu-2026-12-18-1222-164424`,
+    `passes/input-normalize.ts`), bilans bez różnic. Zostało z niej: półpauza w numerach i U+200B jako
+    jedyny odstęp między słowami pisanymi małą literą.
 33. `npm run typecheck -w anonimizator` w CI (dziś tylko lokalnie) i akcja `softprops/action-gh-release`
     przypięta do SHA zamiast ruchomego tagu.
 34. Ochrona `main` i tagów `v*`: dziś brak, a tag od v0.52.0 publikuje w npm bez zatwierdzenia. Włączenie

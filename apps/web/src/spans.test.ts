@@ -362,3 +362,16 @@ describe('wydajność', () => {
     LIMIT_TESTU_CZASU,
   );
 });
+
+test('znaki niewidoczne i nietypowe odstępy w oryginale: zakresy trafiają w całe wartości', () => {
+  const o =
+    '\uFEFFPani Anna No\u00ADwak, tel. 600\u200B700\u200B800, PESEL\u200944051\u200B401359\r\n' +
+    'Pan Jan Ko\u200Bwalski 44051\u00AD401359 za\u00ADmieszkały w No\u0301w\u2028koniec\u200B';
+  const a = alignSpans(o, redactPII(o).redacted);
+  expect(a?.spans.map((s) => o.slice(s.start, s.end))).toEqual([
+    'Anna No\u00ADwak',
+    '600\u200B700\u200B800',
+    '44051\u200B401359',
+    'Jan Ko\u200Bwalski 44051\u00AD401359',
+  ]);
+});
