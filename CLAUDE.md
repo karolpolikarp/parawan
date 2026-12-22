@@ -121,8 +121,12 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-12-19)
+## Stan (2026-12-22)
 
+- v0.52.0 wydane 2026-12-22 (PR #58, tag na 067f80e, Release i kopia na domenie zgodne, suma dd120b71…).
+  Publikacja npm 0.34.0 z CI padła: ENEEDAUTH, „OIDC token exchange error - package not found” (npm nie
+  widzi pasującego zaufanego wydawcy). W rejestrze dalej 0.29.13. Po poprawce na npmjs.com:
+  `gh run rerun 51036762555 --failed` (Backlog 4). Kotwica czasu startu dalej v0.49.0.
 - 2026-12-19, audyt repozytorium (`STATUS.md`, tam stan i lista zadań): produkcja v0.51.0 działa.
   v0.52.0 (rdzeń 0.34.0) przygotowana na gałęzi `chore/porzadki-2026-12-19` (wypchnięta, bez PR): PR #55, #56,
   notatki z #54, kod i testy z przeglądu 2026-12-18 i poprawka czasu wykazu z powtarzającym się
