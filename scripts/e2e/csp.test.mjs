@@ -90,6 +90,12 @@ test('csp.mjs: w script-src dokładnie skróty skryptów z pliku, dane JSON-LD p
   assert.notDeepEqual(htmlCspProblems(`<head>${meta}</head>`), [], 'brak skryptu');
 });
 
+test('csp.mjs: odrzuca surowy znak U+0000, mimo zgodnego skrótu bajtów', () => {
+  const script = '<script>`a\0b`</script>';
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${WEB.replace(HASH_1, scriptHashes(script)[0])}" />`;
+  assert.deepEqual(htmlCspProblems(`<head>${meta}${script}`), ['w pliku jest surowy znak U+0000']);
+});
+
 test("csp.mjs: strona bez skryptu przechodzi tylko z samym script-src 'none'", () => {
   const BEZ = WEB.replace(SCRIPT_SRC, "script-src 'none'");
   const meta = `<meta http-equiv="Content-Security-Policy" content="${BEZ}">`;

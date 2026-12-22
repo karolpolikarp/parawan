@@ -44,6 +44,25 @@ export async function skrotCsp(body: string): Promise<string> {
 }
 
 /**
+ * HTML, w którym surowy znak U+0000 w skryptach w linii jest zapisany sekwencją ucieczki. Parser
+ * HTML zamienia taki znak na U+FFFD, więc przeglądarka policzyłaby skrót z innej treści i odrzuciła
+ * cały skrypt. Surowy znak zostawia minifikator oxc od 0.162 (Rolldown 1.5, Vite 8.4.4) w szablonach
+ * z podstawieniem: https://github.com/oxc-project/oxc/issues/31471. Przed cyfrą „\x00”, bo „\0”
+ * z cyfrą to zapis ósemkowy, w szablonie błąd składni.
+ */
+export function bezSurowegoNul(html: string): string {
+  return html.replace(
+    /(<script\b[^>]*>)([\s\S]*?)(<\/script\s*>)/gi,
+    (_m, otwarcie: string, body: string, zamkniecie: string) => {
+      // Nieparzysty ukośnik przed znakiem złożyłby się z nową sekwencją w inną treść.
+      if (/(?<!\\)(?:\\\\)*\\\0/.test(body))
+        throw new Error('parawan-csp-skrot: w treści skryptu jest ukośnik przed surowym U+0000');
+      return otwarcie + body.replace(/\0(?=\d)/g, '\\x00').replace(/\0/g, '\\0') + zamkniecie;
+    },
+  );
+}
+
+/**
  * HTML z polityką, w której script-src 'unsafe-inline' zastąpiły skróty skryptów w linii.
  * Rzuca błąd, gdy nie ma skryptu, meta CSP albo dyrektywy do podmiany: plik bez działającej
  * polityki nie może wyjść z builda.
@@ -89,7 +108,7 @@ export function cspSkrot() {
           if (f.type !== 'asset')
             throw new Error(`parawan-csp-skrot: ${f.fileName} nie jest zasobem`);
           const src = typeof f.source === 'string' ? f.source : new TextDecoder().decode(f.source);
-          f.source = await wstawSkrotySkryptow(src);
+          f.source = await wstawSkrotySkryptow(bezSurowegoNul(src));
         }
       },
     },
