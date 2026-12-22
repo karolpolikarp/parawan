@@ -124,7 +124,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 ## Stan (2026-12-22)
 
 - 2026-12-22, PR #59 Dependabota (Vite 8.4.4, Playwright 1.66.1, TypeScript 7.1.2, Biome 2.6.11):
-  naprawiony (1233bcd), CI zielone, czeka na scalenie przez właściciela (Backlog 37). Handoff: `HANDOFF.md`.
+  naprawiony (1233bcd) i scalony do `main` (a381266), strona wdrożona, demo sprawdzone w Chromium (Backlog 37).
+  Na `main` czerwony tylko nieblokujący job `start` (Backlog 38). Handoff: `HANDOFF.md`.
 - v0.52.0 wydane 2026-12-22 (PR #58, tag na 067f80e, Release i kopia na domenie zgodne, suma dd120b71…).
   Publikacja npm 0.34.0 z CI padła: ENEEDAUTH, „OIDC token exchange error - package not found” (npm nie
   widzi pasującego zaufanego wydawcy). W rejestrze dalej 0.29.13, odłożone (Backlog 4). Kotwica czasu startu dalej v0.49.0.
@@ -383,11 +384,14 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     `choroba-przy-osobie-reszta`), bo repo jest publiczne.
 36. `redact-golden.test.ts` „korpus benchmarku — wariant domyślny”: na Node 20 pod obciążeniem przekroczył
     domyślny limit 5 s (6,1 s, 2026-12-22), sam przechodzi. Pokrewne: Backlog 19.
-
-37. PR #59: scalić do `main` (zielony). Vite 8.4.4 przynosi Rolldown 1.5.1, którego minifikator zapisywał
+37. PR #59: scalony 2026-12-22. Vite 8.4.4 przynosi Rolldown 1.5.1, którego minifikator zapisywał
     surowy znak U+0000 (oxc #31471), przez co CSP odrzucało cały skrypt obu stron. Obejście: `bezSurowegoNul`
     w `apps/web/src/csp-skrot.ts`, strażnik w `scripts/e2e/csp.mjs`. Gdy Vite dostanie Rolldown z poprawką
     (1.5.1 jej nie ma), obejście można usunąć, strażnik zostaje.
+38. Wolniejszy start: job `start` padł na `main` 3 razy z rzędu 2026-12-22 (067f80e, d118669, a381266), na PR
+    przechodził. Na a381266 „gotowe” ×4 1,20 i 1,21 wobec v0.49.0 przy progu 1,2 (+359 i +364 ms), po
+    przeliczeniu ok. 2,1 s przy limicie 5 s. Ustalić parami (`scripts/perf/start.mjs`), która wersja po v0.49.0
+    spowolniła start, i naprawić przyczynę. Nie przesuwać kotwicy ani progu, żeby wynik był zielony.
 
 ## Znane problemy
 

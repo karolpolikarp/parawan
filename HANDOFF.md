@@ -6,16 +6,14 @@ Komenda na start: „sprawdź handoff i realizuj pracę”. Stan i priorytety: `
 ## Co zrobione
 
 - v0.52.0 wydane (PR #58, tag, Release i kopia na domenie zgodne). Publikacja npm odłożona (Backlog 4).
-- PR #59 Dependabota naprawiony (commit 1233bcd): nowy Vite psuł skrót skryptu w CSP i aplikacja się nie
-  uruchamiała. CI zielone. Szczegóły: Backlog 37.
-- Ten sam commit jest scalony lokalnie do `chore/porzadki-2026-12-19` (`E:/parawan-sprint/10-porzadki`),
-  niewypchnięty. Do `main` prowadzi PR #59, więc tej gałęzi nie trzeba wypychać.
+- PR #59 Dependabota naprawiony i scalony do `main` (a381266): nowy Vite psuł skrót skryptu w CSP
+  i aplikacja się nie uruchamiała. Strona wdrożona, demo działa (Chromium, szeroki i wąski ekran). Backlog 37.
+- Gałąź `chore/porzadki-2026-12-19` ma poprawkę tylko lokalnie. Całość jest w `main`, nie trzeba jej wypychać.
 
 ## Co dalej
 
-1. **Start tutaj: scalenie PR #59** do `main`, za zgodą właściciela (`gh pr merge 59 --merge`). Zmienia
-   `apps/landing`, więc po scaleniu wdroży się strona. Gotowe, gdy: CI na `main` zielone, demo na stronie działa.
-   Potem dokumenty z gałęzi `overlord/popraw-pr-59-chore-deps-dev-1222-124625`.
+1. **Start tutaj: wolniejszy start, Backlog 38.** Gotowe, gdy: wiadomo, która wersja po v0.49.0 spowolniła
+   „gotowe”, przyczyna jest naprawiona, a job `start` na `main` jest zielony bez zmiany kotwicy i progu.
 2. **Choroba przy osobie, Backlog 31.** Zrobione 2026-12-22, dołączone do v0.52.0.
 3. **Pozostałe klasy z przeglądu, Backlog 32.** Każda pozycja to osobny commit z testem, który pada na
    starym kodzie. Gotowe, gdy: testy, E2E i bramka zielone, a zwykłe pisma dają ten sam wynik.
