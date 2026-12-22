@@ -32,9 +32,9 @@ jobs:
       # publikacja wyłącznie z tagu; ręczne uruchomienie jest zawsze próbą
       PUBLIKUJ: ${{ startsWith(github.ref, 'refs/tags/v') && !inputs.dry_run }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Node 22 jak job e2e w ci.yml: node --test rozwija wzorzec plików testów dopiero od Node 21.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -76,7 +76,7 @@ jobs:
         run: npm run e2e
       - name: Zrzuty z nieudanych testów
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-zrzuty
           path: test-results/e2e/
@@ -101,19 +101,19 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           cat wydanie/SHA256SUMS.txt
       - name: Pliki wydania do pobrania z przebiegu
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pliki-wydania
           path: wydanie/
       # Atestacja działa tylko w repozytorium projektu (w forku nie ma do niej uprawnień).
       - name: Atestacja pochodzenia Parawan.html
         if: startsWith(github.ref, 'refs/tags/v') && !inputs.dry_run && github.repository == 'karolpolikarp/parawan'
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: wydanie/Parawan.html
       - name: Wydanie na GitHubie
         if: startsWith(github.ref, 'refs/tags/v') && !inputs.dry_run
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           files: |
             wydanie/Parawan.html

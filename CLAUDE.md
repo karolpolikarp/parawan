@@ -381,8 +381,9 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     Pozycja 2 ZROBIONA 2026-12-22 (gałąź `overlord/wyciek-z-przegladu-2026-12-18-1222-164424`,
     `passes/input-normalize.ts`), bilans bez różnic. Zostało z niej: półpauza w numerach i U+200B jako
     jedyny odstęp między słowami pisanymi małą literą.
-33. `npm run typecheck -w anonimizator` w CI (dziś tylko lokalnie) i akcja `softprops/action-gh-release`
-    przypięta do SHA zamiast ruchomego tagu.
+33. `npm run typecheck -w anonimizator` w CI (dziś tylko lokalnie). Akcje przypięte do SHA: ZROBIONE 2026-12-23,
+    wszystkie w `release.yml` i `npm.yml`, wersja w komentarzu obok; podbija je Dependabot (`github-actions`).
+    Zostały ruchome tagi w `ci.yml`, `zgodnosc.yml` i `deploy-landing.yml`.
 34. Ochrona `main` i tagów `v*`: dziś brak, a tag od v0.52.0 publikuje w npm bez zatwierdzenia. Włączenie
     reguły za zgodą właściciela.
 35. Choroba przy osobie, dalsza część po Backlog 31. Szczegóły tylko lokalnie (pamięć projektu
