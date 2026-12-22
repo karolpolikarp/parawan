@@ -24,6 +24,7 @@ globalThis.WebSocket = undefined;
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const EVAL_PY = join(ROOT, 'test-data/anonimizator-testy/eval.py');
+const EVAL_TIMEOUT_MS = 300_000; // hojny: ocena jednego katalogu trwa zwykle kilka sekund
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
 const opt = (name) => {
@@ -75,8 +76,11 @@ function runEval(dir) {
   const r = spawnSync(
     'python',
     [EVAL_PY, dir, '--gt', join(SET, 'ground_truth'), '--report', join(dir, 'raport')],
-    { encoding: 'utf8' },
+    { encoding: 'utf8', timeout: EVAL_TIMEOUT_MS },
   );
+  if (r.error?.code === 'ETIMEDOUT')
+    throw new Error(`eval.py: przekroczony limit ${EVAL_TIMEOUT_MS / 1000} s dla ${dir}`);
+  if (r.error) throw new Error(`eval.py: nie uruchomiono Pythona (${r.error.message})`);
   if (r.status !== 0) throw new Error(`eval.py: ${r.stderr || r.stdout}`);
   const rep = JSON.parse(readFileSync(join(dir, 'raport.json'), 'utf8'));
   // eval.py uznaje za numerowane tylko znaczniki z cyfrą; etykiety [OSOBA-A] liczymy osobno.

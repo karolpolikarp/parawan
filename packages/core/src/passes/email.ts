@@ -1,7 +1,7 @@
 // Wzorce e-maila, reguły PII wewnątrz URL-i (parametry, ścieżki profili) i przebieg passEmail.
 import { protectSpan, type RedactCtx } from '../context.js';
 import { institutionEmailAt } from '../guards/institution-contact.js';
-import { type PiiType } from '../types.js';
+import type { PiiType } from '../types.js';
 
 // Polskie litery w części lokalnej i domenie: „piotr.wiśniewski@…" maskujemy w całości, a nie od „ś".
 const EMAIL_CH = '[A-Za-z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ._%+-]';

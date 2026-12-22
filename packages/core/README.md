@@ -4,7 +4,8 @@ Lokalna redakcja polskich danych osobowych (PII) w tekście. Zero zależności, 
 Deno, Bun i przeglądarce. Zamienia na neutralne znaczniki (`[PESEL]`, `[EMAIL]`…) ponad 20 typów
 danych z pięciu grup:
 
-- **osoby:** imię i nazwisko, data urodzenia;
+- **osoby:** imię i nazwisko, data urodzenia, dane o zdrowiu i inne dane szczególne przy konkretnej
+  osobie;
 - **kontakt:** e-mail, telefon;
 - **adres:** ulica z numerem, kod pocztowy, miejscowość;
 - **identyfikatory:** m.in. PESEL, NIP, REGON, KRS, numer KSeF, dowód, paszport, prawo jazdy,
@@ -55,10 +56,11 @@ const { redacted } = await redactPIIFull(tekst, { url: 'http://127.0.0.1:8090' }
 `redactPII` to orkiestrator (`src/redact.ts`), który woła kolejno kilkadziesiąt przebiegów
 z `src/passes/`: najpierw ochrona URL-i, potem dane z etykietą lub wzorcem, numery z sumą
 kontrolną, adresy i miejscowości, na końcu osoby. Kolejność ma znaczenie, bo późniejsze przebiegi
-czytają placeholdery wcześniejszych. Przebiegi nie importują się nawzajem poza ochroną URL-i, która
-używa wzorców e-maila, KSeF, księgi wieczystej i tokenów. Strażniki kontekstu wspólne dla kilku
-przebiegów leżą w `src/guards/`, słowniki imion, miejscowości, pól formularzy, kont i nagłówków
-kolumn w `src/dict/`, nazwiska i ich odmiana w `src/surnames.ts`, sumy kontrolne
+czytają placeholdery wcześniejszych. Niektóre przebiegi importują części innych (ochrona URL-i
+wzorce e-maila, KSeF, księgi wieczystej i tokenów, przebieg OCR przebiegi numerów i dokumentów,
+przebiegi osób wspólne funkcje), ale bez cykli, czego pilnuje `src/struktura.test.ts`. Strażniki
+kontekstu wspólne dla kilku przebiegów leżą w `src/guards/`, słowniki imion, miejscowości, pól
+formularzy, kont i nagłówków kolumn w `src/dict/`, nazwiska i ich odmiana w `src/surnames.ts`, sumy kontrolne
 w `src/validators.ts`. `src/index.ts` tylko reeksportuje publiczne API.
 
 Pełna dokumentacja: <https://github.com/karolpolikarp/parawan>

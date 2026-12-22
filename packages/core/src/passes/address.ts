@@ -279,7 +279,7 @@ const PATRON_STREET_TITLES = String.raw`Kardynała|Marszałka|Prymasa|Generała|
 // Odstępy w nazwie i przed numerem tylko spacjami: tabulator to granica komórki TSV, a liczba
 // z sąsiedniej komórki („SP nr 1⇥Jana Pawła II⇥12") to nie numer domu.
 const PATRON_STREET_NAME_SRC = String.raw`${UPPER_AHEAD}(?<![\p{L}\p{N}])(?:(?<!\.)|(?<=(?<!\p{L})im\.))(?:(?:${PATRON_STREET_TITLES}) +)?(\p{Lu}\p{Ll}+)(?: +(\p{Lu}\p{Ll}+))? +(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?)`;
-const PATRON_STREET_HEAD_SRC = PATRON_STREET_NAME_SRC + String.raw`(?: +[IVX]{1,4})?`;
+const PATRON_STREET_HEAD_SRC = PATRON_STREET_NAME_SRC + `(?: +[IVX]{1,4})?`;
 // Liczba przed jednostką powierzchni („Mieszkanie Jana Nowaka 48 m2", „… 2 ha") to metraż, a „m"
 // bez kropki to lokal tylko ze spacją przed numerem („30 m 2"). Lokal „m."/„lok." także wersalikami.
 const PATRON_STREET_NUM_SRC = String.raw` +\d{1,4}[a-zA-Z]?(?: ?[/-] ?\d{1,4}[a-zA-Z]?)?(?: *(?:[mM]\.(?= *\d)|[mM](?= +\d)(?! +\d{1,3} *(?:cm|mm)(?![\p{L}\p{N}]))|[lL][oO][kK]\.|[lL]okal(?:u|em)?|LOKAL(?:U|EM)?|[mM]ieszk(?:ani(?:e|a|u|em)|\.)|MIESZK(?:ANI(?:E|A|U|EM)|\.)) *\d{1,3}[a-zA-Z]?)?(?! *(?:[mM]2|[mM]²|[mM][kK][wW]|[mM]\.? ?[kK][wW]\.?|ha)(?![\p{L}\p{N}]))`;
@@ -789,12 +789,13 @@ export function passAddressAfterResidenceLabel(ctx: RedactCtx): void {
         const before = t.slice(Math.max(0, offset - 60), offset);
         // Kontekst handlowy w wierszu („Odbiorca …, zam. Biurko 2, szt. 5”)
         // przywraca „zam.” znaczenie zamówienia.
-        const lineStart = t.lastIndexOf('\n', offset) + 1;
-        const lineEnd = t.indexOf('\n', offset);
-        const lineText = t.slice(
-          Math.max(lineStart, offset - 120),
-          Math.min(lineEnd < 0 ? t.length : lineEnd, offset + m.length + 60),
-        );
+        // Wiersz szukany tylko w oknie wokół dopasowania: szukanie końca wiersza w całym tekście
+        // dawało czas kwadratowy w długim tekście bez złamań wiersza.
+        const from = Math.max(0, offset - 120);
+        const to = Math.min(t.length, offset + m.length + 60);
+        const lineStart = from + t.slice(from, offset + 1).lastIndexOf('\n') + 1;
+        const lineEnd = t.slice(offset, to).indexOf('\n');
+        const lineText = t.slice(lineStart, lineEnd < 0 ? to : offset + lineEnd);
         const personBefore =
           weak === 'zam.' &&
           !RE_ORDER_CONTEXT.test(lineText) &&

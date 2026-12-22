@@ -10,7 +10,7 @@ import {
   RE_PLATE_ACRONYM_HEAD,
   RE_PLATE_YEAR_SHAPE,
 } from '../guards/plates.js';
-import { type PiiType } from '../types.js';
+import type { PiiType } from '../types.js';
 import { CURRENCY_CODES, precededByLegalRef } from '../guards/numbers.js';
 import { isValidDowod } from '../validators.js';
 import { institutionPostalAt } from '../guards/institution-address.js';
@@ -130,10 +130,8 @@ const RE_AUTHORITY_NEXT_SEGMENT =
  * zamknięte, nr 1204”, „Kancelaria Ogólna nr 1014”, „okienko nr 12A4”) bez względu na wielkość liter:
  * „nr” należy wtedy do lokalu, nie do dokumentu. Punkt Paszportowy jest organem paszportu.
  */
-const RE_DOC_GAP_PLACE = new RegExp(
-  String.raw`(?<!\p{L})(?:pok[oó]j\p{L}*|sal(?:a|i|ę|ą|e|ach)|stanowisk\p{L}*|okien\p{L}*|okn(?:o|a|ie|em)|kas(?:a|y|ie|ę|ą)|budyn\p{L}*|gmach\p{L}*|pawilon\p{L}*|referat\p{L}*|sekcj\p{L}*|zesp[oó][lł]\p{L}*|skrytk\p{L}*|skrzyn\p{L}*|załącznik\p{L}*|rozdział\p{L}*|kancelari\p{L}*|biur(?:o|a|ze|em|ach)|punkt(?:u|em|cie|y|ów)?(?![ \t]+paszport)|lokal(?:u|em)?|piętr\p{L}*|parter\p{L}*|gabinet\p{L}*|sekretariat\p{L}*|dziennik\p{L}*|hol(?:u|em)?|korytarz\p{L}*|kabin\p{L}*|boks\p{L}*|sektor\p{L}*|klatk\p{L}*|wejści\p{L}*|bram(?:a|ie|y|ą)|kanał\p{L}*|lini(?:a|i|ę|ą))(?!\p{L})`,
-  'iu',
-);
+const RE_DOC_GAP_PLACE =
+  /(?<!\p{L})(?:pok[oó]j\p{L}*|sal(?:a|i|ę|ą|e|ach)|stanowisk\p{L}*|okien\p{L}*|okn(?:o|a|ie|em)|kas(?:a|y|ie|ę|ą)|budyn\p{L}*|gmach\p{L}*|pawilon\p{L}*|referat\p{L}*|sekcj\p{L}*|zesp[oó][lł]\p{L}*|skrytk\p{L}*|skrzyn\p{L}*|załącznik\p{L}*|rozdział\p{L}*|kancelari\p{L}*|biur(?:o|a|ze|em|ach)|punkt(?:u|em|cie|y|ów)?(?![ \t]+paszport)|lokal(?:u|em)?|piętr\p{L}*|parter\p{L}*|gabinet\p{L}*|sekretariat\p{L}*|dziennik\p{L}*|hol(?:u|em)?|korytarz\p{L}*|kabin\p{L}*|boks\p{L}*|sektor\p{L}*|klatk\p{L}*|wejści\p{L}*|bram(?:a|ie|y|ą)|kanał\p{L}*|lini(?:a|i|ę|ą))(?!\p{L})/iu;
 // Kraj wydania przymiotnikiem („paszport ukraiński nr …”, „prawo jazdy brytyjskie nr …”): całe
 // wtrącenie to jeden przymiotnik na -ski/-cki/-dzki w dowolnym przypadku.
 const RE_DOC_GAP_NATIONALITY = /^[ \t]*\p{Ll}{2,}(?:sk|ck|dzk)(?:i|a|ie|iego|iej|im|imi|ą)[ \t]*$/u;

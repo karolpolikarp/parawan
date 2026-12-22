@@ -2746,3 +2746,78 @@ test('zdrowie: wiersz pod tabelą z TAB-em i CSV wraca do nagłówków pól; pod
     expect(redactPII(want).redacted, t).toBe(want);
   }
 });
+
+// Osoba w przypadku zależnym obok wyrazu na „d” i po wyrazie zaczynającym się jak skrót adresu lub patrona:
+// zgubiony ukośnik robił z cyfry literę „d”, a „im” i „os” z dowolną końcówką łapały „imieniu” i „osoby”.
+test('zdrowie: osoba po „od”, „nad”, „w imieniu”, „osoby” i przed wyrazem na „d”', () => {
+  const O = '[IMIĘ I NAZWISKO]';
+  const zakryte: Array<[string, string]> = [
+    [
+      'Wniosek od Jana Nowaka, u którego rozpoznano schizofrenię.',
+      `Wniosek od ${O}, u którego rozpoznano ${Z}.`,
+    ],
+    [
+      'U Krystyny Pawlik dnia 12 maja 2026 r. stwierdzono depresję.',
+      `U ${O} dnia 12 maja 2026 r. stwierdzono ${Z}.`,
+    ],
+    ['U Tomasza Zielińskiego doszło do udaru mózgu.', `U ${O} doszło do ${Z}.`],
+    ['U Zosi dziś stwierdzono padaczkę.', `U Zosi dziś stwierdzono ${Z}.`],
+    [
+      'Opieka nad Krystyną Pawlik z powodu padaczki trwa od maja.',
+      `Opieka nad ${O} z powodu ${Z} trwa od maja.`,
+    ],
+    [
+      'Pełnomocnik działa w imieniu Anny Nowak, u której stwierdzono depresję.',
+      `Pełnomocnik działa w imieniu ${O}, u której stwierdzono ${Z}.`,
+    ],
+    [
+      'Działając imieniem Anny Nowak, u której stwierdzono depresję, wnoszę o zwolnienie z opłat.',
+      `Działając imieniem ${O}, u której stwierdzono ${Z}, wnoszę o zwolnienie z opłat.`,
+    ],
+    [
+      'Wniosek dotyczy osoby Jana Nowaka, u którego rozpoznano schizofrenię.',
+      `Wniosek dotyczy osoby ${O}, u którego rozpoznano ${Z}.`,
+    ],
+    [
+      'Wobec osoby Krystyny Pawlik orzeczono niepełnosprawność z powodu padaczki.',
+      `Wobec osoby ${O} ${Z} z powodu ${Z}.`,
+    ],
+    [
+      'Przyznano świadczenie Annie Nowak z powodu padaczki.',
+      `Przyznano świadczenie ${O} z powodu ${Z}.`,
+    ],
+    [
+      'Na podstawie decyzji, Annie Nowak przyznano zasiłek z powodu padaczki.',
+      `Na podstawie decyzji, ${O} przyznano zasiłek z powodu ${Z}.`,
+    ],
+  ];
+  for (const [t, want] of zakryte) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+  // liczba po imieniu nie odsłania rozpoznania (samo przywrócenie ukośnika robiło tu nowy wyciek)
+  expect(redactPII('U Zosi 12 maja stwierdzono padaczkę.').redacted).toBe(
+    `U Zosi 12 maja stwierdzono ${Z}.`,
+  );
+  // adres, patron, miejsce, autor polecenia i nazwa placówki: choroba nie dotyczy tej osoby
+  for (const t of [
+    'W przychodni przy alei Marii Konopnickiej stwierdzono grypę.',
+    'Na osiedlu Jana Nowaka stwierdzono grypę.',
+    'Na placu Jana Nowaka stwierdzono grypę.',
+    'W szkole imienia Anny Nowak stwierdzono grypę.',
+    'W dniu imienin Anny Nowak stwierdzono grypę.',
+    'W domu świętego Jana stwierdzono grypę.',
+    'W domu błogosławionego Jana stwierdzono grypę.',
+    'W hospicjum księdza Jana Nowaka stwierdzono grypę.',
+    'W świetlicy Anny Nowak stwierdzono grypę.',
+    'W gospodarstwie pod Kazimierzem stwierdzono grypę.',
+    'Zakład Anny Nowak zamknięto z powodu grypy.',
+    'Przegląd Anny Nowak dotyczy leczenia depresji.',
+    'Na plakacie Jana Nowaka opisano leczenie depresji.',
+    'Z polecenia Anny Nowak stwierdzono grypę.',
+    'Z upoważnienia Anny Nowak wydano orzeczenie o padaczce.',
+    'W imieniu Anny Nowak zapraszam na szkolenie o depresji.',
+    'Pismo od Jana Nowaka w sprawie programu profilaktyki depresji przekazano do wydziału zdrowia.',
+  ])
+    expect(redactPII(t).redacted, t).not.toContain(Z);
+});

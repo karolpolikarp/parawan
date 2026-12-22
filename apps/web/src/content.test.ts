@@ -129,6 +129,21 @@ test('aplikacja: karta „Ograniczenia” opisuje urzędnika, działkę i metada
   }
 });
 
+test('aplikacja: karta „Ograniczenia” prowadzi do obu szablonów zgłoszeń', () => {
+  const card =
+    webHtml.match(/<section class="card g4 caveat" id="ograniczenia"[\s\S]*?<\/section>/)?.[0] ??
+    '';
+  for (const tpl of ['nierozpoznane-pii.md', 'falszywe-trafienie.md']) {
+    expect(
+      readFileSync(new URL(`../../../.github/ISSUE_TEMPLATE/${tpl}`, import.meta.url)),
+    ).toBeTruthy();
+    expect(card).toContain(
+      `href="https://github.com/karolpolikarp/parawan/issues/new?template=${tpl}" target="_blank" rel="noopener noreferrer"`,
+    );
+  }
+  expect(card).toContain('nigdy prawdziwe dane');
+});
+
 test('aplikacja: stopka prowadzi do informacji dla IOD i działu IT na stronie produktu', () => {
   const foot = webHtml.match(/<footer class="card foot g12">[\s\S]*?<\/footer>/)?.[0] ?? '';
   expect(foot).toContain(

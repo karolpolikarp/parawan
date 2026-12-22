@@ -520,18 +520,25 @@ export function namedMember(sentence: string): boolean {
  * Imię w przypadku zależnym jako przedziały [a, b): z nazwiskiem („Krystyny Pawlik”, „Grażynę Szczepaniak”),
  * po „u” („U Zosi stwierdzono”), w środku zdania („orzeczenie Kacpra”, „opiekuje się Jankiem”) i przed
  * czasownikiem bezosobowym („Zosi wystawiono”). Odpada adres i patron („ul. Marii Konopnickiej”,
- * „Konopnickiej 5”, „św. Jana”, „szkoły Marii Konopnickiej”, „gminy Kazimierza Wielka”), autor polecenia
+ * „św. Jana”, „szkoły Marii Konopnickiej”, „gminy Kazimierza Wielka”), autor polecenia
  * („z upoważnienia Anny Nowak”) i dzieła („Książka Jolanty Nowak o…”, „Wykład dr. Jana Kowalskiego”), lekarz
  * z tytułem, nazwa z wielkich liter przed imieniem („Fundacji Anny Dymnej”), dwa imiona („Jana Pawła”),
  * mianownik, imię, które jest też rzeczownikiem („Róży”, „Pole”), i imię w przepisie albo w zdaniu
- * o grupie („Mieszkańcy… mogą”). Odrzucona para nie oddaje nazwiska dalszemu szukaniu („im. Ireny Sendlerowej”).
+ * o grupie („Mieszkańcy… mogą”). Liczba po imieniu nie odrzuca („U Zosi 12 maja stwierdzono”). Odrzucona para nie oddaje nazwiska dalszemu szukaniu („im. Ireny Sendlerowej”).
  */
 const RE_OBL_NAME = new RegExp(
-  `(?<![${LETTER}.])(?:([${UP}][${LO}]+)${SP}[${UP}][${LO}]{2,}(?:-[${UP}][${LO}]+)?|(?:([Uu])${SP})?([${UP}][${LO}]{2,})(?!${SP}[${UP}]))${NLA}(?![ \t]?\d)`,
+  `(?<![${LETTER}.])(?:([${UP}][${LO}]+)${SP}[${UP}][${LO}]{2,}(?:-[${UP}][${LO}]+)?|(?:([Uu])${SP})?([${UP}][${LO}]{2,})(?!${SP}[${UP}]))${NLA}`,
   'g',
 );
+/**
+ * Wyraz tuż przed imieniem: adres, patron, autor polecenia albo nazwa z wielkiej litery. Skróty stoją osobno,
+ * bez dalszych liter, bo „im” z dowolną końcówką łapało „imieniu”, a „os” wyraz „osoby”. „W imieniu Anny Nowak”
+ * i „imieniem Anny Nowak” mówią o osobie reprezentowanej, a „imienia” i „imienin” o patronie. „Zakład”
+ * i „przegląd” tylko w tej formie („Zakład Anny Nowak zamknięto z powodu grypy”), a „pod”
+ * wskazuje miejsce („pod Kazimierzem stwierdzono grypę”).
+ */
 const RE_OBL_PREV = new RegExp(
-  `(?:${NLB}(?:ul|al|os|pl|im|św|bł|ks|ulic|alej|plac|imieni|decyzj|poleceni|upoważnieni|zarządzeni|zleceni|podpis|wytyczn)[${LO}]*\.?|(?<=[${LETTER},;)][ \t]{1,4})(?!Pan(?:i|u|ią|a|em)?[ \t])[${UP}][${LETTER}]*|\d)${SP0}$`,
+  `(?:${NLB}(?:(?:ul|al|os|pl|im|św|bł|ks)\\.?|[Zz]akład|[Pp]rzegląd|[Pp]od|(?:ulic|ale[ij]|plac|plaka[tc]|album|osiedl|święt|świetlic|błogosław|ksi[ęą][dż]|imię|imieni(?!(?:u|em)${NLA})|decyzj|poleceni|upoważnieni|zarządzeni|zleceni|podpis|wytyczn)[${LO}]*)|(?<=[${LETTER},;)][ \t]{1,4})(?!Pan(?:i|u|ią|a|em)?[ \t])[${UP}][${LETTER}]*)${SP0}$`,
 );
 /** Instytucja, miejsce i dzieło przed imieniem: patron, nazwa miejscowości albo autor, a nie osoba z faktem o zdrowiu. */
 const RE_OBL_NOUN = nb(
@@ -1623,18 +1630,35 @@ function firstPersonIn(sentence: string, a: number, b: number, f: number): boole
  * na mityngi AA”, „od lat wydaję orzeczenia”, „Mam doświadczenie w terapii uzależnień”): fraza nazywa
  * usługę albo przedmiot pracy, a nie zdarzenie z życia tej osoby. Odbiorca w celowniku między
  * czasownikiem a frazą („wystawił mu zwolnienie”, „przyznał Panu Nowakowi rentę”) zostaje pacjentem.
+ *
+ * Rzeczownik „świadczenie” po czasowniku przyznania, odmowy albo pobierania i z przyimkiem przyczyny
+ * przed frazą („Przyznano Annie Kowalskiej świadczenie z powodu nerwicy”, „korzysta ze świadczeń
+ * w związku z depresją”, „otrzymał świadczenie z ZUS z powodu…”) to zasiłek albo renta tej osoby, a nie
+ * usługodawca, tak jak „zasiłek” (RE_BENEFIT_BEFORE). Wtedy rzeczownik wskazuje usługodawcę tylko
+ * z dopełnieniem usługi („przyznano świadczenie usług opiekuńczych z powodu…”, poza nazwami świadczeń
+ * „pomocy społecznej”, „pomocy materialnej”, „opieki zdrowotnej”). W każdym innym układzie i w zdaniu
+ * ze słowem „świadczeniobiorca” albo „świadczeniodawca” (każda forma) każde „świadcz…” wskazuje
+ * usługodawcę jak dotąd.
  */
-const PROVIDER = `(?:zajmuj${L}|zajmował${L}|zajmie|specjalizuj${L}|specjalizował${L}|specjalist${L}|specjalizacj${L}|ekspert${L}|doświadczeni${L}|praktyk${L}|wydaj(?:e|ę|emy|ą)|wydaw${L}|wydał${L}|wyda|wystawia${L}|wystawił${L}|orzeka${L}|orzekał${L}|ufundow${L}|funduj${L}|sfinansow${L}|sfinansuj${L}|finansuj${L}|finansował${L}|dofinansow${L}|udostępni${L}|refunduj${L}|kontraktuj${L}|zakontraktow${L}|uczy|uczył${L}|wykłada${L}|szkoli${L}|prowadz${L}|prowadził${L}|oferuj${L}|zaoferow${L}|realizuj${L}|zrealizow${L}|organizuj${L}|zorganizow${L}|zapewni${L}|świadcz${L}|udziela${L}|udzielił${L}|wspiera${L}|wsparł${L}|koordynuj${L}|nadzoruj${L})`;
-const RE_PROVIDER_REL = nb(`${PROVIDER}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,4})${SP4}$`, 'i');
+const BENEFIT_NOUN = `(?:eni(?:e|a|u|em|om|ami|ach)|eń)${NLA}`;
+const SERVICE = `świadczeni(?:e|a|u|em)(?=${SP4}(?:[${LO}]{1,20}(?:ych|ich|ej|ego)${SP4})?(?:usług|usługi|pomocy(?!${SP4}(?:społeczn|materialn))|opieki(?!${SP4}zdrowotn)|wsparcia|porad|poradnictwa)${NLA})`;
+const providerAlt = (swiadcz: string): string =>
+  `(?:zajmuj${L}|zajmował${L}|zajmie|specjalizuj${L}|specjalizował${L}|specjalist${L}|specjalizacj${L}|ekspert${L}|doświadczeni${L}|praktyk${L}|wydaj(?:e|ę|emy|ą)|wydaw${L}|wydał${L}|wyda|wystawia${L}|wystawił${L}|orzeka${L}|orzekał${L}|ufundow${L}|funduj${L}|sfinansow${L}|sfinansuj${L}|finansuj${L}|finansował${L}|dofinansow${L}|udostępni${L}|refunduj${L}|kontraktuj${L}|zakontraktow${L}|uczy|uczył${L}|wykłada${L}|szkoli${L}|prowadz${L}|prowadził${L}|oferuj${L}|zaoferow${L}|realizuj${L}|zrealizow${L}|organizuj${L}|zorganizow${L}|zapewni${L}|${swiadcz}|udziela${L}|udzielił${L}|wspiera${L}|wsparł${L}|koordynuj${L}|nadzoruj${L})`;
+/** Znak usługodawcy i odstęp do frazy: najwyżej 4 wyrazy, a przed spójnikiem szeregu najwyżej 6. */
+const providerRes = (swiadcz: string): [RegExp, RegExp] => [
+  nb(`${providerAlt(swiadcz)}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,4})${SP4}$`, 'i'),
+  nb(
+    `${providerAlt(swiadcz)}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,6})${SP4}(?:i|oraz|lub|albo)${SP4}$`,
+    'i',
+  ),
+];
+const RE_PROVIDER = providerRes(`świadcz${L}`);
+const RE_PROVIDER_BENEFIT = providerRes(`świadcz(?!${BENEFIT_NOUN})${L}|${SERVICE}`);
 const RE_DATIVE_PERSON = nb(`(?:mu|jej|mi|mnie|im|jemu|niej|niemu)${NLA}`, 'i');
 const RE_TITLED_ANY = new RegExp(`(?:Pan|Pani)${SP}[${UP}]`);
-const RE_PROVIDER_COORD = nb(
-  `${PROVIDER}((?:${SP4}[^ \\t,.;:!?]{1,30}){0,6})${SP4}(?:i|oraz|lub|albo)${SP4}$`,
-  'i',
-);
-const providerRel = memo(function providerRel(before: string): boolean {
+function providerGap(before: string, [rel, coord]: [RegExp, RegExp]): boolean {
   const tail = before.slice(-160);
-  const m = RE_PROVIDER_REL.exec(tail) ?? RE_PROVIDER_COORD.exec(tail);
+  const m = rel.exec(tail) ?? coord.exec(tail);
   if (!m) return false;
   const gap = m[1];
   return !(
@@ -1643,7 +1667,34 @@ const providerRel = memo(function providerRel(before: string): boolean {
     mtest(RE_EV_PERSON, gap) ||
     mtest(RE_TITLED_ANY, gap)
   );
+}
+const providerRel = memo(function providerRel(before: string): boolean {
+  return providerGap(before, RE_PROVIDER);
 });
+const providerRelBenefit = memo(function providerRelBenefit(before: string): boolean {
+  return providerGap(before, RE_PROVIDER_BENEFIT);
+});
+/**
+ * Świadczenie osoby tuż przed frazą: forma bezosobowa przyznania, odmowy, wypłaty („przyznano”,
+ * „odmówiono”, „wypłacono”, „udzielono”) albo czasownik pobierania z osobą jako podmiotem („pobiera”,
+ * „otrzymał”, „korzysta ze”, „ubiega się o”), między nimi najwyżej trzy wyrazy odbiorcy („Przyznano Pani
+ * Annie Kowalskiej”, „przyznano mu”), potem rzeczownik i przyimek przyczyny przed frazą.
+ */
+const RECEIVE = capAlt(
+  'przyzn[a-ząćęłńóśźż]*no|odmówi[a-ząćęłńóśźż]*no|wypłac[a-ząćęłńóśźż]*no|udziel[a-ząćęłńóśźż]*no|pobiera(?:ł|ła|li|ją)?|pobrał(?:a|y|i)?|pobrali|otrzyma(?:ł|ła|li|ły)?|otrzymuj(?:e|ą)|otrzymywał(?:a)?|korzysta(?:ł|ła|li|ją)?|skorzysta(?:ł|ła|li)?|ubiega(?:ł|ła|ją)?',
+);
+const CAUSE = `(?:z${SP4}powodu|z${SP4}uwagi${SP4}na|ze${SP4}względu${SP4}na|w${SP4}związku${SP4}z|na${SP4}skutek|wskutek)${NLA}`;
+const RE_BENEFIT_BEFORE = new RegExp(
+  `${NOT_LETTER_BEFORE}(?:${RECEIVE})${NLA}(?:${SP4}(?:mu|jej|jemu|im|niemu|niej|się|[${UP}][${LETTER}]{0,20}(?:-[${UP}][${LETTER}]{1,20})?)){0,3}(?:${SP4}(?:z|ze|o))?${SP4}[Śś]wiadcz(?:eni(?:e|a|em|om|ami)|eń)${NLA}(?:${SP4}[^ \\t,.;:!?]{1,30}){0,3}?${SP4}${CAUSE}(?:${SP4}[^ \\t,.;:!?]{1,30}){0,3}${SP4}$`,
+);
+const RE_BENEF_WORD = nb('świadczenio(?:biorc|dawc)', 'i');
+/** Usługodawca przed frazą (before) w zdaniu sentence. */
+const providerIn = (sentence: string, before: string): boolean =>
+  before.includes('wiadcz') &&
+  mtest(RE_BENEFIT_BEFORE, before.slice(-160)) &&
+  !mtest(RE_BENEF_WORD, sentence)
+    ? providerRelBenefit(before)
+    : providerRel(before);
 /**
  * Grupa w liczbie mnogiej tuż po frazie („pobyt w hospicjum dla samotnych mieszkańców”, „leczenie
  * onkologiczne dzieci”, „zasiłku chorobowego dla pracowników tymczasowych”, „u dorosłych”): mowa
@@ -3265,7 +3316,7 @@ function eventAnchor(
   const owner = named.some(([a]) => a >= t && a <= t + 3);
   const [ca, cb] = boundsAt(sentence, f, t, RE_CLAUSE_BREAK);
   const [sa, sb] = boundsAt(sentence, f, t, RE_SUB_BREAK);
-  if (!mtest(RE_OWNER_AFTER, after.slice(0, 40)) && providerRel(sentence.slice(sa, f)))
+  if (!mtest(RE_OWNER_AFTER, after.slice(0, 40)) && providerIn(sentence, sentence.slice(sa, f)))
     return false;
   const tight = owner || spanIn(named, ca, cb) || mtest(RE_NAMED, sentence.slice(ca, cb));
   if (tight) return true;
@@ -6270,7 +6321,7 @@ function medicalPersonContext(text: string, starts: number[], from: number, to: 
   )
     return false;
   if (
-    providerRel(sentenceHead(text, starts, from)) ||
+    providerIn(sentence, sentenceHead(text, starts, from)) ||
     eventSubject(text, starts, from, to) === 'other'
   )
     return false;

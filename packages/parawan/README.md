@@ -29,6 +29,8 @@ npx parawan pismo.txt --out czysty.txt
 npx parawan --help
 ```
 
+Pomoc pokazuje nazwę `anonimizator`, bo `parawan` uruchamia CLI tamtej paczki; opcje są te same.
+
 Opis wszystkich funkcji, typów danych i opcji: README paczki
 [`anonimizator`](https://github.com/karolpolikarp/parawan/tree/main/packages/core) i
 [repozytorium projektu](https://github.com/karolpolikarp/parawan).

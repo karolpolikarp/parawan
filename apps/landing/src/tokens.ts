@@ -80,8 +80,7 @@ Właściwy jest Sąd Rejonowy w Katowicach.`;
 // je wprost i kolejność alternatyw nie ma znaczenia.
 export const MASK_TOKEN_RE = new RegExp(`\\[(${[...TOKEN_CAT.keys(), 'OSOBA-[A-Z]+'].join('|')})\\]`, 'g');
 
-/** Kategorie w kolejności legendy (jak MASK_GROUP_DEFS w aplikacji) i ich nazwy na stronie. */
-export const KOLEJNOSC_KAT: readonly Cat[] = ['ident', 'fin', 'contact', 'place', 'person'];
+/** Nazwy kategorii na stronie, w kolejności legendy (jak MASK_GROUP_DEFS w aplikacji). */
 export const NAZWA_KAT: Record<Cat, string> = {
   ident: 'Identyfikatory',
   fin: 'Finanse',

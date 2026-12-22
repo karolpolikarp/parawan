@@ -4,7 +4,8 @@ Pomiar bazowy: 2026-11-12, aplikacja v0.46.27, rdzeń 0.29.14, commit `c11836a`.
 poprawkach (v0.47.0): sekcja „Po poprawkach” na końcu.
 
 Zestaw: `test-data/anonimizator-testy/` (50 pism w 10 szablonach, txt i docx, klucz w `ground_truth/`,
-ocena `eval.py`). Wszystkie dane są zmyślone. Runner: `npm run eval` (`scripts/eval/run-eval.mjs`),
+ocena `eval.py`). Wszystkie dane są zmyślone. Runner: `npm run eval` (`scripts/eval/run-eval.mjs`,
+wymaga polecenia `python` w PATH, bo ocenę liczy `eval.py`),
 ten sam kod co aplikacja (rdzeń i czytnik docx z `apps/web/src/docx.ts`), bez dostępu do sieci.
 Wyniki trafiają do `test-data/wyniki/<wersja>/<profil>/<wejście>/` (poza repo).
 

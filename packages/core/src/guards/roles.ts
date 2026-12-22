@@ -2,7 +2,7 @@
 // czy pierwszy wyraz to imię, rola, czy człon nazwy obiektu.
 import { isConfirmedSurname, isGeoAdjective, normalizeSurnameKey } from '../surnames.js';
 import { CAP_WORD } from '../charset.js';
-import { type RedactCtx } from '../context.js';
+import type { RedactCtx } from '../context.js';
 
 /** Instytucje i akty prawne, które nie są parą „imię nazwisko” („Sąd Najwyższy”). */
 export const LEGAL_ENTITY_WORDS = new Set<string>(

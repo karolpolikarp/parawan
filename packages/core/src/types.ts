@@ -35,7 +35,11 @@ export type PiiType =
 
 export interface PiiFinding {
   type: PiiType;
-  /** Liczba zredagowanych wystąpień; oryginalnej wartości nigdy nie zapisujemy. */
+  /**
+   * Ile razy zadziałały reguły tego typu. Może się różnić od liczby znaczników w `redacted`, bo późniejsze
+   * przebiegi scalają sąsiednie maski albo dokładają maskę bez zliczenia. Oryginalna wartość nie jest
+   * nigdzie zapisywana.
+   */
   count: number;
 }
 

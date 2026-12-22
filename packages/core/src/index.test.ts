@@ -3052,7 +3052,12 @@ test('DOWOD — wzór MSWiA ABS123456 i numery z poprawną sumą bez kontekstu',
 
 // ── Audyt, partia b1: czyste wyjście (tekst poza maską bez zmian) ──
 const keep = (texts: string[], opts?: Parameters<typeof redactPII>[1]): void => {
-  for (const t of texts) expect(redactPII(t, opts).redacted, t).toBe(t);
+  for (const t of texts) {
+    // redactPII oddaje wejście niebędące napisem bez zmian, więc para z masked() przeszłaby tu zawsze
+    if (typeof t !== 'string')
+      throw new TypeError(`keep: oczekiwany napis, jest ${JSON.stringify(t)}`);
+    expect(redactPII(t, opts).redacted, t).toBe(t);
+  }
 };
 test('K02: odstępy wokół maski osoby zostają co do znaku (tabulatory, wyrównanie spacjami)', () => {
   expect(redactPII('Lekarz SOR: lek. Natalia Wróbel   Pielęgniarka: Ewa Kruk').redacted).toBe(
@@ -3866,7 +3871,13 @@ test('K17 pułapki: proza, nie-JSON i wartości w cudzysłowach bez dokładania 
 
 // ── Audyt, partia b2: nadmaskowanie numerów (telefon, tablica, IBAN, login, IP, MAC, e-mail, znak) ──
 const masked = (cases: [string, string][], opts?: Parameters<typeof redactPII>[1]): void => {
-  for (const [t, want] of cases) expect(redactPII(t, opts).redacted, t).toBe(want);
+  for (const para of cases) {
+    // sam napis rozłożyłby się na dwie pierwsze litery, a trzeci element przepadłby bez śladu
+    if (!Array.isArray(para) || para.length !== 2 || para.some((x) => typeof x !== 'string'))
+      throw new TypeError(`masked: oczekiwana para napisów, jest ${JSON.stringify(para)}`);
+    const [t, want] = para;
+    expect(redactPII(t, opts).redacted, t).toBe(want);
+  }
 };
 test('K01: kolumna liczb, komórki TSV i wnętrze identyfikatora nie są telefonem', () => {
   keep([
@@ -4199,8 +4210,8 @@ test('K24: konta generyczne nie rozlewają się na prozę; login przed kropką k
       'Login: [LOGIN]\nProszę poinformować [LOGIN]. Konto [LOGIN] odblokowano.',
     ],
     [
-      String.raw`Login: tkaminski` + '\n' + String.raw`Zmapowano H: na \\FS01\home$\tkaminski.`,
-      String.raw`Login: [LOGIN]` + '\n' + String.raw`Zmapowano H: na \\FS01\home$\[LOGIN].`,
+      `Login: tkaminski` + '\n' + String.raw`Zmapowano H: na \\FS01\home$\tkaminski.`,
+      `Login: [LOGIN]` + '\n' + String.raw`Zmapowano H: na \\FS01\home$\[LOGIN].`,
     ],
     [
       'Użytkownik "tkaminski" zgłosił problem. Odblokowano tkaminski.',
@@ -9531,7 +9542,7 @@ test('audyt końcowy r1: login będący zwykłym wyrazem nie rozlewa się na pro
       'Login: [LOGIN]\nKonto [LOGIN] zablokowano.',
     ],
     [
-      'Login: FIRMA\wilk\nKonto FIRMA\wilk i wilk w lesie.',
+      'Login: FIRMA\\wilk\nKonto FIRMA\\wilk i wilk w lesie.',
       'Login: [LOGIN]\nKonto [LOGIN] i wilk w lesie.',
     ],
     ['Login: kasia_n\nkasia_n zgłosiła awarię.', 'Login: [LOGIN]\n[LOGIN] zgłosiła awarię.'],
@@ -12123,7 +12134,7 @@ test('regresje v0.46.24: patron WERSALIKAMI przy pomieszczeniu i dwa imiona w r�
 });
 
 test('options.masks — maska z cudzysłowem, backslashem i nową linią nie psuje JSON', () => {
-  const masks = { IMIE: 'a"b\c', PESEL: 'x\ny\tz' } as const;
+  const masks = { IMIE: 'a"b\\c', PESEL: 'x\ny\tz' } as const;
   const input = '{"opis":"Jan Kowalski, PESEL 44051401359","pesel":44051401359}';
   const out = redactPII(input, { masks }).redacted;
   expect(() => JSON.parse(out)).not.toThrow();
@@ -12753,14 +12764,14 @@ test('tytuł urzędu w odmianie: wersaliki, przymiotnik urzędu, brakujące form
     'Informacje zawarte w Niebieskiej Karcie są poufne.',
     'Zdarzenie opisano w Niebieskiej Karcie z maja.',
     'W „Niebieskiej Karcie” zapisano przebieg zdarzenia.',
+    'NIEBIESKA KARTA – A',
+  ]);
+  masked([
     // wszczęcie procedury i założenie karty to dana szczególna (nie osoba)
     ['wszczęto procedurę Niebieskiej\nKarty', S],
     ['Założono Niebieską Kartę.', `${S}.`],
     ['Wszczęto Niebieską Kartę.', `${S}.`],
     ['Sporządzono Niebieską Kartę – A.', `${S}.`],
-    'NIEBIESKA KARTA – A',
-  ]);
-  masked([
     // wersaliki: rola zostaje, nazwisko pod maską (przed poprawką zdanie wychodziło jawne)
     ['Z PANEM MINISTREM KOWALSKIM ustalono termin.', `Z PANEM MINISTREM ${N} ustalono termin.`],
     ['Z PANEM PREZESEM NOWAKIEM ustalono termin.', `Z PANEM PREZESEM ${N} ustalono termin.`],
@@ -12795,10 +12806,10 @@ test('tytuł urzędu w odmianie: regresje z weryfikacji (nazwisko-przymiotnik, h
     // przymiotnik geograficzny po roli terytorialnej
     'Rozmowa z Panem Komendantem Wojewódzkim Policji.',
     'Spotkanie z Panem Starostą odbyło się.',
-    // procedura bez tytułu ani imienia przed nią: dana szczególna, nie osoba
-    ['Wszczęto procedurę Niebieskiej Karty wobec sprawcy.', `${S} wobec sprawcy.`],
   ]);
   masked([
+    // procedura bez tytułu ani imienia przed nią: dana szczególna, nie osoba
+    ['Wszczęto procedurę Niebieskiej Karty wobec sprawcy.', `${S} wobec sprawcy.`],
     // przymiotnik od miasta po roli bez urzędu terytorialnego to nazwisko
     ['Wysłano do Pana Mecenasa Krakowskiego.', `Wysłano do Pana Mecenasa ${N}.`],
     [
@@ -15090,17 +15101,70 @@ test('zwrot i podpis: samo imię ma pseudonim jedynej pełnej osoby o tym imieni
 
 test(
   'podpis: formuła pożegnalna z długim odstępem w czasie liniowym',
-  () => {
+  async () => {
     // ten sam początek formuły co w RE_SIGNATURE; dawniej dwa sąsiednie [ 	]* z opcjonalnym przecinkiem
     // dawały czas kwadratowy (40 tys. spacji: ok. 0,5 s samego wyrażenia)
-    const time = (n: number): number => {
-      const t0 = performance.now();
-      RE_ADDRESS_ANCHOR_BEFORE.test(`Pozdrawiam${' '.repeat(n)}x`);
-      RE_ADDRESS_ANCHOR_BEFORE.test(`Pozdrawiam${' '.repeat(n)},${' '.repeat(n)}x`);
-      return performance.now() - t0;
-    };
-    time(1000); // rozgrzewka JIT
-    expect(fastestMs(() => time(40_000), 100)).toBeLessThan(100);
+    //
+    // Wyrażenie (to samo źródło i flagi) biegnie w osobnym wątku, czyli w świeżym izolacie V8.
+    // Node 20 po dużej porcji pracy rdzenia kompiluje wyrażenia bez optymalizacji (prawdopodobnie
+    // heurystyka V8 TooMuchRegExpCode: ponad 1 MB kodu wyrażeń i 16 MB pamięci wykonywalnej):
+    // po jednym przebiegu redactPII przez 370 pism z test-data świeża kopia tego wyrażenia trwa
+    // 7,9 ms zamiast 0,36 ms (z --no-regexp-optimization 9,5 ms). W procesie tego pliku literał
+    // „Pozdrawiam” jest do tego dwubajtowy, więc pomiar w tym samym wątku dawał lokalnie 36–54 ms,
+    // a na CI 102–121 ms przy progu 100. Budowa napisów to ok. 0,1 ms, więc nie ona była przyczyną.
+    // Uruchomiony sam (-t) albo na Node 24 test tego stanu nie widzi. Wzorzec kwadratowy przekracza
+    // próg w obu stanach. Napisy i rozgrzewka na pełnym rozmiarze powstają w wątku przed pomiarem,
+    // poza mierzonym oknem; fastestMs liczy też czas procesora wątku (process.cpuUsage to cały proces).
+    const { Worker } = await import('node:worker_threads');
+    // 0: wątek czeka, 1: jeden przebieg, 2: koniec
+    const stan = new Int32Array(new SharedArrayBuffer(4));
+    const watek = new Worker(
+      `const { parentPort, workerData: d } = require('node:worker_threads');
+      const re = new RegExp(d.source, d.flags);
+      const a = 'Pozdrawiam' + ' '.repeat(d.n) + 'x';
+      const b = 'Pozdrawiam' + ' '.repeat(d.n) + ',' + ' '.repeat(d.n) + 'x';
+      const stan = new Int32Array(d.stan);
+      const przebieg = () => {
+        re.test(a);
+        re.test(b);
+      };
+      przebieg();
+      parentPort.postMessage('gotowy');
+      for (;;) {
+        Atomics.wait(stan, 0, 0);
+        if (Atomics.load(stan, 0) !== 1) break;
+        przebieg();
+        Atomics.store(stan, 0, 0);
+        Atomics.notify(stan, 0);
+      }`,
+      {
+        eval: true,
+        workerData: {
+          source: RE_ADDRESS_ANCHOR_BEFORE.source,
+          flags: RE_ADDRESS_ANCHOR_BEFORE.flags,
+          n: 40_000,
+          stan: stan.buffer,
+        },
+      },
+    );
+    try {
+      await new Promise((gotowy, blad) => {
+        watek.once('message', gotowy);
+        watek.once('error', blad);
+        watek.once('exit', () => blad(new Error('wątek pomiaru skończył się przed pomiarem')));
+      });
+      // Jeden przebieg w wątku; główny wątek czeka na jego koniec (najwyżej 10 s).
+      const przebieg = (): void => {
+        Atomics.store(stan, 0, 1);
+        Atomics.notify(stan, 0);
+        Atomics.wait(stan, 0, 1, 10_000);
+      };
+      expect(fastestMs(przebieg, 100)).toBeLessThan(100);
+    } finally {
+      Atomics.store(stan, 0, 2);
+      Atomics.notify(stan, 0);
+      await watek.terminate();
+    }
     expect(
       redactPII(`Pozdrawiam${' '.repeat(3)},${' '.repeat(3)}
 Anna`).redacted,

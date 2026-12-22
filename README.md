@@ -27,9 +27,10 @@ Wszystko dzieje się na Twoim komputerze. Nic nie trafia do internetu.
 
 **Parawan** to lokalny anonimizator polskich danych osobowych (PII). Zamienia PESEL, NIP, REGON, KRS, KSeF,
 numery kont i kart płatniczych, numery dowodów i paszportów, prawo jazdy, nr rejestracyjny, VIN,
-adres IP/MAC, token, login, znak sprawy, e-maile, telefony, adresy, kody pocztowe, miejscowości,
-daty urodzenia oraz imiona i nazwiska na neutralne znaczniki, na przykład `Jan Kowalski` →
-`[IMIĘ I NAZWISKO]`, `44051401359` → `[PESEL]`.
+adres IP/MAC, token, login, znak sprawy, numery ksiąg wieczystych, uprawnień zawodowych, kart pobytu
+i aktów stanu cywilnego, e-maile, telefony, adresy, kody pocztowe, miejscowości, daty urodzenia,
+dane o zdrowiu i inne dane szczególne przy konkretnej osobie oraz imiona i nazwiska na neutralne
+znaczniki, na przykład `Jan Kowalski` → `[IMIĘ I NAZWISKO]`, `44051401359` → `[PESEL]`.
 
 > [!IMPORTANT]
 > **Nikt nie serwuje niczego centralnie i nie przetwarza Twoich danych.** Pobierasz jeden plik
@@ -262,7 +263,7 @@ Eksportowane są też walidatory sum kontrolnych: `isValidPesel`, `isValidNip`, 
 `isValidRegon14`, `isValidIban`, `isValidDowod`, `isValidCard` (Luhn),
 `isValidKw` (księga wieczysta), `isValidNpwz` (prawo wykonywania zawodu lekarza).
 
-> `found` zawiera wyłącznie typ i liczbę wystąpień (**nigdy oryginalne wartości**), więc można go
+> `found` zawiera wyłącznie typ i liczbę zadziałań reguł (**nigdy oryginalne wartości**), więc można go
 > bezpiecznie logować.
 
 ### CLI
@@ -273,18 +274,32 @@ po zbudowaniu rdzenia, z katalogu repozytorium:
 ```bash
 node packages/core/bin/anonimizator.js dokument.txt                  # wynik na stdout, statystyki na stderr
 node packages/core/bin/anonimizator.js dokument.txt --out czysty.txt
-type dokument.txt | node packages/core/bin/anonimizator.js           # Windows
+type dokument.txt | node packages/core/bin/anonimizator.js           # Windows, tylko w cmd
 cat  dokument.txt | node packages/core/bin/anonimizator.js           # Linux/macOS
 ```
 
+W PowerShell plik podaje się jako argument, jak w pierwszym przykładzie: PowerShell 5.1 zamienia
+w potoku polskie litery na „?”, więc nazwiska i adresy z takimi literami zostają jawne, a polecenie
+kończy się bez błędu.
+
 ### Uruchomienie z kodu
 
+Wymagany jest Node 20.19 lub nowszy z gałęzi 20 albo 22.12 lub nowszy. Zalecany jest 22.13 lub nowszy
+(tyle deklaruje `pdfjs-dist`, a testy e2e wymagają Node 22).
+
 ```bash
-npm install
-npm run dev        # http://localhost:5173 (hot reload)
+npm ci
+npm run dev        # http://localhost:5173 (hot reload), bez wcześniejszego builda rdzenia
 npm run build      # rdzeń, apps/web/dist/index.html (działa też z dysku, file://) i landing
-npm test
+npm test           # testy rdzenia i aplikacji (testy CLI wymagają zbudowanego rdzenia)
+npm run lint       # Biome, pierwszy krok CI
+npx tsc -p apps/web/tsconfig.json         # sprawdzenie typów aplikacji
+node scripts/benchmark/run.mjs --check    # bramka regresji na zbudowanym rdzeniu, nadpisuje docs/BENCHMARK.md
 ```
+
+Testy gotowego pliku w przeglądarce (`npm run e2e`) opisuje
+[`scripts/e2e/README.md`](scripts/e2e/README.md), pomiar czasu startu
+[`scripts/perf/README.md`](scripts/perf/README.md), a kroki wydania [`docs/WYDANIE.md`](docs/WYDANIE.md).
 
 Aplikacja nie ma backendu, analityki ani żadnych zapytań sieciowych, cała logika wykonuje się
 w przeglądarce, a plik HTML nie łączy się z niczym.
@@ -293,9 +308,14 @@ w przeglądarce, a plik HTML nie łączy się z niczym.
 
 ```
 packages/core/      # silnik redakcji (TS, zero zależności) + CLI + testy (Vitest)
+packages/parawan/   # paczka npm pod nazwą marki, bez własnego kodu
 apps/web/           # aplikacja (Vite, bez frameworka) → jeden samowystarczalny HTML, działa z file://
 apps/landing/       # strona produktu (Vite → jeden HTML, demo na żywym silniku)
 scripts/benchmark/  # deterministyczny benchmark, bramka regresji w CI
+scripts/e2e/        # testy gotowych plików HTML w przeglądarce (Playwright)
+scripts/eval/       # ewaluacja na fikcyjnych pismach z test-data/ (wymaga Pythona)
+scripts/perf/       # pomiar czasu startu aplikacji
+scripts/release/    # pliki wydania (opis, instrukcje, sumy kontrolne) i ich testy
 ```
 
 Warstwa AI (NER/LLM) jest osobnym dodatkiem

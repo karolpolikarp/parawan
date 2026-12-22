@@ -1,5 +1,5 @@
 // Słownik kluczy XML/JSON i nagłówków kolumn, które są kotwicą danej osobowej, oraz ich rodzaje.
-import { type PiiType } from './types.js';
+import type { PiiType } from './types.js';
 
 export type StructKind =
   | 'first'

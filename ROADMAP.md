@@ -1,6 +1,6 @@
 # Roadmapa Parawana
 
-Stan na 2026-11-27, wersja bazowa v0.49.0 (rdzeń `anonimizator` 0.31.1, w npm także jako `parawan`).
+Stan na 2026-12-22, wersja bazowa v0.52.0 (rdzeń `anonimizator` 0.34.0, także jako `parawan`).
 Każda pozycja ma docelową wersję i rozmiar (S, M, L). Pozycje „Z repozytorium” wynikają z kodu,
 CHANGELOG, dokumentów i PR-ów i podają źródło; „Propozycje” to pomysły spoza tych źródeł.
 
@@ -10,6 +10,12 @@ Zasady, które tu obowiązują: precyzja ważniejsza niż nadmaskowanie, jeden s
 
 ## Teraz
 
+v0.52.0 (2026-12-22, rdzeń 0.34.0): sprint 2026-12 (`docs/SPRINT.md`). Osoba z inicjałem drugiego
+imienia („Jan K. Nowak”, „Annie M. NOWAK”) i nazwisko wersalikami w trudniejszej odmianie („Janowi
+SIKORZE”, „Annie NOWAKOWEJ”, „Marka NOWAKA”) pod jedną maską, choroba przy „świadczenie z powodu…”
+i przy osobie po „od” i „w imieniu” zakryta, paczki npm publikowane z CI przez zaufanego wydawcę, bilans zakrywania między wersjami
+(`scripts/bilans`), rdzeń sprawdzany w CI na Node 18, 20 i 24, linki do zgłoszeń w karcie
+„Ograniczenia”, poprawki wiersza poleceń i klientów NER/LLM z przeglądu 2026-12-18.
 v0.51.0 (2026-12-09, rdzeń 0.33.0): poprawki regresji z v0.50.0 (nadmaskowanie zaleceń sanepidu,
 wizyt i kierunków studiów, spowolnienie długich tabel), piąta seria pism (`docs/EWALUACJA-SERIA-5.md`),
 więcej zakrytych danych o zdrowiu i danych szczególnych, tabele z tabulatorem i CSV, REGON z wtrąceniem,
@@ -53,7 +59,7 @@ silnik podzielony na moduły z tym samym wynikiem.
    i `--jsonl` (z poprawnym, złym i pustym wierszem). Wydane z rdzeniem 0.29.14.
    Źródło: `packages/core/src/paczki-npm.test.ts`.
 
-4. **Publikacja paczki npm z CI**
+4. **Publikacja paczki npm z CI (wydane w v0.52.0; `.github/workflows/npm.yml`)**
    rdzeń 0.29.15 · S
    0.29.13 (`anonimizator` i `parawan`) opublikowano ręcznie 2026-10-25 z komputera autora (2FA).
    Każde wydanie rdzenia to dwie publikacje, więc kolejne wersje lepiej wydawać z CI z `--provenance` (atestacja pochodzenia, jak przy Parawan.html) i tokenem
@@ -69,15 +75,14 @@ silnik podzielony na moduły z tym samym wynikiem.
    `ensureStreamIteration()` w apps/web/src/pdf.ts, zielony job chromium-109 w zgodnosc.yml.
    Źródło: c2bcd31, `.github/dependabot.yml`, apps/web/src/pdf.ts.
 
-6. **Job CI na Node 20**
+6. **Job CI na Node 20 (wydane w v0.52.0)**
    v0.46.28 · S
-   Build i testy rdzenia oraz bramka benchmarku idą na Node 20 (`.github/workflows/ci.yml:15`),
-   który nie ma wsparcia od 30.04.2026; reszta workflow jest już na Node 22. Rdzeń deklaruje
-   `"node": ">=18"` (packages/core/package.json:60). Job z bramką celowo zostawiono na Node 20,
-   gdy E2E przechodziło na Node 22 (komentarz w ci.yml przy jobie `e2e`); tę decyzję trzeba
-   teraz rozważyć od nowa i uczciwie zapisać, co jest testowane. Źródło: `.github/workflows/ci.yml`.
+   Job `test` (build, testy aplikacji, bramka) idzie na Node 22, testy rdzenia w macierzy Node 20
+   i 24, a wiersz poleceń `anonimizator` na Node 18, najstarszej wersji z `engines`. Zostaje
+   decyzja, czy podnieść `engines` do Node 20 (Node 18 bez wsparcia od 30.04.2025).
+   Źródło: `.github/workflows/ci.yml` (PR #45).
 
-7. **REGON z długim wtrąceniem dostaje znacznik telefonu (wydane w v0.51.0, 2026-12-09)**
+7. **REGON z długim wtrąceniem dostaje znacznik telefonu (częściowo w v0.51.0, przykład poniżej nadal otwarty)**
    rdzeń 0.29.15 · S
    `REGON jednostki lokalnej przy oddziale w Gdańsku to 123456785` daje dziś `… to [TELEFON]`.
    Numer jest zasłonięty, ale z błędnym typem, a ten typ trafia do liczników i protokołu do akt.
@@ -93,7 +98,7 @@ silnik podzielony na moduły z tym samym wynikiem.
 
 ### Propozycje
 
-9. **Korpus ataków i narzędzia bilansu w repozytorium**
+9. **Korpus ataków i narzędzia bilansu w repozytorium (bilans wydany w v0.52.0, `scripts/bilans/`; korpus ataków nadal poza repo)**
    v0.46.28 · M
    Bilans przed v0.46.24 (43,7 tys. miejsc lepiej, 334 gorzej) i korpus pod atak żyją tylko
    w roboczych katalogach poza repozytorium. Bez nich poprawki klas z pozycji 1 i 2 nie mają z czym się porównać.
@@ -180,13 +185,13 @@ v0.46.25. Dlatego następna fala (A10, A11 i L02) przesuwa się z v0.47.1 na v0.
     `apps/landing/src/icons.ts` to celowo przycięty podzbiór, którego pilnuje test
     `apps/web/src/landing.test.ts`.
 
-18. **Bilans względem poprzedniego tagu w liście kontrolnej wydania**
+18. **Bilans względem poprzedniego tagu w liście kontrolnej wydania (wydane w v0.52.0, `docs/WYDANIE.md`)**
     v0.47.x · S
     `docs/WYDANIE.md` sprawdza testy, E2E i benchmark, ale nie wymaga porównania wyniku
     z poprzednim wydaniem. Po pozycji 9 to jedno polecenie i raport w opisie wydania (raport,
     nie bramka, bo „zero regresji” tą metodą okazało się nieosiągalne).
 
-19. **Zgłoszenie błędnej maski prosto z aplikacji**
+19. **Zgłoszenie błędnej maski prosto z aplikacji (wydane w v0.52.0)**
     v0.47.x · S
     Szablony zgłoszeń ze zmyślonym przykładem już są (`.github/ISSUE_TEMPLATE/`), a strona
     prowadzi wprost do nich. W `Parawan.html` link w stopce otwiera jednak tylko listę zgłoszeń,
@@ -260,7 +265,7 @@ v0.46.24 świadomie wyszło z listą znanych regresji, w tym dwiema klasami wyso
 - wzór adnotacji przeszedł opinię prawnika (pozycja 8);
 - CI nie stoi na wersjach bez wsparcia, a pdf.js nie odstaje od bieżącej wersji (pozycje 5 i 6).
 
-Rdzeń ma własną numerację (0.29.x), jest w npm od 0.29.13 i może dojść do 1.0 osobno, gdy
+Rdzeń ma własną numerację, jest w npm od 0.29.13 i może dojść do 1.0 osobno, gdy
 kontrakt API będzie spisany (pozycja 26).
 
 ## Świadomie poza roadmapą

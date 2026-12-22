@@ -2,7 +2,7 @@ import { redactPII } from 'anonimizator';
 import { expect, test } from 'vitest';
 import { fastestMs, LIMIT_TESTU_CZASU } from '../../../packages/core/src/pomiar-czasu';
 import { zipSync, strToU8 } from 'fflate';
-import { extractDocxText } from './docx';
+import { extractDocxText, NOT_DOCX } from './docx';
 import { FileReadError } from './files';
 
 // Przestrzeń nazw WordprocessingML: bez jej deklaracji extractDocxText nie wie, który prefiks
@@ -115,6 +115,29 @@ test('kontener OLE: zahasłowany .docx i stary .doc dostają pomocny komunikat',
   for (let i = 0; i < name.length; i++) ole[512 + i * 2] = name.charCodeAt(i);
   expect(() => extractDocxText(ole)).toThrow(/^Ten dokument jest chroniony hasłem\. Zdejmij/);
   expect(() => extractDocxText(ole)).toThrow(FileReadError);
+});
+
+test('błąd DOCX zachowuje pierwotny wyjątek w cause, komunikat bez zmian', () => {
+  const caught = (bytes: Uint8Array): unknown => {
+    try {
+      extractDocxText(bytes);
+    } catch (err) {
+      return err;
+    }
+    return undefined;
+  };
+  // zepsuty katalog (docxEntries) i zepsuty nagłówek samej części (readDocxPart)
+  const noHeader = makeDocx('<w:p/>');
+  noHeader[0] = 0;
+  for (const [bytes, cause] of [
+    [strToU8('PK to nie zip'), 'brak końca katalogu centralnego'],
+    [noHeader, 'zły nagłówek lokalny'],
+  ] as const) {
+    const err = caught(bytes);
+    expect(err).toBeInstanceOf(FileReadError);
+    expect((err as Error).message).toBe(NOT_DOCX);
+    expect((err as Error).cause).toMatchObject({ message: cause });
+  }
 });
 
 /** Przesunięcie wpisu katalogu centralnego ZIP dla danej nazwy (do psucia nagłówków w testach). */
