@@ -343,6 +343,19 @@ test('nieczytelne znaki w pliku: tekst wczytany i zasłonięty, ostrzeżenie o n
     await pick(page, 'uciety.txt', utf16.subarray(0, utf16.length - 1));
     await expectError(page, UNREADABLE, 'ucięty UTF-16');
     assert.equal(await page.locator('#input').inputValue(), `PESEL ${PISMO_PESEL}, Nowa\uFFFD`);
+
+    // Jeden zły bajt w UTF-8: polskie litery w reszcie pliku zostają, więc nazwisko jest zakryte
+    const utf8 = Buffer.from(`Najemca: Łukasz Wójcik, PESEL ${PISMO_PESEL}, Łódź, ul. Ł`);
+    await page.locator('#clear').click();
+    await pick(page, 'uciety-utf8.txt', utf8.subarray(0, utf8.length - 1));
+    await expectError(page, UNREADABLE, 'ucięty UTF-8');
+    assert.equal(
+      await page.locator('#input').inputValue(),
+      `Najemca: Łukasz Wójcik, PESEL ${PISMO_PESEL}, Łódź, ul. \uFFFD`,
+    );
+    await app.waitForOutput('[PESEL]');
+    const cut = await resultText(app);
+    assert.ok(!/Łukasz|Wójcik/.test(cut), `nazwisko przeszło do wyniku:\n${cut}`);
   });
 });
 

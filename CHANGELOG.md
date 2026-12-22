@@ -16,6 +16,12 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Lekko uszkodzony plik tekstowy zachowuje polskie litery.** Plik UTF-8 ucięty w połowie litery
+  albo z pojedynczym złym bajtem był w całości czytany jako Windows-1250. Zamiast polskich liter
+  pojawiały się krzaki, a nazwiska i ulice zostawały jawne. Teraz czytelna reszta pliku jest
+  zakrywana jak zwykle, w złym miejscu stoi „�”, a aplikacja ostrzega, żeby sprawdzić wynik. Pliki
+  w Windows-1250 wczytują się bez zmian.
+
 ## v0.52.0 — 2026-12-22
 
 **Osoby z inicjałem drugiego imienia i z nazwiskiem wersalikami w trudniejszej odmianie oraz choroba przy świadczeniu są zakryte; paczki npm wychodzą z CI.**

@@ -127,6 +127,50 @@ test('poprawny UTF-8 ze znakiem „�” w treści zostaje UTF-8, nie trafia do
   expect(decodeText(new TextEncoder().encode(text))).toEqual({ text, encoding: 'utf-8' });
 });
 
+/** Bajty UTF-8, w których każdy znak „#” zamieniono na podany bajt spoza UTF-8. */
+function utf8Damaged(s: string, bad = 0xff): Uint8Array {
+  return new TextEncoder().encode(s).map((b) => (b === 0x23 ? bad : b));
+}
+
+test('UTF-8 ucięty w połowie polskiej litery: reszta tekstu czytelna i zakryta, na końcu „�”', () => {
+  const full = new TextEncoder().encode(`${PISMO}\nPodpisał: Łukasz Wójcik, Kraków, ul. Ł`);
+  const { text, encoding } = decodeText(full.subarray(0, full.length - 1));
+  expect(encoding).toBe('utf-8');
+  expect(text).toBe(`${PISMO}\nPodpisał: Łukasz Wójcik, Kraków, ul. \uFFFD`);
+  expect(redactPII(text).redacted).not.toMatch(/Wójcik|Ślęzak|Źródlana/);
+});
+
+test('UTF-8 z pojedynczym złym bajtem w środku nie przełącza całego pliku na Windows-1250', () => {
+  for (const bad of [0xff, 0xb3, 0xc5]) {
+    const { text, encoding } = decodeText(utf8Damaged(`Uwaga # ${PISMO}`, bad));
+    expect(encoding).toBe('utf-8');
+    expect(text).toBe(`Uwaga \uFFFD ${PISMO}`);
+  }
+  // mało polskich liter, BOM bez polskich liter, jedyna polska litera ucięta na końcu, tekst ukraiński
+  for (const [bytes, text] of [
+    [utf8Damaged('Łukasz Nowak #'), 'Łukasz Nowak \uFFFD'],
+    [utf8Damaged('\uFEFFJan Nowak #'), 'Jan Nowak \uFFFD'],
+    [new TextEncoder().encode('Jan Nowak, Krakó').subarray(0, -1), 'Jan Nowak, Krak\uFFFD'],
+    [utf8Damaged('Олена Шевченко #'), 'Олена Шевченко \uFFFD'],
+  ] as const) {
+    expect(decodeText(bytes)).toEqual({ text, encoding: 'utf-8' });
+  }
+});
+
+// Wersaliki to trudny przypadek: „ÓŁ”, „ÓŻ”, „ĘŚ” w Windows-1250 to przypadkiem poprawne pary UTF-8.
+test('Windows-1250 z przypadkowymi parami UTF-8 zostaje Windows-1250', () => {
+  for (const text of [
+    'SPÓŁKA ŻÓŁW',
+    'PÓŁNOC, RÓŻA ŻÓŁKIEWSKA, KSIĘŻE MAŁE, CZĘŚĆ PÓŁROCZNA',
+    'Sala „CAFÉ”',
+    'Umowę',
+    'Pan Müller i Pani Jäger, Straße 5, Łódź',
+    'Cena 5 €, § 7 – „Umowa”…',
+  ]) {
+    expect(decodeText(toCp1250(text))).toEqual({ text, encoding: 'windows-1250' });
+  }
+});
+
 test('FileReadError przenosi przyczynę w cause, a bez niej pola nie ma', () => {
   const cause = new TypeError('Invalid code point');
   const err = new FileReadError('Nie udało się odczytać pliku.', { cause });
