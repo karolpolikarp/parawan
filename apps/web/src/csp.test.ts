@@ -3,7 +3,7 @@ import landingHtml from '../../landing/index.html?raw';
 import landingConfig from '../../landing/vite.config.ts?raw';
 import webHtml from '../index.html?raw';
 import webConfig from '../vite.config.ts?raw';
-import { skrotCsp, wstawSkrotySkryptow } from './csp-skrot';
+import { bezSurowegoNul, skrotCsp, wstawSkrotySkryptow } from './csp-skrot';
 
 // Content-Security-Policy obu plików wstrzykuje przy buildzie plugin parawan-csp z vite.config.ts.
 // Obecność polityki w gotowym dist/index.html sprawdza krok w CI, a działanie aplikacji z tą
@@ -137,6 +137,23 @@ test('cspSkrot: skrót z UTF-8 i CRLF jak w przeglądarce, kilka skryptów, bł�
   await expect(wstawSkrotySkryptow(fakeBuilt(policy, '<script>a="<!--"</script>'))).rejects.toThrow(
     /<!--/,
   );
+});
+
+test('cspSkrot: surowy U+0000 w skrypcie zapisany sekwencją, wartość napisu bez zmian', () => {
+  const NUL = String.fromCharCode(0);
+  const html = (body: string) => `<p>a</p><script type="module">${body}</script>`;
+  expect(bezSurowegoNul(html(`\`\${a}${NUL}\${b}\``))).toBe(html(`\`\${a}\\0\${b}\``));
+  // przed cyfrą \0 byłoby zapisem ósemkowym; parzyste ukośniki to osobny znak
+  for (const body of [`\`${NUL}1\``, `\`${NUL}${NUL}7\``, `\`\\\\${NUL}x\``]) {
+    const out = bezSurowegoNul(html(body)).slice(
+      html('').indexOf('</script>'),
+      -'</script>'.length,
+    );
+    expect(out).not.toContain(NUL);
+    expect(new Function(`return ${out}`)()).toBe(new Function(`return ${body}`)());
+  }
+  expect(() => bezSurowegoNul(html(`\`\\${NUL}\``))).toThrow(/ukośnik/);
+  expect(bezSurowegoNul(html('`a\\0b`'))).toBe(html('`a\\0b`'));
 });
 
 test('cspSkrot działa w obu plikach jako ostatnia wtyczka, po viteSingleFile', () => {

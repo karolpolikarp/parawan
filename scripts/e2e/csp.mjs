@@ -140,6 +140,9 @@ export function htmlCspProblems(html, extra = {}) {
       .trim()
       .split(/\s+/) ?? [];
   const actual = scriptHashes(html);
+  // Parser HTML zamienia U+0000 w skrypcie na U+FFFD, więc przeglądarka policzy inny skrót niż ten
+  // z bajtów pliku i odrzuci skrypt, choć porównanie niżej wyjdzie zgodnie.
+  if (html.includes('\0')) problems.push('w pliku jest surowy znak U+0000');
   if (declared.length === 1 && declared[0] === "'none'") {
     // script-src 'none': żaden skrypt w pliku by nie ruszył, więc żadnego nie może tam być
     if (actual.length)
