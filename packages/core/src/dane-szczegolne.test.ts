@@ -2370,6 +2370,51 @@ test('dane szczególne: zwolnienie z kary z okolicznikiem, wymiarem i zakładem 
   }
 });
 
+// Data między „warunkowo zwolniony” a zakładem karnym, aresztem albo karą (luka z docs/KOMPROMISY-AUDYT-2026-12-08.md):
+// data wchodzi pod tę samą maskę, bo inaczej zostawałby jawny zakład za nią. Tylko zamknięta budowa daty.
+test('dane szczególne: zwolnienie z kary z datą między imiesłowem a zakładem albo karą', () => {
+  const facts = [
+    'z dniem 5 maja 2024 r. z Zakładu Karnego w Wołowie',
+    'dnia 5 maja 2024 roku z Zakładu Karnego nr 2 w Strzelcach Opolskich',
+    'w dniu 05.05.2024 r. z aresztu śledczego w Krakowie',
+    'w dniu 5 maja br. z ZK Wołów',
+    'w maju 2024 r. z więzienia w Rawiczu',
+    'w 2024 r. z jednostki penitencjarnej w Rawiczu',
+    'z końcem maja 2024 r. z odbycia reszty kary pozbawienia wolności',
+    '5 maja 2024 r. z odbywania kary',
+    'z dniem 5 maja\n2024 r. z Zakładu Karnego w Wołowie',
+  ];
+  for (const how of ['warunkowo', 'warunkowo przedterminowo', 'przedterminowo'])
+    for (const f of facts) {
+      const t = `Pan Jan Nowak został ${how} zwolniony ${f}.`;
+      const want = `Pan ${N} został ${S}.`;
+      expect(redactPII(t).redacted, t).toBe(want);
+      expect(redactPII(want).redacted, t).toBe(want);
+    }
+  // zwolnienie z czegoś innego niż kara jest jawne także z datą, również gdy zakład karny stoi wcześniej w piśmie
+  const open = [
+    'został warunkowo zwolniony z dniem 5 maja 2024 r. z opłaty skarbowej.',
+    'został warunkowo zwolniony z dniem 5 maja 2024 r. z obowiązku zapłaty kary umownej.',
+    'został warunkowo zwolniony w maju 2024 r. z kary umownej.',
+    'został warunkowo zwolniony w dniu 05.05.2024 r. z egzaminu.',
+    'został przedterminowo zwolniony z dniem 5 maja 2024 r. z zasadniczej służby wojskowej.',
+    'został przedterminowo zwolniony dnia 5 maja 2024 r. z pracy.',
+    'został warunkowo zwolniony z dniem 5 maja 2024 r.',
+    'nie został warunkowo zwolniony z dniem 5 maja 2024 r. z Zakładu Karnego w Wołowie.',
+  ];
+  for (const o of open) {
+    const want = `Pan ${N} ${o}`;
+    expect(redactPII(`Pan Jan Nowak ${o}`).redacted, o).toBe(want);
+    expect(redactPII(want).redacted, o).toBe(want);
+  }
+  const rules = [
+    'Skazany może zostać warunkowo zwolniony z dniem 5 maja 2024 r. z zakładu karnego.',
+    'Jeżeli skazany został warunkowo zwolniony w maju 2024 r. z zakładu karnego, dozór sprawuje kurator.',
+    'Pismo z Zakładu Karnego w Wołowie. Przedsiębiorca został warunkowo zwolniony z dniem 5 maja 2024 r. z opłaty skarbowej.',
+  ];
+  for (const t of rules) expect(redactPII(t).redacted, t).toBe(t);
+});
+
 // Zakład karny albo areszt jako adres strony w jej danych to pobyt osoby w zakładzie, tak jak w prozie.
 // Nazwa i adres zakładu bez etykiety adresu strony (nagłówek albo stopka pisma zakładu) zostają jawne.
 test('dane szczególne: zakład karny albo areszt pod etykietą adresu strony', () => {

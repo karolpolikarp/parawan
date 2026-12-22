@@ -16,6 +16,11 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Zwolnienie z zakładu karnego z datą w środku zdania.** „Pan Jan Nowak został warunkowo zwolniony z dniem
+  5 maja 2024 r. z Zakładu Karnego w Wołowie” zostawiało jawny fakt odbywania kary, a przy „przedterminowo
+  zwolniony” jawna była nazwa zakładu. Teraz całość razem z datą jest zakryta jako `[DANE SZCZEGÓLNE]`, także
+  przy „dnia…”, „w dniu…”, „w maju 2024 r.” oraz przy areszcie, więzieniu i odbyciu kary. Zwolnienie z opłaty,
+  z kary umownej, z pracy albo ze służby wojskowej zostaje jawne, też z datą.
 - **Dane z niewidocznym znakiem w środku.** Tekst kopiowany ze strony WWW, z PDF albo z Worda miewa
   w środku numeru lub nazwiska znak, którego nie widać: miękki łącznik, znak zerowej szerokości, znacznik
   kierunku pisma. Taki PESEL, telefon, e-mail, numer konta albo koniec nazwiska zostawał jawny, także

@@ -58,7 +58,10 @@ odwykowe.” dawały wynik jawny (HEAD: [DANE O ZDROWIU]). Lista wykluczeń prze
 | Obecnie 12 nauczycieli przebywa na zwolnieniu lekarskim. | …przebywa na [DANE O ZDROWIU]. |
 | Żaden z uczestników nie przerwał terapii. | Żaden z uczestników nie [DANE O ZDROWIU]. |
 
-## Zwolnienie z kary: znana luka jak w HEAD (bez zmian)
+## Zwolnienie z kary: znana luka (naprawiona 2026-12-22)
+
+Data między imiesłowem i zakładem albo karą idzie pod tę samą maskę (`RELEASE_DATE` w `passes/sensitive.ts`).
+Stan sprzed naprawy:
 
 | Wejście | Wynik |
 |---|---|

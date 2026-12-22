@@ -1472,16 +1472,25 @@ const KARA_AFTER_Z = `(?:z|ze)${WS}(?:(?:odbycia|odbywania|dalszego|wykonania|re
 const PAROLE_TERM = `${NUM_W}${WS}${TERM_U}(?:${WS}i${WS}${NUM_W}${WS}${MONTH_U})?`;
 /** Kara z wymiarem, rodzajem i zakładem po „z odbycia reszty kary” (całość pod maską, bez wymiaru jawnego za nią). */
 const PAROLE_KARA = `${KARA_AFTER_Z}(?:${WS}${PAROLE_TERM})?(?:${WS}(?:dożywotniego${WS})?(?:pozbawienia${WS}wolności|ograniczenia${WS}wolności|aresztu))?(?:${WS}(?:w${WS}wymiarze|wymiaru|w${WS}rozmiarze)${WS}${PAROLE_TERM})?(?:${WS}${PRISON})?`;
+/**
+ * Data między imiesłowem a przedmiotem zwolnienia („z dniem 5 maja 2024 r.”, „dnia 05.05.2024 r.”, „w dniu 5 maja br.”,
+ * „w maju 2024 r.”, „w 2024 r.”): zamknięta budowa daty, bez dowolnych wyrazów. Idzie pod maskę razem z zakładem albo karą.
+ */
+const REL_YEAR = `(?:${WS}(?:(?:\\d{4}|br\\.|ub\\.)(?:${WS}r(?:\\.|oku${NLA}))?|(?:tego|bieżącego|ubiegłego|zeszłego)${WS}roku${NLA}))`;
+const REL_MONTH_GEN = `(?:stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia)${NLA}`;
+const REL_MONTH_LOC = `(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu)${NLA}`;
+const REL_DAY = `(?:\\d{1,2}${WS}${REL_MONTH_GEN}${REL_YEAR}?|(?:\\d{1,2}[.-](?:\\d{1,2}|[IVX]{1,4})[.-]\\d{4}|\\d{4}-\\d{2}-\\d{2})(?:${WS}r(?:\\.|oku${NLA}))?)`;
+const RELEASE_DATE = `(?:(?:(?:z${WS}dniem|z${WS}dnia|w${WS}dniu|dnia)${WS})?${REL_DAY}|(?:w${WS}${REL_MONTH_LOC}|z${WS}(?:końcem|początkiem)${WS}${REL_MONTH_GEN})${REL_YEAR}?|w${WS}(?:roku${WS}\\d{4}|\\d{4}${WS}r(?:\\.|oku${NLA})|(?:tym|ubiegłym|zeszłym)${WS}roku${NLA}))`;
 /** Po imiesłowie zakład albo kara jako miejsce lub przedmiot zwolnienia (pozytywny znak zwolnienia z kary). */
 const RE_RELEASE_FROM_PRISON = new RegExp(
-  `^${WS}(?:${KARA_AFTER_Z}|(?:z|ze)${WS}(?:[Zz]akładu${WS}[Kk]arnego|[Aa]resztu(?:${WS}[Śś]ledczego)?|więzienia|[Jj]ednostki${WS}[Pp]enitencjarnej|ZK|AŚ)${NLA})`,
+  `^(?:${WS}${RELEASE_DATE})?${WS}(?:${KARA_AFTER_Z}|(?:z|ze)${WS}(?:[Zz]akładu${WS}[Kk]arnego|[Aa]resztu(?:${WS}[Śś]ledczego)?|więzienia|[Jj]ednostki${WS}[Pp]enitencjarnej|ZK|AŚ)${NLA})`,
 );
 /**
  * Po imiesłowie zwolnienie z czegoś innego niż kara („z opłaty”, „z obowiązku”, „ze służby wojskowej”): jawne tylko
- * z takim przedmiotem. „z dniem”, „z końcem marca”, „z uwagi na…” to okolicznik, a nie przedmiot zwolnienia.
+ * z takim przedmiotem, także za datą („z dniem 5 maja 2024 r. z opłaty”). Samo „z dniem”, „z końcem marca”, „z uwagi na…” to okolicznik, a nie przedmiot zwolnienia.
  */
 const RE_RELEASE_OTHER = new RegExp(
-  `^${WS}(?:z|ze)${WS}(?:(?:całości|części|obowiązku|obowiązkowej|zasadniczej|czynnej|odbywania|odbycia|pełnienia|dalszego|dalszej|wykonywania|świadczenia)${WS}){0,2}(?:opłat|obowiązk|służb|stanowisk|funkcj|prac(?:y|ę)|podatk|składk|egzamin|zajęć|kosztów|czynsz|wpis|abonament|ćwiczeń|lekcj)${L}`,
+  `^(?:${WS}${RELEASE_DATE})?${WS}(?:z|ze)${WS}(?:(?:całości|części|obowiązku|obowiązkowej|zasadniczej|czynnej|odbywania|odbycia|pełnienia|dalszego|dalszej|wykonywania|świadczenia)${WS}){0,2}(?:opłat|obowiązk|służb|stanowisk|funkcj|prac(?:y|ę)|podatk|składk|egzamin|zajęć|kosztów|czynsz|wpis|abonament|ćwiczeń|lekcj)${L}`,
 );
 /** „warunkowo zwolniony” to zwolnienie z kary: z karą albo zakładem po „z”, z „przedterminowo” bez „z czegoś”, albo po zakładzie karnym. */
 function paroleRelease(w: string, o: number, m: string): boolean {
@@ -2225,9 +2234,10 @@ const EVENTS_SRC: AnchoredEvent[] = [
   // warunkowe przedterminowe zwolnienie w imiesłowie przy osobie („został warunkowo przedterminowo
   // zwolniony z odbycia reszty kary”); przepis („…może zostać warunkowo zwolniony”) zostaje. Samo „warunkowo
   // zwolniony” bez „przedterminowo” tylko z karą po nim albo z zakładem karnym lub aresztem przed nim
-  // („warunkowo zwolniony z opłaty skarbowej”, „z obowiązku zapłaty kary umownej” zostają)
+  // („warunkowo zwolniony z opłaty skarbowej”, „z obowiązku zapłaty kary umownej” zostają). Data między
+  // imiesłowem a zakładem albo karą („zwolniony z dniem 5 maja 2024 r. z Zakładu Karnego…”) idzie pod tę samą maskę
   ev(
-    `(?<=${NLB}(?:${alt('został', 'została', 'zostałem', 'zostałam')})${SP8}(?:(?:już|ponownie|wcześniej)${SP8})?)(?:warunkowo${WS}(?:przedterminowo${WS})?|przedterminowo${WS})zwolnion(?:y|a)(?:${WS}${PAROLE_KARA}|${WS}(?=(?:z|ze)${WS})${PRISON}${PRISON_TOWN}|${WS}(?:z|ze)${WS}[Jj]ednostki${WS}[Pp]enitencjarnej${NLA}${PRISON_TOWN})?`,
+    `(?<=${NLB}(?:${alt('został', 'została', 'zostałem', 'zostałam')})${SP8}(?:(?:już|ponownie|wcześniej)${SP8})?)(?:warunkowo${WS}(?:przedterminowo${WS})?|przedterminowo${WS})zwolnion(?:y|a)(?:(?:${WS}${RELEASE_DATE})?${WS}(?:${PAROLE_KARA}|(?=(?:z|ze)${WS})${PRISON}${PRISON_TOWN}|(?:z|ze)${WS}[Jj]ednostki${WS}[Pp]enitencjarnej${NLA}${PRISON_TOWN}))?`,
     {
       self: true,
       noTopic: true,
