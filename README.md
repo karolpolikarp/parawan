@@ -354,4 +354,4 @@ local-only AI add-on for rare/foreign surnames lives in a separate repo:
 
 Apache 2.0, patrz [LICENSE](./LICENSE) i [NOTICE](./NOTICE). Wydania do v0.45.0 włącznie były
 publikowane na licencji MIT. Fonty marki (Archivo, IBM Plex Mono), SIL OFL 1.1, patrz
-[`apps/web/src/fonts/LICENSE-FONTS.md`](apps/web/src/fonts/LICENSE-FONTS.md).
+[`fonts/LICENSE-FONTS.md`](fonts/LICENSE-FONTS.md).

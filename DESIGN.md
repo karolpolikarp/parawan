@@ -56,7 +56,7 @@ nie tylko odcieniem.
   w tym kroju najwyżej 600, bo plik ma zakres 400 do 600.
 - Archivo (zmienny 100 do 900): tekst, `h3`, przyciski, pasek.
 - IBM Plex Mono (400, 600): znaczniki, kod, pismo w scenie, okno z tekstem.
-- Wszystkie fonty jako woff2 w `apps/landing/src/fonts/`, wtopione w plik jako `data:`.
+- Wszystkie fonty jako woff2 w `fonts/` (wspólny katalog z aplikacją), wtopione w plik jako `data:`.
   Nigdy zewnętrzny `<link>`.
 
 ## Odstępy i układ

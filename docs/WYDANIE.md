@@ -119,7 +119,7 @@ Rozmiaru pliku nie pilnuje żadna wymyślona liczba (do 2026-11-15 był to `MAX_
   że plik w ogóle dojdzie mailem.
 - **Skład pliku** (`sklad.test.mjs`, w `npm run e2e`): bez duplikatów modułów, z `node_modules`
   tylko `pdfjs-dist` i `fflate`, pdf.js nie większy niż jego `*.min.mjs` tej samej wersji, a każdy
-  duży URI `data:` to jeden z fontów z `apps/web/src/fonts`. Łapie przypadkową drugą kopię kodu albo
+  duży URI `data:` to jeden z fontów aplikacji z `fonts/`. Łapie przypadkową drugą kopię kodu albo
   zasobu. Bajty po minifikacji liczy wtyczka `apps/web/build/sklad.ts` z mapy źródeł
   (`apps/web/dist/sklad.json`, nie trafia do wydania).
 - **Czas startu** (`npm run perf`, job `start` w `ci.yml`): przy CPU ×4 (model Lighthouse

@@ -9,7 +9,7 @@ name: Deploy landing (GitHub Pages)
 #  - po udanym wydaniu (workflow_run po „Release” z tagu): wydanie tworzone GITHUB_TOKEN-em nie
 #    uruchamia zdarzenia release, a demo na stronie ma zmieniać silnik razem z wydanym plikiem.
 #    workflow_run uruchamia ten plik w wersji z main i buduje stronę z main;
-#  - po pushu w apps/landing albo ROADMAP.md (z niego powstaje zakładka „Plan” na /log/).
+#  - po pushu w apps/landing, fonts albo ROADMAP.md (z niego powstaje zakładka „Plan” na /log/).
 #    Bez packages/core i bez CHANGELOG.md: nowa reguła w rdzeniu ma wpis w [Unreleased] w tym
 #    samym commicie, więc trafia na stronę dopiero z wydaniem, inaczej demo pokazywałoby
 #    zachowanie, którego plik u ludzi jeszcze nie ma. Dziennik zmian na /log/ odświeża się
@@ -24,6 +24,7 @@ on:
     branches: [main]
     paths:
       - 'apps/landing/**'
+      - 'fonts/**'
       # zakładka „Plan” na /log/; CHANGELOG.md celowo nie (patrz wyżej)
       - 'ROADMAP.md'
       - '.github/workflows/deploy-landing.yml'

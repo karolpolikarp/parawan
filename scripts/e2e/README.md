@@ -190,7 +190,7 @@ Tu zostają dwie bramki bez przeglądarki:
   i `legacy/build/pdf.worker.mjs`, a z `node_modules` tylko pakiety z `ALLOWED_PACKAGES`
   (`pdfjs-dist`, `fflate`; nowa zależność w pliku wymaga dopisania). Każdy moduł pdf.js jest nie
   większy niż jego `*.min.mjs` tej samej wersji w `node_modules`. Każdy URI `data:` dłuższy niż
-  4 096 znaków to jeden z fontów z `apps/web/src/fonts`, każdy dokładnie raz. Przy
+  4 096 znaków to jeden z fontów aplikacji z `fonts/` (bez `sourceserif4-*`, tylko na stronie), każdy dokładnie raz. Przy
   `PARAWAN_WEB_HTML` (kopia pliku bez `sklad.json` z tego samego buildu) reguły ze `sklad.json`
   są pomijane z powodem, a reguła `data:` działa zawsze. Grupy bajtów (`grupy` w `sklad.json`)
   są tylko do odczytu, bez progów.
