@@ -42,6 +42,11 @@ Pilność: pilna
   korzysta ze świadczeń w związku z depresją” zostawiały nazwę choroby jawną. Teraz jest zakryta tak
   samo jak przy słowie „zasiłek”. Usługodawca („świadczeniodawca terapii depresji”, „świadczy usługi
   opiekuńcze”), przepis i statystyka bez osoby zostają jawne.
+- **Choroba przy osobie po „od”, „nad”, „w imieniu” i „osoby”.** „Wniosek od Jana Nowaka, u którego
+  rozpoznano schizofrenię”, „Pełnomocnik działa w imieniu Anny Nowak, u której stwierdzono depresję”
+  i „U Krystyny Pawlik dnia 12 maja stwierdzono depresję” zostawiały nazwę choroby jawną. Teraz jest
+  zakryta tak samo jak po „przez” i „na rzecz”. Ulica, osiedle, patron, placówka i autor polecenia
+  obok nazwy choroby zostają bez zmian.
 - **Zgłoszenie błędu prosto z karty „Ograniczenia”.** Karta ma dwa linki do gotowych szablonów
   zgłoszeń na GitHubie („coś przeszło”, „coś zniknęło niepotrzebnie”) z przypomnieniem, że
   zgłoszenie jest publiczne i ma zawierać zmyślony przykład.

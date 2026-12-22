@@ -359,13 +359,10 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 30. PR #51 Dependabota: zamknięty 2026-12-18, zmiany są w #55. Nowy PR #57 (biome, playwright, vite,
     fflate) koliduje z #56 i ma czerwone CI przez test czasu podpisu poprawiony w #55: po scaleniu
     v0.52.0 poprosić Dependabota o rebase.
-31. Martwe ukośniki w napisach szablonowych (lint `noUselessEscapeInString`, 2026-12-14): w
-    `passes/health.ts` `RE_OBL_NAME` ma `(?![ \t]?\d)` (w zwykłym `...` to „d”, nie cyfra),
-    a `RE_OBL_PREV` `[${LO}]*\.?` (to „.”, dowolny znak, nie kropka). W `index.test.ts` (ok. 9534,
-    12126) napisy `'FIRMA\wilk'` i `'a"b\c'` nie zawierały ukośnika: poprawione w przeglądzie
-    2026-12-18. Zostaje `health.ts`, zmienia wykrywanie. Samo `\\d`/`\\.` odsłania inne zdania, więc
-    potrzebny wariant z raportu `docs/audyt/jakosc-kodu.md` (lokalna gałąź `audyt/2026-12-18`),
-    z kontrolą korpusu i adwersarialną. Autopoprawka Biome zachowałaby błąd, nie stosować.
+31. ZROBIONE 2026-12-22 (gałąź `overlord/choroba-przy-osobie-martwe-1222-092537`): martwe ukośniki
+    w `RE_OBL_NAME` i `RE_OBL_PREV` (`passes/health.ts`). Warunki z „cyfrą” usunięte, nie przywrócone
+    (`\\d` odsłaniałoby „U Zosi 12 maja stwierdzono padaczkę”), skróty adresu i patrona bez dowolnej
+    końcówki. Bilans na 1284 tekstach bez różnic.
 32. Pozycje 2–4 z `docs/audyt/STATUS.md` (lokalna gałąź `audyt/2026-12-18`, nie wypychać przed naprawą):
     po wydaniu v0.52.0, do v0.52.1. Pozostałe decyzje z tego pliku (5–9) po nich.
 33. `npm run typecheck -w anonimizator` w CI (dziś tylko lokalnie) i akcja `softprops/action-gh-release`

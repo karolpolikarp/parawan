@@ -520,18 +520,25 @@ export function namedMember(sentence: string): boolean {
  * Imię w przypadku zależnym jako przedziały [a, b): z nazwiskiem („Krystyny Pawlik”, „Grażynę Szczepaniak”),
  * po „u” („U Zosi stwierdzono”), w środku zdania („orzeczenie Kacpra”, „opiekuje się Jankiem”) i przed
  * czasownikiem bezosobowym („Zosi wystawiono”). Odpada adres i patron („ul. Marii Konopnickiej”,
- * „Konopnickiej 5”, „św. Jana”, „szkoły Marii Konopnickiej”, „gminy Kazimierza Wielka”), autor polecenia
+ * „św. Jana”, „szkoły Marii Konopnickiej”, „gminy Kazimierza Wielka”), autor polecenia
  * („z upoważnienia Anny Nowak”) i dzieła („Książka Jolanty Nowak o…”, „Wykład dr. Jana Kowalskiego”), lekarz
  * z tytułem, nazwa z wielkich liter przed imieniem („Fundacji Anny Dymnej”), dwa imiona („Jana Pawła”),
  * mianownik, imię, które jest też rzeczownikiem („Róży”, „Pole”), i imię w przepisie albo w zdaniu
- * o grupie („Mieszkańcy… mogą”). Odrzucona para nie oddaje nazwiska dalszemu szukaniu („im. Ireny Sendlerowej”).
+ * o grupie („Mieszkańcy… mogą”). Liczba po imieniu nie odrzuca („U Zosi 12 maja stwierdzono”). Odrzucona para nie oddaje nazwiska dalszemu szukaniu („im. Ireny Sendlerowej”).
  */
 const RE_OBL_NAME = new RegExp(
-  `(?<![${LETTER}.])(?:([${UP}][${LO}]+)${SP}[${UP}][${LO}]{2,}(?:-[${UP}][${LO}]+)?|(?:([Uu])${SP})?([${UP}][${LO}]{2,})(?!${SP}[${UP}]))${NLA}(?![ \t]?\d)`,
+  `(?<![${LETTER}.])(?:([${UP}][${LO}]+)${SP}[${UP}][${LO}]{2,}(?:-[${UP}][${LO}]+)?|(?:([Uu])${SP})?([${UP}][${LO}]{2,})(?!${SP}[${UP}]))${NLA}`,
   'g',
 );
+/**
+ * Wyraz tuż przed imieniem: adres, patron, autor polecenia albo nazwa z wielkiej litery. Skróty stoją osobno,
+ * bez dalszych liter, bo „im” z dowolną końcówką łapało „imieniu”, a „os” wyraz „osoby”. „W imieniu Anny Nowak”
+ * i „imieniem Anny Nowak” mówią o osobie reprezentowanej, a „imienia” i „imienin” o patronie. „Zakład”
+ * i „przegląd” tylko w tej formie („Zakład Anny Nowak zamknięto z powodu grypy”), a „pod”
+ * wskazuje miejsce („pod Kazimierzem stwierdzono grypę”).
+ */
 const RE_OBL_PREV = new RegExp(
-  `(?:${NLB}(?:ul|al|os|pl|im|św|bł|ks|ulic|alej|plac|imieni|decyzj|poleceni|upoważnieni|zarządzeni|zleceni|podpis|wytyczn)[${LO}]*\.?|(?<=[${LETTER},;)][ \t]{1,4})(?!Pan(?:i|u|ią|a|em)?[ \t])[${UP}][${LETTER}]*|\d)${SP0}$`,
+  `(?:${NLB}(?:(?:ul|al|os|pl|im|św|bł|ks)\\.?|[Zz]akład|[Pp]rzegląd|[Pp]od|(?:ulic|ale[ij]|plac|plaka[tc]|album|osiedl|święt|świetlic|błogosław|ksi[ęą][dż]|imię|imieni(?!(?:u|em)${NLA})|decyzj|poleceni|upoważnieni|zarządzeni|zleceni|podpis|wytyczn)[${LO}]*)|(?<=[${LETTER},;)][ \t]{1,4})(?!Pan(?:i|u|ią|a|em)?[ \t])[${UP}][${LETTER}]*)${SP0}$`,
 );
 /** Instytucja, miejsce i dzieło przed imieniem: patron, nazwa miejscowości albo autor, a nie osoba z faktem o zdrowiu. */
 const RE_OBL_NOUN = nb(
