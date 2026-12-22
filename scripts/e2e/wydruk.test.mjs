@@ -32,6 +32,10 @@ after(async () => {
 /** Napis w #print-out, gdy nie ma wyniku (PRINT_EMPTY w main.ts). */
 const PRINT_EMPTY = 'Brak wyniku do wydruku. Wklej tekst w pole „Tekst źródłowy”.';
 
+/** Napis w #print-out, gdy tekst jest w polu, a wynik jeszcze się liczy (PRINT_PENDING). */
+const PRINT_PENDING =
+  'Wynik jeszcze się przygotowuje. Zamknij okno drukowania i spróbuj ponownie za chwilę.';
+
 /** Bez białych znaków: pdf.js rozstawia odstępy między fragmentami tekstu po swojemu. */
 const squash = (s) => s.replace(/\s+/g, '');
 
@@ -494,4 +498,27 @@ test('landing: wydruk to sama sekcja #dla-iod, najwyżej 2 strony A4, bez demo',
     },
     { file: LANDING_HTML },
   );
+});
+
+// DOMContentLoaded przychodzi po skrypcie aplikacji, a przed rozgrzewką rdzenia (setTimeout),
+// więc wklejenie i beforeprint w tym miejscu to zawsze „Ctrl+P przed gotowym wynikiem”.
+test('Ctrl+P przed wczytaniem rdzenia: komunikat o przygotowaniu, bez tekstu źródłowego', async (t) => {
+  await withApp(browser, t, '', async ({ page }) => {
+    await page.addInitScript((text) => {
+      addEventListener('DOMContentLoaded', () => {
+        const input = /** @type {HTMLTextAreaElement} */ (document.getElementById('input'));
+        input.value = text;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        dispatchEvent(new Event('beforeprint'));
+        /** @type {any} */ (window).wydruk = document.getElementById('print-out')?.textContent;
+        dispatchEvent(new Event('afterprint'));
+      });
+    }, `PESEL ${EXAMPLE_PESEL}`);
+    await page.reload();
+    assert.equal(await page.evaluate(() => /** @type {any} */ (window).wydruk), PRINT_PENDING);
+    // po rozgrzewce w tym samym kontenerze stoi wynik
+    await page.waitForFunction(() =>
+      document.getElementById('print-out')?.textContent?.includes('[PESEL]'),
+    );
+  });
 });

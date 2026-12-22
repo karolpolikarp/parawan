@@ -16,6 +16,10 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Ctrl+P tuż po wklejeniu.** Wydruk zrobiony, zanim wynik był gotowy, mówił „Brak wyniku do
+  wydruku. Wklej tekst…”, choć tekst był już w polu. Teraz mówi, że wynik się przygotowuje i że
+  trzeba zamknąć okno drukowania i spróbować ponownie. Tekst źródłowy nie trafia na wydruk.
+
 ## v0.52.0 — 2026-12-22
 
 **Osoby z inicjałem drugiego imienia i z nazwiskiem wersalikami w trudniejszej odmianie oraz choroba przy świadczeniu są zakryte; paczki npm wychodzą z CI.**

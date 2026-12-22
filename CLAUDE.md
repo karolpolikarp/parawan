@@ -260,7 +260,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    fullPage testu a11y), leniwe wyrażenia w rdzeniu (508 z 660 nieużywane w rozgrzewce, ok. 60 ms ×4,
    setki miejsc). Dalej: pdf.js jako `<script type="text/plain">` (górna granica ui ×4 −494 ms, zmiana
    CSP). Ctrl+P w pierwszej sekundzie po wklejeniu drukuje bez wyniku (beforeprint nie czeka na
-   rdzeń). Kotwica `scripts/perf/kalibracja.json` = v0.48.2 (2026-11-23, przeliczona z par wobec
+   rdzeń), od 2026-12-22 z komunikatem, że wynik się przygotowuje. Kotwica `scripts/perf/kalibracja.json` = v0.48.2 (2026-11-23, przeliczona z par wobec
    v0.48.0; od 2026-11-28 v0.49.0, patrz Backlog 1); po ok. 10 przebiegach z CV ≤ 5% job `start` blokujący.
 10. ZROBIONE, wydane w v0.51.0: ok. 80 wzorców „odstęp, opcjonalny znak, odstęp” przepisanych
     na liniowe, wynik bez zmian. Sonda `scripts/perf/sonda-odstepow.mjs` (`--klasa` statycznie),

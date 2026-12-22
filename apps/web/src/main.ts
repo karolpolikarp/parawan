@@ -1689,6 +1689,8 @@ const outputText = (): string =>
 const downloadText = (): string => (lastFileExt === 'csv' ? resultText() : outputText());
 
 const PRINT_EMPTY = 'Brak wyniku do wydruku. Wklej tekst w pole „Tekst źródłowy”.';
+const PRINT_PENDING =
+  'Wynik jeszcze się przygotowuje. Zamknij okno drukowania i spróbuj ponownie za chwilę.';
 const PRINT_BLOCKED =
   'Wydruk wstrzymany: ręcznych zasłonięć nie da się nałożyć na ten tekst. Skróć tekst albo usuń poprawki.';
 
@@ -1704,6 +1706,8 @@ let printProtocol = '';
  */
 function printContent(): { main: string; annex: string } {
   if (printMode === 'protocol') return { main: printProtocol, annex: '' };
+  // Tekst jest w polu, ale rdzeń jeszcze się wczytuje: beforeprint nie może na niego czekać.
+  if (!lastRedacted && updatePending) return { main: PRINT_PENDING, annex: '' };
   if (!lastRedacted) return { main: PRINT_EMPTY, annex: '' };
   if (exportBlocked()) return { main: PRINT_BLOCKED, annex: '' };
   return { main: resultText(), annex: annexText() };
@@ -1823,12 +1827,18 @@ function update(): void {
     // zaraz po niej. Kilka takich wywołań przelicza tylko raz, bo pierwsze zeruje updatePending.
     updatePending = true;
     setBusy(true);
+    syncPrintOut(); // Ctrl+P przed końcem rozgrzewki: „przygotowuje się”, nie „wklej tekst”
     warmEngine().then(
       () => {
         setBusy(false);
         if (updatePending) update();
       },
-      () => setBusy(false),
+      () => {
+        setBusy(false);
+        // Rdzeń nie wstał, więc wyniku nie będzie: wydruk nie może obiecywać, że się przygotowuje.
+        updatePending = false;
+        syncPrintOut();
+      },
     );
     return;
   }

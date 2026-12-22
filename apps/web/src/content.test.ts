@@ -244,6 +244,25 @@ const PRINT_HINT =
 const PRINT_TIP_LI =
   '<kbd>Ctrl</kbd>+<kbd>P</kbd> drukuje sam wynik. Plik PDF zapiszesz w&nbsp;oknie drukowania.';
 const PRINT_EMPTY = 'Brak wyniku do wydruku. Wklej tekst w pole „Tekst źródłowy”.';
+const PRINT_PENDING =
+  'Wynik jeszcze się przygotowuje. Zamknij okno drukowania i spróbuj ponownie za chwilę.';
+
+test('aplikacja: wydruk przed gotowym wynikiem ma osobny komunikat, a puste pole PRINT_EMPTY', () => {
+  expect(webMain).toContain(`const PRINT_PENDING =\n  '${PRINT_PENDING}';`);
+  const print = webMain.match(/function printContent\(\)[^{]*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+  const pending = print.indexOf(
+    "if (!lastRedacted && updatePending) return { main: PRINT_PENDING, annex: '' };",
+  );
+  expect(pending).toBeGreaterThan(-1);
+  expect(pending).toBeLessThan(print.indexOf('return { main: PRINT_EMPTY'));
+  // update() wychodzi przed rdzeniem bez wyniku, więc sam musi odświeżyć #print-out
+  const waiting =
+    webMain.match(/if \(!eng && input\.value\.trim\(\)\) \{([\s\S]*?)\n {4}return;/)?.[1] ?? '';
+  expect(waiting.indexOf('updatePending = true;')).toBeGreaterThan(-1);
+  expect(waiting.indexOf('syncPrintOut();')).toBeGreaterThan(
+    waiting.indexOf('updatePending = true;'),
+  );
+});
 
 test('aplikacja: przycisk druku nad wynikiem, obok „Pobierz”, z ikoną drukarki', () => {
   const acts = webHtml.match(/<span class="out-acts">([\s\S]*?)<\/span>\s*<\/div>/)?.[1] ?? '';
@@ -342,7 +361,14 @@ test('aplikacja: „Kopiuj”, „Pobierz” i druk biorą tekst tylko z finalTe
 });
 
 test('teksty o druku: bez wtrąceń „ — ”, „100%” i „nas/nam/nasz”', () => {
-  for (const t of [PRINT_TIP, PRINT_HINT, PRINT_TIP_LI, PRINT_EMPTY, 'Drukuj lub zapisz PDF']) {
+  for (const t of [
+    PRINT_TIP,
+    PRINT_HINT,
+    PRINT_TIP_LI,
+    PRINT_EMPTY,
+    PRINT_PENDING,
+    'Drukuj lub zapisz PDF',
+  ]) {
     expect(t).not.toContain(' — ');
     expect(t).not.toContain('100%');
     expect(t).not.toMatch(/\b(nas|nam|nasz\w*)\b/i);
