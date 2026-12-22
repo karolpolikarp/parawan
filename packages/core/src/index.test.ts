@@ -22020,3 +22020,67 @@ test('forma zależna imienia z wersalikami: instytucje, postacie historyczne i n
     ['Przyznano Janowi Piotrowi NOWAKOWI zasiłek.', `Przyznano ${N} zasiłek.`],
   ]);
 });
+
+test('nagłówek tabeli: nazwa kolumny za „Imię i nazwisko” zostaje jawna, osoby pod nią zakryte', () => {
+  const N = MASK.IMIE;
+  const Z = MASK.ZDROWIE;
+  // cały wynik i licznik: osób tyle, ile wierszy danych
+  const full = redactPII(
+    'Imię i nazwisko\tDiagnoza\tStopień\nJan Kowalski\tdepresja\tumiarkowany\nAnna Nowak\tastma\tlekki',
+  );
+  expect(full.redacted).toBe(
+    `Imię i nazwisko\tDiagnoza\tStopień\n${N}\t${Z}\t${Z}\n${N}\t${Z}\t${Z}`,
+  );
+  expect(full.found).toEqual([
+    { type: 'IMIE', count: 2 },
+    { type: 'ZDROWIE', count: 4 },
+  ]);
+  // reguła patrzy na budowę wiersza, nie na jeden wyraz
+  const heads = ['Diagnoza', 'Rozpoznanie', 'Stopień', 'Leki', 'Zalecenia', 'Uwagi', 'Orzeczenie'];
+  for (const h of [...heads, 'Rodzaj niepełnosprawności', 'Diagnoza (ICD-10)']) {
+    for (const [sep, eol] of [
+      ['\t', '\n'],
+      ['\t', '\r\n'],
+      ['   ', '\n'],
+    ]) {
+      const head = ['Lp', 'Imię i nazwisko', h, 'Termin'].join(sep);
+      const rows = [
+        ['1', 'Jan Kowalski', 'x', 'y'].join(sep),
+        ['2', 'Anna Nowak', 'x', 'y'].join(sep),
+      ];
+      const r = redactPII([head, ...rows].join(eol));
+      expect(r.redacted.split(eol)[0], head).toBe(head);
+      expect(r.found.find((f) => f.type === 'IMIE')?.count, head).toBe(2);
+    }
+  }
+  // nazwa kolumny także przed kolumną osoby i na końcu wiersza
+  expect(
+    redactPII('Diagnoza\tImię i nazwisko\tStopień\nastma\tAnna Nowak\tlekki').redacted.split(
+      '\n',
+    )[0],
+  ).toBe('Diagnoza\tImię i nazwisko\tStopień');
+});
+test('tabela bez nagłówka i formularz: nazwisko w pierwszym wierszu dalej zakryte', () => {
+  const N = MASK.IMIE;
+  const Z = MASK.ZDROWIE;
+  const bare = redactPII('Jan Kowalski\tdepresja\tlekki\nAnna Nowak\tastma\tlekki');
+  expect(bare.redacted).toBe(`${N}\t${Z}\tlekki\n${N}\t${Z}\tlekki`);
+  expect(bare.found).toEqual([
+    { type: 'ZDROWIE', count: 2 },
+    { type: 'IMIE', count: 2 },
+  ]);
+  for (const [input, first] of [
+    // pod etykietą stoi kolejna etykieta, więc „Grzęda” to wartość pola, a nie nazwa kolumny
+    ['Imię i nazwisko\tGrzęda\nPESEL\t44051401359', `Imię i nazwisko\t${N}`],
+    ['Imię i nazwisko\tGrzęda\nOpiekun\tAnna Nowak', `Imię i nazwisko\t${N}`],
+    ['Imię i nazwisko\tGrzęda\nStan Cywilny\tPanna', `Imię i nazwisko\t${N}`],
+    ['Imię i nazwisko\tGrzęda\n\nJan Kowalski wnosi o\tcoś', `Imię i nazwisko\t${N}`],
+    ['Imię i nazwisko:\tGrzęda\nJan Kowalski\topiekun', `Imię i nazwisko:\t${N}`],
+    ['Imię i nazwisko\tGrzęda\tTelefon', `Imię i nazwisko\t${N}\tTelefon`],
+    // nazwisko ze słownika i pełna osoba także w wierszu o budowie nagłówka
+    ['Imię i nazwisko\tNowak\tStopień\nJan Kowalski\tx\ty', `Imię i nazwisko\t${N}\tStopień`],
+    ['Imię i nazwisko\tBożydar Grzęda\tKadry\nJan Kowalski\tx\ty', `Imię i nazwisko\t${N}\tKadry`],
+  ]) {
+    expect(redactPII(input).redacted.split('\n')[0], input).toBe(first);
+  }
+});

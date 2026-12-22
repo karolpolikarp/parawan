@@ -12,6 +12,11 @@ działają na GitHubie od chwili wypchnięcia tagów.
 
 ## [Unreleased]
 
+- **Nagłówek tabeli nie jest osobą.** W tabeli z tabulatorami albo wyrównanej spacjami nazwa kolumny za
+  „Imię i nazwisko” („Diagnoza”, „Leki”, „Zalecenia”, „Orzeczenie”) dostawała `[IMIĘ I NAZWISKO]`
+  i zawyżała licznik osób. Teraz zostaje jawna, gdy pod nagłówkiem stoją wiersze z osobami. Osoby
+  i choroby w wierszach są zakrywane tak jak dotąd.
+
 ## v0.51.0 — 2026-12-09
 
 **Poprawki regresji z v0.50.0 i lepsze wykrywanie na nowej serii pism: mniej zakrytych zdań urzędowych, więcej zakrytych danych o zdrowiu i danych szczególnych, osoby w formularzach z tabulatorem, w wyliczeniach i z nazwiskiem wersalikami, szybsze długie pisma.**

@@ -203,6 +203,60 @@ const isColumnName = (w: string): boolean => {
   const l = w.toLowerCase();
   return TAB_HEADER_WORDS.has(l) || TABLE_HEADER_WORDS.has(l) || TABLE_GENERIC_HEADERS.has(l);
 };
+const isLabelWord = (w: string): boolean =>
+  isColumnName(w) || FORM_LABEL_WORDS.has(w.toLowerCase());
+// Nazwa kolumny w wierszu nagłówka: zaczyna się literą, bez dwukropka i nawiasu maski („Diagnoza (ICD-10)”).
+const RE_HEADER_ROW_CELL = /^\p{L}[^:[\]]{0,79}$/u;
+const RE_COLUMN_PERSON_MASK = new RegExp(`^(?:${PERSON_MASK_SRC})$`, 'u');
+// Dwa do czterech wyrazów z wielkiej litery: imię i nazwisko w komórce, także spoza słowników.
+const RE_COLUMN_NAME_SHAPE = /^\p{Lu}[\p{L}'’.-]*(?: +\p{Lu}[\p{L}'’.-]*){1,3}$/u;
+const HEADER_SCAN_ROWS = 50;
+// Dłuższy wiersz to nie nagłówek; granica trzyma też czas liniowy przy etykiecie powtórzonej w wierszu.
+const HEADER_ROW_MAX = 1000;
+/**
+ * Czy wiersz z komórką „Imię i nazwisko” (początek na pozycji `at`) to nagłówek tabeli? Przesądza budowa:
+ * same nazwy kolumn w wierszu, a pod nim, w tej samej kolumnie i przy tej samej liczbie komórek, osoba
+ * (maska z przebiegu tabel albo imię lub nazwisko ze słownika). W formularzu „Imię i nazwisko⇥Grzęda” pod
+ * etykietą stoi kolejna etykieta („Adres”), więc wartość dalej jest zakrywana.
+ */
+function personHeaderRow(t: string, at: number): boolean {
+  const from0 = Math.max(0, at - HEADER_ROW_MAX);
+  const start = from0 + t.slice(from0, at).lastIndexOf('\n') + 1;
+  const len = t.slice(start, start + HEADER_ROW_MAX).indexOf('\n');
+  if (len === -1) return false;
+  let end = start + len;
+  const row = t.slice(start, end);
+  // Pojedynczy tabulator zachowuje puste komórki; kilka tabulatorów bywa samym wyrównaniem.
+  const seps = row.includes('\t') ? [/\t/, /\t+/] : [/ {2,}/];
+  // Odstępy na brzegach są częścią układu tylko przy tabulatorach (pusta komórka).
+  const trim = (l: string): string => (row.includes('\t') ? l.replace(/\r$/, '') : l.trim());
+  const heads = seps.map((re) => trim(row).split(re));
+  const col = heads.map((h) => h.findIndex((c) => /^imi[eę] i nazwisko$/i.test(c.trim())));
+  const ok = heads.map(
+    (h, i) => col[i] >= 0 && h.every((c) => !c.trim() || RE_HEADER_ROW_CELL.test(c.trim())),
+  );
+  if (!ok.includes(true)) return false;
+  for (let n = 0; n < HEADER_SCAN_ROWS && end < t.length; n++) {
+    const from = end + 1;
+    end = t.indexOf('\n', from);
+    if (end === -1) end = t.length;
+    const line = trim(t.slice(from, end));
+    if (!line.trim()) return false;
+    for (let i = 0; i < seps.length; i++) {
+      if (!ok[i]) continue;
+      const cells = line.split(seps[i]);
+      if (cells.length !== heads[i].length) continue;
+      const c = cells[col[i]].trim();
+      if (!c) continue;
+      if (RE_COLUMN_PERSON_MASK.test(c)) return true;
+      const words = c.split(/ +/);
+      // jeden wyraz, wyraz małą literą albo nazwa pola to etykieta kolejnego wiersza formularza
+      if (!RE_COLUMN_NAME_SHAPE.test(c) || words.some((w) => isLabelWord(w))) return false;
+      if (words.some((w) => isFirstNameLike(w) || isConfirmedSurname(w))) return true;
+    }
+  }
+  return false;
+}
 /** Wyzwalacze kontekstu („Pan”, „Nazwisko:”) łapią nazwiska spoza słownika („Pan Habdank-Wojewódzki”). */
 export function passPersonTrigger(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;
@@ -223,6 +277,19 @@ export function passPersonTrigger(ctx: RedactCtx): void {
       // co najmniej dwie spacje bez dwukropka.
       const column = sep.includes('\t') || (!sep.includes(':') && / {2}/.test(sep));
       if (column && (FORM_LABEL_WORDS.has(w0) || TABLE_HEADER_WORDS.has(w0))) return m;
+      // Sąsiednia kolumna o nazwie spoza słownika („Imię i nazwisko⇥Diagnoza⇥Stopień”). Imię albo nazwisko
+      // ze słownika i dwa wyrazy z wielkiej litery w komórce („Bożydar Grzęda”) zostają pod maską także
+      // w wierszu, który wygląda na nagłówek.
+      const cell = name.split(/\t| {2,}/)[0];
+      if (
+        column &&
+        !sep.includes(':') &&
+        !cell.includes(' ') &&
+        !isFirstNameLike(cell) &&
+        !isConfirmedSurname(cell) &&
+        personHeaderRow(str, offset)
+      )
+        return m;
       // Kandydat sięga przez granicę kolumny nagłówka („Stanowisko    Telefon”): tylko pierwsza komórka.
       // Dwie spacje wewnątrz wartości pola („Bożydar  Grzęda”, wyrównanie z PDF-a) to nie granica kolumny,
       // gdy za nimi nie stoi nazwa kolumny.

@@ -104,5 +104,7 @@ wynik taki sam jak w HEAD. Do sprawdzenia osobno.
   w formularzu wyrównanym spacjami jawne. „Koza B.”, „Grzęda B.” na liście za etykietą jawne (wzorzec
   „Nazwisko I.” tylko z nazwiskiem ze słownika, inaczej „Sala A.”, „Etap B.” dostawały znacznik).
 - Nagłówek „Imię i nazwisko⇥Diagnoza⇥Stopień”: „Diagnoza” dostaje `[IMIĘ I NAZWISKO]`.
+  Naprawione 2026-12-23: wiersz z osobami pod spodem to nagłówek tabeli. Sam nagłówek bez wierszy
+  albo z osobami wyłącznie spoza słownika pod nim dalej dostaje znacznik.
 - „Areszt Śledczy w Białymstoku Oddział Zewnętrzny w Hajnówce” jako adres strony: maska obejmuje
   tylko część nazwy, miejscowość oddziału jawna.
