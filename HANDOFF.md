@@ -21,9 +21,7 @@ CI działa tylko dla PR i `main`.
      v0.52.0, a do pobrania zostaje v0.51.0.
    - Gotowe, gdy: Release v0.52.0 jest Latest, plik na domenie ma tę samą sumę SHA-256, a w npm
      `anonimizator` i `parawan` mają 0.34.0.
-2. **Choroba przy osobie, Backlog 31.** Osobna gałąź od `main` po wydaniu. Wariant naprawy i zdania testowe:
-   `git show audyt/2026-12-18:docs/audyt/jakosc-kodu.md` (KOD-01, KOD-91). Gotowe, gdy: testy i bramka
-   zielone, każda różnica z bilansu wobec v0.52.0 wyjaśniona, kontrola adwersarialna bez nowych wycieków.
+2. **Choroba przy osobie, Backlog 31.** Zrobione 2026-12-22, dołączone do v0.52.0.
 3. **Pozostałe klasy z przeglądu, Backlog 32.** Każda pozycja to osobny commit z testem, który pada na
    starym kodzie. Gotowe, gdy: testy, E2E i bramka zielone, a zwykłe pisma dają ten sam wynik.
 4. **Porządki po wydaniu, Backlog 14, 29, 30.** Lista PR, gałęzi i worktree z dowodem, że nic nie ginie;
@@ -33,7 +31,7 @@ CI działa tylko dla PR i `main`.
 ## Decyzje i pułapki
 
 - Decyzje właściciela z 2026-12-19: przegląd 2026-12-18 wchodzi do v0.52.0, opisy luk zostają tylko
-  lokalnie, ich naprawa idzie do v0.52.1, zbędna maska przy „ilu mieszkańcom przyznano świadczenie…”
+  lokalnie, ich naprawa idzie do v0.52.1 (wyjątek od 2026-12-22: Backlog 31 w v0.52.0), zbędna maska przy „ilu mieszkańcom przyznano świadczenie…”
   zostaje jako znane ograniczenie, changelog zachowuje własny format.
 - Gałęzi `audyt/2026-12-18` nie wypychać: opisuje niezałatane luki, a repozytorium jest publiczne. Jest
   tylko na komputerze z Windows, więc punktów 2 i 3 nie da się zrobić na innym bez przeniesienia raportów.

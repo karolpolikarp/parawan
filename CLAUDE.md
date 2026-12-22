@@ -362,13 +362,17 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 31. ZROBIONE 2026-12-22 (gałąź `overlord/choroba-przy-osobie-martwe-1222-092537`): martwe ukośniki
     w `RE_OBL_NAME` i `RE_OBL_PREV` (`passes/health.ts`). Warunki z „cyfrą” usunięte, nie przywrócone
     (`\\d` odsłaniałoby „U Zosi 12 maja stwierdzono padaczkę”), skróty adresu i patrona bez dowolnej
-    końcówki. Bilans na 1284 tekstach bez różnic.
+    końcówki. Bilans na 1284 tekstach bez różnic. Wchodzi do v0.52.0.
 32. Pozycje 2–4 z `docs/audyt/STATUS.md` (lokalna gałąź `audyt/2026-12-18`, nie wypychać przed naprawą):
     po wydaniu v0.52.0, do v0.52.1. Pozostałe decyzje z tego pliku (5–9) po nich.
 33. `npm run typecheck -w anonimizator` w CI (dziś tylko lokalnie) i akcja `softprops/action-gh-release`
     przypięta do SHA zamiast ruchomego tagu.
 34. Ochrona `main` i tagów `v*`: dziś brak, a tag od v0.52.0 publikuje w npm bez zatwierdzenia. Włączenie
     reguły za zgodą właściciela.
+35. Choroba przy osobie, dalsza część po Backlog 31. Szczegóły tylko lokalnie (pamięć projektu
+    `choroba-przy-osobie-reszta`), bo repo jest publiczne.
+36. `redact-golden.test.ts` „korpus benchmarku — wariant domyślny”: na Node 20 pod obciążeniem przekroczył
+    domyślny limit 5 s (6,1 s, 2026-12-22), sam przechodzi. Pokrewne: Backlog 19.
 
 ## Znane problemy
 
