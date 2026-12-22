@@ -16,6 +16,8 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+## v0.52.0 — 2026-12-22
+
 **Osoby z inicjałem drugiego imienia i z nazwiskiem wersalikami w trudniejszej odmianie oraz choroba przy świadczeniu są zakryte; paczki npm wychodzą z CI.**
 
 Pilność: pilna
@@ -3362,7 +3364,8 @@ Przegląd stabilizacyjny:
 - Opcjonalny lokalny NER (spaCy PL): usługa `services/ner` (Docker) + klient
   `anonimizator/ner` (fail-safe, circuit breaker).
 
-[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.51.0...HEAD
+[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.52.0...HEAD
+[v0.52.0]: https://github.com/karolpolikarp/parawan/compare/v0.51.0...v0.52.0
 [v0.51.0]: https://github.com/karolpolikarp/parawan/compare/v0.50.0...v0.51.0
 [v0.50.0]: https://github.com/karolpolikarp/parawan/compare/v0.49.0...v0.50.0
 [v0.49.0]: https://github.com/karolpolikarp/parawan/compare/v0.48.2...v0.49.0
