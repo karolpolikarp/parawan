@@ -298,7 +298,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     (8000 wierszy tabeli 24–45 s, v0.49.0 0,26 s), `RE_MD_RULE_ROW` kwadratowe na ciągu spacji.
 18. Maski częściowe: dwuwyrazowa miejscowość zakładu karnego („…Nowym Wiśniczu od…” zostawia
     „Wiśniczu”), telefon zagraniczny z literą OCR na końcu („66O3”), „prawo jazdy kat. b nr …” jawne.
-19. `redact-golden.test.ts` „własne maski”: ok. 2,4 s przy domyślnym limicie 5 s, pod obciążeniem pada.
+19. ZROBIONE 2026-12-23: `redact-golden.test.ts` „własne maski” (ok. 2,4 s, pod obciążeniem ponad domyślne 5 s)
+    ma jawny limit `LIMIT_TESTU_KORPUSU` (60 s), razem z Backlog 36.
 20. Gałąź `docs/handoff-2026-11-30` (3 commity docs) bez PR.
 21. PR #44 Dependabota (zastąpił #42): scalony 2026-12-10 w etapie 0 sprintu (Biome 2.6.10,
     Playwright 1.65.2, Vite 8.4.1), `$schema` w `biome.json` podbity na 2.6.10.
@@ -340,6 +341,9 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 29. Sprzątanie worktree po scaleniu: `E:\parawan-sprint\*` (9, z `08-styk`) i 2 stare w katalogu tymczasowym
     sesji (`base-numery`, `base-tabele`).
 30. PR #51 Dependabota (2 aktualizacje npm), CI zielone; scalić przy etapie scalania.
+36. ZROBIONE 2026-12-23: „korpus benchmarku — wariant domyślny” trwał na Node 20 pod obciążeniem 6,1 s przy
+    domyślnym limicie 5 s. Każdy test w `redact-golden.test.ts`, który przechodzi cały korpus, ma teraz
+    `LIMIT_TESTU_KORPUSU` (60 s). Limit całego projektu i snapshoty bez zmian.
 
 ## Znane problemy
 

@@ -32,6 +32,13 @@ interface Case {
 }
 const cases: Case[] = buildDataset().cases;
 
+// Limit dla każdego testu, który woła redactPII na całym korpusie (przypadki benchmarku, często także
+// ADVERSARIAL), nieraz po kilka razy na zestaw masek i tryb: do ok. 2,4 s na komputerze autora, a pod
+// obciążeniem (CI, pliki równolegle) ponad domyślny limit vitest 5 s (6,1 s na Node 20). To testy
+// poprawności, nie wydajności: limit chroni tylko przed zawieszeniem. Pomiar czasu z progiem byłby
+// w pomiar-czasu.ts, tu go nie ma.
+const LIMIT_TESTU_KORPUSU = 60_000;
+
 /** Mapowanie id → wynik redakcji — czytelny, stabilny obraz do snapshotu. */
 function redactAll(opts?: { pseudonyms?: boolean; types?: PiiType[] }): Record<string, string> {
   const out: Record<string, string> = {};
@@ -39,20 +46,32 @@ function redactAll(opts?: { pseudonyms?: boolean; types?: PiiType[] }): Record<s
   return out;
 }
 
-test('golden: korpus benchmarku — wariant domyślny (wszystkie typy)', () => {
-  expect(redactAll()).toMatchSnapshot();
-});
+test(
+  'golden: korpus benchmarku — wariant domyślny (wszystkie typy)',
+  () => {
+    expect(redactAll()).toMatchSnapshot();
+  },
+  LIMIT_TESTU_KORPUSU,
+);
 
-test('golden: korpus benchmarku — pseudonimizacja osób ([OSOBA-A]…)', () => {
-  expect(redactAll({ pseudonyms: true })).toMatchSnapshot();
-});
+test(
+  'golden: korpus benchmarku — pseudonimizacja osób ([OSOBA-A]…)',
+  () => {
+    expect(redactAll({ pseudonyms: true })).toMatchSnapshot();
+  },
+  LIMIT_TESTU_KORPUSU,
+);
 
 // Wariant z filtrem `types` — inna ścieżka bramkowania `on()`. Maskujemy TYLKO dane
 // strukturalne (bez osób/adresów), żeby zamrozić także zachowanie filtra typów.
 const STRUCT_ONLY: PiiType[] = ['PESEL', 'NIP', 'REGON', 'IBAN', 'NR-KONTA', 'EMAIL', 'TELEFON'];
-test('golden: korpus benchmarku — filtr types (tylko strukturalne)', () => {
-  expect(redactAll({ types: STRUCT_ONLY })).toMatchSnapshot();
-});
+test(
+  'golden: korpus benchmarku — filtr types (tylko strukturalne)',
+  () => {
+    expect(redactAll({ types: STRUCT_ONLY })).toMatchSnapshot();
+  },
+  LIMIT_TESTU_KORPUSU,
+);
 
 // ── Zbiór adwersarialny — celuje w strażniki dotykane przez helpery A2–A5 ──
 // Każdy wpis broni konkretnej granicy precyzji (patrz komentarze w passes/ i guards/). Zamrożenie ich
@@ -124,21 +143,29 @@ test('golden: zbiór adwersarialny — pseudonimizacja', () => {
 });
 
 // ── Idempotencja — placeholdery nie zawierają cyfr ani „@", więc drugi przebieg nic nie zmienia ──
-test('idempotencja: redactPII(redactPII(x)) === redactPII(x) na całym korpusie', () => {
-  for (const c of cases) {
-    const once = redactPII(c.text).redacted;
-    const twice = redactPII(once).redacted;
-    expect(twice).toBe(once);
-  }
-});
+test(
+  'idempotencja: redactPII(redactPII(x)) === redactPII(x) na całym korpusie',
+  () => {
+    for (const c of cases) {
+      const once = redactPII(c.text).redacted;
+      const twice = redactPII(once).redacted;
+      expect(twice).toBe(once);
+    }
+  },
+  LIMIT_TESTU_KORPUSU,
+);
 
-test('idempotencja: także z pseudonimizacją', () => {
-  for (const c of cases) {
-    const once = redactPII(c.text, { pseudonyms: true }).redacted;
-    const twice = redactPII(once, { pseudonyms: true }).redacted;
-    expect(twice).toBe(once);
-  }
-});
+test(
+  'idempotencja: także z pseudonimizacją',
+  () => {
+    for (const c of cases) {
+      const once = redactPII(c.text, { pseudonyms: true }).redacted;
+      const twice = redactPII(once, { pseudonyms: true }).redacted;
+      expect(twice).toBe(once);
+    }
+  },
+  LIMIT_TESTU_KORPUSU,
+);
 
 // Lista `found` (typ, liczba, kolejność pierwszego wykrycia) jest częścią publicznego wyniku.
 function foundAll(opts?: { pseudonyms?: boolean }): Record<string, string> {
@@ -154,13 +181,21 @@ function foundAll(opts?: { pseudonyms?: boolean }): Record<string, string> {
   return out;
 }
 
-test('golden: lista found — wariant domyślny', () => {
-  expect(foundAll()).toMatchSnapshot();
-});
+test(
+  'golden: lista found — wariant domyślny',
+  () => {
+    expect(foundAll()).toMatchSnapshot();
+  },
+  LIMIT_TESTU_KORPUSU,
+);
 
-test('golden: lista found — pseudonimizacja', () => {
-  expect(foundAll({ pseudonyms: true })).toMatchSnapshot();
-});
+test(
+  'golden: lista found — pseudonimizacja',
+  () => {
+    expect(foundAll({ pseudonyms: true })).toMatchSnapshot();
+  },
+  LIMIT_TESTU_KORPUSU,
+);
 
 // Własne placeholdery (`options.masks`) idą inną ścieżką niż domyślne maski.
 const CUSTOM_MASKS = {
@@ -171,13 +206,17 @@ const CUSTOM_MASKS = {
   'DATA-UR': '<<data>>',
   PESEL: '<<pesel>>',
 } as const;
-test('golden: korpus benchmarku — własne maski', () => {
-  const out: Record<string, string> = {};
-  for (const c of cases) out[c.id] = redactPII(c.text, { masks: CUSTOM_MASKS }).redacted;
-  for (const [k, v] of Object.entries(ADVERSARIAL))
-    out[`adv:${k}`] = redactPII(v, { masks: CUSTOM_MASKS }).redacted;
-  expect(out).toMatchSnapshot();
-});
+test(
+  'golden: korpus benchmarku — własne maski',
+  () => {
+    const out: Record<string, string> = {};
+    for (const c of cases) out[c.id] = redactPII(c.text, { masks: CUSTOM_MASKS }).redacted;
+    for (const [k, v] of Object.entries(ADVERSARIAL))
+      out[`adv:${k}`] = redactPII(v, { masks: CUSTOM_MASKS }).redacted;
+    expect(out).toMatchSnapshot();
+  },
+  LIMIT_TESTU_KORPUSU,
+);
 
 // Własna maska zmienia tylko tekst placeholdera. Po zamianie własnych masek z powrotem na domyślne
 // wynik musi być identyczny z domyślnym: kotwice i domknięcia czytające wstawione maski nie mogą
@@ -203,6 +242,7 @@ test.each([
       );
     }
   },
+  LIMIT_TESTU_KORPUSU,
 );
 
 // Własne maski podstawia redactPII dopiero po wykryciu, więc wynik z dowolnym zestawem masek to wynik
@@ -219,11 +259,6 @@ function withOwn(defaultOut: string, masks: Partial<Record<PiiType, string>>): s
   const alt = [...swap.keys()].sort((a, b) => b.length - a.length).map(escapeRe);
   return defaultOut.replace(new RegExp(alt.join('|'), 'g'), (m) => swap.get(m) ?? m);
 }
-// Testy własnych masek wołają redactPII na całym korpusie (przypadki benchmarku i ADVERSARIAL) po kilka
-// razy na zestaw masek i tryb: ok. 2,4 s na komputerze autora, czyli blisko domyślnego limitu vitest (5 s),
-// a pod obciążeniem (CI, pliki równolegle) dłużej. To testy poprawności, nie wydajności: limit chroni
-// tylko przed zawieszeniem. Pomiar czasu z progiem byłby w pomiar-czasu.ts, tu go nie ma.
-const LIMIT_TESTU_KORPUSU = 60_000;
 const OWN_MASK_SETS: [string, Partial<Record<PiiType, string>>][] = [
   ['pusta maska osoby', { IMIE: '' }],
   ['puste maski wszystkich typów', sameMask('')],
