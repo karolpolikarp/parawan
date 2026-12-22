@@ -123,6 +123,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 ## Stan (2026-12-22)
 
+- 2026-12-22, PR #59 Dependabota (Vite 8.4.4, Playwright 1.66.1, TypeScript 7.1.2, Biome 2.6.11):
+  naprawiony (1233bcd), CI zielone, czeka na scalenie przez właściciela (Backlog 37). Handoff: `HANDOFF.md`.
 - v0.52.0 wydane 2026-12-22 (PR #58, tag na 067f80e, Release i kopia na domenie zgodne, suma dd120b71…).
   Publikacja npm 0.34.0 z CI padła: ENEEDAUTH, „OIDC token exchange error - package not found” (npm nie
   widzi pasującego zaufanego wydawcy). W rejestrze dalej 0.29.13, odłożone (Backlog 4). Kotwica czasu startu dalej v0.49.0.
@@ -381,6 +383,11 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     `choroba-przy-osobie-reszta`), bo repo jest publiczne.
 36. `redact-golden.test.ts` „korpus benchmarku — wariant domyślny”: na Node 20 pod obciążeniem przekroczył
     domyślny limit 5 s (6,1 s, 2026-12-22), sam przechodzi. Pokrewne: Backlog 19.
+
+37. PR #59: scalić do `main` (zielony). Vite 8.4.4 przynosi Rolldown 1.5.1, którego minifikator zapisywał
+    surowy znak U+0000 (oxc #31471), przez co CSP odrzucało cały skrypt obu stron. Obejście: `bezSurowegoNul`
+    w `apps/web/src/csp-skrot.ts`, strażnik w `scripts/e2e/csp.mjs`. Gdy Vite dostanie Rolldown z poprawką
+    (1.5.1 jej nie ma), obejście można usunąć, strażnik zostaje.
 
 ## Znane problemy
 

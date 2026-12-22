@@ -1,26 +1,21 @@
-# HANDOFF (2026-12-19)
+# HANDOFF (2026-12-22)
 
 Komenda na start: „sprawdź handoff i realizuj pracę”. Stan i priorytety: `STATUS.md`, backlog:
 `CLAUDE.md`. Wcześniejsze wpisy sesji: `git log -p HANDOFF.md`.
 
 ## Co zrobione
 
-Audyt repozytorium i porządki na gałęzi `chore/porzadki-2026-12-19` (wypchnięta, bez PR). Jest w niej
-całe v0.52.0: PR #55 i #56, notatki z #54, kod i testy z przeglądu 2026-12-18, szybszy wykaz
-z powtarzającym się „Jan K.”. Lokalnie (Node 24, Windows) zielone: rdzeń 2466, aplikacja 356, skrypty
-100, E2E 206 (10 pominiętych, m.in. bez starego Chromium i LibreOffice), build, typy, bramka. Gałąź nie była na CI:
-CI działa tylko dla PR i `main`.
+- v0.52.0 wydane (PR #58, tag, Release i kopia na domenie zgodne). Publikacja npm odłożona (Backlog 4).
+- PR #59 Dependabota naprawiony (commit 1233bcd): nowy Vite psuł skrót skryptu w CSP i aplikacja się nie
+  uruchamiała. CI zielone. Szczegóły: Backlog 37.
+- Ten sam commit jest scalony lokalnie do `chore/porzadki-2026-12-19` (`E:/parawan-sprint/10-porzadki`),
+  niewypchnięty. Do `main` prowadzi PR #59, więc tej gałęzi nie trzeba wypychać.
 
 ## Co dalej
 
-1. **Start tutaj: wydanie v0.52.0** według `docs/WYDANIE.md`.
-   - PR z gałęzi do `main` (za zgodą właściciela), zielone CI, próba `release.yml`.
-   - `CHANGELOG.md`: `[Unreleased]` zmienia się w `## v0.52.0 — <data tagu>`, dochodzi odnośnik
-     porównania. `ROADMAP.md`: wersja bazowa i „gotowe, wyjdzie z v0.52.0” na wydane.
-   - Scalenie i tag tego samego dnia, oba za zgodą właściciela: samo scalenie wdraża stronę z numerem
-     v0.52.0, a do pobrania zostaje v0.51.0.
-   - Gotowe, gdy: Release v0.52.0 jest Latest, plik na domenie ma tę samą sumę SHA-256, a w npm
-     `anonimizator` i `parawan` mają 0.34.0.
+1. **Start tutaj: scalenie PR #59** do `main`, za zgodą właściciela (`gh pr merge 59 --merge`). Zmienia
+   `apps/landing`, więc po scaleniu wdroży się strona. Gotowe, gdy: CI na `main` zielone, demo na stronie działa.
+   Potem dokumenty z gałęzi `overlord/popraw-pr-59-chore-deps-dev-1222-124625`.
 2. **Choroba przy osobie, Backlog 31.** Zrobione 2026-12-22, dołączone do v0.52.0.
 3. **Pozostałe klasy z przeglądu, Backlog 32.** Każda pozycja to osobny commit z testem, który pada na
    starym kodzie. Gotowe, gdy: testy, E2E i bramka zielone, a zwykłe pisma dają ten sam wynik.
@@ -40,7 +35,7 @@ CI działa tylko dla PR i `main`.
 
 ## Do zrobienia przez właściciela
 
-1. npmjs.com, najwyżej 2 dni przed tagiem: zaufany wydawca dla `anonimizator` i `parawan`
+1. npmjs.com, gdy wróci dostęp do konta (kroki w Backlog 4): zaufany wydawca dla `anonimizator` i `parawan`
    (`docs/WYDANIE.md`, „Właściciel: zaufany wydawca npm”, zaznaczone „npm publish”).
 2. Mac lub inny komputer, katalog repozytorium: `git status` i
    `git log --branches --not --remotes --oneline`. Pusty drugi wynik znaczy, że nic tam nie czeka.
