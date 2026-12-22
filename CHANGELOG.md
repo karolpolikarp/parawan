@@ -16,6 +16,15 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Wiersz poleceń (paczki npm): pliki w innym kodowaniu niż UTF-8.** Plik w UTF-16 (tak zapisuje
+  `>` w Windows PowerShell 5.1) wychodził z polecenia `anonimizator` cały jawny z komunikatem „Nie wykryto
+  danych osobowych.”, a w pliku Windows-1250 (Notatnik, CSV z Excela) jawne zostawały nazwiska, adresy
+  i miejscowości z polskimi literami. Teraz wynik jest taki sam jak dla UTF-8, zapisany w UTF-8. Gdy
+  kodowanie jest zgadywane albo w pliku są uszkodzone znaki, na stderr pojawia się „Uwaga: …”, także
+  z `--cicho`. Pliki `.docx`, `.pdf`, `.odt`, `.rtf` i inne nietekstowe są odrzucane z komunikatem
+  i kodem wyjścia 1; wcześniej dawały uszkodzony wynik i kod 0. Tryb `--jsonl` i aplikacja
+  `Parawan.html` bez zmian.
+
 ## v0.52.0 — 2026-12-22
 
 **Osoby z inicjałem drugiego imienia i z nazwiskiem wersalikami w trudniejszej odmianie oraz choroba przy świadczeniu są zakryte; paczki npm wychodzą z CI.**

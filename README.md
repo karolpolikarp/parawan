@@ -282,6 +282,10 @@ W PowerShell plik podaje się jako argument, jak w pierwszym przykładzie: Power
 w potoku polskie litery na „?”, więc nazwiska i adresy z takimi literami zostają jawne, a polecenie
 kończy się bez błędu.
 
+CLI czyta zwykły tekst w UTF-8, UTF-16 i Windows-1250, a wynik zapisuje w UTF-8. Gdy kodowanie jest
+zgadywane albo w pliku są uszkodzone znaki, ostrzega na stderr (także z `--cicho`). Pliki `.docx`, `.pdf`
+i inne nietekstowe odrzuca z kodem wyjścia 1; otwiera je aplikacja `Parawan.html`.
+
 ### Uruchomienie z kodu
 
 Wymagany jest Node 20.19 lub nowszy z gałęzi 20 albo 22.12 lub nowszy. Zalecany jest 22.13 lub nowszy

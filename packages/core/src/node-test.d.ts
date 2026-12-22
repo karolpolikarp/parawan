@@ -6,13 +6,14 @@ declare module 'node:fs' {
   export function existsSync(path: URL | string): boolean;
   export function mkdtempSync(prefix: string): string;
   export function readFileSync(path: URL | string, encoding: 'utf8'): string;
+  export function readFileSync(path: URL | string): Uint8Array;
   export function readdirSync(path: URL | string): string[];
   export function rmSync(
     path: URL | string,
     options?: { recursive?: boolean; force?: boolean },
   ): void;
   export function statSync(path: URL | string): { isDirectory(): boolean };
-  export function writeFileSync(path: URL | string, data: string, encoding?: 'utf8'): void;
+  export function writeFileSync(path: URL | string, data: string | Uint8Array, encoding?: 'utf8'): void;
 }
 
 declare module 'node:os' {
@@ -33,7 +34,7 @@ declare module 'node:url' {
 declare module 'node:child_process' {
   interface TextOptions {
     cwd?: string;
-    input?: string;
+    input?: string | Uint8Array;
     encoding: 'utf8';
     stdio?: Array<'pipe' | 'ignore' | 'inherit'>;
   }
