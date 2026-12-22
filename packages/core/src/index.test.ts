@@ -21854,7 +21854,8 @@ test('numery: dopisek i krewny w wyliczeniu telefonów, OCR daty urodzenia i PES
 
 test('numery: REGON po wtrąceniu zakończonym „to” ma znacznik REGON tylko z poprawną sumą', () => {
   const aside = 'REGON jednostki lokalnej przy oddziale w Gdańsku to';
-  const sanok = 'Gminą Miasta Sanoka, Rynek 1, 38-500 Sanok, REGON jednostki lokalnej przy filii to';
+  const sanok =
+    'Gminą Miasta Sanoka, Rynek 1, 38-500 Sanok, REGON jednostki lokalnej przy filii to';
   const cases: [string, string][] = [
     [`${aside} 123456785`, `${aside} [REGON]`],
     [`${aside} 123 456 785`, `${aside} [REGON]`],
