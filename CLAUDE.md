@@ -61,14 +61,14 @@ NIGDY zewnętrzny `<link>`. Warstwa AI (NER/LLM) mieszka w OSOBNYM repo-dodatku
 npm ci
 npm run build -w anonimizator                     # rdzeń → dist (tsc)
 npm run test  -w anonimizator                     # testy rdzenia (vitest)
-npm run typecheck -w anonimizator                 # typy rdzenia razem z testami (poza CI)
+npm run typecheck -w anonimizator                 # typy rdzenia razem z testami (jak CI)
 npx tsc -p apps/web/tsconfig.json                 # typecheck web (jak CI)
 npm run test  -w anonimizator-web                 # testy web
 npm run build -w anonimizator-web                 # single-HTML → apps/web/dist/index.html
 node scripts/benchmark/run.mjs --check            # BRAMKA regresji rdzenia (używana w CI); nadpisuje docs/BENCHMARK.md i scripts/benchmark/results.json, przy zmianie bez wpływu na detekcję przywrócić: git checkout -- docs/BENCHMARK.md scripts/benchmark/results.json
 ```
 
-CI (`.github/workflows/ci.yml`): lint → build core → tsc web → test web → build web → pliki wydania
+CI (`.github/workflows/ci.yml`): lint → format → build core → typy rdzenia → tsc web → test web → build web → pliki wydania
 (z testem bilansu) → landing → bramka benchmarku (job `test`, Node 22); testy rdzenia w macierzy
 Node 20 i 24, CLI na Node 18; e2e i czas startu osobno. `npm.yml`: publikacja npm przy tagu.
 Bilans zakrywania między wersjami: `node scripts/bilans/bilans.mjs --od <tag> --do robocze`.
@@ -332,8 +332,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     sygnałem osadzenia; przyczyna zalecenia spoza słownika chorób („z powodu bólu pleców”) jawna za
     maską; „Opiekun praktyk kierunku Prawo: mgr Bury” jawne (też v0.50.0); stary `RE_VISIT_AFTER`
     z `main` przepuszcza „z wizytą, gdzie przedstawiono mu zarzuty”.
-23. Formatowanie Biome: zrobione 2026-12-10 (etap 0 sprintu, osobny commit, 134 pliki). Zostało:
-    `biome format` w CI (świadomie jeszcze bez niego, komentarz w `ci.yml`). Nowy kod formatować przed commitem
+23. Formatowanie Biome: zrobione 2026-12-10 (etap 0 sprintu, osobny commit, 134 pliki). `biome format`
+    w CI od 2026-12-22 (job `test`, bez zapisu). Nowy kod formatować przed commitem
     (`npx biome format --write <pliki>`).
 24. Nadmaskowanie po wycofaniu wyjątków (2026-12-08), lista z wejściami w
     `docs/KOMPROMISY-AUDYT-2026-12-08.md`: statystyka trzeźwości grupy, uwagi w wykazie prowadzących,
@@ -375,7 +375,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     końcówki. Bilans na 1284 tekstach bez różnic. Wchodzi do v0.52.0.
 32. Pozycje 2–4 z `docs/audyt/STATUS.md` (lokalna gałąź `audyt/2026-12-18`, nie wypychać przed naprawą):
     po wydaniu v0.52.0, do v0.52.1. Pozostałe decyzje z tego pliku (5–9) po nich.
-33. `npm run typecheck -w anonimizator` w CI (dziś tylko lokalnie) i akcja `softprops/action-gh-release`
+33. `npm run typecheck -w anonimizator` w CI: zrobione 2026-12-22. Zostało: akcja `softprops/action-gh-release`
     przypięta do SHA zamiast ruchomego tagu.
 34. Ochrona `main` i tagów `v*`: dziś brak, a tag od v0.52.0 publikuje w npm bez zatwierdzenia. Włączenie
     reguły za zgodą właściciela.
