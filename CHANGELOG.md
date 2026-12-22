@@ -16,6 +16,16 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Dane z niewidocznym znakiem w środku.** Tekst kopiowany ze strony WWW, z PDF albo z Worda miewa
+  w środku numeru lub nazwiska znak, którego nie widać: miękki łącznik, znak zerowej szerokości, znacznik
+  kierunku pisma. Taki PESEL, telefon, e-mail, numer konta albo koniec nazwiska zostawał jawny, także
+  po etykiecie „PESEL:”. Teraz jest zakryty jak zapis zwykły. To samo dotyczy polskich liter zapisanych
+  jako litera i osobny ogonek (pliki z macOS), wąskich i szerokich odstępów w numerze konta
+  i między imieniem a nazwiskiem, łącznika nierozdzielającego w kodzie pocztowym oraz nietypowych końców
+  wiersza. Tekst poza maskami zostaje bez zmian, razem z tymi znakami. Znak, który stoi między
+  etykietą a wartością albo między dwiema wartościami, dalej je rozdziela. Bez zmian zostaje numer
+  zapisany z półpauzą („600–700–800”), bo półpauza oznacza też zakres.
+
 ## v0.52.0 — 2026-12-22
 
 **Osoby z inicjałem drugiego imienia i z nazwiskiem wersalikami w trudniejszej odmianie oraz choroba przy świadczeniu są zakryte; paczki npm wychodzą z CI.**
