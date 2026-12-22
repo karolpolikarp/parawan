@@ -567,8 +567,45 @@ function starostaOfHomographCounty(organ: string, adj: string, after: string): b
   const next = RE_LONE_NAME_AFTER.exec(after)?.[1];
   return !(next && (isFirstNameLike(next) || FOREIGN_GIVEN_NAMES.has(next.toLowerCase())));
 }
+// „Nadziei” w nazwie organizacji albo miejsca („Fundacja Promyk Nadziei”) tuż przed osobą, z inicjałem
+// albo bez niego. Grupy: wyraz z wielkiej litery przed nią, wyraz osoby albo jej maska za nią.
+const RE_HOPE_BEFORE_PERSON = new RegExp(
+  `(?<![${NM_BOUND}-])Nadziei(?=[ \\t]+(?:(${PERSON_MASK_SRC})|(?:[${PL_UP}]\\.[ \\t]*)?([${PL_UP}][${NM_BOUND}-]+)))`,
+  'g',
+);
+const RE_CAP_WORD_BEFORE = new RegExp(`(?<![${NM_BOUND}-])([${PL_UP}][${PL_LO}]+)[ \\t]+$`);
+/**
+ * Czy „Nadziei” należy do nazwy, a nie do osoby za nią? Przed nią stoi wyraz z wielkiej litery, który
+ * nie jest imieniem, rolą ani tytułem, i albo jest wyrazem instytucji lub dalszym członem nazwy w środku
+ * zdania („Fundacji Nadziei”, „Stowarzyszenie Promyk Nadziei”), albo osoba za nią stoi w mianowniku
+ * („Światełko Nadziei B. Zawadzka”) lub jest tam miejscowość. Nazwisko w tym samym przypadku („Wniosek
+ * Nadziei Kowalskiej”) wskazuje osobę o tym imieniu.
+ */
+function hopeInOrgName(t: string, offset: number, next: string): boolean {
+  const from = Math.max(0, offset - 45);
+  const prev = RE_CAP_WORD_BEFORE.exec(t.slice(from, offset));
+  if (!prev || /(?:(?:sk|ck|dzk)i|ow)ej$/.test(next)) return false;
+  const pl = prev[1].toLowerCase();
+  if (isFirstNameLike(pl) || ROLE_WORDS.has(pl) || TITLE_WORDS.has(pl) || PARTY_ROLE_WORDS.has(pl))
+    return false;
+  if (RE_INSTITUTION_WORD.test(pl)) return true;
+  const nl = next.toLowerCase();
+  if (/(?:sk|ck|dzk)[ia]$/.test(nl)) return true;
+  if (POLISH_FIRST_NAMES.has(nl) && !isFirstNameGenitive(nl)) return true;
+  if (POLISH_CITIES.has(nl)) return true; // „Przystań Nadziei Warszawa”
+  return /[\p{L}\d,][ \t]+$/u.test(t.slice(from, from + prev.index));
+}
 export function passProtectFictional(ctx: RedactCtx): void {
   if (!ctx.on('IMIE')) return;
+  if (ctx.text.includes('Nadziei'))
+    ctx.text = ctx.text.replace(
+      RE_HOPE_BEFORE_PERSON,
+      // maska za „Nadziei” to ponowny przebieg na wyniku: rozstrzygnięcie pierwszego zostaje
+      (m, mask: string | undefined, next: string | undefined, offset: number, t: string) =>
+        (mask && ctx.raw.includes(`${m} ${mask}`)) || (next && hopeInOrgName(t, offset, next))
+          ? protectSpan(ctx, m)
+          : m,
+    );
   ctx.text = ctx.text.replace(RE_FICTIONAL_PAIR, (m, offset: number, t: string) => {
     const prev = RE_PREV_TOKEN.exec(t.slice(Math.max(0, offset - 40), offset))?.[1]?.toLowerCase();
     if (prev && (ROLE_WORDS.has(prev) || TITLE_WORDS.has(prev) || PARTY_ROLE_WORDS.has(prev)))

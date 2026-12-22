@@ -23,6 +23,7 @@ import {
   isFirstNameLike,
   isMaleFirstNameGenitive,
   NOUN_LIKE_FIRST_NAMES,
+  NOUN_LIKE_SOFT_FORMS,
   POLISH_FIRST_NAMES,
 } from '../dict/names.js';
 import {
@@ -591,6 +592,7 @@ const obliqueNamed = memo(function obliqueNamed(s: string): [number, number][] {
       : !POLISH_FIRST_NAMES.has(lw) &&
         !isNormative() &&
         !NOUN_STEMS.some((n) => lw.startsWith(n)) &&
+        !NOUN_LIKE_SOFT_FORMS.has(lw) &&
         (!!m[2] || mtest(RE_OBL_MID, before) || impers);
     const named =
       !mtest(RE_OBL_PREV, before) &&

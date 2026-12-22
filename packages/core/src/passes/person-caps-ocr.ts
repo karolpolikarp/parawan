@@ -22,6 +22,7 @@ import {
   isFirstNameLike,
   isMaleFirstNameGenitive,
   NOUN_LIKE_FIRST_NAMES,
+  NOUN_LIKE_SOFT_FORMS,
   POLISH_FIRST_NAMES,
 } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
@@ -320,6 +321,7 @@ const capsObliqueFirst = (n: string): boolean =>
   !POLISH_FIRST_NAMES.has(n) || isFirstNameGenitive(n);
 // Imię w formie wyrazu pospolitego od imion-rzeczowników („POLE KOT": pole, nie wołacz Poli).
 const nounLikeNameForm = (n: string): boolean =>
+  NOUN_LIKE_SOFT_FORMS.has(n) ||
   [...NOUN_LIKE_FIRST_NAMES].some(
     (x) => n !== x && n.startsWith(x.slice(0, -1)) && n.length <= x.length + 1,
   );

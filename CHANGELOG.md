@@ -16,6 +16,11 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Imiona „Maja” i „Nadzieja” w odmianie.** „Dotyczy: małoletniej Mai B. Dudek” zostawiało jawne imię
+  dziecka, a „małoletniej Mai Dudek” całą osobę; „Wniosek Nadziei Kowalskiej” też zostawiał imię.
+  Teraz cała osoba jest pod jedną maską, a skrót „Mai B.” jest zakrywany jak „Kaliny B.”. Bez zmian
+  zostają „3 Maja”, ulica 3 Maja, litera punktu przed osobą („pkt B. Mai Nowak”) i nazwy organizacji
+  („Fundacja Promyk Nadziei”).
 - **Dane z niewidocznym znakiem w środku.** Tekst kopiowany ze strony WWW, z PDF albo z Worda miewa
   w środku numeru lub nazwiska znak, którego nie widać: miękki łącznik, znak zerowej szerokości, znacznik
   kierunku pisma. Taki PESEL, telefon, e-mail, numer konta albo koniec nazwiska zostawał jawny, także

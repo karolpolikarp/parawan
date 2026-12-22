@@ -480,6 +480,81 @@ describe('osoba z inicjałem: poprawki po 2. rundzie kontroli', () => {
   });
 });
 
+// Imiona równe zwykłym wyrazom w przypadku zależnym („Mai”, „Nadziei”, „Róży”): cała osoba pod jedną
+// maską, z inicjałem drugiego imienia i bez niego. „Mai” i „Nadziei” gubią „j” z tematu, więc słownik
+// form ich nie znał i imię zostawało jawne przy masce nazwiska.
+describe('imię równe zwykłemu wyrazowi w przypadku zależnym', () => {
+  const FORMS = [
+    'Mai Maję Mają Nadziei Nadzieję Nadzieją Róży Różę Różą Kaliny Kalinie Kalinę Kaliną',
+    'Jagody Jagodzie Jagodę Jagodą Wiktorii Wiktorię Wiktorią Poli Polę Polą Wioli Wiolę Wiolą',
+  ].flatMap((l) => l.split(' '));
+  test.each(FORMS)('osoba: %s', (form) => {
+    const adj = /[ęą]$/.test(form) ? 'Kowalską' : 'Kowalskiej';
+    for (const sur of ['Dudek', 'Nowak', adj])
+      for (const ini of ['', 'B. ']) {
+        const t = `Sprawa małoletniej ${form} ${ini}${sur}, uczennicy.`;
+        expect(red(t)).toBe('Sprawa małoletniej [IMIĘ I NAZWISKO], uczennicy.');
+        expect(pseudo(t)).toBe('Sprawa małoletniej [OSOBA-A], uczennicy.');
+      }
+  });
+  const MASKED: [string, string][] = [
+    [
+      'Dotyczy: małoletniej Mai B. Dudek, ur. 12.03.2015 r.',
+      'Dotyczy: małoletniej [IMIĘ I NAZWISKO], ur. [DATA-URODZENIA] r.',
+    ],
+    ['Decyzja dla Mai B., uczennicy.', 'Decyzja dla [IMIĘ I NAZWISKO], uczennicy.'],
+    ['Przyznano Mai K. NOWAK zasiłek.', 'Przyznano [IMIĘ I NAZWISKO] zasiłek.'],
+    [
+      'Przyznano Annie i Mai Nowak dodatek.',
+      'Przyznano [IMIĘ I NAZWISKO] i [IMIĘ I NAZWISKO] dodatek.',
+    ],
+    ['Wniosek Nadziei Kowalskiej rozpatrzono.', 'Wniosek [IMIĘ I NAZWISKO] rozpatrzono.'],
+    ['Rodzice Nadziei K. Wilk przyszli.', 'Rodzice [IMIĘ I NAZWISKO] przyszli.'],
+    ['Przyznano Annie Nadziei Nowak zasiłek.', 'Przyznano [IMIĘ I NAZWISKO] zasiłek.'],
+  ];
+  // pułapki: wynik jak przed zmianą
+  const TRAPS: [string, string][] = [
+    ['Święto 3 Maja obchodzono w szkole.', 'Święto 3 Maja obchodzono w szkole.'],
+    ['Siedziba: ul. 3 Maja 5', 'Siedziba: [ADRES]'],
+    ['Zakup Róży pnącej i Kaliny koralowej.', 'Zakup Róży pnącej i Kaliny koralowej.'],
+    ['Dżem z Jagody kamczackiej i Kaliny.', 'Dżem z Jagody kamczackiej i Kaliny.'],
+    ['Nie tracimy Nadziei na poprawę.', 'Nie tracimy Nadziei na poprawę.'],
+    ['Lot do Chiang Mai w Tajlandii.', 'Lot do Chiang Mai w Tajlandii.'],
+    ['Szkoła im. Mai Berezowskiej', 'Szkoła im. Mai Berezowskiej'],
+    // litera punktu przed osobą
+    ['pkt B. Mai K. Nowak – wniosek', 'pkt B. [IMIĘ I NAZWISKO] – wniosek'],
+    ['pkt B. Mai Kowalskiej przyznano zasiłek.', 'pkt B. [IMIĘ I NAZWISKO] przyznano zasiłek.'],
+    ['B. Mai Dudek przyznano zasiłek.', 'B. [IMIĘ I NAZWISKO] przyznano zasiłek.'],
+    // „Nadziei” w nazwie organizacji tuż przed osobą
+    ['Hospicjum Nadziei w Toruniu', 'Hospicjum Nadziei w Toruniu'],
+    ['Przystań Nadziei Warszawa Praga', 'Przystań Nadziei Warszawa Praga'],
+    ['Fundacja Promyk Nadziei K. Nowak', 'Fundacja Promyk Nadziei [IMIĘ I NAZWISKO]'],
+    [
+      'Prezes Fundacji Nadziei A. Kowalska podpisała umowę.',
+      'Prezes Fundacji Nadziei [IMIĘ I NAZWISKO] podpisała umowę.',
+    ],
+    [
+      'Stowarzyszenie Promyk Nadziei Jan Kowalski',
+      'Stowarzyszenie Promyk Nadziei [IMIĘ I NAZWISKO]',
+    ],
+    ['Światełko Nadziei B. Zawadzka prowadzi.', 'Światełko Nadziei [IMIĘ I NAZWISKO] prowadzi.'],
+  ];
+  test.each(MASKED)('zakryte: %s', (input, expected) => {
+    expect(red(input)).toBe(expected);
+  });
+  test.each(TRAPS)('pułapka: %s', (input, expected) => {
+    expect(red(input)).toBe(expected);
+  });
+  test('idempotencja w obu trybach', () => {
+    for (const [t] of [...MASKED, ...TRAPS]) {
+      const once = red(t);
+      expect(red(once)).toBe(once);
+      const onceP = pseudo(t);
+      expect(pseudo(onceP)).toBe(onceP);
+    }
+  });
+});
+
 // K6: poza zakresem zadania, przypięte jako stan obecny. Zmiana któregoś wyniku to osobna decyzja.
 describe('osoba z inicjałem: stan obecny poza zakresem', () => {
   const K6: [string, string][] = [
@@ -493,12 +568,6 @@ describe('osoba z inicjałem: stan obecny poza zakresem', () => {
     ['Jan K.Nowak', '[IMIĘ I NAZWISKO][IMIĘ I NAZWISKO]'],
     // litera punktu przed nazwiskiem idzie do maski jak inicjał
     ['Załącznik A. Nowak', 'Załącznik [IMIĘ I NAZWISKO]'],
-    // „Mai” (dopełniacz od „Maja”) nie ma w słowniku imion, a „małoletnia” nie jest wyzwalaczem:
-    // imię zostaje jawne jak w bazie (uzupełnienie słownika imion poza plikami zadania)
-    [
-      'Dotyczy: małoletniej Mai B. Dudek, ur. 12.03.2015 r.',
-      'Dotyczy: małoletniej Mai [IMIĘ I NAZWISKO], ur. [DATA-URODZENIA] r.',
-    ],
   ];
   test.each(K6)('K6: %s', (input, expected) => {
     expect(red(input)).toBe(expected);
