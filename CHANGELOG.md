@@ -16,6 +16,10 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **REGON po dłuższym wtrąceniu.** „REGON jednostki lokalnej przy oddziale w Gdańsku to 123456785”
+  dostaje znacznik `[REGON]`, a nie `[TELEFON]`, więc licznik typów i protokół pokazują właściwy rodzaj
+  danych. Tylko przy poprawnej sumie kontrolnej REGON.
+
 ## v0.52.0 — 2026-12-22
 
 **Osoby z inicjałem drugiego imienia i z nazwiskiem wersalikami w trudniejszej odmianie oraz choroba przy świadczeniu są zakryte; paczki npm wychodzą z CI.**

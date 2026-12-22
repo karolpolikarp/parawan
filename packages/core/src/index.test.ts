@@ -21852,6 +21852,52 @@ test('numery: dopisek i krewny w wyliczeniu telefonów, OCR daty urodzenia i PES
   }
 });
 
+test('numery: REGON po wtrąceniu zakończonym „to” ma znacznik REGON tylko z poprawną sumą', () => {
+  const aside = 'REGON jednostki lokalnej przy oddziale w Gdańsku to';
+  const sanok = 'Gminą Miasta Sanoka, Rynek 1, 38-500 Sanok, REGON jednostki lokalnej przy filii to';
+  const cases: [string, string][] = [
+    [`${aside} 123456785`, `${aside} [REGON]`],
+    [`${aside} 123 456 785`, `${aside} [REGON]`],
+    [`${aside} 012345675`, `${aside} [REGON]`],
+    [
+      'REGON oddziału w Bielsku-Białej to 123456785.',
+      'REGON oddziału w Bielsku-Białej to [REGON].',
+    ],
+    // zła suma: jak dotąd telefon
+    [`${aside} 123456784`, `${aside} [TELEFON]`],
+    // telefon zostaje telefonem, choć suma REGON akurat się zgadza
+    ['REGON brak, tel. 123456785', 'REGON brak, tel. [TELEFON]'],
+    ['REGON brak, tel. to 123456785', 'REGON brak, tel. to [TELEFON]'],
+    [
+      'REGON nie został nadany, kontakt do mnie to 123456785',
+      'REGON nie został nadany, kontakt do mnie to [TELEFON]',
+    ],
+    [
+      'REGON podamy później, a mój numer to 123456785',
+      'REGON podamy później, a mój numer to [TELEFON]',
+    ],
+    [
+      'REGON ustalimy, w razie pytań proszę dzwonić, numer to 123456785',
+      'REGON ustalimy, w razie pytań proszę dzwonić, numer to [TELEFON]',
+    ],
+    // kwota i dane instytucji, które były jawne, zostają jawne
+    [
+      'REGON w załączniku, a wartość umowy to 123 456 785 zł',
+      'REGON w załączniku, a wartość umowy to 123 456 785 zł',
+    ],
+    [`${sanok} 012345675`, `${sanok} 012345675`],
+    [
+      'REGON jednostki w aktach, a sekretariat to 81 857 50 01',
+      'REGON jednostki w aktach, a sekretariat to 81 857 50 01',
+    ],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+  expect(redactPII(`${aside} 123456785`).found).toEqual([{ type: 'REGON', count: 1 }]);
+});
+
 // Miejscowość za kotwicą zamieszkania spoza słownika rozpoznana po budowie nazwy: przymiotnik z rzeczownikiem
 // w miejscowniku, łącznik, rzeka po „nad/pod/n.” i skrót regionu przed kropką. Kraj, związek i placówka zostają.
 test('miejscowość wieloczłonowa po „zam. w” po budowie nazwy, w całości', () => {
