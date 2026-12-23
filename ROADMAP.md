@@ -1,6 +1,6 @@
 # Roadmapa Parawana
 
-Stan na 2026-12-22, wersja bazowa v0.52.0 (rdzeń `anonimizator` 0.34.0, także jako `parawan`).
+Stan na 2026-12-23, wersja bazowa v0.52.1 (rdzeń `anonimizator` 0.34.1, także jako `parawan`).
 Każda pozycja ma docelową wersję i rozmiar (S, M, L). Pozycje „Z repozytorium” wynikają z kodu,
 CHANGELOG, dokumentów i PR-ów i podają źródło; „Propozycje” to pomysły spoza tych źródeł.
 
@@ -10,6 +10,8 @@ Zasady, które tu obowiązują: precyzja ważniejsza niż nadmaskowanie, jeden s
 
 ## Teraz
 
+v0.52.1 (2026-12-23, rdzeń 0.34.1): dane z niewidocznym znakiem albo nietypowym odstępem w środku są
+zakryte, pdf.js 6.2.108 bez luki CVE-2026-16633.
 v0.52.0 (2026-12-22, rdzeń 0.34.0): sprint 2026-12 (`docs/SPRINT.md`). Osoba z inicjałem drugiego
 imienia („Jan K. Nowak”, „Annie M. NOWAK”) i nazwisko wersalikami w trudniejszej odmianie („Janowi
 SIKORZE”, „Annie NOWAKOWEJ”, „Marka NOWAKA”) pod jedną maską, choroba przy „świadczenie z powodu…”
@@ -67,11 +69,11 @@ silnik podzielony na moduły z tym samym wynikiem.
    z nieudanej pierwszej próby; usunąć albo oznaczyć jako przestarzałą.
    Źródło: packages/core/package.json, `.github/workflows/release.yml`, `npm view anonimizator`.
 
-5. **pdf.js nowszy niż 6.1 bez utraty Chromium/Edge 109**
+5. **pdf.js nowszy niż 6.2 bez utraty Chromium/Edge 109**
    v0.47.x · M
-   Próba z 6.4.299 (c2bcd31) padła: pdf.js 6.2+ woła `Promise.withResolvers` (Chrome 119+),
-   więc w Chromium 109 i w CI na Node 20 PDF-y przestały się czytać. Wróciło 6.1.200, a Dependabot
-   pomija minorowe wersje pdfjs-dist. Do zrobienia: lista nowych API w pdf.js 6.4, polyfille obok
+   Próba z 6.4.299 (c2bcd31) padła: woła `Promise.withResolvers` (Chrome 119+), więc w Chromium 109
+   PDF-y przestały się czytać. Od v0.52.1 jest 6.2.108, sprawdzone w Chromium 109 bez dodatkowych
+   łatek. Dependabot pomija minorowe wersje pdfjs-dist, 6.3 niesprawdzone. Do zrobienia: lista nowych API w pdf.js 6.4, polyfille obok
    `ensureStreamIteration()` w apps/web/src/pdf.ts, zielony job chromium-109 w zgodnosc.yml.
    Źródło: c2bcd31, `.github/dependabot.yml`, apps/web/src/pdf.ts.
 

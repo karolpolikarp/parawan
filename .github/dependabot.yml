@@ -8,9 +8,9 @@ updates:
       npm-all:
         patterns: ["*"]
     ignore:
-      # pdf.js 6.2+ wymaga Promise.withResolvers (Chrome 119+), a Parawan.html ma czytać PDF-y
-      # w Chromium/Edge 109 (Windows 7/8.1). Przejście na nowszy pdf.js tylko ręcznie, z polyfillami
-      # i zielonym zgodnosc.yml (job chromium-109). Poprawki 6.1.x przychodzą dalej.
+      # Parawan.html ma czytać PDF-y w Chromium/Edge 109 (Windows 7/8.1). pdf.js 6.2.108 tam działa,
+      # 6.4.299 nie (woła Promise.withResolvers, Chrome 119+), 6.3 niesprawdzony. Przejście na nowszy
+      # pdf.js tylko ręcznie i z zielonym zgodnosc.yml (job chromium-109). Poprawki 6.2.x przychodzą dalej.
       - dependency-name: "pdfjs-dist"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
       # Vitest 5 wymaga Node 22.12+, a testy rdzenia w ci.yml (job rdzen) biegną na Node 20 i 24;
