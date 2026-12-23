@@ -367,7 +367,10 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     Pana X udzielono świadczeń z powodu depresji”) zakryte, jak w `main` przy „zasiłki”/„porad”.
 28. Styk zadań 1 i 2: poprawka w PR #53 (draft, zależy od #47 i #48), „Annie M. SIKORZE”,
     „Annie M. NOWAKOWEJ” pod jedną maską. Zostało: „Wezwano Marka (K.) SIKORĘ” jawne (luka zadania 2).
-29. Sprzątanie worktree po scaleniu: `E:\parawan-sprint\*` (9, z `08-styk`) i 2 stare w katalogu tymczasowym
+29. Sprzątanie worktree po sprincie: ZROBIONE 2026-12-23 dla `E:\parawan-sprint` (`01`–`10` i `_integracja`)
+    i zdalnych gałęzi `auto/2026-12-14-*`; lokalne gałęzie `auto/*` i `sprint/*` zostały. Celowo zostaje
+    `E:\parawan-sprint\_kontrola` (pisma testowe i wyniki kontroli, jedyna kopia, ROADMAP poz. 9); część jego
+    skryptów odwołuje się do usuniętych folderów. Do usunięcia: 2 stare worktree w katalogu tymczasowym
     sesji (`base-numery`, `base-tabele`).
 30. PR #51 Dependabota: zamknięty 2026-12-18, zmiany są w #55. Nowy PR #57 (biome, playwright, vite,
     fflate) koliduje z #56 i ma czerwone CI przez test czasu podpisu poprawiony w #55: po scaleniu
