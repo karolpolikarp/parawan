@@ -16,6 +16,12 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+## v0.52.1 — 2026-12-23
+
+**Dane z niewidocznym znakiem w środku są zakryte, a czytnik PDF jest zaktualizowany do wersji bez znanej luki.**
+
+Pilność: pilna
+
 - **Dane z niewidocznym znakiem w środku.** Tekst kopiowany ze strony WWW, z PDF albo z Worda miewa
   w środku numeru lub nazwiska znak, którego nie widać: miękki łącznik, znak zerowej szerokości, znacznik
   kierunku pisma. Taki PESEL, telefon, e-mail, numer konta albo koniec nazwiska zostawał jawny, także
@@ -25,6 +31,10 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   wiersza. Tekst poza maskami zostaje bez zmian, razem z tymi znakami. Znak, który stoi między
   etykietą a wartością albo między dwiema wartościami, dalej je rozdziela. Bez zmian zostaje numer
   zapisany z półpauzą („600–700–800”), bo półpauza oznacza też zakres.
+- **Nowszy czytnik PDF.** Wbudowany pdf.js 6.1.200 miał lukę CVE-2026-16633: spreparowany PDF mógł
+  uruchomić obcy skrypt przy wyświetlaniu formularzy. Parawan nie wyświetla PDF-a, tylko czyta z niego
+  tekst, a obce skrypty blokuje polityka CSP w pliku. Teraz w środku jest pdf.js 6.2.108, w którym luka
+  jest usunięta. PDF-y dalej czytają się w Chrome i Edge 109 (Windows 7 i 8.1).
 
 ## v0.52.0 — 2026-12-22
 
@@ -3374,7 +3384,8 @@ Przegląd stabilizacyjny:
 - Opcjonalny lokalny NER (spaCy PL): usługa `services/ner` (Docker) + klient
   `anonimizator/ner` (fail-safe, circuit breaker).
 
-[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.52.0...HEAD
+[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.52.1...HEAD
+[v0.52.1]: https://github.com/karolpolikarp/parawan/compare/v0.52.0...v0.52.1
 [v0.52.0]: https://github.com/karolpolikarp/parawan/compare/v0.51.0...v0.52.0
 [v0.51.0]: https://github.com/karolpolikarp/parawan/compare/v0.50.0...v0.51.0
 [v0.50.0]: https://github.com/karolpolikarp/parawan/compare/v0.49.0...v0.50.0

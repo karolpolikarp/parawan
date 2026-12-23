@@ -80,9 +80,9 @@ w `release.yml` z szablonów w `docs/wydanie/` (`scripts/release/render-docs.mjs
    konfigurację z części „Właściciel: zaufany wydawca npm” założoną najwyżej 2 dni przed tagiem.
 
    **Pierwszy tag po scaleniu `npm.yml`** (stan z 2026-12-19; akapit do usunięcia po pierwszej
-   publikacji z CI). Rejestr ma 0.29.13, repozytorium 0.34.0. Pierwszy tag `v*`, jakikolwiek,
+   publikacji z CI). Rejestr ma 0.29.13, repozytorium 0.34.1. Pierwszy tag `v*`, jakikolwiek,
    także samej aplikacji, opublikuje więc obie paczki w wersji z `package.json` na commicie tagu:
-   0.34.0 albo nowszej, jeśli wcześniej podbito wersję rdzenia. Konfigurację obu paczek trzeba
+   0.34.1 albo nowszej, jeśli wcześniej podbito wersję rdzenia. Konfigurację obu paczek trzeba
    więc założyć najwyżej 2 dni przed tym tagiem, niezależnie od jego rodzaju. Bez niej job
    `publikacja` padnie z ENEEDAUTH (opis w części „Właściciel: zaufany wydawca npm”), a wydanie
    aplikacji z `release.yml` przejdzie bez zmian, bo to osobny workflow.
@@ -186,7 +186,7 @@ publikacja potwierdza konfigurację i od tej chwili reguła jej nie dotyczy. Dla
 powstaje najwyżej 2 dni przed pierwszym tagiem, przy którym plan
 (`node scripts/release/npm-wersje.mjs` na commicie tagu) pokazuje „publikuj”. Tag, przy którym
 plan pokazuje dwa razy „pomiń”, niczego nie publikuje i konfiguracji nie potwierdzi. Rodzaj tagu
-nie ma znaczenia: dopóki rejestr jest w tyle za repozytorium (2026-12-19: 0.29.13 wobec 0.34.0),
+nie ma znaczenia: dopóki rejestr jest w tyle za repozytorium (2026-12-23: 0.29.13 wobec 0.34.1),
 „publikuj” pokaże każdy tag, także tag samej aplikacji.
 
 Kroki, raz dla `anonimizator` i raz dla `parawan`:
