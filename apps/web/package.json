@@ -17,6 +17,6 @@
   },
   "dependencies": {
     "fflate": "^0.8.4",
-    "pdfjs-dist": "~6.1.200"
+    "pdfjs-dist": "~6.2.108"
   }
 }
