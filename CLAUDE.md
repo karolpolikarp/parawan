@@ -123,8 +123,13 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-12-22)
+## Stan (2026-12-23)
 
+- v0.52.1 wydane 2026-12-23 (PR #62, tag na 5d1de54, Release i kopia na domenie zgodne, suma fc8bea6f…; rdzeń
+  i `parawan` 0.34.1). Zawiera zakrywanie danych z niewidocznym znakiem (Backlog 32, pozycja 2) i pdf.js 6.2.108
+  bez luki CVE-2026-16633. pdf.js 6.2.108 działa w Chromium 109 bez łatek, 6.4.299 nie działał (ROADMAP poz. 5).
+  Publikacja npm przy tagu padła jak przy v0.52.0 (Backlog 4). Czas startu na CI bez zmian, „gotowe” ×4 1,20
+  wobec v0.49.0 (Backlog 38). Część „Właściciel” z `docs/WYDANIE.md` niesprawdzona.
 - 2026-12-22, PR #59 Dependabota (Vite 8.4.4, Playwright 1.66.1, TypeScript 7.1.2, Biome 2.6.11):
   naprawiony (1233bcd) i scalony do `main` (a381266), strona wdrożona, demo sprawdzone w Chromium (Backlog 37).
   Na `main` czerwony tylko nieblokujący job `start` (Backlog 38). Handoff: `HANDOFF.md`.
@@ -238,12 +243,12 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 4. Publikacja npm: od v0.52.0 z CI przy tagu (`.github/workflows/npm.yml`, zaufany wydawca, PR #50).
    Przed pierwszym tagiem właściciel zakłada zaufanego wydawcę na npmjs.com dla obu paczek, najwyżej
    2 dni wcześniej (`docs/WYDANIE.md`, „Właściciel: zaufany wydawca npm”). W rejestrze 0.29.13;
-   pierwszy tag wyśle 0.34.0. Awaryjnie z 2FA: `npm publish -w anonimizator`, potem `-w parawan`.
+   następna publikacja wyśle 0.34.1. Awaryjnie z 2FA: `npm publish -w anonimizator`, potem `-w parawan`.
    Powrót: `npm view anonimizator version`.
    2026-12-22: ODŁOŻONE decyzją właściciela. 4 próby z CI przy tagu v0.52.0 padły („package not found”),
    repozytorium sprawdzone i zgodne, wpis na npmjs.com niesprawdzony. Powrót: `npm login`,
    `npx -y npm@11.21.3 trust list anonimizator` i `parawan` (ma być `karolpolikarp/parawan`, `npm.yml`, bez
-   środowiska, prawo do publikacji), nowy wpis i w ciągu 2 dni `gh run rerun 51036762555 --failed` (GitHub
+   środowiska, prawo do publikacji), nowy wpis i w ciągu 2 dni `gh run rerun 51316173786 --failed` (przebieg z tagu v0.52.1, GitHub
    pozwala na to 30 dni od przebiegu, potem zostaje następny tag). Do tego czasu job `npm` przy tagu będzie czerwony.
 5. Część „Właściciel” z `docs/WYDANIE.md` dla v0.47.0 (czytnik ekranu, Word, wydruk PDF).
 6. Opcje polityki z `docs/EWALUACJA.md` (dane firm, miejscowość, numery spraw, profile „Do pracy”
