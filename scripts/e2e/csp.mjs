@@ -14,6 +14,10 @@
 // liczy je od nowa z treści skryptów, niezależnie od wtyczki z apps/web/src/csp-skrot.ts.
 // Wyjątek to strona bez żadnego skryptu (podstrona /log/ landingu): tam script-src 'none',
 // a strażnik sprawdza, że w pliku naprawdę nie ma skryptu wykonywalnego.
+//
+// Aplikacja ma dwa skróty: głównego skryptu i nieaktywnego bloku z pdf.js (<script type="text/plain"
+// id="silnik-pdf">, apps/web/build/blok-pdf.ts), który pdf.ts uruchamia przy pierwszym PDF-ie jako
+// skrypt o tej samej treści. Bez drugiego skrótu Parawan by działał, a każdy PDF kończył się błędem.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -33,16 +37,29 @@ const SHA256_SOURCE = /^'sha256-[A-Za-z0-9+/]{43}='$/;
 /** Typy <script>, które przeglądarka wykonuje (application/ld+json i inne dane pomijamy). */
 const EXECUTABLE = /^(?:module|importmap|(?:text|application)\/(?:x-)?(?:java|ecma)script)$/i;
 
+/** Id nieaktywnego bloku z pdf.js; celowo wpisane drugi raz, a nie importowane z apps/web/src. */
+const PDF_BLOCK_ID = 'silnik-pdf';
+
+const typeOf = (attrs) => attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i)?.[1];
+const isPdfBlock = (attrs) =>
+  typeOf(attrs) === 'text/plain' &&
+  attrs.match(/\bid\s*=\s*["']?([^"'\s>]+)/i)?.[1] === PDF_BLOCK_ID;
+
+/** Ile w HTML bloków z pdf.js. @param {string} html */
+const pdfBlocks = (html) =>
+  [...html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script\s*>/gi)].filter((m) => isPdfBlock(m[1]))
+    .length;
+
 /**
- * Skróty CSP skryptów wykonywalnych w HTML, liczone tak jak przeglądarka: treść między
+ * Skróty CSP skryptów wykonywalnych w HTML i bloku z pdf.js, liczone tak jak przeglądarka: treść między
  * znacznikami po zamianie CRLF na LF, bajty UTF-8.
  * @param {string} html
  */
 export function scriptHashes(html) {
   const out = [];
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
-    const type = m[1].match(/\btype\s*=\s*["']?([^"'\s>]+)/i)?.[1];
-    if (type && !EXECUTABLE.test(type)) continue;
+    const type = typeOf(m[1]);
+    if (type && !EXECUTABLE.test(type) && !isPdfBlock(m[1])) continue;
     const body = m[2].replace(/\r\n?/g, '\n');
     out.push(`'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`);
   }
@@ -54,7 +71,7 @@ export function scriptHashes(html) {
  * ma img-src 'self'; aplikacja nie ma żadnego.
  */
 export const CSP_TARGETS = {
-  web: { file: path.join(ROOT, 'apps', 'web', 'dist', 'index.html'), extra: {} },
+  web: { file: path.join(ROOT, 'apps', 'web', 'dist', 'index.html'), extra: {}, pdfBlocks: 1 },
   landing: {
     file: path.join(ROOT, 'apps', 'landing', 'dist', 'index.html'),
     extra: { 'img-src': ["'self'"] },
@@ -122,14 +139,18 @@ export function cspProblems(policy, extra = {}) {
  * skróty skryptów z pliku: zły skrót zatrzymałby całą aplikację, nadmiarowy niczego nie chroni.
  * @param {string} html
  * @param {Record<string, string[]>} [extra]
+ * @param {number} [wantPdfBlocks] ile bloków z pdf.js ma być w pliku (aplikacja 1, landing 0)
  */
-export function htmlCspProblems(html, extra = {}) {
+export function htmlCspProblems(html, extra = {}, wantPdfBlocks = 0) {
   const metas = [
     ...html.matchAll(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"[^>]*>/gi),
   ];
   if (metas.length === 0) return ['brak <meta http-equiv="Content-Security-Policy">'];
   const problems = [];
   if (metas.length > 1) problems.push(`tagów meta CSP jest ${metas.length}, ma być jeden`);
+  const blocks = pdfBlocks(html);
+  if (blocks !== wantPdfBlocks)
+    problems.push(`bloków z pdf.js (id="${PDF_BLOCK_ID}") jest ${blocks}, ma być ${wantPdfBlocks}`);
   const firstScript = html.search(/<script\b/i);
   if (firstScript !== -1 && metas[0].index > firstScript)
     problems.push('meta CSP stoi po pierwszym <script>');
@@ -171,7 +192,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       process.exit(2);
     }
     const rel = path.relative(ROOT, target.file).replaceAll('\\', '/');
-    const problems = htmlCspProblems(readFileSync(target.file, 'utf8'), target.extra);
+    const problems = htmlCspProblems(
+      readFileSync(target.file, 'utf8'),
+      target.extra,
+      target.pdfBlocks,
+    );
     if (problems.length) {
       failed = true;
       for (const p of problems) console.error(`::error file=${rel}::CSP: ${p}`);
