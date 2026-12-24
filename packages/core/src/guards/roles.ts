@@ -212,6 +212,37 @@ export const PARTY_ROLE_WORDS = new Set<string>(
     'wierzyciel skazany skazana pacjent pacjentka'
   ).split(' '),
 );
+/**
+ * Rola osób w liczbie mnogiej tuż przed wyliczeniem („Świadkowie Jan, Anna i Piotr Nowakowie”,
+ * „pozwanym: Janowi, …”, „Uczestnicy postępowania – …”), w każdym przypadku. To strony i osoby
+ * z PARTY_ROLE_WORDS, ROLE_WORDS i TITLE_WORDS; bez urzędów i bez wyrazów z nazw obiektów.
+ */
+export const RE_PLURAL_PERSON_ROLE_BEFORE = new RegExp(
+  '(?<![\\p{L}\\p{N}-])(?:' +
+    [
+      'świadk(?:owie|ów|om|ami|ach)',
+      '(?:wnioskodawc|spadkobierc|spadkodawc|najemc|nabywc|zbywc|darczyńc|sprzedawc|zleceniodawc|zleceniobiorc|wykonawc|wierzycielk)(?:y|i|ów|om|ami|ach)',
+      '(?:wnioskodawczy|spadkobierczy)(?:nie|ń|niom|niami|niach)',
+      '(?:pozwan|oskarżon|obwinion|podejrzan|pokrzywdzon|skazan|poszkodowan|ubezpieczon|obdarowan)(?:i|e|ych|ym|ymi)',
+      '(?:kupując|sprzedając|zamawiając|wynajmując|skarżąc|odwołując)(?:y|e|ych|ym|ymi)',
+      'małoletni(?:e|ch|m|mi)?',
+      'powod(?:owie|ów|om|ami|ach)',
+      'powód(?:ki|ek|kom|kami|kach)',
+      'małżon(?:kowie|ków|kom|kami|kach)',
+      '(?:uczestni|dłużni|pełnomocni|pracowni|użytkowni)(?:cy|ków|kom|kami|kach)',
+      '(?:uczestnicz|pracownic|dłużnicz)(?:ki|ek|kom|kami|kach)',
+      '(?:współ)?właściciel(?:e|i|om|ami|ach)',
+      'wierzyciel(?:e|i|om|ami|ach)',
+      '(?:pacjen|klien|konsumen|abonen)(?:ci|tów|tom|tami|tach)',
+      '(?:pacjent|klient)(?:ki|ek|kom|kami|kach)',
+      'rodzic(?:e|ów|om|ami|ach)',
+      'członk(?:owie|ów|om|ami|ach)',
+      'państw(?:o|a|u|em)',
+    ].join('|') +
+    ')(?:[ \\t]+(?:postępowania|sporu|umowy|obrony|oskarżenia|zdarzenia|wypadku))?' +
+    '[ \\t]*(?:[:–—-][ \\t]*(?:\\r?\\n[ \\t]*)?)?$',
+  'iu',
+);
 export const RE_AFTER_PARTY_ADJ = /^(?:[ \t]+\p{Ll}|[ \t]*[,.;:)!?]|[ \t]*$)/u;
 /** Czy przerwa przed nazwiskiem w parze to granica kolumny wyrównanej spacjami? */
 export function columnGapBetween(kept: string, t: string, offset: number): boolean {

@@ -354,8 +354,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     Warianty klas z 2026-12-09 nieobjęte naprawą (stan jak w HEAD, bez pogorszenia): rola spoza listy
     bez komórki „Nazwisko” zaraz po imieniu („Kupujący⇥Jan⇥Telefon⇥…”), układ `Pozwany⇥Nowak⇥Imię⇥Jan`,
     wiersz z rolą przed wierszem z kwotą, miejscownik „Piotrze”, wyliczenie po etykiecie bez dwukropka
-    („Świadkowie Jan, Anna i Piotr Nowakowie”), łamanie wiersza przed „i”, nazwisko WERSALIKAMI po
-    imionach („Annie NOWAK”), „ani …, ani …”, określenie między spójnikiem a osobą („i jego żonie
+    („Świadkowie Jan, Anna i Piotr Nowakowie”, ZROBIONE 2026-12-24, `maskSpouses`),
+    łamanie wiersza przed „i”, nazwisko WERSALIKAMI po imionach („Annie NOWAK”), „ani …, ani …”, określenie między spójnikiem a osobą („i jego żonie
     Annie Nowak”), tytuł bez kotwicy („lek. wet. Bury”, „i mgr. Sową”, „mgr Wichura”, „mgr Prawa Kowal”),
     patroni-błogosławieni („bł. Józefa i Wiktorii Ulmów”). Po 2. części 2026-12-09 zostało: „lek. wet. Bury”,
     nazwiska spoza słownika na „-SKIEMU” wersalikami poza miejscem osoby, „Janowi SIKORZE” (oboczność),

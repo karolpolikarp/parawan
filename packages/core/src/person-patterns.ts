@@ -16,6 +16,15 @@ export const RE_SPOUSES = new RegExp(
   `(?<![${NM_BOUND}-])(${CAP_WORD})((?:[ \\t]+|[ \\t]*\\r?\\n[ \\t]*)(?:i|oraz)[ \\t]+)(${CAP_WORD})[ \\t]+(${CAP_WORD})(?![${NM_BOUND}])`,
   'g',
 );
+// Ta sama para bez spójnika („Jan, Anna, Piotr Nowakowie”), z „a także” albo z wierszem złamanym za
+// przecinkiem lub spójnikiem. Tylko w wyliczeniu po roli osób w liczbie mnogiej (maskSpouses).
+export const RE_SPOUSES_LISTED = new RegExp(
+  `(?<![${NM_BOUND}-])(${CAP_WORD})(` +
+    `[ \\t]*,[ \\t]*(?:\\r?\\n[ \\t]*)?(?:(?:a[ \\t]+także|i|oraz)[ \\t]+)?` +
+    `|[ \\t]+(?:a[ \\t]+także[ \\t]+|(?:i|oraz)[ \\t]*\\r?\\n[ \\t]*)` +
+    `)(${CAP_WORD})[ \\t]+(${CAP_WORD})(?![${NM_BOUND}])`,
+  'g',
+);
 // Współdzielony przez kilka przebiegów; bezpieczne, bo .replace zeruje lastIndex.
 export const RE_PAIR = new RegExp(
   `(?<![${NM_BOUND}-])(${CAP_WORD})[ \\t]+(${CAP_WORD})(?![${NM_BOUND}])`,

@@ -16,6 +16,13 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Imiona świadków i stron wymienione po kolei.** W zapisie „Świadkowie Jan, Anna i Piotr Nowakowie”
+  bez dwukropka pierwsze imię zostawało jawne. Teraz zakryte jest każde imię, gdy przed wyliczeniem
+  stoi rola osób w liczbie mnogiej (świadkowie, wnioskodawcy, pozwani, małżonkowie i podobne),
+  a kończy je nazwisko, także odmienione. Dotyczy to też wyliczenia z dwukropkiem, bez „i”, z „a także”,
+  złamanego na dwa wiersze i zakończonego nazwiskiem w liczbie pojedynczej („Jan, Anna i Piotr Nowak”).
+  „Świadkowie Jehowy”, święci, nazwy obiektów i same imiona bez nazwiska zostają bez zmian.
+
 ## v0.52.1 — 2026-12-23
 
 **Dane z niewidocznym znakiem w środku są zakryte, a czytnik PDF jest zaktualizowany do wersji bez znanej luki.**

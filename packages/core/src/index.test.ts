@@ -11957,6 +11957,110 @@ test('wyliczenie: imiona pierwszej osoby w przypadku drugiej osoby przed jej naz
     expect(redactPII(t).redacted).toContain(', Stanisława, ');
   }
 });
+test('wyliczenie po roli w liczbie mnogiej bez dwukropka: każde imię przed wspólnym nazwiskiem (Backlog 25)', () => {
+  // [zapis, maski, pseudonimy]
+  const cases: [string, string, string][] = [
+    ['Świadkowie Jan, Anna i Piotr Nowakowie', `Świadkowie ${N}, ${N} i ${N}`, 'A A A'],
+    [
+      'Wnioskodawcy Jan, Anna i Piotr Kowalscy wnoszą o dział spadku.',
+      `Wnioskodawcy ${N}, ${N} i ${N} wnoszą o dział spadku.`,
+      'A A A',
+    ],
+    [
+      'Pozwani Jan, Anna oraz Piotr Zielińscy nie stawili się.',
+      `Pozwani ${N}, ${N} oraz ${N} nie stawili się.`,
+      'A A A',
+    ],
+    ['Państwo Jan, Anna i Piotr Nowakowie', `Państwo ${N}, ${N} i ${N}`, 'A A A'],
+    ['Wnioskodawczynie Anna, Maria i Ewa Kowalskie', `Wnioskodawczynie ${N}, ${N} i ${N}`, 'A A A'],
+    // człon z dwoma imionami i dłuższe wyliczenie
+    ['Świadkowie Jan Paweł, Anna i Piotr Nowakowie', `Świadkowie ${N}, ${N} i ${N}`, 'A A A'],
+    [
+      'Powodowie Jan, Anna, Ewa, Marek, Adam i Piotr Nowakowie',
+      `Powodowie ${N}, ${N}, ${N}, ${N}, ${N} i ${N}`,
+      'A A A A A A',
+    ],
+    // odmiana
+    [
+      'Przesłuchano świadków Jana, Annę i Piotra Nowaków.',
+      `Przesłuchano świadków ${N}, ${N} i ${N}.`,
+      'A A A',
+    ],
+    [
+      'Doręczono pozwanym Janowi, Annie i Piotrowi Nowakom.',
+      `Doręczono pozwanym ${N}, ${N} i ${N}.`,
+      'A A A',
+    ],
+    // bez spójnika, „a także”, wiersz złamany za przecinkiem i za spójnikiem
+    ['Małżonkowie Jan, Anna Nowakowie', `Małżonkowie ${N}, ${N}`, 'A A'],
+    ['Świadkowie Jan, Anna, Piotr Nowakowie', `Świadkowie ${N}, ${N}, ${N}`, 'A A A'],
+    [
+      'Świadkowie Jan, Anna, a także Piotr Nowakowie',
+      `Świadkowie ${N}, ${N}, a także ${N}`,
+      'A A A',
+    ],
+    ['Świadkowie Jan,\nAnna i Piotr Nowakowie', `Świadkowie ${N},\n${N} i ${N}`, 'A A A'],
+    ['Świadkowie Jan, Anna i\nPiotr Nowakowie', `Świadkowie ${N}, ${N} i\n${N}`, 'A A A'],
+    // nazwisko w liczbie pojedynczej nie jest wspólne: wcześniejsze imię ma własny pseudonim
+    ['Świadkowie Jan, Anna i Piotr Nowak', `Świadkowie ${N}, ${N} i ${N}`, 'A B B'],
+    [
+      'Przesłuchano świadków Marka, Annę i Piotra Nowaka.',
+      `Przesłuchano świadków ${N}, ${N} i ${N}.`,
+      'A B B',
+    ],
+  ];
+  const withPseudonyms = (masks: string, letters: string): string => {
+    const ls = letters.split(' ');
+    return masks.replaceAll(N, () => `[OSOBA-${ls.shift()}]`);
+  };
+  const RE_ROLE =
+    /(świadkowie|świadków|wnioskodawcy|wnioskodawczynie|pozwani|pozwanym|powodowie|małżonkowie|państwo) /i;
+  for (const [text, masks, letters] of cases) {
+    // z dwukropkiem po roli i bez niego te same maski
+    for (const [t, want] of [
+      [text, masks],
+      [text.replace(RE_ROLE, '$1: '), masks.replace(RE_ROLE, '$1: ')],
+    ]) {
+      const once = redactPII(t).redacted;
+      expect(once).toBe(want);
+      expect(redactPII(once).redacted).toBe(want);
+      const pseudo = redactPII(t, { pseudonyms: true }).redacted;
+      expect(pseudo).toBe(withPseudonyms(want, letters));
+      expect(redactPII(pseudo, { pseudonyms: true }).redacted).toBe(pseudo);
+    }
+  }
+});
+test('wyliczenie po roli w liczbie mnogiej, pułapki: wyznanie, święci, patroni, obiekty, imiona bez nazwiska', () => {
+  const traps = [
+    'Świadkowie Jehowy',
+    'Świadkowie Jehowy Anna, Jan i Piotr mieszkają obok.',
+    'Świadkowie Jan, Anna i Piotr zeznali zgodnie.',
+    'Świadkowie: Jan, Anna, Piotr.',
+    'Świadkowie Jan, Anna, Piotr Sąd wezwał ponownie.',
+    'Pozwani Jan, Anna i Piotr, Kraków',
+    'Uczestnicy Jan, Anna i Piotr otrzymali nagrody.',
+    'Członkowie Parafii św. Piotra i Pawła w Krakowie.',
+    'Rodzice uczniów Liceum im. Jana Pawła II w Krakowie.',
+    'Pracownicy Jan, Anna, Zakład Produkcyjny',
+  ];
+  for (const t of traps) {
+    expect(redactPII(t).redacted).toBe(t);
+    expect(redactPII(t, { pseudonyms: true }).redacted).toBe(t);
+  }
+  // nazwa obiektu, święci i patron przed wyliczeniem: pierwszy człon jawny jak dotąd
+  for (const [t, head] of [
+    ['Klienci Hotel Wiktoria, Anna i Jan Kowalscy', 'Klienci Hotel Wiktoria, '],
+    ['Wnioskodawcy: Pensjonat Róża, Anna i Jan Kowalscy', 'Wnioskodawcy: Pensjonat Róża, '],
+    ['Święci Małżonkowie Joachim, Anna i Józef Nowakowie', 'Święci Małżonkowie Joachim, '],
+    ['Skwer Małżonków Jana, Anny i Piotra Nowak', 'Skwer Małżonków Jana, '],
+    ['ul. Rodziców Jana, Anny i Piotra Nowak', 'ul. Rodziców Jana, '],
+  ]) {
+    const once = redactPII(t).redacted;
+    expect(once.startsWith(`${head}${N}`)).toBe(true);
+    expect(redactPII(once).redacted).toBe(once);
+    expect(redactPII(t, { pseudonyms: true }).redacted.startsWith(`${head}[OSOBA-A]`)).toBe(true);
+  }
+});
 test('wyliczenie: druga osoba z dwoma imionami, spójnik w nowym wierszu, imię-słowo, duchowny (kontrola adwersarialna)', () => {
   masked([
     // druga osoba z dwoma imionami przed wspólnym nazwiskiem
