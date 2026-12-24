@@ -115,9 +115,8 @@ type Asset = { type: 'asset'; fileName: string };
  * Wtyczka Vite: pierwsza w kolejce generateBundle (enforce 'pre', przed viteSingleFile, który
  * wkleja fragmenty JS do index.html i usuwa je z paczki).
  * @param repoRoot katalog repozytorium, względem którego zapisujemy ścieżki modułów
- * @param osobny fragment z osobnego builda (pdf.js z blok-pdf.ts), którego nie ma w paczce
  */
-export function sklad(repoRoot: string, osobny: () => Chunk): Plugin {
+export function sklad(repoRoot: string): Plugin {
   let outDir = '';
   /** Moduły paczki w kolejności Rolldown; ten sam moduł pod dwiema ścieżkami zostaje dwa razy. */
   let ids: string[] = [];
@@ -135,8 +134,7 @@ export function sklad(repoRoot: string, osobny: () => Chunk): Plugin {
       zrodla = new Map();
       bajtyJs = 0;
       const files = bundle as unknown as Record<string, Chunk | Asset>;
-      const pdf = osobny();
-      for (const [name, f] of [...Object.entries(files), [pdf.fileName, pdf] as const]) {
+      for (const [name, f] of Object.entries(files)) {
         if (f.type !== 'chunk') continue;
         if (!f.map) throw new Error(`parawan-sklad: ${name} bez mapy źródeł (build.sourcemap: 'hidden' w vite.config.ts)`);
         bajtyJs += Buffer.byteLength(f.code);
@@ -144,11 +142,7 @@ export function sklad(repoRoot: string, osobny: () => Chunk): Plugin {
         const sources = f.map.sources.map((s) =>
           wzgledna(repoRoot, path.resolve(dir, f.map?.sourceRoot ?? '', s)),
         );
-        for (const id of Object.keys(f.modules)) {
-          // Pomocniki bundlera (moduły wirtualne) ma każdy build z osobna, to nie druga kopia kodu.
-          if (f === pdf && !path.isAbsolute(id)) continue;
-          ids.push(wzgledna(repoRoot, id));
-        }
+        for (const id of Object.keys(f.modules)) ids.push(wzgledna(repoRoot, id));
         for (const [src, n] of bajtyZMapy(f.code, f.map.mappings, sources)) {
           zrodla.set(src, (zrodla.get(src) ?? 0) + n);
         }

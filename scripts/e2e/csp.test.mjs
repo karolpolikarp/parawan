@@ -90,28 +90,6 @@ test('csp.mjs: w script-src dokładnie skróty skryptów z pliku, dane JSON-LD p
   assert.notDeepEqual(htmlCspProblems(`<head>${meta}</head>`), [], 'brak skryptu');
 });
 
-test('csp.mjs: nieaktywny blok z pdf.js musi mieć swój skrót, inne bloki tekstu nie', () => {
-  const blok = '<script type="text/plain" id="silnik-pdf">2</script>';
-  const [HASH_2] = scriptHashes('<script>2</script>');
-  assert.deepEqual(scriptHashes(blok), [HASH_2]);
-  assert.deepEqual(scriptHashes('<script type="text/plain" id="inny">2</script>'), []);
-  const page = (hashes, body) =>
-    `<head><meta http-equiv="Content-Security-Policy" content="${WEB.replace(HASH_1, hashes)}" /><script>1</script></head>${body}`;
-  assert.deepEqual(htmlCspProblems(page(`${HASH_1} ${HASH_2}`, blok), {}, 1), []);
-  const bad = {
-    'blok bez skrótu': [page(HASH_1, blok), 1],
-    'blok zmieniony po policzeniu skrótu': [
-      page(`${HASH_1} ${HASH_2}`, blok.replace('>2<', '>3<')),
-      1,
-    ],
-    'brak bloku w aplikacji': [page(HASH_1, ''), 1],
-    'dwa bloki': [page(`${HASH_1} ${HASH_2}`, blok + blok), 1],
-    'blok na stronie produktu': [page(`${HASH_1} ${HASH_2}`, blok), 0],
-  };
-  for (const [name, [html, n]] of Object.entries(bad))
-    assert.notDeepEqual(htmlCspProblems(html, {}, n), [], `przepuszczone: ${name}`);
-});
-
 test('csp.mjs: odrzuca surowy znak U+0000, mimo zgodnego skrótu bajtów', () => {
   const script = '<script>`a\0b`</script>';
   const meta = `<meta http-equiv="Content-Security-Policy" content="${WEB.replace(HASH_1, scriptHashes(script)[0])}" />`;

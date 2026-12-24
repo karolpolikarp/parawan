@@ -2,35 +2,21 @@
  * Ekstrakcja tekstu z PDF — w całości lokalnie (pdf.js, legacy build).
  *
  * Build single-file nie może dołączyć osobnego pliku workera, więc moduł workera
- * importujemy NA GŁÓWNYM WĄTKU i podstawiamy jako `globalThis.pdfjsWorker` (silnik-pdf.ts) —
+ * importujemy NA GŁÓWNYM WĄTKU i podstawiamy jako `globalThis.pdfjsWorker` —
  * pdf.js wykrywa go i używa „fake workera" (oficjalna ścieżka awaryjna).
  * Dla naszego zastosowania (jeden dokument, sama warstwa tekstu) to w zupełności
  * wystarcza. Legacy build działa też w Node, więc ten moduł jest testowalny w vitest.
  */
 
-import { BLOK_PDF_ID } from './blok-pdf-id';
+import {
+  getDocument,
+  InvalidPDFException,
+  PasswordException,
+} from 'pdfjs-dist/legacy/build/pdf.mjs';
+import * as pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
 import { FileReadError } from './files';
-import type { SilnikPdf } from './silnik-pdf';
 
-/**
- * pdf.js z nieaktywnego bloku tekstu w gotowym pliku. Skrypt w linii o tej samej treści wykonuje się od
- * razu przy wstawieniu, a CSP przepuszcza go po skrócie SHA-256. Wstawiony znacznik znika, blok zostaje.
- */
-function silnikZBloku(): SilnikPdf {
-  const okno = globalThis as { parawanSilnikPdf?: SilnikPdf };
-  if (!okno.parawanSilnikPdf) {
-    const skrypt = document.createElement('script');
-    skrypt.textContent = document.getElementById(BLOK_PDF_ID)?.textContent ?? '';
-    document.head.append(skrypt);
-    skrypt.remove();
-  }
-  if (!okno.parawanSilnikPdf) throw new FileReadError(PDF_ENGINE_ERROR);
-  return okno.parawanSilnikPdf;
-}
-
-/** W `vite dev` i w testach bloku nie ma, więc zwykły import; build wycina tę gałąź. */
-const wczytajSilnik = async (): Promise<SilnikPdf> =>
-  import.meta.env.DEV ? (await import('./silnik-pdf')).silnikPdf : silnikZBloku();
+(globalThis as { pdfjsWorker?: unknown }).pdfjsWorker = pdfjsWorker;
 
 /** Konstruktor strumienia; testy podstawiają własną klasę zamiast globalnej. */
 type StreamCtor = { prototype: object };
@@ -91,7 +77,6 @@ export function tidySpaces(s: string): string {
 
 /** Wyciągnij warstwę tekstową z PDF-a. Rzuca FileReadError z polskim komunikatem. */
 export async function extractPdfText(buf: Uint8Array): Promise<string> {
-  const { getDocument, InvalidPDFException, PasswordException } = await wczytajSilnik();
   const task = getDocument({
     data: buf,
     disableFontFace: true,

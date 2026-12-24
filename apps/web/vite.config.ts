@@ -2,7 +2,6 @@ import { defineConfig, normalizePath, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { blokPdf } from './build/blok-pdf';
 import { sklad } from './build/sklad';
 import { cspSkrot } from './src/csp-skrot';
 
@@ -92,9 +91,6 @@ function buildDate(): string {
 // zatrzymuje strażnik w src/content.test.ts. Ta sama lista: apps/landing/vite.config.ts.
 const BUILD_TARGET = ['chrome109', 'edge109', 'firefox115', 'safari16.4'];
 
-const KATALOG_REPO = fileURLToPath(new URL('../..', import.meta.url));
-const pdf = blokPdf(BUILD_TARGET);
-
 export default defineConfig({
   // JEDEN samowystarczalny index.html (JS+CSS inline). Kluczowe dla użycia z dysku:
   // Chromium blokuje <script type="module"> i <link crossorigin> na file:// (CORS,
@@ -103,8 +99,7 @@ export default defineConfig({
   // viteSingleFile w tablicy, ale ma enforce 'pre', więc Vite i tak uruchamia go wcześniej: czyta
   // mapę źródeł, zanim viteSingleFile wklei skrypt, i zapisuje dist/sklad.json dla
   // scripts/e2e/sklad.test.mjs (build/sklad.ts).
-  // blok (pdf.js jako nieaktywny tekst) stoi tuż przed cspSkrot, który liczy też jego skrót.
-  plugins: [viteSingleFile(), sklad(KATALOG_REPO, pdf.fragment), compactHtml, cspMeta, pdf.plugin, cspSkrot()],
+  plugins: [viteSingleFile(), sklad(fileURLToPath(new URL('../..', import.meta.url))), compactHtml, cspMeta, cspSkrot()],
   base: './',
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? 'dev'),

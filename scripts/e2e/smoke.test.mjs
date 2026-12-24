@@ -71,11 +71,7 @@ test('sufit pocztowy: 7 120 614 B, a plik o bajt większy już się nie mieści'
 // default-src i connect-src 'none', a obrazek z treścią pisma w adresie to też wysyłka.
 for (const [name, target] of Object.entries(CSP_TARGETS)) {
   test(`${name}: CSP bez żadnego źródła spoza pliku`, async (t) => {
-    const fromFile = htmlCspProblems(
-      readFileSync(target.file, 'utf8'),
-      target.extra,
-      target.pdfBlocks,
-    );
+    const fromFile = htmlCspProblems(readFileSync(target.file, 'utf8'), target.extra);
     assert.deepEqual(fromFile, [], `CSP w pliku ${target.file}:\n${fromFile.join('\n')}`);
     await withApp(
       browser,
@@ -934,9 +930,6 @@ test('opróżnione pole zamyka dopisek o pliku: nie wisi nad nowo wpisanym tekst
 
 test('wczytany PDF (fixtures/urzad/pismo.pdf): PESEL zasłonięty w wyniku', async (t) => {
   await withApp(browser, t, '', async (app) => {
-    // pdf.js leży w pliku jako tekst i rusza dopiero przy pierwszym PDF-ie (apps/web/src/pdf.ts)
-    const silnik = () => app.page.evaluate(() => 'parawanSilnikPdf' in globalThis);
-    assert.equal(await silnik(), false, 'pdf.js uruchomiony przed wczytaniem PDF-a');
     await app.page.locator('#file-input').setInputFiles(path.join(FIXTURES, 'pismo.pdf'));
     await app.waitForOutput('[PESEL]');
     const input = await app.page.locator('#input').inputValue();
@@ -947,7 +940,6 @@ test('wczytany PDF (fixtures/urzad/pismo.pdf): PESEL zasłonięty w wyniku', asy
     );
     const out = await resultText(app);
     assert.ok(!out.includes(PISMO_PESEL), `numer PESEL z PDF przeszedł do wyniku:\n${out}`);
-    assert.equal(await silnik(), true, 'pdf.js spoza nieaktywnego bloku');
   });
 });
 
