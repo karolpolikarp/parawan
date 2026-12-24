@@ -540,12 +540,12 @@ const DOCX_Z_CZESCIAMI = () =>
 
 // Zdanie o ukrytym tekście stoi w osobnym wierszu (white-space: pre-line na #app-note-text).
 const DOCX_NOTE =
-  'Wczytano treść główną dokumentu. Parawan nie czyta: nagłówków i stopek (1), komentarzy (1). ' +
-  'Przejrzyj je przed publikacją albo publikuj nowy dokument zapisany z wyniku.\n' +
+  'Wczytano treść główną dokumentu, a na końcu dopisano nagłówki i stopki (1). ' +
+  'Parawan nie czyta: komentarzy (1). Przejrzyj je przed publikacją albo publikuj nowy dokument zapisany z wyniku.\n' +
   'Dokument ma ukryty tekst (1 fragment). W polu źródła i w wyniku widać go jak zwykły tekst. ' +
   'Usuń go, jeśli nie ma trafić do publikacji.';
 
-test('DOCX z nagłówkiem i komentarzem: komunikat wylicza pominięte części i ukryty tekst', async (t) => {
+test('DOCX z nagłówkiem i komentarzem: nagłówek dopisany i zakryty, komunikat o komentarzu i ukrytym tekście', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
     await page.locator('#file-input').setInputFiles({
@@ -570,11 +570,14 @@ test('DOCX z nagłówkiem i komentarzem: komunikat wylicza pominięte części i
     );
     assert.equal(await page.locator('#app-note-status').getAttribute('role'), 'status');
     assert.equal((await page.locator('#app-note-status').textContent())?.trim(), DOCX_NOTE);
-    // ukryte zdanie jest w polu i zostało zamaskowane, treść nagłówka i komentarza nie trafia do pola
+    // ukryte zdanie i nagłówek są w polu i zostały zamaskowane, komentarz nie trafia do pola
     const input = await page.locator('#input').inputValue();
     assert.match(input, /wnioskodawca dzwonił/);
-    assert.doesNotMatch(input, /Anna Nowak|Sprawdzić adres/);
+    assert.match(input, /\n\nNagłówki i stopki\nSprawę prowadzi: Anna Nowak, tel\. 29 741 22 10$/);
+    assert.doesNotMatch(input, /Sprawdzić adres/);
     const out = await resultText(app);
+    assert.match(out, /Nagłówki i stopki/);
+    assert.doesNotMatch(out, /Nowak|741 22 10/);
     assert.ok(!out.includes('600 700 800'), `numer z ukrytego tekstu przeszedł do wyniku:\n${out}`);
     // ostrzeżenie stoi w dwóch wierszach, nie w jednym akapicie
     const lines = await page.locator('#app-note-text').evaluate((el) => {
@@ -584,7 +587,7 @@ test('DOCX z nagłówkiem i komentarzem: komunikat wylicza pominięte części i
     });
     assert.ok(lines >= 2, `komunikat w ${lines} wierszu`);
     // Własna edycja zaraz po wczytaniu (fokus jest w polu) nie kasuje ostrzeżenia o częściach pliku:
-    // nagłówek i komentarz dalej są w oryginale.
+    // komentarz dalej jest w oryginale.
     await page.locator('#input').click();
     await page.keyboard.press('Control+End');
     await page.keyboard.type(' x');
@@ -633,18 +636,12 @@ test('DOCX z tekstem ukrytym stylem (w:vanish w styles.xml): komunikat o ukrytym
   });
 });
 
-test('DOCX bez tekstu w treści głównej (skan jako obraz): błąd wylicza części pliku, nie „Plik jest pusty”', async (t) => {
+test('DOCX bez tekstu w treści głównej: skan daje błąd z listą części, a z danymi w stopce się wczytuje', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const { page } = app;
     const scan = makeDocx([], {
       bodyXml: '<w:p/><w:p><w:r><w:drawing/></w:r></w:p><w:p/>',
-      extra: {
-        'word/footer1.xml': wPart(
-          'ftr',
-          wPara('Wnioskodawca: Celestyn Stopkowski, PESEL 02270803628'),
-        ),
-        'word/media/image1.png': new Uint8Array(8),
-      },
+      extra: { 'word/media/image1.png': new Uint8Array(8) },
     });
     await page
       .locator('#file-input')
@@ -653,7 +650,7 @@ test('DOCX bez tekstu w treści głównej (skan jako obraz): błąd wylicza czę
     assert.equal(
       (await page.locator('#app-error').textContent())?.trim(),
       'W treści głównej dokumentu nie ma tekstu. Plik nie jest jednak pusty, Parawan nie czyta w nim: ' +
-        'nagłówków i stopek (1), obrazów (1). Przejrzyj je w Wordzie przed publikacją. Jeśli to skan, ' +
+        'obrazów (1). Przejrzyj je w Wordzie przed publikacją. Jeśli to skan, ' +
         'wklej tekst ręcznie, bo rozpoznawanie tekstu ze skanów (OCR) nie jest obsługiwane.',
     );
     assert.equal(await page.locator('#app-error').getAttribute('role'), 'alert');
@@ -665,6 +662,27 @@ test('DOCX bez tekstu w treści głównej (skan jako obraz): błąd wylicza czę
       buffer: Buffer.from(makeDocx([], { bodyXml: '<w:p/>' })),
     });
     await page.locator('#app-error').getByText('Plik jest pusty').waitFor();
+    // ten sam skan ze stopką: dane ze stopki są w polu i są zakryte
+    const footer = makeDocx([], {
+      bodyXml: '<w:p/>',
+      extra: {
+        'word/footer1.xml': wPart(
+          'ftr',
+          wPara('Wnioskodawca: Celestyn Stopkowski, PESEL 02270803628'),
+        ),
+        'word/media/image1.png': new Uint8Array(8),
+      },
+    });
+    await page
+      .locator('#file-input')
+      .setInputFiles({ name: 'stopka.docx', mimeType: DOCX_MIME, buffer: Buffer.from(footer) });
+    await app.waitForOutput('[PESEL]');
+    assert.equal(await page.locator('#app-error').isVisible(), false, 'błąd mimo tekstu w stopce');
+    assert.match(
+      (await page.locator('#app-note-text').textContent()) ?? '',
+      /Wczytano tylko nagłówki i stopki \(1\)\. Parawan nie czyta: obrazów \(1\)/,
+    );
+    assert.doesNotMatch(await resultText(app), /Stopkowsk|02270803628/);
   });
 });
 
@@ -876,7 +894,7 @@ test('„Cofnij” po „Wyczyść” i „Przykład” przywraca tekst z pliku 
         docxText,
         `tekst po „Cofnij” (${button})`,
       );
-      // ostrzeżenie o nagłówku i komentarzu wraca, bo te części dalej są w oryginale
+      // ostrzeżenie o komentarzu wraca, bo ta część dalej jest w oryginale
       assert.equal(
         await page.locator('#app-note').isVisible(),
         true,

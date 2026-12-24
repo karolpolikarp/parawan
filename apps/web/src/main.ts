@@ -14,14 +14,8 @@ import {
   snapSelection,
   spanKey,
 } from './corrections';
-import { extractDocxText } from './docx';
 import { EXAMPLE_TEXT } from './example';
-import {
-  type DocxInventory,
-  docxEmptyBodyError,
-  docxInventoryNote,
-  inventoryDocx,
-} from './docx-inventory';
+import { readDocx } from './docx-inventory';
 import {
   decodeText,
   FileReadError,
@@ -1977,8 +1971,8 @@ input.addEventListener('input', () => {
   // wynik przeliczamy od razu: nie może pokazywać decyzji, które już nie obowiązują.
   const dropped = changed && sourceEdited();
   // Własna edycja zamyka błąd, bo już nie dotyczy, i „Cofnij”, bo po edycji przywróciłby tekst
-  // sprzed niej i skasował to, co właśnie wpisano. Dopisek o pliku (np. o nagłówkach i stopkach,
-  // których Parawan nie czyta) zostaje do zamknięcia: te części dalej są w oryginale, a fokus po
+  // sprzed niej i skasował to, co właśnie wpisano. Dopisek o pliku (np. o komentarzach
+  // i obrazach, których Parawan nie czyta) zostaje do zamknięcia: te części dalej są w oryginale, a fokus po
   // wczytaniu stoi w polu, więc pierwszy klawisz kasowałby jedyne ostrzeżenie. Puste pole zamyka
   // także dopisek: z pliku nic już w nim nie ma, a dopisek wisiałby nad nowo wpisanym tekstem.
   // Pasek o zapamiętanym wyłączeniu zostaje: urzędnik wkleja pismo zaraz po otwarciu pliku
@@ -2035,7 +2029,7 @@ const finePointer = matchMedia('(pointer: fine)');
 let undoText: string | null = null;
 // Tekst z undoText miał ręczne poprawki: po „Cofnij” trzeba je zrobić od nowa, co mówi komunikat.
 let undoHadFixes = false;
-// Dopisek, który należał do poprzedniego tekstu: „Cofnij” przywraca go razem z nim, bo nagłówki
+// Dopisek, który należał do poprzedniego tekstu: „Cofnij” przywraca go razem z nim, bo obrazy
 // i komentarze przywróconego DOCX dalej są w oryginale.
 let undoInfo = '';
 let noteInfo = ''; // dopisek bez cofania (np. o kodowaniu pliku), zostaje po wygaśnięciu „Cofnij”
@@ -2608,15 +2602,6 @@ loadFileBtn.addEventListener('click', () => fileInput.click());
 
 const EMPTY_FILE = 'Plik jest pusty: nie zawiera tekstu do anonimizacji.';
 
-/** Spis części DOCX poza treścią główną albo null, gdy się nie udał (treść i tak wczytujemy). */
-function docxInventory(buf: Uint8Array): DocxInventory | null {
-  try {
-    return inventoryDocx(buf);
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Wczytaj plik do pola źródła. Pliki tekstowe dekodujemy sami (UTF-8, UTF-16 z BOM albo
  * Windows-1250), DOCX i PDF mają własne ekstraktory. Przy każdym błędzie pole zostaje
@@ -2647,12 +2632,13 @@ async function loadAnyFile(file: File): Promise<void> {
     let info = '';
     let emptyError = EMPTY_FILE;
     if (isDocx) {
-      text = extractDocxText(buf);
-      const inv = docxInventory(buf);
-      info = docxInventoryNote(inv);
-      // Skan wklejony jako obraz albo dane tylko w nagłówku: plik nie jest pusty, a „Plik jest
-      // pusty” zachęcałby do uznania go za czysty.
-      emptyError = docxEmptyBodyError(inv) ?? EMPTY_FILE;
+      // Treść główna, a za nią nagłówki, stopki i przypisy. Dopisek mówi, co dopisano i czego
+      // Parawan nie czyta. Skan wklejony jako obraz: plik nie jest pusty, a „Plik jest pusty”
+      // zachęcałby do uznania go za czysty.
+      const docx = readDocx(buf);
+      text = docx.text;
+      info = docx.note;
+      emptyError = docx.emptyError ?? EMPTY_FILE;
     } else if (isPdf) text = await extractPdfText(buf);
     else {
       const unsupported = unsupportedFormat(file.name, head);

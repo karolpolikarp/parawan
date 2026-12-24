@@ -1,13 +1,15 @@
 import { readFileSync } from 'node:fs';
+import { redactPII } from 'anonimizator';
 import { strToU8, zipSync } from 'fflate';
 import { expect, test } from 'vitest';
 import { fastestMs, LIMIT_TESTU_CZASU } from '../../../packages/core/src/pomiar-czasu';
-import { extractDocxText } from './docx';
+import { extractDocxText, MAX_XML_BYTES } from './docx';
 import {
   type DocxInventory,
   docxEmptyBodyError,
   docxInventoryNote,
   inventoryDocx,
+  readDocx,
 } from './docx-inventory';
 import { FileReadError } from './files';
 
@@ -21,8 +23,10 @@ const part = (root: string, body: string, p = 'w'): Uint8Array =>
 const para = (text: string): string => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`;
 
 const ZERO: DocxInventory = {
+  appendix: '',
   headersFooters: 0,
   notes: 0,
+  unread: [],
   comments: 0,
   diagrams: 0,
   images: 0,
@@ -34,7 +38,7 @@ const ZERO: DocxInventory = {
   properties: 0,
 };
 
-/** Fikcyjne pismo z każdą częścią, której Parawan nie czyta (dane zmyślone). */
+/** Fikcyjne pismo z częściami, które Parawan dopisuje, i z tymi, których nie czyta (dane zmyślone). */
 function fullDocx(): Uint8Array {
   return zipSync({
     '[Content_Types].xml': strToU8('<Types/>'),
@@ -64,8 +68,12 @@ function fullDocx(): Uint8Array {
 
 test('pełny fikcyjny DOCX: dokładne liczby, separator przypisu nie liczony', () => {
   expect(inventoryDocx(fullDocx())).toEqual({
+    appendix:
+      'Nagłówki i stopki\nUrząd Gminy Brzozowa Wola\n\nSprawę prowadzi: Anna Nowak, tel. 600 700 800\n\n' +
+      'Przypisy\nWniosek z 3 marca.\n\nPismo Tomasza Wierzbickiego.',
     headersFooters: 2,
     notes: 2,
+    unread: [],
     comments: 1,
     diagrams: 0,
     images: 1,
@@ -83,7 +91,7 @@ test('ten sam plik: ukryty tekst jest w polu źródła, usunięty w śledzonej z
   expect(text).toContain('ukryta notatka');
   expect(text).toContain('numer w aktach');
   expect(text).not.toContain('85071412358');
-  // nagłówek, stopka, przypisy i komentarz zostają poza polem, stąd komunikat
+  // extractDocxText czyta samą treść główną, pozostałe części dopisuje readDocx
   expect(text).not.toMatch(/Brzozowa|Nowak|marca|adres/);
 });
 
@@ -367,18 +375,24 @@ test('sam fragment wstawiony z innego pliku: błąd mówi o nim zamiast „Plik 
 test(
   'limit: części dodatkowe mają razem ten sam limit co document.xml (bomba w wielu nagłówkach)',
   () => {
-    // 26 nagłówków po 2 MB spacji: każdy osobno w limicie, razem ponad 50 MB
-    const big = part('hdr', `<w:p><w:r><w:t>${' '.repeat(2 * 1024 * 1024)}x</w:t></w:r></w:p>`);
+    // 40 nagłówków po 2 MB spacji: każdy osobno w limicie, razem ponad 50 MB
+    const big = (i: number): Uint8Array =>
+      part('hdr', `<w:p><w:r><w:t>${' '.repeat(2 * 1024 * 1024)}x${i}</w:t></w:r></w:p>`);
     const files: Record<string, Uint8Array> = { 'word/document.xml': doc(para('Treść.')) };
-    for (let i = 1; i <= 26; i++) files[`word/header${i}.xml`] = big;
+    for (let i = 1; i <= 40; i++) files[`word/header${i}.xml`] = big(i);
     const zip = zipSync(files);
     const ms = fastestMs(() => {
-      expect(() => inventoryDocx(zip)).toThrow(/zbyt duży albo uszkodzony/);
-      expect(() => inventoryDocx(zip)).toThrow(FileReadError);
+      const inv = inventoryDocx(zip);
+      // wczytane tyle nagłówków, ile mieści wspólny limit, a o reszcie mówi komunikat
+      expect(inv.headersFooters).toBe(24);
+      expect(inv.unread).toEqual(['nagłówków i stopek']);
     }, 3000);
     expect(ms).toBeLessThan(3000);
     // treść główna i tak się wczytuje
-    expect(extractDocxText(zip)).toBe('Treść.');
+    expect(readDocx(zip).text.startsWith('Treść.\n\nNagłówki i stopki\nx1\n\nx2\n\n')).toBe(true);
+    expect(readDocx(zip).note).toContain(
+      'Nie udało się odczytać w całości: nagłówków i stopek. Ta część pliku jest uszkodzona albo zbyt duża.',
+    );
   },
   LIMIT_TESTU_CZASU,
 );
@@ -480,10 +494,9 @@ test('właściwości dokumentu: puste pola Worda, sam autor i opis z python-docx
 /* ── Pusta treść główna ── */
 
 test('pusta treść główna: błąd wylicza części pliku zamiast „Plik jest pusty”', () => {
-  // skan pisma wklejony do Worda jako obraz, dane w stopce i komentarzu
+  // skan pisma wklejony do Worda jako obraz, uwaga w komentarzu
   const scan = zipSync({
     'word/document.xml': doc('<w:p/><w:p><w:r><w:drawing/></w:r></w:p><w:p/>'),
-    'word/footer1.xml': part('ftr', para('Wnioskodawca: Celestyn Stopkowski, PESEL 02270803628')),
     'word/comments.xml': part(
       'comments',
       `<w:comment w:id="0" w:author="A">${para('Sprawdzić.')}</w:comment>`,
@@ -493,18 +506,18 @@ test('pusta treść główna: błąd wylicza części pliku zamiast „Plik jest
   expect(extractDocxText(scan)).toBe('');
   expect(docxEmptyBodyError(inventoryDocx(scan))).toBe(
     'W treści głównej dokumentu nie ma tekstu. Plik nie jest jednak pusty, Parawan nie czyta w nim: ' +
-      'nagłówków i stopek (1), komentarzy (1), obrazów (1). Przejrzyj je w Wordzie przed publikacją. ' +
+      'komentarzy (1), obrazów (1). Przejrzyj je w Wordzie przed publikacją. ' +
       'Jeśli to skan, wklej tekst ręcznie, bo rozpoznawanie tekstu ze skanów (OCR) nie jest obsługiwane.',
   );
-  // dane tylko w nagłówku, treść to same spacje: bez zdania o skanie
-  const header = zipSync({
+  // sam komentarz, treść to same spacje: bez zdania o skanie
+  const comment = zipSync({
     'word/document.xml': doc('<w:p><w:r><w:t xml:space="preserve">   </w:t></w:r></w:p>'),
-    'word/header1.xml': part('hdr', para('Jan Kowalski, PESEL 44051401359')),
+    'word/comments.xml': part('comments', `<w:comment w:id="0">${para('Sprawdzić.')}</w:comment>`),
   });
-  expect(extractDocxText(header)).toBe('');
-  expect(docxEmptyBodyError(inventoryDocx(header))).toBe(
+  expect(readDocx(comment).text).toBe('');
+  expect(readDocx(comment).emptyError).toBe(
     'W treści głównej dokumentu nie ma tekstu. Plik nie jest jednak pusty, Parawan nie czyta w nim: ' +
-      'nagłówków i stopek (1). Przejrzyj je w Wordzie przed publikacją.',
+      'komentarzy (1). Przejrzyj je w Wordzie przed publikacją.',
   );
 });
 
@@ -527,7 +540,10 @@ test('fikcyjne pisma z fixtures/urzad: spis bez wyjątku, liczby nieujemne', () 
   for (const name of ['pismo.docx', 'decyzja.docx', 'protokol-kontroli.docx']) {
     const buf = new Uint8Array(readFileSync(new URL(`./fixtures/urzad/${name}`, import.meta.url)));
     const inv = inventoryDocx(buf);
-    for (const n of Object.values(inv)) expect(n, name).toBeGreaterThanOrEqual(0);
+    const { appendix, unread, ...counts } = inv;
+    for (const n of Object.values(counts)) expect(n, name).toBeGreaterThanOrEqual(0);
+    expect(unread, name).toEqual([]);
+    expect(appendix !== '', name).toBe(inv.headersFooters + inv.notes > 0);
     // python-docx wpisuje sam opis „generated by python-docx”, to nie jest dana do przejrzenia
     expect(inv.properties, name).toBe(0);
     // pełny zestaw stylów z szablonu Worda (styles.xml z python-docx) nie daje ukrytego tekstu
@@ -539,13 +555,13 @@ test('fikcyjne pisma z fixtures/urzad: spis bez wyjątku, liczby nieujemne', () 
 
 test('komunikat: przykład ze specyfikacji, tylko niezerowe pozycje', () => {
   expect(docxInventoryNote({ ...ZERO, headersFooters: 2, notes: 3, comments: 1, images: 4 })).toBe(
-    'Wczytano treść główną dokumentu. Parawan nie czyta: nagłówków i stopek (2), przypisów (3), ' +
-      'komentarzy (1), obrazów (4). Przejrzyj je przed publikacją albo publikuj nowy dokument ' +
-      'zapisany z wyniku.',
+    'Wczytano treść główną dokumentu, a na końcu dopisano nagłówki i stopki (2) oraz przypisy (3). ' +
+      'Parawan nie czyta: komentarzy (1), obrazów (4). Przejrzyj je przed publikacją albo publikuj ' +
+      'nowy dokument zapisany z wyniku.',
   );
-  expect(docxInventoryNote({ ...ZERO, headersFooters: 1, comments: 1 })).toBe(
-    'Wczytano treść główną dokumentu. Parawan nie czyta: nagłówków i stopek (1), komentarzy (1). ' +
-      'Przejrzyj je przed publikacją albo publikuj nowy dokument zapisany z wyniku.',
+  // bez niewczytanych części: samo zdanie o tym, co dopisano
+  expect(docxInventoryNote({ ...ZERO, notes: 1 })).toBe(
+    'Wczytano treść główną dokumentu, a na końcu dopisano przypisy (1).',
   );
   expect(docxInventoryNote({ ...ZERO, embeddings: 1, deletions: 2 })).toContain(
     'Parawan nie czyta: obiektów osadzonych (1), fragmentów usuniętych w śledzonych zmianach (2).',
@@ -593,6 +609,184 @@ test('komunikat nie mówi, że reszta jest bezpieczna', () => {
     hidden: 1,
   });
   expect(all).not.toMatch(/bezpieczn|czyst|w porządku|100%|w pełni|po prostu| — /);
-  const empty = docxEmptyBodyError({ ...ZERO, headersFooters: 1, images: 1, properties: 1 });
+  const empty = docxEmptyBodyError({ ...ZERO, images: 1, properties: 1, unread: ['przypisów'] });
   expect(empty).not.toMatch(/bezpieczn|czyst|w porządku|100%|w pełni|po prostu| — /);
+});
+
+/* ── Nagłówki, stopki i przypisy w polu źródła (readDocx) ── */
+
+const footnotes = (...texts: string[]): Uint8Array =>
+  part(
+    'footnotes',
+    '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:t>kreska</w:t></w:r></w:p></w:footnote>' +
+      texts.map((t, i) => `<w:footnote w:id="${i + 1}">${para(t)}</w:footnote>`).join(''),
+  );
+const endnotes = (...texts: string[]): Uint8Array =>
+  part(
+    'endnotes',
+    texts.map((t, i) => `<w:endnote w:id="${i + 1}">${para(t)}</w:endnote>`).join(''),
+  );
+
+test('nagłówek, stopka, przypis dolny i końcowy: stała kolejność za treścią, dane zakryte w wyniku', () => {
+  // wpisy ZIP celowo w odwrotnej kolejności
+  const zip = zipSync({
+    'word/endnotes.xml': endnotes('Pełnomocnik: Bronisław Końcowski, PESEL 44051401359.'),
+    'word/footnotes.xml': footnotes('Wniosek złożył Tomasz Wierzbicki, PESEL 85071412358.'),
+    'word/footer1.xml': part('ftr', para('Wnioskodawca: Celestyn Stopkowski, PESEL 02270803628')),
+    'word/header10.xml': part('hdr', para('Egzemplarz nr 2')),
+    'word/header2.xml': part('hdr', para('Wójt Gminy Brzozowa Wola')),
+    'word/document.xml': doc(para('Decyzja o przyznaniu zasiłku.')),
+  });
+  const { text, note, emptyError } = readDocx(zip);
+  expect(text).toBe(
+    [
+      'Decyzja o przyznaniu zasiłku.',
+      'Nagłówki i stopki\nWójt Gminy Brzozowa Wola',
+      'Egzemplarz nr 2',
+      'Wnioskodawca: Celestyn Stopkowski, PESEL 02270803628',
+      'Przypisy\nWniosek złożył Tomasz Wierzbicki, PESEL 85071412358.',
+      'Pełnomocnik: Bronisław Końcowski, PESEL 44051401359.',
+    ].join('\n\n'),
+  );
+  expect(note).toBe(
+    'Wczytano treść główną dokumentu, a na końcu dopisano nagłówki i stopki (3) oraz przypisy (2).',
+  );
+  expect(emptyError).toBeNull();
+  const { redacted } = redactPII(text);
+  expect(redacted).not.toMatch(/Stopkowsk|Wierzbick|Końcowsk|02270803628|85071412358|44051401359/);
+  expect(redacted.match(/\[PESEL\]/g)).toHaveLength(3);
+  // wiersze rozdzielające zostają w wyniku bez zmian
+  expect(redacted.split('\n')).toEqual(expect.arrayContaining(['Nagłówki i stopki', 'Przypisy']));
+});
+
+test('powtórzony nagłówek i stopka dodane raz, powtórzone przypisy zostają', () => {
+  const zip = zipSync({
+    'word/document.xml': doc(para('Treść.')),
+    'word/header1.xml': part('hdr', para('Znak sprawy: OPS.5311.12.2026')),
+    // ten sam tekst z innym odstępem
+    'word/header2.xml': part('hdr', para('Znak sprawy:  OPS.5311.12.2026')),
+    'word/header3.xml': part('hdr', '<w:p/>'),
+    'word/footer1.xml': part('ftr', para('Urząd Gminy')),
+    'word/footer2.xml': part('ftr', para('Urząd Gminy')),
+    'word/footnotes.xml': footnotes('Tamże.', 'Tamże.'),
+  });
+  expect(readDocx(zip).text).toBe(
+    'Treść.\n\nNagłówki i stopki\nZnak sprawy: OPS.5311.12.2026\n\nUrząd Gminy\n\nPrzypisy\nTamże.\n\nTamże.',
+  );
+  expect(readDocx(zip).note).toContain('nagłówki i stopki (2) oraz przypisy (2)');
+});
+
+test('usunięcie w śledzonej zmianie w stopce i przypisie: tekst pominięty, komunikat o nim mówi', () => {
+  const del = '<w:del w:id="1"><w:r><w:delText>PESEL 85071412358</w:delText></w:r></w:del>';
+  const zip = zipSync({
+    'word/document.xml': doc(para('Treść.')),
+    'word/footer1.xml': part(
+      'ftr',
+      `<w:p><w:r><w:t>Referent</w:t></w:r>${del}</w:p>` +
+        '<w:p><w:r><w:rPr><w:vanish/></w:rPr><w:t>ukryte</w:t></w:r></w:p>',
+    ),
+    'word/footnotes.xml': part('footnotes', `<w:footnote w:id="1"><w:p>${del}</w:p></w:footnote>`),
+  });
+  const { text, note } = readDocx(zip);
+  expect(text).toBe('Treść.\n\nNagłówki i stopki\nReferent\nukryte');
+  expect(note).toContain('fragmentów usuniętych w śledzonych zmianach (2)');
+  expect(note).toContain('Dokument ma ukryty tekst (1 fragment).');
+});
+
+test('pusta treść główna: plik wczytany z samego nagłówka albo przypisu', () => {
+  const header = readDocx(
+    zipSync({
+      'word/document.xml': doc('<w:p/>'),
+      'word/header1.xml': part('hdr', para('Jan Kowalski, PESEL 44051401359')),
+      'word/media/image1.png': new Uint8Array(8),
+    }),
+  );
+  expect(header.text).toBe('Nagłówki i stopki\nJan Kowalski, PESEL 44051401359');
+  expect(redactPII(header.text).redacted).not.toMatch(/Kowalski|44051401359/);
+  // skan z danymi w nagłówku: zdanie o OCR zostaje, bo treści skanu w polu nie ma
+  expect(header.note).toBe(
+    'W treści głównej dokumentu nie ma tekstu. Wczytano tylko nagłówki i stopki (1). Parawan nie ' +
+      'czyta: obrazów (1). Przejrzyj je przed publikacją albo publikuj nowy dokument zapisany z wyniku. ' +
+      'Jeśli to skan, wklej tekst ręcznie, bo rozpoznawanie tekstu ze skanów (OCR) nie jest obsługiwane.',
+  );
+  const note = readDocx(
+    zipSync({ 'word/document.xml': doc(''), 'word/footnotes.xml': footnotes('Sam przypis.') }),
+  );
+  expect(note.text).toBe('Przypisy\nSam przypis.');
+});
+
+/** Psuje skompresowane dane wpisu (bajty 0xFF to niepoprawny blok deflate). */
+function damage(zip: Uint8Array, name: string): Uint8Array {
+  const out = zip.slice();
+  const at = new TextDecoder('latin1').decode(out).indexOf(name); // nagłówek lokalny stoi przed katalogiem
+  out.fill(0xff, at + name.length, at + name.length + 12);
+  return out;
+}
+
+test('uszkodzona część: treść główna i pozostałe części wczytane, komunikat mówi o uszkodzonej', () => {
+  const zip = zipSync({
+    'word/document.xml': doc(para('Treść pisma.')),
+    'word/header1.xml': part('hdr', para('Nagłówek urzędu')),
+    'word/footnotes.xml': footnotes('Przypis pierwszy.'),
+    'word/comments.xml': part('comments', `<w:comment w:id="0">${para('Uwaga.')}</w:comment>`),
+  });
+  const footnote = readDocx(damage(zip, 'word/footnotes.xml'));
+  expect(footnote.text).toBe('Treść pisma.\n\nNagłówki i stopki\nNagłówek urzędu');
+  expect(footnote.note).toBe(
+    'Wczytano treść główną dokumentu, a na końcu dopisano nagłówki i stopki (1). Parawan nie czyta: ' +
+      'komentarzy (1). Nie udało się odczytać w całości: przypisów. Ta część pliku jest uszkodzona ' +
+      'albo zbyt duża. Przejrzyj je przed publikacją albo publikuj nowy dokument zapisany z wyniku.',
+  );
+  const comments = readDocx(damage(zip, 'word/comments.xml'));
+  expect(comments.text).toContain('Przypisy\nPrzypis pierwszy.');
+  expect(comments.note).toContain('Nie udało się odczytać w całości: komentarzy.');
+});
+
+test('część urwana w połowie albo bez deklaracji przestrzeni nazw: jest tekst, który się dało, i komunikat', () => {
+  const cut = strToU8(`<w:ftr ${ns()}>${para('Referent: Anna Nowak')}<w:p><w:r><w:t>tel. 600`);
+  const files = { 'word/document.xml': doc(para('Treść.')) };
+  const torn = readDocx(zipSync({ ...files, 'word/footer1.xml': cut }));
+  expect(torn.text).toBe('Treść.\n\nNagłówki i stopki\nReferent: Anna Nowak');
+  expect(torn.note).toContain('Nie udało się odczytać w całości: nagłówków i stopek.');
+  const odd = readDocx(zipSync({ ...files, 'word/header1.xml': strToU8('<hdr><p>x</p></hdr>') }));
+  expect(odd.text).toBe('Treść.');
+  expect(odd.note).toContain('Nie udało się odczytać w całości: nagłówków i stopek.');
+  // pusty nagłówek to nie uszkodzenie
+  const empty = {
+    'word/header1.xml': part('hdr', ''),
+    'word/header2.xml': strToU8(`<w:hdr ${ns()}/>`),
+  };
+  expect(readDocx(zipSync({ ...files, ...empty })).note).toBe('');
+});
+
+test('pusta treść główna i uszkodzony nagłówek: błąd mówi o nagłówku, nie „Plik jest pusty”', () => {
+  const zip = zipSync({
+    'word/document.xml': doc('<w:p/>'),
+    'word/header1.xml': part('hdr', para('Jan Kowalski')),
+  });
+  const { text, emptyError } = readDocx(damage(zip, 'word/header1.xml'));
+  expect(text).toBe('');
+  expect(emptyError).toBe(
+    'W treści głównej dokumentu nie ma tekstu. Nie udało się odczytać w całości: nagłówków i stopek. ' +
+      'Ta część pliku jest uszkodzona albo zbyt duża. Przejrzyj je w Wordzie przed publikacją.',
+  );
+});
+
+test('uszkodzona treść główna dalej blokuje wczytanie', () => {
+  const zip = zipSync({
+    'word/document.xml': doc(para('Treść.')),
+    'word/header1.xml': part('hdr', ''),
+  });
+  expect(() => readDocx(damage(zip, 'word/document.xml'))).toThrow(FileReadError);
+});
+
+test('limit: jedna część ponad MAX_XML_BYTES nie zabiera miejsca przypisom', () => {
+  const zip = zipSync({
+    'word/document.xml': doc(para('Treść.')),
+    'word/header1.xml': part('hdr', para(' '.repeat(MAX_XML_BYTES))),
+    'word/footnotes.xml': footnotes('Przypis.'),
+  });
+  const { text, note } = readDocx(zip);
+  expect(text).toBe('Treść.\n\nPrzypisy\nPrzypis.');
+  expect(note).toContain('Nie udało się odczytać w całości: nagłówków i stopek.');
 });
