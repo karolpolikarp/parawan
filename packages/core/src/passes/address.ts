@@ -45,6 +45,7 @@ import {
 } from '../guards/address-context.js';
 import { LEGAL_ENTITY_WORDS } from '../guards/roles.js';
 import { RE_SURNAME_OBLIQUE } from '../person-patterns.js';
+import { LazyRegExp, type Pattern, regexOf } from '../regex-literals.js';
 import { countOf } from '../util.js';
 
 // Silna etykieta adresu przed „ul. …": po niej niejednoznaczny numer zostaje numerem domu. Także
@@ -286,21 +287,24 @@ const PATRON_STREET_NUM_SRC = String.raw` +\d{1,4}[a-zA-Z]?(?: ?[/-] ?\d{1,4}[a-
 const PATRON_STREET_SRC = PATRON_STREET_HEAD_SRC + PATRON_STREET_NUM_SRC;
 // Po etykiecie adresu, zamieszkania albo „przy" ulica z numerem w dowolnym otoczeniu: miasto, kod,
 // „nr", myślnik czy imię kolejnej osoby za numerem („zamieszkały przy Jana Pawła II nr 14").
-const RE_PATRON_STREET_NO_CTX = new RegExp(
+const RE_PATRON_STREET_NO_CTX = new LazyRegExp(
   String.raw`${PATRON_STREET_HEAD_SRC}(?: +(?:pod +)?nr\.?)?${PATRON_STREET_NUM_SRC}(?![\p{L}\p{N}])`,
   'gu',
 );
 // To samo wersalikami („W LOKALU PRZY JANA PAWŁA II 30/2 W GORLICACH") z tą samą kotwicą co tryb
 // „ctx". Drugi człon nie bywa liczbą rzymską (ta stoi za nim). Bez kotwicy para zostaje osobą.
-const RE_PATRON_STREET_CAPS = new RegExp(
+const RE_PATRON_STREET_CAPS = new LazyRegExp(
   String.raw`${UPPER_AHEAD}(?<![\p{L}\p{N}.])(\p{Lu}{2,})(?: +(\p{Lu}{2,}))? +(?![IVX]{1,4}(?!\p{L}))(\p{Lu}{2,}(?:-\p{Lu}{2,})?)(?: +[IVX]{1,4})?(?: +(?:POD +)?NR\.?)?${PATRON_STREET_NUM_SRC}(?![\p{L}\p{N}])`,
   'gu',
 );
-const RE_PATRON_STREET_NO = new RegExp(PATRON_STREET_SRC + ADDR_END_AHEAD, 'gu');
+const RE_PATRON_STREET_NO = new LazyRegExp(PATRON_STREET_SRC + ADDR_END_AHEAD, 'gu');
 // To samo z dalszym ciągiem zdania za numerem („zamieszkały przy Jana Pawła II 14 zwrócił się …").
 // Tylko po etykiecie zamieszkania, adresu albo „przy" (patrz classifyPatronStreet): bez nich liczba
 // z rzeczownikiem („Głosowało na Tomasza Mazura 12 radnych") to osoba.
-const RE_PATRON_STREET_NO_LOOSE = new RegExp(String.raw`${PATRON_STREET_SRC}(?= +\p{Ll})`, 'gu');
+const RE_PATRON_STREET_NO_LOOSE = new LazyRegExp(
+  String.raw`${PATRON_STREET_SRC}(?= +\p{Ll})`,
+  'gu',
+);
 // Data, jednostka albo krotność tuż za numerem („Jana Pawła II 5 egz.", „… 5 lat") należą do zdania,
 // nie do adresu. Tylko w tej samej komórce: w „Adres:⇥Jana Pawła II 14⇥Miejsc.:⇥Kielce" „Miejsc."
 // to następna etykieta.
@@ -315,7 +319,7 @@ const RE_SHARE_BEFORE =
 // liczby rzymskiej, a papież nie ma numeru domu. Za numerem koniec wiersza, zdania albo komórki,
 // separator, „w Mieście" albo miejscowość (sprawdza ją patronStreetRomanOrPerson w słowniku), a nie dalszy ciąg zdania
 // („pontyfikat Jana Pawła II 26 lat").
-const RE_PATRON_STREET_ROMAN = new RegExp(
+const RE_PATRON_STREET_ROMAN = new LazyRegExp(
   PATRON_STREET_NAME_SRC +
     ' +[IVX]{1,4}' +
     String.raw`(?:,? +(?:pod +)?nr\.?)?` +
@@ -323,6 +327,11 @@ const RE_PATRON_STREET_ROMAN = new RegExp(
     String.raw`(?![\p{L}\p{N}/])(?=\t| *(?:[,;:)(\-–—"|]|\.(?!\d)|\r?\n|$)|[ \t]+we?[ \t]+\p{Lu}| +\p{Lu}\p{Ll}+(?:[ -]\p{Lu}\p{Ll}+)? *(?:[,;|\t]|\r?\n|$))`,
   'gu',
 );
+// Tani warunek konieczny pięciu wzorców ulicy z patronem i numerem: dwa wyrazy po spacji, drugi nie od
+// małej litery ASCII, a za nim (po liczbie rzymskiej i „nr") numer. Wzorce z klasami \p{…} kompilują się
+// wolno, a w większości pism nie mają gdzie trafić (czas startu, Backlog 38).
+const RE_PATRON_STREET_GATE =
+  /[^\s\d.,:;()] +[^\s\da-z.,:;()][^\s\d.,:;()]*(?: +[IVX]{1,4})?(?:,? +(?:(?:pod|POD) +)?(?:nr|NR)\.?)? +\d/;
 // Przed patronem z liczbą rzymską bez kotwicy adresu tylko początek wiersza albo komórki czy
 // separator („Kraków, …", „Jan Nowak – …"). Wyraz przed nim to odsyłacz albo tytuł („Treny Jana
 // Kochanowskiego II 3."), chyba że to imię i nazwisko osoby (patrz personPairBeforeAddr).
@@ -684,7 +693,8 @@ function classifyPatronStreet(
 }
 // Przy trzech wyrazach, z których pierwszy nie jest imieniem patrona („Anna Kowalska Jana Pawła II
 // 5"), ulicą może być para od drugiego wyrazu i dopasowanie nie może jej pochłonąć.
-function replacePatronStreets(ctx: RedactCtx, re: RegExp, mode: PatronStreetMode): void {
+function replacePatronStreets(ctx: RedactCtx, re: Pattern, mode: PatronStreetMode): void {
+  if (!RE_PATRON_STREET_GATE.test(ctx.text)) return;
   const street = (
     m: string,
     w1: string,
@@ -700,7 +710,7 @@ function replacePatronStreets(ctx: RedactCtx, re: RegExp, mode: PatronStreetMode
       : r;
   };
   ctx.text = ctx.text.replace(
-    re,
+    regexOf(re),
     (m, w1: string, wMid: string | undefined, w2: string, offset: number, t: string) => {
       const r = street(m, w1, wMid, w2, offset, t);
       if (r !== null || wMid === undefined) return r ?? m;

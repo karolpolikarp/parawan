@@ -16,6 +16,11 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Szybszy start.** Od v0.50.0 aplikacja coraz dłużej przygotowywała się do pracy po otwarciu pliku
+  (na wolnym komputerze ok. 0,3 s więcej niż w v0.49.0). Reguły zdrowia, danych szczególnych i ulic
+  z patronem są teraz wczytywane dopiero wtedy, gdy w piśmie są słowa, których dotyczą. Gotowość na
+  wolnym komputerze jest o ok. 0,2 s wcześniej, a wynik anonimizacji się nie zmienia.
+
 ## v0.52.1 — 2026-12-23
 
 **Dane z niewidocznym znakiem w środku są zakryte, a czytnik PDF jest zaktualizowany do wersji bez znanej luki.**

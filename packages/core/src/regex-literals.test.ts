@@ -1,6 +1,7 @@
 // Filtr napisów gwarancji i przeszukiwanie przy nich: wynik zawsze ten sam co zwykłe replace.
 import { expect, test } from 'vitest';
 import {
+  LazyRegExp,
   LiteralIndex,
   literalsPresent,
   NearMatcher,
@@ -188,4 +189,46 @@ test('regex-literals: NearMatcher.next(p) to pierwsze trafienie od p, jak exec z
     }
   }
   expect(diffs).toEqual([]);
+});
+
+test('regex-literals: indeks napisów wskazuje te same pozycje co szukanie każdego napisu osobno', () => {
+  const r = rng(17);
+  // znaki spoza zakresu napisów i takie, które małą formą udają litery ASCII (znak Kelvina, „İ”)
+  const ODD = ['–', '„', '\u212A', '\u0130', '\u017F', '😀', '\u2060', 'Zw', 'EKTOMI', 'as', 'Ż'];
+  const index = new LiteralIndex(PATTERNS);
+  const diffs: string[] = [];
+  for (let k = 0; k < 150; k++) {
+    let text = '';
+    for (let i = 0; i < 30; i++)
+      text += r() < 0.4 ? ODD[Math.floor(r() * ODD.length)] : randomText(r, 1);
+    index.sync(text);
+    for (const re of PATTERNS) {
+      if (!index.covers(re)) continue;
+      const lits = requiredLiterals(re) as string[];
+      const lit = new RegExp(
+        lits.map((l) => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'),
+        'gi',
+      );
+      for (let p = 0; p <= text.length; p += 1 + Math.floor(r() * 7)) {
+        lit.lastIndex = p;
+        const want = lit.exec(text)?.index ?? -1;
+        const got = index.next(re, p);
+        if (got !== want) diffs.push(`@${p} w ${JSON.stringify(text)}: ${got} zamiast ${want}`);
+      }
+    }
+  }
+  expect(diffs).toEqual([]);
+});
+
+test('regex-literals: LazyRegExp daje to samo co RegExp i nie powstaje bez napisu gwarancji', () => {
+  const r = rng(19);
+  for (const re of PATTERNS) {
+    const lazy = new LazyRegExp(re.source, re.flags);
+    expect(replaceNear('Uchwała Rady Gminy', lazy, () => '[M]')).toBe('Uchwała Rady Gminy');
+    if (nearSearchable(re)) expect(Reflect.get(lazy, 'compiled')).toBeUndefined();
+    for (let k = 0; k < 60; k++) {
+      const text = randomText(r, 20);
+      expect(replaceNear(text, lazy, record([]))).toBe(text.replace(re, record([])));
+    }
+  }
 });
