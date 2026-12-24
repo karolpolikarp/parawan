@@ -7,12 +7,16 @@
 
 import { isFirstNameLike } from '../dict/names.js';
 import { isConfirmedSurname, surnameBase } from '../surnames.js';
+import { hyphenateNumbers } from './dash-numbers.js';
 
 /** Odstępy inne niż spacja i tabulator: twarda i wąska spacja z Worda, spacje typograficzne z PDF. */
 const SPACE = '\\u00A0\\u1680\\u2000-\\u200A\\u202F\\u205F\\u3000';
 /** Końce wiersza inne niż „\n”: „\r” (też z CRLF), ręczny podział wiersza z Worda, podział strony. */
 const EOL = '\\r\\v\\f\\u0085\\u2028\\u2029';
-/** Łącznik U+2010 i łącznik nierozdzielający U+2011. Półpauza nie, bo oznacza też zakres. */
+/**
+ * Łącznik U+2010 i łącznik nierozdzielający U+2011. Półpauza nie, bo oznacza też zakres; w samych
+ * numerach zamienia ją hyphenateNumbers (dash-numbers.ts).
+ */
 const HYPHEN = '\\u2010\\u2011';
 /** Znaki bez szerokości: miękki łącznik, zerowa szerokość, znaczniki kierunku pisma, BOM. */
 const ZERO =
@@ -105,7 +109,16 @@ export interface NormalizedInput {
 
 /** Tekst dla przebiegów albo null, gdy wejście nie ma żadnego znaku do zamiany. */
 export function normalizeInput(input: string): NormalizedInput | null {
-  if (!RE_ODD.test(input)) return null;
+  if (!RE_ODD.test(input)) {
+    const norm = hyphenateNumbers(input);
+    if (norm === input) return null;
+    return {
+      input,
+      norm,
+      start: Array.from({ length: norm.length }, (_, i) => i),
+      end: Array.from({ length: norm.length }, (_, i) => i + 1),
+    };
+  }
   const start: number[] = [];
   const end: number[] = [];
   let norm = '';
@@ -153,7 +166,7 @@ export function normalizeInput(input: string): NormalizedInput | null {
     k = to;
   }
   // Same znaki niewidoczne: nie ma czego redagować, tekst wraca bez zmian.
-  return norm ? { input, norm, start, end } : null;
+  return norm ? { input, norm: hyphenateNumbers(norm), start, end } : null;
 }
 
 /**

@@ -387,8 +387,10 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 32. Pozycje 2–4 z `docs/audyt/STATUS.md` (lokalna gałąź `audyt/2026-12-18`, nie wypychać przed naprawą):
     po wydaniu v0.52.0, do v0.52.1. Pozostałe decyzje z tego pliku (5–9) po nich.
     Pozycja 2 ZROBIONA 2026-12-22 (gałąź `overlord/wyciek-z-przegladu-2026-12-18-1222-164424`,
-    `passes/input-normalize.ts`), bilans bez różnic. Zostało z niej: półpauza w numerach i U+200B jako
-    jedyny odstęp między słowami pisanymi małą literą.
+    `passes/input-normalize.ts`), bilans bez różnic. Półpauza w numerach ZROBIONA 2026-12-24
+    (`passes/dash-numbers.ts`, zamiana tylko w zapisie, który nie może być zakresem). Zostało: U+200B jako
+    jedyny odstęp między słowami pisanymi małą literą, a z półpauzą data urodzenia, paszport i kod
+    pocztowy z literą OCR oraz kod po samej miejscowości („Kraków, 31–120”).
 33. `npm run typecheck -w anonimizator` w CI (dziś tylko lokalnie) i akcja `softprops/action-gh-release`
     przypięta do SHA zamiast ruchomego tagu.
 34. Ochrona `main` i tagów `v*`: dziś brak, a tag od v0.52.0 publikuje w npm bez zatwierdzenia. Włączenie
