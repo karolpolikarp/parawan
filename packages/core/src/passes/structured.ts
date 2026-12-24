@@ -1,6 +1,7 @@
 // Kotwice strukturalne: wartości pod kluczem XML (tag i atrybut), JSON i pod nagłówkiem tabeli
 // (CSV, TSV, Markdown), z bramką kształtu dla każdego rodzaju pola.
 import { isAsciiSurname, isConfirmedSurname, surnameShaped } from '../surnames.js';
+import { MONTHS_EN, MONTHS_GEN } from '../charset.js';
 import { type RedactCtx, URL_SENTINEL_CLOSE, URL_SENTINEL_OPEN } from '../context.js';
 import { MASK } from '../types.js';
 import {
@@ -137,13 +138,16 @@ const STRUCT_VALUE_SHAPE: Partial<Record<StructKind, RegExp>> = {
   // 26 cyfr NRB bez sumy kontrolnej, bo kotwicą jest klucz; „R/2026/001" czy „201-01" odpadają
   account: /^(?:PL[ ]?)?\d(?:[ -]?\d){25}$/,
 };
+const RE_MONTH_WORD = new RegExp(`^(?:${MONTHS_GEN}|${MONTHS_EN})$`, 'i');
 /**
  * Wartość numeru albo daty w cieniu OCR („O3.1O.197O” → „03.10.1970”, „5O1 236 884”): kształt
  * sprawdzamy na cieniu, gdy liter OCR nie ma więcej niż cyfr, a maska i tak obejmuje oryginalny zapis.
  */
 function ocrValue(v: string): string {
   const { ocr, digits } = ocrCounts(v);
-  return ocr > 0 && digits > 0 && ocr <= digits ? ocrDigits(v) : v;
+  if (!(ocr > 0 && digits > 0 && ocr <= digits)) return v;
+  // „l” i „o” w nazwie miesiąca to litery („1 lipca 1980”, „17 listopada 1980”)
+  return v.replace(/[\p{L}]+/gu, (w) => (RE_MONTH_WORD.test(w) ? w : ocrDigits(w)));
 }
 const OCR_SHAPED_KINDS = new Set<StructKind>(['birth', 'pesel', 'phone']);
 /** Maska wartości pod kluczem strukturalnym (XML, JSON, nagłówek tabeli); `null`, gdy wartość nie ma

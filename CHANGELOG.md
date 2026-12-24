@@ -18,9 +18,13 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 - **Data urodzenia w rzadszych zapisach.** Po „ur.”, „urodzony” i „Data urodzenia:” zakryte są też daty
   z półpauzą („17–11–1982”), z odstępami po kropkach („12. 03. 1980”), z miesiącem rzymskim i kropkami
-  („5.XI.1980”) oraz od roku z kropką lub ukośnikiem („1982.11.17”, „1982/11/17”). Tak samo w kolumnie
+  („5.XI.1980”) oraz od roku z kropką lub ukośnikiem („1982.11.17”, „1982/11/17”) albo odstępami
+  („1982 11 17”, „1982 - 11 - 17”) i z kropką po dniu („12. marca 1980”). Tak samo w kolumnie
   „Data urodzenia” tabeli oraz w plikach XML i JSON. Data bez słowa o urodzeniu, próg w przepisie
   i zakres lat zostają jawne.
+- **Data urodzenia z nazwą miesiąca w tabeli, XML i JSON.** „1 lipca 1980” i „17 listopada 1980” w polu
+  daty urodzenia zostawały jawne, bo litery „l” i „o” były czytane jak cyfry ze skanu. Teraz są zakryte.
+- **„Dyżur 5.11.2024” zostaje jawny.** Końcówka „ur” po polskiej literze nie jest już brana za skrót „ur.”.
 
 ## v0.52.2 — 2026-12-24
 

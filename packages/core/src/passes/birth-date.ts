@@ -1,14 +1,23 @@
 // Data urodzenia: maskowana tylko za jawną kotwicą („ur.”, etykieta, imiesłów, „urodził się”).
-import { CITY_RUN, DATE_EN_SRC, DATE_RARE_SRC, MONTHS_GEN } from '../charset.js';
+import {
+  CITY_RUN,
+  DATE_EN_SRC,
+  DATE_RARE_SRC,
+  DATE_YEAR_SPACED_SRC,
+  MONTHS_GEN,
+} from '../charset.js';
 import { maskAfterLabel, type RedactCtx } from '../context.js';
 import { isFirstNameGenitive, isFirstNameLike } from '../dict/names.js';
 import { BIRTH_COMBO, birthVerbAboutPerson } from '../guards/birth.js';
 import { homographBase, surnameShaped } from '../surnames.js';
 
-const BIRTH_DATE_COMMON = String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:[IVX]{1,4}|${MONTHS_GEN})\s+\d{4}|${DATE_EN_SRC}`;
-const BIRTH_DATE_SRC = `${BIRTH_DATE_COMMON}|${DATE_RARE_SRC}`;
-const RE_BIRTH_RARE_ONLY = new RegExp(`^(?:${DATE_RARE_SRC})$`, 'i');
-const RE_BIRTH_COMMON_ONLY = new RegExp(`^(?:${BIRTH_DATE_COMMON})$`, 'i');
+const BIRTH_DATE_SRC = String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:[IVX]{1,4}|${MONTHS_GEN})\s+\d{4}|${DATE_EN_SRC}|${DATE_RARE_SRC}`;
+// Początek wyrazu przed „ur.”: samo `\b` nie zna polskich liter i widzi „ur” w „Dyżur 5.11.2024”.
+const WORD_START = String.raw`(?<![\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ])`;
+// Rok, potem dwie liczby z odstępami po „Rok ur.” albo „dzieci ur.” to wiersz statystyki, nie data osoby.
+const RE_BIRTH_YEAR_SPACED = new RegExp(`^${DATE_YEAR_SPACED_SRC}$`);
+const RE_BIRTH_GROUP_BEFORE =
+  /(?<!\p{L})(?:rok|roku|lata|roczniki?|rocznika|rocznik[óo]w|dzieci|osoby|os[óo]b|uczniowie|uczni[óo]w)[ \t]+$/iu;
 // Data numeryczna ze skanu: O/o w miejscu zera, l/I w miejscu jedynki („12.O3.198O”, „l2.03.1980”).
 // Tylko za etykietą RE_BIRTH_LABELED i tylko z pełną granicą po prawej; kształt daty i liczbę liter
 // sprawdza birthOcrDateOk na cieniu. Flaga „i” wpuszcza też „L/i”, które odrzuca ten sam strażnik.
@@ -39,7 +48,7 @@ const BIRTH_LABEL_PAREN = String.raw`\([^()\n]{1,40}\)`;
 // w systemie uzupełniono 14.03.2024”). Imiesłów tylko w liczbie pojedynczej (liczba mnoga to
 // przepis), czasownik bez czasu przyszłego (termin porodu) i bez przyimka przed datą.
 const RE_BIRTH_LABELED = new RegExp(
-  String.raw`\b(${BIRTH_DATA_LABEL}(?:[ \t]+[a-ząćęłńóśźż]{2,}(?:a|y|i|ego|ej)){1,2}(?=[ \t]*(?:${BIRTH_LABEL_PAREN}[ \t]*)?[:\-–—])` +
+  String.raw`${WORD_START}(${BIRTH_DATA_LABEL}(?:[ \t]+[a-ząćęłńóśźż]{2,}(?:a|y|i|ego|ej)){1,2}(?=[ \t]*(?:${BIRTH_LABEL_PAREN}[ \t]*)?[:\-–—])` +
     String.raw`|urodzi(?:ł(?:a|am|em|aś|eś|o|y|i)?|liśmy|łyśmy|liście|łyście)[ \t]+się` +
     // druk z alternacją rodzaju („urodzonego/ej:”, „urodzony(a)”)
     String.raw`|ur\.|urodz\.|urodzon(?:ego|emu|ej|ym|y|a|ą)(?:\/(?:ego|ej|a|y|e|ą)|\((?:a|ej|y)\))?|urodzeni[ae]|${BIRTH_DATA_LABEL}|${BIRTH_LABEL_EN}|born(?:[ \t]+on)?)` +
@@ -84,10 +93,8 @@ function nameBeforeUr(before: string): boolean {
   return ws.every((w) => surnameShaped(w) || !!homographBase(w));
 }
 // „ur” bez kropki (czat, notatka) tylko tuż przed datą i nie wersalikami („Senat UR 14.02.1993” to uczelnia).
-// `\b` nie zna polskich liter, więc widzi „ur” także w „Dyżur 5.XI.2024”: rzadszy zapis wymaga, żeby
-// przed „ur” nie było litery.
 const RE_BIRTH_UR_NODOT = new RegExp(
-  String.raw`\b([Uu]r)([ \t]+)(${BIRTH_DATE_COMMON}|(?<![ąćęłńóśźżĄĆĘŁŃÓŚŹŻ][Uu]r[ \t]{1,8})${DATE_RARE_SRC})`,
+  String.raw`${WORD_START}([Uu]r)([ \t]+)(${BIRTH_DATE_SRC})`,
   'g',
 );
 // Próg w przepisie, nie data osoby („Kobiecie urodzonej 1 stycznia 1953 r. lub później”); maska
@@ -223,12 +230,9 @@ export function passBirthDate(ctx: RedactCtx): void {
       if (/^dob$/i.test(kw) && kw !== 'DOB') return m;
       // Litera ze skanu w dacie liczbowej: tylko w kształcie daty po zamianie na cyfry.
       if (/[A-Za-z]/.test(d) && /^[\dOolIiL.\-/]+$/.test(d) && !birthOcrDateOk(d)) return m;
-      // „Dyżur. 5.XI.2024”: końcówka wyrazu z polską literą przed „ur.” (jak w RE_BIRTH_UR_NODOT).
       if (
-        /^ur\.$/i.test(kw) &&
-        /\p{L}$/u.test(str.slice(Math.max(0, offset - 1), offset)) &&
-        RE_BIRTH_RARE_ONLY.test(d) &&
-        !RE_BIRTH_COMMON_ONLY.test(d)
+        RE_BIRTH_YEAR_SPACED.test(d) &&
+        RE_BIRTH_GROUP_BEFORE.test(str.slice(Math.max(0, offset - 20), offset))
       )
         return m;
       const oblique = RE_BIRTH_KW_OBLIQUE.test(kw);

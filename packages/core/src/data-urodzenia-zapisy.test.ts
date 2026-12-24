@@ -1,5 +1,5 @@
 // Data urodzenia w rzadszych zapisach: półpauza, odstępy po kropkach, miesiąc rzymski z kropkami, zapis
-// od roku z kropką i ukośnikiem. Zakryta w całości za kotwicą urodzenia, w tabeli i pod kluczem XML/JSON.
+// od roku z kropką, ukośnikiem i odstępami, kropka przed nazwą miesiąca. Zakryta w całości za kotwicą urodzenia, w tabeli i pod kluczem XML/JSON.
 // Bez kotwicy, przy niepoprawnym dniu lub miesiącu, w progu z przepisu i w zakresie lat zostaje jawna.
 import { describe, expect, test } from 'vitest';
 import { redactPII } from './index';
@@ -28,6 +28,16 @@ const ZAPISY = [
   '5-XI-1980',
   '5/IV/1980',
   '1982-XI-17',
+  '1982 11 17',
+  '1982 - 11 - 17',
+  '1982 – 11 – 17',
+  '12. marca 1980',
+  '1. lipca 1980',
+  '1 lipca 1980',
+  '17 listopada 1980',
+  '17 LISTOPADA 1980',
+  '3 lutego 1980',
+  'October 5, 1980',
 ];
 
 describe.each(ZAPISY)('zapis %s', (d) => {
@@ -91,6 +101,15 @@ test.each([
   'Protokół z 17–11–2019.',
   'Dyżur 5.XI.2024 w godz. 8–16',
   'Dyżur. 12. 03. 2024 bez zmian',
+  'Dyżur 5.11.2024 w godz. 8–16',
+  'Dyżur. 5.11.2024 bez zmian',
+  'Dyżur 12 marca 2024 r.',
+  // wiersz statystyki, nie data
+  'Rok ur. 1982 11 23',
+  'Dzieci ur. 2019 11 12',
+  'Grupa ur. 2019 11 12 14',
+  'Grupa ur. 2019 - 11 - 12 osób',
+  'Zebranie 12. marca 1980 r.',
   // progi w przepisach
   'Ubezpieczonym urodzonym 1.01.1953 r. lub później przysługuje emerytura.',
   'Ubezpieczonym urodzonym 1. 01. 1953 r. lub później przysługuje emerytura.',
