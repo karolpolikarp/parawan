@@ -123,8 +123,10 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-12-23)
+## Stan (2026-12-24)
 
+- v0.52.2 (2026-12-24, rdzeń i `parawan` 0.34.2): szybszy start (PR #63, Backlog 38), wykrywanie bez zmian.
+  Kotwica czasu startu dalej v0.49.0. Publikacja npm przy tagu pada, dopóki trwa Backlog 4.
 - v0.52.1 wydane 2026-12-23 (PR #62, tag na 5d1de54, Release i kopia na domenie zgodne, suma fc8bea6f…; rdzeń
   i `parawan` 0.34.1). Zawiera zakrywanie danych z niewidocznym znakiem (Backlog 32, pozycja 2) i pdf.js 6.2.108
   bez luki CVE-2026-16633. pdf.js 6.2.108 działa w Chromium 109 bez łatek, 6.4.299 nie działał (ROADMAP poz. 5).
@@ -243,12 +245,12 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 4. Publikacja npm: od v0.52.0 z CI przy tagu (`.github/workflows/npm.yml`, zaufany wydawca, PR #50).
    Przed pierwszym tagiem właściciel zakłada zaufanego wydawcę na npmjs.com dla obu paczek, najwyżej
    2 dni wcześniej (`docs/WYDANIE.md`, „Właściciel: zaufany wydawca npm”). W rejestrze 0.29.13;
-   następna publikacja wyśle 0.34.1. Awaryjnie z 2FA: `npm publish -w anonimizator`, potem `-w parawan`.
+   następna publikacja wyśle 0.34.2. Awaryjnie z 2FA: `npm publish -w anonimizator`, potem `-w parawan`.
    Powrót: `npm view anonimizator version`.
    2026-12-22: ODŁOŻONE decyzją właściciela. 4 próby z CI przy tagu v0.52.0 padły („package not found”),
    repozytorium sprawdzone i zgodne, wpis na npmjs.com niesprawdzony. Powrót: `npm login`,
    `npx -y npm@11.21.3 trust list anonimizator` i `parawan` (ma być `karolpolikarp/parawan`, `npm.yml`, bez
-   środowiska, prawo do publikacji), nowy wpis i w ciągu 2 dni `gh run rerun 51316173786 --failed` (przebieg z tagu v0.52.1, GitHub
+   środowiska, prawo do publikacji), nowy wpis i w ciągu 2 dni `gh run rerun <id> --failed` (przebieg z tagu v0.52.2, id z `gh run list --workflow npm.yml`, GitHub
    pozwala na to 30 dni od przebiegu, potem zostaje następny tag). Do tego czasu job `npm` przy tagu będzie czerwony.
 5. Część „Właściciel” z `docs/WYDANIE.md` dla v0.47.0 (czytnik ekranu, Word, wydruk PDF).
 6. Opcje polityki z `docs/EWALUACJA.md` (dane firm, miejscowość, numery spraw, profile „Do pracy”
@@ -401,7 +403,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     surowy znak U+0000 (oxc #31471), przez co CSP odrzucało cały skrypt obu stron. Obejście: `bezSurowegoNul`
     w `apps/web/src/csp-skrot.ts`, strażnik w `scripts/e2e/csp.mjs`. Gdy Vite dostanie Rolldown z poprawką
     (1.5.1 jej nie ma), obejście można usunąć, strażnik zostaje.
-38. ZROBIONE 2026-12-24 (gałąź `overlord/przyczyna-wolniejszego-startu-1224-012806`): wolniejszy start po v0.49.0.
+38. ZROBIONE 2026-12-24 (PR #63, w v0.52.2): wolniejszy start po v0.49.0.
     Job `start` padł na `main` 3 razy 2026-12-22 (067f80e, d118669, a381266). Spowolnienie narastało z każdą
     wersją, największy skok w v0.50.0. Pary `start.mjs --kotwica` („gotowe” wobec v0.49.0) i rozbicie rozgrzewki
     przy ×4 (mediany z 9 przebiegów, osobna seria). Komputer był obciążony, więc jeden pomiar waha się o ok. ±0,05:

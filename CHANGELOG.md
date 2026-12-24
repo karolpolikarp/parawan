@@ -16,6 +16,12 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+## v0.52.2 — 2026-12-24
+
+**Po otwarciu pliku Parawan jest szybciej gotowy do pracy, zwłaszcza na wolnym komputerze.**
+
+Pilność: zwykła
+
 - **Szybszy start.** Od v0.50.0 aplikacja coraz dłużej przygotowywała się do pracy po otwarciu pliku
   (na wolnym komputerze ok. 0,3 s więcej niż w v0.49.0). Reguły zdrowia, danych szczególnych i ulic
   z patronem są teraz wczytywane dopiero wtedy, gdy w piśmie są słowa, których dotyczą. Gotowość na
@@ -3389,7 +3395,8 @@ Przegląd stabilizacyjny:
 - Opcjonalny lokalny NER (spaCy PL): usługa `services/ner` (Docker) + klient
   `anonimizator/ner` (fail-safe, circuit breaker).
 
-[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.52.1...HEAD
+[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.52.2...HEAD
+[v0.52.2]: https://github.com/karolpolikarp/parawan/compare/v0.52.1...v0.52.2
 [v0.52.1]: https://github.com/karolpolikarp/parawan/compare/v0.52.0...v0.52.1
 [v0.52.0]: https://github.com/karolpolikarp/parawan/compare/v0.51.0...v0.52.0
 [v0.51.0]: https://github.com/karolpolikarp/parawan/compare/v0.50.0...v0.51.0
