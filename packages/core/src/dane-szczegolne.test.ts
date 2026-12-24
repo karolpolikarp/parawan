@@ -2510,3 +2510,127 @@ test('dane szczególne: etykieta strony z instytucją albo bez wartości nie czy
     expect(redactPII(r).redacted).toBe(r);
   }
 });
+
+// Oddział zewnętrzny to część nazwy zakładu: jego miejscowość wskazuje miejsce pobytu osoby dokładniej
+// niż sama nazwa aresztu, więc cała nazwa idzie pod jedną maskę.
+test('dane szczególne: areszt albo zakład karny z oddziałem zewnętrznym jako adres strony', () => {
+  const T = 'Areszt Śledczy w Białymstoku';
+  const O = 'Oddział Zewnętrzny w Hajnówce';
+  const names = [
+    `${T} ${O}`,
+    `${T}, ${O}`,
+    `${T} - ${O}`,
+    `${T} – ${O}`,
+    `${T}-${O}`,
+    `${T} (${O})`,
+    `${T}\n${O}`,
+    `${T},\n${O}`,
+    `${T} –\n${O}`,
+    `${T} Oddział\nZewnętrzny w Hajnówce`,
+    'Zakład Karny nr 1 w Strzelcach Opolskich, Oddział Zewnętrzny w Nowym Wiśniczu',
+    'Zakład Karny w Stargardzie Szczecińskim Oddział Zewnętrzny w Nowym Dworze Gdańskim',
+    'Zakład Karny w Nowym Wiśniczu Oddział Zewnętrzny w Starych Babicach',
+    'Areszt Śledczy Białystok Oddział Zewnętrzny Hajnówka',
+    'Areszt Śledczy Oddział Zewnętrzny w Hajnówce',
+    'ZK Barczewo OZ Hajnówka',
+    'ZK Barczewo\nOddział Zewnętrzny w Hajnówce',
+    'ZAKŁAD KARNY W NOWYM WIŚNICZU, ODDZIAŁ ZEWNĘTRZNY W HAJNÓWCE',
+  ];
+  for (const name of names) {
+    const cases: Array<[string, string]> = [
+      [
+        `Wnioskodawca: Marek Lis\nAdres do korespondencji: ${name}, ul. Warszawska 67, 17-200 Hajnówka`,
+        `Wnioskodawca: ${N}\nAdres do korespondencji: ${S}, [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ]`,
+      ],
+      // przecinek i koniec wiersza przed ulicą: ulica oddziału też nie jest siedzibą nadawcy
+      [
+        `Marek Lis\nPESEL: 85010112345\nMiejsce pobytu:\n${name},\nul. Warszawska 67,\n17-200 Hajnówka`,
+        `${N}\nPESEL: [PESEL]\nMiejsce pobytu:\n${S},\n[ADRES],\n[KOD-POCZTOWY] [MIEJSCOWOŚĆ]`,
+      ],
+    ];
+    for (const [t, want] of cases) {
+      const r = redactPII(t);
+      expect(r.redacted, t).toBe(want);
+      expect(redactPII(want).redacted, t).toBe(want);
+    }
+  }
+});
+
+test('dane szczególne: pobyt osoby w areszcie z oddziałem zewnętrznym', () => {
+  const cases: Array<[string, string]> = [
+    [
+      'Pan Jan Nowak przebywa w Areszcie Śledczym w Białymstoku Oddział Zewnętrzny w Hajnówce od maja.',
+      `Pan ${N} przebywa ${S} od maja.`,
+    ],
+    [
+      'Pan Jan Nowak przebywa w Areszcie Śledczym w Białymstoku, Oddziale Zewnętrznym w Hajnówce.',
+      `Pan ${N} przebywa ${S}.`,
+    ],
+    [
+      'Pan Jan Nowak przebywa w Zakładzie Karnym nr 2 w Łodzi –\nOddziale Zewnętrznym w Nowym Wiśniczu.',
+      `Pan ${N} przebywa ${S}.`,
+    ],
+    [
+      'Pan Jan Nowak trafił do Aresztu Śledczego w Białymstoku Oddziału Zewnętrznego w Hajnówce.',
+      `Pan ${N} trafił ${S}.`,
+    ],
+    ['Pan Jan Nowak przebywa w ZK Barczewo OZ Hajnówka.', `Pan ${N} przebywa ${S}.`],
+    [
+      'Pan Jan Nowak opuścił Areszt Śledczy w Białymstoku, Oddział Zewnętrzny w Hajnówce.',
+      `Pan ${N} opuścił ${S}.`,
+    ],
+    [
+      'Areszt Śledczy w Białymstoku Oddział Zewnętrzny w Hajnówce, w którym przebywa Pan Jan Nowak, odmówił widzenia.',
+      `${S}, w którym przebywa Pan ${N}, odmówił widzenia.`,
+    ],
+    // nowe zdanie o oddziale i inny oddział za zakładem nie należą do nazwy
+    [
+      'Pan Jan Nowak przebywa w Areszcie Śledczym w Białymstoku.\nOddział Zewnętrzny w Hajnówce ogłosił nabór.',
+      `Pan ${N} przebywa ${S}.\nOddział Zewnętrzny w Hajnówce ogłosił nabór.`,
+    ],
+    [
+      'Wnioskodawca: Marek Lis\nAdres do korespondencji: Zakład Karny w Rawiczu\nOddział Terenowy ZUS w Lesznie',
+      `Wnioskodawca: ${N}\nAdres do korespondencji: ${S}\nOddział Terenowy ZUS w Lesznie`,
+    ],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});
+
+test('dane szczególne: areszt z oddziałem zewnętrznym jako nadawca, adresat, pracodawca albo strona umowy zostaje jawny', () => {
+  const T = 'Areszt Śledczy w Białymstoku';
+  const O = 'Oddział Zewnętrzny w Hajnówce';
+  const A = 'ul. Warszawska 67, 17-200 Hajnówka';
+  const cases: Array<[string, string]> = [
+    `${T}\n${O}\nul. Warszawska 67\n17-200 Hajnówka\n\nSąd Rejonowy w Bielsku Podlaskim`,
+    `Dyrektor Aresztu Śledczego w Białymstoku\n${O}\n${A}\n\nWniosek o widzenie`,
+    `Adres do korespondencji: ${T} ${O}, ${A}`,
+    `Wierzyciel: ${T} ${O}\nAdres do korespondencji: ${T} ${O}, ${A}`,
+    `Zamawiający: ${T} – ${O}, ${A}`,
+    `W Areszcie Śledczym w Białymstoku ${O} przebywa 120 osadzonych.`,
+  ].map((t): [string, string] => [t, t]);
+  cases.push(
+    [
+      `Pracodawca: ${T} ${O}, ${A}\nPracownik: Jan Nowak`,
+      `Pracodawca: ${T} ${O}, ${A}\nPracownik: ${N}`,
+    ],
+    [
+      `Umowa zawarta pomiędzy: ${T}, ${O}, a Janem Nowakiem.`,
+      `Umowa zawarta pomiędzy: ${T}, ${O}, a ${N}.`,
+    ],
+    [
+      `Pani Anna Nowak pracuje w Areszcie Śledczym w Białymstoku ${O} jako psycholog.`,
+      `Pani ${N} pracuje w Areszcie Śledczym w Białymstoku ${O} jako psycholog.`,
+    ],
+    [
+      `Kurator Anna Nowak była w Areszcie Śledczym w Białymstoku ${O} na rozmowie z osadzonym.`,
+      `Kurator ${N} była w Areszcie Śledczym w Białymstoku ${O} na rozmowie z osadzonym.`,
+    ],
+  );
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+  }
+});

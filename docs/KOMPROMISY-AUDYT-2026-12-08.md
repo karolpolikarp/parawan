@@ -105,4 +105,6 @@ wynik taki sam jak w HEAD. Do sprawdzenia osobno.
   „Nazwisko I.” tylko z nazwiskiem ze słownika, inaczej „Sala A.”, „Etap B.” dostawały znacznik).
 - Nagłówek „Imię i nazwisko⇥Diagnoza⇥Stopień”: „Diagnoza” dostaje `[IMIĘ I NAZWISKO]`.
 - „Areszt Śledczy w Białymstoku Oddział Zewnętrzny w Hajnówce” jako adres strony: maska obejmuje
-  tylko część nazwy, miejscowość oddziału jawna.
+  tylko część nazwy, miejscowość oddziału jawna. Naprawione 2026-12-24 (cała nazwa pod maską, też w zdaniu
+  o pobycie). Dalej jawne: szyk odwrócony („Oddział Zewnętrzny w Hajnówce Aresztu Śledczego w Białymstoku”)
+  i oddział dopisany dopiero za ulicą i kodem zakładu.
