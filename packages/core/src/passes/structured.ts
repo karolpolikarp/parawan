@@ -561,7 +561,7 @@ const RE_TABLE_REGNAL_CELL =
   /^\p{Lu}\p{Ll}+(?:[ \t]+\p{Lu}\p{Ll}+)?[ \t]+(?:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV|XVI)$/u;
 // Sam urząd w komórce osoby („3;Sołtys;Lubień 1;") to wiersz roli z listy obecności, bez osoby i jej
 // adresu. Para z imieniem („Jan Sołtys") dalej jest osobą.
-const TABLE_OFFICE_WORDS = new Set<string>(
+export const TABLE_OFFICE_WORDS = new Set<string>(
   'sołtys sołtyska starosta ławnik ławniczka radny radna skarbnik sekretarz woźny woźna kasjer kasjerka opiekun opiekunka przewodniczący przewodnicząca'.split(
     ' ',
   ),

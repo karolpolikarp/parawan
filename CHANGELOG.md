@@ -16,6 +16,13 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Rzadkie nazwisko w formularzu wyrównanym spacjami.** W wierszu bez dwukropków, takim jak
+  „Nazwisko    Grzęda    Imię    Bożydar”, nazwisko i imię spoza słownika zostawały jawne. Teraz zakryte
+  są obie wartości, a w trybie pseudonimów to jedna osoba. To samo dotyczy wiersza „Pacjent  Bożydar
+  Grzęda”: rola, imię i nazwisko, także wersalikami i po tabulatorze. Nagłówki kolumn, puste pola,
+  „brak”, „nie dotyczy” oraz nazwy oddziałów i funkcji zostają jawne. Bez zmian zostaje wiersz z rolą
+  i rzadkim imieniem, które nie jest złożone jak „Bożydar” czy „Ziemowit” („Pacjent  Eustachy  Grzęda”).
+
 ## v0.52.1 — 2026-12-23
 
 **Dane z niewidocznym znakiem w środku są zakryte, a czytnik PDF jest zaktualizowany do wersji bez znanej luki.**
