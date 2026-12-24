@@ -16,6 +16,14 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Dokumenty z LibreOffice (.odt).** Plik .odt można wczytać albo upuścić tak samo jak .docx, bez
+  zapisywania go w innym formacie. Parawan czyta akapity, nagłówki w treści, listy, tabele, pola
+  tekstowe i przypisy. Przypisy stoją na końcu tekstu, bez numerów, żeby nie rozdzielały nazwisk
+  i numerów w zdaniu. Tekst usunięty w śledzonych zmianach nie trafia do wyniku. Po wczytaniu komunikat
+  wylicza, czego Parawan nie sprawdził: nagłówki i stopki strony, komentarze, obrazy, obiekty, pola
+  formularza, usunięcia i właściwości dokumentu. Plik z hasłem i plik uszkodzony dają osobny komunikat.
+  Wynik zapisuje się jak dotąd: .txt, .docx albo druk.
+
 ## v0.52.2 — 2026-12-24
 
 **Po otwarciu pliku Parawan jest szybciej gotowy do pracy, zwłaszcza na wolnym komputerze.**

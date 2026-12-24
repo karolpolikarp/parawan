@@ -34,6 +34,7 @@ import {
 import { fileAgeNote, formatBuildDate } from './file-age';
 import { makeFlash } from './flash';
 import { buildDocx, DOCX_MIME } from './docx-write';
+import { odtEmptyError, odtNote, readOdt } from './odt';
 import {
   downloadFor,
   downloadName,
@@ -2207,7 +2208,7 @@ function saveFile(blob: Blob, name: string): void {
   URL.revokeObjectURL(url);
 }
 
-/* Po pierwszym pobraniu w sesji, gdy źródłem był wczytany DOCX albo PDF: do BIP ma iść nowy plik.
+/* Po pierwszym pobraniu w sesji, gdy źródłem był wczytany DOCX, ODT albo PDF: do BIP ma iść nowy plik.
    Oryginał poprawiony wklejonym wynikiem dalej ma we właściwościach autora, a często komentarze
    i historię zmian (tak wyciekło nazwisko autorki zarządzenia z poprawkami). */
 const PUBLISH_NOTE =
@@ -2219,13 +2220,13 @@ let publishNoteShown = false;
 // źródła, setki pikseli nad przyciskiem pobierania, i skok zabierałby fokus z ekranu. Czytnik
 // dostaje zdanie przez #app-note-status, a pasek czeka nad tekstem źródłowym.
 function notePublishNewFile(): void {
-  if (publishNoteShown || (lastFileExt !== 'docx' && lastFileExt !== 'pdf')) return;
+  if (publishNoteShown || !['docx', 'odt', 'pdf'].includes(lastFileExt)) return;
   publishNoteShown = true;
   if (appNote.hidden) {
     showNote('', null, PUBLISH_NOTE, false);
     return;
   }
-  // Pasek już stoi (dopisek o częściach DOCX, „Cofnij”): zdanie dochodzi w nowym wierszu,
+  // Pasek już stoi (dopisek o częściach DOCX albo ODT, „Cofnij”): zdanie dochodzi w nowym wierszu,
   // a cofanie i jego czas zostają bez zmian.
   noteInfo = [noteInfo, PUBLISH_NOTE].filter(Boolean).join('\n');
   appNoteText.textContent = [appNoteText.textContent, PUBLISH_NOTE].filter(Boolean).join('\n');
@@ -2493,7 +2494,7 @@ pubRemember.addEventListener('change', () => {
 /** Rodzaj źródła do protokołu: z rozszerzenia wczytanego pliku, bez jego nazwy. */
 function sourceKind(): SourceKind {
   if (!lastFileExt) return 'wklejony';
-  if (lastFileExt === 'docx' || lastFileExt === 'pdf') return lastFileExt;
+  if (lastFileExt === 'docx' || lastFileExt === 'odt' || lastFileExt === 'pdf') return lastFileExt;
   return 'tekstowy';
 }
 
@@ -2619,7 +2620,7 @@ function docxInventory(buf: Uint8Array): DocxInventory | null {
 
 /**
  * Wczytaj plik do pola źródła. Pliki tekstowe dekodujemy sami (UTF-8, UTF-16 z BOM albo
- * Windows-1250), DOCX i PDF mają własne ekstraktory. Przy każdym błędzie pole zostaje
+ * Windows-1250), DOCX, ODT i PDF mają własne ekstraktory. Przy każdym błędzie pole zostaje
  * bez zmian, a użytkownik dostaje komunikat po polsku.
  */
 async function loadAnyFile(file: File): Promise<void> {
@@ -2643,6 +2644,7 @@ async function loadAnyFile(file: File): Promise<void> {
     const ext = fileExt(file.name);
     const isPdf = ext === 'pdf' || looksLikePdf(head);
     const isDocx = !isPdf && ext === 'docx';
+    const isOdt = !isPdf && ext === 'odt';
     let text: string;
     let info = '';
     let emptyError = EMPTY_FILE;
@@ -2653,6 +2655,11 @@ async function loadAnyFile(file: File): Promise<void> {
       // Skan wklejony jako obraz albo dane tylko w nagłówku: plik nie jest pusty, a „Plik jest
       // pusty” zachęcałby do uznania go za czysty.
       emptyError = docxEmptyBodyError(inv) ?? EMPTY_FILE;
+    } else if (isOdt) {
+      const odt = readOdt(buf);
+      text = odt.text;
+      info = odtNote(odt.inventory);
+      emptyError = odtEmptyError(odt.inventory) ?? EMPTY_FILE;
     } else if (isPdf) text = await extractPdfText(buf);
     else {
       const unsupported = unsupportedFormat(file.name, head);
@@ -2680,7 +2687,7 @@ async function loadAnyFile(file: File): Promise<void> {
       );
     }
     // dokumenty najlepiej przegląda się w trybie recenzji
-    if (isDocx || isPdf) setViewMode('compare');
+    if (isDocx || isOdt || isPdf) setViewMode('compare');
   } catch (err) {
     // Tylko nasze komunikaty idą na ekran wprost; surowy wyjątek biblioteki (często po
     // angielsku, np. „Invalid code point”) zastępujemy ogólnym.

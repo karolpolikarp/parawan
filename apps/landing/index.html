@@ -411,7 +411,7 @@ npm run build -w anonimizator-web</code></pre>
               <li>Sygnatura cytowanego wyroku poprzedzona skrótem „sygn.” <strong>zostanie zasłonięta</strong> tak samo jak sygnatura sprawy, której dotyczy pismo, bo reguła ich nie odróżnia.</li>
               <li>Numer zapisany w nietypowy sposób może przejść.</li>
               <li>Parawan <strong>nie rozpoznaje tekstu na obrazach</strong> (OCR), więc nie odczyta skanu bez warstwy tekstowej.</li>
-              <li>Z pliku .docx Parawan czyta treść główną. Nagłówki, stopki, przypisy i komentarze <strong>pomija</strong>, więc w wyniku ich nie będzie. Z PDF-a wychodzi sam tekst, bez formatowania i obrazków.</li>
+              <li>Z pliku .docx Parawan czyta treść główną. Nagłówki, stopki, przypisy i komentarze <strong>pomija</strong>, więc w wyniku ich nie będzie. Z pliku .odt (LibreOffice) czyta treść główną razem z przypisami. Z PDF-a wychodzi sam tekst, bez formatowania i obrazków.</li>
               <li>Imię i nazwisko urzędnika, który podpisał pismo, znika tak samo jak dane strony. W BIP zwykle trzeba je zostawić jawne.</li>
               <li>Numer działki zostaje w tekście.</li>
               <li>Parawan nie zmienia oryginalnego pliku. Autor we właściwościach, komentarze i historia zmian zostają w oryginale, więc do publikacji nadaje się nowy dokument utworzony z wyniku.</li>
@@ -435,7 +435,7 @@ npm run build -w anonimizator-web</code></pre>
                 <dt>Plik</dt><dd>Parawan.html, około 2,5 MB. Dwuklik otwiera go w przeglądarce na Windowsie, macOS albo Linuksie.</dd>
                 <dt>Suma SHA-256</dt><dd><!--PARAWAN:SUMA--><span class="suma-pod">Do sprawdzenia w PowerShellu: <code><span class="nw">Get-FileHash</span> .\Parawan.html</code> albo w wierszu poleceń: <code>certutil <span class="nw">-hashfile</span> Parawan.html SHA256</code></span></dd>
                 <dt>Przeglądarki</dt><dd>Edge i Chrome od wersji 109, Firefox od 115, także ESR, Safari od 16.4. Internet Explorer i tryb IE w Edge nie wystarczą.</dd>
-                <dt>Wejście</dt><dd>Wklejony tekst albo plik .txt, .docx, .pdf, .md, .csv lub .log, czytany w przeglądarce.</dd>
+                <dt>Wejście</dt><dd>Wklejony tekst albo plik .txt, .docx, .odt, .pdf, .md, .csv lub .log, czytany w przeglądarce.</dd>
                 <dt>Wynik</dt><dd>Tekst ze znacznikami do skopiowania (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>), zapisania jako .txt lub .docx albo wydruku, także do PDF.</dd>
                 <dt>Ustawienia</dt><dd>Wybór danych do zasłonięcia. Tryb „Rozróżniaj osoby” daje każdej osobie stały znacznik: <mark class="pii pii-person">[OSOBA-A]</mark>, <mark class="pii pii-person">[OSOBA-B]</mark>.</dd>
                 <dt>Po zamknięciu karty</dt><dd>Tekst i wynik <strong>znikają</strong>. Przeglądarka pamięta tylko ustawienia, bez treści pism.</dd>
@@ -452,7 +452,7 @@ npm run build -w anonimizator-web</code></pre>
               <p>Parawan.html to strona zapisana na dysku, którą otwiera przeglądarka, więc zwykle działa <strong>także na zablokowanych komputerach</strong> w firmach i urzędach.</p>
               <p>Parawan.html <mark class="zak">nie wymaga instalacji ani uprawnień administratora</mark>, więc dział IT może go dopuścić bez wdrażania programu. Najprościej położyć jedną kopię tylko do odczytu na dysku sieciowym i dodać skrót albo zakładkę. Aktualizacja to podmiana tego jednego pliku po sprawdzeniu sumy.</p>
               <p>O tym, czy wolno go używać w pracy, <strong>rozstrzyga urząd albo firma</strong>. Dla inspektora ochrony danych i działu IT jest w wydaniu plik <a href="pobierz/DLA-IOD-I-IT.txt" download>DLA-IOD-I-IT.txt</a>. Część skrzynek pocztowych odrzuca załączniki .html, więc sam Parawan lepiej przesłać jako link.</p>
-              <p>W kodzie są dwie dołączone biblioteki open source: pdf.js do PDF-ów i fflate do plików .docx. Dla pracowników wystarczy krótka instrukcja <a href="pobierz/JAK-UZYC.txt" download>JAK-UZYC.txt</a> z tego samego wydania.</p>
+              <p>W kodzie są dwie dołączone biblioteki open source: pdf.js do PDF-ów i fflate do plików .docx i .odt. Dla pracowników wystarczy krótka instrukcja <a href="pobierz/JAK-UZYC.txt" download>JAK-UZYC.txt</a> z tego samego wydania.</p>
             </div>
           </div>
         </div>

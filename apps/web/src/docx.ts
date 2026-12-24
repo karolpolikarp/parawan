@@ -42,7 +42,7 @@ const XML_ENTITY: Record<string, string> = {
   apos: "'",
 };
 
-function decodeXmlEntities(s: string): string {
+export function decodeXmlEntities(s: string): string {
   return s.replace(/&(amp|lt|gt|quot|apos|#[xX][0-9A-Fa-f]+|#[0-9]+);/g, (m, ent: string) => {
     if (ent[0] !== '#') return XML_ENTITY[ent] ?? m;
     const code =
@@ -192,7 +192,7 @@ const DIGIT = /[0-9]/;
  * białe, więc sąsiadów szukamy za nią i przed nią, pomijając znaki białe. Dwa przebiegi zamiast
  * szukania od każdej komórki: tabela z tysiącami pustych komórek nie kosztuje kwadratowo.
  */
-function settleEmptyCells(parts: string[], marks: number[]): void {
+export function settleEmptyCells(parts: string[], marks: number[]): void {
   if (!marks.length) return;
   const mark = new Uint8Array(parts.length);
   for (const i of marks) mark[i] = 1;

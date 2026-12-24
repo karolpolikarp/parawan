@@ -7,7 +7,7 @@
  * - `decodeText` sam rozpoznaje kodowanie pliku tekstowego. `FileReader.readAsText` zakłada
  *   UTF-8, a pliki z Notatnika czy eksporty CSV z Excela często są w Windows-1250 (ANSI).
  *   Wtedy „Łukasz Wójcik” zamienia się w „�ukasz W�jcik” i przechodzi przez silnik jawne.
- * - `unsupportedFormat` odrzuca pliki binarne (stary .doc, .odt, obrazy, programy), zanim
+ * - `unsupportedFormat` odrzuca pliki binarne (stary .doc, .rtf, obrazy, programy), zanim
  *   ich bajty trafią do pola jako „krzaki”, z których część danych prześlizgnęłaby się jawna.
  */
 
@@ -73,7 +73,6 @@ const IMAGE_EXT = new Set([
 ]);
 const OFFICE_EXT = new Set([
   'doc',
-  'odt',
   'rtf',
   'xls',
   'xlsx',
@@ -87,7 +86,7 @@ const OFFICE_EXT = new Set([
 ]);
 
 /**
- * Czy plik (spoza ścieżek DOCX i PDF) nie nadaje się do odczytu jako tekst? Zwraca komunikat
+ * Czy plik (spoza ścieżek DOCX, ODT i PDF) nie nadaje się do odczytu jako tekst? Zwraca komunikat
  * dla użytkownika albo null. `head` to początek pliku (wystarczą 4 KB). Nie ma tu ścisłej
  * białej listy rozszerzeń, bo .xml, .json, .eml czy .html to zwykły tekst i mają działać.
  */
@@ -111,7 +110,7 @@ export function unsupportedFormat(name: string, head: Uint8Array): string | null
     !utf16Bom &&
     (head.includes(0) ||
       sig(0xd0, 0xcf, 0x11, 0xe0) || // OLE: stary .doc/.xls, zahasłowany .docx
-      sig(0x50, 0x4b, 0x03, 0x04) || // ZIP: .odt, .xlsx, .zip
+      sig(0x50, 0x4b, 0x03, 0x04) || // ZIP: .xlsx, .ods, .zip
       sig(0x4d, 0x5a)); // MZ: program .exe/.dll
   const isRtf = sig(0x7b, 0x5c, 0x72, 0x74, 0x66); // {\rtf
   if (!isBinary && !isRtf && !OFFICE_EXT.has(ext)) return null;
@@ -119,7 +118,7 @@ export function unsupportedFormat(name: string, head: Uint8Array): string | null
   const shown = /^[a-z0-9]{1,5}$/.test(ext) ? ` (.${ext})` : '';
   return (
     `Tego pliku${shown} nie da się odczytać jako tekstu. Parawan czyta pliki tekstowe ` +
-    '(TXT, MD, CSV i podobne), DOCX i PDF. Dokument z innego programu zapisz jako .docx ' +
+    '(TXT, MD, CSV i podobne), DOCX, ODT i PDF. Dokument z innego programu zapisz jako .docx ' +
     'albo PDF i wczytaj ponownie.'
   );
 }

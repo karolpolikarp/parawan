@@ -54,9 +54,10 @@ znaczniki, na przykład `Jan Kowalski` → `[IMIĘ I NAZWISKO]`, `44051401359` �
    i pobierz **`Parawan.html`** (jeden plik, nic nie trzeba rozpakowywać).
 2. Otwórz go **podwójnym kliknięciem**, uruchomi się w przeglądarce, prosto z dysku:
    bez serwera, bez instalacji, bez internetu.
-3. **Wklej tekst** albo **upuść plik** (`.txt`, `.docx`, `.pdf`), po prawej dostajesz wersję
+3. **Wklej tekst** albo **upuść plik** (`.txt`, `.docx`, `.odt`, `.pdf`), po prawej dostajesz wersję
    zredagowaną do skopiowania albo pobrania jako `.txt` lub nowy dokument `.docx` (bez autora,
-   komentarzy i historii zmian oryginału). Word i PDF są czytane w całości lokalnie, jak wszystko tutaj.
+   komentarzy i historii zmian oryginału). Dokumenty z Worda i LibreOffice oraz PDF
+   są czytane w całości lokalnie, jak wszystko tutaj.
 
 > [!NOTE]
 > W nagłówku aplikacji jest numer wersji z linkiem „sprawdź nowszą wersję”, jeśli kiedyś coś nie

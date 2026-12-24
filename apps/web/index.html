@@ -81,11 +81,11 @@
         </div>
         <div class="toolbar">
           <button type="button" id="example" class="btn tbtn" data-tip="Zastępuje tekst przykładem z danymi, przetestujesz działanie bez wklejania własnych"><i class="gi" data-i="przyklad"></i><span>Przykład</span></button>
-          <button type="button" id="load-file" class="btn tbtn" data-tip="Otwiera plik TXT, MD, CSV, LOG, DOCX lub PDF z dysku"><i class="gi" data-i="plik-txt"></i><span id="load-file-label">Wczytaj plik</span></button>
+          <button type="button" id="load-file" class="btn tbtn" data-tip="Otwiera plik TXT, MD, CSV, LOG, DOCX, ODT lub PDF z dysku"><i class="gi" data-i="plik-txt"></i><span id="load-file-label">Wczytaj plik</span></button>
           <button type="button" id="clear" class="btn tbtn" data-tip="Usuwa cały tekst z obu paneli"><i class="gi" data-i="wyczysc"></i><span>Wyczyść</span></button>
           <button type="button" id="fix-sel-src" class="btn tbtn fix-sel" data-tip="Zaznacz w polu fragment, którego Parawan nie zasłonił, i zasłoń go w wyniku" disabled hidden><i class="gi" data-i="zaslon"></i><span>Zasłoń zaznaczenie</span></button>
-          <input id="file-input" type="file" accept=".txt,.md,.csv,.log,.docx,.pdf" hidden />
-          <span class="hint">TXT · DOCX · PDF</span>
+          <input id="file-input" type="file" accept=".txt,.md,.csv,.log,.docx,.odt,.pdf" hidden />
+          <span class="hint">TXT · DOCX · ODT · PDF</span>
         </div>
         <!-- Komunikaty tuż pod przyciskami, które je wywołują (w zasięgu wzroku). Błąd zostaje
              do następnej akcji; pasek „Cofnij” pozwala odzyskać tekst nadpisany przez
@@ -117,7 +117,7 @@
               autocomplete="off"
               translate="no"
               aria-label="Tekst źródłowy do anonimizacji"
-              placeholder="Wklej tekst albo upuść plik (.txt, .md, .csv, .log, .docx, .pdf), anonimizacja dzieje się na bieżąco, podczas pisania.&#10;&#10;Nie wiesz, od czego zacząć? Kliknij „Przykład” powyżej."
+              placeholder="Wklej tekst albo upuść plik (.txt, .md, .csv, .log, .docx, .odt, .pdf), anonimizacja dzieje się na bieżąco, podczas pisania.&#10;&#10;Nie wiesz, od czego zacząć? Kliknij „Przykład” powyżej."
             ></textarea>
           </form>
         </div>
@@ -433,7 +433,7 @@
           <ul class="tips">
             <li class="hint-desk"><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> kopiuje wynik do schowka.</span></li>
             <li class="hint-desk"><span><kbd>Ctrl</kbd>+<kbd>P</kbd> drukuje sam wynik. Plik PDF zapiszesz w&nbsp;oknie drukowania.</span></li>
-            <li class="hint-desk"><span>Plik (TXT, DOCX, PDF) upuść w&nbsp;dowolnym miejscu strony.</span></li>
+            <li class="hint-desk"><span>Plik (TXT, DOCX, ODT, PDF) upuść w&nbsp;dowolnym miejscu strony.</span></li>
             <li class="hint-desk"><span>Plik lepiej wczytać albo upuścić niż kopiować z&nbsp;Worda. Skopiowany oryginał zostaje w&nbsp;schowku, a&nbsp;gdy historia schowka Windows jest włączona (<kbd>Win</kbd>+<kbd>V</kbd>), także w&nbsp;niej.</span></li>
             <li><span>Strzałkami <kbd>‹</kbd> <kbd>›</kbd> przejdziesz po kolei przez zamaskowane fragmenty.</span></li>
             <li><span>Widok <strong>Porównanie</strong> pokazuje oryginał przekreślony obok znacznika.</span></li>
@@ -464,11 +464,11 @@
 
         <section class="card step g3">
           <div class="step-h">
-            <span class="ic ic-s" data-tip="Obsługiwane formaty: TXT, MD, CSV, LOG, DOCX, PDF" tabindex="0"><i class="gi" data-i="plik-txt"></i></span>
+            <span class="ic ic-s" data-tip="Obsługiwane formaty: TXT, MD, CSV, LOG, DOCX, ODT, PDF" tabindex="0"><i class="gi" data-i="plik-txt"></i></span>
             <span class="kick">Krok 1</span>
           </div>
           <h3 class="step-t">Wklej tekst</h3>
-          <p class="step-d"><span class="hint-desk">lub upuść plik (TXT, DOCX, PDF) w&nbsp;dowolnym miejscu strony</span><span class="hint-touch">lub wczytaj plik (TXT, DOCX, PDF)</span></p>
+          <p class="step-d"><span class="hint-desk">lub upuść plik (TXT, DOCX, ODT, PDF) w&nbsp;dowolnym miejscu strony</span><span class="hint-touch">lub wczytaj plik (TXT, DOCX, ODT, PDF)</span></p>
         </section>
 
         <section class="card step g3">

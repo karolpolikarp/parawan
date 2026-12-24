@@ -9,7 +9,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { after, before, test } from 'node:test';
 import { redactPII } from 'anonimizator';
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { buildDataset } from '../benchmark/dataset.mjs';
 import { CSP_TARGETS, cspProblems, htmlCspProblems } from './csp.mjs';
 import {
@@ -514,6 +514,42 @@ test('wczytany DOCX: PESEL zasłonięty w wyniku', async (t) => {
       false,
       'komunikat po zwykłym DOCX',
     );
+  });
+});
+
+test('wczytany ODT: ten sam wynik co z DOCX, a komunikat wylicza niesprawdzoną stopkę', async (t) => {
+  await withApp(browser, t, '', async (app) => {
+    const { page } = app;
+    const results = [];
+    for (const name of ['pismo.docx', 'pismo.odt']) {
+      await page.locator('#file-input').setInputFiles(path.join(FIXTURES, name));
+      await app.waitForOutput('[PESEL]');
+      results.push(await resultText(app));
+      await page.getByRole('button', { name: 'Wyczyść' }).click();
+    }
+    assert.equal(results[1], results[0]);
+    assert.match(results[1], /\[IMIĘ I NAZWISKO\]/);
+
+    const ns = (p) => `xmlns:${p}="urn:oasis:names:tc:opendocument:xmlns:${p}:1.0"`;
+    const odt = zipSync({
+      ...unzipSync(readFileSync(path.join(FIXTURES, 'pismo.odt'))),
+      'styles.xml': strToU8(
+        `<office:document-styles ${ns('office')} ${ns('style')} ${ns('text')}><office:master-styles>` +
+          '<style:master-page><style:footer><text:p>Sprawę prowadzi: Anna Nowak</text:p></style:footer>' +
+          '</style:master-page></office:master-styles></office:document-styles>',
+      ),
+    });
+    await page.locator('#file-input').setInputFiles({
+      name: 'pismo-stopka.odt',
+      mimeType: 'application/vnd.oasis.opendocument.text',
+      buffer: Buffer.from(odt),
+    });
+    await app.waitForOutput('[PESEL]');
+    assert.match(
+      (await page.locator('#app-note-text').textContent()) ?? '',
+      /Parawan nie sprawdził: nagłówków i stopek \(1\)\. Przejrzyj oryginał przed publikacją/,
+    );
+    assert.doesNotMatch(await page.locator('#input').inputValue(), /Anna Nowak/);
   });
 });
 
