@@ -16,6 +16,13 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Osoba zapisana całymi wersalikami i odmieniona.** Zapisy „JANOWI SIKORZE”, „ANNIE NOWAKOWEJ”,
+  „MARKA NOWAKA”, „JANOWI PIOTROWI NOWAKOWI” i „ANNA-MARIA NOWAK” zostawały w piśmie jawne, choć z imieniem
+  zwykłymi literami były już zakryte. Teraz cała osoba ma jedną maskę, w zdaniu i w nagłówku („DECYZJA DLA
+  ANNIE NOWAKOWEJ”, „PRZYZNANO JANOWI SIKORZE ZASIŁEK”), a w trybie pseudonimów ten sam pseudonim co „Jan
+  Sikora”. Nazwy z patronem, marka w mianowniku („MARKA NOWAK”) i urząd po imieniu („JANOWI SĄDOWI”)
+  zostają jawne.
+
 ## v0.52.1 — 2026-12-23
 
 **Dane z niewidocznym znakiem w środku są zakryte, a czytnik PDF jest zaktualizowany do wersji bez znanej luki.**
