@@ -1,6 +1,6 @@
 # Roadmapa Parawana
 
-Stan na 2026-12-23, wersja bazowa v0.52.1 (rdzeń `anonimizator` 0.34.1, także jako `parawan`).
+Stan na 2026-12-24, wersja bazowa v0.52.2 (rdzeń `anonimizator` 0.34.2, także jako `parawan`).
 Każda pozycja ma docelową wersję i rozmiar (S, M, L). Pozycje „Z repozytorium” wynikają z kodu,
 CHANGELOG, dokumentów i PR-ów i podają źródło; „Propozycje” to pomysły spoza tych źródeł.
 
@@ -10,6 +10,8 @@ Zasady, które tu obowiązują: precyzja ważniejsza niż nadmaskowanie, jeden s
 
 ## Teraz
 
+v0.52.2 (2026-12-24, rdzeń 0.34.2): szybszy start, reguły zdrowia i ulic z patronem wczytywane dopiero przy
+piśmie, którego dotyczą.
 v0.52.1 (2026-12-23, rdzeń 0.34.1): dane z niewidocznym znakiem albo nietypowym odstępem w środku są
 zakryte, pdf.js 6.2.108 bez luki CVE-2026-16633.
 v0.52.0 (2026-12-22, rdzeń 0.34.0): sprint 2026-12 (`docs/SPRINT.md`). Osoba z inicjałem drugiego
