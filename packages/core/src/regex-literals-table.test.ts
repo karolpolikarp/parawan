@@ -40,6 +40,10 @@ test('regex-literals-table: wpis równa się analizie liczonej od nowa (kolejno�
   }
 });
 
+test('regex-literals-table: każde wyrażenie da się skompilować (LazyRegExp ujawniłby błąd dopiero przy trafieniu)', () => {
+  for (const re of patterns) expect(() => new RegExp(re.source, re.flags)).not.toThrow();
+});
+
 test('regex-literals-table: różne wyrażenia mają różne klucze', () => {
   const byKey = new Map<string, string>();
   for (const re of patterns) {

@@ -2749,6 +2749,7 @@ function maskPrisonAddressFields(text: string, mask: string): string {
 
 /** Dwie sąsiednie maski danych szczególnych („[…] [DANE SZCZEGÓLNE]”) to jedna wzmianka. */
 function mergeAdjacent(text: string, mask: string): string {
+  if (!text.includes(mask)) return text; // wzorzec zaczyna się maską
   const M = escapeRe(mask);
   // Sąd i wyrok bez daty ani sygnatury między karalnością a czynem („został […] wyrokiem Sądu
   // Rejonowego w Sieradzu […]”) to wnętrze jednej wzmianki; kropka w dacie albo sygnaturze zostawia oba.

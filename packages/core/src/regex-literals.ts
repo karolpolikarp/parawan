@@ -4,6 +4,34 @@
 import { LITERAL_TABLE } from './regex-literals-table.js';
 import { escapeRe } from './util.js';
 
+/** To, co analiza i wyszukiwanie muszą wiedzieć o wyrażeniu: ma to i RegExp, i LazyRegExp. */
+export type Pattern = Pick<RegExp, 'source' | 'flags' | 'global' | 'unicode'>;
+
+/**
+ * Wyrażenie tworzone dopiero przy pierwszym użyciu. Konstruktor RegExp parsuje całe źródło, a frazy
+ * i zdarzenia zdrowia i danych szczególnych mają razem kilkaset tysięcy znaków, choć w typowym piśmie
+ * większość z nich nie ma żadnego napisu gwarancji. Do odrzucenia takiego wzorca wystarcza tablica
+ * z buildu i źródło, bez wyrażenia (czas startu, Backlog 38).
+ */
+export class LazyRegExp implements Pattern {
+  readonly global: boolean;
+  readonly unicode: boolean;
+  private compiled: RegExp | undefined;
+  constructor(
+    readonly source: string,
+    readonly flags: string,
+  ) {
+    this.global = flags.includes('g');
+    this.unicode = flags.includes('u');
+  }
+  get re(): RegExp {
+    this.compiled ??= new RegExp(this.source, this.flags);
+    return this.compiled;
+  }
+}
+/** Zwykłe wyrażenie do wykonania. */
+export const regexOf = (p: Pattern): RegExp => (p instanceof LazyRegExp ? p.re : (p as RegExp));
+
 /** Największy zbiór wariantów trzymany dla jednego fragmentu wyrażenia. */
 const MAX_SET = 48;
 
@@ -115,6 +143,7 @@ function foldableNow(c: string): boolean {
   if (c.length !== 1 || c.charCodeAt(0) > 0x24f) return false;
   const lo = c.toLowerCase();
   const up = c.toUpperCase();
+  if (lo.charCodeAt(0) > 0x24f) return false; // „Ⱥ”: mała forma poza zakresem indeksu napisów
   return lo.length === 1 && up.length === 1 && up.toLowerCase() === lo && lo.toUpperCase() === up;
 }
 
@@ -379,7 +408,7 @@ function parse(src: string): Node {
   return root;
 }
 
-function analyze(re: RegExp): Cand | null {
+function analyze(re: Pattern): Cand | null {
   if (re.unicode || re.flags.includes('v')) return null;
   try {
     return best(parse(re.source));
@@ -396,7 +425,7 @@ function analyze(re: RegExp): Cand | null {
 export type LiteralFacts = { set: readonly string[]; n: number; cls: readonly string[] | null };
 
 /** Analiza liczona od nowa, z pominięciem tablicy z buildu (dla generatora tablicy i testów). */
-export function analyzeFresh(re: RegExp): LiteralFacts | null {
+export function analyzeFresh(re: Pattern): LiteralFacts | null {
   const c = analyze(re);
   // Źródła alfabetu posortowane: kolejność bitów w ATOMS zależy od tego, co proces analizował
   // wcześniej, a tablica z buildu ma wychodzić tak samo przy każdym przebiegu generatora.
@@ -411,7 +440,7 @@ export function analyzeFresh(re: RegExp): LiteralFacts | null {
  * długość. Tablica nie trzyma samych źródeł, bo wzorce leków i fraz zdrowia mają razem setki tysięcy
  * znaków i podwoiłyby się w pliku.
  */
-export function literalTableKey(re: RegExp): string {
+export function literalTableKey(re: Pattern): string {
   const s = `${re.source}\u0000${re.flags}`;
   let a = 0x811c9dc5;
   let b = 5381;
@@ -432,8 +461,8 @@ export function literalTableMisses(): ReadonlyArray<
   return [...tableMisses].map((j) => JSON.parse(j) as [string, string, string]);
 }
 /** Wszystkie wyrażenia, o które pytano analizę od startu procesu (dla generatora tablicy). */
-const asked = new Set<RegExp>();
-export function analyzedPatterns(): RegExp[] {
+const asked = new Set<Pattern>();
+export function analyzedPatterns(): Pattern[] {
   return [...asked];
 }
 
@@ -442,7 +471,7 @@ export function analyzedPatterns(): RegExp[] {
  * wpisu liczona od nowa. Nieaktualna tablica tylko spowalnia start, wyniku nie zmienia, bo wpis
  * nieznanego wyrażenia nie istnieje; zgodność wpisów z analizą pilnuje regex-literals-table.test.ts.
  */
-function literalFacts(re: RegExp): LiteralFacts | null {
+function literalFacts(re: Pattern): LiteralFacts | null {
   if (re.unicode || re.flags.includes('v')) return null;
   const key = literalTableKey(re);
   asked.add(re);
@@ -460,47 +489,70 @@ function literalFacts(re: RegExp): LiteralFacts | null {
  * liter), ilekroć wyrażenie ma w nim trafienie; null, gdy takiej gwarancji nie ma albo składnia wykracza
  * poza obsługiwaną (wtedy filtr przepuszcza każdy tekst).
  */
-export function requiredLiterals(re: RegExp): string[] | null {
+export function requiredLiterals(re: Pattern): string[] | null {
   const c = literalFacts(re);
   return c ? [...c.set] : null;
 }
 
-type Finder = {
+/**
+ * Wyrażenia pomocnicze jednego wzorca. Powstają dopiero przy pierwszym użyciu: V8 parsuje źródło już
+ * w konstruktorze RegExp, a większość wzorców zdrowia nie ma w piśmie żadnego napisu gwarancji
+ * i nigdy ich nie potrzebuje (czas startu, Backlog 38).
+ */
+class Finder {
   /** Napisy gwarancji w kolejności zbioru (od niej zależy kolejność alternatyw w `lit`). */
-  set: readonly string[];
-  /** Napisy gwarancji, szukane bez względu na wielkość liter. */
-  lit: RegExp;
+  readonly set: readonly string[];
   /** Najdalszy początek napisu od początku trafienia. */
-  n: number;
-  /** Jeden znak z alfabetu przed napisem (null: dowolny znak). */
-  cls: RegExp | null;
-  /** Wyrażenie przyklejone (flaga y) do próby trafienia od wskazanej pozycji. */
-  sticky: RegExp;
-  /** Wyrażenie globalne do zwykłego przeszukiwania od pozycji. */
-  global: RegExp;
+  readonly n: number;
   /** Najkrótszy napis gwarancji: krótki bywa w tekście co kilka znaków i nie zawęża przeszukiwania. */
-  shortest: number;
-};
-const finders = new Map<RegExp, Finder | null>();
-function finderOf(re: RegExp): Finder | null {
+  readonly shortest: number;
+  private litRe: RegExp | undefined;
+  private clsRe: RegExp | null | undefined;
+  private stickyRe: RegExp | undefined;
+  private globalRe: RegExp | undefined;
+
+  constructor(
+    private readonly re: Pattern,
+    private readonly facts: LiteralFacts,
+  ) {
+    this.set = facts.set;
+    this.n = facts.n;
+    this.shortest = Math.min(...facts.set.map((x) => x.length));
+  }
+
+  /** Napisy gwarancji, szukane bez względu na wielkość liter. */
+  get lit(): RegExp {
+    this.litRe ??= new RegExp(this.set.map(escapeRe).join('|'), 'gi');
+    return this.litRe;
+  }
+  /** Jeden znak z alfabetu przed napisem (null: dowolny znak). */
+  get cls(): RegExp | null {
+    if (this.clsRe === undefined) {
+      const { cls } = this.facts;
+      this.clsRe =
+        cls === null
+          ? null
+          : new RegExp(`^(?:${cls.join('|') || '(?!)'})$`, this.re.flags.includes('i') ? 'i' : '');
+    }
+    return this.clsRe;
+  }
+  /** Wyrażenie przyklejone (flaga y) do próby trafienia od wskazanej pozycji. */
+  get sticky(): RegExp {
+    this.stickyRe ??= new RegExp(this.re.source, `${this.re.flags.replace(/[gy]/g, '')}y`);
+    return this.stickyRe;
+  }
+  /** Wyrażenie globalne do zwykłego przeszukiwania od pozycji. */
+  get global(): RegExp {
+    this.globalRe ??= new RegExp(this.re.source, `${this.re.flags.replace(/[gy]/g, '')}g`);
+    return this.globalRe;
+  }
+}
+const finders = new Map<Pattern, Finder | null>();
+function finderOf(re: Pattern): Finder | null {
   let f = finders.get(re);
   if (f !== undefined) return f;
   const c = literalFacts(re);
-  const base = re.flags.replace(/[gy]/g, '');
-  f = c
-    ? {
-        set: c.set,
-        lit: new RegExp(c.set.map(escapeRe).join('|'), 'gi'),
-        n: c.n,
-        cls:
-          c.cls === null
-            ? null
-            : new RegExp(`^(?:${c.cls.join('|') || '(?!)'})$`, re.ignoreCase ? 'i' : ''),
-        sticky: new RegExp(re.source, `${base}y`),
-        global: new RegExp(re.source, `${base}g`),
-        shortest: Math.min(...c.set.map((x) => x.length)),
-      }
-    : null;
+  f = c ? new Finder(re, c) : null;
   finders.set(re, f);
   return f;
 }
@@ -508,13 +560,13 @@ function finderOf(re: RegExp): Finder | null {
 /** Najkrótszy napis gwarancji, przy którym przeszukiwanie przy napisach się opłaca. */
 const NEAR_MIN_LITERAL = 3;
 /** Czy replaceNear przeszukuje to wyrażenie przy napisach gwarancji (inaczej woła zwykłe replace). */
-export function nearSearchable(re: RegExp): boolean {
+export function nearSearchable(re: Pattern): boolean {
   const f = finderOf(re);
   return re.global && !re.unicode && f !== null && f.shortest >= NEAR_MIN_LITERAL;
 }
 
 /** Czy wyrażenie może mieć trafienie w tekście: brak wszystkich napisów gwarancji znaczy, że nie. */
-export function literalsPresent(re: RegExp, text: string): boolean {
+export function literalsPresent(re: Pattern, text: string): boolean {
   const f = finderOf(re);
   if (!f) return true;
   f.lit.lastIndex = 0;
@@ -524,54 +576,98 @@ export function literalsPresent(re: RegExp, text: string): boolean {
 /** Zmiana tekstu: na pozycji `at` (w starym tekście) `oldLen` znaków zastąpiono napisem długości `newLen`. */
 export type Edit = [at: number, oldLen: number, newLen: number];
 
+/** Znak bez względu na wielkość liter: napisy gwarancji mają tylko litery do U+024F (foldable). */
+const FOLD_MAX = 0x24f;
+const FOLD = new Uint16Array(FOLD_MAX + 1);
+for (let c = 0; c <= FOLD_MAX; c++) {
+  const lo = String.fromCharCode(c).toLowerCase();
+  FOLD[c] = lo.length === 1 && lo.charCodeAt(0) <= FOLD_MAX ? lo.charCodeAt(0) : c;
+}
+const foldAt = (s: string, i: number): number => {
+  const c = s.charCodeAt(i);
+  return c <= FOLD_MAX ? FOLD[c] : c;
+};
+/** Klucz trzech kolejnych znaków napisu po sprowadzeniu do małych liter (10 bitów na znak). */
+const KEY_CHARS = 3;
+const KEY_MASK = (1 << 30) - 1;
+/** Czy od pozycji `at` stoi napis (małymi literami); pierwsze trzy znaki sprawdził już klucz. */
+function literalAt(text: string, at: number, lit: string): boolean {
+  if (at + lit.length > text.length) return false;
+  for (let k = KEY_CHARS; k < lit.length; k++)
+    if (foldAt(text, at + k) !== lit.charCodeAt(k)) return false;
+  return true;
+}
+
 /**
  * Wspólny indeks napisów gwarancji wielu wyrażeń dla jednego tekstu: jedno przeszukiwanie zamiast
  * jednego na wyrażenie. Na każdej pozycji, od której zaczyna się jakiś napis, zapisany jest najdłuższy
- * z nich (alternatywa od najdłuższych). Napisy, które zaczynają się na tej samej pozycji, są
- * przedrostkami tekstu od niej, więc i przedrostkami najdłuższego: zbiór wyrażeń, których napis tam
- * stoi, wynika z samego najdłuższego napisu. Po podmianie indeks przelicza tylko okolice zmian:
- * wpisy, których napis mógł sięgać zmienionego miejsca (do maxLit − 1 znaków przed nim), i nowy tekst.
+ * z nich. Napisy, które zaczynają się na tej samej pozycji, są przedrostkami tekstu od niej, więc
+ * i przedrostkami najdłuższego: zbiór wyrażeń, których napis tam stoi, wynika z samego najdłuższego
+ * napisu. Po podmianie indeks przelicza tylko okolice zmian: wpisy, których napis mógł sięgać
+ * zmienionego miejsca (do maxLit − 1 znaków przed nim), i nowy tekst.
+ * Napisy szukane są przez tablicę trzech pierwszych znaków, a nie przez jedno wyrażenie z tysiącami
+ * alternatyw: jego kompilacja przy starcie kosztowała więcej niż samo przeszukanie pisma.
  */
 export class LiteralIndex {
-  private readonly ids = new Map<RegExp, number>();
+  private readonly ids = new Map<Pattern, number>();
   private readonly words: number;
-  private readonly bits: Int32Array;
-  private readonly litId = new Map<string, number>();
-  private readonly comb: RegExp;
+  /** Napis → numery wyrażeń, które mają go w gwarancji. */
+  private readonly owners = new Map<string, number[]>();
+  /** Trzy pierwsze znaki → numery napisów (w `all`) od najdłuższego. */
+  private readonly buckets = new Map<number, number[]>();
+  private readonly all: string[] = [];
+  /** Wyrażenia najdłuższego napisu jako bity, liczone przy jego pierwszym trafieniu. */
+  private readonly bits: (Int32Array | undefined)[] = [];
   private readonly maxLit: number;
   private text: string | null = null;
   private pos: number[] = [];
   private lid: number[] = [];
 
-  constructor(regexes: readonly RegExp[]) {
-    const sets: string[][] = [];
+  constructor(regexes: readonly Pattern[]) {
+    let count = 0;
+    let maxLit = 1;
     for (const re of regexes) {
       if (this.ids.has(re) || !nearSearchable(re)) continue;
-      this.ids.set(re, sets.length);
-      // nearSearchable już przeanalizowało wyrażenie: napisy z jego Finder, bez drugiej analizy
-      sets.push([...(finderOf(re) as Finder).set]);
-    }
-    const all = [...new Set(sets.flat())].sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
-    for (const [k, l] of all.entries()) this.litId.set(l, k);
-    this.words = Math.max(1, Math.ceil(sets.length / 32));
-    this.bits = new Int32Array(all.length * this.words);
-    const owners = new Map<string, number[]>();
-    sets.forEach((set, id) => {
-      for (const l of set) owners.set(l, [...(owners.get(l) ?? []), id]);
-    });
-    // wyrażenia najdłuższego napisu: właściciele każdego jego przedrostka, który też jest napisem
-    all.forEach((l, k) => {
-      for (let n = 1; n <= l.length; n++) {
-        for (const id of owners.get(l.slice(0, n)) ?? [])
-          this.bits[k * this.words + (id >> 5)] |= 1 << (id & 31);
+      const id = count++;
+      this.ids.set(re, id);
+      // nearSearchable już przeanalizowało wyrażenie: napisy z jego Finder, bez drugiej analizy.
+      // Każdy ma co najmniej NEAR_MIN_LITERAL = KEY_CHARS znaków.
+      for (const l of (finderOf(re) as Finder).set) {
+        const own = this.owners.get(l);
+        if (own) {
+          own.push(id);
+          continue;
+        }
+        this.owners.set(l, [id]);
+        const k = this.all.push(l) - 1;
+        maxLit = Math.max(maxLit, l.length);
+        const key = (l.charCodeAt(0) << 20) | (l.charCodeAt(1) << 10) | l.charCodeAt(2);
+        const bucket = this.buckets.get(key);
+        if (bucket) bucket.push(k);
+        else this.buckets.set(key, [k]);
       }
-    });
-    this.maxLit = all.length ? all[0].length : 1;
-    this.comb = all.length ? new RegExp(`(?=(${all.map(escapeRe).join('|')}))`, 'gi') : /(?!)/g;
+    }
+    for (const b of this.buckets.values())
+      if (b.length > 1) b.sort((x, y) => this.all[y].length - this.all[x].length);
+    this.words = Math.max(1, Math.ceil(count / 32));
+    this.maxLit = maxLit;
+  }
+
+  /** Wyrażenia najdłuższego napisu: właściciele każdego jego przedrostka, który też jest napisem. */
+  private bitsOf(k: number): Int32Array {
+    let b = this.bits[k];
+    if (!b) {
+      b = new Int32Array(this.words);
+      const l = this.all[k];
+      for (let n = KEY_CHARS; n <= l.length; n++)
+        for (const id of this.owners.get(l.slice(0, n)) ?? []) b[id >> 5] |= 1 << (id & 31);
+      this.bits[k] = b;
+    }
+    return b;
   }
 
   /** Czy wyrażenie jest w indeksie. */
-  covers(re: RegExp): boolean {
+  covers(re: Pattern): boolean {
     return this.ids.has(re);
   }
 
@@ -595,29 +691,36 @@ export class LiteralIndex {
     this.text = text;
   }
 
-  // Napisy zaczynające się w [from, to). Napis od pozycji zależy tylko od maxLit znaków od niej, więc
-  // wystarczy wycinek do to + maxLit − 1: bez niego szukanie następnego napisu biegłoby za `to`
-  // aż do końca tekstu.
+  // Napisy zaczynające się w [from, to).
   private scan(text: string, from: number, to: number, pos: number[], lid: number[]): void {
-    const re = this.comb;
-    const part =
-      from === 0 && to >= text.length
-        ? text
-        : text.slice(from, Math.min(text.length, to + this.maxLit - 1));
-    const end = to - from;
-    re.lastIndex = 0;
-    for (let m = re.exec(part); m && m.index < end; m = re.exec(part)) {
-      const k = this.litId.get(m[1].toLowerCase());
-      // litera spoza porównania małymi literami nie trafia do napisów (foldable), więc to nie zachodzi
-      if (k === undefined) throw new Error('LiteralIndex: nieznany napis');
-      pos.push(from + m.index);
-      lid.push(k);
-      re.lastIndex = m.index + 1;
+    const end = Math.min(to, text.length - KEY_CHARS + 1);
+    if (from >= end) return;
+    let key = (foldAt(text, from) << 10) | foldAt(text, from + 1);
+    // Ile kolejnych znaków od bieżącego ma jeszcze w kluczu znak spoza zakresu napisów.
+    let foreign = 0;
+    if (text.charCodeAt(from) > FOLD_MAX) foreign = 1;
+    if (text.charCodeAt(from + 1) > FOLD_MAX) foreign = 2;
+    for (let i = from; i < end; i++) {
+      const c = text.charCodeAt(i + 2);
+      if (c > FOLD_MAX) foreign = 3;
+      key = ((key << 10) | (c <= FOLD_MAX ? FOLD[c] : 0)) & KEY_MASK;
+      if (foreign > 0) {
+        foreign--;
+        continue;
+      }
+      const bucket = this.buckets.get(key);
+      if (bucket === undefined) continue;
+      for (const k of bucket) {
+        if (!literalAt(text, i, this.all[k])) continue;
+        pos.push(i);
+        lid.push(k);
+        break;
+      }
     }
   }
 
   /** Pierwsza pozycja ≥ p (w tekście z ostatniego sync), od której stoi napis wyrażenia; −1, gdy brak. */
-  next(re: RegExp, p: number): number {
+  next(re: Pattern, p: number): number {
     const id = this.ids.get(re) as number;
     const w = id >> 5;
     const bit = 1 << (id & 31);
@@ -629,8 +732,7 @@ export class LiteralIndex {
       if (pos[mid] < p) lo = mid + 1;
       else hi = mid;
     }
-    for (let i = lo; i < pos.length; i++)
-      if (this.bits[this.lid[i] * this.words + w] & bit) return pos[i];
+    for (let i = lo; i < pos.length; i++) if (this.bitsOf(this.lid[i])[w] & bit) return pos[i];
     return -1;
   }
 
@@ -735,19 +837,16 @@ export class NearMatcher {
   private budget: number;
   private steps: number;
   private windowed: boolean;
-  private readonly global: RegExp;
+  private globalRe: RegExp | undefined;
 
   constructor(
     private readonly text: string,
-    private readonly re: RegExp,
+    private readonly re: Pattern,
     index?: LiteralIndex,
   ) {
     const f = finderOf(re);
     this.f = f && re.global && !re.unicode && f.shortest >= NEAR_MIN_LITERAL ? f : null;
     this.windowed = this.f !== null;
-    this.global = this.f
-      ? this.f.global
-      : new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
     this.idx = this.f && index?.covers(re) ? index : undefined;
     this.idx?.sync(text);
     this.budget = (text.length >> 6) + 64;
@@ -795,14 +894,17 @@ export class NearMatcher {
         if (p > text.length) return null;
       }
     }
-    this.global.lastIndex = p;
-    return this.global.exec(text);
+    this.globalRe ??= f
+      ? f.global
+      : new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
+    this.globalRe.lastIndex = p;
+    return this.globalRe.exec(text);
   }
 }
 
 export function replaceNear(
   text: string,
-  re: RegExp,
+  re: Pattern,
   fn: Replacer,
   index?: LiteralIndex,
   onEdits?: EditListener,
@@ -840,15 +942,15 @@ export function replaceNear(
  */
 export function replaceTracked(
   text: string,
-  re: RegExp,
+  re: Pattern,
   fn: Replacer,
   index?: LiteralIndex,
   onEdits?: EditListener,
 ): string {
   const idx = index?.isFor(text) ? index : undefined;
-  if ((!idx && !onEdits) || !re.global) return text.replace(re, fn as AnyReplacer);
+  if ((!idx && !onEdits) || !re.global) return text.replace(regexOf(re), fn as AnyReplacer);
   const edits: Edit[] = [];
-  const result = text.replace(re, (...args: unknown[]) => {
+  const result = text.replace(regexOf(re), (...args: unknown[]) => {
     const r = String((fn as AnyReplacer)(...args));
     const at = (
       typeof args[args.length - 1] === 'object' ? args[args.length - 3] : args[args.length - 2]

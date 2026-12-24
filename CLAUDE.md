@@ -401,10 +401,30 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     surowy znak U+0000 (oxc #31471), przez co CSP odrzucało cały skrypt obu stron. Obejście: `bezSurowegoNul`
     w `apps/web/src/csp-skrot.ts`, strażnik w `scripts/e2e/csp.mjs`. Gdy Vite dostanie Rolldown z poprawką
     (1.5.1 jej nie ma), obejście można usunąć, strażnik zostaje.
-38. Wolniejszy start: job `start` padł na `main` 3 razy z rzędu 2026-12-22 (067f80e, d118669, a381266), na PR
-    przechodził. Na a381266 „gotowe” ×4 1,20 i 1,21 wobec v0.49.0 przy progu 1,2 (+359 i +364 ms), po
-    przeliczeniu ok. 2,1 s przy limicie 5 s. Ustalić parami (`scripts/perf/start.mjs`), która wersja po v0.49.0
-    spowolniła start, i naprawić przyczynę. Nie przesuwać kotwicy ani progu, żeby wynik był zielony.
+38. ZROBIONE 2026-12-24 (gałąź `overlord/przyczyna-wolniejszego-startu-1224-012806`): wolniejszy start po v0.49.0.
+    Job `start` padł na `main` 3 razy 2026-12-22 (067f80e, d118669, a381266). Spowolnienie narastało z każdą
+    wersją, największy skok w v0.50.0. Pary `start.mjs --kotwica` („gotowe” wobec v0.49.0) i rozbicie rozgrzewki
+    przy ×4 (mediany z 9 przebiegów, osobna seria). Komputer był obciążony, więc jeden pomiar waha się o ok. ±0,05:
+
+    | wersja | gotowe / v0.49.0 | wczytanie rdzenia, ms | pierwsze `redactPII`, ms |
+    |---|---|---|---|
+    | v0.49.0 | 1,00 | 366 | 483 |
+    | v0.50.0 | 1,09 | 452 | 599 |
+    | v0.51.0 | 1,16 | 471 | 673 |
+    | v0.52.0 | 1,14 | 518 | 675 |
+    | v0.52.1 | 1,19 | 493 | 657 |
+    | build przed poprawką | 1,14 i 1,19 | 358 (v0.49.0 w tej serii: 305) | 526 (v0.49.0: 395) |
+    | po poprawce | 1,06; 1,30 (zakłócony); 1,06; 1,09; 1,09; 1,11 | 345 | 400 |
+
+    Przyczyna: wyrażenia parsowane i kompilowane na zapas. (a) `regex-literals.ts` budował dla ok. 220 wzorców
+    zdrowia po 3–4 wyrażenia pomocnicze i jedno z ok. 1800 alternatywami; (b) frazy i zdarzenia z `health.ts`
+    i `sensitive.ts` (ok. 400 tys. znaków) powstawały przy wczytaniu, choć pismo nie ma ich słów; (c) wzorce
+    dopowiedzeń za maską zdrowia biegły bez maski w tekście; (d) 5 wzorców ulicy z patronem (`address.ts`).
+    Poprawka: `LazyRegExp`, indeks napisów przez tablicę trzech pierwszych znaków, `needs` w zdarzeniu, bramki
+    przed (c) i (d). Nowe frazy i zdarzenia dodawać przez `phrase`/`ev`, nie przez gołe `new RegExp`.
+    Wynik starego i nowego rdzenia identyczny na ok. 70 tys. porównań. Zostało: „widać interfejs” 1,07–1,10
+    wobec v0.49.0 (plik większy o ok. 11%, przyczyna niezbadana) i `RE_PHONE_ANCHORED` (11,9 tys. znaków, ok. 5 ms ×1).
+    Jeden z sześciu pomiarów po poprawce, zakłócony (CV 25–29%), dał 1,30; powtórka w tym samym przebiegu 1,06.
 
 ## Znane problemy
 

@@ -27,10 +27,12 @@ import {
 } from '../dict/names.js';
 import {
   type Edit,
+  LazyRegExp,
   LiteralIndex,
   literalsPresent,
   NearMatcher,
   nearSearchable,
+  type Pattern,
   type Replacer,
   replaceNear,
   replaceTracked,
@@ -84,7 +86,7 @@ function memo<T>(fn: (s: string) => T): (s: string) => T {
  * zaczyna się od litery i przeszukuje tekst szybko.
  */
 const BACKSLASH = String.fromCharCode(92);
-const gates = new Map<RegExp, RegExp>();
+const gates = new Map<Pattern, RegExp>();
 function stripLookbehinds(src: string): string {
   let out = '';
   let i = 0;
@@ -145,7 +147,7 @@ function stripLookbehinds(src: string): string {
   return out;
 }
 const NO_GATE = /(?:)/;
-function gatePasses(re: RegExp, text: string): boolean {
+function gatePasses(re: Pattern, text: string): boolean {
   let g = gates.get(re);
   if (!g) {
     const src = stripLookbehinds(re.source);
@@ -163,7 +165,7 @@ function gatePasses(re: RegExp, text: string): boolean {
  */
 function replacePhrase(
   text: string,
-  re: RegExp,
+  re: Pattern,
   fn: Replacer,
   shared: LiteralIndex | null = phraseIndex(),
 ): string {
@@ -186,6 +188,14 @@ function phraseIndex(): LiteralIndex {
     RE_SUFFER,
     RE_SURGERY,
     RE_CONTRAINDICATION,
+    RE_DRUG,
+    RE_DOSE_SENTENCE,
+    RE_VERB_DRUG,
+    RE_BARE_DRUG,
+    RE_DRUG_CLASS,
+    RE_SELF_VERB_AT,
+    RE_DX_STRONG,
+    RE_DX_WEAK,
   ]);
   return phraseIndexValue;
 }
@@ -195,6 +205,7 @@ function clearMemo(): void {
   startsText = null;
   startsValue = [];
   phraseIndexValue?.clear();
+  for (const index of eventIndexes.values()) index.clear();
   tableRows = undefined;
   citationText = null;
   citationValue = '';
@@ -213,6 +224,9 @@ const LETTER = `${LO}${UP}`;
 const NOT_LETTER_BEFORE = `(?<![${LETTER}\\d])`;
 const NOT_LETTER_AFTER = `(?![${LETTER}\\d])`;
 /** Wyrażenie od granicy wyrazu (bez litery i cyfry tuż przed). */
+/** Jak nb, ale wyrażenie powstaje przy pierwszym użyciu (LazyRegExp). */
+const lazyNb = (src: string, flags: string): LazyRegExp =>
+  new LazyRegExp(NOT_LETTER_BEFORE + src, flags);
 const nb = (src: string, flags?: string): RegExp => new RegExp(NOT_LETTER_BEFORE + src, flags);
 /** Wyrażenie od miejsca bez litery tuż przed. */
 const nl = (src: string, flags?: string): RegExp => new RegExp(`(?<![${LETTER}])${src}`, flags);
@@ -780,7 +794,7 @@ const DOSING = `(?:${SP0}(?:,${SP0})?${DOSING_ITEM})*`;
 const DOSING_REQ = `(?:${SP0}(?:,${SP0})?${DOSING_ITEM})+`;
 const DRUG_FORM = String.raw`(?:${SP}(?:w${SP}dawce(?:${SP}dobowej)?|tabl\.|kaps\.|tabletk[${LO}]*|kapsułk[${LO}]*)(?:${SP0}:)?)?`;
 const INSULIN_KIND = `(?:aspart|lispro|glargin[${LO}]*|detemir|degludek|glulizyn[${LO}]*|ludzk[${LO}]*|NPH|izofanow[${LO}]*)`;
-const RE_DRUG = new RegExp(
+const RE_DRUG = new LazyRegExp(
   `(?:${DRUG_NAME}${DRUG_MOD}(?:${DRUG_FORM}${SP}(?:${DOSE}${DOSING}|${NUM}${DOSING_REQ})|${SP}doraźnie${NLA})|${NLB}[Ii]nsulin[${LO}]{0,3}${SP}${INSULIN_KIND}${NLA}(?:${SP}${DOSE}${DOSING})?)`,
   'gi',
 );
@@ -992,7 +1006,7 @@ const ALLERGEN =
 type Anchor = (text: string, starts: number[], from: number, to: number, mask: string) => boolean;
 
 interface Phrase {
-  re: RegExp;
+  re: Pattern;
   /** Nazwa choroby albo urazu: w drugim przebiegu także z kotwicą osoby (diseaseAnchor). */
   late?: boolean;
   /** Czy fraza sama wskazuje osobę i nie potrzebuje kotwicy w zdaniu. */
@@ -1003,7 +1017,7 @@ interface Phrase {
 
 const dx = (p: Phrase): Phrase => ({ ...p, late: true });
 const phrase = (src: string, self = false, anchor?: Anchor): Phrase => ({
-  re: nb(`(?:${src})${NOT_LETTER_AFTER}`, 'gi'),
+  re: lazyNb(`(?:${src})${NOT_LETTER_AFTER}`, 'gi'),
   self,
   anchor,
 });
@@ -1215,8 +1229,8 @@ const PHRASES: Phrase[] = [
   // rozpoznanie spoza listy: nazwa choroby po budowie słowa, skrót rozpoznania, zespół i choroba
   // z określeniem medycznym, alergia na alergen, opóźniony rozwój; kotwica jak przy zdarzeniu
   phrase(DX_MORPH, false, morphAnchor),
-  { re: nl(`(?:${DX_ACRONYM})${NLA}`, 'g'), anchor: acronymAnchor },
-  { re: nl(`(?:${DX_NAMED})(?![${LETTER}'’-])`, 'g'), anchor: namedAnchor },
+  { re: new LazyRegExp(`${NLB}(?:${DX_ACRONYM})${NLA}`, 'g'), anchor: acronymAnchor },
+  { re: new LazyRegExp(`${NLB}(?:${DX_NAMED})(?![${LETTER}'’-])`, 'g'), anchor: namedAnchor },
   phrase(
     `(?:alergi|uczuleni|nietolerancj)${L}(?:${WS}pokarmow${L})?${WS}na${WS}(?:${ALLERGEN})${L}(?:${WS}(?!(?:i|oraz|a|ale|lub|jest|ma|się|nie|wymaga)${NLA})(?:[${LO}]{3,}(?:a|u|y|i|ego|ych|ów)|[${LO}]{2,}(?:owe|ne|kie))){0,3}`,
     false,
@@ -1262,9 +1276,9 @@ const PHRASES: Phrase[] = [
   ),
 ];
 /** Te same frazy bez flagi „g” do sprawdzania, czy w tekście jest nazwa choroby. */
-const PHRASE_TESTS = PHRASES.map((p) => new RegExp(p.re.source, 'i'));
-const hasDisease = memo((s: string): boolean => PHRASE_TESTS.some((re) => re.test(s)));
-const PHRASE_AT_START = PHRASES.map((p) => atStart(`(?:${p.re.source})`, 'i'));
+const PHRASE_TESTS = PHRASES.map((p) => new LazyRegExp(p.re.source, 'i'));
+const hasDisease = memo((s: string): boolean => PHRASE_TESTS.some((p) => p.re.test(s)));
+const PHRASE_AT_START = PHRASES.map((p) => new LazyRegExp(`^(?:${p.re.source})`, 'i'));
 
 /** Słownictwo medyczne w otoczeniu nagłówka sekcji: karta ze szpitala, a nie raport techniczny. */
 const RE_MED_VOCAB = nb(
@@ -1806,7 +1820,13 @@ function eventSubject(
 }
 
 interface HealthEvent {
-  re: RegExp;
+  re: Pattern;
+  /**
+   * Napisy, z których co najmniej jeden stoi dosłownie w każdym tekście z trafieniem. Tylko dla wzorców,
+   * którym analiza nie daje użytecznej gwarancji (napis stoi w lookbehindzie albo zbiór jest za krótki):
+   * bez nich wyrażenie kompilowałoby się przy każdym piśmie.
+   */
+  needs?: readonly string[];
   /** Czasownik osobowy w liczbie pojedynczej („leczy się”, „przebywa na zwolnieniu”) wskazuje osobę sam. */
   self?: boolean;
   /** Dodatkowy warunek odrzucenia (wyliczenie stopni, tytuł dokumentu, personel szpitala). */
@@ -1834,7 +1854,7 @@ interface HealthEvent {
   accept?: (sentence: string, whole: string, offset: number, m: string) => boolean;
 }
 const ev = (src: string, opts: Omit<HealthEvent, 're'> = {}): HealthEvent => ({
-  re: nb(`(?:${src})${NOT_LETTER_AFTER}`, 'g'),
+  re: lazyNb(`(?:${src})${NOT_LETTER_AFTER}`, 'g'),
   ...opts,
 });
 const RE_DEGREE_LIST_BEFORE = new RegExp(`${DEGREE}${SP0}(?:lub|albo|i|oraz|,|/)${SP0}$`);
@@ -2139,9 +2159,10 @@ const EN_WORD = `(?!${EN_STOP}(?![A-Za-z]))[a-z][a-z'-]+`;
 const EN_NOT_NOUN_AFTER = `(?!${SP}(?!(?:in|on|at|for|with|after|by|and|or|where|when|last|yesterday|today|due|because|following|from|since|until|without|overnight|again|twice|once|under|as|of|the|a|an|this|that|which|who|he|she|but|then)(?![A-Za-z])|[a-z]+ly(?![A-Za-z]))[a-z])`;
 /** Podmiot-człowiek przed „is disabled” („He was disabled”, „Mr Smith is disabled”, „my son is disabled”); „His access”, „My account” nie. */
 const EN_HUMAN_SUBJ = String.raw`(?:(?<![A-Za-z])(?:he|she|I|He|She)|(?:Mr|Mrs|Ms|Miss|Dr)\.?${SP}[A-Z][a-z]+|(?<![A-Za-z])(?:son|daughter|wife|husband|mother|father|child|applicant|claimant|employee|patient|tenant|pupil|student|boy|girl|brother|sister|grandmother|grandfather))`;
-const evEn = (src: string): HealthEvent => ({
-  re: new RegExp(`(?<![A-Za-z])(?:${src})(?![A-Za-z])`, 'g'),
+const evEn = (src: string, needs?: readonly string[]): HealthEvent => ({
+  re: new LazyRegExp(`(?<![A-Za-z])(?:${src})(?![A-Za-z])`, 'g'),
   en: true,
+  needs,
 });
 /** Rzeczownik po nazwie stanu w roli przydawki („dementia care home”, „incontinence pads” w sklepie): placówka i towar, a nie stan osoby. */
 const EN_NOT_ATTR = `(?!${WS}(?:care|support|unit|ward|homes?|services?|pads?|products?|nurse|nurses|team|friendly|awareness|charity|training|clinic|specialist|research|strategy|village)(?![A-Za-z]))`;
@@ -2182,6 +2203,7 @@ const EN_EVENTS: HealthEvent[] = [
   // ubytek funkcji i jego urządzenie: „a moderate hearing impairment”, „uses hearing aids”
   evEn(
     `(?<=(?:underwent|undergoing|received|receiving|completed|started)${SP4}treatment${SP4}for${SP4})${EN_WORD}(?:${WS}${EN_WORD}){0,3}|(?<=(?:suffers|suffered|suffering)${SP4}from${SP4})${EN_WORD}(?:${WS}${EN_WORD}){0,3}`,
+    ['treatment', 'suffer'],
   ),
   evEn(
     `(?:(?:mild|moderate|severe|profound|partial|significant)${WS})?(?:hearing|visual|sight|vision|speech|mobility|cognitive|intellectual)${WS}(?:impairment|loss|disability)|hearing${WS}aids?|cochlear${WS}implants?`,
@@ -2980,6 +3002,7 @@ const EVENTS: HealthEvent[] = [
     String.raw`(?:${cap('badani')}(?:e|a|em|u)${WS}(?:alkomatem|alkotestem|alcosensorem|alcoblowem)(?:${SP}[IVX\d]{1,3})?${SP0}(?:[–:-]${SP0})?(?:wynik${SP0}(?::${SP0})?)?)?(?<![\d${LETTER},.])[\dO][,.][\dOl]{1,3}${SP0}(?:mg${SP0}\/${SP0}(?:l|dm3|dm³)|‰|promila)${NLA}`,
     {
       noTopic: true,
+      needs: ['mg', '‰', 'promila'],
       reject: (w, o, m, st) => mtest(RE_ALCO_STATS, sentenceAt(w, st, o, o + m.length)),
       accept: (sentence) => mtest(RE_ALCO_DEVICE, sentence),
     },
@@ -3551,6 +3574,7 @@ function maskEventList(
   index: LiteralIndex | null,
 ): void {
   for (const e of events) {
+    if (e.needs && !e.needs.some((x) => ctx.text.includes(x))) continue;
     ctx.text = replacePhrase(
       ctx.text,
       e.re,
@@ -3621,6 +3645,13 @@ export type AnchoredEvent = HealthEvent;
 /** Wzorzec zdarzenia od granicy wyrazu do granicy wyrazu, z flagą g (jak zdarzenia zdrowotne). */
 export const anchoredEvent = (src: string, opts: Omit<HealthEvent, 're'> = {}): HealthEvent =>
   ev(src, opts);
+const eventIndexes = new Map<readonly HealthEvent[], LiteralIndex>();
+/** Indeks napisów listy zdarzeń spoza zdrowia, budowany raz na listę (jak phraseIndex). */
+function eventIndex(events: readonly HealthEvent[]): LiteralIndex {
+  let index = eventIndexes.get(events);
+  if (!index) eventIndexes.set(events, (index = new LiteralIndex(events.map((e) => e.re))));
+  return index;
+}
 /**
  * Zdarzenia z listy przy konkretnej osobie (kotwica jak przy zdarzeniu zdrowotnym: osoba w członie,
  * czasownik osoby, bez przepisu, statystyki, warunku i pytania) dostają maskę typu `type`.
@@ -3634,7 +3665,7 @@ export function maskAnchoredEvents(
   try {
     healthInput = ctx.text;
     tableRows = ctx.tablePersonRows;
-    maskEventList(ctx, events, type, ctx.M[type], null);
+    maskEventList(ctx, events, type, ctx.M[type], eventIndex(events));
   } finally {
     clearMemo();
   }
@@ -3646,6 +3677,7 @@ function maskEventsOnce(ctx: RedactCtx, mask: string): void {
   // „rehabilitacja po [zabiegu]”, „leczenie po [udarze]”: rzeczownik przed zakrytym zdarzeniem wchodzi do maski;
   // „[wskazanie opieki] w związku ze [stanem]” to jedna fraza orzeczenia, tak samo „[w szpitalu] po endoprotezoplastyce”
   // i „trzech cyklach [chemioterapii]”
+  if (!ctx.text.includes(mask)) return; // maska stoi w każdej gałęzi wzorca
   const M = escapeRe(mask);
   ctx.text = replaceTracked(
     ctx.text,
@@ -5234,6 +5266,7 @@ function maskIcdInParens(ctx: RedactCtx): void {
 
 /** Kod w nawiasie zaraz po zamaskowanej chorobie („astma oskrzelowa (J45.0)”) wchodzi do tej maski. */
 function mergeIcdInParens(ctx: RedactCtx, mask: string): void {
+  if (!ctx.text.includes(mask)) return; // wzorzec zaczyna się maską
   ctx.text = ctx.text.replace(
     new RegExp(
       String.raw`${escapeRe(mask)}${SP0}\(${SP0}(?:ICD(?:-?10)?${SP0}(?::${SP0})?)?${ICD}(?:${ICD_SEP}${ICD})*${SP0}\)`,
@@ -5250,7 +5283,7 @@ function mergeIcdInParens(ctx: RedactCtx, mask: string): void {
  * bo ona mówi o stanie zdrowia. Rzeczownik odczasownikowy na -nie/-cie i do dwóch wyrazów po nim,
  * aż do przyimka albo znaku interpunkcji. „Brak przeciwwskazań do pracy” zostaje.
  */
-const RE_CONTRAINDICATION = nb(
+const RE_CONTRAINDICATION = lazyNb(
   `(przeciwwskazan[eay]${SP}(?:(?:jest|są|będzie|było)${SP})?)([${LO}]+(?:nie|cie)(?:${SP}(?!(?:do|przez|w|we|na|od|po|z|ze|i|oraz|lub|albo|bez|dla|przy)${NOT_LETTER_AFTER})[${LO}]+){0,2})${NOT_LETTER_AFTER}`,
   'gi',
 );
@@ -5352,11 +5385,11 @@ const genericBefore = (whole: string, offset: number): boolean => {
 const OBJ_STOP = `(?:${OBJ_STOP_BASE}|któr[a-ząćęłńóśźż]*)`;
 const OBJ_WORD = `(?!${OBJ_STOP}${NLA})[${LETTER}][${LETTER}-]*`;
 const OBJ_NOT = `(?!(?:to|coś|nic|wszystko|brak${L}|nią|niego|nie|tym|tę|tą|ten)${NLA})`;
-const RE_SUFFER = new RegExp(
+const RE_SUFFER = new LazyRegExp(
   String.raw`(${NOT_LETTER_BEFORE}${NOT_GENERIC_SUBJECT}(?:choruj[eę]|chorował${PAST}|cierpi(?:ał|ała|ałem|ałam|ę)?)${SP}na${SP})${OBJ_NOT}(${OBJ_WORD}(?:${SP}${OBJ_WORD}){0,5})(?![${LETTER}\d])`,
   'gi',
 );
-const RE_SURGERY = new RegExp(
+const RE_SURGERY = new LazyRegExp(
   String.raw`(${NOT_LETTER_BEFORE}${NOT_GENERIC_SUBJECT}(?:przeszedł(?:em)?|przeszła(?:m)?)${SP})(operacj[ęe](?:${SP}${OBJ_WORD}){0,4})(?![${LETTER}\d])`,
   'gi',
 );
@@ -5454,6 +5487,7 @@ function maskPhrases(ctx: RedactCtx, mask: string): void {
  */
 const DESC_WORD = `(?!(?:i|oraz|lub|albo|w|we|z|ze|na|do|od|u|przez|po|przy|dla|bez)${NLA})[${LO}]+(?:-[${LO}]+)?`;
 function mergeAfterMask(ctx: RedactCtx, mask: string): void {
+  if (!ctx.text.includes(mask)) return; // wszystkie wzorce zaczynają się maską
   const M = escapeRe(mask);
   const reDesc = new RegExp(
     String.raw`${M}(${SP}(?:[-–]${SP})?[${UP}][${LO}]+(?:-[${LETTER}][${LO}]+)?(?:${SP}${DESC_WORD}){0,6})(?![${LETTER}\d])`,
@@ -5470,7 +5504,7 @@ function mergeAfterMask(ctx: RedactCtx, mask: string): void {
       // imię po masce to osoba („orzeczenie o niepełnosprawności Kacpra wydano”), a nie opis kodu
       if (nameForm(d.split(/[ \t-]/)[0].toLowerCase())) return m;
       // Znana nazwa choroby na początku opisu: tylko ona, reszta zdania („wymaga kontroli”) zostaje.
-      const known = Math.max(0, ...PHRASE_AT_START.map((re) => re.exec(d)?.[0].length ?? 0));
+      const known = Math.max(0, ...PHRASE_AT_START.map((p) => p.re.exec(d)?.[0].length ?? 0));
       if (known) return `${mask}${d.slice(known)}`;
       return /[ \t]/.test(d) ? mask : m;
     });
@@ -5591,7 +5625,7 @@ function maskDrugs(ctx: RedactCtx): void {
         ? ctx.hit('ZDROWIE')
         : m;
     },
-    undefined,
+    phraseIndex(),
     followEdits,
   );
 }
@@ -5607,7 +5641,7 @@ const DOSE_VERB = `${NOT_GENERIC_SUBJECT}(?:przyjmuj[eę]|przyjmował${PAST}|za�
 /** Wtrącenie między czasownikiem przyjmowania a lekiem: zamknięty zbiór („m.in.”, „np.”, „obecnie”, „stale”). */
 const DRUG_ASIDE = `(?:(?:m\\.${SP0}in\\.|np\\.|obecnie|aktualnie|stale|nadal|regularnie|codziennie|dodatkowo|wciąż|ciągle|przewlekle)${SP}){0,2}`;
 const DOSE_WORD = `(?!(?:się|w|we|z|ze|na|do|po|od|i|oraz|lub|albo|nie|co|to|jest|był|była|dawk${L}|ilości|ok|około)${NLA})[${LETTER}][${LETTER}-]{1,30}`;
-const RE_DOSE_SENTENCE = new RegExp(
+const RE_DOSE_SENTENCE = new LazyRegExp(
   String.raw`(${NOT_LETTER_BEFORE}(?:${DOSE_VERB})${SP}${DRUG_ASIDE})((?:${DOSE_WORD}${SP}){0,2}${DOSE_WORD}${DRUG_FORM}${SP}(${NUM}(?:${SP0}\/${SP0}${NUM})?[ \t]?(${UNIT})(?:${SP0}\/${SP0}(?:ml|dobę|d|24[ \t]?h))?${NLA})(${DOSING}))`,
   'gi',
 );
@@ -5657,7 +5691,7 @@ function maskDoseSentences(ctx: RedactCtx): void {
       }
       return `${pre}${ctx.hit('ZDROWIE')}`;
     },
-    undefined,
+    phraseIndex(),
     followEdits,
   );
 }
@@ -5667,7 +5701,7 @@ function maskDoseSentences(ctx: RedactCtx): void {
  * sertralinę”, „Pozwany przyjmuje metforminę dwa razy dziennie”, „zażywa Xanax”): czasownik osobowy
  * wskazuje osobę. „Przyjmuje się”, podmiot ogólny, przepis, cennik i przykład zostają.
  */
-const RE_VERB_DRUG = new RegExp(
+const RE_VERB_DRUG = new LazyRegExp(
   String.raw`(${NOT_LETTER_BEFORE}(?:${DOSE_VERB})${SP}${DRUG_ASIDE})(${DRUG_NAME}${DRUG_MOD}(?:${DRUG_FORM}${SP}${DOSE}${DOSING}|${DOSING_REQ})?)(?![${LETTER}\d])`,
   'gi',
 );
@@ -5690,7 +5724,7 @@ function maskVerbDrugs(ctx: RedactCtx, mask: string): void {
       if (kind === 'other' || kind === 'name') return m;
       return eventAnchor(whole, starts, from, to, mask, true) ? `${pre}${ctx.hit('ZDROWIE')}` : m;
     },
-    undefined,
+    phraseIndex(),
     followEdits,
   );
 }
@@ -5843,7 +5877,7 @@ const DRUG_LIST_SKIP = `(?:${LIST_WORD}${SP0},${SP0}${LIST_WORD}${LIST_CONJ}|(?:
  * Łącznik, czasownik modalny, „się”, czas przeszły po budowie (-ł, -ła, -ło, -ły) i teraźniejszy na -uje.
  */
 const PRED_AFTER = `${SP}(?:(?:nie|też|także|również|już|zaś|natomiast|wtedy|potem|teraz)${SP})?(?:jest|są|był|była|było|byli|były|będzie|będą|bywa|bywają|zostaje|zostają|zostanie|zostaną|ma|mają|wie|wiedzą|może|mogą|musi|muszą|powin(?:ien|na|no|ny)|się|stanowi|stanowią|[${LO}]{3,}(?:ł|ła|ło|ły|uje|ują))${NLA}`;
-const RE_BARE_DRUG = new RegExp(
+const RE_BARE_DRUG = new LazyRegExp(
   String.raw`(${NOT_LETTER_BEFORE}(?:(${SELF_DRUG_VERB})|(${RX_DRUG_VERB}))(?!${SP}się)${RX_NOMINAL}${DRUG_ADV}${SP}(${DRUG_LIST_SKIP}))(${BARE_DRUG}(?:${DRUG_FORM}${SP}${DOSE}${DOSING}|${DOSING_REQ})?)(?![${LETTER}\d])(?!${PRED_AFTER})`,
   'gi',
 );
@@ -6003,7 +6037,7 @@ function maskBareDrugs(ctx: RedactCtx, mask: string): void {
         ? hit()
         : m;
     },
-    undefined,
+    phraseIndex(),
     followEdits,
   );
 }
@@ -6014,7 +6048,7 @@ function maskBareDrugs(ctx: RedactCtx, mask: string): void {
  * „Kwetiapinę przyjmuje się wieczorem” i podmiot w liczbie mnogiej zostają. Szukamy od czasownika
  * wstecz (najwyżej 100 znaków), żeby nie sprawdzać kształtu leku przy każdym wyrazie pisma.
  */
-const RE_SELF_VERB_AT = nl(`(?:${SELF_DRUG_VERB})(?!${SP}się)${NLA}`, 'gi');
+const RE_SELF_VERB_AT = new LazyRegExp(`${NLB}(?:${SELF_DRUG_VERB})(?!${SP}się)${NLA}`, 'gi');
 const RE_DRUG_BEFORE_VERB = new RegExp(
   `(${DRUG_NAME}|${INSULIN_WORD}|${INN_WORD}|${DRUG_CLASS})(?:${DRUG_ADV})${SP}$`,
   'i',
@@ -6029,7 +6063,7 @@ function maskDrugFirst(ctx: RedactCtx, mask: string): void {
   const starts = sentenceStarts(text);
   const cuts: [number, number][] = [];
   // to samo co pętla exec po RE_SELF_VERB_AT, z szukaniem przy napisach gwarancji (NearMatcher)
-  const near = new NearMatcher(text, RE_SELF_VERB_AT);
+  const near = new NearMatcher(text, RE_SELF_VERB_AT, phraseIndex());
   let next = 0;
   for (let v = near.next(0); v; v = near.next(next)) {
     next = v.index + v[0].length;
@@ -6063,7 +6097,7 @@ function maskDrugFirst(ctx: RedactCtx, mask: string): void {
 }
 
 /** Grupa leków bez czasownika przy kotwicy medycznej („zasiłek na zakup leków przeciwpadaczkowych po wypisie ze szpitala”). */
-const RE_DRUG_CLASS = new RegExp(DRUG_CLASS, 'gi');
+const RE_DRUG_CLASS = new LazyRegExp(DRUG_CLASS, 'gi');
 /** Obrót lekami, a nie leczenie: kradzież, sprzedaż, dostawa, hurtownia, przemyt, posiadanie, refundacja. */
 const RE_DRUG_TRADE_BEFORE = nb(
   `(?:kradzież${L}|ukradł${L}|sprzedaż${L}|sprzedawa${L}|dostaw${L}|hurtowni${L}|przemyt${L}|obrot${L}|obrót|posiadani${L}|magazyn${L}|wydawani${L}|przetarg${L}|refundacj${L}|produkcj${L}|reklam${L})(?:${SP}[${LO}]+){0,3}${SP}$`,
@@ -6096,7 +6130,7 @@ function maskDrugClasses(ctx: RedactCtx, mask: string): void {
         return m;
       return medicalAnchored(whole, starts, offset, to, mask) ? ctx.hit('ZDROWIE') : m;
     },
-    undefined,
+    phraseIndex(),
     followEdits,
   );
 }
@@ -6426,7 +6460,7 @@ function dxHeadKind(tok: DxTok, rest: string, free: boolean): DxHead | null {
   if (tok.kind === 'icd' || tok.kind === 'mask') return 'self';
   if (tok.kind !== 'word') return null;
   const w = tok.t;
-  if (mtest(RE_ACR_W, w) || mtest(RE_MORPH_W, w) || PHRASE_AT_START.some((re) => re.test(rest)))
+  if (mtest(RE_ACR_W, w) || mtest(RE_MORPH_W, w) || PHRASE_AT_START.some((p) => p.re.test(rest)))
     return 'self';
   // sam „niedorozwój” jest rozpoznaniem tylko po silnej kotwicy przy osobie („rozpoznano u syna niedorozwój”)
   if (free && /^niedorozw(?:ój|oju|ojem)$/i.test(w)) return 'self';
@@ -6483,7 +6517,7 @@ function dxSpan(s: string, opts: { free?: boolean; cont?: boolean } = {}): numbe
     if (!kind) return 0;
     head = kind;
     // fraza z listy na początku: cała do końca dopasowania
-    const known = Math.max(0, ...PHRASE_AT_START.map((re) => re.exec(rest)?.[0].length ?? 0));
+    const known = Math.max(0, ...PHRASE_AT_START.map((p) => p.re.exec(rest)?.[0].length ?? 0));
     end = Math.max(tk.b, tk.a + known);
     while (i + 1 < toks.length && toks[i + 1].b <= end) i++;
     i++;
@@ -6627,7 +6661,7 @@ const DX_PERSON_U = `u${SP4}(?:niego|niej|mnie|nich|nas|pacjent${L}|chor(?:ego|e
  * albo „z” („ma rozpoznane ADHD”, „z rozpoznanym autyzmem”, „z rozpoznaniem”). „Rozpoznał oskarżonego”
  * i „ma rozpoznane potrzeby” nie mają po sobie nazwy choroby, więc zostają.
  */
-const RE_DX_STRONG = new RegExp(
+const RE_DX_STRONG = new LazyRegExp(
   String.raw`${NOT_LETTER_BEFORE}(?:rozpozna(?:no|ła|ł|li|ły)|zdiagnozowa(?:no|ła|ł|li|ły)|(?:ma|mam|miał|miała|mają|mieli|posiada)${SP4}(?:rozpoznan|zdiagnozowan|stwierdzon)(?:e|y|ą|a|ego|ej|ym|ymi)|(?:z|ze)${SP4}(?:rozpoznan|zdiagnozowan)(?:ym|ymi|ą|em)|z${SP4}diagnozą|w${SP4}wywiadzie)${NLA}(?:${SP4}(${DX_PERSON_U}))?${SP0}:?(?=[ \t\n,–—])`,
   'gi',
 );
@@ -6637,7 +6671,7 @@ const RE_DX_PERSON_BEFORE = nl(`${DX_PERSON_U}${SP4}$`, 'i');
  * „stan po”. Fraza musi być nazwą choroby, a zdanie dotyczyć osoby („stwierdzono naruszenie”,
  * „z powodu awarii”, „leczenie nowotworów w Polsce” zostają).
  */
-const RE_DX_WEAK = new RegExp(
+const RE_DX_WEAK = new LazyRegExp(
   String.raw`${NOT_LETTER_BEFORE}(?:stwierdz(?:ono|ił|iła|ili|iły)|stwierdzon[oyae]|podejrzeni(?:e|a|em|u)(?:${SP4}(?:o|na))?|objaw(?:y|ami|ów)|z${SP4}powodu|ze${SP4}względu${SP4}na|z${SP4}uwagi${SP4}na|w${SP4}związku${SP4}z|w${SP4}przebiegu|na${SP4}skutek|wskutek|leczeni(?:e|a|u|em)|(?:uskarża|skarży|uskarżał|skarżył)(?:a)?${SP4}się${SP4}na|(?:zgłasza|zgłaszał|odczuwa|odczuwał)(?:a)?(?=${SP4}(?:bóle|ból|dolegliwości|duszność|drętwienie|zawroty)(?!${SP4}(?:w${SP4}(?:działaniu|funkcjonowaniu|obsłudze|pracy${SP4}(?:systemu|aplikacji|urządzenia|serwisu))|związane${SP4}z${SP4}(?:działaniem|obsługą|pracą${SP4}(?:systemu|aplikacji)))${NLA}))|stan(?:u|em|ie)?${SP4}po|diagnoz(?:a|ę|y|ie)(?:${SP4}w${SP4}kierunku)?|rozpoznani(?:e|a|em|u))${NLA}(?:${SP4}(${DX_PERSON_U}))?${SP0}:?(?=[ \t\n,–—])`,
   'gi',
 );
@@ -6892,7 +6926,7 @@ function maskDiagnoses(ctx: RedactCtx, mask: string): void {
     const starts = sentenceStarts(text);
     const spans: [number, number][] = [];
     // to samo co pętla exec z lastIndex, z szukaniem przy napisach gwarancji (NearMatcher)
-    const near = new NearMatcher(text, re);
+    const near = new NearMatcher(text, re, phraseIndex());
     let next = 0;
     for (let m = near.next(0); m; m = near.next(next)) {
       next = m.index + m[0].length;
@@ -6951,6 +6985,9 @@ function maskDiagnoses(ctx: RedactCtx, mask: string): void {
  * z powikłaniami)”). Po masce tylko wyrazy medyczne, więc „[ZDROWIE] ciężkiej pracy” zostaje.
  */
 function extendMasks(ctx: RedactCtx, mask: string): void {
+  // Maska stoi w każdym wzorcu niżej (przy skali Barthel wymaga jej funkcja podmiany). Bez względu na
+  // wielkość liter, bo reBefore ma flagę „i”.
+  if (!ctx.text.toLowerCase().includes(mask.toLowerCase())) return;
   const M = escapeRe(mask);
   const reBefore = nl(`(?:${DX_SEV})${SP4}${M}`, 'gi');
   const reParen = new RegExp(`${M}${SP0}\\(([^()\\n]{2,80})\\)`, 'g');
