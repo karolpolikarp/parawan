@@ -12,8 +12,10 @@ import type { RedactCtx } from '../context.js';
 import { FORM_LABEL_WORDS, isEmptyFormValue } from '../dict/forms.js';
 import {
   GENERIC_LOGINS,
+  HOST_DEVICE,
   isAsciiFirstName,
   isNameishPart,
+  isPersonalHostname,
   isPersonalSegment,
   isPropagatableLogin,
   isSystemAccount,
@@ -137,6 +139,33 @@ const RE_LOG_USER: RegExp[] = [
 ];
 /** Plik wprost w katalogu domowym („/home/index.html"), nie konto. */
 const RE_FILE_EXT = /\.(?:html?|php|aspx?|jsp|txt|log|sh|conf|cfg|ini|json|xml|zip|tar|gz)$/i;
+// Nazwa komputera z uchwytem osoby („AKOWALSKI-PC", „nb-jnowak-01"). Tania bramka: wyraz sprzętu przy łączniku.
+const RE_HOST_HINT = new RegExp(`-${HOST_DEVICE}|${HOST_DEVICE}\\d{0,4}-`, 'i');
+// Cały człon z łącznikami; przed nim najwyżej jeden człon z kropką („jan.kowalski-pc"). Domena za nazwą
+// („akowalski-pc.urzad.local") zostaje jawna, a „jnowak-komp.pl" to adres strony, nie komputer.
+const HOST_NAME = String.raw`((?:\p{L}{1,30}\.)?)([\p{L}\p{N}_]{1,40}(?:-[\p{L}\p{N}_]{1,40}){1,5})(?![\p{L}\p{N}_@-]|(?:\.(?:com|net|org|info|biz))?\.(?:pl|com|net|org|eu|info|biz)(?![\p{L}\p{N}_-]|\.[\p{L}\p{N}]))`;
+const RE_HOST_NAME = new RegExp(String.raw`(?<![\p{L}\p{N}_@.-])${HOST_NAME}`, 'gu');
+const RE_HOST_LABELLED = new RegExp(
+  String.raw`(?<![\p{L}\p{N}_])((?:(?:nazwa[ \t]+)?(?:komputera?|hosta?|stacji(?:[ \t]+roboczej)?)|stacja[ \t]+robocza|(?:host|computer)[ \t]?name|computer|workstation)["”']?(?:[ \t]*[:=][ \t]*(?:\n[ \t]*)?|\t[ \t]*)["„”'«]?)${HOST_NAME}`,
+  'giu',
+);
+/** Maskuje całą nazwę komputera z osobą; nazwę potwierdzoną etykietą także w dalszych wzmiankach. */
+function maskPersonalHostnames(ctx: RedactCtx): void {
+  if (!RE_HOST_HINT.test(ctx.text)) return;
+  const known = new Set<string>();
+  ctx.text = ctx.text.replace(RE_HOST_LABELLED, (m, label: string, head: string, name: string) => {
+    if (!isPersonalHostname(head + name, true)) return m;
+    known.add((head + name).toLowerCase());
+    return `${label}${ctx.hit('LOGIN')}`;
+  });
+  ctx.text = ctx.text.replace(RE_HOST_NAME, (m, head: string, name: string) => {
+    // „zgłoszenie.AKOWALSKI-PC": człon przed kropką należy do nazwy tylko, gdy bez niego osoby nie widać
+    const personal = (v: string): boolean =>
+      known.has(v.toLowerCase()) || isPersonalHostname(v, false);
+    if (personal(name)) return `${head}${ctx.hit('LOGIN')}`;
+    return head && personal(m) ? ctx.hit('LOGIN') : m;
+  });
+}
 /**
  * Loginy z kotwic budowy tekstu: maskowany cały segment, konta systemowe zostają. Do propagacji
  * tylko przez isPropagatableLogin, bo „/home/projekty" czy „sudo: deploy" to katalog i konto usługi.
@@ -173,6 +202,7 @@ function maskAnchoredLogins(ctx: RedactCtx): void {
     if (ctx.text.includes('\\\\')) ctx.text = ctx.text.replace(RE_UNC_HOME, mask(true));
   }
   for (const re of RE_LOG_USER) ctx.text = ctx.text.replace(re, mask(false));
+  maskPersonalHostnames(ctx);
 }
 /**
  * Znany login w zapamiętanym URL-u, tylko jako cały segment ścieżki albo wartość parametru

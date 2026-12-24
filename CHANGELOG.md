@@ -16,6 +16,13 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Nazwa komputera z nazwiskiem.** „AKOWALSKI-PC”, „akowalski-laptop”, „NB-JNOWAK-01” i „JAN-KOWALSKI-PC”
+  są zakryte w całości jako `[LOGIN]`, także z domeną („akowalski-pc.urzad.local”, domena zostaje jawna).
+  Wcześniej nazwa utworzona z loginu zostawiała w piśmie jawne nazwisko. Samo nazwisko („KOWALSKI-PC”) bywa
+  nazwą firmy, więc jest zakrywane tylko po etykiecie („Nazwa komputera:”, „Komputer:”, „Stacja robocza:”,
+  „Hostname:”) i w dalszych wzmiankach tej samej nazwy. „KADRY-PC”, „DESKTOP-7F3K2L1” i modele sprzętu
+  zostają jawne.
+
 ## v0.52.1 — 2026-12-23
 
 **Dane z niewidocznym znakiem w środku są zakryte, a czytnik PDF jest zaktualizowany do wersji bez znanej luki.**
