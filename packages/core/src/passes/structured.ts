@@ -18,7 +18,7 @@ import {
   RE_BUILTIN_ACCOUNT,
   RE_WELL_KNOWN_ACCOUNT,
 } from '../dict/logins.js';
-import { isFirstNameLike } from '../dict/names.js';
+import { isFirstNameLike, NOUN_LIKE_FIRST_NAMES } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
 import { RE_OFFICIAL_ROLE } from '../guards/institution-address.js';
 import { RE_FUNCTION_WORD_START } from './health.js';
@@ -34,6 +34,9 @@ import {
   SURNAME_PARTICLES,
 } from '../guards/person-values.js';
 import {
+  fieldKindOf,
+  isCorrespondenceKey,
+  isResidenceKey,
   normStructKey,
   STRUCT_KEYS,
   STRUCT_KIND_TYPE,
@@ -266,26 +269,232 @@ function structMasker(
   };
 }
 
+// Sąsiednie pola tego samego obiektu, w stałym oknie, żeby czas został liniowy.
+const OWNER_WINDOW = 400;
+// Klucz z wartością w JSON-ie (także zagnieżdżonym w łańcuchu) i w XML-u (także w CDATA).
+const RE_SIBLING_FIELD =
+  /(?:"([\p{L}_][\p{L}\p{N}_. -]{0,40})\\{0,7}"\s{0,8}:\s{0,8}\\{0,7}"|<(?:[\p{L}_][\p{L}\p{N}_.-]{0,20}:)?([\p{L}_][\p{L}\p{N}_.-]{0,40})>\s{0,40}(?:<!\[CDATA\[\s{0,40})?)([^"<>\\\r\n]{1,90})/gu;
+const RE_NAME_FIELD =
+  /^(?:(?:pe[lł]na|skr[oó]cona)?nazwa\p{L}{0,20}|name|companyname|firma|podmiot|instytucja|organ|urz[aą]d|jednostka|organizacja)$/u;
+const RE_INSTITUTION_VALUE =
+  /(?<!\p{L})(?:urz[aą]d|s[aą]d|starostw|ministerstw|prokuratur|komend|inspektorat|kuratori|izb|szpital|przychodni|o[sś]rod|szko[lł]|zak[lł]ad|bank|gmin|powiat|agencj)\p{L}{0,8}(?!\p{L})/iu;
+const OWNER_PERSON_KINDS = new Set<StructKind>(['first', 'surname', 'fullname', 'pesel', 'birth']);
+const lastEnd = (re: RegExp, t: string): number => {
+  let end = 0;
+  for (const m of t.matchAll(re)) end = m.index + m[0].length;
+  return end;
+};
+/**
+ * Czy adres do korespondencji na pozycji `at..end` należy do instytucji? Tylko gdy w tym samym obiekcie
+ * stoi jej nazwa, a nie ma pola osoby. Sam brak pola osoby nie wystarcza.
+ */
+function correspondenceOfInstitution(t: string, at: number, end: number): boolean {
+  let before = t.slice(Math.max(0, at - OWNER_WINDOW), at);
+  let after = t.slice(end, end + OWNER_WINDOW);
+  // Granica obiektu: klamra JSON albo w XML-u dwa znaczniki otwierające (lub zamykające) pod rząd.
+  before = before.slice(
+    lastEnd(/[{}]|<[^<>/!?][^<>]{0,99}>\s{0,40}(?=<[^/!])|<\/[^<>]{1,70}>\s{0,40}(?=<\/)/g, before),
+  );
+  const stop = after.search(/[{}]|<\/[^<>]{1,70}>\s{0,40}<\/|<[^<>/!?][^<>]{0,99}>\s{0,40}<[^/!]/);
+  if (stop >= 0) after = after.slice(0, stop);
+  let institution = false;
+  for (const part of [before, after]) {
+    for (const m of part.matchAll(RE_SIBLING_FIELD)) {
+      const key = m[1] ?? m[2];
+      const value = m[3].trim();
+      if (!value || isEmptyFormValue(value)) continue;
+      const kind = structKindOf(key, value);
+      if (kind && OWNER_PERSON_KINDS.has(kind)) return false;
+      if (
+        RE_NAME_FIELD.test(normStructKey(key)) &&
+        (tableOrgCell(value) || RE_INSTITUTION_VALUE.test(value))
+      )
+        institution = true;
+    }
+  }
+  return institution;
+}
+
+// Lista pod kluczem osoby bywa opisem pola, a nie daną: reguły walidacji („"imie": ["required"]"),
+// komunikaty błędów („"nazwisko": ["To pole jest wymagane."]") i ustawienia kolumny.
+const ARRAY_FIELD_WORDS = new Set<string>(
+  (
+    'required optional nullable string text varchar unique present filled sometimes blank invalid null none true ' +
+    'false asc desc exact keyword searchable sortable visible hidden readonly min max alpha tak nie wymagane ' +
+    'wymagany wymagana opcjonalne opcjonalny puste niepoprawne nieprawidłowe błędne ukryte widoczne'
+  ).split(' '),
+);
+/** Czy element tablicy pod kluczem imienia albo nazwiska wygląda na imię lub nazwisko? */
+function arrayNameValue(value: string, kind: StructKind): boolean {
+  const ws = value.trim().split(/\s+/);
+  if (ws.some((w) => ARRAY_FIELD_WORDS.has(w.toLowerCase().replace(/\.$/, '')))) return false;
+  const proper = ws.filter(
+    (w) => !SURNAME_PARTICLES.has(w) && !(/^\p{Ll}/u.test(w) && RE_VALUE_TITLE_OR_INITIAL.test(w)),
+  );
+  if (proper.length && xmlAttrNameValue(proper.join(' '), kind)) return true;
+  if (ws.some((w) => /^\p{Lu}/u.test(w))) return false;
+  if (ws.length === 1)
+    return !STRUCT_KEYS.has(normStructKey(ws[0])) && !isPersonRoleValue(ws[0].toLowerCase());
+  return lowercaseNameLooksLikePerson(ws);
+}
+/**
+ * Czy tablica pod kluczem może być daną osoby, a nie listą kategorii? Pojedynczy element to zwykle XML
+ * zamieniony na JSON („"miasto": ["Słupsk"]") i liczy się jak zwykła wartość.
+ */
+function arrayElementAllowed(
+  kind: StructKind,
+  key: string,
+  value: string,
+  values: string[],
+): boolean {
+  const v = value.trim();
+  switch (kind) {
+    case 'first':
+    case 'surname':
+    case 'fullname':
+      return arrayNameValue(v, kind);
+    case 'name': {
+      // „"name": ["Róża", "Dalia"]" to lista produktów: osobę wskazuje dopiero imię z nazwiskiem
+      const ws = v.split(/\s+/);
+      if (ws.length < 2) return false;
+      const first = ws[0].toLowerCase();
+      return (
+        isConfirmedSurname(ws[ws.length - 1]) ||
+        (isFirstNameLike(first) && !NOUN_LIKE_FIRST_NAMES.has(first))
+      );
+    }
+    case 'city':
+      return values.length === 1 || isResidenceKey(key) || /urodzenia|birth/i.test(key);
+    case 'addr':
+      return (
+        values.length === 1 ||
+        isResidenceKey(key) ||
+        isCorrespondenceKey(key) ||
+        values.some((x) => /\d/.test(x) || x.includes('[ADRES]'))
+      );
+    case 'login':
+      return values.length === 1 || isPropagatableLogin(loginUserPart(v));
+    default:
+      return true;
+  }
+}
+const RE_JSON_ARRAY_KEY = /(?<!\\)(\\{0,7})"([\p{L}_][\p{L}\p{N}_. -]{0,40})\1"\s*:\s*\[/gu;
+// W JSON-ie zapisanym w łańcuchu odstęp bywa ucieczką („[\n  \"Jan\"").
+const RE_JSON_ARRAY_GAP = /(?:\s|\\{1,7}[nrt])*/y;
+const RE_JSON_ARRAY_SCALAR = /[-+.\w]+/y;
+/** Łańcuch JSON na danym poziomie ucieczki cudzysłowu. */
+const jsonStringAt = (esc: string): RegExp => {
+  const q = esc.replace(/\\/g, '\\\\');
+  return esc
+    ? new RegExp(`${q}"((?:[^"\\\\\\r\\n]|\\\\[^"\\r\\n])*)${q}"`, 'y')
+    : /"((?:[^"\\\r\n]|\\[^\r\n])*)"/y;
+};
+/**
+ * JSON: „"klucz": ["wartość", …]". Tylko płaska tablica: obiekt w środku ma własne klucze. Odczyt od „["
+ * kończy się na pierwszym znaku spoza tablicy, a następne szukanie rusza od tego miejsca (czas liniowy).
+ */
+function maskJsonArrays(ctx: RedactCtx, structMask: ReturnType<typeof structMasker>): void {
+  const t = ctx.text;
+  if (!t.includes('[')) return;
+  const strings = new Map<string, RegExp>();
+  let out = '';
+  let copied = 0;
+  RE_JSON_ARRAY_KEY.lastIndex = 0;
+  for (let m = RE_JSON_ARRAY_KEY.exec(t); m; m = RE_JSON_ARRAY_KEY.exec(t)) {
+    const [, esc, key] = m;
+    if (!fieldKindOf(key, '0') && !fieldKindOf(key, '')) continue;
+    let str = strings.get(esc);
+    if (!str) {
+      str = jsonStringAt(esc);
+      strings.set(esc, str);
+    }
+    let at = RE_JSON_ARRAY_KEY.lastIndex;
+    const read = (re: RegExp): RegExpExecArray | null => {
+      re.lastIndex = at;
+      const r = re.exec(t);
+      if (r) at = re.lastIndex;
+      return r;
+    };
+    const items: { start: number; value: string }[] = [];
+    for (;;) {
+      read(RE_JSON_ARRAY_GAP);
+      const from = at;
+      const s = read(str);
+      if (s) items.push({ start: from + esc.length + 1, value: s[1] });
+      else if (!read(RE_JSON_ARRAY_SCALAR)) break;
+      read(RE_JSON_ARRAY_GAP);
+      if (t[at] !== ',') break;
+      at++;
+    }
+    const values = items.map((x) => x.value);
+    const foreign =
+      isCorrespondenceKey(key) &&
+      correspondenceOfInstitution(t, m.index, Math.min(at + 1, t.length));
+    if (!foreign)
+      for (const { start, value } of items) {
+        const kind = fieldKindOf(key, value);
+        if (!kind || !arrayElementAllowed(kind, key, value, values)) continue;
+        const mask = structMask(kind, value, key);
+        if (mask === null) continue;
+        out += t.slice(copied, start) + mask;
+        copied = start + value.length;
+      }
+    RE_JSON_ARRAY_KEY.lastIndex = at;
+  }
+  if (copied) ctx.text = out + t.slice(copied);
+}
+
 export function passStructured(ctx: RedactCtx): void {
   const structMask = structMasker(ctx);
+  const xmlMask = (
+    open: string,
+    tag: string,
+    value: string,
+    at: number,
+    end: number,
+    text: string,
+  ): string | null => {
+    // W dzienniku zdarzeń Windows nazwą pola jest atrybut („<Data Name="TargetUserName">"), a tag
+    // „Data" niczego nie mówi.
+    const local = tag.slice(tag.indexOf(':') + 1);
+    const attr = /^data$/i.test(local) ? RE_EVENT_DATA_NAME.exec(open)?.[1] : undefined;
+    const key = attr ?? local;
+    const kind = fieldKindOf(key, value);
+    // Z atrybutu bierzemy tylko konto: „<Data Name="Name">Kowalski</Data>" maskuje faza 4, która
+    // w trybie pseudonimów daje tej osobie tę samą etykietę co w reszcie dokumentu.
+    if (!kind || (attr && kind !== 'login')) return null;
+    if (isCorrespondenceKey(key) && correspondenceOfInstitution(text, at, end)) return null;
+    return structMask(kind, value, key);
+  };
   // XML: <Tag>wartość</Tag>, wartość jednoliniowa. Prefiks przestrzeni nazw („<etd:Nazwisko>") to
   // norma w e-Deklaracjach i JPK: zamknięcie powtarza pełną nazwę (\2), klucz bierzemy z części lokalnej.
   ctx.text = ctx.text.replace(
     /(<((?:[\p{L}_][\p{L}\p{N}_.-]{0,20}:)?[\p{L}_][\p{L}\p{N}_.-]{0,40})(?:\s[^<>]*)?>)([^<>\r\n]{1,70})(<\/\s*\2\s*>)/gu,
-    (m, open: string, tag: string, value: string, close: string) => {
-      // W dzienniku zdarzeń Windows nazwą pola jest atrybut („<Data Name="TargetUserName">"), a tag
-      // „Data" niczego nie mówi.
-      const local = tag.slice(tag.indexOf(':') + 1);
-      const attr = /^data$/i.test(local) ? RE_EVENT_DATA_NAME.exec(open)?.[1] : undefined;
-      const key = attr ?? local;
-      const kind = structKindOf(key, value);
-      // Z atrybutu bierzemy tylko konto: „<Data Name="Name">Kowalski</Data>" maskuje faza 4, która
-      // w trybie pseudonimów daje tej osobie tę samą etykietę co w reszcie dokumentu.
-      if (!kind || (attr && kind !== 'login')) return m;
-      const mask = structMask(kind, value, key);
+    (m, open: string, tag: string, value: string, close: string, at: number, text: string) => {
+      const mask = xmlMask(open, tag, value, at, at + m.length, text);
       return mask === null ? m : `${open}${mask}${close}`;
     },
   );
+  // Ta sama wartość w sekcji CDATA; znaczniki sekcji i odstępy wokół zostają. Wartość zaczyna się od
+  // znaku innego niż odstęp, więc podział jest jednoznaczny.
+  if (ctx.text.includes('<![CDATA['))
+    ctx.text = ctx.text.replace(
+      /(<((?:[\p{L}_][\p{L}\p{N}_.-]{0,20}:)?[\p{L}_][\p{L}\p{N}_.-]{0,40})(?:\s[^<>]*)?>)(\s*<!\[CDATA\[\s*)([^<>[\]\s][^<>[\]\r\n]{0,69})(\s*\]\]>\s*<\/\s*\2\s*>)/gu,
+      (
+        m,
+        open: string,
+        tag: string,
+        start: string,
+        raw: string,
+        close: string,
+        at: number,
+        text: string,
+      ) => {
+        const value = raw.trimEnd();
+        const mask = xmlMask(open, tag, value, at, at + m.length, text);
+        return mask === null ? m : `${open}${start}${mask}${raw.slice(value.length)}${close}`;
+      },
+    );
   // XML: atrybuty otwartego tagu („<Pelnomocnik imie="Piotr" nazwisko="Lewandowski"/>"). Tylko
   // klucze jednoznacznie osobowe: „name" i „osoba" w atrybucie to zwykle nazwa pola schematu albo
   // kategoria („<xs:element name="Nazwisko"/>"). Tag instytucji bez atrybutu osoby zostawia adres
@@ -293,7 +502,7 @@ export function passStructured(ctx: RedactCtx): void {
   ctx.text = ctx.text.replace(RE_XML_TAG_WITH_ATTRS, (m: string) => {
     const inst = RE_XML_INSTITUTION_TAG.test(m) && !RE_XML_PERSON_ATTR.test(m);
     return m.replace(RE_XML_ATTR, (a, key: string, eq: string, q: string, value: string) => {
-      const kind = structKindOf(key, value);
+      const kind = fieldKindOf(key, value);
       if (!kind || kind === 'name' || kind === 'person' || kind === 'login') return a;
       if (inst && INSTITUTION_OWNED_KINDS.has(kind)) return a;
       if (kind === 'addr' && RE_ADDR_WITH_POSTAL.test(value)) return a;
@@ -311,13 +520,25 @@ export function passStructured(ctx: RedactCtx): void {
   // wziąłby „{\" za wartość. (?<!\\) daje jeden start na ciąg backslashy, czyli czas liniowy.
   ctx.text = ctx.text.replace(
     /(?<!\\)((\\{0,7})"([\p{L}_][\p{L}\p{N}_. -]{0,40})\2"\s*:\s*\2")((?:[^"\\\r\n]|\\[^"\r\n]){1,70})(\2")/gu,
-    (m, prefix: string, _esc: string, key: string, value: string, close: string) => {
-      const kind = structKindOf(key, value);
+    (
+      m,
+      prefix: string,
+      _esc: string,
+      key: string,
+      value: string,
+      close: string,
+      at: number,
+      text: string,
+    ) => {
+      const kind = fieldKindOf(key, value);
       if (!kind) return m;
+      if (isCorrespondenceKey(key) && correspondenceOfInstitution(text, at, at + m.length))
+        return m;
       const mask = structMask(kind, value, key);
       return mask === null ? m : `${prefix}${mask}${close}`;
     },
   );
+  maskJsonArrays(ctx, structMask);
 }
 
 // Tabela z nagłówkiem (CSV, TSV, Markdown). Wiersz nagłówka złożony z samych nazw pól jest kotwicą

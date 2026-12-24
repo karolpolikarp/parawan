@@ -333,8 +333,10 @@ function redactNormalized(
   finalizePersons(ctx);
   passRestoreUrls(ctx);
   passRestoreJsonEscapes(ctx);
+  // Znaki z oryginału przed cudzysłowami i własnymi maskami: dopasowanie do wejścia zna tylko maski
+  // domyślne, a cudzysłów dodany wokół maski liczby gubiłby je.
+  if (restore) ctx.text = restore(ctx.text);
   passJsonRequote(ctx); // po ucieczkach: widzi tekst z przywróconymi ucieczkami
-  if (restore) ctx.text = restore(ctx.text); // znaki z oryginału, przed własnymi maskami
   if (own) passApplyOwnMasks(ctx, own); // na samym końcu: kotwice i cytowanie widzą maski domyślne
 
   const found: PiiFinding[] = [...counts.entries()].map(([type, count]) => ({ type, count }));
