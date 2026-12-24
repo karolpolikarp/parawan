@@ -1356,7 +1356,7 @@ function givenWordBeforeInitial(name: string, offset: number, t: string): boolea
   return !(nl === 'maja' && RE_DAY_BEFORE.test(t.slice(Math.max(0, offset - 4), offset)));
 }
 /** Patron („ul. Jana K. Nowaka”, „im. Jana K.”) albo święty przed pierwszym imieniem osoby. */
-function patronBefore(offset: number, t: string): boolean {
+export function patronBefore(offset: number, t: string): boolean {
   const before = t.slice(Math.max(0, offset - 30), offset);
   return (
     precededByEponym(t, offset) ||
@@ -1380,7 +1380,7 @@ const RE_CAP_WORD_SEP_BEFORE = new RegExp(
  * przez koniec wiersza i bez daty: „3 Maja [..]”, „Jadwigi⏎[..]”). Taka osoba czeka na finalizePersons,
  * który wchłania tylko inicjał drugiego imienia i imiona tuż przed nim.
  */
-function leftOfPersonSafe(t: string, at: number): boolean {
+export function leftOfPersonSafe(t: string, at: number): boolean {
   const before = t.slice(Math.max(0, at - 40), at);
   if (RE_LETTER_DOT_BEFORE.test(before)) return false;
   const w = RE_CAP_WORD_SEP_BEFORE.exec(before);

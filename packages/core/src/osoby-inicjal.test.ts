@@ -487,8 +487,6 @@ describe('osoba z inicjałem: stan obecny poza zakresem', () => {
     ['J. K. Nowak', 'J. [IMIĘ I NAZWISKO]'],
     // patron po „im.” z inicjałem: częściowa maska (bez inicjału para zostaje jawna)
     ['Szkoła im. Jana K. Nowaka', 'Szkoła im. Jana [IMIĘ I NAZWISKO]'],
-    // koniec wiersza między inicjałem a nazwiskiem: dwie maski
-    ['Jan K.\nNowak', '[IMIĘ I NAZWISKO].\n[IMIĘ I NAZWISKO]'],
     // inicjał sklejony z nazwiskiem: dwie maski
     ['Jan K.Nowak', '[IMIĘ I NAZWISKO][IMIĘ I NAZWISKO]'],
     // litera punktu przed nazwiskiem idzie do maski jak inicjał

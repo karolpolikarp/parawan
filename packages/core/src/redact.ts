@@ -56,6 +56,7 @@ import {
   passPersonTsvSurnameCell,
 } from './passes/person-caps-ocr.js';
 import { passPersonGivenInParens, passPersonKinship } from './passes/person-kin.js';
+import { passPersonLineBreak } from './passes/person-line-break.js';
 import { passPersonPairs, passProtectFictional } from './passes/person-pairs.js';
 import { passPersonPropagate } from './passes/person-propagate.js';
 import { passPersonSpeaker } from './passes/person-speaker.js';
@@ -285,6 +286,9 @@ function redactNormalized(
   passProtectFictional(ctx);
   // Imię i nazwisko wietnamskie po układzie sylab, zanim nazwisko ze słownika („Nguyen”) weźmie samo siebie.
   passPersonVietnamese(ctx);
+  // „Wnioskodawca Krzysztof⏎Wierzbowski”: przed przebiegami, które widzą jeden wiersz i biorą samo imię
+  // z inicjałem albo samo nazwisko.
+  passPersonLineBreak(ctx);
   passPersonMixedCase(ctx); // przed wyzwalaczem „Pan/Pani”: inaczej wyzwalacz bierze imię, a nazwisko zostaje jawne
   passPersonRoleComplement(ctx);
   passPersonPairs(ctx);
