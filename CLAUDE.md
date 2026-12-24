@@ -125,6 +125,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 ## Stan (2026-12-24)
 
+- v0.52.3 (2026-12-25, rdzeń bez zmian, 0.34.2): pdf.js uruchamiany dopiero przy pierwszym PDF (PR #65, Backlog 9).
 - v0.52.2 (2026-12-24, rdzeń i `parawan` 0.34.2): szybszy start (PR #63, Backlog 38), wykrywanie bez zmian.
   Kotwica czasu startu dalej v0.49.0. Publikacja npm przy tagu pada, dopóki trwa Backlog 4.
 - v0.52.1 wydane 2026-12-23 (PR #62, tag na 5d1de54, Release i kopia na domenie zgodne, suma fc8bea6f…; rdzeń
@@ -250,7 +251,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    2026-12-22: ODŁOŻONE decyzją właściciela. 4 próby z CI przy tagu v0.52.0 padły („package not found”),
    repozytorium sprawdzone i zgodne, wpis na npmjs.com niesprawdzony. Powrót: `npm login`,
    `npx -y npm@11.21.3 trust list anonimizator` i `parawan` (ma być `karolpolikarp/parawan`, `npm.yml`, bez
-   środowiska, prawo do publikacji), nowy wpis i w ciągu 2 dni `gh run rerun <id> --failed` (przebieg z tagu v0.52.2, id z `gh run list --workflow npm.yml`, GitHub
+   środowiska, prawo do publikacji), nowy wpis i w ciągu 2 dni `gh run rerun <id> --failed` (przebieg z tagu v0.52.3, id z `gh run list --workflow npm.yml`, GitHub
    pozwala na to 30 dni od przebiegu, potem zostaje następny tag). Do tego czasu job `npm` przy tagu będzie czerwony.
 5. Część „Właściciel” z `docs/WYDANIE.md` dla v0.47.0 (czytnik ekranu, Word, wydruk PDF).
 6. Opcje polityki z `docs/EWALUACJA.md` (dane firm, miejscowość, numery spraw, profile „Do pracy”
@@ -269,7 +270,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    `content-visibility` kart (LCP i „gotowe” w szumie, psuje skok do `#ograniczenia` i zrzuty
    fullPage testu a11y), leniwe wyrażenia w rdzeniu (508 z 660 nieużywane w rozgrzewce, ok. 60 ms ×4,
    setki miejsc). pdf.js jako `<script type="text/plain">` uruchamiany przy pierwszym PDF: ZROBIONE
-   2026-12-24, czeka na wydanie (tabela niżej). Ctrl+P w pierwszej sekundzie po wklejeniu drukuje bez wyniku
+   2026-12-24, wydane w v0.52.3 (tabela niżej). Ctrl+P w pierwszej sekundzie po wklejeniu drukuje bez wyniku
    (beforeprint nie czeka na rdzeń). Kotwica `scripts/perf/kalibracja.json` = v0.48.2 (2026-11-23, przeliczona z par wobec
    v0.48.0; od 2026-11-28 v0.49.0, patrz Backlog 1); po ok. 10 przebiegach z CV ≤ 5% job `start` blokujący.
    pdf.js jako blok tekstu (2026-12-24, gałąź `overlord/kod-pdf-czytany-dopiero-przy-1224-231139`):
@@ -294,7 +295,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    Job `start` w CI (PR #65, jeden przebieg, CV 7–12%) wobec v0.49.0: interfejs 1,01, „gotowe” 0,99; na `main`
    bez zmiany (144539f i 2ea867e, CV 2–6%) 1,11–1,13 dla obu. W przeliczeniu na komputer odniesienia okno ok.
    0,1 s i „gotowe” ok. 0,2 s wcześniej: 0,5 s wyżej to skutek obciążenia. Resztę spowolnienia z Backlogu 38
-   ta zmiana więc w tym przebiegu znosi. Zostało: potwierdzić następnymi przebiegami CI.
+   ta zmiana więc znosi. Potwierdzone: drugi przebieg PR (1,00 i 1,00, CV 1–2,3%) i `main` po scaleniu
+   (1,00 i 0,99, CV ok. 1%).
 10. ZROBIONE, wydane w v0.51.0: ok. 80 wzorców „odstęp, opcjonalny znak, odstęp” przepisanych
     na liniowe, wynik bez zmian. Sonda `scripts/perf/sonda-odstepow.mjs` (`--klasa` statycznie),
     strażnik `odstepy.test.ts`.
