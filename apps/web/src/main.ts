@@ -43,9 +43,9 @@ import {
   protocolTitle,
   textForDownload,
 } from './output';
-// pdf.js (ok. 1,7 MB, trzy czwarte kodu pliku) startuje dopiero przy pierwszym PDF: przy otwarciu
-// pliku jego moduły tylko się parsują, a nie wykonują (Backlog 9, czas startu). Build dalej daje
-// jeden plik, bo vite-plugin-singlefile wkleja dynamiczny import do tego samego skryptu.
+// pdf.js (ok. 1,7 MB, trzy czwarte kodu pliku) startuje dopiero przy pierwszym PDF. W gotowym pliku
+// stoi jako nieaktywny blok tekstu, którego przeglądarka przy otwarciu nie przetwarza jako kodu
+// (build/blok-pdf.ts, Backlog 9), a uruchamia go pdf.ts.
 const extractPdfText = async (bytes: Uint8Array): Promise<string> =>
   (await import('./pdf')).extractPdfText(bytes);
 import { buildMinimalPdf } from './pdf-fixture';

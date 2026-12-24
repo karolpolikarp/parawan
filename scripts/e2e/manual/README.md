@@ -21,7 +21,7 @@ i `geckodriver.exe`. Opcje: `--katalog <ścieżka>`, `--tylko chromium-1070054,g
 
 | Katalog | Wersja | Po co |
 |---|---|---|
-| `chromium-857947` | Chromium 90.0.4430.0 | poniżej progu: skrypt nie startuje (blok statyczny klasy w pdf.js wymaga Chrome 94); pokazuje, co widzi urzędnik, gdy Parawan nie ruszył |
+| `chromium-857947` | Chromium 90.0.4430.0 | poniżej progu, bez gwarancji: od wydzielenia pdf.js do osobnego bloku (2026-12-24) aplikacja startuje, a PDF kończy się komunikatem o nowszej przeglądarce (blok statyczny klasy w pdf.js wymaga Chrome 94) |
 | `chromium-1070054` | Chromium 109.0.5414.0 | ostatni Chrome i Edge dla Windows 7 i 8.1, próg `build.target`; PDF działa dzięki łatce w `pdf.ts` |
 | `chromium-1097610` | Chromium 111.0.5563.0 | domyślny cel składni Vite 8; PDF bez łatki w `pdf.ts` zawodził tu jak w 109 |
 | `chromium-1287751` | Chromium 125.0.6422.0 | pierwsza wersja, którą pdf.js (legacy) wspiera oficjalnie |
@@ -67,12 +67,10 @@ Adres pliku do skryptów to `file:///` i ścieżka z ukośnikami, np.
 1. `npm run build -w anonimizator-web`, potem `node scripts/e2e/manual/mkprobe2.mjs`.
 2. Chromium 109 i 111: `stary-chromium.mjs` z `Parawan-probe.html?pdftest` ma pokazać `[PDF OK]`,
    a `Parawan-pliki.html` zasłonięty PESEL we wszystkich czterech plikach.
-3. Chromium 90: `pasek-startowy.mjs` ze zrzutem oryginalnego pliku, bez sondy (domyślny adres
-   `apps/web/dist/index.html?demo`), raz zwykle i raz z `--ograniczony-ruch`. Ma wypisać
-   „Parawan nie ruszył: pasek widoczny po 4,5 s” i wyjątek `Unexpected token '{'`, a na górze
-   zrzutu ma stać żółty pasek „Parawan nie uruchomił się w tej przeglądarce…”. Bez paska porażka
-   nie wygląda jak pusta strona: nagłówek, karty kroków i pokaz „Jak to działa” się rysują, a pola
-   niżej nie reagują. Ten sam skrypt na Chromium 109 i 111 oraz z `msedge` ma wypisać „start
+3. Chromium 90: `stary-chromium.mjs` z `Parawan-probe.html?pdftest` ma pokazać `[PDF FAIL]` z prośbą
+   o aktualny Edge, Chrome albo Firefoksa i wyjątek `Unexpected token '{'` z bloku pdf.js, a `?demo`
+   zasłonięte dane. Pasek „Parawan nie uruchomił się w tej przeglądarce…” (plik bez działającego
+   głównego skryptu) sprawdza `smoke.test.mjs`. `pasek-startowy.mjs` na Chromium 90, 109 i 111 oraz z `msedge` ma wypisać „start
    w porządku: main.ts usunął pasek” i „błędy: brak”. Zrzut z `stary-chromium.mjs` paska nie
    pokaże (czas wirtualny zatrzymuje animacje CSS), a kopia z sondą przydaje się tu tylko do
    odczytania błędu.

@@ -63,7 +63,9 @@ zatrzymałby aplikację, a `'unsafe-inline'` wpuściłoby kod wstrzyknięty z tr
 w `smoke.test.mjs` wstawia do wyniku `<img onerror>` i oczekuje naruszenia CSP). Skróty wstawia
 wtyczka `cspSkrot` z `apps/web/src/csp-skrot.ts` na końcu builda. Ten sam moduł działa
 jako strażnik CSP w `ci.yml`, `release.yml` i `deploy-landing.yml`: `node scripts/e2e/csp.mjs`
-(bez argumentu oba pliki, z `web` albo `landing` jeden).
+(bez argumentu oba pliki, z `web` albo `landing` jeden). Aplikacja ma dwa skróty: głównego skryptu
+i nieaktywnego bloku z pdf.js (`<script type="text/plain" id="silnik-pdf">`, `apps/web/build/blok-pdf.ts`),
+który `pdf.ts` uruchamia przy pierwszym PDF-ie jako skrypt o tej samej treści.
 
 Scenę „Parawany stają tylko przy danych” na stronie produktu sprawdza `landing-scena.test.mjs`:
 przewija ją klatka po klatce na 1440, 390 i 320 px i pilnuje, że oryginał danej jest widoczny
@@ -92,7 +94,7 @@ prosi o publikację nowego pliku, raz na otwarcie aplikacji. Ten sam dokument w 
 się ręcznie: `manual/word-docx.ps1`.
 
 Start w przeglądarce, w której Parawan nie ruszył, sprawdza `smoke.test.mjs` na kopii pliku bez
-`<script type="module">` (tak wygląda Chromium 90, które nie parsuje modułu, i tryb Internet
+`<script type="module">` (tak wygląda np. tryb Internet
 Explorera): pasek „Parawan nie uruchomił się…” jest na początku ukryty i nie zajmuje miejsca, a po
 4,5 s jest widoczny, także przy ograniczonym ruchu. Przy zwykłym starcie `main.ts` usuwa go
 z dokumentu. Kontekst z wyłączonym JavaScriptem (`openApp(…, { javaScriptEnabled: false })`,

@@ -71,7 +71,11 @@ test('sufit pocztowy: 7 120 614 B, a plik o bajt większy już się nie mieści'
 // default-src i connect-src 'none', a obrazek z treścią pisma w adresie to też wysyłka.
 for (const [name, target] of Object.entries(CSP_TARGETS)) {
   test(`${name}: CSP bez żadnego źródła spoza pliku`, async (t) => {
-    const fromFile = htmlCspProblems(readFileSync(target.file, 'utf8'), target.extra);
+    const fromFile = htmlCspProblems(
+      readFileSync(target.file, 'utf8'),
+      target.extra,
+      target.pdfBlocks,
+    );
     assert.deepEqual(fromFile, [], `CSP w pliku ${target.file}:\n${fromFile.join('\n')}`);
     await withApp(
       browser,
@@ -390,14 +394,15 @@ test('zwykły start: main.ts usuwa pasek „nie uruchomił się” z dokumentu',
 });
 
 // Kopia bez <script type="module"> wygląda tak jak plik w silniku, który nie sparsował modułu
-// (Chromium 90 z SyntaxError, tryb Internet Explorera): HTML i CSS są, skryptu nie ma.
+// (np. tryb Internet Explorera): HTML i CSS są, skryptu nie ma.
 for (const reducedMotion of ['reduce', 'no-preference']) {
   test(`plik bez działającego skryptu: po 4 s pasek „nie uruchomił się” (reducedMotion: ${reducedMotion})`, async (t) => {
     const html = readFileSync(WEB_HTML, 'utf8');
     const modules = html.match(/<script type="module"[^>]*>[\s\S]*?<\/script>/g) ?? [];
     assert.equal(modules.length, 1, `skryptów modułowych w pliku: ${modules.length}`);
     const dead = html.replace(modules[0], '');
-    assert.ok(!/<script/i.test(dead), 'w kopii został inny skrypt');
+    // Zostaje nieaktywny blok z pdf.js (text/plain), którego przeglądarka sama nie uruchamia.
+    assert.ok(!/<script(?! type="text\/plain")/i.test(dead), 'w kopii został inny skrypt');
     const dir = mkdtempSync(path.join(tmpdir(), 'parawan-bez-modulu-'));
     const file = path.join(dir, 'Parawan.html');
     writeFileSync(file, dead);
@@ -930,6 +935,9 @@ test('opróżnione pole zamyka dopisek o pliku: nie wisi nad nowo wpisanym tekst
 
 test('wczytany PDF (fixtures/urzad/pismo.pdf): PESEL zasłonięty w wyniku', async (t) => {
   await withApp(browser, t, '', async (app) => {
+    // pdf.js leży w pliku jako tekst i rusza dopiero przy pierwszym PDF-ie (apps/web/src/pdf.ts)
+    const silnik = () => app.page.evaluate(() => 'parawanSilnikPdf' in globalThis);
+    assert.equal(await silnik(), false, 'pdf.js uruchomiony przed wczytaniem PDF-a');
     await app.page.locator('#file-input').setInputFiles(path.join(FIXTURES, 'pismo.pdf'));
     await app.waitForOutput('[PESEL]');
     const input = await app.page.locator('#input').inputValue();
@@ -940,6 +948,7 @@ test('wczytany PDF (fixtures/urzad/pismo.pdf): PESEL zasłonięty w wyniku', asy
     );
     const out = await resultText(app);
     assert.ok(!out.includes(PISMO_PESEL), `numer PESEL z PDF przeszedł do wyniku:\n${out}`);
+    assert.equal(await silnik(), true, 'pdf.js spoza nieaktywnego bloku');
   });
 });
 
