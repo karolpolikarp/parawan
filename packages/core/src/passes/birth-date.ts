@@ -1,11 +1,14 @@
 // Data urodzenia: maskowana tylko za jawną kotwicą („ur.”, etykieta, imiesłów, „urodził się”).
-import { CITY_RUN, DATE_EN_SRC, MONTHS_GEN } from '../charset.js';
+import { CITY_RUN, DATE_EN_SRC, DATE_RARE_SRC, MONTHS_GEN } from '../charset.js';
 import { maskAfterLabel, type RedactCtx } from '../context.js';
 import { isFirstNameGenitive, isFirstNameLike } from '../dict/names.js';
 import { BIRTH_COMBO, birthVerbAboutPerson } from '../guards/birth.js';
 import { homographBase, surnameShaped } from '../surnames.js';
 
-const BIRTH_DATE_SRC = String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:[IVX]{1,4}|${MONTHS_GEN})\s+\d{4}|${DATE_EN_SRC}`;
+const BIRTH_DATE_COMMON = String.raw`\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:[IVX]{1,4}|${MONTHS_GEN})\s+\d{4}|${DATE_EN_SRC}`;
+const BIRTH_DATE_SRC = `${BIRTH_DATE_COMMON}|${DATE_RARE_SRC}`;
+const RE_BIRTH_RARE_ONLY = new RegExp(`^(?:${DATE_RARE_SRC})$`, 'i');
+const RE_BIRTH_COMMON_ONLY = new RegExp(`^(?:${BIRTH_DATE_COMMON})$`, 'i');
 // Data numeryczna ze skanu: O/o w miejscu zera, l/I w miejscu jedynki („12.O3.198O”, „l2.03.1980”).
 // Tylko za etykietą RE_BIRTH_LABELED i tylko z pełną granicą po prawej; kształt daty i liczbę liter
 // sprawdza birthOcrDateOk na cieniu. Flaga „i” wpuszcza też „L/i”, które odrzuca ten sam strażnik.
@@ -81,7 +84,12 @@ function nameBeforeUr(before: string): boolean {
   return ws.every((w) => surnameShaped(w) || !!homographBase(w));
 }
 // „ur” bez kropki (czat, notatka) tylko tuż przed datą i nie wersalikami („Senat UR 14.02.1993” to uczelnia).
-const RE_BIRTH_UR_NODOT = new RegExp(String.raw`\b([Uu]r)([ \t]+)(${BIRTH_DATE_SRC})`, 'g');
+// `\b` nie zna polskich liter, więc widzi „ur” także w „Dyżur 5.XI.2024”: rzadszy zapis wymaga, żeby
+// przed „ur” nie było litery.
+const RE_BIRTH_UR_NODOT = new RegExp(
+  String.raw`\b([Uu]r)([ \t]+)(${BIRTH_DATE_COMMON}|(?<![ąćęłńóśźżĄĆĘŁŃÓŚŹŻ][Uu]r[ \t]{1,8})${DATE_RARE_SRC})`,
+  'g',
+);
 // Próg w przepisie, nie data osoby („Kobiecie urodzonej 1 stycznia 1953 r. lub później”); maska
 // zniszczyłaby treść przepisu. Alternatywa „lub/albo/bądź” wystarcza zawsze.
 const RE_BIRTH_THRESHOLD_AFTER =
@@ -215,6 +223,14 @@ export function passBirthDate(ctx: RedactCtx): void {
       if (/^dob$/i.test(kw) && kw !== 'DOB') return m;
       // Litera ze skanu w dacie liczbowej: tylko w kształcie daty po zamianie na cyfry.
       if (/[A-Za-z]/.test(d) && /^[\dOolIiL.\-/]+$/.test(d) && !birthOcrDateOk(d)) return m;
+      // „Dyżur. 5.XI.2024”: końcówka wyrazu z polską literą przed „ur.” (jak w RE_BIRTH_UR_NODOT).
+      if (
+        /^ur\.$/i.test(kw) &&
+        /\p{L}$/u.test(str.slice(Math.max(0, offset - 1), offset)) &&
+        RE_BIRTH_RARE_ONLY.test(d) &&
+        !RE_BIRTH_COMMON_ONLY.test(d)
+      )
+        return m;
       const oblique = RE_BIRTH_KW_OBLIQUE.test(kw);
       if (RE_BIRTH_THRESHOLD_AFTER.test(after) && (oblique || !RE_BIRTH_THRESHOLD_PAST.test(after)))
         return m;

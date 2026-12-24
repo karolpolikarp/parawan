@@ -16,6 +16,12 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Data urodzenia w rzadszych zapisach.** Po „ur.”, „urodzony” i „Data urodzenia:” zakryte są też daty
+  z półpauzą („17–11–1982”), z odstępami po kropkach („12. 03. 1980”), z miesiącem rzymskim i kropkami
+  („5.XI.1980”) oraz od roku z kropką lub ukośnikiem („1982.11.17”, „1982/11/17”). Tak samo w kolumnie
+  „Data urodzenia” tabeli oraz w plikach XML i JSON. Data bez słowa o urodzeniu, próg w przepisie
+  i zakres lat zostają jawne.
+
 ## v0.52.2 — 2026-12-24
 
 **Po otwarciu pliku Parawan jest szybciej gotowy do pracy, zwłaszcza na wolnym komputerze.**
