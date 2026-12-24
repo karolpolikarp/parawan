@@ -268,12 +268,13 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    −13…−16%, „gotowe” bez zmian (praca przechodzi do rozgrzewki). Odrzucone pomiarem i przeglądem:
    `content-visibility` kart (LCP i „gotowe” w szumie, psuje skok do `#ograniczenia` i zrzuty
    fullPage testu a11y), leniwe wyrażenia w rdzeniu (508 z 660 nieużywane w rozgrzewce, ok. 60 ms ×4,
-   setki miejsc). pdf.js jako `<script type="text/plain">` uruchamiany przy pierwszym PDF: zrobione,
-   zmierzone i wycofane 2026-12-24 (tabela niżej). Ctrl+P w pierwszej sekundzie po wklejeniu drukuje bez wyniku
+   setki miejsc). pdf.js jako `<script type="text/plain">` uruchamiany przy pierwszym PDF: ZROBIONE
+   2026-12-24, czeka na wydanie (tabela niżej). Ctrl+P w pierwszej sekundzie po wklejeniu drukuje bez wyniku
    (beforeprint nie czeka na rdzeń). Kotwica `scripts/perf/kalibracja.json` = v0.48.2 (2026-11-23, przeliczona z par wobec
    v0.48.0; od 2026-11-28 v0.49.0, patrz Backlog 1); po ok. 10 przebiegach z CV ≤ 5% job `start` blokujący.
-   pdf.js jako blok tekstu (2026-12-24, gałąź `overlord/kod-pdf-czytany-dopiero-przy-1224-231139`, kod
-   w 40d99b9, cofnięty następnym commitem). Pomiar `start.mjs --kotwica <plik przed zmianą>` ×4, dwie tury po
+   pdf.js jako blok tekstu (2026-12-24, gałąź `overlord/kod-pdf-czytany-dopiero-przy-1224-231139`):
+   `src/silnik-pdf.ts` buduje się osobno (`build/blok-pdf.ts`), `src/pdf.ts` uruchamia go z bloku, a CSP ma
+   dwa skróty. Pomiar `start.mjs --kotwica <plik przed zmianą>` ×4, dwie tury po
    4 serie, w serii 7 par na przemian, komputer obciążony innymi programami. Mediana z median serii
    w ms, w nawiasie najkrótszy i najdłuższy przebieg:
 
@@ -284,13 +285,13 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    | „gotowe” | 1 | 3297 (2024–3751) | 2823 (2407–3540) | 0,82–0,89 | 2–22% |
    | „gotowe” | 2 | 3486 (2384–5771) | 2929 (2066–4453) | 0,83–0,92 | 5–37% |
 
-   Okno wcześniej o ok. 100–120 ms (nie 494), w każdej z 8 serii, ale mniej niż rozrzut, więc kod wycofany.
-   Wcześniejsza próba z grubszym przeplotem (po 4 serie `--runs 4` na plik) nie pokazała zysku: interfejs
-   1757 → 1948 ms, „gotowe” 3225 → 3265 ms, CV 12–20%. W turach 1 i 2 „gotowe” wcześniej o ok. 0,5 s (−14…−16%), też w każdej serii. Wersja z 40d99b9 czytała PDF z dysku
-   w bieżącym Chromium i w 109, CSP z dwoma skrótami bez poluzowania. Dwa buildy identyczne i tura 1:
-   sprawdzone na wersji bez `"use strict"` w bloku. Powrót: powtórzyć pomiar na wolnym komputerze (CV ≤ 3%),
-   `git revert` commita cofającego i dokończyć łamanie `script-src` z dwoma skrótami w `render-docs.mjs`
-   (wiersz ponad 78 znaków) oraz opis CSP w `docs/wydanie/DLA-IOD-I-IT.txt`.
+   Okno wcześniej o ok. 100–120 ms (nie 494), „gotowe” o ok. 0,5 s (−14…−16%), w każdej z 8 serii. Zysk okna
+   mniejszy niż rozrzut, więc kod był wycofany (136018e) i wrócił tego samego dnia decyzją właściciela dla
+   „gotowe”. Wcześniejsza próba z grubszym przeplotem (po 4 serie `--runs 4` na plik) zysku nie pokazała:
+   interfejs 1757 → 1948 ms, „gotowe” 3225 → 3265 ms, CV 12–20%. Tura 1 mierzyła plik bez `"use strict"`
+   w bloku. Skutek uboczny: Chromium 90 (poniżej progu 109) uruchamia teraz aplikację, tylko PDF kończy
+   się komunikatem o nowszej przeglądarce.
+   Zostało: powtórzyć pomiar na wolnym komputerze (CV ≤ 3%), 2026-12-24 był stale zajęty.
 10. ZROBIONE, wydane w v0.51.0: ok. 80 wzorców „odstęp, opcjonalny znak, odstęp” przepisanych
     na liniowe, wynik bez zmian. Sonda `scripts/perf/sonda-odstepow.mjs` (`--klasa` statycznie),
     strażnik `odstepy.test.ts`.

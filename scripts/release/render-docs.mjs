@@ -50,19 +50,25 @@ export function cspFromHtml(html) {
   return csp;
 }
 
-/** Polityka podzielona na wiersze po dyrektywach, każdy najwyżej `width` znaków z wcięciem. */
+/**
+ * Polityka podzielona na wiersze po dyrektywach, każdy najwyżej `width` znaków z wcięciem. Dyrektywa
+ * dłuższa niż wiersz (script-src z dwoma skrótami SHA-256) łamie się między źródłami.
+ */
 export function wrapCsp(csp, indent, width = MAX_LINE) {
-  const parts = csp.split(/;\s*/).filter(Boolean);
+  const directives = csp.split(/;\s*/).filter(Boolean);
+  const pieces = directives.flatMap((d, i) => {
+    const piece = d + (i < directives.length - 1 ? ';' : '');
+    return indent.length + piece.length > width ? piece.split(/\s+/) : [piece];
+  });
   const lines = [];
   let cur = '';
-  parts.forEach((p, i) => {
-    const piece = p + (i < parts.length - 1 ? ';' : '');
+  for (const piece of pieces) {
     const next = cur ? `${cur} ${piece}` : piece;
     if (cur && indent.length + next.length > width) {
       lines.push(cur);
       cur = piece;
     } else cur = next;
-  });
+  }
   if (cur) lines.push(cur);
   return lines.map((l, i) => (i === 0 ? l : indent + l)).join('\n');
 }

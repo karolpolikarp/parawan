@@ -10,10 +10,12 @@
 // Web Crypto (globalne crypto.subtle jest w Node od wersji 20, a w typach DOM bez @types/node).
 // Niezależnie od niego zgodność skrótu z treścią sprawdza strażnik scripts/e2e/csp.mjs.
 
+import { BLOK_PDF_ID } from './blok-pdf-id';
+
 /** Typy <script>, które przeglądarka wykonuje (pozostałe, np. application/ld+json, to dane). */
 const WYKONYWALNE = /^(?:module|importmap|(?:text|application)\/(?:x-)?(?:java|ecma)script)$/i;
 
-/** Treści skryptów wykonywalnych w HTML, dokładnie między znacznikami. */
+/** Treści skryptów wykonywalnych w HTML i bloku z pdf.js, dokładnie między znacznikami. */
 export function skryptyWLinii(html: string): string[] {
   const out: string[] = [];
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
@@ -21,7 +23,9 @@ export function skryptyWLinii(html: string): string[] {
     if (/\bsrc\s*=/i.test(attrs))
       throw new Error('parawan-csp-skrot: skrypt z atrybutem src, plik ma mieć skrypt w linii');
     const type = attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i)?.[1];
-    if (type && !WYKONYWALNE.test(type)) continue;
+    const blokPdf =
+      type === 'text/plain' && attrs.match(/\bid\s*=\s*["']?([^"'\s>]+)/i)?.[1] === BLOK_PDF_ID;
+    if (type && !WYKONYWALNE.test(type) && !blokPdf) continue;
     // „<!--” i „<script” w treści przełączają parser HTML w inny stan i koniec skryptu wypadłby
     // gdzie indziej niż tu (vite-plugin-singlefile zamienia je na \x3C). Wtedy skrót byłby zły.
     if (/<!--|<script/i.test(body))

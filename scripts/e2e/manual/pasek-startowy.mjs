@@ -7,7 +7,7 @@
 //   [--ograniczony-ruch]
 // Domyślny url to apps/web/dist/index.html?demo. Wypisuje wersję przeglądarki, stan paska od razu
 // i po 4,5 s, wyjątki na stronie i błędy konsoli. Gdy aplikacja wystartowała, main.ts usuwa pasek
-// z dokumentu; gdy nie (Chromium 90: SyntaxError w module), pasek ma być widoczny dopiero po 4 s.
+// z dokumentu; gdy nie (np. SyntaxError w module), pasek ma być widoczny dopiero po 4 s.
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';

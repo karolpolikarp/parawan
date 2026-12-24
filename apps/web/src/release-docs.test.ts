@@ -5,6 +5,7 @@ import jakRaw from '../../../docs/wydanie/JAK-UZYC.txt?raw';
 import webHtmlRaw from '../index.html?raw';
 import webConfigRaw from '../vite.config.ts?raw';
 import webMainRaw from './main.ts?raw';
+import { BLOK_PDF_ID } from './blok-pdf-id';
 import { wstawSkrotySkryptow } from './csp-skrot';
 import { ALLOWED_KEYS } from './storage';
 
@@ -35,15 +36,15 @@ function cspFromConfig(src: string): string[] {
 
 /**
  * Polityka gotowego pliku: tablica z vite.config.ts po wtyczce cspSkrot, która przy buildzie
- * podmienia script-src 'unsafe-inline' na skrót skryptu (src/csp-skrot.ts). Szablon opisuje
- * skrót jako 'sha256-…', bo jego wartość zmienia się z każdą wersją kodu.
+ * podmienia script-src 'unsafe-inline' na skróty głównego skryptu i bloku z pdf.js
+ * (src/csp-skrot.ts). Szablon opisuje skrót jako 'sha256-…', bo jego wartość zmienia się z kodem.
  */
 async function builtCsp(directives: string[], script = 'void 0'): Promise<string[]> {
-  const html = `<meta http-equiv="Content-Security-Policy" content="${directives.join('; ')}"><script type="module">${script}</script>`;
+  const html = `<meta http-equiv="Content-Security-Policy" content="${directives.join('; ')}"><script type="module">${script}</script><script type="text/plain" id="${BLOK_PDF_ID}">void 1</script>`;
   const policy = (await wstawSkrotySkryptow(html)).match(/content="([^"]*)"/)?.[1] ?? '';
   return policy.split('; ');
 }
-const SHA256_SOURCE = /'sha256-[A-Za-z0-9+/]{43}='/;
+const SHA256_SOURCE = /'sha256-[A-Za-z0-9+/]{43}='/g;
 /** Polityka do wypełnienia {{CSP}} w próbnym renderze, z prawdziwej długości skrótem. */
 const CSP_BUILT = await builtCsp(cspFromConfig(webConfig));
 const CSP = CSP_BUILT.map((d) => d.replace(SHA256_SOURCE, "'sha256-…'"));
@@ -67,14 +68,18 @@ function render(tpl: string): string {
       const lines: string[] = [];
       let cur = '';
       const parts = csp.split('; ');
-      parts.forEach((p, i) => {
+      // dyrektywa dłuższa niż wiersz (dwa skróty) łamie się między źródłami
+      const pieces = parts.flatMap((p, i) => {
         const piece = p + (i < parts.length - 1 ? ';' : '');
+        return indent.length + piece.length > MAX_LINE ? piece.split(' ') : [piece];
+      });
+      for (const piece of pieces) {
         const next = cur ? `${cur} ${piece}` : piece;
         if (cur && indent.length + next.length > MAX_LINE) {
           lines.push(cur);
           cur = piece;
         } else cur = next;
-      });
+      }
       lines.push(cur);
       return lines.join(`\n${indent}`);
     }),
@@ -116,11 +121,11 @@ test('szablony mają wszystkie pola i tylko znane pola', () => {
 test('DLA-IOD-I-IT.txt opisuje każdą dyrektywę CSP gotowego pliku i żadnej innej', () => {
   expect(CSP.length).toBeGreaterThanOrEqual(9);
   expect(describedCsp(dla)).toEqual(CSP);
-  // skrypt rozpoznany po skrócie, bez 'unsafe-inline', które wpuściłoby każdy wstrzyknięty skrypt
-  expect(CSP).toContain("script-src 'sha256-…'");
+  // skrypty (aplikacja i blok z pdf.js) rozpoznane po skrótach, bez 'unsafe-inline', które wpuściłoby każdy wstrzyknięty skrypt
+  expect(CSP).toContain("script-src 'sha256-…' 'sha256-…'");
   expect(CSP.join('; ')).not.toMatch(/script-src[^;]*unsafe-inline/);
   expect(dla.replace(/\s+/g, ' ')).toContain(
-    'tylko skrypt o tym skrócie SHA-256; inny, choćby wstrzyknięty, będzie zablokowany',
+    'tylko aplikacja i odczyt PDF, po skrócie SHA-256; inny, choćby wstrzyknięty, nie ruszy',
   );
   // każda dyrektywa cytowana gdzie indziej w tekstach (np. „connect-src 'none'”) jest w polityce
   for (const [name, tpl] of DOCS) {

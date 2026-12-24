@@ -3,6 +3,8 @@ import landingHtml from '../../landing/index.html?raw';
 import landingConfig from '../../landing/vite.config.ts?raw';
 import webHtml from '../index.html?raw';
 import webConfig from '../vite.config.ts?raw';
+import { bezZnacznikowSkryptu, wstawBlokPdf } from './blok-pdf-html';
+import { BLOK_PDF_ID } from './blok-pdf-id';
 import { bezSurowegoNul, skrotCsp, wstawSkrotySkryptow } from './csp-skrot';
 
 // Content-Security-Policy obu plików wstrzykuje przy buildzie plugin parawan-csp z vite.config.ts.
@@ -137,6 +139,30 @@ test('cspSkrot: skrót z UTF-8 i CRLF jak w przeglądarce, kilka skryptów, bł�
   await expect(wstawSkrotySkryptow(fakeBuilt(policy, '<script>a="<!--"</script>'))).rejects.toThrow(
     /<!--/,
   );
+});
+
+test('cspSkrot: blok z pdf.js dostaje własny skrót, inny blok tekstu nie', async () => {
+  const policy = "default-src 'none'; script-src 'unsafe-inline'";
+  const blok = (id: string) => `<script>1</script><script type="text/plain" id="${id}">2</script>`;
+  const [h1, h2] = [await skrotCsp('1'), await skrotCsp('2')];
+  const wynik = async (id: string) =>
+    policyOf(await wstawSkrotySkryptow(fakeBuilt(policy, blok(id))));
+  expect(await wynik(BLOK_PDF_ID)).toBe(`default-src 'none'; script-src ${h1} ${h2}`);
+  expect(await wynik('inny')).toBe(`default-src 'none'; script-src ${h1}`);
+});
+
+test('blok z pdf.js: znaczniki skryptu w treści zapisane jako \\x3C, stoi przed ostatnim </body>', () => {
+  const kod = 'var a="</script><!--<SCRIPT>",b=/<\\/script/;';
+  const bez = bezZnacznikowSkryptu(kod);
+  expect(bez).not.toMatch(/<!--|<\/?script/i);
+  expect(new Function(`${bez}return a`)()).toBe('</script><!--<SCRIPT>');
+  // poza napisem i wyrażeniem \x3C to błąd składni: build ma się zatrzymać
+  expect(() => bezZnacznikowSkryptu('a<!--b\n;a<script')).toThrow(/nie parsuje/);
+  const html = '<body><script>"</body>"</script></body></html>';
+  expect(wstawBlokPdf(html, '1')).toBe(
+    `<body><script>"</body>"</script><script type="text/plain" id="${BLOK_PDF_ID}">1</script>\n</body></html>`,
+  );
+  expect(() => wstawBlokPdf('<p>', '1')).toThrow(/body/);
 });
 
 test('cspSkrot: surowy U+0000 w skrypcie zapisany sekwencją, wartość napisu bez zmian', () => {

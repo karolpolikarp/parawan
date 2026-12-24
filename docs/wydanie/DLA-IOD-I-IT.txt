@@ -19,8 +19,8 @@ GDZIE SĄ PRZETWARZANE DANE
     {{CSP}}
   Co znaczą jej dyrektywy:
     default-src 'none'          nic spoza pliku, chyba że niżej jest wyjątek
-    script-src 'sha256-…'       tylko skrypt o tym skrócie SHA-256;
-                                inny, choćby wstrzyknięty, będzie zablokowany
+    script-src 'sha256-…' 'sha256-…'  tylko aplikacja i odczyt PDF, po skrócie
+                                SHA-256; inny, choćby wstrzyknięty, nie ruszy
     style-src 'unsafe-inline'   tylko style zapisane w pliku
     img-src data:               obrazki tylko wbudowane w plik
     font-src data:              czcionki tylko wbudowane w plik
@@ -140,8 +140,7 @@ ZASADY I NARZĘDZIA, KTÓRE BLOKUJĄ ALBO OGRANICZAJĄ PARAWANA
     w poczcie (rozpoznaje go po treści), więc przekaż go dyskiem sieciowym.
 
 BUDOWA Z KODU
-  Plik można zbudować samemu i porównać sumę z wydaniem. Każdy wiersz to
-  osobne polecenie:
+  Plik można zbudować samemu i porównać sumę z wydaniem. Kolejne polecenia:
     git clone -c core.autocrlf=false https://github.com/karolpolikarp/parawan
     cd parawan
     git checkout v{{WERSJA}}

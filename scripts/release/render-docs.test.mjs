@@ -203,6 +203,12 @@ test('{{CSP}} łamane po dyrektywach z wcięciem wiersza, wiersz ponad 78 znakó
   const wrapped = wrapCsp(CSP, '    ');
   for (const line of wrapped.split('\n')) assert.ok(line.length <= 78);
   assert.equal(wrapped.replace(/\n {4}/g, ' '), CSP);
+  // dwa skróty (aplikacja i blok z pdf.js) nie mieszczą się w wierszu: łamanie między źródłami
+  const skrot = (c) => `'sha256-${c.repeat(43)}='`;
+  const dwa = CSP.replace("script-src 'unsafe-inline'", `script-src ${skrot('A')} ${skrot('B')}`);
+  const lamane = wrapCsp(dwa, '    ');
+  for (const line of lamane.split('\n')) assert.ok(line.length <= 78, line);
+  assert.equal(lamane.replace(/\n {4}/g, ' '), dwa);
   assert.equal(
     renderTemplate('  {{CSP}}\nx {{WERSJA}}', { CSP, WERSJA: '1.2.3' }).split('\n')[0].slice(0, 20),
     "  default-src 'none'",
