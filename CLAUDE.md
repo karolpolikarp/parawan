@@ -291,7 +291,10 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
    interfejs 1757 → 1948 ms, „gotowe” 3225 → 3265 ms, CV 12–20%. Tura 1 mierzyła plik bez `"use strict"`
    w bloku. Skutek uboczny: Chromium 90 (poniżej progu 109) uruchamia teraz aplikację, tylko PDF kończy
    się komunikatem o nowszej przeglądarce.
-   Zostało: powtórzyć pomiar na wolnym komputerze (CV ≤ 3%), 2026-12-24 był stale zajęty.
+   Job `start` w CI (PR #65, jeden przebieg, CV 7–12%) wobec v0.49.0: interfejs 1,01, „gotowe” 0,99; na `main`
+   bez zmiany (144539f i 2ea867e, CV 2–6%) 1,11–1,13 dla obu. W przeliczeniu na komputer odniesienia okno ok.
+   0,1 s i „gotowe” ok. 0,2 s wcześniej: 0,5 s wyżej to skutek obciążenia. Resztę spowolnienia z Backlogu 38
+   ta zmiana więc w tym przebiegu znosi. Zostało: potwierdzić następnymi przebiegami CI.
 10. ZROBIONE, wydane w v0.51.0: ok. 80 wzorców „odstęp, opcjonalny znak, odstęp” przepisanych
     na liniowe, wynik bez zmian. Sonda `scripts/perf/sonda-odstepow.mjs` (`--klasa` statycznie),
     strażnik `odstepy.test.ts`.

@@ -17,9 +17,8 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 ## [Unreleased]
 
 - **Szybciej gotowy do pracy.** Kod odczytu PDF (ok. dwie trzecie kodu pliku) przeglądarka uruchamia
-  dopiero przy pierwszym pliku PDF, a nie przetwarza przy każdym otwarciu. Na wolnym komputerze pierwsze
-  pismo można wkleić o ok. 0,5 s wcześniej, okno pokazuje się o ok. 0,1 s wcześniej (pomiar na obciążonym
-  komputerze). Odczyt PDF działa jak dotąd, plik dalej jest jeden i bez sieci.
+  dopiero przy pierwszym pliku PDF, a nie przetwarza przy każdym otwarciu. Na wolnym komputerze okno
+  pokazuje się o ok. 0,1 s wcześniej, a gotowość do pracy przychodzi o ok. 0,2 s wcześniej. Odczyt PDF działa jak dotąd, plik dalej jest jeden i bez sieci.
 - **Dla działu IT.** Polityka bezpieczeństwa w pliku (`script-src`) wymienia teraz dwa skróty SHA-256
   zamiast jednego: aplikacji i odczytu PDF. Opis w `DLA-IOD-I-IT.txt`.
 
