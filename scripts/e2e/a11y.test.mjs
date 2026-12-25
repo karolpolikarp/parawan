@@ -195,6 +195,25 @@ const SCANS = [
     },
   },
   {
+    // Karta „Zostaw jawne” rozwinięta, z listą, błędem wczytania i wierszem listy przy wyniku
+    gdzie: 'aplikacja, karta Zostaw jawne, telefon 390×844',
+    query: '?demo',
+    viewport: { width: 390, height: 844 },
+    prepare: async (app) => {
+      await app.demoReady();
+      const { page } = app;
+      await page.locator('#zostaw-jawne > summary').click();
+      await page.locator('#keep-list').fill('Joanna Malec');
+      await page.locator('#list-note').waitFor();
+      await page.locator('#keep-file').setInputFiles({
+        name: 'pusty.txt',
+        mimeType: 'text/plain',
+        buffer: Buffer.from(' '),
+      });
+      await page.locator('#keep-error').waitFor();
+    },
+  },
+  {
     // A04: pasek kopii ze strony produktu i komunikat o zapamiętanym wyłączeniu naraz
     gdzie: 'aplikacja ze strony produktu, zapamiętane wyłączenie PESEL',
     query: '',

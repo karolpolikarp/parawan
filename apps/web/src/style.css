@@ -978,6 +978,16 @@ select.inp { padding-right: 6px; }
   .pub-ta { min-height: 300px; } /* wąska kolumna: wzór ma ok. 15 wierszy */
 }
 
+/* ============ ZOSTAW JAWNE ============ */
+/* Lista danych urzędu i jej stały wiersz przy wyniku. */
+.keep { display: flex; flex-direction: column; gap: 10px; }
+.keep-ta { min-height: 132px; resize: vertical; font: 13.5px/1.6 var(--mono); }
+.keep-state { font-size: 13px; font-weight: 600; color: var(--text); }
+.keep-error { font-size: 13px; font-weight: 600; color: var(--err); }
+.list-note { align-items: flex-start; color: var(--text); }
+.list-note p { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .keep-ta { font-size: 16px; } } /* jak .inp: iOS nie powiększa strony */
+
 /* ============ CO MASKOWAĆ ============ */
 /* Zwarte wiersze + akcje zbiorcze. Każdy pas kategorii to osobna siatka z TYM SAMYM szablonem
    kolumn (auto-fill), więc kolumny zgrywają się w pionie między pasami. Kontakt+Finanse leżą

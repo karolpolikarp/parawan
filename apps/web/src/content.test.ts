@@ -121,7 +121,7 @@ test('aplikacja: karta „Ograniczenia” opisuje urzędnika, działkę i metada
     '';
   expect(card).not.toBe('');
   for (const li of [
-    'Nazwisko urzędnika pod pismem jest zasłaniane tak samo jak dane strony. Zostawisz je jawne przyciskiem „Zostaw jawne” po kliknięciu znacznika.',
+    'Nazwisko urzędnika pod pismem jest zasłaniane tak samo jak dane strony. Zostanie jawne po wpisaniu imienia i&nbsp;nazwiska na listę w&nbsp;karcie <a class="linklike" href="#zostaw-jawne">Zostaw jawne</a>, a&nbsp;w&nbsp;jednym piśmie po kliknięciu znacznika i&nbsp;„Zostaw jawne”.',
     'Numer działki zostaje w&nbsp;tekście. Zasłonisz go, zaznaczając fragment i&nbsp;wybierając „Zasłoń zaznaczenie”.',
     'Właściwości pliku (autor), komentarze i&nbsp;historia zmian zostają w&nbsp;oryginale. Publikuj plik zapisany z&nbsp;Parawana.',
   ]) {
@@ -162,6 +162,7 @@ test('aplikacja: kolejność sekcji w kodzie równa kolejności na ekranie', () 
     'id="findings"',
     'id="publikacja"',
     'id="co-maskowac"',
+    'id="zostaw-jawne"',
     '<h2>Kolory znaczników</h2>',
     'id="co-wykrywa"',
     'id="ograniczenia"',

@@ -16,10 +16,10 @@
  * każdy inny plik .html, np. załącznik otwarty z Pobranych, może tu zapisać, co zechce. Reguły
  * dla każdego pakietu, który dokłada ustawienie:
  * (a) żadnej treści pism ani danych osobowych w localStorage, tylko ustawienia;
- * (b) ustawienie, które zmniejsza zasłanianie (wyłączone typy, lista „Zostaw jawne”, profil BIP),
+ * (b) ustawienie, które zmniejsza zasłanianie (wyłączone typy, profil BIP),
  *     po odczycie z pamięci jest zawsze widoczne przy wyniku, z liczbą pozycji i sposobem
  *     wyłączenia, bo mógł je zapisać obcy plik;
- * (c) listy z danymi osobowymi („Zawsze zasłaniaj”) żyją tylko w pamięci karty, a przechodzą
+ * (c) listy z danymi osobowymi („Zostaw jawne”, „Zawsze zasłaniaj”) żyją tylko w pamięci karty, a przechodzą
  *     między sesjami przez zapis i wczytanie pliku, który wybiera użytkownik;
  * (d) nowy klucz to wpis w ALLOWED_KEYS i w docs/wydanie/DLA-IOD-I-IT.txt;
  * (e) wyjątek od (a): klucz 'adnotacja' trzyma organ i osobę z karty „Adnotacja i protokół”

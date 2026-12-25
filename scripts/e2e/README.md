@@ -122,6 +122,11 @@ Enter na znaczniku), Ctrl+Z, poprawki zdjęte po edycji źródła i „Wyczyść
 localStorage po korektach są te same co przed nimi. Zaznaczenie prawdziwą myszą w Firefoksie ESR
 sprawdza ręcznie `manual/korekta-zaznaczenie.mjs`.
 
+Listę „Zostaw jawne” sprawdza `lista-jawne.test.mjs`: wartość z listy jawna na ekranie, w schowku, .txt,
+.docx, druku i protokole, licznik przy wyniku, wyłączenie i włączenie listy, pierwszeństwo ręcznego
+„Zasłoń” także po edycji pisma, zapis i wczytanie pliku, sama klawiatura, ekran 320 px i brak nowych
+kluczy w localStorage.
+
 `korekta-fuzz.test.mjs` składa losowe ciągi czynności (wklejanie pism, pisanie i usuwanie w jednym
 miejscu, edycja i Enter w środku zasłonięcia, dwuklik z wpisaniem innej formy, Ctrl+X fragmentu,
 Ctrl+X i Ctrl+V wiersza, Ctrl+A z innym pismem, Ctrl+A i Delete, natywne Ctrl+Z, Ctrl+Y

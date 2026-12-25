@@ -16,6 +16,22 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+**Dane urzędu wpisane raz na listę zostają jawne w każdym kolejnym piśmie.**
+
+Pilność: zwykła
+
+- **Karta „Zostaw jawne”.** Lista danych urzędu, po jednej wartości w wierszu: imię i nazwisko wójta,
+  adres e-mail sekretariatu, NIP. Parawan zostawia jawne znaczniki, których cała treść odpowiada
+  wartości z listy. Osoba jest rozpoznawana po imieniu i nazwisku razem z odmianą („Jana Kowalskiego”),
+  a numery po cyfrach. Samo nazwisko nikogo nie odsłania, a znacznik obejmujący też inną daną, na
+  przykład PESEL, zostaje zakryty. Ręczne „Zasłoń” ma pierwszeństwo przed listą.
+- **Liczba miejsc i wyłącznik przy wyniku.** Pod wynikiem stale widać, ile miejsc odsłoniła lista,
+  z przyciskiem „Wyłącz listę”. Schowek, pliki, druk, liczniki i protokół pokazują to samo co ekran.
+- **Lista nie zostaje w przeglądarce.** Znika po zamknięciu karty, a do następnej sesji przenosi ją
+  zwykły plik .txt przez „Zapisz listę” i „Wczytaj listę”.
+- Gdy wszystkie wykryte dane zostały jawne z wyboru, karta „Zamaskowano” mówi o tym wprost zamiast
+  „nie wykryto danych osobowych”.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
