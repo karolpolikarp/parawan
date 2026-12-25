@@ -16,9 +16,16 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+## v0.52.3 — 2026-12-25
+
+**Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
+
+Pilność: zwykła
+
 - **Szybciej gotowy do pracy.** Kod odczytu PDF (ok. dwie trzecie kodu pliku) przeglądarka uruchamia
   dopiero przy pierwszym pliku PDF, a nie przetwarza przy każdym otwarciu. Na wolnym komputerze okno
-  pokazuje się o ok. 0,1 s wcześniej, a gotowość do pracy przychodzi o ok. 0,2 s wcześniej. Odczyt PDF działa jak dotąd, plik dalej jest jeden i bez sieci.
+  pokazuje się o ok. 0,1 s wcześniej, a gotowość do pracy przychodzi o ok. 0,2 s wcześniej. Odczyt PDF
+  działa jak dotąd, plik dalej jest jeden i bez sieci, a wynik anonimizacji się nie zmienia.
 - **Dla działu IT.** Polityka bezpieczeństwa w pliku (`script-src`) wymienia teraz dwa skróty SHA-256
   zamiast jednego: aplikacji i odczytu PDF. Opis w `DLA-IOD-I-IT.txt`.
 
@@ -3401,7 +3408,8 @@ Przegląd stabilizacyjny:
 - Opcjonalny lokalny NER (spaCy PL): usługa `services/ner` (Docker) + klient
   `anonimizator/ner` (fail-safe, circuit breaker).
 
-[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.52.2...HEAD
+[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.52.3...HEAD
+[v0.52.3]: https://github.com/karolpolikarp/parawan/compare/v0.52.2...v0.52.3
 [v0.52.2]: https://github.com/karolpolikarp/parawan/compare/v0.52.1...v0.52.2
 [v0.52.1]: https://github.com/karolpolikarp/parawan/compare/v0.52.0...v0.52.1
 [v0.52.0]: https://github.com/karolpolikarp/parawan/compare/v0.51.0...v0.52.0

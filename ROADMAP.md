@@ -1,6 +1,6 @@
 # Roadmapa Parawana
 
-Stan na 2026-12-24, wersja bazowa v0.52.2 (rdzeń `anonimizator` 0.34.2, także jako `parawan`).
+Stan na 2026-12-25, wersja bazowa v0.52.3 (rdzeń `anonimizator` 0.34.2, także jako `parawan`).
 Każda pozycja ma docelową wersję i rozmiar (S, M, L). Pozycje „Z repozytorium” wynikają z kodu,
 CHANGELOG, dokumentów i PR-ów i podają źródło; „Propozycje” to pomysły spoza tych źródeł.
 
@@ -10,6 +10,8 @@ Zasady, które tu obowiązują: precyzja ważniejsza niż nadmaskowanie, jeden s
 
 ## Teraz
 
+v0.52.3 (2026-12-25, rdzeń bez zmian, 0.34.2): kod odczytu PDF uruchamiany dopiero przy pierwszym pliku PDF,
+na wolnym komputerze okno ok. 0,1 s, a „gotowe” ok. 0,2 s wcześniej.
 v0.52.2 (2026-12-24, rdzeń 0.34.2): szybszy start, reguły zdrowia i ulic z patronem wczytywane dopiero przy
 piśmie, którego dotyczą.
 v0.52.1 (2026-12-23, rdzeń 0.34.1): dane z niewidocznym znakiem albo nietypowym odstępem w środku są
@@ -33,7 +35,7 @@ strony produktu („Sosna o poranku”). Rdzeń i wynik anonimizacji bez zmian.
 v0.48.2 (2026-11-23): okno przy CPU ×4 po ok. 1,2 s zamiast 1,4 s (silnik wczytywany po pokazaniu
 okna). v0.48.1 (2026-11-23, rdzeń 0.31.1): szybszy start, przy CPU ×4 „gotowe” po ok. 2,0 s zamiast
 2,5 s w v0.48.0 (leniwy pdf.js, wzorce zdrowia policzone w buildzie). Dalszy krok, pdf.js uruchamiany
-dopiero przy pierwszym PDF, zrobiony 2026-12-24 i czeka na wydanie; rysowanie kart przy przewinięciu
+dopiero przy pierwszym PDF, wydany w v0.52.3; rysowanie kart przy przewinięciu
 i leniwe wyrażenia rdzenia odrzucone pomiarem. v0.48.0 (2026-11-15) to serie 2 i 3
 fikcyjnych pism (`docs/EWALUACJA-SERIA-2.md`, `-SERIA-3.md`): ta sama osoba w całym piśmie, dane
 o zdrowiu ze świadczeń i oświaty, jawne dane urzędu, numery uprawnień, tabele bez `---`, inicjały
