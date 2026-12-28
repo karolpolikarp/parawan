@@ -283,6 +283,7 @@ kontrakt API będzie spisany (pozycja 26).
 - **Numer działki jako typ**, OCR skanów, wersja online, telemetria i automatyczna aktualizacja,
   PWA lub rozszerzenie: odrzucone w planie fal, bo łamią precyzję, deterministykę albo zasadę
   „bez instalacji i bez sieci”.
-- **Analityka odwiedzin strony** (`scripts/analytics/cf-stats.mjs`): odłożona przez właściciela,
-  wraca tylko na jego prośbę.
+- **Pomiar w aplikacji i w oknie z tekstem**: wykluczony. Od 2026-12-28 odwiedziny liczy tylko strona
+  główna (decyzja właściciela, [opis na stronie](https://parawan.karolwilczynski.com/#pomiar)), nigdy
+  `Parawan.html`, `/log/` ani okno, w które wkleja się tekst.
 - **Włączanie wyłączonych reguł Biome**: wyłączone celowo (`biome.json`).

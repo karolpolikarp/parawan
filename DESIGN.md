@@ -109,6 +109,9 @@ nie tylko odcieniem.
   zawsze przy znaku kategorii (patrz „Znaczniki”). Zakreślacz w zieleni mgły, nie w bursztynie
   (pilnuje tego test w `apps/web/src/landing.test.ts`). W tekstach identyfikatory są „ochrowe”,
   nie „bursztynowe”.
-- Nie dodawać zewnętrznych fontów, obrazów ani skryptów: strona i plik nie wysyłają żadnych żądań.
+- Nie dodawać zewnętrznych fontów, obrazów ani skryptów: plik nie wysyła żadnych żądań, a strona wysyła
+  tylko pomiar odwiedzin do `pomiar.karolwilczynski.com` (decyzja właściciela z 2026-12-28).
+- Nie zdejmować `data-pomiar-pomin` z okna z tekstem (`#demo`) i nie dodawać pomiaru do `Parawan.html`
+  ani do `/log/`. Element, który okno dokłada poza `#demo`, dostaje ten sam atrybut.
 - Nie dodawać obsługi zdarzeń w atrybutach HTML (`onsubmit=` itd.), bo CSP ze skrótem je blokuje.
 - Nie wracać do szablonu „pigułka nad nagłówkiem, siatka kart z ikonami, pasek wielkich liczb”.

@@ -19,7 +19,7 @@ Wszystko dzieje się na Twoim komputerze. Nic nie trafia do internetu.
 ![zero zależności](https://img.shields.io/badge/zale%C5%BCno%C5%9Bci-zero-0B3D2E?style=flat-square)
 ![po polsku](https://img.shields.io/badge/j%C4%99zyk-polski-B9791F?style=flat-square)
 
-**[🔗 parawan.karolwilczynski.com](https://parawan.karolwilczynski.com)** — strona produktu z **demo na żywo** (anonimizacja w przeglądarce, bez wysyłki)
+**[🔗 parawan.karolwilczynski.com](https://parawan.karolwilczynski.com)** — strona produktu z **demo na żywo** (anonimizacja w przeglądarce, bez wysyłki tekstu)
 
 </div>
 
@@ -113,6 +113,11 @@ Nazywam się [IMIĘ I NAZWISKO], PESEL [PESEL], [ADRES], tel. [TELEFON].
 | nie zbiera analityki ani „telemetrii” | zero śledzenia, zero ciasteczek |
 | nie używa modeli AI (w tym pliku) | wyłącznie reguły + słowniki + sumy kontrolne |
 | nie dociąga niczego w tle podczas pracy | plik jest samowystarczalny (fonty, kod, wszystko w środku) |
+
+Tabela opisuje pobrany `Parawan.html`. **Strona parawan.karolwilczynski.com liczy odwiedziny** własnym
+skryptem autora, bez ciasteczek i bez adresu IP w zapisie. Okno z tekstem na stronie jest z pomiaru
+wyłączone, a Parawan.html tego skryptu nie zawiera. Co jest zapisywane i jak długo:
+[Pomiar odwiedzin tej strony](https://parawan.karolwilczynski.com/#pomiar).
 
 **Skąd pewność, że tak jest naprawdę:**
 
@@ -302,7 +307,9 @@ Testy gotowego pliku w przeglądarce (`npm run e2e`) opisuje
 [`scripts/perf/README.md`](scripts/perf/README.md), a kroki wydania [`docs/WYDANIE.md`](docs/WYDANIE.md).
 
 Aplikacja nie ma backendu, analityki ani żadnych zapytań sieciowych, cała logika wykonuje się
-w przeglądarce, a plik HTML nie łączy się z niczym.
+w przeglądarce, a plik HTML nie łączy się z niczym. Pomiar odwiedzin ma tylko strona produktu
+(`apps/landing/src/pomiar.js`), bez okna z tekstem i podstrony `/log/`; granicy pilnuje
+[`scripts/e2e/pomiar.test.mjs`](scripts/e2e/pomiar.test.mjs).
 
 ### Struktura repozytorium
 

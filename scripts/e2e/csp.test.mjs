@@ -3,7 +3,7 @@
 // default-src i connect-src 'none'. Strażnik ma każdą z nich odrzucić.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cspProblems, htmlCspProblems, scriptHashes } from './csp.mjs';
+import { CSP_TARGETS, cspProblems, htmlCspProblems, POMIAR_SOURCE, scriptHashes } from './csp.mjs';
 
 /** Skrót CSP skryptu „1” (SHA-256 w base64), tak jak stoi w script-src gotowego pliku. */
 const HASH_1 = "'sha256-a4ayc/80/OGda4BO/1o/V0etpOqiLx1JwB5S3beHW0s='";
@@ -17,6 +17,41 @@ test('csp.mjs: polityka aplikacji przechodzi, landing tylko z img-src self', () 
   const landing = WEB.replace('img-src data:', "img-src 'self' data:");
   assert.deepEqual(cspProblems(landing, { 'img-src': ["'self'"] }), []);
   assert.notDeepEqual(cspProblems(landing), [], "img-src 'self' poza landingiem");
+});
+
+test('csp.mjs: strona produktu łączy się dokładnie z odbiornikiem pomiaru, aplikacja i /log/ z niczym', () => {
+  const extra = CSP_TARGETS.landing.extra;
+  assert.deepEqual(extra, { 'img-src': ["'self'"], 'connect-src': [POMIAR_SOURCE] });
+  assert.equal(POMIAR_SOURCE, 'https://pomiar.karolwilczynski.com');
+  assert.deepEqual(CSP_TARGETS.web.extra, {});
+  assert.deepEqual(CSP_TARGETS['landing-log'].extra, { 'img-src': ["'self'"] });
+  const strona = (connect) => WEB.replace("connect-src 'none'", `connect-src${connect}`);
+  assert.deepEqual(cspProblems(strona(` ${POMIAR_SOURCE}`), extra), []);
+  for (const connect of [
+    " 'none'",
+    '',
+    ' *',
+    ' https:',
+    " 'self'",
+    ' https://*.karolwilczynski.com',
+    ` ${POMIAR_SOURCE} https://x.example`,
+    ` ${POMIAR_SOURCE} 'self'`,
+    ` 'none' ${POMIAR_SOURCE}`,
+    ' http://pomiar.karolwilczynski.com',
+  ])
+    assert.notDeepEqual(cspProblems(strona(connect), extra), [], `przepuszczone:${connect}`);
+  // ten sam adres w innej dyrektywie strony albo gdziekolwiek w aplikacji i na /log/
+  const wObrazkach = strona(` ${POMIAR_SOURCE}`).replace(
+    'img-src data:',
+    `img-src data: ${POMIAR_SOURCE}`,
+  );
+  assert.notDeepEqual(cspProblems(wObrazkach, extra), []);
+  for (const plik of ['web', 'landing-log'])
+    assert.notDeepEqual(
+      cspProblems(strona(` ${POMIAR_SOURCE}`), CSP_TARGETS[plik].extra),
+      [],
+      `${plik} z adresem pomiaru`,
+    );
 });
 
 test('csp.mjs: odrzuca host albo luźniejsze źródło w każdej dyrektywie', () => {

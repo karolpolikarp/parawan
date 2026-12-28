@@ -49,10 +49,29 @@ export const PDFJS_WORKER = {
   count: 1,
 };
 
-/** Pliki i dopuszczone wyjątki. Strona produktu nie ma pdf.js, więc nie ma też wyjątku. */
+/**
+ * Wyjątek na stronie produktu: skrypt pomiaru odwiedzin (apps/landing/src/pomiar.js, kopia bez zmian,
+ * decyzja właściciela z 2026-12-28) wysyła ostatnią paczkę przez sendBeacon tam, gdzie fetch nie zna
+ * keepalive (Firefox przed 133). To jedna linia z dwoma wystąpieniami: sprawdzeniem i wywołaniem.
+ * Adres wysyłki i tak ogranicza connect-src strony do jednego odbiornika (csp.mjs), a co jest
+ * w paczce, sprawdza pomiar.test.mjs. Aplikacja i /log/ wyjątku nie mają.
+ */
+export const POMIAR_BEACON = {
+  api: 'sendBeacon',
+  what: 'pomiar odwiedzin strony: ostatnia paczka w przeglądarce bez fetch keepalive',
+  before: ['const tresc = JSON.stringify({ w: o.numer, ', 'if (!zKeepalive && dok.hidden && nav.'],
+  after: ['sendBeacon(ADRES, tresc);', 'else okno.fetch(ADRES, { method: "POST", body: tresc,'],
+  window: 700,
+  count: 2,
+};
+
+/** Pliki i dopuszczone wyjątki. Strona produktu nie ma pdf.js, a aplikacja i /log/ nie mają pomiaru. */
 export const API_TARGETS = {
   web: { file: path.join(ROOT, 'apps', 'web', 'dist', 'index.html'), allow: [PDFJS_WORKER] },
-  landing: { file: path.join(ROOT, 'apps', 'landing', 'dist', 'index.html'), allow: [] },
+  landing: {
+    file: path.join(ROOT, 'apps', 'landing', 'dist', 'index.html'),
+    allow: [POMIAR_BEACON],
+  },
   'landing-log': {
     file: path.join(ROOT, 'apps', 'landing', 'dist', 'log', 'index.html'),
     allow: [],
@@ -110,7 +129,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       failed = true;
       for (const p of problems) console.error(`::error file=${rel}::zakazane API: ${p}`);
     } else {
-      console.log(`${rel}: bez WebRTC, sendBeacon, EventSource, WebTransport i workerów`);
+      const wyjatki = target.allow.map((a) => a.what).join('; ');
+      console.log(
+        `${rel}: bez WebRTC, sendBeacon, EventSource, WebTransport i workerów` +
+          (wyjatki ? ` (opisany wyjątek: ${wyjatki})` : ''),
+      );
     }
   }
   process.exit(failed ? 1 : 0);

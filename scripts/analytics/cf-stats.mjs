@@ -1,10 +1,10 @@
 /**
  * Analityka odwiedzin landingu Parawan — Cloudflare GraphQL Analytics API.
  *
- * Uruchamiany LOKALNIE, na komputerze właściciela — NIGDY na stronie. Landing nie
- * wykonuje żadnego żądania; dane pochodzą z warstwy CDN (Cloudflare), która i tak widzi
- * ruch jako operator infrastruktury. Dzięki temu obietnica strony „0 żądań / nie zbiera
- * analityki" i licznik #net-count pozostają PRAWDZIWE. Patrz plan i pamięć projektu.
+ * Uruchamiany LOKALNIE, na komputerze właściciela — NIGDY na stronie. Dane pochodzą
+ * z warstwy CDN (Cloudflare), która i tak widzi ruch jako operator infrastruktury, więc to
+ * narzędzie nie dokłada stronie żadnego żądania. Osobny od niego jest pomiar odwiedzin,
+ * który strona wysyła sama od 2026-12-28 (apps/landing/src/pomiar-strony.ts).
  *
  * Token API — wystarczy uprawnienie „Account Analytics · Read" (sekcja Analytics & Logs
  * przy tworzeniu tokenu). Podaj wtedy Zone ID ręcznie (patrz niżej), bo taki token nie
@@ -227,7 +227,7 @@ try {
   printRanking('Ludzie vs boty (visits):', boty, 'botClass', { limit: 6 });
 
   console.log(
-    '\n(Źródło: Cloudflare GraphQL — dane agregowane z warstwy CDN. Strona niczego nie wysyła.)\n',
+    '\n(Źródło: Cloudflare GraphQL — dane agregowane z warstwy CDN, niezależne od pomiaru odwiedzin na stronie.)\n',
   );
 } catch (err) {
   console.error(`\nBłąd: ${err.message}`);

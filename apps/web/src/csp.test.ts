@@ -10,7 +10,9 @@ import { bezSurowegoNul, skrotCsp, wstawSkrotySkryptow } from './csp-skrot';
 // Content-Security-Policy obu plików wstrzykuje przy buildzie plugin parawan-csp z vite.config.ts.
 // Obecność polityki w gotowym dist/index.html sprawdza krok w CI, a działanie aplikacji z tą
 // polityką (Przykład, DOCX, PDF, kopiowanie) sprawdzaliśmy w przeglądarce. Tu pilnujemy, żeby
-// nikt po cichu jej nie poluzował: żadnego źródła sieciowego, żadnego 'unsafe-eval'.
+// nikt po cichu jej nie poluzował: żadnego źródła sieciowego, żadnego 'unsafe-eval'. Jedyny wyjątek to
+// connect-src strony produktu: od 2026-12-28 (decyzja właściciela) dokładnie jeden adres, odbiornik
+// pomiaru odwiedzin. Aplikacja i podstrona /log/ dalej mają tam 'none'.
 
 /** Dyrektywy z tablicy `const CSP = [...]` w źródle konfiguracji (typ → lista źródeł). */
 function cspFromConfig(src: string): Map<string, string[]> {
@@ -26,20 +28,22 @@ function cspFromConfig(src: string): Map<string, string[]> {
 
 const SAFE_SOURCES = new Set(["'none'", "'self'", "'unsafe-inline'", 'data:']);
 
-for (const [name, config] of [
-  ['aplikacja', webConfig],
-  ['landing', landingConfig],
+for (const [name, config, connect] of [
+  ['aplikacja', webConfig, "'none'"],
+  ['landing', landingConfig, 'https://pomiar.karolwilczynski.com'],
 ] as const) {
-  test(`${name}: CSP bez źródeł sieciowych, tylko przy buildzie`, () => {
+  test(`${name}: CSP bez źródeł sieciowych poza connect-src ${connect}, tylko przy buildzie`, () => {
     const csp = cspFromConfig(config);
     expect(csp.size).toBeGreaterThanOrEqual(9);
-    for (const d of ['default-src', 'connect-src', 'form-action', 'base-uri', 'object-src']) {
+    for (const d of ['default-src', 'form-action', 'base-uri', 'object-src']) {
       expect(csp.get(d), d).toEqual(["'none'"]);
     }
+    expect(csp.get('connect-src')).toEqual([connect]);
     // w źródle tylko miejsce na skrót: podmienia je wtyczka cspSkrot (test niżej)
     expect(csp.get('script-src')).toEqual(["'unsafe-inline'"]);
     expect(csp.get('font-src')).toEqual(['data:']);
     for (const [d, sources] of csp) {
+      if (d === 'connect-src') continue;
       for (const s of sources) expect(SAFE_SOURCES.has(s), `${d} ${s}`).toBe(true);
     }
     // w źródłowym index.html polityka zablokowałaby `vite dev` (HMR przez WebSocket)

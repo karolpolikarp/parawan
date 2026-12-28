@@ -15,6 +15,10 @@
 // Wyjątek to strona bez żadnego skryptu (podstrona /log/ landingu): tam script-src 'none',
 // a strażnik sprawdza, że w pliku naprawdę nie ma skryptu wykonywalnego.
 //
+// Strona produktu ma jeden wyjątek od connect-src 'none': adres odbiornika pomiaru odwiedzin (decyzja
+// właściciela z 2026-12-28, apps/landing/src/pomiar-strony.ts). Strażnik wymaga dokładnie tego jednego
+// adresu, a w aplikacji i na /log/ dalej 'none'.
+//
 // Aplikacja ma dwa skróty: głównego skryptu i nieaktywnego bloku z pdf.js (<script type="text/plain"
 // id="silnik-pdf">, apps/web/build/blok-pdf.ts), który pdf.ts uruchamia przy pierwszym PDF-ie jako
 // skrypt o tej samej treści. Bez drugiego skrótu Parawan by działał, a każdy PDF kończył się błędem.
@@ -25,11 +29,20 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-/** Dyrektywy, które muszą mieć dokładnie 'none'. */
+/**
+ * Dyrektywy, które muszą mieć dokładnie 'none', chyba że `extra` pliku podaje dla nich inne źródła:
+ * wtedy muszą mieć dokładnie te źródła, ani mniej, ani więcej.
+ */
 const MUST_BE_NONE = ['default-src', 'connect-src', 'form-action', 'base-uri', 'object-src'];
 
 /** Źródła dozwolone w każdej dyrektywie poza script-src: nic z nich nie sięga poza plik. */
 const ALLOWED_SOURCES = ["'none'", "'unsafe-inline'", 'data:'];
+
+/**
+ * Odbiornik pomiaru odwiedzin: jedyny adres, z którym łączy się strona produktu. Celowo wpisany drugi
+ * raz, a nie importowany z apps/landing.
+ */
+export const POMIAR_SOURCE = 'https://pomiar.karolwilczynski.com';
 
 /** Jedyne źródło dozwolone w script-src: skrót SHA-256 skryptu zapisanego w pliku. */
 const SHA256_SOURCE = /^'sha256-[A-Za-z0-9+/]{43}='$/;
@@ -68,15 +81,17 @@ export function scriptHashes(html) {
 
 /**
  * Pliki i wyjątki od listy. Landing pokazuje obrazki z własnego katalogu (og.png, ikona), więc
- * ma img-src 'self'; aplikacja nie ma żadnego.
+ * ma img-src 'self', a strona główna wysyła pomiar odwiedzin, więc ma POMIAR_SOURCE w connect-src;
+ * aplikacja nie ma żadnego wyjątku.
  */
 export const CSP_TARGETS = {
   web: { file: path.join(ROOT, 'apps', 'web', 'dist', 'index.html'), extra: {}, pdfBlocks: 1 },
   landing: {
     file: path.join(ROOT, 'apps', 'landing', 'dist', 'index.html'),
-    extra: { 'img-src': ["'self'"] },
+    extra: { 'img-src': ["'self'"], 'connect-src': [POMIAR_SOURCE] },
   },
-  // Podstrona „Zmiany i plan” (dziennik zmian i plan): bez skryptu, więc script-src 'none'.
+  // Podstrona „Zmiany i plan” (dziennik zmian i plan): bez skryptu i bez pomiaru, więc script-src
+  // i connect-src 'none'.
   'landing-log': {
     file: path.join(ROOT, 'apps', 'landing', 'dist', 'log', 'index.html'),
     extra: { 'img-src': ["'self'"] },
@@ -86,7 +101,8 @@ export const CSP_TARGETS = {
 /**
  * Lista problemów z polityką (pusta = dobra).
  * @param {string} policy treść atrybutu content tagu meta
- * @param {Record<string, string[]>} [extra] dodatkowe źródła dozwolone w danej dyrektywie
+ * @param {Record<string, string[]>} [extra] dodatkowe źródła dozwolone w danej dyrektywie; dla
+ *   dyrektywy z MUST_BE_NONE to jej dokładna treść zamiast 'none'
  */
 export function cspProblems(policy, extra = {}) {
   const problems = [];
@@ -127,8 +143,9 @@ export function cspProblems(policy, extra = {}) {
     problems.push("script-src: brak (default-src 'none' zablokowałby skrypt pliku)");
   for (const d of MUST_BE_NONE) {
     const s = seen.get(d);
-    if (!s || s.join(' ') !== "'none'")
-      problems.push(`${d}: musi być 'none' (jest: ${s ? s.join(' ') : 'brak'})`);
+    const ma = extra[d]?.join(' ') ?? "'none'";
+    if (!s || s.join(' ') !== ma)
+      problems.push(`${d}: musi być ${ma} (jest: ${s ? s.join(' ') : 'brak'})`);
   }
   return problems;
 }

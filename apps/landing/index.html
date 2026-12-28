@@ -58,7 +58,7 @@
           <a href="log/">Zmiany</a>
           <a href="https://github.com/karolpolikarp/parawan" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </div>
-        <a class="btn btn-cta btn-sm pasek-pobierz" href="pobierz/Parawan.html" download>Pobierz</a>
+        <a data-pomiar="pobierz-parawan" class="btn btn-cta btn-sm pasek-pobierz" href="pobierz/Parawan.html" download>Pobierz</a>
       </div>
     </nav>
     <span id="top"></span>
@@ -79,9 +79,9 @@
                 <p class="lead">Po wklejeniu fragmentu umowy do ChatGPT albo przepuszczeniu CV przez tłumacz online <strong>cudze dane osobowe trafiają na obcy serwer</strong>. Co dalej się z nimi dzieje, określa regulamin usługi.</p>
                 <p>Parawan zamienia <span class="ty c-person">nazwiska</span>, <span class="ty c-ident">PESEL-e</span>, <span class="ty c-place">adresy</span> i <span class="ty c-fin">numery kont</span> na znaczniki, zanim tekst opuści komputer. Przepisy i kwoty zostawia bez zmian, więc pismo nadal jest zrozumiałe.</p>
                 <p class="o-cta">
-                  <a class="btn btn-cta btn-lg cta-pob" href="pobierz/Parawan.html" download>Pobierz Parawan.html <svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M9 2v11M4 8.5 9 13.5l5-5M3 16h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a>
+                  <a data-pomiar="pobierz-parawan" class="btn btn-cta btn-lg cta-pob" href="pobierz/Parawan.html" download>Pobierz Parawan.html <svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M9 2v11M4 8.5 9 13.5l5-5M3 16h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a>
                   <a class="btn btn-j cta-wyp" href="#demo">Wypróbuj w oknie niżej <span aria-hidden="true">↓</span></a>
-                  <a class="dl-gh" href="https://github.com/karolpolikarp/parawan/releases/latest/download/Parawan.html">albo z GitHuba</a>
+                  <a data-pomiar="pobierz-parawan-github" class="dl-gh" href="https://github.com/karolpolikarp/parawan/releases/latest/download/Parawan.html">albo z GitHuba</a>
                 </p>
                 <p class="o-meta">Jeden plik HTML, około 2,5 MB, otwierany w przeglądarce na komputerze. Działa <strong>bez połączenia z siecią</strong> i nic nie kosztuje.</p>
               </div>
@@ -139,8 +139,9 @@
         <svg class="brzeg brzeg-dol" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 22 C 300 8 640 30 940 18 S 1300 10 1440 20 L1440 40 L0 40Z" fill="#F1EEE6"/><path d="M0 22 C 300 8 640 30 940 18 S 1300 10 1440 20" fill="none" stroke="#8AA396" stroke-width="1.5"/></svg>
       </section>
 
-      <!-- ══════════ OKNO NA WŁASNY TEKST: prawdziwy silnik w tej karcie (main.ts) ══════════ -->
-      <section class="wklej ziarno" id="demo">
+      <!-- ══════════ OKNO NA WŁASNY TEKST: prawdziwy silnik w tej karcie (main.ts) ══════════
+           data-pomiar-pomin: pomiar odwiedzin nie obejmuje tej sekcji (src/pomiar-strony.ts), nie usuwać. -->
+      <section class="wklej ziarno" id="demo" data-pomiar-pomin>
         <div class="wrap">
           <div class="wklej-glowa">
             <h2>Okno na własny tekst</h2>
@@ -185,6 +186,7 @@
             <div class="okno-stopka">
               <span class="demo-stat" id="demo-stat" role="status"><!--SCENA:DEMO-STAT--></span>
               <span class="siec">Zasoby pobrane z sieci od otwarcia strony: <b class="net-n">0</b></span>
+              <span class="siec">Żądania <a href="#pomiar">pomiaru odwiedzin</a> (bez tekstu z okna): <b class="net-p">0</b></span>
             </div>
           </div>
         </div>
@@ -326,7 +328,7 @@
           <ol class="szlak">
             <li>
               <h3>Licznik na tej stronie</h3>
-              <p>Ta strona liczy, ile zasobów pobrała z sieci od otwarcia: <span class="licznik" id="net-badge" title="Zasoby pobrane z sieci przez tę stronę od chwili otwarcia"><span class="vh">żądania do sieci od otwarcia tej strony: </span><b id="net-count" class="net-n">0</b></span>. Po wklejeniu do okna wyżej dowolnego tekstu, najlepiej zmyślonego, i skopiowaniu wyniku <strong>liczba się nie zmienia</strong>. Licznik prowadzi jednak sama strona, więc to tylko podgląd. Mocniejszym dowodem są kolejne punkty.</p>
+              <p>Ta strona liczy swoje żądania do sieci od otwarcia. Zasoby pobrane z sieci: <span class="licznik" id="net-badge" title="Zasoby pobrane z sieci przez tę stronę od chwili otwarcia"><b id="net-count" class="net-n">0</b></span>. Żądania <a href="#pomiar">pomiaru odwiedzin</a>: <span class="licznik" title="Żądania pomiaru odwiedzin wysłane przez tę stronę od chwili otwarcia"><b id="net-pomiar" class="net-p">0</b></span>. Po wklejeniu do okna wyżej dowolnego tekstu, najlepiej zmyślonego, i skopiowaniu wyniku <strong>pierwsza liczba się nie zmienia</strong>. Druga może wzrosnąć, ale w pomiarze nie ma tekstu z okna. Licznik prowadzi jednak sama strona, więc to tylko podgląd. Mocniejszym dowodem są kolejne punkty.</p>
             </li>
             <li>
               <h3>Bez sieci</h3>
@@ -338,13 +340,13 @@
             <ol class="szlak szlak-dalej" start="3">
               <li>
                 <h3>Zakładka „Sieć”</h3>
-                <p>Klawisz <kbd>F12</kbd> otwiera narzędzia przeglądarki. W zakładce „Sieć” (Network) pisanie w oknie z tekstem <strong>nie dodaje żadnego wpisu</strong>. Po odświeżeniu widać wczytanie samej strony, a wpisy zaczynające się od <code>data:</code> to fonty i ikona zapisane w pliku.</p>
+                <p>Klawisz <kbd>F12</kbd> otwiera narzędzia przeglądarki. W zakładce „Sieć” (Network) przy pisaniu w oknie z tekstem <strong>nie pojawia się żaden wpis z tym tekstem</strong>. Co jakiś czas dochodzi tylko wpis <code>dane</code> z adresem pomiar.karolwilczynski.com, czyli <a href="#pomiar">pomiar odwiedzin</a> tej strony. Całą jego treść widać po kliknięciu wpisu. Po odświeżeniu widać też wczytanie samej strony, a wpisy zaczynające się od <code>data:</code> to fonty i ikona zapisane w pliku. Parawan.html otwarty z dysku nie dodaje przy pisaniu żadnego wpisu.</p>
               </li>
               <li>
                 <h3>Reguła CSP w pierwszych linijkach pliku</h3>
                 <p>Na samym początku pliku Parawan.html stoi polityka bezpieczeństwa treści (Content-Security-Policy, w skrócie CSP), czyli reguła, której pilnuje przeglądarka. Na jej podstawie przeglądarka <strong>blokuje połączenia</strong> nawiązywane przez skrypty (fetch, XHR, WebSocket) i wczytywanie obrazów, fontów, skryptów i stylów spoza pliku. Przy każdym wydaniu automat w repozytorium sprawdza, czy reguła jest na miejscu. W Parawan.html brzmi tak:</p>
                 <pre class="csp"><code><span class="nw"><mark>default-src 'none'</mark></span>; <span class="nw">script-src 'unsafe-inline'</span>; <span class="nw">style-src 'unsafe-inline'</span>; <span class="nw">img-src data:</span>; <span class="nw">font-src data:</span>; <span class="nw"><mark>connect-src 'none'</mark></span>; <span class="nw">form-action 'none'</span>; <span class="nw">base-uri 'none'</span>; <span class="nw">object-src 'none'</span></code></pre>
-                <p>Regułę widać w źródle pliku (<kbd>Ctrl</kbd>+<kbd>U</kbd>). Ta strona ma bliźniaczą regułę.</p>
+                <p>Regułę widać w źródle pliku (<kbd>Ctrl</kbd>+<kbd>U</kbd>). Ta strona ma podobną regułę, ale dopuszcza połączenia z jednym adresem, <code>https://pomiar.karolwilczynski.com</code>, który odbiera pomiar odwiedzin.</p>
               </li>
               <li>
                 <h3>Źródła i własna budowa</h3>
@@ -358,6 +360,13 @@ npm run build -w anonimizator-web</code></pre>
               </li>
             </ol>
           </details>
+          <div class="pomiar" id="pomiar">
+            <h3>Pomiar odwiedzin tej strony</h3>
+            <p>Autor liczy odwiedziny tej strony własnym skryptem, bez zewnętrznej usługi analitycznej. <strong>Okno z tekstem jest z pomiaru wyłączone</strong>: kliknięcia w nim, wpisany tekst i wynik nie są zapisywane. Skryptu nie ma w Parawan.html ani na stronie „Zmiany i plan”.</p>
+            <p><strong>Zapisywane są:</strong> otwarcie strony (dzień i godzina), znacznik źródła z linku i domena strony odsyłającej, język strony, rodzaj urządzenia, przeglądarka z systemem, szerokość okna przeglądarki, kraj (podaje go Cloudflare), czas z kartą na wierzchu, przewinięcie i kliknięte miejsca strony. Przy błędzie skryptu, także w oknie z tekstem, zapisuje się rodzaj błędu i miejsce w kodzie, bez treści komunikatu.</p>
+            <p><strong>Nie ma</strong> ciasteczek, zapisu na urządzeniu, treści pól ani tekstu ze strony. Adres IP nie trafia do zapisu, choć serwer i Cloudflare widzą go w chwili połączenia. Numer odsłony jest losowy i powstaje od nowa przy każdym otwarciu strony, więc zapisy nie łączą się w historię jednej osoby.</p>
+            <p>Zapisy trafiają przez Cloudflare na serwer autora i nikt inny ich nie dostaje. Są usuwane automatycznie po 365 dniach, a z kopii zapasowych po około 14 kolejnych. Pomiar nie działa, gdy w przeglądarce jest włączony sygnał Global Privacy Control albo Do Not Track.</p>
+          </div>
           <p class="kroki-pod">Prawdziwe pisma lepiej otwierać w pobranym pliku. Strona w internecie służy do próby.</p>
         </div>
       </section>
@@ -444,15 +453,15 @@ npm run build -w anonimizator-web</code></pre>
                 <dt>Licencja</dt><dd>Apache 2.0, bezpłatnie.</dd>
                 <dt>Pochodzenie</dt><dd>Silnik wydzielono z serwisu JakiePrawo.pl, gdzie zasłania dane w pytaniach, zanim trafią do modelu językowego. Parawan.html nie łączy się z tym serwisem.</dd>
               </dl>
-              <p class="akcje"><a class="btn btn-cta btn-lg" href="pobierz/Parawan.html" download>Pobierz Parawan.html</a> <a class="dl-gh" href="https://github.com/karolpolikarp/parawan/releases/latest/download/Parawan.html">albo z GitHuba</a></p>
+              <p class="akcje"><a data-pomiar="pobierz-parawan" class="btn btn-cta btn-lg" href="pobierz/Parawan.html" download>Pobierz Parawan.html</a> <a data-pomiar="pobierz-parawan-github" class="dl-gh" href="https://github.com/karolpolikarp/parawan/releases/latest/download/Parawan.html">albo z GitHuba</a></p>
             </div>
             <div class="firma">
               <!--IL:STEMPEL-->
               <h3>Przechodzi tam, gdzie „program” się nie przeciśnie</h3>
               <p>Parawan.html to strona zapisana na dysku, którą otwiera przeglądarka, więc zwykle działa <strong>także na zablokowanych komputerach</strong> w firmach i urzędach.</p>
               <p>Parawan.html <mark class="zak">nie wymaga instalacji ani uprawnień administratora</mark>, więc dział IT może go dopuścić bez wdrażania programu. Najprościej położyć jedną kopię tylko do odczytu na dysku sieciowym i dodać skrót albo zakładkę. Aktualizacja to podmiana tego jednego pliku po sprawdzeniu sumy.</p>
-              <p>O tym, czy wolno go używać w pracy, <strong>rozstrzyga urząd albo firma</strong>. Dla inspektora ochrony danych i działu IT jest w wydaniu plik <a href="pobierz/DLA-IOD-I-IT.txt" download>DLA-IOD-I-IT.txt</a>. Część skrzynek pocztowych odrzuca załączniki .html, więc sam Parawan lepiej przesłać jako link.</p>
-              <p>W kodzie są dwie dołączone biblioteki open source: pdf.js do PDF-ów i fflate do plików .docx. Dla pracowników wystarczy krótka instrukcja <a href="pobierz/JAK-UZYC.txt" download>JAK-UZYC.txt</a> z tego samego wydania.</p>
+              <p>O tym, czy wolno go używać w pracy, <strong>rozstrzyga urząd albo firma</strong>. Dla inspektora ochrony danych i działu IT jest w wydaniu plik <a data-pomiar="pobierz-dla-iod" href="pobierz/DLA-IOD-I-IT.txt" download>DLA-IOD-I-IT.txt</a>. Część skrzynek pocztowych odrzuca załączniki .html, więc sam Parawan lepiej przesłać jako link.</p>
+              <p>W kodzie są dwie dołączone biblioteki open source: pdf.js do PDF-ów i fflate do plików .docx. Dla pracowników wystarczy krótka instrukcja <a data-pomiar="pobierz-jak-uzyc" href="pobierz/JAK-UZYC.txt" download>JAK-UZYC.txt</a> z tego samego wydania.</p>
             </div>
           </div>
         </div>
@@ -466,12 +475,12 @@ npm run build -w anonimizator-web</code></pre>
             <div class="boki">
               <p>Skrót opisu z pliku DLA-IOD-I-IT.txt, który jest w każdym wydaniu.</p>
               <p class="iod-druk">Wydruk tej strony (<kbd>Ctrl</kbd>+<kbd>P</kbd>) obejmuje samą tę sekcję.</p>
-              <p class="iod-pobierz"><a href="pobierz/DLA-IOD-I-IT.txt" download>Pobierz DLA-IOD-I-IT.txt</a> <a class="dl-gh" href="https://github.com/karolpolikarp/parawan/releases/latest/download/DLA-IOD-I-IT.txt">albo z GitHuba</a></p>
+              <p class="iod-pobierz"><a data-pomiar="pobierz-dla-iod" href="pobierz/DLA-IOD-I-IT.txt" download>Pobierz DLA-IOD-I-IT.txt</a> <a data-pomiar="pobierz-dla-iod-github" class="dl-gh" href="https://github.com/karolpolikarp/parawan/releases/latest/download/DLA-IOD-I-IT.txt">albo z GitHuba</a></p>
             </div>
           </div>
           <dl class="metryczka metryczka-iod">
-            <dt>Gdzie są przetwarzane dane</dt><dd><strong>W przeglądarce na komputerze pracownika</strong>, w pamięci otwartej karty. Parawan <mark class="zak">nie ma serwera, konta ani telemetrii</mark>. Parawan.html nie łączy się z żadnym serwisem, a połączenia blokuje reguła CSP zapisana na początku pliku<span class="tylko-ekran"> (punkt 4 w „<a href="#sprawdz">Jak sprawdzić</a>”)</span>.</dd>
-            <dt>Czy autor ma dostęp do danych</dt><dd><strong>Nie.</strong> Autor nie otrzymuje żadnych danych i nie ma dostępu do komputerów urzędu. Czy potrzebna jest umowa powierzenia, wpis w rejestrze czynności albo ocena skutków, rozstrzyga inspektor ochrony danych.</dd>
+            <dt>Gdzie są przetwarzane dane</dt><dd><strong>W przeglądarce na komputerze pracownika</strong>, w pamięci otwartej karty. Parawan.html <mark class="zak">nie ma serwera, konta ani telemetrii</mark>. Nie łączy się z żadnym serwisem, a połączenia blokuje reguła CSP zapisana na początku pliku<span class="tylko-ekran"> (punkt 4 w „<a href="#sprawdz">Jak sprawdzić</a>”)</span>.</dd>
+            <dt>Czy autor ma dostęp do danych</dt><dd><strong>Nie.</strong> Autor nie otrzymuje z Parawan.html żadnych danych i nie ma dostępu do komputerów urzędu. Odwiedziny liczy tylko strona parawan.karolwilczynski.com, z której pobiera się plik: bez ciasteczek i bez tekstu z okna do próby<span class="tylko-ekran"> (opis: „<a href="#pomiar">Pomiar odwiedzin tej strony</a>”)</span>. Czy potrzebna jest umowa powierzenia, wpis w rejestrze czynności albo ocena skutków, rozstrzyga inspektor ochrony danych.</dd>
             <dt>Co zostaje na komputerze</dt><dd>W pamięci przeglądarki (localStorage) tylko ustawienia, <strong>bez treści pism</strong>: <code class="klucz">mask-disabled</code> to typy odznaczone w „Co maskować”, <code class="klucz">pseudonyms</code> to tryb „Rozróżniaj osoby”, a <code class="klucz">motion</code> to zatrzymana animacja przykładu. Klucz <code class="klucz">adnotacja</code> z organem i osobą do adnotacji o wyłączeniu jawności powstaje tylko wtedy, gdy pracownik zaznaczy „Pamiętaj organ i osobę na tym komputerze”. Jeśli zasłanianie części danych jest wyłączone, Parawan pokazuje to przy starcie. Wynik trafia do schowka albo do pliku tylko po kliknięciu, a po zamknięciu karty tekst i wynik znikają.</dd>
             <dt>Anonimizacja czy pseudonimizacja</dt><dd>Parawan zastępuje identyfikatory znacznikami, np. <code>[PESEL]</code>. Czy wynik jest anonimowy w rozumieniu motywu 26 RODO, zależy od reszty treści (opis zdarzenia, stanowisko, nazwa małej miejscowości) i ocenia to pracownik, który czyta wynik. W trybie „Rozróżniaj osoby” <strong>wynik to dane spseudonimizowane</strong>.</dd>
             <dt>Czego Parawan nie rozpozna</dt><dd><span class="ty c-person">Nazwiska</span> spoza słownika, gdy obok nie ma imienia ani słów Pan czy Pani, numeru w nietypowym zapisie i tekstu na skanach. Numeru działki celowo nie zasłania. W pomiarze na 914 syntetycznych zdaniach zniknęło 1363 z 1378 fragmentów, które miały zniknąć, i zostało 1729 z 1730, które miały zostać.</dd>
@@ -501,6 +510,7 @@ npm run build -w anonimizator-web</code></pre>
           <p class="stopka-marka"><span class="znak"><i class="gi" data-i="parawan-mark-jasny"></i></span><span><b>Parawan</b>. Dane za parawanem. Autor: <a href="https://karolwilczynski.com" target="_blank" rel="noopener noreferrer">Karol Wilczyński</a>.</span></p>
           <ul class="stopka-linki">
             <li><a href="log/">Zmiany i plan</a></li>
+            <li><a href="#pomiar">Pomiar odwiedzin</a></li>
             <li><a href="https://github.com/karolpolikarp/parawan" target="_blank" rel="noopener noreferrer">Kod na GitHubie</a></li>
             <li><a href="https://github.com/karolpolikarp/parawan/tree/main/packages/core" target="_blank" rel="noopener noreferrer">Silnik oraz CLI: <code>packages/core</code></a></li>
             <li><a href="https://github.com/karolpolikarp/anonimizator-ai" target="_blank" rel="noopener noreferrer">Dodatek AI (osobny projekt)</a></li>

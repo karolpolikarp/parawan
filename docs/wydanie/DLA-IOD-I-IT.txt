@@ -11,11 +11,10 @@ PLIK
 
 GDZIE SĄ PRZETWARZANE DANE
   Tekst wklejony albo wczytany z pliku przetwarza przeglądarka na komputerze
-  pracownika, w pamięci otwartej karty. Parawan nie ma serwera, konta ani
-  telemetrii. Autor nie otrzymuje żadnych danych i nie ma dostępu do
-  komputerów urzędu. Parawan.html nie łączy się z żadnym serwisem.
-  Połączenia blokuje polityka bezpieczeństwa treści (Content-Security-Policy)
-  zapisana na początku pliku. Jej pełna treść:
+  pracownika, w pamięci otwartej karty. Parawan.html nie ma serwera, konta ani
+  telemetrii i z niczym się nie łączy. Autor nie otrzymuje z niego danych
+  i nie ma dostępu do komputerów urzędu. Połączenia blokuje polityka
+  bezpieczeństwa treści (Content-Security-Policy) z początku pliku:
     {{CSP}}
   Co znaczą jej dyrektywy:
     default-src 'none'          nic spoza pliku, chyba że niżej jest wyjątek
@@ -28,7 +27,8 @@ GDZIE SĄ PRZETWARZANE DANE
     form-action 'none'          żadnego wysyłania formularzy
     base-uri 'none'             bez podmiany adresu bazowego
     object-src 'none'           bez wtyczek i obiektów osadzonych
-  Można to sprawdzić, odłączając sieć: Parawan działa tak samo.
+  Można to sprawdzić, odłączając sieć: Parawan działa tak samo. Odwiedziny
+  liczy tylko strona parawan.karolwilczynski.com, bez tekstu z okna do próby.
 
 CO ZOSTAJE NA KOMPUTERZE
   W pamięci przeglądarki (localStorage) zostają tylko te klucze, bez pism:

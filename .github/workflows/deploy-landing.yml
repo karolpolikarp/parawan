@@ -111,10 +111,11 @@ jobs:
       - run: npm run build -w parawan-landing
       - name: Strażnik CSP (landing)
         run: |
-          for f in apps/landing/dist/index.html apps/landing/dist/log/index.html; do
-            grep -Eq "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'[^\"]*connect-src 'none'" "$f" \
-              || { echo "::error file=$f::brak Content-Security-Policy z default-src 'none' i connect-src 'none'"; exit 1; }
-          done
+          # strona główna łączy się tylko z odbiornikiem pomiaru odwiedzin, /log/ z niczym
+          grep -Eq "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'[^\"]*connect-src https://pomiar\.karolwilczynski\.com;" apps/landing/dist/index.html \
+            || { echo "::error file=apps/landing/dist/index.html::brak Content-Security-Policy z default-src 'none' i connect-src tylko do odbiornika pomiaru"; exit 1; }
+          grep -Eq "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'[^\"]*connect-src 'none'" apps/landing/dist/log/index.html \
+            || { echo "::error file=apps/landing/dist/log/index.html::brak Content-Security-Policy z default-src 'none' i connect-src 'none'"; exit 1; }
           node scripts/e2e/csp.mjs landing landing-log
           node scripts/e2e/zakazane-api.mjs landing landing-log
       - name: Kopia plików wydania w /pobierz/

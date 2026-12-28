@@ -1,10 +1,11 @@
 /**
  * Parawan, landing page. Logika strony:
  *  1) okno z tekstem z PRAWDZIWYM silnikiem `redactPII` (import z rdzenia, wtapiany do jednego
- *     pliku): anonimizacja liczona w przeglądarce, bez żadnego żądania sieciowego;
+ *     pliku): anonimizacja liczona w przeglądarce, bez żadnego żądania sieciowego. Pomiar odwiedzin
+ *     (pomiar-strony.ts) okna nie obejmuje, więc co okno rysuje poza #demo, dostaje data-pomiar-pomin;
  *  2) scena „Parawany stają tylko przy danych” i rzędy w „Skuteczności” (src/plaza.ts);
- *  3) licznik żądań do sieci w oknie i w punkcie 1 „Jak sprawdzić” (#net-count), aktualny także
- *     podczas pisania w oknie;
+ *  3) licznik żądań do sieci w oknie i w punkcie 1 „Jak sprawdzić” (#net-count, #net-pomiar), aktualny
+ *     także podczas pisania w oknie;
  *  4) drobiazgi UI: wersja w metryczce pliku, przełącznik widoku, kopiowanie, legenda kategorii,
  *     bloki zwijane na telefonie.
  *
@@ -15,6 +16,7 @@ import './style.css';
 import { redactPII } from 'anonimizator';
 import { hydrateIcons } from './icons';
 import { uruchomRzedy, uruchomScene } from './plaza';
+import { POMIAR_HOST } from './pomiar-strony';
 // Znaczniki, kategorie i przykład z modułu bez DOM, który sprawdzają testy (opis w tokens.ts).
 import { EXAMPLE_TEXT } from './tokens';
 import { licznikKategorii, maskHtml, renderAligned, statHtml } from './wynik';
@@ -189,6 +191,7 @@ copyBtn?.addEventListener('click', async () => {
     // ukryte pole, a gdy i ona zawiedzie, wskazówka zamiast ciszy.
     const prevFocus = document.activeElement as HTMLElement | null;
     const ta = document.createElement('textarea');
+    ta.setAttribute('data-pomiar-pomin', ''); // stoi poza #demo, a ma w sobie wynik
     ta.value = lastRedacted;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
@@ -207,20 +210,22 @@ copyBtn?.addEventListener('click', async () => {
   }
 });
 
-/* ── Licznik żądań do sieci w oknie i w „Jak sprawdzić” (.net-n). Liczy tylko zasoby o schemacie http(s):
-   wszystko w tym pliku jest inline (data:), więc licznik powinien wynosić 0. Prowadzi go sama
-   strona, dlatego „Jak sprawdzić” nazywa go podglądem i odsyła do zakładki „Sieć”. ── */
+/* ── Licznik żądań do sieci w oknie i w „Jak sprawdzić”. Liczy tylko adresy http(s), w dwóch
+   grupach: .net-n to zasoby pobrane z sieci (wszystko w tym pliku jest inline, data:, więc powinno
+   być 0), .net-p to wysłany pomiar odwiedzin. Razem to wszystkie żądania strony po wczytaniu.
+   Prowadzi go sama strona, dlatego „Jak sprawdzić” nazywa go podglądem i odsyła do zakładki „Sieć”. ── */
 function isExternal(url: string): boolean {
   return /^https?:\/\//i.test(url);
 }
 function updateNetCount(): void {
-  const els = document.querySelectorAll('.net-n');
-  if (!els.length) return;
   try {
-    const n = performance
+    const adresy = performance
       .getEntriesByType('resource')
-      .filter((e) => isExternal((e as PerformanceResourceTiming).name)).length;
-    for (const el of els) el.textContent = String(n);
+      .map((e) => e.name)
+      .filter(isExternal);
+    const pomiar = adresy.filter((a) => a.startsWith(`${POMIAR_HOST}/`)).length;
+    for (const el of document.querySelectorAll('.net-n')) el.textContent = String(adresy.length - pomiar);
+    for (const el of document.querySelectorAll('.net-p')) el.textContent = String(pomiar);
   } catch {
     /* Resource Timing API niedostępne — zostaw 0. */
   }

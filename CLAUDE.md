@@ -54,6 +54,7 @@ NIGDY zewnętrzny `<link>`. Warstwa AI (NER/LLM) mieszka w OSOBNYM repo-dodatku
   samowystarczalnego `index.html`. Bez warstwy AI (wycięta w v0.45.2 — patrz CHANGELOG).
 - `apps/landing/` — pakiet `parawan-landing`: strona produktu (Vite, HTML z demo na źródłach rdzenia,
   podstrona `/log`). Bez własnych testów: treść sprawdzają `landing*.test.ts` w `apps/web/src/`.
+  Strona główna ma pomiar odwiedzin (`src/pomiar-strony.ts`, `src/pomiar.js`), zasady niżej.
 - `scripts/benchmark/` — deterministyczny benchmark precision/recall/F1 (`dataset.mjs` + `run.mjs`).
   Warstwy NER w run.mjs degradują się łagodnie (health-check → skip), gdy brak usług/modelu.
 
@@ -96,6 +97,20 @@ Release (`.github/workflows/release.yml`, tag `v*`): jeden artefakt — `Parawan
   i przypadki benchmarku (dataset.mjs). Rozjazdy łapią pii-meta.test.ts i landing.test.ts (oba w apps/web/src)
   (ten drugi przepuszcza też przez `redactPII` przykład z demo i przykłady z treści landingu).
 
+## Pomiar odwiedzin strony (decyzja właściciela z 2026-12-28)
+
+- Mierzona jest tylko strona główna `parawan.karolwilczynski.com/`. Nigdy `Parawan.html` (`apps/web`
+  i pakiety bez żadnej zmiany, `connect-src 'none'`), nigdy `/log/`, nigdy okno z tekstem.
+- Sekcja `#demo` ma `data-pomiar-pomin`. Każdy element, który okno rysuje poza nią (dziś: ukryte pole przy
+  kopiowaniu), dostaje ten atrybut, zanim trafi do dokumentu.
+- `apps/landing/src/pomiar.js` to kopia pliku z prywatnego repozytorium statystyk, bez zmian. Suma jest w
+  `apps/web/src/landing-pomiar.test.ts`. Nowa kopia = nowa suma i ponowna kontrola opisu `#pomiar` na stronie.
+- Skrypt jest wklejany w linii ze skrótem w CSP, a `connect-src` strony dopuszcza dokładnie jeden adres:
+  `https://pomiar.karolwilczynski.com`.
+- Co strona zapisuje, mówią: `#pomiar`, `#sprawdz` (punkty 1, 3 i 4) i `#dla-iod` na stronie, `README.md`
+  i `docs/wydanie/DLA-IOD-I-IT.txt`. Zmiana zakresu pomiaru = zmiana wszystkich tych miejsc.
+- Granicy pilnuje `scripts/e2e/pomiar.test.mjs` (gotowe pliki w Chromium), `csp.mjs` i `zakazane-api.mjs`.
+
 ## Weryfikacja zmian w detekcji
 
 Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na realistycznych pismach
@@ -123,8 +138,11 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-12-24)
+## Stan (2026-12-28)
 
+- 2026-12-28, gałąź `feat/pomiar`: pomiar odwiedzin strony głównej (zasady: „Pomiar odwiedzin strony”).
+  Aplikacja bez zmian, plik wychodzi z builda z tą samą sumą co v0.52.3. `DLA-IOD-I-IT.txt` ma nowe zdanie
+  o stronie, do `/pobierz/` trafi z następnym wydaniem.
 - v0.52.3 (2026-12-25, rdzeń bez zmian, 0.34.2): pdf.js uruchamiany dopiero przy pierwszym PDF (PR #65, Backlog 9).
 - v0.52.2 (2026-12-24, rdzeń i `parawan` 0.34.2): szybszy start (PR #63, Backlog 38), wykrywanie bez zmian.
   Kotwica czasu startu dalej v0.49.0. Publikacja npm przy tagu pada, dopóki trwa Backlog 4.

@@ -47,17 +47,19 @@ Bramkę uruchamia CI (job `e2e`, po każdym wypchnięciu na `main` i w pull requ
 
 Tekst obu gotowych plików sprawdza `zakazane-api.mjs`: nie może w nim stać `RTCPeerConnection`,
 `RTCDataChannel`, `sendBeacon`, `EventSource`, `WebTransport`, `new Worker(`, `SharedWorker`
-ani `serviceWorker`. Jedyny wyjątek to `new Worker(` w klasie PDFWorker z pdf.js w pliku
-aplikacji, rozpoznawany po napisach pdf.js wokół niego i dozwolony dokładnie raz: `pdf.ts`
+ani `serviceWorker`. Wyjątki są dwa. W pliku aplikacji to `new Worker(` w klasie PDFWorker z pdf.js,
+rozpoznawany po napisach pdf.js wokół niego i dozwolony dokładnie raz: `pdf.ts`
 podstawia workera w głównym wątku, więc ta gałąź się nie wykonuje, a gdyby się wykonała, worker
-zatrzyma CSP. Ten sam moduł działa jako strażnik w `ci.yml`, `release.yml` i
+zatrzyma CSP. Na stronie produktu to `sendBeacon` w skrypcie pomiaru odwiedzin, w jednej znanej linii
+(dwa wystąpienia). Ten sam moduł działa jako strażnik w `ci.yml`, `release.yml` i
 `deploy-landing.yml`: `node scripts/e2e/zakazane-api.mjs` (z `web` albo `landing` jeden plik).
 Napis złożony w czasie działania (np. `window['RTC' + 'PeerConnection']`) przejdzie ten
 strażnik, ale nie pułapkę WebRTC z bramki.
 
 Politykę CSP obu plików `csp.mjs` sprawdza dyrektywa po dyrektywie: dozwolone źródła to tylko
 `'none'`, `'unsafe-inline'` i `data:` (w landingu także `img-src 'self'`), a `default-src`,
-`connect-src`, `form-action`, `base-uri` i `object-src` muszą mieć `'none'`. W `script-src` stoją
+`connect-src`, `form-action`, `base-uri` i `object-src` muszą mieć `'none'`. Jedyny wyjątek:
+`connect-src` strony głównej ma dokładnie `https://pomiar.karolwilczynski.com`. W `script-src` stoją
 wyłącznie skróty `'sha256-…'`, które `csp.mjs` liczy od nowa z treści skryptów w pliku: brak skrótu
 zatrzymałby aplikację, a `'unsafe-inline'` wpuściłoby kod wstrzyknięty z treści pisma (test
 w `smoke.test.mjs` wstawia do wyniku `<img onerror>` i oczekuje naruszenia CSP). Skróty wstawia
@@ -66,6 +68,13 @@ jako strażnik CSP w `ci.yml`, `release.yml` i `deploy-landing.yml`: `node scrip
 (bez argumentu oba pliki, z `web` albo `landing` jeden). Aplikacja ma dwa skróty: głównego skryptu
 i nieaktywnego bloku z pdf.js (`<script type="text/plain" id="silnik-pdf">`, `apps/web/build/blok-pdf.ts`),
 który `pdf.ts` uruchamia przy pierwszym PDF-ie jako skrypt o tej samej treści.
+
+Pomiar odwiedzin strony sprawdza `pomiar.test.mjs`. Podaje gotową stronę pod adresem produkcyjnym
+przez `route`, a żądania do odbiornika przechwytuje, więc nic nie wychodzi z komputera. Kontekst udaje
+zwykłą przeglądarkę, bo skrypt pomija automaty. Testy: strona wysyła pomiar i nic poza nim; wpisywanie,
+kliknięcia, kopiowanie i błąd skryptu w oknie z tekstem nie wysyłają niczego o zawartości (pilnuje tego
+także kliknięcie poza oknem jako próba kontrolna); przy Global Privacy Control, Do Not Track, z dysku
+i na `/log/` nie ma żadnego żądania; w `Parawan.html` nie ma adresu ani skryptu pomiaru.
 
 Scenę „Parawany stają tylko przy danych” na stronie produktu sprawdza `landing-scena.test.mjs`:
 przewija ją klatka po klatce na 1440, 390 i 320 px i pilnuje, że oryginał danej jest widoczny
