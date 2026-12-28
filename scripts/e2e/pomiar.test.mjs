@@ -53,6 +53,9 @@ async function zPomiarem(fn, opcje = {}) {
     viewport: { width: 1440, height: 900 },
     locale: 'pl-PL',
     serviceWorkers: 'block',
+    // Ostatnia paczka przy zamykaniu karty idzie już po zdjęciu `route`. Pośrednik, którego nie ma,
+    // zatrzymuje ją na tym komputerze, więc wizyta z testu nie trafia do prawdziwych statystyk.
+    proxy: { server: 'http://127.0.0.1:9' },
     userAgent: `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${wersja}.0.0.0 Safari/537.36`,
   });
   /** @type {any[]} */
