@@ -190,6 +190,8 @@ test('landing: ikony, pasek i kotwice', () => {
   const nav = block(landingHtml, /<nav class="pasek"[\s\S]*?<\/nav>/, 'pasek <nav class="pasek">');
   expect(nav).not.toContain('id="net-count"');
   expect(landingHtml.slice(landingHtml.indexOf('id="sprawdz"'))).toContain('id="net-count"');
+  // od 2026-12-28 strona wysyła pomiar odwiedzin, więc obok licznika zasobów stoi licznik tych żądań
+  expect(landingHtml.slice(landingHtml.indexOf('id="sprawdz"'))).toContain('id="net-pomiar"');
   expect(nav).toContain(
     'class="btn btn-cta btn-sm pasek-pobierz" href="pobierz/Parawan.html" download>',
   );
@@ -380,7 +382,7 @@ test('landing: sekcja „Dla inspektora ochrony danych i działu IT” po #pobie
   // bez kart, pigułek i panelu CTA
   expect(iodSection).not.toMatch(/class="[^"]*\b(btn|chip-t|demo-card)\b/);
   expect(iodSection).toContain(
-    '<a href="pobierz/DLA-IOD-I-IT.txt" download>Pobierz DLA-IOD-I-IT.txt</a>',
+    '<a data-pomiar="pobierz-dla-iod" href="pobierz/DLA-IOD-I-IT.txt" download>Pobierz DLA-IOD-I-IT.txt</a>',
   );
   expect([...metryczka(iodSection).keys()]).toEqual([
     'Gdzie są przetwarzane dane',
@@ -470,9 +472,12 @@ test('landing: przeglądarki i suma SHA-256 w #pobierz', () => {
 
 test('landing: przyciski pobierania prowadzą do kopii na domenie, obok GitHub', () => {
   const ctas = [
-    ...landingHtml.matchAll(/<a class="btn btn-cta[^"]*" href="([^"]+)"( download)?>/g),
+    ...landingHtml.matchAll(
+      /<a data-pomiar="pobierz-parawan" class="btn btn-cta[^"]*" href="([^"]+)"( download)?>/g,
+    ),
   ];
   expect(ctas.length).toBe(3);
+  expect([...landingHtml.matchAll(/class="btn btn-cta\b/g)]).toHaveLength(3);
   for (const [, href, dl] of ctas) {
     expect(href).toBe('pobierz/Parawan.html');
     expect(dl).toBe(' download');
@@ -480,7 +485,7 @@ test('landing: przyciski pobierania prowadzą do kopii na domenie, obok GitHub',
   // przy dużych przyciskach (pierwszy ekran i #pobierz) mniejszy odsyłacz do tego samego pliku na GitHubie
   const gh = [
     ...landingHtml.matchAll(
-      /<a (?:class="dl-gh" )?href="https:\/\/github\.com\/karolpolikarp\/parawan\/releases\/latest\/download\/([^"]+)">albo z GitHuba<\/a>/g,
+      /<a data-pomiar="pobierz-[a-z-]+-github" class="dl-gh" href="https:\/\/github\.com\/karolpolikarp\/parawan\/releases\/latest\/download\/([^"]+)">albo z GitHuba<\/a>/g,
     ),
   ].map((m) => m[1]);
   expect(gh).toEqual(['Parawan.html', 'Parawan.html', 'DLA-IOD-I-IT.txt']);

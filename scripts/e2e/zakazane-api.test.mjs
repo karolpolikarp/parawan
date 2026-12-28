@@ -6,17 +6,44 @@ import {
   API_TARGETS,
   FORBIDDEN_APIS,
   PDFJS_WORKER,
+  POMIAR_BEACON,
   forbiddenApiProblems,
 } from './zakazane-api.mjs';
 
 for (const [name, target] of Object.entries(API_TARGETS)) {
-  test(`${name}: w gotowym pliku nie ma WebRTC, sendBeacon, EventSource, WebTransport ani workerów`, () => {
+  test(`${name}: w gotowym pliku nie ma WebRTC, sendBeacon, EventSource, WebTransport ani workerów poza opisanym wyjątkiem`, () => {
     const html = readFileSync(target.file, 'utf8');
     assert.ok(html.length > 100_000, `${target.file} ma ${html.length} znaków; brak buildu?`);
     const problems = forbiddenApiProblems(html, target.allow);
     assert.deepEqual(problems, [], `${target.file}:\n${problems.join('\n')}`);
   });
 }
+
+test('zakazane-api.mjs: wyjątki tylko dla pdf.js w aplikacji i pomiaru odwiedzin na stronie', () => {
+  assert.deepEqual(API_TARGETS.web.allow, [PDFJS_WORKER]);
+  assert.deepEqual(API_TARGETS.landing.allow, [POMIAR_BEACON]);
+  assert.deepEqual(API_TARGETS['landing-log'].allow, []);
+  // fragment skryptu pomiaru, tak jak stoi w pliku
+  const pomiar =
+    'const tresc = JSON.stringify({ w: o.numer, j: o.jezyk });\n' +
+    'if (!zKeepalive && dok.hidden && nav.sendBeacon) nav.sendBeacon(ADRES, tresc);\n' +
+    'else okno.fetch(ADRES, { method: "POST", body: tresc, keepalive: true });';
+  assert.deepEqual(forbiddenApiProblems(`<script>${pomiar}</script>`, [POMIAR_BEACON]), []);
+  // bez wyjątku (aplikacja, /log/), z inną treścią, drugi raz, brak skryptu albo sendBeacon obok
+  const zle = {
+    'w aplikacji': [`<script>${PDFJS}${pomiar}</script>`, [PDFJS_WORKER]],
+    'na /log/': [`<script>${pomiar}</script>`, []],
+    'inna treść wysyłki': [pomiar.replaceAll('tresc)', 'pole.value)'), [POMIAR_BEACON]],
+    'dwa razy': [pomiar + pomiar, [POMIAR_BEACON]],
+    'bez skryptu pomiaru': ['<script>1</script>', [POMIAR_BEACON]],
+    'dodatkowe wywołanie': [
+      `${pomiar}${' '.repeat(1000)}navigator.sendBeacon(u, tekst)`,
+      [POMIAR_BEACON],
+    ],
+  };
+  for (const [name, [html, allow]] of Object.entries(zle))
+    assert.notDeepEqual(forbiddenApiProblems(html, allow), [], `przepuszczone: ${name}`);
+});
 
 // Fragment pdf.js po minifikacji (PDFWorker, gałąź z prawdziwym workerem), tak jak stoi w pliku.
 const PDFJS =

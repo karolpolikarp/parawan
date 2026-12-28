@@ -6,27 +6,30 @@ import { fileURLToPath } from 'node:url';
 // Silnik ze źródeł rdzenia (jak alias „anonimizator” niżej): stan sceny i okna widoczny bez
 // JavaScriptu liczy ten sam redactPII, który działa w Parawan.html.
 import { redactPII } from '../../packages/core/src/index.ts';
+import { bezZnacznikowSkryptu } from '../web/src/blok-pdf-html';
 import { cspSkrot } from '../web/src/csp-skrot';
 import { wstawIkony } from './src/icons';
 import { wstawIlustracje } from './src/ilustracje';
 import { wstawScene } from './src/scena';
 import { wstawSkutecznosc } from './src/skutecznosc';
 import { stronaLogu } from './src/log-strona';
+import { wstawPomiar } from './src/pomiar-strony';
 import { wstawWydanie, wydanieZEnv } from './src/wydanie';
 
-// Content-Security-Policy strony, bliźniacza do polityki aplikacji (apps/web/vite.config.ts,
-// tam pełne uzasadnienie). Jedyna różnica to img-src 'self': <link rel="apple-touch-icon">
-// wskazuje plik PNG obok strony (public/), a nie data:. Dyrektywa frame-ancestors w meta jest
-// ignorowana, więc jej tu nie ma. „script-src 'unsafe-inline'” podmienia przy buildzie wtyczka
-// cspSkrot (wspólna z aplikacją) na SHA-256 skryptu strony. Domena idzie przez proxy Cloudflare,
-// więc skrypt wstrzyknięty w linii po drodze przeglądarka też odrzuci.
+// Content-Security-Policy strony, podobna do polityki aplikacji (apps/web/vite.config.ts,
+// tam pełne uzasadnienie). Różnice są dwie. img-src 'self': <link rel="apple-touch-icon">
+// wskazuje plik PNG obok strony (public/), a nie data:. connect-src: jeden adres, odbiornik pomiaru
+// odwiedzin (src/pomiar-strony.ts); aplikacja i podstrona /log/ mają tu 'none'. Dyrektywa
+// frame-ancestors w meta jest ignorowana, więc jej tu nie ma. „script-src 'unsafe-inline'” podmienia
+// przy buildzie wtyczka cspSkrot (wspólna z aplikacją) na SHA-256 skryptu strony i skryptu pomiaru.
+// Domena idzie przez proxy Cloudflare, więc skrypt wstrzyknięty w linii po drodze przeglądarka też odrzuci.
 const CSP = [
   "default-src 'none'",
   "script-src 'unsafe-inline'",
   "style-src 'unsafe-inline'",
   "img-src 'self' data:",
   'font-src data:',
-  "connect-src 'none'",
+  'connect-src https://pomiar.karolwilczynski.com',
   "form-action 'none'",
   "base-uri 'none'",
   "object-src 'none'",
@@ -41,6 +44,18 @@ const cspMeta: Plugin = {
     const charset = /<meta charset="UTF-8"\s*\/?>/i;
     if (!charset.test(html)) throw new Error('parawan-csp: w index.html brak <meta charset>, nie ma gdzie wstawić CSP');
     return html.replace(charset, (m) => `${m}\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`);
+  },
+};
+
+// Pomiar odwiedzin strony (src/pomiar-strony.ts): skrypt w linii na końcu <body>, tylko przy buildzie.
+// bezZnacznikowSkryptu (wspólne z blokiem pdf.js w aplikacji) zapisuje „<script” z komentarza skryptu
+// jako \x3Cscript, reszta treści zostaje znak w znak.
+const pomiarStrony: Plugin = {
+  name: 'parawan-pomiar',
+  apply: 'build',
+  transformIndexHtml(html) {
+    const kod = readFileSync(new URL('./src/pomiar.js', import.meta.url), 'utf8');
+    return wstawPomiar(html, bezZnacznikowSkryptu(kod));
   },
 };
 
@@ -71,12 +86,16 @@ const parawanTresc: Plugin = {
 };
 
 // Podstrona /log/ (dist/log/index.html): dziennik zmian z CHANGELOG.md i plan z ROADMAP.md,
-// złożone w src/log-strona.ts. Bez skryptu, więc w CSP script-src 'none' zamiast skrótu. Style
+// złożone w src/log-strona.ts. Bez skryptu, więc w CSP script-src 'none' zamiast skrótu, i bez
+// pomiaru odwiedzin, więc connect-src 'none' (oba sprawdza scripts/e2e/csp.mjs). Style
 // i fonty (data:) bierze z gotowego index.html, kiedy jest już na dysku (writeBundle, po
 // viteSingleFile i cspSkrot), żeby obie strony miały te same bajty fontów. Brak ROADMAP.md nie
 // psuje builda: zakładka „Plan” mówi wtedy, że planu jeszcze nie ma.
 const KORZEN = fileURLToPath(new URL('../..', import.meta.url));
-const CSP_LOG = CSP.replace("script-src 'unsafe-inline'", "script-src 'none'");
+const CSP_LOG = CSP.replace("script-src 'unsafe-inline'", "script-src 'none'").replace(
+  /connect-src [^;]+/,
+  "connect-src 'none'",
+);
 const logStrona: Plugin = {
   name: 'parawan-log',
   apply: 'build',
@@ -115,13 +134,13 @@ const logStrona: Plugin = {
 const BUILD_TARGET = ['chrome109', 'edge109', 'firefox115', 'safari16.4'];
 
 // Landing „Parawan" — JEDEN samowystarczalny index.html (JS+CSS+fonty+SVG inline).
-// Świadomie ta sama filozofia co narzędzie (apps/web): strona nie robi ŻADNYCH żądań
-// do serwerów firm trzecich — to weryfikowalna obietnica (DevTools → Network: 0 żądań),
-// a plik działa też z file:// po podwójnym kliknięciu.
+// Świadomie ta sama filozofia co narzędzie (apps/web): strona nie pobiera niczego z serwerów firm
+// trzecich, a plik działa też z file:// po podwójnym kliknięciu. Jedyne żądania po wczytaniu to pomiar
+// odwiedzin do serwera autora (src/pomiar-strony.ts), widoczny w DevTools → Network jako „dane”.
 export default defineConfig({
   // cspSkrot na końcu: liczy skrót skryptu już wklejonego przez viteSingleFile. logStrona pisze
   // swój plik w writeBundle, czyli i tak po cspSkrot (generateBundle), z gotowego index.html.
-  plugins: [viteSingleFile(), parawanTresc, cspMeta, wydanieMeta, logStrona, cspSkrot()],
+  plugins: [viteSingleFile(), parawanTresc, cspMeta, wydanieMeta, pomiarStrony, logStrona, cspSkrot()],
   base: './',
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? 'dev'),

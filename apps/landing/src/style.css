@@ -1,7 +1,7 @@
 /* ============================================================
    PARAWAN, strona produktu · „Sosna o poranku” (DESIGN.md w katalogu repozytorium)
    Pocztówka znad morza: jasna mgła i papier, zieleń sosny jako tusz, bursztynowe słońce.
-   Strona jest JEDNYM plikiem (fonty, CSS, JS i SVG w linii), bez żądań zewnętrznych.
+   Strona jest JEDNYM plikiem (fonty, CSS, JS i SVG w linii) i niczego nie pobiera z innych serwerów.
    Te same tokeny i klasy paska oraz stopki czyta podstrona /log/ (src/log.css).
    Bez :has(), color-mix() i innych konstrukcji nowszych niż Chrome 109 i Firefox 115
    (strażnik w apps/web/src/content.test.ts).
@@ -535,6 +535,10 @@ pre.csp {
 pre.csp code { font-size: 1em; }
 pre.csp mark { background: none; color: var(--bursztyn-j); font-weight: 600; }
 pre.polecenia { white-space: pre; word-break: normal; }
+/* opis pomiaru odwiedzin: w kolumnie tekstu kroków, bez numeru */
+.pomiar { max-width: 880px; padding: 0 0 38px 88px; }
+.pomiar h3 { margin: 2px 0 12px; }
+.pomiar p { max-width: 68ch; }
 .kroki-pod { margin: 6px 0 0; padding-left: 88px; font: 600 22px/1.35 var(--serif); max-width: 52ch; }
 
 /* ══ Przejścia między sekcjami ══ */
@@ -774,6 +778,7 @@ pre.polecenia { white-space: pre; word-break: normal; }
   .szlak > li { padding-left: 50px; padding-bottom: 34px; }
   .szlak > li::before { width: 32px; font-size: 34px; top: -3px; }
   .szlak > li::after { left: 40px; }
+  .pomiar { padding: 22px 0 26px; }
   .kroki-pod { padding-left: 0; font-size: 20px; }
   .zostalo thead { display: none; }
   .zostalo tbody { border-top: 1.5px solid var(--sosna); display: block; }
