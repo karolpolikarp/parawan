@@ -31,7 +31,7 @@ test('pomiar: skrypt to kopia bez zmian z repozytorium statystyk', async () => {
     await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pomiarJs)),
   );
   expect([...skrot].map((b) => b.toString(16).padStart(2, '0')).join('')).toBe(
-    '54a15b854e0408ea6db151a74719cecfe96f6359c6e54003ab12384b200b4cfb',
+    '168008b854e80cf196e768658d94aece1ed7ed14178cb35669e6926a1bc1dca8',
   );
   expect(pomiarJs.match(/const ADRES = "([^"]+)"/)?.[1]).toBe(`${POMIAR_HOST}/api/dane`);
   // skrypt nie zostawia niczego w przeglądarce i nie czyta treści pól ani tekstu strony
@@ -114,8 +114,8 @@ test('pomiar: strona mówi, co zapisuje, a dawnych obietnic „bez żądań” j
     'kraj (podaje go Cloudflare)',
     'Przy błędzie skryptu, także w oknie z tekstem',
     'Adres IP nie trafia do zapisu, choć serwer i Cloudflare widzą go w chwili połączenia.',
-    'po 365 dniach',
-    '14 ostatnich dni',
+    'po 365 dniach, a z kopii zapasowych po około 14 kolejnych',
+    'powstaje od nowa przy każdym otwarciu strony',
     'Global Privacy Control albo Do Not Track',
   ])
     expect(opis, zdanie).toContain(zdanie);

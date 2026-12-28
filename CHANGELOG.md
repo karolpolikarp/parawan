@@ -16,6 +16,10 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+- **Strona parawan.karolwilczynski.com liczy odwiedziny.** Robi to własny skrypt autora, bez ciasteczek i bez
+  tekstu z okna do próby. Opis jest na stronie, w części „Pomiar odwiedzin tej strony”. Parawan.html nie ma
+  pomiaru i dalej z niczym się nie łączy.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**

@@ -169,12 +169,15 @@
     return PROGI.filter(function (p) { return p > najdalej && procent >= p; });
   }
 
-  /** Rodzaj błędu i miejsce w pliku, bez treści komunikatu. */
+  /**
+   * Rodzaj błędu i miejsce w pliku, bez treści komunikatu. Nazwa tylko dla pliku .js: przy błędzie skryptu wpisanego
+   * w HTML przeglądarka podaje adres strony, a jego końcówka bywa czyjąś nazwą.
+   */
   function opisAwarii(nazwa, plik, wiersz, kolumna) {
     const rodzaj = String(nazwa || "").replace(/[^A-Za-z]/g, "").slice(0, 30) || "Error";
     const ostatni = String(plik || "").split(/[?#]/)[0].split("/").pop() || "";
     const liczba = function (n) { return Math.min(9999999, Math.max(0, n | 0)); };
-    return rodzaj + "@" + ostatni.replace(/[^\w.-]/g, "").slice(0, 60) + ":" + liczba(wiersz) + ":" + liczba(kolumna);
+    return rodzaj + "@" + (/\.m?js$/.test(ostatni) ? ostatni.replace(/[^\w.-]/g, "").slice(-60) : "") + ":" + liczba(wiersz) + ":" + liczba(kolumna);
   }
 
   const slowa = function (v) { return String(v || "").split(/\s+/).filter(Boolean); };
