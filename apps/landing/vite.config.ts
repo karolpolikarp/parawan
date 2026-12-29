@@ -47,7 +47,7 @@ const cspMeta: Plugin = {
   },
 };
 
-// Pomiar odwiedzin strony (src/pomiar-strony.ts): skrypt w linii na końcu <body>, tylko przy buildzie.
+// Pomiar odwiedzin strony (src/pomiar-strony.ts): skrypt w linii przed skryptem strony, tylko przy buildzie.
 // bezZnacznikowSkryptu (wspólne z blokiem pdf.js w aplikacji) zapisuje „<script” z komentarza skryptu
 // jako \x3Cscript, reszta treści zostaje znak w znak.
 const pomiarStrony: Plugin = {

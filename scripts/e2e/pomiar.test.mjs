@@ -279,6 +279,57 @@ test('pomiar: błąd skryptu w oknie z tekstem wysyła rodzaj i miejsce, nigdy t
   );
 });
 
+test('pomiar: błąd asynchroniczny z treścią pola wysyła tylko rodzaj, nigdy treść', async () => {
+  await zPomiarem(
+    async ({ page, paczki, bledy, wyslij }) => {
+      await page.locator('#demo-input').fill(TEKST);
+      await page.evaluate(() => {
+        const pole = document.getElementById('demo-input');
+        Promise.reject(new TypeError(`Nie można zapisać: ${pole.value}`));
+        // odrzucenie czymś innym niż wyjątek, np. samym tekstem, nie zostawia żadnego śladu
+        Promise.reject(pole.value);
+      });
+      // skrypt czeka sekundę, czy to nie pobieranie przerwane przez samo wyjście ze strony
+      await page.waitForTimeout(1200);
+      await wyslij();
+      assert.equal(bledy.filter((b) => b.includes('Brzęczyszczykiewicz')).length, 2, bledy.join());
+      assert.deepEqual(
+        zdarzenia(paczki).filter((e) => e[0] === 'awaria'),
+        [['awaria', 'TypeError@:0:0', null]],
+      );
+      bezTresci(paczki);
+    },
+    { zegar: false },
+  );
+});
+
+test('pomiar: błąd przy starcie skryptu strony jest w pomiarze', async () => {
+  await zPomiarem(
+    async ({ paczki, bledy, wyslij }) => {
+      await wyslij();
+      assert.deepEqual(bledy, ['wyjątek: tajny komunikat']);
+      const awarie = zdarzenia(paczki).filter((e) => e[0] === 'awaria');
+      assert.equal(awarie.length, 1);
+      assert.match(awarie[0][1], /^TypeError@:\d{1,7}:\d{1,7}$/);
+      assert.ok(paczki.every((p) => !p.tresc.includes('tajny')));
+    },
+    {
+      zegar: false,
+      // pierwsze szukanie elementu przez skrypt strony; skrypt pomiaru tej funkcji nie używa
+      init: `
+        const szukaj = Document.prototype.getElementById;
+        let pierwsze = true;
+        Document.prototype.getElementById = function (id) {
+          if (pierwsze) {
+            pierwsze = false;
+            throw new TypeError('tajny komunikat');
+          }
+          return szukaj.call(this, id);
+        };`,
+    },
+  );
+});
+
 const GPC = `Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true });`;
 const DNT = `Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1' });`;
 for (const [nazwa, opcje] of [
