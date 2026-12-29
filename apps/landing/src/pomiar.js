@@ -13,6 +13,7 @@
 //   data-spa      „tak”: adres zmienia się bez przeładowania strony; „hash”: podstrony stoją za znakiem #
 //   data-klik     „jawne”: nazwy przycisków i pól tylko z atrybutu data-pomiar (strony z treścią użytkowników)
 //   data-zrodlo   „utm”: źródło tylko z utm_source, bo ?z= znaczy na tej stronie co innego
+//   data-odswieza „tak”: strona sama wczytuje się ponownie po zgodzie na pomiar, więc źródło liczy się też po odświeżeniu
 // Na elementach strony: data-pomiar="nazwa" nadaje nazwę klikniętemu miejscu, a data-pomiar-pomin wyłącza z pomiaru
 // kliknięcia w tym elemencie i we wszystkim pod nim (np. pole, do którego ludzie wklejają własne dokumenty).
 // Zgoda wycofana w trakcie: window.dispatchEvent(new Event("pomiar:stop")) kończy pomiar do przeładowania strony.
@@ -180,17 +181,45 @@
     return rodzaj + "@" + (/\.m?js$/.test(ostatni) ? ostatni.replace(/[^\w.-]/g, "").slice(-60) : "") + ":" + liczba(wiersz) + ":" + liczba(kolumna);
   }
 
+  /** Nazwa wyjątku. Strona może rzucić czymkolwiek, także obiektem z czyjąś nazwą, więc liczy się tylko prawdziwy błąd. */
+  function nazwaBledu(e) {
+    return /^\[object (?:Error|DOMException)\]$/.test(Object.prototype.toString.call(e)) ? e.name : "";
+  }
+
+  /** Czy plik należy do strony, a nie do rozszerzenia, przeglądarki w aplikacji (Facebook) albo dodatków Cloudflare. */
+  function wlasny(plik, adres) {
+    return plik.indexOf(adres + "/") === 0 && plik.indexOf(adres + "/cdn-cgi/") !== 0;
+  }
+
+  /** Miejsce ze śladu wyjątku: pierwszy własny plik. Null, gdy są w nim same obce; ślad bez plików daje puste miejsce. */
+  function miejsceBledu(slad, adres) {
+    const wzor = /\b([a-z-]+:\/\/[^\s()]+):(\d+):(\d+)/gi;
+    let obce = false;
+    for (let m = wzor.exec(slad); m; m = wzor.exec(slad)) {
+      if (wlasny(m[1], adres)) return m.slice(1);
+      obce = true;
+    }
+    return obce ? null : ["", 0, 0];
+  }
+
+  /** Odświeżenie albo „wstecz” i „dalej”: ta sama osoba drugi raz, a przeglądarka sama wraca w dawne miejsce strony. */
+  function ponowna(p) {
+    const wpis = p && p.getEntriesByType && p.getEntriesByType("navigation")[0];
+    const typ = wpis ? wpis.type : p && p.navigation && ["", "reload", "back_forward"][p.navigation.type]; // starsze Safari
+    return typ === "reload" || typ === "back_forward";
+  }
+
   const slowa = function (v) { return String(v || "").split(/\s+/).filter(Boolean); };
   /** Ustawienia ze znacznika; bez znaku strony, domeny albo listy podstron pomiar nie rusza. */
   function ustawienia(znacznik) {
     if (!znacznik) return null;
     const d = function (n) { return znacznik.getAttribute("data-" + n) || ""; };
-    const u = { strona: d("strona"), hosty: slowa(d("hosty")), sciezki: slowa(d("sciezki")), spa: d("spa"), klik: d("klik"), zrodlo: d("zrodlo") };
+    const u = { strona: d("strona"), hosty: slowa(d("hosty")), sciezki: slowa(d("sciezki")), spa: d("spa"), klik: d("klik"), zrodlo: d("zrodlo"), odswieza: d("odswieza") };
     return u.strona && u.hosty.length > 0 && u.sciezki.length > 0 ? u : null;
   }
 
   if (okno.__POMIAR_TEST__) {
-    okno.__POMIAR_TEST__ = { ADRES: ADRES, dopasujSciezke: dopasujSciezke, podstrona: podstrona, zrodlo: zrodlo, odsylacz: odsylacz, kto: kto, celOdnosnika: celOdnosnika, nazwaMiejsca: nazwaMiejsca, noweProgi: noweProgi, opisAwarii: opisAwarii, ustawienia: ustawienia };
+    okno.__POMIAR_TEST__ = { ADRES: ADRES, dopasujSciezke: dopasujSciezke, podstrona: podstrona, zrodlo: zrodlo, odsylacz: odsylacz, kto: kto, celOdnosnika: celOdnosnika, nazwaMiejsca: nazwaMiejsca, noweProgi: noweProgi, opisAwarii: opisAwarii, nazwaBledu: nazwaBledu, miejsceBledu: miejsceBledu, ponowna: ponowna, ustawienia: ustawienia };
     return;
   }
 
@@ -209,16 +238,23 @@
   const gruby = okno.matchMedia && okno.matchMedia("(pointer: coarse)").matches;
   const urzadzenie = !gruby ? "komputer" : Math.min(okno.screen.width, okno.screen.height) < 600 ? "telefon" : "tablet";
   const zKeepalive = typeof okno.Request === "function" && "keepalive" in okno.Request.prototype;
+  const znak = zrodlo(okno.location.search, u.zrodlo === "utm");
 
   /** Bieżąca odsłona albo null, gdy otwarta podstrona nie jest na liście. */
   let o = null;
   let stop = false;
   let zegar = null;
   let ruch = teraz();
+  /** Czy progi przewinięcia już się liczą: po powrocie w dawne miejsce strony dopiero od ruchu człowieka. */
+  let ruszona = true;
+  /** Chwila otwarcia strony. */
+  let otwarta = (okno.performance && okno.performance.timeOrigin) || teraz();
   let awarii = 0;
+  let wyjsc = 0;
   let gdzie = "";
 
   const sek = function () { return Math.max(0, Math.round((teraz() - o.start) / 1000)); };
+  const adresTeraz = function () { return okno.location.pathname + (u.spa === "hash" ? okno.location.hash.split("?")[0] : ""); };
   const miejsce = function () { return podstrona(okno.location.pathname, okno.location.hash, u); };
 
   function oproznij() {
@@ -263,7 +299,8 @@
   }
 
   function przewiniecie() {
-    if (!o) return;
+    // próg zapisany pod schowaną kartą wyglądałby w raporcie jak powrót człowieka
+    if (!o || !ruszona || dok.hidden) return;
     const el = dok.documentElement;
     const progi = noweProgi((okno.scrollY || el.scrollTop || 0) + okno.innerHeight, Math.max(el.scrollHeight, dok.body ? dok.body.scrollHeight : 0), o.najdalej);
     for (let i = 0; i < progi.length; i++) {
@@ -272,28 +309,40 @@
     }
   }
 
-  function odslona(sciezka, pierwsza) {
+  /** Ślad człowieka, a nie strony ani przeglądarki. */
+  function czlowiek() {
+    ruch = teraz();
+    if (ruszona) return;
+    ruszona = true;
+    przewiniecie();
+  }
+
+  function odslona(sciezka, pierwsza, powrot) {
     o = null;
+    ruszona = !powrot;
     if (sciezka === null) return;
+    // skąd ktoś przyszedł, mówi tylko pierwsza odsłona: następne to przejścia między własnymi podstronami, a odświeżenie
+    // policzyłoby tę samą osobę drugi raz. Znacznik testu zostaje, żeby własne próby nie udawały gości.
+    const zeZrodlem = pierwsza && (!powrot || u.odswieza === "tak");
     const bajty = new Uint8Array(8);
     okno.crypto.getRandomValues(bajty);
     o = {
       numer: Array.prototype.map.call(bajty, function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join(""),
       sciezka: sciezka,
       jezyk: /^en/i.test(dok.documentElement.lang) ? "en" : "pl",
-      // skąd ktoś przyszedł, mówi tylko pierwsza odsłona: następne to przejścia między własnymi podstronami
-      zrodlo: pierwsza ? zrodlo(okno.location.search, u.zrodlo === "utm") : "",
-      odsylacz: pierwsza ? odsylacz(dok.referrer, u.hosty) : "",
-      start: pierwsza && okno.performance && okno.performance.timeOrigin ? okno.performance.timeOrigin : teraz(),
+      zrodlo: zeZrodlem || znak === "proba" ? znak : "",
+      odsylacz: zeZrodlem ? odsylacz(dok.referrer, u.hosty) : "",
+      start: pierwsza ? otwarta : teraz(),
       kolejka: [], nr: 0, wyslano: false, ostatnio: teraz(), najdalej: 0,
     };
     zapisz("kto", kto(nav.userAgent, nav.maxTouchPoints > 1), Math.min(20000, Math.max(0, Math.round(okno.innerWidth))));
+    if (dok.hidden) zapisz("schowana", ""); // karta otwarta w tle
     okno.setTimeout(przewiniecie, 800);
   }
 
   /** Adres zmienił się bez przeładowania: stara odsłona się kończy, a nowa podstrona to nowa odsłona. */
-  function sprawdzAdres() {
-    const nowe = okno.location.pathname + (u.spa === "hash" ? okno.location.hash.split("?")[0] : "");
+  function sprawdzAdres(powrot) {
+    const nowe = adresTeraz();
     if (stop || nowe === gdzie) return;
     gdzie = nowe;
     const sciezka = miejsce();
@@ -301,21 +350,45 @@
     if (u.spa === "hash" && o && sciezka === o.sciezka) return;
     zapisz("schowana", "");
     oproznij();
-    odslona(sciezka, false);
+    odslona(sciezka, false, powrot);
   }
 
-  gdzie = okno.location.pathname + (u.spa === "hash" ? okno.location.hash.split("?")[0] : "");
-  odslona(miejsce(), true);
+  function awaria(opis) {
+    if (o && awarii++ < 5) zapisz("awaria", opis);
+  }
+
+  /**
+   * Nieudane pobranie pliku albo danych. Safari zgłasza tak też pobierania przerwane przez samo wyjście ze strony, więc
+   * liczy się tylko to, po którym strona jest dalej otwarta.
+   */
+  function awariaPobrania(opis) {
+    const ile = wyjsc;
+    okno.setTimeout(function () { if (ile === wyjsc) awaria(opis); }, 1000);
+  }
+
+  function ruszaj() {
+    gdzie = adresTeraz();
+    odslona(miejsce(), true, ponowna(okno.performance));
+  }
+  // stronę przygotowaną na zapas (Chrome) liczy się dopiero od chwili, gdy ktoś ją naprawdę otworzy
+  if (dok.prerendering) {
+    dok.addEventListener("prerenderingchange", function () {
+      otwarta = ruch = teraz();
+      ruszaj();
+    });
+  } else ruszaj();
 
   dok.addEventListener("click", function (z) {
-    ruch = teraz();
+    czlowiek();
     if (!o) return;
     const nazwa = nazwaMiejsca(z.target, okno.location.pathname, u);
     if (nazwa) dolicz("klik", nazwa);
     // odnośnik zaraz zabierze kartę gdzie indziej: kliknięcie musi wyjść, zanim strona zniknie
     if (nazwa && nazwa.indexOf("a:") === 0) oproznij();
   }, true);
-  dok.addEventListener("keydown", function () { ruch = teraz(); }, true);
+  ["keydown", "mousedown", "touchstart", "wheel"].forEach(function (typ) {
+    dok.addEventListener(typ, czlowiek, { capture: true, passive: true });
+  });
   let czekaPrzewiniecie = false;
   okno.addEventListener("scroll", function () {
     ruch = teraz();
@@ -328,12 +401,31 @@
   }, { passive: true });
   dok.addEventListener("visibilitychange", function () {
     zapisz(dok.hidden ? "schowana" : "wraca", "");
+    przewiniecie();
     oproznij();
   });
-  okno.addEventListener("pagehide", oproznij);
+  okno.addEventListener("pagehide", function () {
+    wyjsc++;
+    oproznij();
+  });
+  // faza przechwytywania, bo błąd wczytania pliku nie dochodzi do okna inaczej
   okno.addEventListener("error", function (z) {
-    if (awarii++ >= 5) return;
-    zapisz("awaria", opisAwarii(z.error && z.error.name, z.filename, z.lineno, z.colno));
+    const cel = z.target;
+    const adres = okno.location.origin;
+    if (cel && cel.tagName) {
+      if (cel.tagName === "SCRIPT" && wlasny(cel.src, adres) && /\.m?js(?:[?#]|$)/.test(cel.src)) awariaPobrania(opisAwarii("BrakPliku", cel.src, 0, 0));
+      return;
+    }
+    // „Script error.” z cudzego pliku i ostrzeżenie ResizeObserver nie mają ani wyjątku, ani miejsca: nie wiadomo, czyje są
+    const nazwa = nazwaBledu(z.error);
+    const m = z.filename && z.lineno ? [z.filename, z.lineno, z.colno] : nazwa ? miejsceBledu(z.error.stack, adres) : null;
+    if (m && (!m[0] || wlasny(m[0], adres))) awaria(opisAwarii(nazwa, m[0], m[1], m[2]));
+  }, true);
+  okno.addEventListener("unhandledrejection", function (z) {
+    const nazwa = nazwaBledu(z.reason);
+    const m = miejsceBledu(nazwa ? z.reason.stack : "", okno.location.origin);
+    // AbortError to przerwanie na życzenie strony, a nie awaria. Bez wyjątku nie ma śladu, więc nie wiadomo, czyj to kod.
+    if (m && nazwa && nazwa !== "AbortError") awariaPobrania(opisAwarii(nazwa, m[0], m[1], m[2]));
   });
   okno.addEventListener("pomiar:stop", function () {
     stop = true;
@@ -341,9 +433,10 @@
     if (zegar !== null) okno.clearTimeout(zegar);
   });
   if (u.spa) {
-    okno.addEventListener("popstate", sprawdzAdres);
-    okno.addEventListener("hashchange", sprawdzAdres);
-    okno.setInterval(function () { if (!dok.hidden) sprawdzAdres(); }, 500);
+    // w trybie hash „popstate” przychodzi też po kliknięciu odnośnika, więc nie znaczy, że ktoś się cofnął
+    okno.addEventListener("popstate", function () { sprawdzAdres(u.spa !== "hash"); });
+    okno.addEventListener("hashchange", function () { sprawdzAdres(false); });
+    okno.setInterval(function () { if (!dok.hidden) sprawdzAdres(false); }, 500);
   }
   okno.setInterval(function () {
     if (!o || dok.hidden || teraz() - ruch > BEZCZYNNY_MS || teraz() - o.ostatnio < PULS_MS) return;

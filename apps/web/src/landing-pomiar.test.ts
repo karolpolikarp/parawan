@@ -31,7 +31,7 @@ test('pomiar: skrypt to kopia bez zmian z repozytorium statystyk', async () => {
     await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pomiarJs)),
   );
   expect([...skrot].map((b) => b.toString(16).padStart(2, '0')).join('')).toBe(
-    '168008b854e80cf196e768658d94aece1ed7ed14178cb35669e6926a1bc1dca8',
+    '8acecb068852c1ae303e489193a3b773f05fda6f02cf19cef2c21cbfffceef51',
   );
   expect(pomiarJs.match(/const ADRES = "([^"]+)"/)?.[1]).toBe(`${POMIAR_HOST}/api/dane`);
   // skrypt nie zostawia niczego w przeglądarce i nie czyta treści pól ani tekstu strony
@@ -41,22 +41,23 @@ test('pomiar: skrypt to kopia bez zmian z repozytorium statystyk', async () => {
   );
 });
 
-test('pomiar: znacznik tylko dla strony głównej pod jej adresem, w linii, przed końcem dokumentu', () => {
+test('pomiar: znacznik tylko dla strony głównej pod jej adresem, w linii, przed skryptem strony', () => {
   expect(POMIAR_ZNACZNIK).toBe(
     '<script type="module" data-strona="parawan" data-hosty="parawan.karolwilczynski.com" data-sciezki="/">',
   );
   const kod = bezZnacznikowSkryptu(pomiarJs);
   // zamiana dotyczy tylko „<script” z komentarza, reszta jest znak w znak
   expect(kod.replaceAll('\\x3Cscript', '<script')).toBe(pomiarJs);
-  const html = '<body><script>"</body>"</script><p>a</p></body></html>';
-  const out = wstawPomiar(html, kod);
-  expect(out).toBe(
-    `<body><script>"</body>"</script><p>a</p>${POMIAR_ZNACZNIK}${kod}</script>\n</body></html>`,
-  );
-  // wtyczka cspSkrot widzi go jako drugi skrypt w linii, więc dostanie własny skrót
-  expect(skryptyWLinii(out)).toEqual(['"</body>"', kod]);
+  const dane = '<head><script type="application/ld+json">{}</script>';
+  const strona = '<script type="module" crossorigin>"</head>"</script></head><body><p>a</p></body>';
+  const out = wstawPomiar(`${dane}${strona}`, kod);
+  expect(out).toBe(`${dane}${POMIAR_ZNACZNIK}${kod}</script>\n    ${strona}`);
+  // wtyczka cspSkrot widzi go jako osobny skrypt w linii, więc dostanie własny skrót; stoi pierwszy,
+  // bo inaczej błąd przy starcie skryptu strony nie zostawiłby śladu
+  expect(skryptyWLinii(out)).toEqual([kod, '"</head>"']);
   expect(() => wstawPomiar(out, kod)).toThrow(/już jest/);
-  expect(() => wstawPomiar('<p>', kod)).toThrow(/body/);
+  expect(() => wstawPomiar('<p>', kod)).toThrow(/head/);
+  expect(() => wstawPomiar(`<head></head><body>${strona}`, kod)).toThrow(/head/);
   // w źródle strony skryptu nie ma: `vite dev` nic nie mierzy, a build wstawia go przed cspSkrot
   expect(landingHtmlRaw).not.toContain('data-strona');
   expect(landingConfig).toMatch(/name: 'parawan-pomiar',\s*apply: 'build',/);
