@@ -109,6 +109,13 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   w Białymstoku, Oddziale Zewnętrznym w Hajnówce”). Nazwa aresztu z oddziałem jako nadawcy, adresata,
   pracodawcy albo strony umowy zostaje jawna.
 
+- **Imiona świadków i stron wymienione po kolei.** W zapisie „Świadkowie Jan, Anna i Piotr Nowakowie”
+  bez dwukropka pierwsze imię zostawało jawne. Teraz zakryte jest każde imię, gdy przed wyliczeniem
+  stoi rola osób w liczbie mnogiej (świadkowie, wnioskodawcy, pozwani, małżonkowie i podobne),
+  a kończy je nazwisko, także odmienione. Dotyczy to też wyliczenia z dwukropkiem, bez „i”, z „a także”,
+  złamanego na dwa wiersze i zakończonego nazwiskiem w liczbie pojedynczej („Jan, Anna i Piotr Nowak”).
+  „Świadkowie Jehowy”, święci, nazwy obiektów i same imiona bez nazwiska zostają bez zmian.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
