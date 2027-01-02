@@ -133,6 +133,15 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   daty urodzenia zostawały jawne, bo litery „l” i „o” były czytane jak cyfry ze skanu. Teraz są zakryte.
 - **„Dyżur 5.11.2024” zostaje jawny.** Końcówka „ur” po polskiej literze nie jest już brana za skrót „ur.”.
 
+- **Dane osoby w rzadszych zapisach XML i JSON.** Wartość pod kluczem osobowym jest zakryta także
+  w sekcji CDATA (`<Nazwisko><![CDATA[…]]></Nazwisko>`), w tablicy (`"imiona": ["…", "…"]`) i wtedy, gdy
+  polskie litery są zapisane kodem (`\u017c`). Dotąd nazwisko spoza słownika zostawało w nich jawne, a maska
+  potrafiła przeciąć kod litery i plik JSON przestawał się otwierać. Kody liter są rozpoznawane w całym
+  tekście, a jawne wartości zachowują swój zapis.
+- **Adres osoby pod kluczem z dopowiedzeniem.** `adresZamieszkania`, `adres_zameldowania`,
+  `miejsceZamieszkania`, `adresKorespondencyjny` i podobne klucze XML i JSON zakrywają adres także bez „ul.”.
+  Adres do korespondencji urzędu, szkoły albo spółki zostaje bez zmian, gdy obok stoi ich nazwa.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**

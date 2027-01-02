@@ -3,7 +3,8 @@
 // Wzorce przebiegów znają odstęp jako spację albo tabulator, koniec wiersza jako „\n”, łącznik jako „-”
 // i litery w zapisie złożonym. Word, PDF, strona WWW i plik z Windows albo macOS wstawiają w te same
 // miejsca inne znaki, często niewidoczne na ekranie, więc wartość wyglądająca zwyczajnie zostawałaby
-// jawna. Redakcja biegnie na tekście znormalizowanym, a poza maskami wracają znaki z oryginału.
+// jawna. Tak samo litera zapisana kodem JSON („G\u017ceg\u017c\u00f3\u0142ka”). Redakcja biegnie na
+// tekście znormalizowanym, a poza maskami wracają znaki z oryginału.
 
 import { isFirstNameLike } from '../dict/names.js';
 import { isConfirmedSurname, surnameBase } from '../surnames.js';
@@ -33,6 +34,11 @@ const RE_HYPHEN = new RegExp(`[${HYPHEN}]`);
 const RE_ZERO = new RegExp(`[${ZERO}]`);
 const RE_ZERO_ALL = new RegExp(`[${ZERO}]+`, 'g');
 const RE_MARK = new RegExp(`[${MARK}]`);
+
+/** Kod litery łacińskiej spoza ASCII w łańcuchu JSON („\u0142”), tak jak zapisuje ją np. Python. */
+const LETTER_CODE = 'u(?:00[c-fC-F]|01[0-9a-fA-F]|02[0-4]|1[eE][0-9a-fA-F])[0-9a-fA-F]';
+const RE_LETTER_ESCAPE = new RegExp(`\\\\${LETTER_CODE}`);
+const RE_LETTER_CODE_AT = new RegExp(LETTER_CODE, 'y');
 
 /** Ile znaków sąsiedztwa czyta decyzja o znaku niewidocznym; stałe okno trzyma czas liniowy. */
 const WINDOW = 64;
@@ -109,7 +115,7 @@ export interface NormalizedInput {
 
 /** Tekst dla przebiegów albo null, gdy wejście nie ma żadnego znaku do zamiany. */
 export function normalizeInput(input: string): NormalizedInput | null {
-  if (!RE_ODD.test(input)) {
+  if (!RE_ODD.test(input) && !RE_LETTER_ESCAPE.test(input)) {
     const norm = hyphenateNumbers(input);
     if (norm === input) return null;
     return {
@@ -130,6 +136,26 @@ export function normalizeInput(input: string): NormalizedInput | null {
   let k = 0;
   while (k < input.length) {
     const c = input[k];
+    if (c === '\\') {
+      let to = k + 1;
+      while (input[to] === '\\') to++;
+      const run = to - k;
+      RE_LETTER_CODE_AT.lastIndex = to;
+      const letter = RE_LETTER_CODE_AT.test(input)
+        ? String.fromCharCode(Number.parseInt(input.slice(to + 1, to + 5), 16))
+        : '';
+      // JSON w łańcuchu JSON podwaja backslash kodu (2, 4, 8). Przy nieparzystej liczbie do kodu
+      // należy tylko ostatni, a wcześniejsze to zapisane backslashe.
+      const own = run % 2 ? 1 : run === 2 || run === 4 || run === 8 ? run : 0;
+      const coded = own > 0 && /\p{L}/u.test(letter);
+      const plainEnd = coded ? to - own : to;
+      for (; k < plainEnd; k++) push('\\', k, k + 1);
+      if (coded) {
+        push(letter, k, to + 5);
+        k = to + 5;
+      }
+      continue;
+    }
     // Litera ze znakami łączącymi: zapis złożony, jeśli istnieje.
     if (k + 1 < input.length && RE_MARK.test(input[k + 1]) && !RE_ODD.test(c)) {
       let to = k + 2;

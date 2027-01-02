@@ -240,3 +240,22 @@ export function structKindOf(key: string, value: string): StructKind | undefined
   // Kolejna linia adresu bez cyfry to zwykle kraj albo region („Polska”), więc wymagamy numeru.
   return k2 === 'addr' && (RE_POSTAL_LEAD.test(value.trim()) || !/\d/.test(value)) ? undefined : k2;
 }
+// Adres osoby z dopowiedzeniem („adresZamieszkania”, „adres_zameldowania”, „miejsceZamieszkania”).
+// Poza STRUCT_KEYS, bo tabele i formularze mają dla tych nazw własne reguły (RE_TABLE_RESIDENCE_HEAD).
+const RE_RESIDENCE_KEY =
+  /^(?:(?:adres|miejsce)(?:sta[lł]ego|czasowego)?(?:zamieszkania|zameldowania|pobytu)(?:sta[lł]ego|czasowego)?|homeaddress|residentialaddress)$/;
+// Adres do pism ma też urząd i firma, więc właściciela sprawdza przebieg (correspondenceOfInstitution).
+const RE_CORRESPONDENCE_KEY =
+  /^(?:adres(?:do)?korespondenc(?:ji|yjny)|adresdodor[eę]cze[nń]|correspondenceaddress|mailingaddress)$/;
+export const isCorrespondenceKey = (key: string): boolean =>
+  RE_CORRESPONDENCE_KEY.test(normStructKey(key));
+export const isResidenceKey = (key: string): boolean => RE_RESIDENCE_KEY.test(normStructKey(key));
+/** Rodzaj pola XML albo JSON: klucz wspólny z tabelami albo adres osoby z dopowiedzeniem. */
+export function fieldKindOf(key: string, value: string): StructKind | undefined {
+  const kind = structKindOf(key, value);
+  if (kind) return kind;
+  if (isCorrespondenceKey(key)) return 'addr';
+  if (!isResidenceKey(key)) return undefined;
+  // „miejsceZamieszkania” bez numeru domu to miejscowość, jak w kolumnie tabeli.
+  return /^miejsce/.test(normStructKey(key)) && !/\d/.test(value) ? 'city' : 'addr';
+}
