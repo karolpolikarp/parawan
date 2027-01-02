@@ -71,6 +71,11 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   a „CN=Adam Kowalski” jak dotąd znacznik osoby. Domeny („CN=www.firma.pl”), konta systemowe i grupy
   („CN=Administrator”, „CN=Domain Admins”), nazwy firm i wystawcy certyfikatów zostają jawne.
 
+- **Nagłówek tabeli nie jest osobą.** W tabeli z tabulatorami albo wyrównanej spacjami nazwa kolumny za
+  „Imię i nazwisko” („Diagnoza”, „Leki”, „Zalecenia”, „Orzeczenie”) dostawała `[IMIĘ I NAZWISKO]`
+  i zawyżała licznik osób. Teraz zostaje jawna, gdy pod nagłówkiem stoją wiersze z osobami. Osoby
+  i choroby w wierszach są zakrywane tak jak dotąd.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
