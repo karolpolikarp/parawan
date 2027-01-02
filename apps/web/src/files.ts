@@ -40,9 +40,36 @@ export interface DecodedText {
 }
 
 /**
+ * Czy bajty, które nie są poprawnym UTF-8, to mimo to uszkodzony UTF-8, a nie Windows-1250?
+ * `lossy` to wynik dekodowania z „\uFFFD” w miejscu złych bajtów.
+ *
+ * Dowodem na UTF-8 są tylko znaki, których zapis zaczyna się bajtem C2–C5, D0 albo E2: litery
+ * łacińskie z ogonkami, cyrylica, cudzysłowy, myślniki i „€”. W Windows-1250 te bajty to „Â”, „Ă”,
+ * „Ä”, „Ĺ”, „Đ” i „â”, czyli litery spoza polskiego. Inne pary się nie liczą, bo polskie wersaliki
+ * tworzą je przypadkiem („ÓŁ” w „SPÓŁKA” to poprawny zapis litery cyrylicy). Dowodów musi być co
+ * najmniej tyle, ile złych miejsc.
+ */
+function isDamagedUtf8(buf: Uint8Array, lossy: string): boolean {
+  let proof = buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf ? 1 : 0; // BOM
+  // Plik ucięty w połowie polskiej litery kończy się jej pierwszym bajtem.
+  const last = buf[buf.length - 1];
+  if (last >= 0xc3 && last <= 0xc5) proof++;
+  let broken = 0;
+  for (let i = 0; i < lossy.length; i++) {
+    const c = lossy.charCodeAt(i);
+    if (c < 0x80) continue;
+    if (c === 0xfffd) broken++;
+    else if (c < 0x180 || (c >= 0x400 && c < 0x440) || (c >= 0x2000 && c < 0x3000)) proof++;
+  }
+  return proof >= broken;
+}
+
+/**
  * Zdekoduj bajty pliku tekstowego. Kolejność: BOM UTF-16 (tak jak robiło `readAsText`),
  * potem ścisły UTF-8 (BOM UTF-8 dekoder zdejmuje sam), a gdy bajty nie są poprawnym UTF-8,
- * Windows-1250, czyli polskie „ANSI” z Notatnika i Excela.
+ * Windows-1250, czyli polskie „ANSI” z Notatnika i Excela. Wyjątek: UTF-8 z pojedynczymi złymi
+ * bajtami (np. plik ucięty w połowie litery) zostaje UTF-8. Jako Windows-1250 straciłby wszystkie
+ * polskie litery, a nazwiska przeszłyby jawne. Złe bajty dają „\uFFFD”, przy którym UI ostrzega.
  */
 export function decodeText(buf: Uint8Array): DecodedText {
   if (buf[0] === 0xff && buf[1] === 0xfe) {
@@ -54,6 +81,8 @@ export function decodeText(buf: Uint8Array): DecodedText {
   try {
     return { text: new TextDecoder('utf-8', { fatal: true }).decode(buf), encoding: 'utf-8' };
   } catch {
+    const lossy = new TextDecoder('utf-8').decode(buf);
+    if (isDamagedUtf8(buf, lossy)) return { text: lossy, encoding: 'utf-8' };
     return { text: new TextDecoder('windows-1250').decode(buf), encoding: 'windows-1250' };
   }
 }

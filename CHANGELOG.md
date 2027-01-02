@@ -29,6 +29,12 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   i kodem wyjścia 1; wcześniej dawały uszkodzony wynik i kod 0. Tryb `--jsonl` i aplikacja
   `Parawan.html` bez zmian.
 
+- **Lekko uszkodzony plik tekstowy zachowuje polskie litery.** Plik UTF-8 ucięty w połowie litery
+  albo z pojedynczym złym bajtem był w całości czytany jako Windows-1250. Zamiast polskich liter
+  pojawiały się krzaki, a nazwiska i ulice zostawały jawne. Teraz czytelna reszta pliku jest
+  zakrywana jak zwykle, w złym miejscu stoi „�”, a aplikacja ostrzega, żeby sprawdzić wynik. Pliki
+  w Windows-1250 wczytują się bez zmian.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
