@@ -434,6 +434,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     Pozycja 2 ZROBIONA 2026-12-22 (gałąź `overlord/wyciek-z-przegladu-2026-12-18-1222-164424`,
     `passes/input-normalize.ts`), bilans bez różnic. Zostało z niej: półpauza w numerach i U+200B jako
     jedyny odstęp między słowami pisanymi małą literą.
+    Pozycja 3 ZROBIONA 2026-12-22 (gałąź `overlord/wyciek-z-przegladu-2026-12-18-1222-170837`,
+    `packages/core/bin/odczyt.js`).
 33. `npm run typecheck -w anonimizator` w CI (dziś tylko lokalnie) i akcja `softprops/action-gh-release`
     przypięta do SHA zamiast ruchomego tagu.
 34. Ochrona `main` i tagów `v*`: dziś brak, a tag od v0.52.0 publikuje w npm bez zatwierdzenia. Włączenie

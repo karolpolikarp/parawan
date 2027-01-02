@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 /** spawnSync, bo execFileSync rzuca wyjątek przy kodzie wyjścia innym niż 0. */
-const cli = (args: string[], input = '') => {
+const cli = (args: string[], input: string | Uint8Array = '') => {
   const { status, stdout, stderr } = spawnSync(process.execPath, [BIN, ...args], {
     cwd: katalog,
     input,
@@ -160,6 +160,149 @@ describe('CLI anonimizator', { timeout: 60_000 }, () => {
         stdout: 'PESEL [PESEL]',
         stderr: '',
       });
+    });
+  });
+
+  // Do v0.52.0 każde wejście czytane było jako UTF-8: UTF-16 wychodził cały jawny z „Nie wykryto danych
+  // osobowych.”, a w Windows-1250 jawne zostawały osoby, adresy i miejscowości; w obu kod 0.
+  describe('kodowanie i format wejścia', () => {
+    const PISMO =
+      'Pan Łukasz Wójcik, PESEL 44051401359, zam. ul. Żółta 5, 00-001 Łódź, tel. 601 202 303.\r\n';
+    const WYNIK =
+      'Pan [IMIĘ I NAZWISKO], PESEL [PESEL], zam. [ADRES], [KOD-POCZTOWY] [MIEJSCOWOŚĆ], tel. [TELEFON].\r\n';
+
+    // Litery spoza ASCII użyte w testach, bajty według strony kodowej 1250.
+    const BAJTY_1250: Record<string, number> = {
+      Ł: 0xa3,
+      ł: 0xb3,
+      Ó: 0xd3,
+      ó: 0xf3,
+      Ż: 0xaf,
+      ź: 0x9f,
+      Ę: 0xca,
+      Ś: 0x8c,
+      '„': 0x84,
+      '”': 0x94,
+      '–': 0x96,
+    };
+    const cp1250 = (tekst: string) =>
+      Uint8Array.from(tekst, (z) => {
+        const bajt = BAJTY_1250[z] ?? z.charCodeAt(0);
+        if (bajt > 0xff) throw new Error(`Brak bajtu Windows-1250 dla „${z}”`);
+        return bajt;
+      });
+    const utf16 = (tekst: string, le: boolean) => {
+      const widok = new DataView(new ArrayBuffer(tekst.length * 2));
+      for (let i = 0; i < tekst.length; i++) widok.setUint16(i * 2, tekst.charCodeAt(i), le);
+      return new Uint8Array(widok.buffer);
+    };
+    const utf8 = (tekst: string) => new TextEncoder().encode(tekst);
+    const zlacz = (...czesci: (Uint8Array | number[])[]) =>
+      Uint8Array.from(czesci.flatMap((c) => [...c]));
+    const zapiszBajty = (nazwa: string, bajty: Uint8Array) =>
+      writeFileSync(join(katalog, nazwa), bajty);
+
+    const KODOWANIA: [string, Uint8Array, RegExp][] = [
+      ['UTF-8', utf8(PISMO), /^$/],
+      ['UTF-16LE z BOM', utf16(BOM + PISMO, true), /^$/],
+      ['UTF-16BE z BOM', utf16(BOM + PISMO, false), /^$/],
+      ['UTF-16LE bez BOM', utf16(PISMO, true), /^Uwaga: .*UTF-16.*\n$/],
+      ['UTF-16BE bez BOM', utf16(PISMO, false), /^Uwaga: .*UTF-16.*\n$/],
+      ['Windows-1250', cp1250(PISMO), /^Uwaga: .*Windows-1250.*\n$/],
+    ];
+
+    // Ostrzeżenie o zgadywanym kodowaniu nie jest statystyką, więc zostaje także z --cicho.
+    test.each(KODOWANIA)('%s: plik i stdin dają ten sam wynik co UTF-8', (_, bajty, uwaga) => {
+      zapiszBajty('pismo.txt', bajty);
+      for (const w of [cli(['pismo.txt', '-q']), cli(['-q'], bajty)]) {
+        expect(w).toEqual({ status: 0, stdout: WYNIK, stderr: expect.stringMatching(uwaga) });
+      }
+    });
+
+    test('kilka plików w różnych kodowaniach: każdy odczytany osobno, --out w UTF-8', () => {
+      for (const [i, [, bajty]] of KODOWANIA.entries()) zapiszBajty(`${i}.txt`, bajty);
+      const pliki = KODOWANIA.map((_, i) => `${i}.txt`);
+      expect(cli([...pliki, '-q', '--out', 'wynik.txt']).status).toBe(0);
+      expect(readFileSync(join(katalog, 'wynik.txt'), 'utf8')).toBe(
+        pliki.map(() => WYNIK).join('\n'),
+      );
+    });
+
+    test('Windows-1250 bez polskich liter, sam cudzysłów i półpauza', () => {
+      expect(cli(['-q'], cp1250('„Umowa” – PESEL 44051401359')).stdout).toBe(
+        '„Umowa” – PESEL [PESEL]',
+      );
+    });
+
+    // „ÓŁ” i „ĘŚ” w Windows-1250 to przypadkiem poprawne pary bajtów UTF-8 (litery „ӣ” i „ʌ”).
+    test.each(['SPÓŁKA', 'SZCZĘŚLIWA'])(
+      'Windows-1250, gdy bajty są też poprawnym UTF-8: %s',
+      (t) => {
+        const { stdout, stderr } = cli(['-q'], cp1250(t));
+        expect(stdout).toBe(t);
+        expect(stderr).toContain('Windows-1250');
+      },
+    );
+
+    test('UTF-8 z obcymi alfabetami i emoji zostaje UTF-8, bez ostrzeżenia', () => {
+      const tekst = 'Привет, ӣ, Ελλάδα, 中文, O\u02bcBrien, café 😀, żółć';
+      for (const t of [tekst, 'Привет', 'Ελλάδα', '中文', '😀', 'O\u02bcBrien', 'café', 'Müller']) {
+        expect(cli(['-q'], t)).toEqual({ status: 0, stdout: t, stderr: '' });
+      }
+    });
+
+    // Odczyt całości jako Windows-1250 odsłoniłby osoby i adres w reszcie pliku.
+    test.each([
+      ['ucięty w środku litery', zlacz(utf8(PISMO), [0xc5])],
+      ['obcy bajt w środku', zlacz(utf8(PISMO), [0xff], utf8(PISMO))],
+    ])('uszkodzony UTF-8 (%s): dalej UTF-8, z ostrzeżeniem', (_, bajty) => {
+      const { status, stdout, stderr } = cli(['-q'], bajty);
+      expect(status).toBe(0);
+      expect(stdout.startsWith(WYNIK)).toBe(true);
+      expect(stdout).not.toMatch(/Wójcik|Żółta|Łódź/);
+      expect(stderr).toMatch(/^Uwaga: .*uszkodzone znaki.*\n$/);
+    });
+
+    test('UTF-16 z nieparzystą liczbą bajtów: ostrzeżenie o uszkodzonym znaku', () => {
+      const { stdout, stderr } = cli(['-q'], zlacz(utf16(BOM + PISMO, true), [0x41]));
+      expect(stdout.startsWith(WYNIK)).toBe(true);
+      expect(stderr).toMatch(/^Uwaga: .*uszkodzone znaki.*\n$/);
+    });
+
+    const probka = (nazwa: string) =>
+      new Uint8Array(
+        readFileSync(
+          fileURLToPath(new URL(`../../../apps/web/src/fixtures/urzad/${nazwa}`, import.meta.url)),
+        ),
+      );
+    test.each([
+      ['pismo.docx', probka('pismo.docx')],
+      ['pismo.pdf', probka('pismo.pdf')],
+      ['pismo.odt', probka('pismo.odt')],
+      ['pismo.rtf', probka('pismo.rtf')],
+      ['stary.doc', zlacz([0xd0, 0xcf, 0x11, 0xe0], utf8('PESEL 44051401359'))],
+      ['bajty zerowe', zlacz(utf8('PESEL 44051401359'), [0, 0, 0], utf8('Jan Kowalski'))],
+      ['UTF-16 dopisany do UTF-8', zlacz(utf8(PISMO), utf16(PISMO, true))],
+      ['UTF-32 z BOM', zlacz([0xff, 0xfe, 0, 0], [0x41, 0, 0, 0, 0x42, 0, 0, 0])],
+    ])('%s: kod 1, bez wyniku i bez „Nie wykryto”', (_, bajty) => {
+      zapisz('dobry.txt', PISMO);
+      zapiszBajty('zly.bin', bajty);
+      const odmowa = {
+        status: 1,
+        stdout: '',
+        stderr: expect.stringMatching(/^Błąd odczytu: .*Parawan\.html.*\n$/),
+      };
+      expect(cli([], bajty)).toEqual(odmowa);
+      expect(cli(['dobry.txt', 'zly.bin', '--out', 'wynik.txt'])).toEqual(odmowa);
+      expect(() => readFileSync(join(katalog, 'wynik.txt'), 'utf8')).toThrow();
+    });
+
+    test('ostrzeżenie wskazuje plik, którego dotyczy', () => {
+      zapisz('dobry.txt', PISMO);
+      zapiszBajty('stary.txt', cp1250(PISMO));
+      const { stderr } = cli(['dobry.txt', 'stary.txt', '-q']);
+      expect(stderr).toMatch(/^Uwaga: stary\.txt: /);
+      expect(stderr).not.toContain('dobry.txt');
     });
   });
 

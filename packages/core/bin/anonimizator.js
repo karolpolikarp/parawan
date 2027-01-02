@@ -15,6 +15,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
 import { redactPII, describeFindings } from '../dist/index.js';
+import { odczytajTekst } from './odczyt.js';
 
 const HELP = `anonimizator: lokalna redakcja polskich danych osobowych (PII)
 
@@ -29,6 +30,10 @@ Użycie:
 
 Bez argumentów czyta ze stdin. Nic nie jest wysyłane przez sieć,
 cała redakcja odbywa się lokalnie.
+
+Czyta zwykły tekst w UTF-8, UTF-16 albo Windows-1250, zapisuje w UTF-8.
+O zgadywanym kodowaniu i uszkodzonych znakach ostrzega na stderr, także
+z --cicho. Pliki .docx, .pdf i inne nietekstowe: komunikat i kod wyjścia 1.
 
 Tryb --jsonl (dla wywołań programowych, proces trwały):
   na stdin jedna linia JSON na tekst:  {"id": 0, "text": "..."}
@@ -145,18 +150,29 @@ function parseLine(line) {
 }
 
 function main() {
-  // Pliki UTF-8 zapisane na Windows (np. przez Out-File) zaczynają się od BOM, który nie jest treścią.
-  const stripBom = (s) => s.replace(/^\uFEFF/, '');
+  const wczytaj = (zrodlo, nazwa) => {
+    const bajty = readFileSync(zrodlo);
+    let odczyt;
+    try {
+      odczyt = odczytajTekst(bajty);
+    } catch (err) {
+      throw new Error(`${nazwa}: ${err.message}`);
+    }
+    return { nazwa, ...odczyt };
+  };
 
-  let input;
+  let wejscia;
   try {
-    input = files.length > 0
-      ? files.map((f) => stripBom(readFileSync(f, 'utf8'))).join('\n')
-      : stripBom(readFileSync(0, 'utf8')); // stdin
+    wejscia = files.length > 0 ? files.map((f) => wczytaj(f, f)) : [wczytaj(0, 'stdin')];
   } catch (err) {
     console.error(`Błąd odczytu: ${err.message}`);
     process.exit(1);
   }
+  for (const { nazwa, info, uwaga } of wejscia) {
+    if (info && !quiet) console.error(`${nazwa}: ${info}`);
+    if (uwaga) console.error(`Uwaga: ${nazwa}: ${uwaga}`); // także z --cicho: to nie statystyka
+  }
+  const input = wejscia.map((w) => w.tekst).join('\n');
 
   const { redacted, found } = redactPII(input, { pseudonyms });
 

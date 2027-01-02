@@ -20,6 +20,15 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   tekstu z okna do próby. Opis jest na stronie, w części „Pomiar odwiedzin tej strony”. Parawan.html nie ma
   pomiaru i dalej z niczym się nie łączy.
 
+- **Wiersz poleceń (paczki npm): pliki w innym kodowaniu niż UTF-8.** Plik w UTF-16 (tak zapisuje
+  `>` w Windows PowerShell 5.1) wychodził z polecenia `anonimizator` cały jawny z komunikatem „Nie wykryto
+  danych osobowych.”, a w pliku Windows-1250 (Notatnik, CSV z Excela) jawne zostawały nazwiska, adresy
+  i miejscowości z polskimi literami. Teraz wynik jest taki sam jak dla UTF-8, zapisany w UTF-8. Gdy
+  kodowanie jest zgadywane albo w pliku są uszkodzone znaki, na stderr pojawia się „Uwaga: …”, także
+  z `--cicho`. Pliki `.docx`, `.pdf`, `.odt`, `.rtf` i inne nietekstowe są odrzucane z komunikatem
+  i kodem wyjścia 1; wcześniej dawały uszkodzony wynik i kod 0. Tryb `--jsonl` i aplikacja
+  `Parawan.html` bez zmian.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
