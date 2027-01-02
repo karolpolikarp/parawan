@@ -1,6 +1,6 @@
 # Roadmapa Parawana
 
-Stan na 2026-12-25, wersja bazowa v0.52.3 (rdzeń `anonimizator` 0.34.2, także jako `parawan`).
+Stan na 2027-01-02, wersja bazowa v0.53.0 (rdzeń `anonimizator` 0.35.0, także jako `parawan`).
 Każda pozycja ma docelową wersję i rozmiar (S, M, L). Pozycje „Z repozytorium” wynikają z kodu,
 CHANGELOG, dokumentów i PR-ów i podają źródło; „Propozycje” to pomysły spoza tych źródeł.
 
@@ -10,6 +10,9 @@ Zasady, które tu obowiązują: precyzja ważniejsza niż nadmaskowanie, jeden s
 
 ## Teraz
 
+v0.53.0 (2027-01-02, rdzeń 0.35.0): lista danych urzędu, które zostają jawne (karta „Zostaw jawne”), pliki .odt,
+nagłówki, stopki i przypisy z plików Word, więcej zakrytych osób (wersalikami, z inicjałami, w wyliczeniach,
+złamanych na dwa wiersze), dat urodzenia, numerów z półpauzą, loginów i nazw komputerów.
 v0.52.3 (2026-12-25, rdzeń bez zmian, 0.34.2): kod odczytu PDF uruchamiany dopiero przy pierwszym pliku PDF,
 na wolnym komputerze okno ok. 0,1 s, a „gotowe” ok. 0,2 s wcześniej.
 v0.52.2 (2026-12-24, rdzeń 0.34.2): szybszy start, reguły zdrowia i ulic z patronem wczytywane dopiero przy

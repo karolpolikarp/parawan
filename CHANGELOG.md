@@ -16,22 +16,38 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
-**Dane urzędu wpisane raz na listę zostają jawne w każdym kolejnym piśmie.**
+## v0.53.0 — 2027-01-02
 
-Pilność: zwykła
+**Więcej zakrytych nazwisk, dat urodzenia, adresów i numerów, wczytywanie plików .odt oraz nagłówków i przypisów z Worda, a dane urzędu z własnej listy zostają jawne.**
 
-- **Strona parawan.karolwilczynski.com liczy odwiedziny.** Robi to własny skrypt autora, bez ciasteczek i bez
-  tekstu z okna do próby. Opis jest na stronie, w części „Pomiar odwiedzin tej strony”. Parawan.html nie ma
-  pomiaru i dalej z niczym się nie łączy.
+Pilność: pilna
 
-- **Wiersz poleceń (paczki npm): pliki w innym kodowaniu niż UTF-8.** Plik w UTF-16 (tak zapisuje
-  `>` w Windows PowerShell 5.1) wychodził z polecenia `anonimizator` cały jawny z komunikatem „Nie wykryto
-  danych osobowych.”, a w pliku Windows-1250 (Notatnik, CSV z Excela) jawne zostawały nazwiska, adresy
-  i miejscowości z polskimi literami. Teraz wynik jest taki sam jak dla UTF-8, zapisany w UTF-8. Gdy
-  kodowanie jest zgadywane albo w pliku są uszkodzone znaki, na stderr pojawia się „Uwaga: …”, także
-  z `--cicho`. Pliki `.docx`, `.pdf`, `.odt`, `.rtf` i inne nietekstowe są odrzucane z komunikatem
-  i kodem wyjścia 1; wcześniej dawały uszkodzony wynik i kod 0. Tryb `--jsonl` i aplikacja
-  `Parawan.html` bez zmian.
+- **Karta „Zostaw jawne”.** Lista danych urzędu, po jednej wartości w wierszu: imię i nazwisko wójta,
+  adres e-mail sekretariatu, NIP. Parawan zostawia jawne znaczniki, których cała treść odpowiada
+  wartości z listy. Osoba jest rozpoznawana po imieniu i nazwisku razem z odmianą („Jana Kowalskiego”),
+  a numery po cyfrach. Samo nazwisko nikogo nie odsłania, a znacznik obejmujący też inną daną, na
+  przykład PESEL, zostaje zakryty. Ręczne „Zasłoń” ma pierwszeństwo przed listą.
+- **Liczba miejsc i wyłącznik przy wyniku.** Pod wynikiem stale widać, ile miejsc odsłoniła lista,
+  z przyciskiem „Wyłącz listę”. Schowek, pliki, druk, liczniki i protokół pokazują to samo co ekran.
+- **Lista nie zostaje w przeglądarce.** Znika po zamknięciu karty, a do następnej sesji przenosi ją
+  zwykły plik .txt przez „Zapisz listę” i „Wczytaj listę”.
+- Gdy wszystkie wykryte dane zostały jawne z wyboru, karta „Zamaskowano” mówi o tym wprost zamiast
+  „nie wykryto danych osobowych”.
+
+- **Nagłówki, stopki i przypisy z pliku Word.** Parawan wczytuje je razem z treścią główną
+  i dopisuje na końcu, pod wierszami „Nagłówki i stopki” i „Przypisy”, więc dane z tych miejsc są
+  zakryte i widać je w wyniku. Dotąd były pomijane. Nagłówek powtórzony w kilku sekcjach pojawia się
+  raz. Plik z tekstem tylko w nagłówku, stopce albo przypisie też się wczytuje. Komunikat mówi, co
+  dopisano, czego Parawan nie czyta (np. komentarzy i obrazów) i której części pliku nie udało się
+  odczytać. Uszkodzony nagłówek albo przypis nie blokuje wczytania reszty pisma.
+
+- **Dokumenty z LibreOffice (.odt).** Plik .odt można wczytać albo upuścić tak samo jak .docx, bez
+  zapisywania go w innym formacie. Parawan czyta akapity, nagłówki w treści, listy, tabele, pola
+  tekstowe i przypisy. Przypisy stoją na końcu tekstu, bez numerów, żeby nie rozdzielały nazwisk
+  i numerów w zdaniu. Tekst usunięty w śledzonych zmianach nie trafia do wyniku. Po wczytaniu komunikat
+  wylicza, czego Parawan nie sprawdził: nagłówki i stopki strony, komentarze, obrazy, obiekty, pola
+  formularza, usunięcia i właściwości dokumentu. Plik z hasłem i plik uszkodzony dają osobny komunikat.
+  Wynik zapisuje się jak dotąd: .txt, .docx albo druk.
 
 - **Lekko uszkodzony plik tekstowy zachowuje polskie litery.** Plik UTF-8 ucięty w połowie litery
   albo z pojedynczym złym bajtem był w całości czytany jako Windows-1250. Zamiast polskich liter
@@ -146,32 +162,18 @@ Pilność: zwykła
   `miejsceZamieszkania`, `adresKorespondencyjny` i podobne klucze XML i JSON zakrywają adres także bez „ul.”.
   Adres do korespondencji urzędu, szkoły albo spółki zostaje bez zmian, gdy obok stoi ich nazwa.
 
-- **Karta „Zostaw jawne”.** Lista danych urzędu, po jednej wartości w wierszu: imię i nazwisko wójta,
-  adres e-mail sekretariatu, NIP. Parawan zostawia jawne znaczniki, których cała treść odpowiada
-  wartości z listy. Osoba jest rozpoznawana po imieniu i nazwisku razem z odmianą („Jana Kowalskiego”),
-  a numery po cyfrach. Samo nazwisko nikogo nie odsłania, a znacznik obejmujący też inną daną, na
-  przykład PESEL, zostaje zakryty. Ręczne „Zasłoń” ma pierwszeństwo przed listą.
-- **Liczba miejsc i wyłącznik przy wyniku.** Pod wynikiem stale widać, ile miejsc odsłoniła lista,
-  z przyciskiem „Wyłącz listę”. Schowek, pliki, druk, liczniki i protokół pokazują to samo co ekran.
-- **Lista nie zostaje w przeglądarce.** Znika po zamknięciu karty, a do następnej sesji przenosi ją
-  zwykły plik .txt przez „Zapisz listę” i „Wczytaj listę”.
-- Gdy wszystkie wykryte dane zostały jawne z wyboru, karta „Zamaskowano” mówi o tym wprost zamiast
-  „nie wykryto danych osobowych”.
+- **Wiersz poleceń (paczki npm): pliki w innym kodowaniu niż UTF-8.** Plik w UTF-16 (tak zapisuje
+  `>` w Windows PowerShell 5.1) wychodził z polecenia `anonimizator` cały jawny z komunikatem „Nie wykryto
+  danych osobowych.”, a w pliku Windows-1250 (Notatnik, CSV z Excela) jawne zostawały nazwiska, adresy
+  i miejscowości z polskimi literami. Teraz wynik jest taki sam jak dla UTF-8, zapisany w UTF-8. Gdy
+  kodowanie jest zgadywane albo w pliku są uszkodzone znaki, na stderr pojawia się „Uwaga: …”, także
+  z `--cicho`. Pliki `.docx`, `.pdf`, `.odt`, `.rtf` i inne nietekstowe są odrzucane z komunikatem
+  i kodem wyjścia 1; wcześniej dawały uszkodzony wynik i kod 0. Tryb `--jsonl` i aplikacja
+  `Parawan.html` bez zmian.
 
-- **Nagłówki, stopki i przypisy z pliku Word.** Parawan wczytuje je razem z treścią główną
-  i dopisuje na końcu, pod wierszami „Nagłówki i stopki” i „Przypisy”, więc dane z tych miejsc są
-  zakryte i widać je w wyniku. Dotąd były pomijane. Nagłówek powtórzony w kilku sekcjach pojawia się
-  raz. Plik z tekstem tylko w nagłówku, stopce albo przypisie też się wczytuje. Komunikat mówi, co
-  dopisano, czego Parawan nie czyta (np. komentarzy i obrazów) i której części pliku nie udało się
-  odczytać. Uszkodzony nagłówek albo przypis nie blokuje wczytania reszty pisma.
-
-- **Dokumenty z LibreOffice (.odt).** Plik .odt można wczytać albo upuścić tak samo jak .docx, bez
-  zapisywania go w innym formacie. Parawan czyta akapity, nagłówki w treści, listy, tabele, pola
-  tekstowe i przypisy. Przypisy stoją na końcu tekstu, bez numerów, żeby nie rozdzielały nazwisk
-  i numerów w zdaniu. Tekst usunięty w śledzonych zmianach nie trafia do wyniku. Po wczytaniu komunikat
-  wylicza, czego Parawan nie sprawdził: nagłówki i stopki strony, komentarze, obrazy, obiekty, pola
-  formularza, usunięcia i właściwości dokumentu. Plik z hasłem i plik uszkodzony dają osobny komunikat.
-  Wynik zapisuje się jak dotąd: .txt, .docx albo druk.
+- **Strona parawan.karolwilczynski.com liczy odwiedziny.** Robi to własny skrypt autora, bez ciasteczek i bez
+  tekstu z okna do próby. Opis jest na stronie, w części „Pomiar odwiedzin tej strony”. Parawan.html nie ma
+  pomiaru i dalej z niczym się nie łączy.
 
 ## v0.52.3 — 2026-12-25
 
@@ -3565,7 +3567,8 @@ Przegląd stabilizacyjny:
 - Opcjonalny lokalny NER (spaCy PL): usługa `services/ner` (Docker) + klient
   `anonimizator/ner` (fail-safe, circuit breaker).
 
-[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.52.3...HEAD
+[Unreleased]: https://github.com/karolpolikarp/parawan/compare/v0.53.0...HEAD
+[v0.53.0]: https://github.com/karolpolikarp/parawan/compare/v0.52.3...v0.53.0
 [v0.52.3]: https://github.com/karolpolikarp/parawan/compare/v0.52.2...v0.52.3
 [v0.52.2]: https://github.com/karolpolikarp/parawan/compare/v0.52.1...v0.52.2
 [v0.52.1]: https://github.com/karolpolikarp/parawan/compare/v0.52.0...v0.52.1

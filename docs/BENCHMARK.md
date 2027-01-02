@@ -1,7 +1,7 @@
 # Benchmark anonimizacji: precision i recall
 
-- **Data uruchomienia:** 2026-12-14
-- **Wersja rdzenia (`anonimizator`):** 0.34.0
+- **Data uruchomienia:** 2027-01-02
+- **Wersja rdzenia (`anonimizator`):** 0.35.0
 - **Zbiór ewaluacyjny:** 914 syntetycznych zdań (deterministyczny, seed `20260704`), 1378 elementów do zamaskowania (mustMask), 1730 elementów do zachowania (mustKeep)
 - **Reprodukcja:** `npm run build -w anonimizator && node scripts/benchmark/run.mjs`
 
@@ -33,7 +33,7 @@ Liczności kategorii: osoby-podstawowe: 97, osoby-odmiana: 72, osoby-rzadkie: 28
 
 | Warstwa | Recall (łącznie) | Precision-proxy (łącznie) | F1 | Porażki (przypadki) | Czas | Wynik ≠ core |
 |---|---|---|---|---|---|---|
-| T0+T1 core | 98.9% (1363/1378) | 99.9% (1729/1730) | 99.4% | 16 | 3.0 s | — |
+| T0+T1 core | 98.9% (1363/1378) | 99.9% (1729/1730) | 99.4% | 16 | 3.1 s | — |
 
 F1 liczone jako średnia harmoniczna recall i precision-proxy (łącznie po wszystkich kategoriach
 z oboma rodzajami elementów; kategoria „negatywy" nie ma recall, więc nie wchodzi do składowej recall).
@@ -91,7 +91,7 @@ Legenda: **przeszło** = element mustMask pozostał w wyniku (wyciek PII);
 
 - Kategoria **osoby-rzadkie-ner** to przypadki, w których rdzeń deterministyczny świadomie
   dopuszcza wyciek (nazwiska bez wyzwalacza i bez sufiksu -ski/-cki/-icz/-czyk oraz obce),
-  więc recall rdzenia jest tu z założenia niski (bliski 0%). Ta kategoria mierzy przewagę
+  więc recall rdzenia jest tu z założenia niski. Ta kategoria mierzy przewagę
   warstwy NER: uruchom benchmark z modelem ONNX, aby zobaczyć wzrost recall bez spadku
   precyzji na negatywach.
 - Warstwę **core+onnx (Node)** aktywujesz bez Dockera: `npm i -D @huggingface/transformers`

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-14T11:51:25.393Z",
+  "generatedAt": "2027-01-02T14:19:00.502Z",
   "seed": 20260704,
-  "coreVersion": "0.34.0",
+  "coreVersion": "0.35.0",
   "casesTotal": 914,
   "mustMaskTotal": 1378,
   "mustKeepTotal": 1730,
@@ -26,7 +26,7 @@
     {
       "name": "T0+T1 core",
       "desc": "redactPII(): regex, sumy kontrolne i słownik (in-process, offline)",
-      "elapsedMs": 3004,
+      "elapsedMs": 3073,
       "changedVsCore": null,
       "recall": 0.9891146589259797,
       "precision": 0.999421965317919,
