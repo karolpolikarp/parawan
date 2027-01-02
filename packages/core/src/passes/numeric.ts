@@ -493,21 +493,37 @@ export function passRegon(ctx: RedactCtx): void {
   );
   maskRegonAfterAside(ctx, keep);
 }
-// Etykieta REGON z dłuższym wtrąceniem przed dwukropkiem albo myślnikiem w tym samym wierszu
-// („REGON (nadany przez GUS w dniu rejestracji): 123456785”, „REGON firmy, zgodnie z wpisem do
-// rejestru: …”). Wtrącenie bez cyfr, kropki zdania i nawiasu kwadratowego (maski), bez słowa innego
-// pola („REGON brak, tel.: …”). Przy tak dalekiej etykiecie wartość musi mieć poprawną sumę REGON,
-// inaczej 9 cyfr bez kotwicy brał tryb telefonu.
+// Etykieta REGON z dłuższym wtrąceniem przed dwukropkiem, myślnikiem albo słowem „to” w tym samym
+// wierszu („REGON (nadany przez GUS w dniu rejestracji): 123456785”, „REGON jednostki lokalnej przy
+// oddziale w Gdańsku to 123456785”). Wtrącenie bez cyfr, kropki zdania i nawiasu kwadratowego (maski),
+// bez słowa innego pola („REGON brak, tel.: …”). Przy tak dalekiej etykiecie wartość musi mieć
+// poprawną sumę REGON, inaczej 9 cyfr bez kotwicy brał tryb telefonu.
 const RE_REGON_ASIDE =
-  /\b(regon)([^\d\n.;!?[\]]{2,80}?[:–—-][ \t]*)(\d(?:[ \t-]?\d){13}|\d(?:[ \t-]?\d){8})(?![ \t-]?\d)/gi;
+  /\b(regon)([^\d\n.;!?[\]]{2,80}?(?:[:–—-][ \t]*|(?<=[ \t\u00A0])to[ \t\u00A0]+))(\d(?:[ \t-]?\d){13}|\d(?:[ \t-]?\d){8})(?![ \t-]?\d)/gi;
+// „to” stoi też w zwykłym zdaniu („REGON podamy później, a mój numer to …”), więc przy nim słowa
+// kontaktu i „mój” oznaczają telefon.
+const RE_REGON_ASIDE_TO = /[ \t\u00A0]to[ \t\u00A0]+$/i;
+const RE_REGON_ASIDE_CONTACT_WORD =
+  /^(?:infolini\p{L}*|(?:za|od|prze)?dzwo\p{L}*|sms\p{L}*|gsm|mobile|whatsapp|blik|sekretariat\p{L}*|central(?:a|i|ę)|m[oó]j|mnie)$/iu;
 function maskRegonAfterAside(ctx: RedactCtx, keep: (off: number, str: string) => boolean): void {
   ctx.text = ctx.text.replace(
     RE_REGON_ASIDE,
     (m, kw: string, gap: string, val: string, off: number, str: string) => {
-      if (gap.split(/[^\p{L}]+/u).some((w) => w && RE_FOREIGN_FIELD_WORD.test(w))) return m;
+      const to = RE_REGON_ASIDE_TO.test(gap);
+      const words = gap.split(/[^\p{L}]+/u).filter(Boolean);
+      if (words.some((w) => RE_FOREIGN_FIELD_WORD.test(w))) return m;
+      if (to && words.some((w) => RE_REGON_ASIDE_CONTACT_WORD.test(w))) return m;
       const d = val.replace(/\D/g, '');
       if (!(d.length === 14 ? isValidRegon14(d) : isValidRegon9(d))) return m;
-      if (keep(off + kw.length + gap.length, str)) return m;
+      const at = off + kw.length + gap.length;
+      if (keep(at, str) || (to && looksLikeAmount(str, at, val))) return m;
+      // Przed tą regułą numer po „to” brał tryb telefonu, który numer urzędu zostawia jawny: centralę
+      // przy nazwie instytucji oraz numer od zera. Takie numery instytucji mają zostać jawne.
+      if (to) {
+        if (landlineDigits(d) && institutionPhoneAt(str, at, at + val.length, d, ctx.personProbe))
+          return m;
+        if (d.startsWith('0') && keep(off + 6, `${str.slice(0, off)}${kw} ${val}`)) return m;
+      }
       return `${kw}${gap}${ctx.hit('REGON')}`;
     },
   );

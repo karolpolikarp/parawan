@@ -39,6 +39,10 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   wydruku. Wklej tekst…”, choć tekst był już w polu. Teraz mówi, że wynik się przygotowuje i że
   trzeba zamknąć okno drukowania i spróbować ponownie. Tekst źródłowy nie trafia na wydruk.
 
+- **REGON po dłuższym wtrąceniu.** „REGON jednostki lokalnej przy oddziale w Gdańsku to 123456785”
+  dostaje znacznik `[REGON]`, a nie `[TELEFON]`, więc licznik typów i protokół pokazują właściwy rodzaj
+  danych. Tylko przy poprawnej sumie kontrolnej REGON.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
