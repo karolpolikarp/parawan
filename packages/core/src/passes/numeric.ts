@@ -756,7 +756,7 @@ function looksLikeAmount(full: string, offset: number, m: string): boolean {
 const RE_PHONE_JOIN_WORD =
   /^(?:tel|telefon\p{L}*|kom|komórk\p{L}*|sms|gsm|fax|faks|kontakt\p{L}*|mob|mobile|cell|phone)$/iu;
 // Prefiksy numerów komórkowych w Polsce (9 cyfr bez kierunkowego kraju).
-const RE_PL_MOBILE_PREFIX = /^(?:45|5[0137]|6[069]|7[2389]|88)\d{7}$/;
+export const RE_PL_MOBILE_PREFIX = /^(?:45|5[0137]|6[069]|7[2389]|88)\d{7}$/;
 const isPersonalJoinPart = (s: string): boolean =>
   /^\p{Lu}\p{Ll}+$/u.test(s) || RE_PHONE_JOIN_WORD.test(s);
 // Człon nazwy pliku przed numerem: data albo jej część („2024", „20240512", „2024-05-12", „05"),

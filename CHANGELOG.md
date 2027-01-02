@@ -82,6 +82,11 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   imienia i w trybie pseudonimów. Zapis „Jan K.” z nazwiskiem w następnym wierszu dostaje jedną maskę
   zamiast dwóch. Nagłówek, etykieta pola i zwykły wyraz w następnym wierszu zostają bez zmian.
 
+- **Numery z półpauzą zamiast łącznika.** Word zamienia czasem łącznik w numerze na dłuższą kreskę
+  („600–700–800”, „526–000–12–46”) i taki numer zostawał jawny. Teraz telefon, NIP, PESEL, REGON, numer
+  konta, numer dowodu i kod pocztowy przy miejscowości albo adresie są zakryte tak samo jak z łącznikiem.
+  Zakresy zostają jawne: lata „2010–2015”, kwoty „100–200 zł”, strony „s. 120–135”, godziny „8–16”.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
