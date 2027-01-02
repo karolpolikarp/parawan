@@ -2,6 +2,7 @@
 // osoby w loginie, ścieżce profilu i dzienniku zdarzeń.
 import { foldAscii, HOMOGRAPH_SURNAMES, isAsciiSurname } from '../surnames.js';
 import { NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from './names.js';
+import { POLISH_CITIES } from './places.js';
 
 /**
  * Konta techniczne i konta działów (małe litery, ASCII jak sam login). Pole „Login: admin”
@@ -146,3 +147,68 @@ export const RE_WELL_KNOWN_ACCOUNT = /^(?:SYSTEM|DWM-\d+|UMFD-\d+)$/;
 export const RE_BUILTIN_ACCOUNT = /^(?:BUILTIN|NT[ ]AUTHORITY|NT[ ]SERVICE)\\/i;
 /** Nazwa użytkownika z zapisu „DOMENA\użytkownik” (w JSON-ie ukośnik bywa podwojony). */
 export const loginUserPart = (val: string): string => val.slice(val.lastIndexOf('\\') + 1);
+
+/** Wyraz sprzętu w nazwie komputera („AKOWALSKI-PC”, „NB-JNOWAK”, „AKOWALSKI-LAPTOP2”), małe litery. */
+export const HOST_DEVICE =
+  '(?:pc|laptop|lap|notebook|netbook|nb|ntb|komputer|komp|desktop|workstation|wks|ws|stacja|tablet|macbook|imac)';
+const RE_HOST_DEVICE_PART = new RegExp(`^${HOST_DEVICE}\\d{0,4}$`);
+/** Zwykłe wyrazy i nazwy miejsc, które wyglądają jak inicjał z nazwiskiem („o” + „sowa”, „w” + „płata”). */
+const HOST_COMMON_WORDS = new Set<string>(
+  'aleja oplata wplata obrys okruk trybak uchyla blada mnoga wsowa osowa osiek prudnicki zawadzkie'.split(
+    ' ',
+  ),
+);
+let asciiCities: Set<string> | null = null;
+const isHostCommonWord = (p: string): boolean => {
+  asciiCities ??= new Set([...POLISH_CITIES].map((c) => foldAscii(c.toLowerCase())));
+  return HOST_COMMON_WORDS.has(p) || asciiCities.has(p);
+};
+/** Nazwisko w nazwie komputera: ze słownika albo homonim od 4 liter („zajac”), bez miesięcy i dni. */
+const isHostSurname = (p: string): boolean => isAsciiSurname(p) || isInitialHomograph(`x${p}`);
+/** Inicjał z nazwiskiem albo imię z nazwiskiem sklejone w jeden człon („akowalski”, „annanowak”). */
+const isJoinedHandle = (p: string): boolean => {
+  if (isHostSurname(p)) return false; // samo nazwisko, choćby zaczynało się jak inicjał z innym
+  if (p.length >= 5 && isHostSurname(p.slice(1))) return true;
+  for (let i = 3; i <= p.length - 3; i++) {
+    const a = p.slice(0, i);
+    const b = p.slice(i);
+    if (isAsciiFirstName(a) && isHostSurname(b)) return true;
+    if (isAsciiSurname(a) && isAsciiFirstName(b)) return true;
+  }
+  return false;
+};
+/**
+ * Czy nazwa komputera (bez domeny) niesie uchwyt osoby? Wymaga naraz wyrazu sprzętu na początku albo
+ * końcu, za łącznikiem, i inicjału z nazwiskiem albo imienia z nazwiskiem. Samo nazwisko
+ * („KOWALSKI-PC”) bywa nazwą firmy, więc liczy się tylko po etykiecie nazwy komputera (`labelled`).
+ */
+export function isPersonalHostname(name: string, labelled: boolean): boolean {
+  const chunks = foldAscii(name.toLowerCase()).split('-');
+  // numer kolejny i odmiana modelu za wyrazem sprzętu („-PC-02”, „-MacBook-Pro”)
+  while (chunks.length > 2 && /^(?:\d{1,4}|pro|air)$/.test(chunks[chunks.length - 1])) chunks.pop();
+  if (chunks.length < 2) return false;
+  if (RE_HOST_DEVICE_PART.test(chunks[chunks.length - 1])) chunks.pop();
+  else if (RE_HOST_DEVICE_PART.test(chunks[0])) chunks.shift();
+  else return false;
+  const parts = chunks
+    .flatMap((c) => c.split(/[._]/))
+    .map((c) => c.replace(/\d+$/, ''))
+    .filter(Boolean);
+  if (parts.some((p) => isJoinedHandle(p) && !isHostCommonWord(p))) return true;
+  // Człony rozdzielone („jan-kowalski”, „kowalski-j”). Homonim („wilk”) tylko, gdy nic więcej w nazwie nie ma.
+  const surname = parts.length === 2 ? isHostSurname : isAsciiSurname;
+  const given = (p: string): boolean => /^[a-z]$/.test(p) || (p.length >= 3 && isAsciiFirstName(p));
+  for (let i = 0; i + 1 < parts.length; i++) {
+    if (given(parts[i]) && surname(parts[i + 1])) return true;
+    if (surname(parts[i]) && given(parts[i + 1])) return true;
+  }
+  if (!labelled || parts.length !== 1) return false;
+  // Po etykiecie także samo nazwisko, dwa inicjały („jakowalski”) i inicjał na końcu („kowalskij”).
+  const p = parts[0];
+  if (isHostCommonWord(p)) return false;
+  if (isAsciiSurname(p)) return true;
+  // reszta od 6 liter, bo krótsza trafia w zwykłe wyrazy („wypłata”, „Batory”)
+  return (
+    p.length >= 7 && [p.slice(2), p.slice(0, -1)].some((r) => r.length >= 6 && isAsciiSurname(r))
+  );
+}
