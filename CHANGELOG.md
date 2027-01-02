@@ -101,6 +101,14 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   „brak”, „nie dotyczy” oraz nazwy oddziałów i funkcji zostają jawne. Bez zmian zostaje wiersz z rolą
   i rzadkim imieniem, które nie jest złożone jak „Bożydar” czy „Ziemowit” („Pacjent  Eustachy  Grzęda”).
 
+- **Oddział zewnętrzny aresztu albo zakładu karnego.** Gdy adresem strony pisma był „Areszt Śledczy
+  w Białymstoku Oddział Zewnętrzny w Hajnówce”, maska kończyła się na Białymstoku, a miejscowość oddziału
+  zostawała jawna i zdradzała, gdzie przebywa osoba. Teraz `[DANE SZCZEGÓLNE]` obejmuje całą nazwę, także
+  z przecinkiem, łącznikiem, nawiasem albo końcem wiersza przed oddziałem, ze skrótem „OZ”
+  i z miejscowością z kilku wyrazów. Tak samo w zdaniu o pobycie („przebywa w Areszcie Śledczym
+  w Białymstoku, Oddziale Zewnętrznym w Hajnówce”). Nazwa aresztu z oddziałem jako nadawcy, adresata,
+  pracodawcy albo strony umowy zostaje jawna.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**

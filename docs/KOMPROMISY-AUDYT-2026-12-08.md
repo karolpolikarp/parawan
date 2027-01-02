@@ -110,4 +110,6 @@ wynik taki sam jak w HEAD. Do sprawdzenia osobno.
   Naprawione 2026-12-23: wiersz z osobami pod spodem to nagłówek tabeli. Sam nagłówek bez wierszy
   albo z osobami wyłącznie spoza słownika pod nim dalej dostaje znacznik.
 - „Areszt Śledczy w Białymstoku Oddział Zewnętrzny w Hajnówce” jako adres strony: maska obejmuje
-  tylko część nazwy, miejscowość oddziału jawna.
+  tylko część nazwy, miejscowość oddziału jawna. Naprawione 2026-12-24 (cała nazwa pod maską, też w zdaniu
+  o pobycie). Dalej jawne: szyk odwrócony („Oddział Zewnętrzny w Hajnówce Aresztu Śledczego w Białymstoku”)
+  i oddział dopisany dopiero za ulicą i kodem zakładu.

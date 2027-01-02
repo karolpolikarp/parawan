@@ -128,7 +128,9 @@ const KARAN_TAIL = `(?:${WS}(?:prawomocnie|wielokrotnie|dwukrotnie))?(?:${WS}wyr
  * Podlaskiej”) albo za nim stoi koniec członu: inaczej maska urywała się w środku nazwy. Najwyżej dwa
  * dalsze wyrazy („w Nowym Mieście Lubawskim”, „w Nowym Dworze Gdańskim”).
  */
-const TOWN_W = `[${UP}][${LO}]+(?:-[${UP}][${LO}]+)?`;
+/** „Białymstoku Oddział⏎Zewnętrzny”, „Białymstoku-Oddział Zewnętrzny”: oddział zakładu nie jest częścią nazwy miejscowości. */
+const NOT_BRANCH = `(?!Oddział[${LO}]{0,2}${WS}[Zz]ewnętrzn)`;
+const TOWN_W = `${NOT_BRANCH}[${UP}][${LO}]+(?:-${NOT_BRANCH}[${UP}][${LO}]+)?`;
 // Wyraz po przymiotniku w miejscowniku tylko zaraz po pierwszym wyrazie nazwy („w Nowym Wiśniczu”,
 // „w Białej Podlaskiej”), a przymiotnik dalej tylko bez wyrazu z wielkiej litery za nim: bez kropki
 // (OCR, sklejone wiersze) maska zjadała początek następnego zdania („w Białej Podlaskiej Sąd odmówił”)
@@ -142,8 +144,20 @@ const PRISON_TOWN = `(?:${WS}(?:w|we)${WS}${TOWN_W}${TOWN_TAIL})?`;
 /** Numer zakładu między nazwą i miejscowością („w Zakładzie Karnym nr 2 w Strzelcach Opolskich”). */
 const PRISON_NO = `(?:${WS}(?:nr|Nr|NR)\\.?[ \\t]{0,4}\\d{1,3}(?![\\d/${LETTER}]))?`;
 /** Miejscowość w mianowniku po skrócie bez przyimka („ZK Nowy Wiśnicz”, „AŚ Kraków-Podgórze”). */
-const PRISON_ABBR_TOWN = `(?:[ \\t]{1,4}(?!(?:Pan|Pani|Państwo|Sąd|Sądu)${NLA})${TOWN_W}(?:[ \\t]{1,4}${TOWN_W}(?=[ \\t]{0,4}(?:[,.;:)\\n]|$)))?${NLA})`;
+const PRISON_ABBR_TOWN = `(?:[ \\t]{1,4}(?!(?:Pan|Pani|Państwo|Sąd|Sądu|OZ|Oddział[${LO}]{0,2})${NLA})${TOWN_W}(?:[ \\t]{1,4}${TOWN_W}(?=[ \\t]{0,4}(?:[,.;:)\\n]|$)))?${NLA})`;
 const PRISON = `(?:w|z|do|ze)${WS}(?:(?:[Zz]akładzie${WS}[Kk]arnym|[Zz]akładu${WS}[Kk]arnego|[Aa]reszcie${WS}[Śś]ledczym|[Aa]resztu${WS}[Śś]ledczego)${NLA}${PRISON_NO}${PRISON_TOWN}|(?:ZK|AŚ)${NLA}${PRISON_NO}(?:${PRISON_ABBR_TOWN}|${PRISON_TOWN})|(?:areszcie|aresztu|więzieniu|więzienia)${NLA})`;
+/**
+ * Oddział zewnętrzny po nazwie zakładu („Areszt Śledczy w Białymstoku Oddział Zewnętrzny w Hajnówce”, „…,
+ * Oddziale Zewnętrznym w Nowym Wiśniczu”, „ZK Barczewo OZ Hajnówka”): miejscowość oddziału wskazuje miejsce
+ * pobytu dokładniej niż sama nazwa zakładu. Przed oddziałem odstęp, przecinek, łącznik, nawias albo jeden koniec
+ * wiersza (pusty wiersz kończy nazwę). Na początku wzorca reszta miejscowości zakładu, przy której urwał się wzorzec
+ * nazwy („w Stargardzie Szczecińskim Oddział…”) albo którą zakrył przebieg miejscowości.
+ */
+const BRANCH_ADJ = `(?:Now|Star|Biał|Czarn|Czerwon|Wielk|Mał|Duż|Dobr|Such|Wysok|Górn|Doln)[yaei]`;
+const BRANCH_TOWN = `(?:${WS}(?:w|we)${WS}(?:\\[MIEJSCOWOŚĆ\\]|${TOWN_W}${TOWN_TAIL})|[ \\t]{1,4}\\[MIEJSCOWOŚĆ\\]|[ \\t]{1,4}${BRANCH_ADJ}[ \\t]{1,4}${TOWN_W}|${PRISON_ABBR_TOWN})?`;
+const BRANCH_SEP = `[ \\t]{0,4},?[ \\t]{0,4}(?:\\r?\\n[ \\t]{0,8})?(?:[-–—][ \\t]{0,4}(?:\\r?\\n[ \\t]{0,8})?)?`;
+const BRANCH_NAME = `(?:[Oo]ddział(?:u|em)?${WS}[Zz]ewnętrzn(?:y|ego|ym)|[Oo]ddziale${WS}[Zz]ewnętrznym|OZ)${NLA}${PRISON_NO}${BRANCH_TOWN}`;
+const PRISON_BRANCH = `(?:(?:${WS}(?:w|we)${WS}\\[MIEJSCOWOŚĆ\\])?(?:[ \\t]{1,4}(?!Oddział)${TOWN_W}){0,2}(?:${BRANCH_SEP}${NLB}${BRANCH_NAME}|${WS}\\([ \\t]{0,4}${BRANCH_NAME}[ \\t]{0,4}\\)))`;
 const PRISON_VERB = alt(
   'przebywa',
   'przebywał',
@@ -184,7 +198,7 @@ const PRISON_VERB = alt(
   'konwojowana',
 );
 /** Zakład w bierniku po czasowniku wyjścia („opuścił Zakład Karny w Barczewie”, „opuściła ZK Barczewo”). */
-const PRISON_ACC = `(?:(?:[Zz]akład${WS}[Kk]arny|[Aa]reszt${WS}[Śś]ledczy)${NLA}${PRISON_NO}${PRISON_TOWN}|(?:ZK|AŚ)${NLA}${PRISON_NO}(?:[ \\t]{1,4}${TOWN_W}${NLA}|${PRISON_TOWN}))`;
+const PRISON_ACC = `(?:(?:[Zz]akład${WS}[Kk]arny|[Aa]reszt${WS}[Śś]ledczy)${NLA}${PRISON_NO}${PRISON_TOWN}|(?:ZK|AŚ)${NLA}${PRISON_NO}(?:[ \\t]{1,4}${TOWN_W}${NLA}|${PRISON_TOWN}))${PRISON_BRANCH}?`;
 const LEAVE_VERB = alt('opuścił', 'opuściła', 'opuszcza', 'opuściłem', 'opuściłam');
 const PRISON_ADV = `obecnie|teraz|już|wtedy|niedawno|ponownie|znowu|znów|nadal|wciąż|sam|sama|tymczasowo|od${SP8}[${LO}]{3,12}`;
 /**
@@ -1511,7 +1525,7 @@ const RE_NK_IN_SENTENCE = new RegExp(
 /* ── Pobyt z odwołaniem do miejsca (zdanie względne, „w tym domu dziecka”) ── */
 
 /** Zakład karny, areszt, miejsce pieczy albo schronienia w dowolnym przypadku, bez przyimka, z miejscowością. */
-const FACILITY_ANY = `(?:(?:[Zz]akład(?:zie|u|em)?${WS}[Kk]arn(?:y|ym|ego)|(?:[Aa]reszt(?:u|em)?|[Aa]reszcie)${WS}[Śś]ledcz(?:y|ym|ego)|ZK|AŚ)${NLA}${PRISON_NO}${PRISON_TOWN}|${FOSTER_PLACE.slice(`(?:w|we|do)${WS}`.length)}${PRISON_TOWN}|(?:[Ss]pecjalistyczn${L}${WS})?(?:[Hh]ostel${L}|[Oo]środ(?:ek|ku|ka|kiem)|[Ss]chronisk${L}|[Mm]ieszkani${L}${WS}[Cc]hronion${L})${WS}(?:(?:[Ii]nterwencji${WS}[Kk]ryzysowej|[Ww]sparcia)${WS})?dla${WS}(?:[Oo]sób|[Oo]fiar|[Kk]obiet)${WS}(?:[Dd]oznających${WS})?[Pp]rzemocy(?:${WS}(?:[Dd]omowej|w${WS}[Rr]odzinie))?${PRISON_TOWN})`;
+const FACILITY_ANY = `(?:(?:[Zz]akład(?:zie|u|em)?${WS}[Kk]arn(?:y|ym|ego)|(?:[Aa]reszt(?:u|em)?|[Aa]reszcie)${WS}[Śś]ledcz(?:y|ym|ego)|ZK|AŚ)${NLA}${PRISON_NO}${PRISON_TOWN}${PRISON_BRANCH}?|${FOSTER_PLACE.slice(`(?:w|we|do)${WS}`.length)}${PRISON_TOWN}|(?:[Ss]pecjalistyczn${L}${WS})?(?:[Hh]ostel${L}|[Oo]środ(?:ek|ku|ka|kiem)|[Ss]chronisk${L}|[Mm]ieszkani${L}${WS}[Cc]hronion${L})${WS}(?:(?:[Ii]nterwencji${WS}[Kk]ryzysowej|[Ww]sparcia)${WS})?dla${WS}(?:[Oo]sób|[Oo]fiar|[Kk]obiet)${WS}(?:[Dd]oznających${WS})?[Pp]rzemocy(?:${WS}(?:[Dd]omowej|w${WS}[Rr]odzinie))?${PRISON_TOWN})`;
 /** Zdanie względne z pobytem albo osadzeniem w tym miejscu („, w którym od marca przebywa”, „, gdzie jest osadzony”). */
 const REL_INTRO = `${SP0},${SP0}(?:w${WS}(?:którym|której)|gdzie|do${WS}(?:którego|której))${WS}`;
 /** Pobyt, osadzenie albo przyjęcie w tym miejscu, w obu szykach („jest osadzony”, „osadzony jest”, „trafił”, „przyjęto”). */
@@ -2331,14 +2345,18 @@ const EVENTS_SRC: AnchoredEvent[] = [
         !RE_OWNER_AFTER_PAROLE.test(w.slice(o + m.length, o + m.length + 30))),
   }),
   // pobyt w więzieniu po czasowniku osoby („przebywa obecnie w zakładzie karnym”, „napisał z więzienia
-  // list”): zakryte miejsce, czasownik zostaje
-  ev(`(?<=${NLB}(?:${PRISON_VERB})${SPN}(?:(?:${PRISON_ADV})${SP8}){0,2})${PRISON}`, {
-    self: true,
-    proper: true,
-    noTopic: true,
-    accept: (_s, w, o) => personRow(w, o),
-    reject: notInmate,
-  }),
+  // list”): zakryte miejsce razem z oddziałem zewnętrznym, czasownik zostaje. Po „zwolniony” bez oddziału:
+  // zwolnienia z zakładu mają osobną regułę
+  ev(
+    `(?<=${NLB}(?:${PRISON_VERB})${SPN}(?:(?:${PRISON_ADV})${SP8}){0,2})(?:(?<!${NLB}[Zz]wolnion[ya]${SPN}(?:(?:${PRISON_ADV})${SP8}){0,2})${PRISON}${PRISON_BRANCH}|${PRISON})`,
+    {
+      self: true,
+      proper: true,
+      noTopic: true,
+      accept: (_s, w, o) => personRow(w, o),
+      reject: notInmate,
+    },
+  ),
   // wyjście z zakładu („opuścił w dniu 14 września br. Zakład Karny w Barczewie”, „opuścił ZK Barczewo”)
   ev(
     `(?<=${NLB}(?:${LEAVE_VERB})${SPN}(?:(?:${PRISON_ADV}|w${SP8}dniu${SP8}\\d{1,2}${SP8}[${LO}]{3,12}(?:${SP8}(?:br\\.|\\d{4}${SP8}r\\.))?|${SINCE})${SP8}){0,2})${PRISON_ACC}`,
@@ -2741,15 +2759,19 @@ function maskRecordFields(text: string, mask: string): string {
  * w zakładzie, tak jak w prozie („przebywa w Zakładzie Karnym…”). Nazwa zakładu w nagłówku albo stopce
  * pisma (bez etykiety adresu strony) zostaje jawna. Miejscowość bywa już zakryta przebiegiem miejscowości.
  * Urzędowa nazwa bywa też w mianowniku bez przyimka („Areszt Śledczy Warszawa-Białołęka”): miejscowość
- * idzie wtedy pod maskę razem z nazwą, bo sama wskazuje zakład.
+ * idzie wtedy pod maskę razem z nazwą, bo sama wskazuje zakład. Tak samo oddział zewnętrzny za nazwą,
+ * także gdy sam zakład zakrył już przebieg pól („Miejsce pobytu: ZK Barczewo⏎Oddział Zewnętrzny w Hajnówce”).
  */
 const PRISON_FIELD_TOWN = `(?:${WS}(?:w|we)${WS}(?:\\[MIEJSCOWOŚĆ\\]|${TOWN_W}${TOWN_TAIL})|[ \\t]{1,4}\\[MIEJSCOWOŚĆ\\](?:-${TOWN_W})?${NLA}|${PRISON_ABBR_TOWN})?`;
+/** Oddział zewnętrzny w nazwie pisanej wersalikami, razem z miejscowością zakładu („… W BIAŁYMSTOKU ODDZIAŁ ZEWNĘTRZNY W HAJNÓWCE”). */
+const TOWN_CAPS = `[${UP}]{3,}(?:-[${UP}]{3,})?`;
+const PRISON_BRANCH_CAPS = `(?:(?:${WS}WE?${WS}|[ \\t]{1,4})(?!ODDZIAŁ)${TOWN_CAPS}(?:[ \\t]{1,4}(?!ODDZIAŁ)${TOWN_CAPS}){0,2})?(?:${BRANCH_SEP}|${WS}\\()${NLB}ODDZIAŁ${WS}ZEWNĘTRZNY${NLA}(?:(?:${WS}WE?${WS}|[ \\t]{1,4})(?:\\[MIEJSCOWOŚĆ\\]|${TOWN_CAPS}(?:[ \\t]{1,4}${TOWN_CAPS}(?=[ \\t]{0,4}(?:[,.;:)\\n[]|$)|[ \\t]{1,4}${TOWN_CAPS}[ \\t]{0,4}(?:[,.;:)\\n[]|$))){0,2}))?`;
 const RE_PRISON_ADDR_FIELD = new RegExp(
-  `((?:^|[\\n,;(])[ \\t]{0,8}${PERSON_ADDR_LABEL_SRC}[ \\t]{0,4}:[ \\t]{0,4}(?:\\r?\\n[ \\t]{0,8})?)(?:(?:(?:[Zz]akład|ZAKŁAD)${WS}(?:[Kk]arny|KARNY)|(?:[Aa]reszt|ARESZT)${WS}(?:[Śś]ledczy|ŚLEDCZY))${NLA}${PRISON_NO}${PRISON_FIELD_TOWN}|(?:ZK|AŚ)${NLA}${PRISON_NO}(?:${PRISON_ABBR_TOWN}|${PRISON_FIELD_TOWN}))`,
+  `((?:^|[\\n,;(])[ \\t]{0,8}${PERSON_ADDR_LABEL_SRC}[ \\t]{0,4}:[ \\t]{0,4}(?:\\r?\\n[ \\t]{0,8})?)(?:(?:(?:(?:[Zz]akład|ZAKŁAD)${WS}(?:[Kk]arny|KARNY)|(?:[Aa]reszt|ARESZT)${WS}(?:[Śś]ledczy|ŚLEDCZY))${NLA}${PRISON_NO}${PRISON_FIELD_TOWN}|(?:ZK|AŚ)${NLA}${PRISON_NO}(?:${PRISON_ABBR_TOWN}|${PRISON_FIELD_TOWN}))(?:${PRISON_BRANCH}|${PRISON_BRANCH_CAPS})?|\\[MIEJSCOWOŚĆ\\]${PRISON_BRANCH})`,
   'gu',
 );
 function maskPrisonAddressFields(text: string, mask: string): string {
-  if (!/ZK|AŚ|karn|śledcz/iu.test(text)) return text;
+  if (!/ZK|AŚ|karn|śledcz|OZ|zewnętrzn/iu.test(text)) return text;
   // Tylko pole strony (prisonFieldOfParty): ta sama etykieta podpisuje też adres samego zakładu.
   return text.replace(RE_PRISON_ADDR_FIELD, (all: string, label: string, ...rest: unknown[]) => {
     const at = rest[rest.length - 2] as number;

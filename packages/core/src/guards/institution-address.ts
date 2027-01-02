@@ -1353,11 +1353,15 @@ function textMemo(t: string, probe: PersonProbe | undefined): TextMemo | undefin
 export const PERSON_ADDR_LABEL_SRC = String.raw`(?:(?:[Aa]ktualny|[Oo]becny)[ \t]+adres(?:[ \t]+(?:do[ \t]+)?(?:korespondencji|doręczeń))?|(?:[Aa]dres|ADRES)[ \t]+(?:(?:do|DO)[ \t]+)?(?:korespondencji|doręczeń|KORESPONDENCJI|DORĘCZEŃ)|[Aa]dres[ \t]+(?:korespondencyjny|zamieszkania|pobytu|zameldowania)|ADRES[ \t]+(?:ZAMIESZKANIA|POBYTU)|[Mm]iejsce[ \t]+(?:pobytu|zamieszkania))`;
 /** Zakład karny albo areszt śledczy w mianowniku na początku wartości pola. */
 export const PRISON_NOM_SRC = String.raw`(?:ZK|AŚ|(?:zakład|areszt)[ \t]+(?:karny|śledczy))(?!\p{L})`;
+/** Dalszy wiersz nazwy zakładu z oddziałem zewnętrznym („Areszt Śledczy w Białymstoku,⏎Oddział Zewnętrzny
+ *  w Hajnówce,⏎ul. …”), także złamany w środku nazwy oddziału. Sam skrót zakładu z miejscowością nad nim bywa
+ *  już zakryty jako wartość pola („Miejsce pobytu: ZK Barczewo” daje [MIEJSCOWOŚĆ]). */
+const PRISON_BRANCH_LINE_SRC = String.raw`[ \t]*\r?\n[ \t]*(?:[-–—(][ \t]*)?(?:oddział\p{L}{0,2}(?:[ \t]+zewnętrzn|[ \t]*\r?\n)|zewnętrzn|OZ(?!\p{L})|we?[ \t])[^\n:;]{0,80}?`;
 /** Zakład karny albo areszt jako adres strony („Adres do korespondencji: Areszt Śledczy w Krakowie,
  *  ul. …”, też z wartością w kolejnym wierszu): to miejsce pozbawienia wolności osoby, a nie siedziba
  *  nadawcy pisma, więc ulica i kod nie są chronione. Etykieta na początku wiersza albo członu. */
 const RE_PERSON_PRISON_ADDR_BEFORE = new RegExp(
-  String.raw`(?:^|[\n,;(])[ \t]*(${PERSON_ADDR_LABEL_SRC})[ \t]*:[ \t]*(?:\r?\n[ \t]*)?${PRISON_NOM_SRC}[^\n:;]{0,80}?(?:,[ \t]*|[ \t]*\r?\n[ \t]*)$`,
+  String.raw`(?:^|[\n,;(])[ \t]*(${PERSON_ADDR_LABEL_SRC})[ \t]*:[ \t]*(?:\r?\n[ \t]*)?(?:${PRISON_NOM_SRC}[^\n:;]{0,80}?(?:${PRISON_BRANCH_LINE_SRC}){0,2}|\[MIEJSCOWOŚĆ\](?:${PRISON_BRANCH_LINE_SRC}){1,2})(?:,[ \t]*|[ \t]*\r?\n[ \t]*)$`,
   'iu',
 );
 /** Etykieta strony postępowania albo jej danych na początku wiersza („Wnioskodawca:”, „Skazany:”,
