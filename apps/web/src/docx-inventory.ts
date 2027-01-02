@@ -1,27 +1,39 @@
 /**
- * Spis części pliku .docx, których Parawan nie czyta. extractDocxText bierze tylko treść główną
- * (`word/document.xml`), a nagłówki, stopki, przypisy, komentarze, diagramy SmartArt, obrazy,
- * fragmenty wstawione z innych plików (`w:altChunk`), właściwości dokumentu i tekst usunięty
- * w śledzonych zmianach zostają w pliku. Bez tego spisu
- * urzędnik sądził, że sprawdził cały dokument, i publikował oryginał z nazwiskiem w stopce albo
- * w komentarzu. Spis liczy też tekst ukryty (`w:vanish` w runie albo w stylu z `word/styles.xml`):
- * Word go nie pokazuje, a w polu źródła i w wyniku stoi jak każdy inny.
+ * Wczytanie pliku .docx do pola źródła i spis tego, czego w polu nie ma. extractDocxText bierze
+ * treść główną (`word/document.xml`), a tutaj dochodzi za nią tekst nagłówków, stopek i przypisów,
+ * pod wierszami „Nagłówki i stopki” i „Przypisy”. Komentarze, diagramy SmartArt, obrazy, fragmenty
+ * wstawione z innych plików (`w:altChunk`), właściwości dokumentu i tekst usunięty w śledzonych
+ * zmianach zostają w pliku. Bez spisu urzędnik sądził, że sprawdził cały dokument, i publikował
+ * oryginał z nazwiskiem w komentarzu. Spis liczy też tekst ukryty (`w:vanish` w runie albo
+ * w stylu z `word/styles.xml`): Word go nie pokazuje, a w polu źródła i w wyniku stoi jak każdy inny.
  *
- * Same liczby, bez treści: komunikat po wczytaniu mówi, ile czego jest, a nie co tam stoi.
- * Rozpakowujemy tu więcej wpisów ZIP niż przy odczycie treści, więc wszystkie części poza
- * `word/document.xml` mają jeden wspólny limit MAX_XML_BYTES (bomba ZIP rozłożona na tysiąc
- * nagłówków też nie zamrozi karty), a sam `word/document.xml` ten sam limit co w docx.ts.
+ * Komunikat po wczytaniu podaje same liczby: ile czego jest, a nie co tam stoi. Wszystkie części
+ * poza `word/document.xml` mają jeden wspólny limit MAX_XML_BYTES (bomba ZIP rozłożona na tysiąc
+ * nagłówków też nie zamrozi karty), a sam `word/document.xml` ten sam limit co w docx.ts. Część
+ * uszkodzona albo ponad limit nie blokuje pozostałych: trafia na listę `unread` i do komunikatu.
  */
 
-import { docxEntries, MAX_XML_BYTES, readDocxPart, wmlName, wmlPrefixes, wmlText } from './docx';
+import {
+  docxEntries,
+  extractDocxText,
+  MAX_XML_BYTES,
+  readDocxPart,
+  wmlName,
+  wmlPrefixes,
+  wmlText,
+} from './docx';
 import { plural } from './plural';
 import type { ZipEntry } from './zip';
 
 export interface DocxInventory {
-  /** Części `word/header*.xml` i `word/footer*.xml` z niepustym tekstem. */
+  /** Tekst nagłówków, stopek i przypisów z wierszami rozdzielającymi albo pusty napis. */
+  appendix: string;
+  /** Nagłówki i stopki w `appendix`: części z tekstem, powtórzony tekst liczony raz. */
   headersFooters: number;
-  /** Przypisy dolne i końcowe z tekstem, bez separatorów, które Word dopisuje sam. */
+  /** Przypisy dolne i końcowe w `appendix`, bez separatorów, które Word dopisuje sam. */
   notes: number;
+  /** Rodzaje części (w dopełniaczu), których nie dało się odczytać w całości. */
+  unread: string[];
   /** Komentarze (`w:comment`). */
   comments: number;
   /**
@@ -40,7 +52,7 @@ export interface DocxInventory {
    */
   altChunks: number;
   /**
-   * Ciągłe fragmenty tekstu ukrytego w treści głównej: `w:vanish` w runie albo w stylu znaku,
+   * Ciągłe fragmenty tekstu ukrytego w treści i w `appendix`: `w:vanish` w runie albo w stylu znaku,
    * akapitu lub w domyślnych właściwościach dokumentu (`word/styles.xml`). extractDocxText nie
    * patrzy na formatowanie, więc ten tekst jest w polu źródła i w wyniku jak każdy inny.
    */
@@ -87,14 +99,24 @@ function* elements(xml: string, name: string): Generator<{ attrs: string; body: 
 // zapisuje jako przypisy specjalnego typu. Nie ma w nich tekstu użytkownika.
 const NOTE_SEPARATORS = new Set(['separator', 'continuationSeparator']);
 
-function countNotes(xml: string, local: 'footnote' | 'endnote'): number {
-  const prefixes = prefixOf(xml);
-  let n = 0;
+/** Teksty przypisów w kolejności z pliku, bez separatorów i pustych. */
+function noteTexts(
+  xml: string,
+  prefixes: readonly string[],
+  local: 'footnote' | 'endnote',
+): string[] {
+  const out: string[] = [];
   for (const { attrs, body } of elements(xml, wmlName(prefixes, local))) {
-    const type = attrs.match(/\s(?:[^\s=]+:)?type\s*=\s*["']([^"']*)["']/)?.[1] ?? '';
-    if (body !== null && !NOTE_SEPARATORS.has(type) && wmlText(body, prefixes) !== '') n++;
+    if (body === null || NOTE_SEPARATORS.has(attrOf(attrs, 'type') ?? '')) continue;
+    const text = wmlText(body, prefixes);
+    if (text !== '') out.push(text);
   }
-  return n;
+  return out;
+}
+
+/** Czy element główny `root` jest i ma zamknięcie. Bez niego plik urywa się w połowie. */
+function hasWholeRoot(xml: string, root: string): boolean {
+  return new RegExp(`</${ANY}${root}\\s*>|<${ANY}${root}(?:\\s[^<>]*)?/>`).test(xml);
 }
 
 /** Wartość atrybutu (z dowolnym prefiksem) w atrybutach znacznika albo undefined. */
@@ -206,7 +228,7 @@ const CTX_OF: Record<string, HiddenCtx['kind'] | undefined> = {
 };
 
 /**
- * Ile ciągłych fragmentów ukrytego tekstu jest w treści głównej. Run jest ukryty przez `w:vanish`
+ * Ile ciągłych fragmentów ukrytego tekstu jest w części dokumentu. Run jest ukryty przez `w:vanish`
  * w swoich właściwościach (`w:val="0"` jawnie odkrywa), a bez niego przez styl znaku (`w:rStyle`),
  * styl akapitu (`w:pStyle`, bez niego styl domyślny) albo domyślne właściwości dokumentu.
  * `w:vanish` we właściwościach znaku końca akapitu (`w:pPr/w:rPr`) ukrywa sam znak akapitu i się
@@ -344,21 +366,47 @@ function countCustomProperties(xml: string): number {
   return n;
 }
 
+// Wiersze rozdzielające w polu źródła. Zwykłe słowa bez ramek i kresek: przechodzą przez rdzeń
+// bez zmian i nie wyglądają na treść pisma.
+const HEADERS_TITLE = 'Nagłówki i stopki';
+const NOTES_TITLE = 'Przypisy';
+
+/** Części dopisywane do pola, w stałej kolejności: nagłówki, stopki, przypisy dolne i końcowe. */
+const TEXT_PARTS = [
+  { name: /^word\/header(\d*)\.xml$/, root: 'hdr', note: null },
+  { name: /^word\/footer(\d*)\.xml$/, root: 'ftr', note: null },
+  { name: /^word\/footnotes\.xml$/, root: 'footnotes', note: 'footnote' },
+  { name: /^word\/endnotes\.xml$/, root: 'endnotes', note: 'endnote' },
+] as const;
+
 /**
- * Spis części dokumentu poza treścią główną. Rzuca FileReadError, gdy plik nie jest poprawnym
- * ZIP-em albo części przekraczają limit; wywołujący mówi wtedy, że spisu nie zrobiono.
+ * Spis części dokumentu poza treścią główną razem z tekstem nagłówków, stopek i przypisów. Rzuca
+ * FileReadError, gdy plik nie jest poprawnym ZIP-em albo nie da się odczytać treści głównej.
  */
 export function inventoryDocx(buf: Uint8Array): DocxInventory {
   const entries = docxEntries(buf);
+  const unread = new Set<string>();
   let budget = MAX_XML_BYTES;
-  const read = (e: ZipEntry): string => {
-    const xml = readDocxPart(buf, e, budget);
-    budget -= xml.length;
-    return xml;
+  /** Treść części albo null; nieudaną część zapisuje w `unread` pod nazwą `what`. */
+  const read = (e: ZipEntry, what: string): string | null => {
+    const limit = budget;
+    try {
+      const xml = readDocxPart(buf, e, limit);
+      budget -= Math.min(budget, Math.max(xml.length, e.originalSize));
+      return xml;
+    } catch {
+      // Rozpakowanie przerwane w połowie też kosztowało: bez odliczenia tysiąc wpisów
+      // z uszkodzonym końcem omijałby wspólny limit. Wpis odrzucony od razu nic nie kosztuje.
+      if (e.originalSize <= limit) budget -= Math.min(budget, e.originalSize + 1024);
+      unread.add(what);
+      return null;
+    }
   };
   const inv: DocxInventory = {
+    appendix: '',
     headersFooters: 0,
     notes: 0,
+    unread: [],
     comments: 0,
     diagrams: 0,
     images: 0,
@@ -369,6 +417,48 @@ export function inventoryDocx(buf: Uint8Array): DocxInventory {
     deletions: 0,
     properties: 0,
   };
+
+  // Najpierw części, których tekst idzie do pola: wspólny limit ma starczyć przede wszystkim im.
+  // Kolejność z nazw, a nie z ZIP-a (header2 przed header10), żeby ten sam dokument dawał ten sam
+  // tekst niezależnie od programu, który go zapisał.
+  const bodies: { xml: string; prefixes: string[] }[] = [];
+  const headers = new Map<string, string>(); // tekst bez różnic w odstępach → tekst
+  const notes: string[] = [];
+  for (const { name, root, note } of TEXT_PARTS) {
+    const what = note ? 'przypisów' : 'nagłówków i stopek';
+    const found = entries
+      .map((e) => ({ e, m: name.exec(e.name) }))
+      .filter(({ m }) => m !== null)
+      .sort((a, b) => Number(a.m?.[1] ?? 0) - Number(b.m?.[1] ?? 0));
+    for (const { e } of found) {
+      const xml = read(e, what);
+      if (xml === null || xml.trim() === '') continue;
+      const declared = wmlPrefixes(xml);
+      const prefixes = declared ?? ['w'];
+      const texts = note ? noteTexts(xml, prefixes, note) : [wmlText(xml, prefixes)];
+      // Część urwana w połowie albo bez deklaracji przestrzeni nazw: bierzemy to, co się dało,
+      // i mówimy, że odczyt jest niepełny.
+      if (!hasWholeRoot(xml, root) || (!declared && !texts.some(Boolean))) unread.add(what);
+      if (note) {
+        for (const t of texts) notes.push(t);
+      } else {
+        const key = texts[0].replace(/\s+/g, ' ');
+        // Word trzyma osobny nagłówek dla każdej sekcji, zwykle z tym samym tekstem.
+        if (headers.has(key)) continue;
+        if (key) headers.set(key, texts[0]);
+      }
+      bodies.push({ xml, prefixes });
+    }
+  }
+  inv.headersFooters = headers.size;
+  inv.notes = notes.length;
+  // Pusty wiersz między częściami: rdzeń łączy przez zwykły koniec wiersza imię z nazwiskiem
+  // i grupy cyfr w numer, a sąsiednie przypisy nie mają ze sobą nic wspólnego.
+  const sections: string[] = [];
+  if (headers.size) sections.push(`${HEADERS_TITLE}\n${[...headers.values()].join('\n\n')}`);
+  if (notes.length) sections.push(`${NOTES_TITLE}\n${notes.join('\n\n')}`);
+  inv.appendix = sections.join('\n\n');
+
   let documentEntry: ZipEntry | undefined;
   let stylesEntry: ZipEntry | undefined;
   for (const e of entries) {
@@ -376,39 +466,38 @@ export function inventoryDocx(buf: Uint8Array): DocxInventory {
     if (name.endsWith('/')) continue; // katalog
     if (name.startsWith('word/media/')) inv.images++;
     else if (name.startsWith('word/embeddings/')) inv.embeddings++;
-    else if (/^word\/(?:header|footer)\d*\.xml$/.test(name)) {
-      const xml = read(e);
-      if (wmlText(xml, prefixOf(xml)) !== '') inv.headersFooters++;
-    } else if (name === 'word/footnotes.xml') inv.notes += countNotes(read(e), 'footnote');
-    else if (name === 'word/endnotes.xml') inv.notes += countNotes(read(e), 'endnote');
     else if (name === 'word/comments.xml') {
-      const xml = read(e);
-      inv.comments += [...elements(xml, wmlName(prefixOf(xml), 'comment'))].length;
+      const xml = read(e, 'komentarzy');
+      if (xml) inv.comments += [...elements(xml, wmlName(prefixOf(xml), 'comment'))].length;
     } else if (/^word\/diagrams\/data\d*\.xml$/.test(name)) {
-      if (DRAWING_TEXT.test(read(e))) inv.diagrams++;
-    } else if (name === 'docProps/core.xml') inv.properties += countCoreProperties(read(e));
-    else if (name === 'docProps/custom.xml') inv.properties += countCustomProperties(read(e));
+      if (DRAWING_TEXT.test(read(e, 'diagramów SmartArt') ?? '')) inv.diagrams++;
+    } else if (name === 'docProps/core.xml')
+      inv.properties += countCoreProperties(read(e, 'właściwości dokumentu') ?? '');
+    else if (name === 'docProps/custom.xml')
+      inv.properties += countCustomProperties(read(e, 'właściwości dokumentu') ?? '');
     else if (name === 'word/styles.xml') stylesEntry = e;
     else if (name === 'word/document.xml') documentEntry = e;
   }
-  // Treść główna na końcu: ukrycie stylem wymaga stylów, a ZIP bywa w dowolnej kolejności.
+  // Na końcu to, co zależy od stylów (ukrycie stylem), bo ZIP bywa w dowolnej kolejności.
   if (documentEntry) {
     const xml = readDocxPart(buf, documentEntry);
-    const prefixes = prefixOf(xml);
-    const styles = stylesEntry ? hiddenStyles(read(stylesEntry)) : NO_HIDDEN_STYLES;
-    inv.hidden = countHidden(xml, prefixes, styles);
-    inv.insertions = countWithBody(xml, prefixes, 'ins');
-    inv.deletions = countWithBody(xml, prefixes, 'del');
-    inv.altChunks = [...elements(xml, wmlName(prefixes, 'altChunk'))].length;
+    bodies.push({ xml, prefixes: prefixOf(xml) });
   }
+  const stylesXml = stylesEntry ? read(stylesEntry, 'stylów') : null;
+  const styles = stylesXml ? hiddenStyles(stylesXml) : NO_HIDDEN_STYLES;
+  for (const { xml, prefixes } of bodies) {
+    inv.hidden += countHidden(xml, prefixes, styles);
+    inv.insertions += countWithBody(xml, prefixes, 'ins');
+    inv.deletions += countWithBody(xml, prefixes, 'del');
+    inv.altChunks += [...elements(xml, wmlName(prefixes, 'altChunk'))].length;
+  }
+  inv.unread = [...unread];
   return inv;
 }
 
 /** Niezerowe pozycje spisu w dopełniaczu, do zdania „Parawan nie czyta: …”. */
 function skippedList(inv: DocxInventory): string[] {
   const skipped = [
-    [inv.headersFooters, 'nagłówków i stopek'],
-    [inv.notes, 'przypisów'],
     [inv.comments, 'komentarzy'],
     [inv.diagrams, 'diagramów SmartArt'],
     [inv.images, 'obrazów'],
@@ -420,6 +509,27 @@ function skippedList(inv: DocxInventory): string[] {
   return skipped.filter(([n]) => n > 0).map(([n, what]) => `${what} (${n})`);
 }
 
+/** Co dopisano do pola za treścią główną, np. „nagłówki i stopki (2) oraz przypisy (3)”. */
+function addedList(inv: DocxInventory): string {
+  const added = [
+    [inv.headersFooters, 'nagłówki i stopki'],
+    [inv.notes, 'przypisy'],
+  ] as const;
+  return added
+    .filter(([n]) => n > 0)
+    .map(([n, what]) => `${what} (${n})`)
+    .join(' oraz ');
+}
+
+/** Zdanie o częściach, których nie dało się odczytać, ze spacją na początku, albo pusty napis. */
+function unreadNote(inv: DocxInventory): string {
+  if (!inv.unread.length) return '';
+  return (
+    ` Nie udało się odczytać w całości: ${inv.unread.join(', ')}. ` +
+    'Ta część pliku jest uszkodzona albo zbyt duża.'
+  );
+}
+
 // Word przy otwarciu wstawia te fragmenty do treści, a przy zapisie zapisuje je już jako zwykłe
 // akapity (sprawdzone na plikach w stylu html-docx-js i OpenXML SDK), więc jest prosta droga,
 // żeby Parawan je przeczytał.
@@ -427,14 +537,18 @@ const ALT_CHUNK_HINT =
   ' Wstawione fragmenty wyglądają w Wordzie jak zwykły tekst. Gdy zapiszesz tam dokument ponownie, ' +
   'Parawan je przeczyta.';
 
+const SCAN_HINT =
+  ' Jeśli to skan, wklej tekst ręcznie, bo rozpoznawanie tekstu ze skanów (OCR) nie jest obsługiwane.';
+
 /**
- * Dopisek po wczytaniu DOCX: czego Parawan nie przeczytał (tylko niezerowe pozycje) i w osobnym
- * wierszu ukryty tekst, który jest w polu źródła. Ostrzeżenie i zdanie o tym, co sprawdzono,
- * w jednym akapicie kończyły się słowem „sprawdzony” i osłabiały ostrzeżenie. Pusty napis, gdy
- * nie ma o czym mówić. `null` znaczy, że spisu nie udało się zrobić, i wtedy też trzeba o tym
- * powiedzieć, a nie milczeć.
+ * Dopisek po wczytaniu DOCX: co dopisano za treścią główną, czego Parawan nie przeczytał (tylko
+ * niezerowe pozycje) i w osobnym wierszu ukryty tekst, który jest w polu źródła. Ostrzeżenie
+ * i zdanie o tym, co sprawdzono, w jednym akapicie kończyły się słowem „sprawdzony” i osłabiały
+ * ostrzeżenie. Pusty napis, gdy nie ma o czym mówić. `null` znaczy, że spisu nie udało się zrobić,
+ * i wtedy też trzeba o tym powiedzieć, a nie milczeć. `emptyBody`: w treści głównej nie było
+ * tekstu, w polu są same dopisane części.
  */
-export function docxInventoryNote(inv: DocxInventory | null): string {
+export function docxInventoryNote(inv: DocxInventory | null, emptyBody = false): string {
   const review = 'Przejrzyj je przed publikacją albo publikuj nowy dokument zapisany z wyniku.';
   if (!inv) {
     return (
@@ -443,12 +557,19 @@ export function docxInventoryNote(inv: DocxInventory | null): string {
     );
   }
   const list = skippedList(inv);
+  const added = addedList(inv);
+  const unread = unreadNote(inv);
   const out: string[] = [];
-  if (list.length) {
+  if (added || list.length || unread) {
+    const intro = emptyBody
+      ? `W treści głównej dokumentu nie ma tekstu. Wczytano tylko ${added}.`
+      : added
+        ? `Wczytano treść główną dokumentu, a na końcu dopisano ${added}.`
+        : 'Wczytano treść główną dokumentu.';
+    const skipped = list.length ? ` Parawan nie czyta: ${list.join(', ')}.` : '';
     const alt = inv.altChunks > 0 ? ALT_CHUNK_HINT : '';
-    out.push(
-      `Wczytano treść główną dokumentu. Parawan nie czyta: ${list.join(', ')}. ${review}${alt}`,
-    );
+    const scan = emptyBody && inv.images + inv.embeddings > 0 ? SCAN_HINT : '';
+    out.push(`${intro}${skipped}${unread}${skipped || unread ? ` ${review}` : ''}${alt}${scan}`);
   }
   if (inv.hidden > 0) {
     // Nie „został sprawdzony”: to brzmiało jak uspokojenie, a ukryte zdanie stoi w wyniku jak
@@ -463,9 +584,10 @@ export function docxInventoryNote(inv: DocxInventory | null): string {
 }
 
 /**
- * Błąd dla DOCX bez tekstu w treści głównej. Zwykłe „Plik jest pusty” jest wtedy nieprawdą, gdy
- * dane stoją w nagłówku albo plik to skan wklejony do Worda jako obraz, a urzędnik uznałby taki
- * plik za czysty. `null`, gdy w pliku naprawdę nic nie ma i wystarczy „Plik jest pusty”.
+ * Błąd dla DOCX, z którego nie ma czego wczytać: bez tekstu w treści głównej, nagłówkach, stopkach
+ * i przypisach. Zwykłe „Plik jest pusty” jest nieprawdą, gdy plik to skan wklejony do Worda jako
+ * obraz albo dane stoją w komentarzu, a urzędnik uznałby taki plik za czysty. `null`, gdy w pliku
+ * naprawdę nic nie ma i wystarczy „Plik jest pusty”.
  */
 export function docxEmptyBodyError(inv: DocxInventory | null): string | null {
   const intro = 'W treści głównej dokumentu nie ma tekstu.';
@@ -476,14 +598,40 @@ export function docxEmptyBodyError(inv: DocxInventory | null): string | null {
     );
   }
   const list = skippedList(inv);
-  if (!list.length) return null;
-  const scan =
-    inv.images + inv.embeddings > 0
-      ? ' Jeśli to skan, wklej tekst ręcznie, bo rozpoznawanie tekstu ze skanów (OCR) nie jest obsługiwane.'
-      : '';
+  const unread = unreadNote(inv);
+  if (!list.length && !unread) return null;
+  const skipped = list.length
+    ? ` Plik nie jest jednak pusty, Parawan nie czyta w nim: ${list.join(', ')}.`
+    : '';
+  const scan = inv.images + inv.embeddings > 0 ? SCAN_HINT : '';
   const alt = inv.altChunks > 0 ? ALT_CHUNK_HINT : '';
-  return (
-    `${intro} Plik nie jest jednak pusty, Parawan nie czyta w nim: ${list.join(', ')}. ` +
-    `Przejrzyj je w Wordzie przed publikacją.${alt}${scan}`
-  );
+  return `${intro}${skipped}${unread} Przejrzyj je w Wordzie przed publikacją.${alt}${scan}`;
+}
+
+export interface DocxContent {
+  /** Treść główna, a za nią nagłówki, stopki i przypisy; pusty napis, gdy nigdzie nie ma tekstu. */
+  text: string;
+  /** Dopisek do pokazania po wczytaniu albo pusty napis. */
+  note: string;
+  /** Komunikat, gdy `text` jest pusty, a plik nie; `null`, gdy wystarczy „Plik jest pusty”. */
+  emptyError: string | null;
+}
+
+/**
+ * Cały plik .docx do pola źródła. Rzuca FileReadError tylko wtedy, gdy nie da się odczytać treści
+ * głównej: problem z inną częścią trafia do dopisku.
+ */
+export function readDocx(buf: Uint8Array): DocxContent {
+  const body = extractDocxText(buf);
+  let inv: DocxInventory | null = null;
+  try {
+    inv = inventoryDocx(buf);
+  } catch {
+    // treść i tak wczytujemy, a dopisek powie, że reszty nie sprawdzono
+  }
+  return {
+    text: [body, inv?.appendix].filter(Boolean).join('\n\n'),
+    note: docxInventoryNote(inv, body === ''),
+    emptyError: docxEmptyBodyError(inv),
+  };
 }

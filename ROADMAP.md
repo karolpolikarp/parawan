@@ -220,9 +220,10 @@ Docelowo v0.48 i dalej, potem 1.0.0 według kryteriów niżej.
     Raport wylicza, co sprawdzono i czego kontrola nie obejmuje (np. strony bez warstwy tekstu),
     bez werdyktu „plik czysty”. Źródło: plan fal.
 
-22. **ODT/FODT i RTF, nagłówki, stopki i przypisy (A13) oraz strona po v0.48 (L03)**
+22. **ODT/FODT i RTF (A13) oraz strona po v0.48 (L03)**
     v0.48.0 · L
-    Formaty wskazane w KRI. Źródło: plan fal.
+    Formaty wskazane w KRI. Nagłówki, stopki i przypisy z .docx są zrobione (CHANGELOG.md,
+    sekcja [Unreleased]). Źródło: plan fal.
 
 23. **Zapis .docx z układem oryginału, z białą listą części (A15)**
     v0.49+ · L (plan szacuje więcej)

@@ -158,6 +158,13 @@ Pilność: zwykła
 - Gdy wszystkie wykryte dane zostały jawne z wyboru, karta „Zamaskowano” mówi o tym wprost zamiast
   „nie wykryto danych osobowych”.
 
+- **Nagłówki, stopki i przypisy z pliku Word.** Parawan wczytuje je razem z treścią główną
+  i dopisuje na końcu, pod wierszami „Nagłówki i stopki” i „Przypisy”, więc dane z tych miejsc są
+  zakryte i widać je w wyniku. Dotąd były pomijane. Nagłówek powtórzony w kilku sekcjach pojawia się
+  raz. Plik z tekstem tylko w nagłówku, stopce albo przypisie też się wczytuje. Komunikat mówi, co
+  dopisano, czego Parawan nie czyta (np. komentarzy i obrazów) i której części pliku nie udało się
+  odczytać. Uszkodzony nagłówek albo przypis nie blokuje wczytania reszty pisma.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
