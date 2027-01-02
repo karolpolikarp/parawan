@@ -67,7 +67,7 @@ test('aplikacja: wskazówki o upuszczaniu pliku i Ctrl+Enter znikają na telefon
   expect(webHtml).toContain('<span class="hint-desk">lub upuść plik');
   expect(webHtml).toContain('<span class="hint-touch">lub wczytaj plik');
   expect(webHtml).toMatch(/<li class="hint-desk"><span><kbd>Ctrl<\/kbd>\+<kbd>Enter<\/kbd>/);
-  expect(webHtml).toMatch(/<li class="hint-desk"><span>Plik \(TXT, DOCX, PDF\) upuść/);
+  expect(webHtml).toMatch(/<li class="hint-desk"><span>Plik \(TXT, DOCX, ODT, PDF\) upuść/);
   expect(webHtml).toContain('<span class="hint-desk"> · plik możesz upuścić');
   // licznik w #src-meta main.ts nadpisuje przy każdej zmianie, więc dopisek stoi obok niego
   expect(webMain).not.toContain('plik możesz upuścić');

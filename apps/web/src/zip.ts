@@ -1,5 +1,5 @@
 /**
- * Odczyt ZIP-a (DOCX, w przyszłości ODT) bez rozpakowywania tego, czego nie potrzebujemy.
+ * Odczyt ZIP-a (DOCX i ODT) bez rozpakowywania tego, czego nie potrzebujemy.
  *
  * Własny odczyt katalogu centralnego zamiast unzipSync: fflate rozpakowuje do bufora o rozmiarze
  * z nagłówka, a gdy strumień jest dłuższy, dekoduje dalej i po cichu gubi nadmiar, więc plik
@@ -7,7 +7,7 @@
  * Tutaj każdy wpis rozpakowuje się osobno, kawałkami i z limitem.
  *
  * Błędy budowy pliku (zły podpis, wpis poza plikiem, nieznana metoda, uszkodzony deflate) to
- * zwykłe Error: wywołujący zamienia je na własny komunikat („to nie jest .docx”). Przekroczony
+ * zwykłe Error: wywołujący zamienia je na własny komunikat (np. „to nie jest .docx”). Przekroczony
  * limit to od razu FileReadError z ZIP_TOO_BIG, bo ten komunikat pasuje do każdego formatu.
  */
 

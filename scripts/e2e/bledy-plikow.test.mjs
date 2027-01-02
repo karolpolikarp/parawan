@@ -36,7 +36,7 @@ const UNREADABLE =
   'Część znaków w pliku jest nieczytelna, więc maskowanie może być niepełne. Sprawdź wynik.';
 const unsupported = (ext) =>
   `Tego pliku (.${ext}) nie da się odczytać jako tekstu. Parawan czyta pliki tekstowe ` +
-  '(TXT, MD, CSV i podobne), DOCX i PDF. Dokument z innego programu zapisz jako .docx ' +
+  '(TXT, MD, CSV i podobne), DOCX, ODT i PDF. Dokument z innego programu zapisz jako .docx ' +
   'albo PDF i wczytaj ponownie.';
 const onlyOneOf = (n) =>
   `Wczytano tylko jeden z ${n} upuszczonych plików. Pozostałe upuść osobno, po jednym.`;
@@ -194,6 +194,36 @@ test('uszkodzony DOCX: komunikat po polsku, poprzedni tekst i wynik zostają', a
   });
 });
 
+test('uszkodzony ODT, ODT z hasłem i inny ZIP: komunikat po polsku, poprzedni tekst i wynik zostają', async (t) => {
+  await withApp(browser, t, '', async (app) => {
+    const pismo = readFileSync(path.join(FIXTURES, 'pismo.odt'));
+    const broken =
+      'Nie udało się odczytać pliku. Dokument .odt jest uszkodzony albo to plik innego rodzaju.';
+    const locked = zipSync({
+      'META-INF/manifest.xml': strToU8(
+        '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0">' +
+          '<manifest:file-entry manifest:full-path="content.xml"><manifest:encryption-data/>' +
+          '</manifest:file-entry></manifest:manifest>',
+      ),
+      'content.xml': Uint8Array.from([0x9d, 0x01, 0xfe, 0x33]),
+    });
+    await expectRejected(app, [
+      ['uciety.odt', pismo.subarray(0, Math.floor(pismo.length / 2)), broken],
+      ['tekst.odt', strToU8('to nie jest archiwum'), broken],
+      [
+        'inny.odt',
+        zipSync({ 'xl/workbook.xml': strToU8('<workbook/>') }),
+        'Ten plik nie jest dokumentem tekstowym LibreOffice (.odt).',
+      ],
+      [
+        'z-haslem.odt',
+        locked,
+        'Ten dokument jest chroniony hasłem. Zdejmij hasło w LibreOffice, zapisz plik i wczytaj go ponownie.',
+      ],
+    ]);
+  });
+});
+
 test('uszkodzony PDF, PDF z hasłem i skan bez tekstu: komunikat po polsku, poprzedni tekst i wynik zostają', async (t) => {
   await withApp(browser, t, '', async (app) => {
     const pismo = readFileSync(path.join(FIXTURES, 'pismo.pdf'));
@@ -230,7 +260,8 @@ test('pusty plik i nieobsługiwany format: komunikat po polsku, poprzedni tekst 
       ['same-odstepy.txt', strToU8(' \r\n\t\r\n'), EMPTY],
       ['sam-bom-utf16.txt', [0xff, 0xfe], EMPTY],
       ['stary.doc', ole, unsupported('doc')],
-      ['umowa.odt', zipSync({ mimetype: strToU8('x') }), unsupported('odt')],
+      ['zero-bajtow.odt', [], EMPTY],
+      ['arkusz.ods', zipSync({ mimetype: strToU8('x') }), unsupported('ods')],
       [
         'zdjecie.jpg',
         [0xff, 0xd8, 0xff, 0xe0, 0, 0x10],

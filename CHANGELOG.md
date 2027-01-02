@@ -165,6 +165,14 @@ Pilność: zwykła
   dopisano, czego Parawan nie czyta (np. komentarzy i obrazów) i której części pliku nie udało się
   odczytać. Uszkodzony nagłówek albo przypis nie blokuje wczytania reszty pisma.
 
+- **Dokumenty z LibreOffice (.odt).** Plik .odt można wczytać albo upuścić tak samo jak .docx, bez
+  zapisywania go w innym formacie. Parawan czyta akapity, nagłówki w treści, listy, tabele, pola
+  tekstowe i przypisy. Przypisy stoją na końcu tekstu, bez numerów, żeby nie rozdzielały nazwisk
+  i numerów w zdaniu. Tekst usunięty w śledzonych zmianach nie trafia do wyniku. Po wczytaniu komunikat
+  wylicza, czego Parawan nie sprawdził: nagłówki i stopki strony, komentarze, obrazy, obiekty, pola
+  formularza, usunięcia i właściwości dokumentu. Plik z hasłem i plik uszkodzony dają osobny komunikat.
+  Wynik zapisuje się jak dotąd: .txt, .docx albo druk.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**

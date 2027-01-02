@@ -75,8 +75,8 @@ test('formaty binarne i biurowe odrzucone z komunikatem', () => {
   const exe = Uint8Array.from([0x4d, 0x5a, 0x90, 0, 0x03, 0, 0, 0]);
   const rtf = new TextEncoder().encode('{\\rtf1\\ansi Jan Kowalski}');
   expect(unsupportedFormat('stary.doc', ole)).toMatch(/nie da się odczytać/);
-  expect(unsupportedFormat('umowa.odt', zip)).toMatch(/\(\.odt\)/);
-  expect(unsupportedFormat('setup.exe', exe)).toMatch(/DOCX i PDF/);
+  expect(unsupportedFormat('arkusz.ods', zip)).toMatch(/\(\.ods\)/);
+  expect(unsupportedFormat('setup.exe', exe)).toMatch(/DOCX, ODT i PDF/);
   expect(unsupportedFormat('pismo.rtf', rtf)).toMatch(/nie da się odczytać/);
   // RTF przemianowany na .txt rozpoznany po sygnaturze „{\rtf”
   expect(unsupportedFormat('pismo.txt', rtf)).toMatch(/nie da się odczytać/);

@@ -301,7 +301,7 @@ const TEMPLATE = grams(
         buildAnnotation(c, { ...EMPTY, basis: b.key, withCounts: true }),
       ]),
     ),
-    ...(['wklejony', 'docx', 'pdf', 'tekstowy'] as const).flatMap((source) =>
+    ...(['wklejony', 'docx', 'odt', 'pdf', 'tekstowy'] as const).flatMap((source) =>
       [true, false].map((pseudonyms) =>
         buildProtocol({
           ...BLANK,

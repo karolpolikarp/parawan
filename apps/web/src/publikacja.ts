@@ -179,7 +179,7 @@ export function buildAnnotation(counts: Map<string, number>, f: PublicationField
 }
 
 /** Skąd przyszedł tekst źródłowy (bez nazwy pliku). */
-export type SourceKind = 'wklejony' | 'docx' | 'pdf' | 'tekstowy';
+export type SourceKind = 'wklejony' | 'docx' | 'odt' | 'pdf' | 'tekstowy';
 
 export interface ProtocolInput {
   when: Date;
@@ -209,6 +209,7 @@ export interface ProtocolInput {
 const SOURCE_LABEL: Record<SourceKind, string> = {
   wklejony: 'tekst wklejony lub wpisany',
   docx: 'plik DOCX',
+  odt: 'plik ODT',
   pdf: 'plik PDF',
   tekstowy: 'plik tekstowy',
 };
