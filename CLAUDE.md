@@ -439,8 +439,9 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     jedyny odstęp między słowami pisanymi małą literą.
     Pozycja 3 ZROBIONA 2026-12-22 (gałąź `overlord/wyciek-z-przegladu-2026-12-18-1222-170837`,
     `packages/core/bin/odczyt.js`).
-33. `npm run typecheck -w anonimizator` w CI: zrobione 2026-12-22. Zostało: akcja `softprops/action-gh-release`
-    przypięta do SHA zamiast ruchomego tagu.
+33. `npm run typecheck -w anonimizator` w CI: ZROBIONE 2026-12-22. Akcje przypięte do SHA: ZROBIONE 2026-12-23,
+    wszystkie w `release.yml` i `npm.yml`, wersja w komentarzu obok; podbija je Dependabot (`github-actions`).
+    Zostały ruchome tagi w `ci.yml`, `zgodnosc.yml` i `deploy-landing.yml`.
 34. Ochrona `main` i tagów `v*`: dziś brak, a tag od v0.52.0 publikuje w npm bez zatwierdzenia. Włączenie
     reguły za zgodą właściciela.
 35. Choroba przy osobie, dalsza część po Backlog 31. Szczegóły tylko lokalnie (pamięć projektu

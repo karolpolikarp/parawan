@@ -43,7 +43,7 @@ jobs:
     timeout-minutes: 15
     steps:
       # Token repozytorium nie zostaje w .git/config: dalsze kroki go nie potrzebują.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # Node 24 z własnym npm. Bez pamięci podręcznej npm: paczka powstaje z czystej instalacji.
@@ -52,7 +52,7 @@ jobs:
       # npm bierze sam napis za token. Nieudana wymiana OIDC kończy się wtedy wysyłką paczki
       # z tym napisem i mylącym E404 przy PUT zamiast ENEEDAUTH. Wymiana OIDC .npmrc nie
       # potrzebuje, a domyślny rejestr npm to i tak registry.npmjs.org.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           package-manager-cache: false
@@ -89,12 +89,12 @@ jobs:
       group: npm-publikacja
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # Bez registry-url (powód przy jobie `proba`): gdy wymiana OIDC się nie uda, npm kończy
       # się ENEEDAUTH, zanim cokolwiek wyśle.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           package-manager-cache: false
