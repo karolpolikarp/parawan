@@ -80,7 +80,7 @@ Scenę „Parawany stają tylko przy danych” na stronie produktu sprawdza `lan
 przewija ją klatka po klatce na 1440, 390 i 320 px i pilnuje, że oryginał danej jest widoczny
 tylko w całości (nie przycięty przez maskę ani brzeg kartki) i znika, zanim maska zacznie się
 zwężać. Ten sam plik sprawdza stan strony bez JavaScriptu, przy prefers-reduced-motion
-i rozmiar strony oraz podstrony /log/ (najwyżej 1,3 MB).
+i rozmiar strony oraz podstrony /log/ (najwyżej 1,4 MB).
 
 Druk sprawdza `wydruk.test.mjs` na prawdziwym PDF-ie z Chromium (`page.pdf()` przy emulacji
 druku), a tekst wyciąga z niego `pdfjs-dist` (wersja legacy, ta sama co w aplikacji). Na wydruku

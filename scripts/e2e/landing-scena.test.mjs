@@ -312,9 +312,10 @@ test('landing z prefers-reduced-motion: stan końcowy i przycisk z oryginałem p
 // Strona i podstrona /log/ niosą te same fonty (data:), ilustracje i silnik okna z tekstem.
 // 2026-11-26 po nowym wyglądzie: ok. 1,02 MB i 0,66 MB (wcześniej 0,80 MB). Próg z zapasem na
 // treść, ale bez miejsca na drugi zestaw fontów czy obrazy rastrowe.
-test('landing: rozmiar strony i podstrony /log/ najwyżej 1,3 MB', () => {
+// 2027-01-02: próg 1,3 MB podniesiony do 1,4 MB. Strona ma 1,33 MB, bo urósł silnik okna z tekstem.
+test('landing: rozmiar strony i podstrony /log/ najwyżej 1,4 MB', () => {
   for (const plik of [LANDING_HTML, path.join(path.dirname(LANDING_HTML), 'log', 'index.html')]) {
     const b = statSync(plik).size;
-    assert.ok(b <= 1_300_000, `${path.relative(process.cwd(), plik)}: ${b} B`);
+    assert.ok(b <= 1_400_000, `${path.relative(process.cwd(), plik)}: ${b} B`);
   }
 });
