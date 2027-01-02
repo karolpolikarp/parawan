@@ -76,6 +76,12 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   i zawyżała licznik osób. Teraz zostaje jawna, gdy pod nagłówkiem stoją wiersze z osobami. Osoby
   i choroby w wierszach są zakrywane tak jak dotąd.
 
+- **Imię i nazwisko rozdzielone końcem wiersza.** W tekście z PDF osoba po roli („Wnioskodawca Krzysztof”
+  i „Wierzbowski” w następnym wierszu) zostawała jawna, gdy nazwiska nie było w słowniku. Teraz jest
+  zakryta w całości jedną maską, także w odmianie („świadka Annę Wierzbowską”), z inicjałem drugiego
+  imienia i w trybie pseudonimów. Zapis „Jan K.” z nazwiskiem w następnym wierszu dostaje jedną maskę
+  zamiast dwóch. Nagłówek, etykieta pola i zwykły wyraz w następnym wierszu zostają bez zmian.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
