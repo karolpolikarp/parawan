@@ -16,7 +16,7 @@
     "eval": "node scripts/eval/run-eval.mjs --eval"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "axe-core": "4.14.1",
     "esbuild": "^0.28.2",
     "playwright": "1.66.1"
