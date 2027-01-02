@@ -140,8 +140,15 @@ Sam benchmark nie wystarcza — sprawdzaj zmiany wieloagentowo/adwersarialnie na
 
 Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i diakrytyką).
 
-## Stan (2026-12-28)
+## Stan (2027-01-02)
 
+- v0.53.0 wydane 2027-01-02 (tag na 8619033, rdzeń i `parawan` 0.35.0, Release i kopia na domenie zgodne, suma fced6735…):
+  26 zadań z gałęzi agentów scalonych razem, w tym karta „Zostaw jawne”, pliki .odt, nagłówki i przypisy z Worda.
+  Bilans wobec v0.52.3: 3 zmienione wiersze z 15570, nic nie jest zakryte słabiej. Próg wagi strony w
+  `landing-scena.test.mjs` to 1,4 MB. Publikacja npm przy tagu padła jak dotąd (Backlog 4), w rejestrze dalej 0.29.13.
+  Po zapisaniu `docs/BENCHMARK.md` popraw numer rdzenia w notce na stronie i puść testy `apps/web` jeszcze raz:
+  przy tym wydaniu test zgodności zatrzymał pierwsze wdrożenie strony (bffae3f). Zapis `CN=AKOWALSKI-PC` zostaje jawny,
+  do decyzji. Część „Właściciel” z `docs/WYDANIE.md` niesprawdzona, kotwica czasu startu dalej v0.49.0.
 - 2026-12-28, gałąź `feat/pomiar`: pomiar odwiedzin strony głównej (zasady: „Pomiar odwiedzin strony”).
   Aplikacja bez zmian, plik wychodzi z builda z tą samą sumą co v0.52.3. `DLA-IOD-I-IT.txt` ma nowe zdanie
   o stronie, do `/pobierz/` trafi z następnym wydaniem.
