@@ -50,6 +50,38 @@ export const MONTHS_EN =
 // Data słowna po angielsku: „July 14, 1991”, „Mar. 5 1987”, „22 November 1984”, „3rd of May 2001”.
 // Sam kształt niczego nie maskuje: przebiegi używają go tylko za kotwicą (etykieta, „born”).
 export const DATE_EN_SRC = String.raw`(?:${MONTHS_EN})\.?[ \t]+\d{1,2}(?:st|nd|rd|th)?,?[ \t]+\d{4}|\d{1,2}(?:st|nd|rd|th)?[ \t]+(?:of[ \t]+)?(?:${MONTHS_EN})\.?,?[ \t]+\d{4}`;
+// Rzadsze zapisy daty: półpauza („17–11–1982”), odstępy przy znakach („12. 03. 1980”), miesiąc rzymski
+// („5.XI.1980”) i zapis od roku („1982.11.17”, „1982/11/17”). Dzień i miesiąc muszą być poprawne, rok
+// z lat 1900–2099, a separator w całej dacie ten sam. Za datą nie może iść dalszy ciąg numeru
+// („1982.11.17.3”). Tak jak wyżej: sam kształt niczego nie maskuje, potrzebna kotwica.
+const DAY_SRC = '(?:0?[1-9]|[12][0-9]|3[01])';
+const MONTH_NUM_SRC = '(?:0?[1-9]|1[0-2])';
+const MONTH_ROMAN_SRC = '(?:I{1,3}|IV|VI{0,3}|IX|XI{0,2})';
+const YEAR_SRC = '(?:19|20)[0-9]{2}';
+const DATE_SEPS = [String.raw`\.`, '[-–—−]', '/'];
+const DATE_ROMAN_SEP = String.raw`(?:[ \t]{0,2}[.\-–—−/][ \t]{0,2}|[ \t]{1,2})`;
+// Od roku z odstępami („1982 11 17”, „1982 - 11 - 17”): tak wygląda też wiersz statystyki, więc miesiąc
+// i dzień są dwucyfrowe, a za datą nie stoi kolejna liczba ani liczony rzeczownik.
+export const DATE_YEAR_SPACED_SRC = `(?:${['[ \\t]{1,2}', '[ \\t]{1,2}[-–—−][ \\t]{1,2}']
+  .map((sep) => `${YEAR_SRC}${sep}(?:0[1-9]|1[0-2])${sep}(?:0[1-9]|[12][0-9]|3[01])`)
+  .join(
+    '|',
+  )})(?![ \\t]{1,3}(?:[-–—−][ \\t]{1,3})?(?:[0-9]|os[oó]b|dzieci|uczni|uczenn|mieszka|kobiet|mężczyzn|%))`;
+export const DATE_RARE_SRC = `(?<![0-9][.\\-–—−/]?)(?:${[
+  ...DATE_SEPS.map((c) => {
+    const sep = String.raw`[ \t]{0,2}${c}[ \t]{0,2}`;
+    return `${DAY_SRC}${sep}${MONTH_NUM_SRC}${sep}${YEAR_SRC}`;
+  }),
+  // rok dwucyfrowy tylko w zwartym zapisie, bo „12. 3. 80” to też numeracja
+  `${DAY_SRC}[–—−]${MONTH_NUM_SRC}[–—−][0-9]{2}`,
+  `${DAY_SRC}${DATE_ROMAN_SEP}${MONTH_ROMAN_SRC}${DATE_ROMAN_SEP}${YEAR_SRC}`,
+  // kropka po dniu przed miesiącem słownym („12. marca 1980”)
+  String.raw`${DAY_SRC}\.[ \t]{0,2}(?:${MONTHS_GEN})[ \t]{1,2}${YEAR_SRC}`,
+  DATE_YEAR_SPACED_SRC,
+  ...[...DATE_SEPS, String.raw`\.[ \t]{1,2}`].map(
+    (sep) => `${YEAR_SRC}${sep}(?:${MONTH_NUM_SRC}|${MONTH_ROMAN_SRC})${sep}${DAY_SRC}`,
+  ),
+].join('|')})(?![0-9]|[.\\-–—−/][0-9])`;
 // Wzorce masek, na których kotwiczą przebiegi. Przebiegi wstawiają zawsze maski domyślne (własne
 // z options.masks podstawia redactPII dopiero na końcu), więc wzorce są stałe.
 // Maska osoby: etykieta pseudonimu albo maska IMIE.
