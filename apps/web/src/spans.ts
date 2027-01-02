@@ -290,8 +290,8 @@ export interface SpansHtmlOptions {
    * w <mark class="pii-kept" data-k="indeks">, każdy wiersz osobno, z data-o jak reszta tekstu.
    */
   kept?: Span[];
-  /** Atrybuty znacznika odsłoniętego fragmentu (dymek, tabindex). */
-  keptAttrs?: string;
+  /** Atrybuty znacznika odsłoniętego fragmentu (dymek, tabindex) po jego indeksie w `kept`. */
+  keptAttrs?: string | ((i: number) => string);
 }
 
 /** Tekst oryginału od pozycji at, pocięty na wiersze: każdy kawałek z własną pozycją. */
@@ -309,6 +309,7 @@ const textHtml = (text: string, at: number): string =>
  */
 export function renderSpansHtml(original: string, spans: Span[], opts: SpansHtmlOptions): string {
   const { maskHtml, compare, kept = [], keptAttrs = '' } = opts;
+  const attrs = typeof keptAttrs === 'function' ? keptAttrs : (): string => keptAttrs;
   // Zakresy i odsłonięte fragmenty po kolei; rozłączne, więc wystarczy scalić dwie posortowane listy.
   const items: { s: Span; i: number; kept: boolean }[] = [
     ...spans.map((s, i) => ({ s, i, kept: false })),
@@ -324,7 +325,7 @@ export function renderSpansHtml(original: string, spans: Span[], opts: SpansHtml
         .replace(
           /[^\n]+/g,
           (line, at: number) =>
-            `<mark class="pii-kept" data-k="${i}"${keptAttrs}>${textHtml(line, s.start + at)}</mark>`,
+            `<mark class="pii-kept" data-k="${i}"${attrs(i)}>${textHtml(line, s.start + at)}</mark>`,
         );
       pos = s.end;
       continue;

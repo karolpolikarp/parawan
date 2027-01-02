@@ -23,7 +23,9 @@ Zanim opublikujesz pismo w BIP
 - Nazwa publikowanego pliku nie powinna zawierać nazwisk.
 - Przejrzyj każdy znacznik. W tej wersji Parawan zasłania też nazwiska
   urzędników pod pismem. Jeśli mają zostać jawne, kliknij znacznik
-  w wyniku i wybierz „Zostaw jawne”.
+  w wyniku i wybierz „Zostaw jawne”. Dane powtarzające się w każdym piśmie
+  (wójt, sekretariat, NIP urzędu) wpisz na listę w karcie „Zostaw jawne”.
+  Lista znika z zamknięciem karty, więc zapisz ją do pliku .txt.
 - Numer działki zostaje. Usuń go sam, jeśli urząd go nie publikuje.
 - PDF do BIP zrób z pobranego pliku .docx: w Wordzie Plik › Zapisz jako ›
   PDF, a w opcjach zaznacz „Znaczniki struktury dokumentu ułatwień

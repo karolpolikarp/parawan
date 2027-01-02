@@ -254,12 +254,22 @@ export function buildProtocol(p: ProtocolInput): string {
 
 /**
  * Wiersze protokołu o ręcznej korekcie (corrections.ts): ile znaczników odsłonięto i ile
- * fragmentów zasłonięto ręcznie. Same liczby, bez wartości.
+ * fragmentów zasłonięto ręcznie. Same liczby, bez wartości. `listed` to liczba miejsc odsłoniętych
+ * listą „Zostaw jawne”; null, gdy lista jest pusta albo wyłączona i wiersza ma nie być.
  */
-export function correctionLines(kept: number, masked: number): string[] {
+export function correctionLines(
+  kept: number,
+  masked: number,
+  listed: number | null = null,
+): string[] {
   return [
     `Zostawiono jawne ręcznie: ${fragments(kept)}.`,
     `Zasłonięto ręcznie: ${fragments(masked)}.`,
+    ...(listed === null
+      ? []
+      : [
+          `Zostawiono jawne z listy „Zostaw jawne”: ${listed} ${plural(listed, 'miejsce', 'miejsca', 'miejsc')}.`,
+        ]),
   ];
 }
 

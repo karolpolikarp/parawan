@@ -277,9 +277,9 @@ test('aplikacja: #print-out i #print-annex dostają tekst wyłącznie przez text
   expect(body).toContain("if (!lastRedacted) return { main: PRINT_EMPTY, annex: '' };");
   expect(body).toContain('return { main: resultText(), annex: annexText() };');
   expect(body).not.toMatch(/input|orig|innerHTML/);
-  // wynik po ręcznych poprawkach (A09): finalText nakłada decyzje na zakresy
+  // wynik po liście „Zostaw jawne” i ręcznych poprawkach: finalText nakłada je na zakresy
   expect(webMain).toMatch(
-    /const resultText = \(\): string =>\s+finalText\(\{ redacted: lastRedacted, original: lastInput, spans: lastSpans, decisions \}\);/,
+    /const resultText = \(\): string =>\s+finalText\(\{ redacted: lastRedacted, original: lastInput, spans: lastSpans, decisions, listed \}\);/,
   );
   expect(webMain).toMatch(
     /function annexText\(\): string \{\n {2}return pubAppend\.checked && lastRedacted \? pubAnn\.value\.trim\(\) : '';\n\}/,

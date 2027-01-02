@@ -45,15 +45,15 @@ CO ZOSTAJE NA KOMPUTERZE
   „Pobierz .txt”, „Pobierz .docx” albo „Drukuj lub zapisz PDF”. Nazwa
   pobranego pliku to data i godzina, bez nazwy pliku źródłowego. Plik .docx
   powstaje od nowa z samego wyniku: nie ma w nim autora, komentarzy ani
-  historii zmian oryginału.
+  historii zmian oryginału. Listę „Zostaw jawne” zapisuje „Zapisz listę”.
 
-  Po zamknięciu karty tekst i wynik znikają. Tekst wklejony do Parawana nie
-  trafia do plików sesji przeglądarki i nie wraca po jej ponownym
-  uruchomieniu, także przy włączonym przywracaniu kart. Sprawdzone na nowych
-  profilach: Chromium 109 (silnik Chrome i Edge 109), Chromium 149, Edge 155,
-  Firefox ESR 115 i 140. Do wersji 0.46.23 Chromium 109 zapisywał treść pola
-  w plikach sesji profilu; od wersji 0.46.24 nie. Sprawdzenie nie obejmuje
-  historii schowka Windows (Win+V), pliku stronicowania ani zrzutów pamięci.
+  Po zamknięciu karty tekst, wynik i lista znikają. Wklejony tekst nie trafia
+  do plików sesji przeglądarki i nie wraca po jej ponownym uruchomieniu, także
+  przy włączonym przywracaniu kart. Sprawdzone na nowych profilach: Chromium
+  109 (silnik Chrome i Edge 109), Chromium 149, Edge 155, Firefox ESR 115 i
+  140. Do wersji 0.46.23 Chromium 109 zapisywał treść pola w plikach sesji
+  profilu; od wersji 0.46.24 nie. Sprawdzenie nie obejmuje historii schowka
+  Windows (Win+V), pliku stronicowania ani zrzutów pamięci.
 
   Rozszerzenia Edge i Chrome domyślnie nie widzą plików z dysku (file://).
   Historia schowka Windows przechowuje to, co pracownik sam skopiował,

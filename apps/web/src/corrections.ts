@@ -41,10 +41,11 @@ export const MANUAL_TOKENS: readonly { token: string; label: string }[] = [
 ];
 
 export const PERSON_TOKEN = 'IMIĘ I NAZWISKO';
-const isPerson = (token: string): boolean => token === PERSON_TOKEN || token.startsWith('OSOBA-');
+export const isPerson = (token: string): boolean =>
+  token === PERSON_TOKEN || token.startsWith('OSOBA-');
 
 // Typy, przy których „ta sama dana” to te same cyfry („600 700 800” i „600-700-800”).
-const NUMERIC = new Set([
+export const NUMERIC = new Set([
   'PESEL',
   'NIP',
   'REGON',
@@ -166,14 +167,22 @@ interface Cover extends Span {
   ai: number;
   by: number;
   under: Cover[];
-  wasKept: number[];
+  /** Numer zakresu automatu i to, czy odsłoniła go lista „Zostaw jawne”. */
+  wasKept: [number, boolean][];
 }
+
+const NONE_LISTED: ReadonlySet<number> = new Set();
 
 export interface Corrected {
   /** Zakresy wyniku po poprawkach, posortowane, bez nakładania. */
   spans: Span[];
-  /** Zakresy automatyczne odsłonięte ręcznie, posortowane. */
+  /** Zakresy automatyczne odsłonięte ręcznie albo przez listę „Zostaw jawne”, posortowane. */
   kept: Span[];
+  /**
+   * Dla każdego zakresu z `kept`: true, gdy odsłania go tylko lista (keep-list.ts), więc po jej
+   * wyłączeniu znów będzie zakryty. Miejsce odsłonięte też ręcznie należy do ręcznych poprawek.
+   */
+  byList: boolean[];
   /** Ile miejsc zmieniła każda decyzja (do listy poprawek i komunikatów). */
   effects: number[];
   /** Numer decyzji, która utworzyła zakres z `spans` (-1 dla zakresu automatu). */
@@ -189,14 +198,18 @@ export interface Corrected {
  * decyzji; zasłonięcie miejsca odsłoniętego wcześniej przywraca zakres automatyczny z jego
  * znacznikami; zasłonięcie wewnątrz zakresu, który już jest zasłonięty, nic nie zmienia.
  * Cofnięcie zasłonięcia (unmask) przywraca to, co zakres ręczny wchłonął, a nie odsłania automatu.
+ *
+ * `listed` to numery zakresów z listy „Zostaw jawne”. Są odsłonięte, zanim zadziała pierwsza
+ * decyzja, więc każde ręczne zasłonięcie ma przed listą pierwszeństwo.
  */
 export function applyCorrections(
   original: string,
   autoSpans: Span[],
   decisions: Decision[],
+  listed: ReadonlySet<number> = NONE_LISTED,
 ): Corrected {
-  if (!decisions.length)
-    return { spans: autoSpans, kept: [], effects: [], by: autoSpans.map(() => -1) };
+  if (!decisions.length && !listed.size)
+    return { spans: autoSpans, kept: [], byList: [], effects: [], by: autoSpans.map(() => -1) };
   const autoCover = (i: number): Cover => ({
     ...autoSpans[i],
     ai: i,
@@ -204,13 +217,17 @@ export function applyCorrections(
     under: [],
     wasKept: [],
   });
-  let cover: Cover[] = autoSpans.map((_, i) => autoCover(i));
-  const kept = new Set<number>();
+  let cover: Cover[] = autoSpans.map((_, i) => autoCover(i)).filter((c) => !listed.has(c.ai));
+  // Odsłonięte zakresy automatu; wartość true = odsłania tylko lista.
+  const kept = new Map<number, boolean>();
+  for (const i of listed) if (autoSpans[i]) kept.set(i, true);
   const effects: number[] = [];
   /** Zdejmuje zakres ręczny: wraca to, co wchłonął, i odsłonięcia automatu sprzed niego. */
   const release = (c: Cover): void => {
-    cover = cover.filter((x) => x !== c).concat(c.under.filter((u) => !c.wasKept.includes(u.ai)));
-    for (const k of c.wasKept) kept.add(k);
+    cover = cover
+      .filter((x) => x !== c)
+      .concat(c.under.filter((u) => !c.wasKept.some(([k]) => k === u.ai)));
+    for (const [k, byList] of c.wasKept) kept.set(k, byList);
   };
   /**
    * „Zostaw jawne” zdejmuje zakresy leżące w całości w którymś z miejsc decyzji. Zakres ręczny tylko
@@ -221,16 +238,23 @@ export function applyCorrections(
     for (const c of hit) {
       if (c.by >= 0) release(c);
       else {
-        kept.add(c.ai);
+        kept.set(c.ai, false);
         cover = cover.filter((x) => x !== c);
       }
     }
-    return hit.length;
+    // Miejsce jawne już z listy: decyzja urzędnika zostaje także po wyłączeniu listy.
+    let n = hit.length;
+    for (const [i, byList] of kept)
+      if (byList && ranges.some(([a, b]) => inside(autoSpans[i], a, b))) {
+        kept.set(i, false);
+        n++;
+      }
+    return n;
   };
   const maskAt = (a: number, b: number, token: string, by: number): boolean => {
     if (!(a >= 0 && b <= original.length && a < b)) return false;
-    const restored = [...kept].filter((i) => overlaps(autoSpans[i], a, b));
-    for (const i of restored) {
+    const restored = [...kept].filter(([i]) => overlaps(autoSpans[i], a, b));
+    for (const [i] of restored) {
       kept.delete(i);
       cover.push(autoCover(i));
     }
@@ -286,9 +310,11 @@ export function applyCorrections(
   });
   cover.sort((x, y) => x.start - y.start);
   const spans = cover.map(({ ai: _a, by: _b, under: _u, wasKept: _w, ...s }) => s as Span);
+  const open = [...kept].sort((x, y) => x[0] - y[0]);
   return {
     spans,
-    kept: [...kept].sort((x, y) => x - y).map((i) => autoSpans[i]),
+    kept: open.map(([i]) => autoSpans[i]),
+    byList: open.map(([, byList]) => byList),
     effects,
     by: cover.map((c) => c.by),
   };
@@ -383,13 +409,17 @@ export function rulesWithoutPlace(original: string, decisions: Decision[]): numb
   ).length;
 }
 
-/** Liczby do stopki i protokołu: odsłonięte znaczniki i fragmenty zasłonięte ręcznie. */
-export function correctionCounts(c: Pick<Corrected, 'spans' | 'kept'>): {
+/** Ile miejsc odsłania tylko lista „Zostaw jawne”: po jej wyłączeniu znów będą zakryte. */
+export const listedCount = (c: Pick<Corrected, 'byList'>): number =>
+  c.byList.filter(Boolean).length;
+
+/** Liczby do stopki i protokołu: znaczniki odsłonięte ręcznie i fragmenty zasłonięte ręcznie. */
+export function correctionCounts(c: Pick<Corrected, 'spans' | 'kept' | 'byList'>): {
   kept: number;
   masked: number;
 } {
   return {
-    kept: c.kept.reduce((n, s) => n + s.tokens.length, 0),
+    kept: c.kept.reduce((n, s, i) => n + (c.byList[i] ? 0 : s.tokens.length), 0),
     masked: c.spans.filter((s) => s.source === 'manual').length,
   };
 }

@@ -24,6 +24,8 @@ export interface OutputState {
    * więc wtedy zostaje sam wynik rdzenia, a aplikacja mówi o tym pod wynikiem.
    */
   decisions?: Decision[];
+  /** Numery zakresów odsłoniętych listą „Zostaw jawne” (keep-list.ts), przed ręcznymi poprawkami. */
+  listed?: ReadonlySet<number>;
 }
 
 /**
@@ -33,8 +35,8 @@ export interface OutputState {
  */
 export function finalText(s: OutputState): string {
   const spans =
-    s.spans && s.decisions?.length
-      ? applyCorrections(s.original, s.spans, s.decisions).spans
+    s.spans && (s.decisions?.length || s.listed?.size)
+      ? applyCorrections(s.original, s.spans, s.decisions ?? [], s.listed).spans
       : s.spans;
   const body = spans ? applySpans(s.original, spans) : s.redacted;
   const annex = s.annex?.trim();
@@ -71,6 +73,11 @@ const stamp = (d: Date): string =>
 /** Nazwa pobieranego pliku: zanonimizowany-RRRR-MM-DD_GG-MM-SS.{ext}, nigdy z nazwy wczytanego pliku. */
 export function downloadName(d: Date, ext: string): string {
   return `${printTitle(d)}_${stamp(d)}.${ext}`;
+}
+
+/** Nazwa pliku z „Zapisz listę” (lista „Zostaw jawne”). */
+export function keepListName(d: Date): string {
+  return `lista-zostaw-jawne-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.txt`;
 }
 
 /** Tytuł karty na czas druku protokołu (nazwa pliku w „Zapisz jako PDF”). */

@@ -9,6 +9,7 @@ import {
   defaultToken,
   findOccurrences,
   lineRanges,
+  listedCount,
   MANUAL_TOKENS,
   rulesWithoutPlace,
   snapSelection,
@@ -33,11 +34,22 @@ import {
 } from './files';
 import { fileAgeNote, formatBuildDate } from './file-age';
 import { makeFlash } from './flash';
+import {
+  KEEP_MAX_LINE,
+  KEEP_MAX_VALUES,
+  type KeepValue,
+  keepLines,
+  looksLikeKeepList,
+  matchKeepList,
+  mergeKeepLists,
+  parseKeepList,
+} from './keep-list';
 import { buildDocx, DOCX_MIME } from './docx-write';
 import {
   downloadFor,
   downloadName,
   finalText,
+  keepListName,
   printTitle,
   protocolName,
   protocolTitle,
@@ -151,7 +163,17 @@ const reviewed = new Set<number>();
 // Ręczne poprawki (corrections.ts) w kolejności podjęcia: tylko w pamięci karty, nigdy
 // w localStorage (zawierają fragmenty pisma). `corrected` to ich wynik dla bieżących zakresów.
 let decisions: Decision[] = [];
-let corrected: Corrected = { spans: [], kept: [], effects: [], by: [] };
+let corrected: Corrected = { spans: [], kept: [], byList: [], effects: [], by: [] };
+// Lista „Zostaw jawne” (keep-list.ts): wartości z karty, tylko w pamięci karty przeglądarki, nigdy
+// w localStorage (mogą być danymi osobowymi). `listed` to zakresy bieżącego wyniku, które odsłania.
+let keepValues: KeepValue[] = [];
+let keepOn = true;
+let listed: ReadonlySet<number> = new Set();
+let keepUnused = 0; // wartości bez miejsca w bieżącym piśmie
+let keepHeld = 0; // miejsca zakryte mimo listy (keepBlocked)
+// Klucze danych, które urzędnik zasłonił ręcznie mimo listy. Zmiana pisma zdejmuje zasłonięcia
+// „tutaj” (sourceEdited), a lista odsłoniłaby wtedy to, co przed chwilą świadomie zasłonięto.
+const keepBlocked = new Set<string>();
 // Lista decyzji sprzed każdej czynności (Ctrl+Z w wyniku i „Cofnij ostatnią” wracają do niej).
 // Cała lista, a nie „zdejmij ostatni wpis”: po „Cofnij zasłonięcie” decyzja znika ze środka listy
 // i Ctrl+Z musi ją przywrócić na jej miejsce, zamiast zdjąć inną, wcześniejszą poprawkę.
@@ -443,9 +465,10 @@ function maskHtml(name: string, span?: Span): string {
   return `<mark class="pii pii-${maskCategory(name)}" data-tip="${escapeHtml(tip)}" tabindex="-1">[${name}]</mark>`;
 }
 
-// Fragment odsłonięty ręcznie (mark.pii-kept): oryginał w przerywanej ramce, w nawigacji ‹ ›.
-const KEPT_ATTRS =
-  ' tabindex="-1" data-tip="Przywrócone ręcznie. Po kliknięciu nad wynikiem pojawi się „Zasłoń ponownie”."';
+// Fragment odsłonięty (mark.pii-kept): oryginał w przerywanej ramce, w nawigacji ‹ ›.
+const keptAttrs = (i: number): string =>
+  ` tabindex="-1" data-tip="${corrected.byList[i] ? 'Jawne z listy „Zostaw jawne”' : 'Przywrócone ręcznie'}. ` +
+  'Po kliknięciu nad wynikiem pojawi się „Zasłoń ponownie”."';
 
 /** Owiń HTML w numerowane linie edytora (.cl / .no). */
 function wrapLines(html: string): string {
@@ -510,7 +533,7 @@ function renderOutput(): void {
             maskHtml,
             compare,
             kept: corrected.kept,
-            keptAttrs: KEPT_ATTRS,
+            keptAttrs,
           }),
           kept: keptMasks,
         }
@@ -583,7 +606,7 @@ function goToMask(i: number, scroll = true): void {
   // Komunikat dla czytnika ekranu (aria-live) z powodem wykrycia. Na dotyku, gdzie dymek
   // znacznika zasłaniał wynik, ta sama linia jest widoczna pod wynikiem (style.css).
   maskStatus.textContent = el.matches('mark.pii-kept')
-    ? `Fragment ${maskIdx + 1} z ${n}: przywrócony ręcznie`
+    ? `Fragment ${maskIdx + 1} z ${n}: ${corrected.byList[Number(el.dataset.k)] ? 'jawny z listy „Zostaw jawne”' : 'przywrócony ręcznie'}`
     : `Fragment ${maskIdx + 1} z ${n}: ${el.textContent} · ${el.dataset.tip ?? ''}`;
   reviewed.add(maskIdx);
   updateMaskCount();
@@ -844,15 +867,22 @@ function renderFindings(found: PiiFinding[], tokens: Map<string, number> | null)
 
   if (total === 0) {
     const allOff = disabledGroups.size === MASK_GROUPS.length;
-    const clean = allOff
-      ? '<span class="chip chip-hint">nic nie zamaskowano: maskowanie wszystkich typów jest wyłączone w „Co maskować”</span>'
-      : disabledGroups.size > 0
-        ? '<span class="chip chip-hint">nic nie zamaskowano, część typów jest wyłączona w „Co maskować”</span>'
-        : `<span class="chip chip-ok">nie wykryto ${keptMasks ? 'nowych ' : ''}danych osobowych</span>`;
+    // Dane wykryto, ale lista albo ręczne poprawki zostawiły je jawne.
+    const open = corrected.kept.length;
+    const openNote = open ? `nic nie zamaskowano, jawne z wyboru: ${placesWord(open)}` : '';
+    const clean = openNote
+      ? `<span class="chip chip-hint">${openNote}</span>`
+      : allOff
+        ? '<span class="chip chip-hint">nic nie zamaskowano: maskowanie wszystkich typów jest wyłączone w „Co maskować”</span>'
+        : disabledGroups.size > 0
+          ? '<span class="chip chip-hint">nic nie zamaskowano, część typów jest wyłączona w „Co maskować”</span>'
+          : `<span class="chip chip-ok">nie wykryto ${keptMasks ? 'nowych ' : ''}danych osobowych</span>`;
     findingsChips.innerHTML = clean + keptChip;
-    findingsStatus.textContent = off
-      ? `Nic nie zamaskowano. ${off}`
-      : 'Nie wykryto danych osobowych.';
+    findingsStatus.textContent = openNote
+      ? `Nic nie zamaskowano, jawne z wyboru: ${placesWord(open)}. ${off}`.trim()
+      : off
+        ? `Nic nie zamaskowano. ${off}`
+        : 'Nie wykryto danych osobowych.';
     return;
   }
   // zwięzły komunikat dla czytnika ekranu (jeden, po debounce — nie zalewa)
@@ -993,8 +1023,22 @@ const exportBlocked = (): boolean =>
 
 function recomputeCorrections(): void {
   corrected = lastSpans
-    ? applyCorrections(lastInput, lastSpans, decisions)
-    : { spans: [], kept: [], effects: decisions.map(() => 0), by: [] };
+    ? applyCorrections(lastInput, lastSpans, decisions, listed)
+    : { spans: [], kept: [], byList: [], effects: decisions.map(() => 0), by: [] };
+}
+
+/** Które zakresy odsłania lista „Zostaw jawne”: po każdym nowym wyniku i po zmianie listy. */
+function refreshListed(): void {
+  const spans = lastSpans;
+  const m =
+    spans && keepOn && keepValues.length ? matchKeepList(lastInput, spans, keepValues) : null;
+  listed = new Set(
+    [...(m?.listed ?? [])].filter(
+      (i) => !keepBlocked.size || !spans || !keepBlocked.has(spanKey(lastInput, spans[i])),
+    ),
+  );
+  keepUnused = m?.unused ?? 0;
+  keepHeld = (m?.listed.size ?? 0) - listed.size;
 }
 
 /** Bieżący fragment: zakres pod znacznikiem albo fragment przywrócony ręcznie. */
@@ -1031,7 +1075,9 @@ function syncBar(): void {
   const manual = span.source === 'manual';
   fixBarPos.textContent = `Fragment ${maskIdx + 1} z ${maskEls.length} · ${span.tokens.map(tokenLabel).join(', ')}`;
   fixBarWhat.textContent = kept
-    ? 'przywrócone ręcznie'
+    ? corrected.byList[Number(maskEls[maskIdx]?.dataset.k)]
+      ? 'jawne z listy „Zostaw jawne”'
+      : 'przywrócone ręcznie'
     : manual
       ? 'zasłonięte ręcznie'
       : 'pod znacznikiem';
@@ -1294,6 +1340,11 @@ function sourceEdited(): boolean {
   // handlerze input nic już nie zdejmuje i nie może zgubić „cofnięto N” z tej samej zmiany.
   const { decisions: rules, dropped } = afterSourceEdit(decisions);
   if (!dropped) return false;
+  if (lastSpans && listed.size) {
+    const open = new Set(corrected.kept);
+    for (const s of applyCorrections(lastInput, lastSpans, rules, listed).kept)
+      if (!open.has(s)) keepBlocked.add(spanKey(lastInput, s));
+  }
   decisions = rules;
   barOpen = false;
   const left = rules.length ? ' Zasłonięcia „wszędzie” dalej obowiązują.' : '';
@@ -1313,6 +1364,7 @@ function sourceEdited(): boolean {
 function clearCorrections(): void {
   decisions = [];
   undoSteps = [];
+  keepBlocked.clear();
   dropNote = '';
   barOpen = false;
   closeForm(false);
@@ -1395,7 +1447,10 @@ fixRemask.addEventListener('click', () => {
   remember();
   if (last?.kind === 'keep' && last.scope === 'here' && last.start === start && last.end === end)
     decisions.pop();
-  else addDecision({ kind: 'mask', scope: 'here', start, end, token: frag.span.tokens[0] });
+  recomputeCorrections();
+  // Miejsce dalej jawne (z listy albo z „wszędzie”): potrzebna własna decyzja o zasłonięciu.
+  if (corrected.kept.some((s) => s.start === start && s.end === end))
+    addDecision({ kind: 'mask', scope: 'here', start, end, token: frag.span.tokens[0] });
   dropNote = '';
   correctionsChanged(`Zasłonięto ponownie: ${fragmentsWord(1)}.`, frag.span);
 });
@@ -1633,6 +1688,7 @@ function syncFix(): void {
   }
   syncSelButtons();
   syncBar();
+  syncKeep();
 }
 
 fixShow.addEventListener('click', () => {
@@ -1663,6 +1719,139 @@ fixList.addEventListener('click', (e) => {
   (next ?? output).focus({ preventScroll: true });
 });
 
+/* ── Lista „Zostaw jawne” ──
+   Dopasowanie do zakresów żyje w keep-list.ts, nakładanie w corrections.ts (przed ręcznymi
+   poprawkami). Tu karta z listą, jej plik i stały wiersz przy wyniku z liczbą miejsc i wyłącznikiem.
+   Wartości nie trafiają do localStorage (storage.ts, reguła c). */
+const keepText = $<HTMLTextAreaElement>('keep-list');
+const keepState = $<HTMLParagraphElement>('keep-state');
+const keepError = $<HTMLParagraphElement>('keep-error');
+const keepOnBox = $<HTMLInputElement>('keep-on');
+const keepSave = $<HTMLButtonElement>('keep-save');
+const keepLoad = $<HTMLButtonElement>('keep-load');
+const keepFile = $<HTMLInputElement>('keep-file');
+const listNote = $<HTMLDivElement>('list-note');
+const listNoteText = $<HTMLSpanElement>('list-note-text');
+const listToggle = $<HTMLButtonElement>('list-toggle');
+let keepTimer: ReturnType<typeof setTimeout> | undefined; // zmiana listy czeka na przeliczenie
+const KEEP_FILE_BYTES = 1024 * 1024;
+
+const valuesWord = (n: number): string => `${n} ${plural(n, 'wartość', 'wartości', 'wartości')}`;
+
+/** Stan listy w jej karcie i wiersz przy wyniku. */
+function syncKeep(): void {
+  const n = keepValues.length;
+  const places = listedCount(corrected);
+  const held = keepHeld
+    ? ` Zakryte mimo listy, bo zasłonięto je ręcznie: ${placesWord(keepHeld)}.`
+    : '';
+  const text = !keepOn
+    ? 'Lista „Zostaw jawne” jest wyłączona.'
+    : lastSpans
+      ? `Lista „Zostaw jawne” odsłoniła ${placesWord(places)}.${held}`
+      : 'Lista „Zostaw jawne” nie działa dla tego tekstu, wynik pokazuje to, co zasłonił automat.';
+  listNote.hidden = !n || !lastRedacted;
+  listNoteText.textContent = text;
+  listToggle.textContent = keepOn ? 'Wyłącz listę' : 'Włącz listę';
+  keepOnBox.checked = keepOn;
+  keepSave.disabled = !n;
+  const state = !n
+    ? 'Lista jest pusta.'
+    : `Na liście: ${valuesWord(n)}.` +
+      (lastRedacted ? ` ${text}` : keepOn ? '' : ` ${text}`) +
+      (lastRedacted && lastSpans && keepOn && keepUnused
+        ? ` Bez miejsca w tym piśmie: ${valuesWord(keepUnused)}.`
+        : '');
+  // Region aria-live: ten sam napis nie może być wstawiany od nowa przy każdym przeliczeniu.
+  if (keepState.textContent !== state) keepState.textContent = state;
+}
+
+/** Po zmianie listy albo wyłącznika: wynik, liczniki, protokół i druk od nowa. */
+function keepListChanged(msg: string): void {
+  clearTimeout(keepTimer);
+  keepTimer = undefined;
+  const before = [...listed].join();
+  refreshListed();
+  if ([...listed].join() === before) {
+    syncKeep();
+    if (msg) announce(msg);
+    return;
+  }
+  reviewed.clear(); // inny wynik: przegląd liczy się od zera, jak po każdej zmianie tekstu
+  correctionsChanged(msg);
+}
+
+function setKeepOn(on: boolean): void {
+  flushPendingUpdate();
+  keepOn = on;
+  if (on) keepBlocked.clear(); // świadome włączenie listy obejmuje też dane zasłonięte wcześniej
+  keepListChanged('');
+  const places = listedCount(corrected);
+  announce(
+    on
+      ? `Włączono listę „Zostaw jawne”, odsłania ${placesWord(places)}.`
+      : 'Wyłączono listę „Zostaw jawne”.',
+  );
+}
+
+keepText.addEventListener('input', () => {
+  keepError.hidden = true;
+  keepValues = parseKeepList(keepText.value);
+  clearTimeout(keepTimer);
+  keepTimer = setTimeout(() => keepListChanged(''), Math.min(2000, Math.max(200, lastUpdateMs)));
+});
+// Odsyłacz z karty „Ograniczenia” prowadzi do listy, więc zwinięta karta się rozwija.
+document.addEventListener('click', (e) => {
+  if ((e.target as HTMLElement | null)?.closest?.('a[href="#zostaw-jawne"]'))
+    $<HTMLDetailsElement>('zostaw-jawne').open = true;
+});
+keepOnBox.addEventListener('change', () => setKeepOn(keepOnBox.checked));
+listToggle.addEventListener('click', () => setKeepOn(!keepOn));
+
+keepSave.addEventListener('click', () => {
+  const lines = keepLines(keepText.value);
+  if (!lines.length) return;
+  // BOM i końce wierszy \r\n, jak w „Pobierz .txt”, żeby Notatnik i Word otworzyły polskie znaki.
+  const text = textForDownload(`${lines.join('\n')}\n`);
+  saveFile(new Blob([text], { type: 'text/plain;charset=utf-8' }), keepListName(new Date()));
+  announce(`Zapisano listę do pliku: ${valuesWord(lines.length)}.`);
+});
+
+/** Wczytany plik dopisuje brakujące wartości, więc nic wpisanego wcześniej nie ginie. */
+async function loadKeepFile(file: File): Promise<void> {
+  const fail = (msg: string): void => {
+    keepError.textContent = msg;
+    keepError.hidden = false;
+  };
+  keepError.hidden = true;
+  if (!file.size) return fail('Plik jest pusty, lista zostaje bez zmian.');
+  const notList =
+    `To nie wygląda na listę: potrzebny jest plik .txt z jedną wartością w wierszu, najwyżej ` +
+    `${KEEP_MAX_VALUES} wierszy po ${KEEP_MAX_LINE} znaków. Lista zostaje bez zmian.`;
+  if (file.size > KEEP_FILE_BYTES) return fail(notList);
+  let buf: Uint8Array;
+  try {
+    buf = new Uint8Array(await file.arrayBuffer());
+  } catch {
+    return fail('Nie udało się odczytać pliku. Lista zostaje bez zmian.');
+  }
+  const head = buf.subarray(0, 4096);
+  if (looksLikePdf(head) || unsupportedFormat(file.name, head)) return fail(notList);
+  const { text } = decodeText(buf);
+  if (!looksLikeKeepList(text)) return fail(notList);
+  const before = keepLines(keepText.value).length;
+  keepText.value = mergeKeepLists(keepText.value, text);
+  keepValues = parseKeepList(keepText.value);
+  flushPendingUpdate();
+  keepListChanged(`Wczytano listę, dopisano ${valuesWord(keepValues.length - before)}.`);
+}
+keepLoad.addEventListener('click', () => keepFile.click());
+keepFile.addEventListener('change', () => {
+  const file = keepFile.files?.[0];
+  if (file) void loadKeepFile(file);
+  keepFile.value = '';
+});
+
 /* ── Główny przepływ ── */
 
 function setResultActions(on: boolean): void {
@@ -1674,7 +1863,7 @@ function setResultActions(on: boolean): void {
 
 /** Sam wynik, bez dołączonej adnotacji: .docx i wydruk stawiają ją osobno, na nowej stronie. */
 const resultText = (): string =>
-  finalText({ redacted: lastRedacted, original: lastInput, spans: lastSpans, decisions });
+  finalText({ redacted: lastRedacted, original: lastInput, spans: lastSpans, decisions, listed });
 /** Tekst dla „Kopiuj” i „Pobierz .txt”: wynik, a po „Dołącz adnotację” także adnotacja (output.ts). */
 const outputText = (): string =>
   finalText({
@@ -1682,6 +1871,7 @@ const outputText = (): string =>
     original: lastInput,
     spans: lastSpans,
     decisions,
+    listed,
     annex: annexText(),
   });
 /** Treść pobieranego pliku. Rejestr .csv dostaje sam wynik: wiersze adnotacji z przecinkami Excel
@@ -1758,6 +1948,7 @@ function renderResult(redacted: string, found: PiiFinding[]): void {
   // Ponad HIGHLIGHT_LIMIT nie ma podświetleń ani porównania: zakresy kosztowałyby czas przy każdej edycji.
   const aligned = isTooBig() ? null : alignSpans(lastInput, redacted);
   lastSpans = aligned?.spans ?? null;
+  refreshListed();
   recomputeCorrections();
   keptMasks = aligned?.kept ?? 0; // z zakresami renderOutput go nie zmienia
   // Przy długim tekście i tak nie ma podświetleń ani porównania, więc komunikat nic by nie dodał.
@@ -1862,6 +2053,7 @@ function update(): void {
     lastFound = [];
     reviewed.clear();
     spansNote.hidden = true;
+    refreshListed();
     recomputeCorrections();
     syncPrintOut();
     keptMasks = 0;
@@ -1945,6 +2137,7 @@ function updateNow(): void {
  */
 function flushPendingUpdate(): void {
   if (updatePending) update();
+  if (keepTimer !== undefined) keepListChanged('');
 }
 
 /** Jak flushPendingUpdate, ale gdy rdzeń jeszcze się wczytuje, czeka na niego i na wynik. */
@@ -1980,12 +2173,13 @@ input.addEventListener('input', () => {
   fieldValue = input.value;
   // Karta zeruje się od razu, zanim urzędnik zacznie ją wypełniać dla nowego pisma: przeliczenie
   // przychodzi później i nie może wyzerować tego, co już wpisał.
-  if (newDocument || !input.value.trim() || isOtherDocument(before, input.value))
-    resetDocumentPublication();
+  const whole = newDocument || !input.value.trim();
+  if (whole || isOtherDocument(before, input.value)) resetDocumentPublication();
   newDocument = false;
   // Każda zmiana tekstu zdejmuje ręczne poprawki przypięte do poprzedniego tekstu. Gdy coś odpadło,
   // wynik przeliczamy od razu: nie może pokazywać decyzji, które już nie obowiązują.
   const dropped = changed && sourceEdited();
+  if (whole) keepBlocked.clear(); // inne pismo: zasłonięcia z poprzedniego już go nie dotyczą
   // Własna edycja zamyka błąd, bo już nie dotyczy, i „Cofnij”, bo po edycji przywróciłby tekst
   // sprzed niej i skasował to, co właśnie wpisano. Dopisek o pliku (np. o nagłówkach i stopkach,
   // których Parawan nie czyta) zostaje do zamknięcia: te części dalej są w oryginale, a fokus po
@@ -2525,7 +2719,11 @@ async function protocolNow(): Promise<string> {
     marks,
     // Ręczne poprawki: same liczby (wartości nie trafiają do protokołu).
     extra: lastSpans
-      ? correctionLines(correctionCounts(corrected).kept, correctionCounts(corrected).masked)
+      ? correctionLines(
+          correctionCounts(corrected).kept,
+          correctionCounts(corrected).masked,
+          keepOn && keepValues.length ? listedCount(corrected) : null,
+        )
       : [],
     sha256: sha,
     osoba: pubOsoba.value,
