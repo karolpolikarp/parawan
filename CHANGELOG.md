@@ -16,6 +16,10 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 
 ## [Unreleased]
 
+**Dane urzędu wpisane raz na listę zostają jawne w każdym kolejnym piśmie.**
+
+Pilność: zwykła
+
 - **Strona parawan.karolwilczynski.com liczy odwiedziny.** Robi to własny skrypt autora, bez ciasteczek i bez
   tekstu z okna do próby. Opis jest na stronie, w części „Pomiar odwiedzin tej strony”. Parawan.html nie ma
   pomiaru i dalej z niczym się nie łączy.
@@ -141,10 +145,6 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
 - **Adres osoby pod kluczem z dopowiedzeniem.** `adresZamieszkania`, `adres_zameldowania`,
   `miejsceZamieszkania`, `adresKorespondencyjny` i podobne klucze XML i JSON zakrywają adres także bez „ul.”.
   Adres do korespondencji urzędu, szkoły albo spółki zostaje bez zmian, gdy obok stoi ich nazwa.
-
-**Dane urzędu wpisane raz na listę zostają jawne w każdym kolejnym piśmie.**
-
-Pilność: zwykła
 
 - **Karta „Zostaw jawne”.** Lista danych urzędu, po jednej wartości w wierszu: imię i nazwisko wójta,
   adres e-mail sekretariatu, NIP. Parawan zostawia jawne znaczniki, których cała treść odpowiada
