@@ -21770,6 +21770,89 @@ test('lista osób za etykietą: szyk „Nazwisko Imię” i inicjał przy nazwis
   }
 });
 
+// Formularz bez dwukropków wyrównany spacjami: kotwicą jest układ pól, nazwisko i imię spoza słownika.
+test('formularz wyrównany spacjami: osoba spoza słownika zakryta w całości, jeden pseudonim', () => {
+  const N = '[IMIĘ I NAZWISKO]';
+  const cases: Array<[string, string]> = [
+    ['Pacjent  Bożydar  Grzęda', `Pacjent  ${N}`],
+    ['Nazwisko    Grzęda    Imię    Bożydar', `Nazwisko    ${N}    Imię    ${N}`],
+    ['Imię  Bożydar  Nazwisko  Grzęda', `Imię  ${N}  Nazwisko  ${N}`],
+    ['Nazwisko    Grzęda    Imię    Jan', `Nazwisko    ${N}    Imię    ${N}`],
+    // imię ze słownika obok nazwiska ze słownika: imię też pod maską
+    ['Nazwisko    Kowalski    Imię    Jan', `Nazwisko    ${N}    Imię    ${N}`],
+    // imię spoza słownika bez budowy złożenia: rozstrzygają obie etykiety
+    ['Nazwisko    Grzęda    Imię    Eustachy', `Nazwisko    ${N}    Imię    ${N}`],
+    ['NAZWISKO   GRZĘDA   IMIĘ   BOŻYDAR', `NAZWISKO   ${N}   IMIĘ   ${N}`],
+    ['1. Nazwisko    Grzęda    2. Imię    Bożydar', `1. Nazwisko    ${N}    2. Imię    ${N}`],
+    ['Nazwisko    Grzęda-Lipska    Imię    Dobromira Anna', `Nazwisko    ${N}    Imię    ${N}`],
+    [
+      'Nazwisko    Grzęda    Imię    Bożydar    PESEL    85010112345\r\nOddział    Kardiologia\r\n',
+      `Nazwisko    ${N}    Imię    ${N}    PESEL    [PESEL]\r\nOddział    Kardiologia\r\n`,
+    ],
+    // dwa wiersze formularza jeden pod drugim to nie nagłówek z danymi
+    [
+      'Nazwisko    Grzęda    Imię    Eustachy\nTelefon    600100200    Oddział    Kardiologia',
+      `Nazwisko    ${N}    Imię    ${N}\nTelefon    [TELEFON]    Oddział    Kardiologia`,
+    ],
+    ['Pacjent    Bożydar Grzęda', `Pacjent    ${N}`],
+    ['PACJENT    BOŻYDAR    GRZĘDA', `PACJENT    ${N}`],
+    ['Opiekun prawny    Dobromir    Grzęda', `Opiekun prawny    ${N}`],
+    [
+      'Świadek   Ziemowit   Szczepaniuk   Telefon   600 100 200',
+      `Świadek   ${N}   Telefon   [TELEFON]`,
+    ],
+    // po TAB-ie każda kolumna zachowuje swoją maskę
+    ['Pacjent\tBożydar\tGrzęda', `Pacjent\t${N}\t${N}`],
+    ['Nazwisko\tGrzęda\tImię\tBożydar', `Nazwisko\t${N}\tImię\t${N}`],
+  ];
+  for (const [t, want] of cases) {
+    expect(redactPII(t).redacted, t).toBe(want);
+    expect(redactPII(want).redacted, t).toBe(want);
+    expect(redactPII(t, { pseudonyms: true }).redacted, t).toBe(want.replaceAll(N, '[OSOBA-A]'));
+  }
+  // ta sama osoba w prozie dostaje ten sam pseudonim
+  expect(
+    redactPII('Nazwisko    Grzęda    Imię    Bożydar\nPan Grzęda odebrał kartę.', {
+      pseudonyms: true,
+    }).redacted,
+  ).toBe('Nazwisko    [OSOBA-A]    Imię    [OSOBA-A]\nPan [OSOBA-A] odebrał kartę.');
+});
+
+test('formularz wyrównany spacjami: nagłówki, puste pola, oddziały i funkcje zostają jawne', () => {
+  for (const t of [
+    'Nazwisko    Imię    Adres',
+    'Nazwisko    Stanowisko    Imię    Dział',
+    'Nazwisko        Imię        PESEL',
+    'Nazwisko    ........    Imię    ........',
+    'Nazwisko    brak    Imię    brak',
+    'Nazwisko    Brak    Imię    Bożydar',
+    'Nazwisko    nie dotyczy    Imię    nie dotyczy',
+    'Nazwisko    Nie dotyczy    Imię    Nie dotyczy',
+    'Nazwisko    Pacjenta    Imię    Pacjenta',
+    'Nazwisko    Polskie    Imię    Obce',
+    'Nazwisko    Drukowanymi    Imię    Literami',
+    // nagłówek tabeli: pod nim kreska albo wiersz o tej samej liczbie kolumn
+    'Nazwisko    Rejestr    Imię    Wykaz\nAlfa    Beta    Gamma    Delta',
+    'Nazwisko    Rejestr    Imię    Wykaz\n--------    -------    ----    -----',
+    'Pacjent  Oddział  Kardiologii',
+    'Pacjent    Oddział Kardiologii    Sala 4',
+    'Pacjent  Kardiologia  Sala',
+    'Pacjent  Bożydar  Kardiologia',
+    'Pacjent  Bożydar  Wypisany',
+    'Pacjent  Bożydar  brak',
+    'Pracownik  Bożydar  Kasjer',
+    'Pracownik  Bożydar  Inspektor',
+    'Pacjent  Nie dotyczy',
+    'Pacjent  Bratysława  Centrum',
+    'Kierownik  Dział  Kadr',
+    'Pracownik  Referat  Podatkowy',
+    'Pacjent  Imię  Nazwisko',
+    'Obecni: Grzęda B.',
+  ]) {
+    expect(redactPII(t).redacted, t).toBe(t);
+  }
+});
+
 // Kontrola klastra tabel, runda 2: pole z podwójną spacją w wartości, oznaczenia „Grupa A.” i nazwy
 // podmiotów na liście osób.
 test('lista osób i pole bez dwukropka: kontrola klastra tabel, runda 2', () => {

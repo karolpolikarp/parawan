@@ -6,6 +6,7 @@ import {
   FORM_LABEL_WORDS,
   type FormField,
   formLabelOf,
+  isEmptyFormValue,
   isFormLabelLine,
   isValidFormValue,
   RE_DATE_VALUE,
@@ -20,13 +21,18 @@ import {
   TAB_HEADER_WORDS,
 } from '../dict/headers.js';
 import { isFirstNameLike, NOUN_LIKE_FIRST_NAMES, POLISH_FIRST_NAMES } from '../dict/names.js';
+import { POLISH_CITIES } from '../dict/places.js';
+import { RE_OFFICIAL_ROLE } from '../guards/institution-address.js';
 import {
+  isPersonRoleValue,
   lowercaseNameLooksLikePerson,
   RE_VALUE_TITLE_OR_INITIAL,
 } from '../guards/person-values.js';
-import { LEGAL_ENTITY_WORDS, ROLE_WORDS } from '../guards/roles.js';
+import { LEGAL_ENTITY_WORDS, PARTY_ROLE_WORDS, ROLE_WORDS } from '../guards/roles.js';
 import { normStructKey, STRUCT_KEYS } from '../struct-keys.js';
 import { escapeRe } from '../util.js';
+import { RE_FUNCTION_WORD_START } from './health.js';
+import { TABLE_OFFICE_WORDS } from './structured.js';
 
 // Wyraz z wielkiej litery sam po tytule („Pani Nguyen") wskazuje, który wyraz wartości z nierozpoznanym
 // imieniem i nazwiskiem jest nazwiskiem.
@@ -1024,6 +1030,155 @@ export function passFormFields(ctx: RedactCtx): void {
   const masks = formMaskers(ctx);
   for (let i = 0; i < rows.lines.length; i++) maskFormLine(ctx, rows, masks, i);
   ctx.text = joinFormRows(rows);
+}
+
+// ── Osoba w wierszu formularza wyrównanym spacjami, bez dwukropków ──
+// Etykieta własnego imienia w osobnej komórce („Imię”, „Imiona”, „Imię (imiona)”).
+const RE_ALIGNED_GIVEN_LABEL = /^(?:imi[eę](?:[ ]\(imiona\))?|imiona)$/iu;
+// Imię albo nazwisko jednym zapisem: „Grzęda”, „GRZĘDA”, „Grzęda-Lipska”.
+const RE_ALIGNED_NAME_WORD = /^(?:\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?|\p{Lu}{2,}(?:-\p{Lu}{2,})?)$/u;
+// Słowiańskie imię złożone spoza słownika: człon, samogłoska łącząca i drugi człon („Boż-y-dar”,
+// „Ziem-o-wit”, „Żel-i-sław”). O imieniu przesądza budowa wyrazu, nie lista imion.
+const RE_LINKED_COMPOUND_GIVEN = /^\p{L}{2,}[oiye](?:mir|sław|dar|gniew|wit|mił|bor)a?$/iu;
+// Stan osoby, komórka zakładu, badanie albo czynność w następnej kolumnie zamiast nazwiska („Wypisany”,
+// „Kardiologia”, „Konsultacja”).
+const RE_ALIGNED_NOT_SURNAME_END =
+  /(?:[aeo]n[aey]|[^aeiouyąęó]n[aey]|[ęuy]t[aey]|ąc[aey]|ow[aey]|logia|[aeiy]cj[ae]|zja|enie|anie|ość|stwo|izm|oza|gia|emia|fia|ria|atra|ium)$/u;
+const isCapsWord = (w: string): boolean => w === w.toUpperCase();
+const isCompoundGiven = (w: string): boolean =>
+  RE_LINKED_COMPOUND_GIVEN.test(w) && !POLISH_CITIES.has(w.toLowerCase());
+/** Komórka, która zajmuje miejsce wartości, a nią nie jest: nazwa pola, „brak”, objaśnienie rubryki. */
+const isNonValueCell = (c: string): boolean =>
+  isFieldNameCell(c) ||
+  isEmptyFormValue(c) ||
+  RE_PLACEHOLDER_VALUE.test(c) ||
+  c.split(' ').some((w) => RE_FIELD_HINT_WORD.test(w) && !isFirstNameLike(w));
+/** Wyraz spoza słowników, który obok osoby jest częściej funkcją, komórką, miejscem albo stanem niż nazwiskiem. */
+function alignedNotName(w: string): boolean {
+  const l = w.toLowerCase();
+  if (isConfirmedSurname(w)) return false;
+  return (
+    isNonValueCell(w) ||
+    isPersonRoleValue(l) ||
+    RE_OFFICIAL_ROLE.test(w) ||
+    RE_FUNCTION_WORD_START.test(w) ||
+    TABLE_OFFICE_WORDS.has(l) ||
+    TAB_ROLE_LABELS.has(l) ||
+    PARTY_ROLE_WORDS.has(l) ||
+    FORM_NOT_PERSON_HEAD_FOLDED.has(foldAscii(l)) ||
+    FORM_INSTITUTION_ACRONYMS.has(w) ||
+    isInstitutionWord(w) ||
+    nextLineHeaderWord(l) ||
+    POLISH_CITIES.has(l) ||
+    RE_ALIGNED_NOT_SURNAME_END.test(l)
+  );
+}
+/**
+ * Pola „Nazwisko    Grzęda    Imię    Bożydar” (szyk dowolny) w jednym wierszu: komórki z wartościami albo null.
+ * Imię ze słownika albo o budowie imienia złożonego rozstrzyga samo. Przy innym wyrazie obie wartości muszą
+ * odpaść jako nazwy kolumn, a pod wierszem nie może stać wiersz danych, bo wtedy to nagłówek tabeli.
+ */
+function alignedFieldPair(
+  cells: string[],
+  headerAt: () => boolean,
+): { sur: number; given: number } | null {
+  const label = (k: number): string => stripFormPrefix(cells[k] ?? '').trim();
+  const isSur = (k: number): boolean => /^nazwisko$/iu.test(label(k));
+  const isGiven = (k: number): boolean => RE_ALIGNED_GIVEN_LABEL.test(label(k));
+  const k = cells.findIndex(
+    (_c, i) => (isSur(i) && isGiven(i + 2)) || (isGiven(i) && isSur(i + 2)),
+  );
+  if (k < 0 || k + 3 >= cells.length) return null;
+  const sur = isSur(k) ? k + 1 : k + 3;
+  const given = isSur(k) ? k + 3 : k + 1;
+  const surWords = cells[sur].split(' ');
+  const givenWords = cells[given].split(' ');
+  if (
+    [surWords, givenWords].some(
+      (ws) => ws.length > 2 || !ws.every((w) => RE_ALIGNED_NAME_WORD.test(w)),
+    )
+  )
+    return null;
+  if (isNonValueCell(cells[sur]) || isNonValueCell(cells[given])) return null;
+  if (givenWords.every((w) => isFirstNameLike(w) || isCompoundGiven(w))) return { sur, given };
+  // „Nazwisko    Polskie    Imię    Obce”: przymiotnik nijaki opisuje rubrykę, imię w mianowniku tak się nie kończy
+  if (cells[sur] === cells[given] || givenWords.some((w) => /e$/iu.test(w))) return null;
+  return [...surWords, ...givenWords].some(alignedNotName) || headerAt() ? null : { sur, given };
+}
+/** Czy pod wierszem stoi kreska albo wiersz danych o tej samej liczbie komórek (wiersz to nagłówek tabeli)? */
+function alignedRowBelow(lines: string[], i: number, n: number): boolean {
+  const next = lines.slice(i + 1, i + 4).find((l) => l.trim() !== '');
+  if (next === undefined) return false;
+  if (/^[-=_|+\s]+$/.test(next)) return true;
+  const below = alignedCells(next).map((c) => next.slice(c.start, c.end).trim());
+  return below.length === n && !below.some((c, k) => k % 2 === 0 && isFieldNameCell(c));
+}
+/**
+ * „Pacjent  Bożydar  Grzęda”: rola osoby na początku wiersza, za nią imię i jeden wyraz nazwiska, w osobnych
+ * komórkach albo w jednej. Zwraca pierwszą i ostatnią komórkę osoby oraz nazwisko. Imię ze słownika zwykłym
+ * zapisem bierze passPersonPairs, więc tutaj zostaje imię złożone spoza słownika i zapis wersalikami.
+ */
+function alignedRolePerson(cells: string[]): { from: number; to: number; sur: string } | null {
+  if (cells.length < 2) return null;
+  const role = /^(\p{Lu}\p{L}*)(?:[ ]\p{Ll}+)?$/u.exec(stripFormPrefix(cells[0]).trim());
+  const rl = role?.[1].toLowerCase();
+  if (!rl || !(TAB_ROLE_LABELS.has(rl) || PARTY_ROLE_WORDS.has(rl))) return null;
+  const words = cells[1].split(' ');
+  const isGiven = (w: string): boolean =>
+    RE_ALIGNED_NAME_WORD.test(w) &&
+    (isCompoundGiven(w) || (isCapsWord(w) && POLISH_FIRST_NAMES.has(w.toLowerCase())));
+  const split = words.every(isGiven);
+  const given = split ? words : words.slice(0, -1);
+  const sur = split ? cells[2] : words[words.length - 1];
+  if (!sur || !given.length || given.length > 2 || !given.every(isGiven)) return null;
+  // nazwisko wersalikami tylko przy imieniu wersalikami: inaczej to bywa skrót („NFZ”, „COVID”)
+  if (
+    !RE_ALIGNED_NAME_WORD.test(sur) ||
+    sur.length < 3 ||
+    (isCapsWord(sur) && !given.every(isCapsWord))
+  )
+    return null;
+  return alignedNotName(sur) ? null : { from: 1, to: split ? 2 : 1, sur };
+}
+/**
+ * Osoba w wierszu formularza bez dwukropków, wyrównanym spacjami albo TAB-em, także z nazwiskiem spoza
+ * słownika. Kotwicą jest układ pól, a nie wyraz. Biegnie po polach i po tabelach, więc wiersze danych
+ * z nagłówkiem mają już maski z kolumn.
+ */
+export function passAlignedPersonFields(ctx: RedactCtx): void {
+  if (!ctx.on('IMIE')) return;
+  const lines = ctx.text.split('\n');
+  let changed = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!/\S(?: {2}|\t)/.test(line)) continue;
+    const spans = alignedCells(line);
+    if (spans.length < 2) continue;
+    const cells = spans.map((c) => line.slice(c.start, c.end).trim());
+    const pair = alignedFieldPair(cells, () => alignedRowBelow(lines, i, cells.length));
+    const person = pair ? null : alignedRolePerson(cells);
+    if (!pair && !person) continue;
+    const put: { start: number; end: number; sur: string }[] = [];
+    if (pair) {
+      // obie wartości to jedna osoba: ten sam klucz pseudonimu, z nazwiska
+      const sur = cells[pair.sur].split(' ').pop() ?? '';
+      for (const k of [pair.sur, pair.given]) put.push({ ...spans[k], sur });
+    } else if (person) {
+      const { from, to, sur } = person;
+      // po TAB-ie każda komórka ma swoją maskę, żeby liczba kolumn się nie zmieniła
+      if (to > from && line.slice(spans[from].end, spans[to].start).includes('\t'))
+        for (let k = from; k <= to; k++) put.push({ ...spans[k], sur });
+      else put.push({ start: spans[from].start, end: spans[to].end, sur });
+    }
+    let out = line;
+    for (const p of put.sort((a, b) => b.start - a.start)) {
+      out = out.slice(0, p.start) + ctx.personMask(p.sur) + out.slice(p.end);
+      ctx.bump('IMIE');
+    }
+    lines[i] = out;
+    changed = true;
+  }
+  if (changed) ctx.text = lines.join('\n');
 }
 
 // Pole osoby w prozie albo w środku wiersza: „nazwisko rodowe w akcie: Szewczik.”, „nazwisko rodowe matki

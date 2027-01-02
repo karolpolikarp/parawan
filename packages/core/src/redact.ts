@@ -29,7 +29,12 @@ import {
   passRestoreJsonEscapes,
   passRestoreUrls,
 } from './passes/finalize.js';
-import { passFlatPrintNames, passFormFields, passInlineFieldValues } from './passes/forms.js';
+import {
+  passAlignedPersonFields,
+  passFlatPrintNames,
+  passFormFields,
+  passInlineFieldValues,
+} from './passes/forms.js';
 import { passHealth } from './passes/health.js';
 import { normalizeInput, restoreInput } from './passes/input-normalize.js';
 import { hasKsefAnchor, passKsef, passKw, passZnakSprawy } from './passes/kw-ksef-case.js';
@@ -228,6 +233,7 @@ function redactNormalized(
   passInlineFieldValues(ctx); // pole osoby w prozie i w środku wiersza („nazwisko rodowe matki: …”)
   passStructured(ctx);
   passDelimitedTable(ctx);
+  passAlignedPersonFields(ctx); // „Nazwisko    Grzęda    Imię    Bożydar”: po tabelach, przed parami
   passLogin(ctx);
   // KSeF przed znakiem sprawy i NIP: numer KSeF zawiera NIP i pasuje do wzorca znaku sprawy.
   passKsef(ctx);
