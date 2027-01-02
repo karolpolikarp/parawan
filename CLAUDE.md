@@ -377,7 +377,8 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     (8000 wierszy tabeli 24–45 s, v0.49.0 0,26 s), `RE_MD_RULE_ROW` kwadratowe na ciągu spacji.
 18. Maski częściowe: dwuwyrazowa miejscowość zakładu karnego („…Nowym Wiśniczu od…” zostawia
     „Wiśniczu”), telefon zagraniczny z literą OCR na końcu („66O3”), „prawo jazdy kat. b nr …” jawne.
-19. `redact-golden.test.ts` „własne maski”: ok. 2,4 s przy domyślnym limicie 5 s, pod obciążeniem pada.
+19. ZROBIONE 2026-12-23: `redact-golden.test.ts` „własne maski” (ok. 2,4 s, pod obciążeniem ponad domyślne 5 s)
+    ma jawny limit `LIMIT_TESTU_KORPUSU` (60 s), razem z Backlog 36.
 20. ZAMKNIĘTE: gałąź `docs/handoff-2026-11-30` jest w całości w `main`.
 21. PR #44 Dependabota (zastąpił #42): scalony 2026-12-10 w etapie 0 sprintu (Biome 2.6.10,
     Playwright 1.65.2, Vite 8.4.1), `$schema` w `biome.json` podbity na 2.6.10.
@@ -444,8 +445,9 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
     reguły za zgodą właściciela.
 35. Choroba przy osobie, dalsza część po Backlog 31. Szczegóły tylko lokalnie (pamięć projektu
     `choroba-przy-osobie-reszta`), bo repo jest publiczne.
-36. `redact-golden.test.ts` „korpus benchmarku — wariant domyślny”: na Node 20 pod obciążeniem przekroczył
-    domyślny limit 5 s (6,1 s, 2026-12-22), sam przechodzi. Pokrewne: Backlog 19.
+36. ZROBIONE 2026-12-23: „korpus benchmarku — wariant domyślny” trwał na Node 20 pod obciążeniem 6,1 s przy
+    domyślnym limicie 5 s. Każdy test w `redact-golden.test.ts`, który przechodzi cały korpus, ma teraz
+    `LIMIT_TESTU_KORPUSU` (60 s). Limit całego projektu i snapshoty bez zmian.
 37. PR #59: scalony 2026-12-22. Vite 8.4.4 przynosi Rolldown 1.5.1, którego minifikator zapisywał
     surowy znak U+0000 (oxc #31471), przez co CSP odrzucało cały skrypt obu stron. Obejście: `bezSurowegoNul`
     w `apps/web/src/csp-skrot.ts`, strażnik w `scripts/e2e/csp.mjs`. Gdy Vite dostanie Rolldown z poprawką
