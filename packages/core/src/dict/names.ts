@@ -154,6 +154,9 @@ export const EXTRA_NAME_FORMS = ((): Set<string> => {
     else if (/ga$/.test(n)) add(`${n.slice(0, -2)}dze`);
     else if (/ra$/.test(n)) add(`${n.slice(0, -2)}rze`);
     else if (/da$/.test(n)) add(`${n.slice(0, -2)}dzie`);
+    // „-ja” po samogłosce: dopełniacz i celownik bez „j” (Maja → Mai, Nadzieja → Nadziei). Bez „-ija”,
+    // bo „Sofii” to też miasto.
+    else if (/[aeu]ja$/.test(n)) add(`${n.slice(0, -2)}i`);
   }
   // ruchome „e” przed -r: Kacper → Kacpra, Aleksander → Aleksandrowi (forma „Aleksandra” to imię żeńskie)
   for (const n of ['kacper', 'aleksander']) {
@@ -231,6 +234,11 @@ export function givenNameCases(w: string): Set<string> {
 // bez nazwiska nie przesądzają o osobie.
 export const NOUN_LIKE_FIRST_NAMES = new Set<string>(
   'róża kalina jagoda nadzieja wiktoria pola wiola maja'.split(' '),
+);
+// Dopełniacz i celownik imion-rzeczowników na „-ja” („Mai”, „Nadziei”): bez „j” z tematu, więc
+// porównanie z początkiem imienia („maj”, „nadziej”) ich nie obejmuje.
+export const NOUN_LIKE_SOFT_FORMS = new Set<string>(
+  [...NOUN_LIKE_FIRST_NAMES].filter((n) => /[aeu]ja$/.test(n)).map((n) => `${n.slice(0, -2)}i`),
 );
 
 /**

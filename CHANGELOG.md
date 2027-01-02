@@ -55,6 +55,12 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   przy „dnia…”, „w dniu…”, „w maju 2024 r.” oraz przy areszcie, więzieniu i odbyciu kary. Zwolnienie z opłaty,
   z kary umownej, z pracy albo ze służby wojskowej zostaje jawne, też z datą.
 
+- **Imiona „Maja” i „Nadzieja” w odmianie.** „Dotyczy: małoletniej Mai B. Dudek” zostawiało jawne imię
+  dziecka, a „małoletniej Mai Dudek” całą osobę; „Wniosek Nadziei Kowalskiej” też zostawiał imię.
+  Teraz cała osoba jest pod jedną maską, a skrót „Mai B.” jest zakrywany jak „Kaliny B.”. Bez zmian
+  zostają „3 Maja”, ulica 3 Maja, litera punktu przed osobą („pkt B. Mai Nowak”) i nazwy organizacji
+  („Fundacja Promyk Nadziei”).
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**

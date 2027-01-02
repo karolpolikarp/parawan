@@ -36,6 +36,7 @@ import {
   isFirstNameGenitive,
   isFirstNameLike,
   NOUN_LIKE_FIRST_NAMES,
+  NOUN_LIKE_SOFT_FORMS,
   POLISH_FIRST_NAMES,
 } from '../dict/names.js';
 import { POLISH_CITIES } from '../dict/places.js';
@@ -639,6 +640,7 @@ function closeOcrNamesAroundMask(ctx: RedactCtx, rawLinks: RawLinksLookup): void
     },
   );
 }
+const SOFT_NAMES_CAP = [...NOUN_LIKE_SOFT_FORMS].map((n) => `${n[0].toUpperCase()}${n.slice(1)} `);
 /**
  * Inicjały i cząstki obcych nazwisk przy masce; znacznik „z d." wraca między inicjałem a łańcuchem inicjałów.
  * Zwraca wyrazy (z odstępem za nimi), które stały tuż przed inicjałem wchłoniętym do maski: po „Jan K.
@@ -658,6 +660,7 @@ function absorbInitialsAndParticles(ctx: RedactCtx): Set<string> {
       end -= w[0].length;
     }
   };
+  const softNames = SOFT_NAMES_CAP.filter((n) => ctx.raw.includes(n));
   // Inicjał imienia przed maską („mec. J. [OSOBA-B]").
   ctx.text = ctx.text.replace(
     RE_INITIAL_BEFORE_MASK,
@@ -675,6 +678,9 @@ function absorbInitialsAndParticles(ctx: RedactCtx): Set<string> {
       // NAZWISKO]”, gdzie pierwszy przebieg zakrył tylko „P. Rogala”): rozstrzygnięcie pierwszego
       // przebiegu zostaje, inaczej wynik nie byłby idempotentny.
       if (ctx.raw.includes(m)) return m;
+      // „pkt B. Mai Nowak”: litera przed imieniem w dopełniaczu to punkt, a nie inicjał
+      const lead = `${/\S*[ \t]*$/.exec(t.slice(Math.max(0, offset - 20), offset))?.[0] ?? ''}${m[0]}. `;
+      if (softNames.some((n) => ctx.raw.includes(`${lead}${n}`))) return m;
       noteWordsBefore(t, offset);
       return mask;
     },
