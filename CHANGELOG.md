@@ -66,6 +66,11 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   zostają: litera punktu listy („A. J. Nowak”, a niżej „B. …”), oznaczenie („Załącznik A.”, „na klatce
   B.”), formy „S.A.” i „Sp. J.” oraz zwrot „Sz. P.”.
 
+- **Login w polu CN podpisu, certyfikatu i wpisu katalogu.** „CN=akowalski”,
+  „CN=akowalski,OU=Kadry,DC=firma,DC=local” i „/O=Firma/CN=akowalski” dostają znacznik `[LOGIN]`,
+  a „CN=Adam Kowalski” jak dotąd znacznik osoby. Domeny („CN=www.firma.pl”), konta systemowe i grupy
+  („CN=Administrator”, „CN=Domain Admins”), nazwy firm i wystawcy certyfikatów zostają jawne.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
