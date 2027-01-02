@@ -35,6 +35,10 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   zakrywana jak zwykle, w złym miejscu stoi „�”, a aplikacja ostrzega, żeby sprawdzić wynik. Pliki
   w Windows-1250 wczytują się bez zmian.
 
+- **Ctrl+P tuż po wklejeniu.** Wydruk zrobiony, zanim wynik był gotowy, mówił „Brak wyniku do
+  wydruku. Wklej tekst…”, choć tekst był już w polu. Teraz mówi, że wynik się przygotowuje i że
+  trzeba zamknąć okno drukowania i spróbować ponownie. Tekst źródłowy nie trafia na wydruk.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
