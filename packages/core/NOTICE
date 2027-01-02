@@ -7,6 +7,6 @@ This product is licensed under the Apache License, Version 2.0
 Wcześniejsze wydania (do v0.45.0 włącznie) były publikowane na licencji MIT.
 Marka „Parawan" od v0.46.0; pakiet npm / CLI / repozytorium: „anonimizator".
 
-Fonty marki (osadzone w aplikacji web, apps/web/src/fonts/):
+Fonty marki (osadzone w aplikacji web, fonts/):
 - Archivo — Copyright Omnibus-Type — SIL Open Font License 1.1
 - IBM Plex Mono — Copyright IBM Corp. — SIL Open Font License 1.1

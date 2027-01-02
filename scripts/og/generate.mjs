@@ -4,7 +4,7 @@
  *   - apps/landing/public/apple-touch-icon.png (180×180 — ikona na ekranie iOS)
  *
  * Renderuje kartę HTML w headless Chromium (playwright-core). Fonty marki wtapiane
- * base64 z apps/landing/src/fonts (lokalne woff2 — zgodnie z zasadą marki: zero CDN).
+ * base64 z fonts/ (lokalne woff2 — zgodnie z zasadą marki: zero CDN).
  * Znak marki = kopia parawanMark() z apps/landing/src/icons.ts (stałe barwy).
  * og.png to pocztówka „Sosna o poranku” (DESIGN.md): przód z pocztowka() i znaczek z znaczek()
  * z apps/landing/src/ilustracje.ts, na odwrocie h1 czytane z apps/landing/index.html.
@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const fontsDir = path.join(root, 'apps', 'landing', 'src', 'fonts');
+const fontsDir = path.join(root, 'fonts');
 const outDir = path.join(root, 'apps', 'landing', 'public');
 
 async function fontFace(file, family, weight, style = 'normal') {

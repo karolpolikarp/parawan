@@ -55,6 +55,8 @@ NIGDY zewnętrzny `<link>`. Warstwa AI (NER/LLM) mieszka w OSOBNYM repo-dodatku
 - `apps/landing/` — pakiet `parawan-landing`: strona produktu (Vite, HTML z demo na źródłach rdzenia,
   podstrona `/log`). Bez własnych testów: treść sprawdzają `landing*.test.ts` w `apps/web/src/`.
   Strona główna ma pomiar odwiedzin (`src/pomiar-strony.ts`, `src/pomiar.js`), zasady niżej.
+- `fonts/` — woff2 marki, jeden katalog dla aplikacji i strony (`url()` w obu `style.css`); Source Serif 4
+  tylko na stronie, strażnik `scripts/e2e/sklad.test.mjs` pomija go po nazwie.
 - `scripts/benchmark/` — deterministyczny benchmark precision/recall/F1 (`dataset.mjs` + `run.mjs`).
   Warstwy NER w run.mjs degradują się łagodnie (health-check → skip), gdy brak usług/modelu.
 
@@ -242,7 +244,7 @@ Cała komunikacja, komentarze i teksty UI po polsku (z pełną ortografią i dia
 
 - Aplikacja: wydanie przez tag `vX.Y.Z` (workflow `release.yml` buduje `Parawan.html` + `JAK-UZYC.txt`
   do GitHub Release); pełna lista kroków w `docs/WYDANIE.md`.
-- Landing: `deploy-landing.yml` na GitHub Pages po pushu na `main` w `apps/landing` albo `ROADMAP.md`.
+- Landing: `deploy-landing.yml` na GitHub Pages po pushu na `main` w `apps/landing`, `fonts` albo `ROADMAP.md`.
 - npm: `npm publish -w anonimizator`, potem `-w parawan` (ręcznie, przy wydaniu rdzenia).
 - Cloudflare (strefa karolwilczynski.com): włączone „Search for Agents” (celowo) wstrzykuje
   `<meta name="agent:…">` do HTML. Reguła Transform „Parawan pobierz” (2026-11-30) ustawia dla
