@@ -61,6 +61,11 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   zostają „3 Maja”, ulica 3 Maja, litera punktu przed osobą („pkt B. Mai Nowak”) i nazwy organizacji
   („Fundacja Promyk Nadziei”).
 
+- **Dwa inicjały ze spacją.** „J. K. Nowak” daje jeden znacznik osoby, na początku wiersza i w zdaniu
+  („Wniosek złożył J. K. Nowak”). Wcześniej pierwszy inicjał zostawał jawny. Poza znacznikiem dalej
+  zostają: litera punktu listy („A. J. Nowak”, a niżej „B. …”), oznaczenie („Załącznik A.”, „na klatce
+  B.”), formy „S.A.” i „Sp. J.” oraz zwrot „Sz. P.”.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
