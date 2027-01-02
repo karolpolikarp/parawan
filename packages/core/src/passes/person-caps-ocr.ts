@@ -74,7 +74,7 @@ const ALLCAPS_TITLES = new Set<string>([
 const CAPS_WORD = `[${PL_UP}]{2,}`;
 const CAPS_NAME_WORD = `[${PL_UP}]{2,}(?:-[${PL_UP}]{2,})?`;
 const RE_CAPS_TITLE_NAME = new RegExp(
-  `(?<![${PL_UP}${PL_LO}0-9.\\-])(${CAPS_WORD})([ \\t]+)(${CAPS_NAME_WORD}(?:[ \\t]+${CAPS_NAME_WORD})?)(?![${PL_UP}${PL_LO}0-9\\-])`,
+  `(?<![${PL_UP}${PL_LO}0-9.\\-])(${CAPS_WORD})([ \\t]+)(${CAPS_NAME_WORD}(?:(?:[ \\t]+| [${PL_UP}]\\. )${CAPS_NAME_WORD})?)(?![${PL_UP}${PL_LO}0-9\\-])`,
   'g',
 );
 export function passPersonOcrTitle(ctx: RedactCtx): void {
@@ -86,7 +86,9 @@ export function passPersonOcrTitle(ctx: RedactCtx): void {
     (m, title: string, sep: string, name: string, offset: number) => {
       if (!ALLCAPS_TITLES.has(title.toLowerCase())) return m;
       if (precededByEponym(ctx.text, offset)) return m;
-      let nameWords = name.split(/[ \t]+/);
+      // „PANI ANNA M. NOWAK”: inicjał drugiego imienia należy do osoby
+      let nameWords = name.split(/ \p{Lu}\. |[ \t]+/u);
+      const initial = / \p{Lu}\. /u.test(name);
       // „Z PANEM MINISTREM KOWALSKIM”, „PANU DYREKTOROWI KOWALSKIEMU”: rola za tytułem grzecznościowym
       // zostaje w tekście, osobą jest dalszy wyraz. Przymiotnik urzędu w odmianie („PANEM WOJEWODĄ
       // MAZOWIECKIM”) to nie nazwisko.
@@ -120,10 +122,35 @@ export function passPersonOcrTitle(ctx: RedactCtx): void {
         !isFirstNameLike(ll) &&
         !!homographBase(ll);
       if (!confirmedSurname(ll) && !homographAfterGiven) return m;
+      if (
+        initial &&
+        (!isFirstNameLike(nameWords[0].toLowerCase()) ||
+          !capsSurnameAfterInitial(ctx.text, offset + m.length, nameWords[0].toLowerCase(), ll))
+      )
+        return m;
       ctx.bump('IMIE');
       return `${title}${sep}${keep}${ctx.personMask(last)}`;
     },
   );
+}
+// Dalszy wyraz wersalikami (co najmniej trzy litery) w tym samym wierszu.
+const RE_CAPS_WORD_AFTER = /^[ \t]+\p{Lu}{3,}(?!\p{L})/u;
+/**
+ * Czy wyraz wersalikami za „IMIĘ X. " może być nazwiskiem tej osoby. Kropka po inicjale nazwiska kończy
+ * też zdanie albo człon nagłówka („UCZEŃ JAN K. ZAJĘCIA ODWOŁANE", „JAN K. INWALIDZKI WÓZEK"), czego
+ * w parze bez inicjału nie ma. Dlatego po imieniu w mianowniku tylko mianownik nazwiska („-ska/-cka"
+ * spoza słowników przy imieniu żeńskim), a wyraz spoza słowników z końcówką przymiotnika („-ski", „-cka")
+ * tylko bez dalszego wyrazu wersalikami. `end` to koniec nazwiska.
+ */
+function capsSurnameAfterInitial(t: string, end: number, given: string, sur: string): boolean {
+  const parts = sur.split('-');
+  const nominative = (p: string): boolean =>
+    nominativeSurnameForm(p) || (given.endsWith('a') && /(?:sk|ck|dzk)a$/.test(p));
+  if (!capsObliqueFirst(given) && !parts.every(nominative)) return false;
+  const adjectiveOnly = parts.some(
+    (p) => /(?:sk|ck|dzk)\p{L}{1,4}$/u.test(p) && !surnameBase(p) && !homographBase(p),
+  );
+  return !adjectiveOnly || !RE_CAPS_WORD_AFTER.test(t.slice(end, end + 40));
 }
 /** Imię ze słownika i homograf, który sam nie jest imieniem („MAREK DUDA"): forma bazowa homografu albo null. */
 function homographPairBase(n1: string, n2: string): string | null {
@@ -264,6 +291,15 @@ function capsNameHeadBefore(t: string, offset: number, end: number, n1: string):
     PATRON_GEN_HEADS.has(wl)
   )
     return true;
+  // „PRZY JANA K. NOWAKA 5": przebieg adresu nie zna ulicy z inicjałem, więc brak maski adresu nie
+  // znaczy, że to osoba
+  if (
+    wl === 'przy' &&
+    isFirstNameGenitive(n1) &&
+    /^\p{Lu}+ \p{Lu}\. /u.test(t.slice(offset, end)) &&
+    RE_CAPS_HOUSE_NO_AFTER.test(after)
+  )
+    return true;
   // po przyimku albo roli każda liczba zdejmuje ochronę („DZIAŁAJĄC PRZY ADAMA NOWAKA 5 RAZY")
   if (
     (CAPS_HEAD_NOT_NAME.has(wl) ? /^[ \t]+\d/ : RE_CAPS_HOUSE_NO_AFTER).test(after) &&
@@ -277,10 +313,12 @@ function capsNameHeadBefore(t: string, offset: number, end: number, n1: string):
   const line = before.slice(before.lastIndexOf('\n') + 1);
   if (!RE_CAPS_ROUTE_HEAD.test(line)) return false;
   if (wl === 'od') {
-    const to = /^[ \t]+DO[ \t]+(\p{Lu}{2,})[ \t]+\p{Lu}{2,}/u.exec(after);
+    const to = /^[ \t]+DO[ \t]+(\p{Lu}{2,})(?:[ \t]+| \p{Lu}\. )\p{Lu}{2,}/u.exec(after);
     return !!to && isFirstNameGenitive(to[1].toLowerCase());
   }
-  return /(?<!\p{L})OD[ \t]+\p{Lu}{2,}(?:[ \t]+\p{Lu}{2,}){1,3}[ \t]+DO[ \t]+$/u.test(line);
+  return /(?<!\p{L})OD[ \t]+\p{Lu}{2,}(?:(?:[ \t]+| \p{Lu}\. )\p{Lu}{2,}){1,3}[ \t]+DO[ \t]+$/u.test(
+    line,
+  );
 }
 // Postacie historyczne w szyku „NAZWISKO IMIĘ" (spisy, hasła, nazwy), nie strona pisma.
 const HISTORIC_SURNAMES = new Set<string>(
@@ -308,9 +346,9 @@ export function historicSurnameGenitive(s: string): string {
 export const HISTORIC_SURNAMES_GEN = new Set<string>(
   [...HISTORIC_SURNAMES].map(historicSurnameGenitive),
 );
-/** Czy od `offset` stoi para „IMIĘ NAZWISKO" w dopełniaczu postaci historycznej? */
+/** Czy od `offset` stoi para „IMIĘ NAZWISKO" (też z inicjałem między nimi) w dopełniaczu postaci historycznej? */
 function historicGenPairAt(t: string, offset: number): boolean {
-  const p = /^(\p{L}+)[ \t]+(\p{L}+)/u.exec(t.slice(offset, offset + 50));
+  const p = /^(\p{L}+)(?: \p{Lu}\. |[ \t]+)(\p{L}+)/u.exec(t.slice(offset, offset + 50));
   return (
     !!p && isFirstNameGenitive(p[1].toLowerCase()) && HISTORIC_SURNAMES_GEN.has(p[2].toLowerCase())
   );
@@ -1231,9 +1269,11 @@ const capsGiven = (w: string): boolean => {
 // następną parę („CZYNSZ JAN KOWALSKI").
 const OCR_CAPS_TOKEN = `[${PL_UP}][${PL_UP}01]{1,19}`;
 // Nazwisko dwuczłonowe („ANNA NOWAK-KOWALSKA") mieści się w parze; trzeci człon już nie pasuje,
-// więc fragment nie wycieka.
+// więc fragment nie wycieka. Między imieniem a nazwiskiem może stać inicjał drugiego imienia („ANNIE M.
+// NOWAK"), z pojedynczymi spacjami jak w RE_GIVEN_INITIAL_SURNAME (person-triggers.ts): tabulator albo
+// koniec wiersza to granica komórki.
 const RE_OCR_PAIR = new RegExp(
-  `(?<![${PL_UP}${PL_LO}0-9.-])(${OCR_CAPS_TOKEN})(?=([ \\t]+)(${OCR_CAPS_TOKEN}(?:-${OCR_CAPS_TOKEN})?)(?![${PL_UP}${PL_LO}0-9-]))`,
+  `(?<![${PL_UP}${PL_LO}0-9.-])(${OCR_CAPS_TOKEN})(?=([ \\t]+| [${PL_UP}]\\. )(${OCR_CAPS_TOKEN}(?:-${OCR_CAPS_TOKEN})?)(?![${PL_UP}${PL_LO}0-9-]))`,
   'g',
 );
 export function passPersonOcrPair(ctx: RedactCtx): void {
@@ -1250,9 +1290,17 @@ export function passPersonOcrPair(ctx: RedactCtx): void {
     const n1 = norm(t1);
     const n2 = norm(t2);
     if (LEGAL_ENTITY_WORDS.has(n1) || ROLE_WORDS.has(n1) || TITLE_WORDS.has(n1)) return null;
+    // Z inicjałem te same warunki, ale tylko szyk „IMIĘ X. NAZWISKO": „NOWAK J. ANNA" to dwie osoby.
+    const initial = sep.endsWith('. ');
+    if (
+      initial &&
+      (!isFirstNameLike(n1) ||
+        !capsSurnameAfterInitial(src, offset + t1.length + sep.length + t2.length, n1, n2))
+    )
+      return null;
     if (!homo1 && !homo2) {
       const pairEnd = offset + t1.length + sep.length + t2.length;
-      if (capsReversedPair(src, offset, n1, n2, pairEnd)) {
+      if (!initial && capsReversedPair(src, offset, n1, n2, pairEnd)) {
         ctx.bump('IMIE');
         return ctx.personMask(n1);
       }

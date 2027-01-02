@@ -43,6 +43,12 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   dostaje znacznik `[REGON]`, a nie `[TELEFON]`, więc licznik typów i protokół pokazują właściwy rodzaj
   danych. Tylko przy poprawnej sumie kontrolnej REGON.
 
+- **Osoba wersalikami z inicjałem drugiego imienia.** „Przyznano ANNIE M. NOWAK zasiłek”, „ANNA M.
+  KOWALSKA-NOWAK” i „PANU JANOWI K. NOWAKOWI” są zakryte jedną maską, w mianowniku i w odmianie.
+  Wcześniej cały zapis zostawał jawny. W trybie pseudonimów osoba ma tę samą etykietę co w zwykłym
+  zapisie („Anna Nowak”). Warunki są takie jak dla „ANNA NOWAK”: nagłówki, instytucje, patroni i ulice
+  wersalikami zostają jawne, a tabulator i koniec wiersza nie łączą imienia z nazwiskiem.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
