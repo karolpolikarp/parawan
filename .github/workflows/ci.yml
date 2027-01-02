@@ -19,10 +19,16 @@ jobs:
           cache: npm
       - run: npm ci
       # Bramka stylu/jakości statycznej (Biome) — łapie realne błędy (nieużyte zmienne, złe
-      # typy) na całym repo. Formatowania NIE wymuszamy repo-wide (świadomie, bez big-bangu).
+      # typy) na całym repo. Całe repo (zakres z biome.json) jest sformatowane od 2026-12-10,
+      # więc formatowanie też jest sprawdzane (bez zapisu; poprawka: `npm run format`).
       - name: Lint (Biome)
         run: npm run lint
+      - name: Formatowanie (Biome)
+        run: npx biome format
       - run: npm run build -w anonimizator
+      # Typy rdzenia razem z testami (tsconfig.json); build sprawdza tylko pliki publikowane.
+      - name: Typy rdzenia z testami
+        run: npm run typecheck -w anonimizator
       - run: npx tsc -p apps/web/tsconfig.json
       - run: npm run test -w anonimizator-web
       - run: npm run build -w anonimizator-web
