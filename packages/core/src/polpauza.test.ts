@@ -94,6 +94,23 @@ test('poza maskami zostają półpauzy z oryginału, także przy innych nietypow
   expect(red(`${input}\u00A0–\u00AD koniec`)).toBe(`${want}\u00A0–\u00AD koniec`);
 });
 
+test('półpauza w numerze obok liter zapisanych kodem JSON', () => {
+  const S = String.raw;
+  for (const [input, want] of [
+    [
+      S`{"opis": "Zg\u0142osi\u0142 Jan Kwa\u015Bniewski, tel. 600–700–800, lata 2010–2015"}`,
+      S`{"opis": "Zg\u0142osi\u0142 [IMIĘ I NAZWISKO], tel. [TELEFON], lata 2010–2015"}`,
+    ],
+    [
+      S`{"nazwisko": "G\u017ceg\u017c\u00f3\u0142ka", "pesel": "440514–01359"}`,
+      '{"nazwisko": "[IMIĘ I NAZWISKO]", "pesel": "[PESEL]"}',
+    ],
+  ]) {
+    expect(red(input)).toBe(want);
+    expect(red(want)).toBe(want);
+  }
+});
+
 test('numer, którego przebiegi nie zakryły, wraca z półpauzą', () => {
   // Sam układ dowodu ze złą sumą i NIP ze złą sumą bez etykiety zostają jawne, jak z łącznikiem.
   for (const s of ['kod ABA–300000', 'pozycja 526–000–12–47']) expect(red(s)).toBe(s);
