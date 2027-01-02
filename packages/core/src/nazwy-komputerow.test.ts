@@ -105,3 +105,20 @@ describe('nazwy ogólne, firmowe i modele zostają jawne', () => {
     expect(redactPII('AKOWALSKI-PC', { types: ['PESEL'] }).redacted).toBe('AKOWALSKI-PC');
   });
 });
+
+describe('nazwa komputera w polu CN', () => {
+  const CN = 'CN=AKOWALSKI-PC,CN=Computers,DC=firma,DC=local';
+  const CN_LOGIN = 'CN=[LOGIN],CN=Computers,DC=firma,DC=local';
+  test('sam wpis katalogu zostaje jawny, także w cudzysłowie', () => {
+    for (const t of [CN, 'CN = "NB-JNOWAK-01"', '/O=Firma/CN=jnowak-laptop'])
+      expect(red(t)).toBe(t);
+  });
+  test.each([
+    ['wzmianka za polem', `${CN}\nAwaria AKOWALSKI-PC.`, `${CN_LOGIN}\nAwaria [LOGIN].`],
+    ['wzmianka przed polem', `Awaria akowalski-pc.\n${CN}`, `Awaria [LOGIN].\n${CN_LOGIN}`],
+    ['etykieta', `Komputer: AKOWALSKI-PC\n${CN}`, `Komputer: [LOGIN]\n${CN_LOGIN}`],
+  ])('ta sama nazwa poza polem zakrywa oba zapisy: %s', (_n, input, want) => {
+    expect(red(input)).toBe(want);
+    expect(red(want)).toBe(want);
+  });
+});

@@ -182,7 +182,12 @@ const RE_HOST_LABELLED = new RegExp(
   String.raw`(?<![\p{L}\p{N}_])((?:(?:nazwa[ \t]+)?(?:komputera?|hosta?|stacji(?:[ \t]+roboczej)?)|stacja[ \t]+robocza|(?:host|computer)[ \t]?name|computer|workstation)["”']?(?:[ \t]*[:=][ \t]*(?:\n[ \t]*)?|\t[ \t]*)["„”'«]?)${HOST_NAME}`,
   'giu',
 );
-/** Maskuje całą nazwę komputera z osobą; nazwę potwierdzoną etykietą także w dalszych wzmiankach. */
+// Pole CN tuż przed nazwą: wpis komputera w katalogu albo certyfikat serwera („CN=AKOWALSKI-PC,CN=Computers").
+const RE_CN_BEFORE = /(?<![\p{L}\p{N}_.-])CN[ \t]{0,3}=[ \t]{0,3}(?:\\?["'„”])?$/iu;
+/**
+ * Maskuje całą nazwę komputera z osobą; nazwę potwierdzoną etykietą także w dalszych wzmiankach. Nazwa
+ * w polu CN zostaje jawna jak inne wpisy katalogu (isCnLogin), chyba że tekst wymienia ją też poza nim.
+ */
 function maskPersonalHostnames(ctx: RedactCtx): void {
   if (!RE_HOST_HINT.test(ctx.text)) return;
   const known = new Set<string>();
@@ -191,13 +196,23 @@ function maskPersonalHostnames(ctx: RedactCtx): void {
     known.add((head + name).toLowerCase());
     return `${label}${ctx.hit('LOGIN')}`;
   });
-  ctx.text = ctx.text.replace(RE_HOST_NAME, (m, head: string, name: string) => {
+  let inCn = false;
+  const mask = (m: string, head: string, name: string, offset: number, t: string): string => {
+    const cn = RE_CN_BEFORE.test(t.slice(Math.max(0, offset - 12), offset));
     // „zgłoszenie.AKOWALSKI-PC": człon przed kropką należy do nazwy tylko, gdy bez niego osoby nie widać
-    const personal = (v: string): boolean =>
-      known.has(v.toLowerCase()) || isPersonalHostname(v, false);
+    const personal = (v: string): boolean => {
+      if (known.has(v.toLowerCase())) return true;
+      if (!isPersonalHostname(v, false)) return false;
+      if (cn) inCn = true;
+      else known.add(v.toLowerCase());
+      return !cn;
+    };
     if (personal(name)) return `${head}${ctx.hit('LOGIN')}`;
     return head && personal(m) ? ctx.hit('LOGIN') : m;
-  });
+  };
+  ctx.text = ctx.text.replace(RE_HOST_NAME, mask);
+  // pole CN stało przed wzmianką poza nim
+  if (inCn && known.size) ctx.text = ctx.text.replace(RE_HOST_NAME, mask);
 }
 /**
  * Loginy z kotwic budowy tekstu: maskowany cały segment, konta systemowe zostają. Do propagacji
