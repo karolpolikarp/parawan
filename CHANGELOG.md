@@ -49,6 +49,12 @@ liczą się według tagów. Format pliku jest własny, starsze wpisy zostają be
   zapisie („Anna Nowak”). Warunki są takie jak dla „ANNA NOWAK”: nagłówki, instytucje, patroni i ulice
   wersalikami zostają jawne, a tabulator i koniec wiersza nie łączą imienia z nazwiskiem.
 
+- **Zwolnienie z zakładu karnego z datą w środku zdania.** „Pan Jan Nowak został warunkowo zwolniony z dniem
+  5 maja 2024 r. z Zakładu Karnego w Wołowie” zostawiało jawny fakt odbywania kary, a przy „przedterminowo
+  zwolniony” jawna była nazwa zakładu. Teraz całość razem z datą jest zakryta jako `[DANE SZCZEGÓLNE]`, także
+  przy „dnia…”, „w dniu…”, „w maju 2024 r.” oraz przy areszcie, więzieniu i odbyciu kary. Zwolnienie z opłaty,
+  z kary umownej, z pracy albo ze służby wojskowej zostaje jawne, też z datą.
+
 ## v0.52.3 — 2026-12-25
 
 **Po otwarciu pliku Parawan szybciej pokazuje okno i jest szybciej gotowy do pracy.**
