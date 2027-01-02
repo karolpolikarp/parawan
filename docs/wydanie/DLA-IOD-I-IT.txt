@@ -86,8 +86,7 @@ CZEGO PARAWAN NIE ZROBI
   imienia ani słów Pan czy Pani, albo numer w nietypowym zapisie. Numeru
   działki celowo nie zasłania. Nie czyta skanów (PDF musi mieć warstwę
   tekstu). Z pliku Word czyta treść, nagłówki, stopki i przypisy, a z ODT
-  treść i przypisy, bez nagłówków i stopek. Komentarzy i obrazów nie
-  czyta. Po wczytaniu mówi, co dopisał i co pominął.
+  treść i przypisy. Po wczytaniu mówi, co dopisał i czego nie przeczytał.
 
   Zasłania też dane, które w BIP zwykle zostają jawne, np. nazwiska
   urzędników pod pismem i znak sprawy. Nie zmienia oryginalnego pliku.

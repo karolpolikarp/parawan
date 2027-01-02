@@ -563,7 +563,9 @@ details.card::details-content {
      (segment vs pojedyncze przyciski), by wiersze przycisków nie rozjeżdżały się w pionie. */
   min-height: 82px;
 }
-.toolbar .hint { margin-left: auto; font-size: 11.5px; color: var(--mut-2); letter-spacing: .06em; }
+/* Lista formatów zajmuje resztę rzędu, a w węższym oknie łamie się na dwa wiersze obok przycisków.
+   W osobnym rzędzie wydłużałaby pasek źródła ponad pasek wyniku. */
+.toolbar .hint { flex: 1 1 96px; text-align: right; text-wrap: balance; font-size: 11.5px; color: var(--mut-2); letter-spacing: .06em; }
 /* Akcje na wyniku trzymają się razem: węższy pasek przenosi do nowego rzędu całą grupę
    (flex: none, bez ściskania), a nie sam „Kopiuj”. */
 .out-acts { display: flex; align-items: stretch; gap: 6px; margin-left: auto; flex: none; }
