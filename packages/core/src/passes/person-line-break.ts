@@ -264,6 +264,9 @@ export function passPersonLineBreak(ctx: RedactCtx): void {
         const dict = sur.split('-').some(surnameShaped);
         if (!iniBefore || !dict || (k > 0 && givenWord(words[k - 1])) || !leftOfPersonSafe(t, at))
           return m;
+        // Całość wersalikami („JAN K.⏎NOWAK”) poza rolą nie trafia pod żadną maskę: kropka po inicjale
+        // kończy tam wiersz nagłówka (passPersonOcrPair też nie łączy takiej pary przez koniec wiersza).
+        if ([...given, sur].every((w) => w === w.toUpperCase())) return m;
       }
       if (patronBefore(at, t)) return m;
       const after = t.slice(offset + m.length, offset + m.length + 60);
