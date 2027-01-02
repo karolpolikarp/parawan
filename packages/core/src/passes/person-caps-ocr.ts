@@ -73,16 +73,25 @@ const ALLCAPS_TITLES = new Set<string>([
 // zostają. Uruchamiane przed passPersonOcrPair, żeby ten nie sparował „tytuł + imię" i nie osierocił nazwiska.
 const CAPS_WORD = `[${PL_UP}]{2,}`;
 const CAPS_NAME_WORD = `[${PL_UP}]{2,}(?:-[${PL_UP}]{2,})?`;
-const RE_CAPS_TITLE_NAME = new RegExp(
-  `(?<![${PL_UP}${PL_LO}0-9.\\-])(${CAPS_WORD})([ \\t]+)(${CAPS_NAME_WORD}(?:(?:[ \\t]+| [${PL_UP}]\\. )${CAPS_NAME_WORD})?)(?![${PL_UP}${PL_LO}0-9\\-])`,
-  'g',
-);
+const capsTitleName = (tail: string): RegExp =>
+  new RegExp(
+    `(?<![${PL_UP}${PL_LO}0-9.\\-])(${CAPS_WORD})([ \\t]+)(${CAPS_NAME_WORD}${tail})(?![${PL_UP}${PL_LO}0-9\\-])`,
+    'g',
+  );
+const RE_CAPS_TITLE_NAME = capsTitleName(`(?:[ \\t]+${CAPS_NAME_WORD})?`);
+// Inicjał drugiego imienia („PANI ANNA M. NOWAK") ma osobny wzorzec i idzie pierwszy. Gdy za inicjałem
+// stoi inny wyraz („PAN NOWAK J. ZOSTAŁ WEZWANY"), samo nazwisko po tytule znajduje RE_CAPS_TITLE_NAME.
+const RE_CAPS_TITLE_INITIAL_NAME = capsTitleName(` [${PL_UP}]\\. ${CAPS_NAME_WORD}`);
 export function passPersonOcrTitle(ctx: RedactCtx): void {
+  maskCapsTitleName(ctx, RE_CAPS_TITLE_INITIAL_NAME);
+  maskCapsTitleName(ctx, RE_CAPS_TITLE_NAME);
+}
+function maskCapsTitleName(ctx: RedactCtx, pattern: RegExp): void {
   if (!ctx.on('IMIE')) return;
   const confirmedSurname = (l: string): boolean =>
     surnameShaped(l) || (l.includes('-') && l.split('-').some(surnameShaped));
   ctx.text = ctx.text.replace(
-    RE_CAPS_TITLE_NAME,
+    pattern,
     (m, title: string, sep: string, name: string, offset: number) => {
       if (!ALLCAPS_TITLES.has(title.toLowerCase())) return m;
       if (precededByEponym(ctx.text, offset)) return m;

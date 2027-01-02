@@ -602,8 +602,41 @@ describe('osoba wersalikami z inicjałem drugiego imienia', () => {
   test.each(K7_JAWNE)('K7 (pułapka): %s', (input) => {
     expect(red(input)).toBe(input);
   });
+  // Inicjał za nazwiskiem po tytule albo roli, dalej wyraz wersalikami: wzorzec z inicjałem nie może
+  // zabrać samego nazwiska, które znajduje wzorzec bez inicjału.
+  const K7_NAZWISKO: [string, string, string][] = [
+    [
+      'PAN NOWAK J. ZOSTAŁ WEZWANY',
+      'PAN [IMIĘ I NAZWISKO]. ZOSTAŁ WEZWANY',
+      'PAN [OSOBA-A]. ZOSTAŁ WEZWANY',
+    ],
+    [
+      'ŚWIADEK KOWALSKI Z. ZEZNAŁ, ŻE',
+      'ŚWIADEK [IMIĘ I NAZWISKO]. ZEZNAŁ, ŻE',
+      'ŚWIADEK [OSOBA-A]. ZEZNAŁ, ŻE',
+    ],
+    [
+      'PANI KOWALSKA M. ZŁOŻYŁA WNIOSEK',
+      'PANI [IMIĘ I NAZWISKO]. ZŁOŻYŁA WNIOSEK',
+      'PANI [OSOBA-A]. ZŁOŻYŁA WNIOSEK',
+    ],
+    [
+      'POZWANY WIŚNIEWSKI T. NIE STAWIŁ SIĘ',
+      'POZWANY [IMIĘ I NAZWISKO]. NIE STAWIŁ SIĘ',
+      'POZWANY [OSOBA-A]. NIE STAWIŁ SIĘ',
+    ],
+    [
+      'PAN NOWAK J. ŚWIADEK KOWALSKI Z. ZEZNAŁ, ŻE',
+      'PAN [IMIĘ I NAZWISKO]. ŚWIADEK [IMIĘ I NAZWISKO]. ZEZNAŁ, ŻE',
+      'PAN [OSOBA-A]. ŚWIADEK [OSOBA-B]. ZEZNAŁ, ŻE',
+    ],
+  ];
+  test.each(K7_NAZWISKO)('K7 (samo nazwisko): %s', (input, expected, expectedPseudo) => {
+    expect(red(input)).toBe(expected);
+    expect(pseudo(input)).toBe(expectedPseudo);
+  });
   test('idempotencja K7 w obu trybach', () => {
-    for (const [t] of K7) {
+    for (const [t] of [...K7, ...K7_NAZWISKO]) {
       const once = red(t);
       expect(red(once)).toBe(once);
       const onceP = pseudo(t);
